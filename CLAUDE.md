@@ -34,7 +34,7 @@ src/
   server/                  -> ServerScriptService.Server
     Main.server.luau       tek giriş noktası, servisleri sırayla Init + Start eder
     Core/                  içerik altyapısı: WeaponBase, Behaviors (mob/boss/Soul tanım tipleri), Content (kayıt defteri)
-    Swarm/                 motor parçaları: MobPool (havuz), WaveDirector (dalga doğuşu)
+    Swarm/                 motor parçaları: MobPool (havuz), WaveDirector (dalga doğuşu), SpatialGrid (uzamsal ızgara)
     Services/              SwarmService (15 Hz mob döngüsü + Context), DataService, GachaService, ShopService ...
     Dev/                   sadece Studio'da çalışan hata ayıklama araçları (gerçek oyunda çalışmaz)
     Weapons/  Mobs/  Bosses/  Souls/  içerik davranış modülleri (ID ile adlandırılır)

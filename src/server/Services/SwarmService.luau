@@ -3,7 +3,6 @@
 -- mob hareketi ve temas hasarı. İçerik modüllerine verilen Context burada doldurulur.
 --
 -- Bu sürümde (F1-2) bilinçli olarak basit tutulanlar:
---   * Hedef arama tüm mobları tarar -> F1-3 uzamsal ızgara ile değişecek.
 --   * İstemciye mob konumu gönderilmez -> F1-4 ağ paketleri.
 --   * SpawnProjectile yok, hasar kriti yok -> F1-6.
 --   * Statlar sadece taban değer -> F1-8.
@@ -17,6 +16,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Types = require(ReplicatedStorage.Shared.Types)
 local Content = require(ServerScriptService.Server.Core.Content)
 local MobPool = require(ServerScriptService.Server.Swarm.MobPool)
+local SpatialGrid = require(ServerScriptService.Server.Swarm.SpatialGrid)
 local WaveDirector = require(ServerScriptService.Server.Swarm.WaveDirector)
 
 local SETTINGS = Config.Swarm
@@ -42,6 +42,7 @@ local SwarmService = {
 
 -- Run durumu ------------------------------------------------------------------------
 local pool = MobPool.new(SETTINGS.MaxMobs)
+local grid = SpatialGrid.new(SETTINGS.GridCellSize)
 local director: WaveDirector.WaveDirector? = nil
 local waveOf: { [Types.Mob]: number } = {}
 local runTime = 0
@@ -114,31 +115,10 @@ local warnedProjectile = false
 
 local ctx: Types.Context = {
 	FindNearestMob = function(position, range)
-		-- TODO (F1-3): uzamsal ızgara.
-		local best: Types.Mob? = nil
-		local bestDistance = range
-		local active = pool.Active
-		for i = 1, pool.ActiveCount do
-			local mob = active[i]
-			local d = (mob.Position - position).Magnitude
-			if d <= bestDistance then
-				best, bestDistance = mob, d
-			end
-		end
-		return best
+		return grid:FindNearest(position, range)
 	end,
 	FindMobsInRadius = function(position, radius, out)
-		table.clear(out)
-		local active = pool.Active
-		local count = 0
-		for i = 1, pool.ActiveCount do
-			local mob = active[i]
-			if (mob.Position - position).Magnitude <= radius then
-				count += 1
-				out[count] = mob
-			end
-		end
-		return count
+		return grid:QueryRadius(position, radius, out)
 	end,
 	DealDamage = function(mob, baseDamage, source)
 		if not mob.Alive then
@@ -212,6 +192,64 @@ local function chase(mob: Types.Mob, config: Types.MobConfig, dt: number)
 	end
 end
 
+-- Mobların birbirinin içine girmesini engeller: XZ'de çakışan her çifti, çakışmanın
+-- SeparationStrength kadarıyla iki yana iter. Sadece komşu 3x3 kareye bakar.
+-- SeparationIterations kez tekrarlanır: kalabalıkta arkadakilerin baskısını öndekilere yayar.
+local radiusOf: { [Types.Mob]: number } = {}
+
+local function separatePass(strength: number)
+	local active = pool.Active
+	for i = 1, pool.ActiveCount do
+		local mob = active[i]
+		local radius = radiusOf[mob]
+		local cx, cz = grid:CellOf(mob.Position)
+		for dx = -1, 1 do
+			for dz = -1, 1 do
+				local cell, n = grid:Cell(cx + dx, cz + dz)
+				if cell then
+					for k = 1, n do
+						local other = cell[k]
+						-- Her çift bir kez: sadece Uid'si büyük olanla.
+						if other.Uid > mob.Uid and other.Alive then
+							local a, b = mob.Position, other.Position
+							local ox, oz = b.X - a.X, b.Z - a.Z
+							local minDistance = radius + radiusOf[other]
+							local distSq = ox * ox + oz * oz
+							if distSq < minDistance * minDistance then
+								local dist = math.sqrt(distSq)
+								local nx, nz
+								if dist < 1e-4 then
+									-- Tam üst üste: Uid'den sabit bir yön seç (rastgelelik yok, tekrarlanabilir).
+									local angle = (mob.Uid * 2.399963) % (math.pi * 2)
+									nx, nz, dist = math.cos(angle), math.sin(angle), 0
+								else
+									nx, nz = ox / dist, oz / dist
+								end
+								local push = (minDistance - dist) * strength
+								mob.Position = Vector3.new(a.X - nx * push, a.Y, a.Z - nz * push)
+								other.Position = Vector3.new(b.X + nx * push, b.Y, b.Z + nz * push)
+							end
+						end
+					end
+				end
+			end
+		end
+	end
+end
+
+local function separate()
+	local active = pool.Active
+	table.clear(radiusOf)
+	for i = 1, pool.ActiveCount do
+		local mob = active[i]
+		radiusOf[mob] = Config.Mobs[mob.TypeId].HitboxRadius
+	end
+	local strength = SETTINGS.SeparationStrength * 0.5 -- çakışma iki moba paylaştırılır
+	for _ = 1, SETTINGS.SeparationIterations do
+		separatePass(strength)
+	end
+end
+
 local function tick(dt: number)
 	runTime += dt
 	refreshPlayers()
@@ -252,6 +290,10 @@ local function tick(dt: number)
 			i = pool.ActiveCount
 		end
 	end
+
+	-- Hareketten sonra ızgarayı kur, itişmeyi uygula. Sorgular bir sonraki tick'e kadar bu ızgarayı kullanır.
+	grid:Rebuild(pool.Active, pool.ActiveCount)
+	separate()
 end
 
 local function onSimulation(frameDt: number)

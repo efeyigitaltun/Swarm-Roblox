@@ -147,6 +147,17 @@ end
 if Waves[Swarm.DefaultWaveSet] == nil then
 	fail("Swarm", `DefaultWaveSet "{Swarm.DefaultWaveSet}" diye bir dalga tablosu yok`)
 end
+for _, m in Mobs do
+	if m.HitboxRadius * 2 > Swarm.GridCellSize then
+		fail(m.Id, `Hitbox çapı ({m.HitboxRadius * 2}) Swarm.GridCellSize'dan ({Swarm.GridCellSize}) büyük olamaz`)
+	end
+end
+if Swarm.SeparationIterations < 0 or Swarm.SeparationIterations % 1 ~= 0 then
+	fail("Swarm", "SeparationIterations 0 veya pozitif tam sayı olmalı")
+end
+if Swarm.SeparationStrength < 0 or Swarm.SeparationStrength > 1 then
+	fail("Swarm", "SeparationStrength 0 ile 1 arasında olmalı")
+end
 if Swarm.SpawnRadiusMax < Swarm.SpawnRadiusMin then
 	fail("Swarm", "SpawnRadiusMax, SpawnRadiusMin'den küçük olamaz")
 end

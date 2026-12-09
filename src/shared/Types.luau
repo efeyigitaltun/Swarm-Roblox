@@ -191,6 +191,9 @@ export type SwarmSettings = {
 	DespawnDistance: number, -- tüm oyunculardan bu kadar uzaklaşan mob geri yakına alınır
 	ContactRange: number, -- mob Hitbox'ına eklenen temas payı (stud)
 	ContactDamageInterval: number, -- aynı mobun iki temas hasarı arası (saniye)
+	GridCellSize: number, -- uzamsal ızgara kare boyu (stud); en büyük mob Hitbox çapından küçük olamaz
+	SeparationStrength: number, -- 0..1: bir geçişte çakışmanın ne kadarı çözülür (1 = tamamı)
+	SeparationIterations: number, -- tick başına itişme geçişi sayısı (kalabalıkta sıkışmayı azaltır)
 	DefaultWaveSet: string,
 }
 
@@ -215,9 +218,9 @@ export type ProjectileSpec = {
 -- İçerik modülü servis require etmez, Instance yaratmaz, RemoteEvent kullanmaz.
 -- SwarmService (F1-2/F1-3) ve hasar sistemi (F1-6) bunu doldurur; testler sahte bir Context verir.
 export type Context = {
-	-- Konuma en yakın canlı mob (uzamsal ızgaradan). Menzilde yoksa nil.
+	-- Konuma XZ düzleminde en yakın canlı mob (uzamsal ızgaradan). Menzilde yoksa nil.
 	FindNearestMob: (position: Vector3, range: number) -> Mob?,
-	-- Yarıçap içindeki canlı moblar; sonuç `out` tablosuna yazılır (döngüde tablo yaratmamak için).
+	-- Yarıçap içindeki canlı moblar (XZ düzleminde); sonuç `out` tablosuna yazılır (döngüde tablo yaratmamak için).
 	FindMobsInRadius: (position: Vector3, radius: number, out: { Mob }) -> number,
 	-- Hasar ver. Krit, stat çarpanları ve zorluk burada, sunucuda uygulanır. Verilen gerçek hasarı döner.
 	DealDamage: (mob: Mob, baseDamage: number, source: DamageSource) -> number,

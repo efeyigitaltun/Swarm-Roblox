@@ -42,8 +42,10 @@ return Behaviors.mob({
 		end
 		local delta = targetPos - mob.Position
 		local flat = Vector3.new(delta.X, 0, delta.Z)
-		if flat.Magnitude > 1e-3 then
-			local step = math.min(speed * dt, flat.Magnitude)
+		-- Oyuncunun içine girmesin: Hitbox kenarı oyuncuya (~1 stud yarıçap) değince dur.
+		local remaining = flat.Magnitude - config.HitboxRadius - 1
+		if remaining > 1e-3 then
+			local step = math.min(speed * dt, remaining)
 			mob.Position += flat.Unit * step
 		end
 	end,
