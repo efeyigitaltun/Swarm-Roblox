@@ -31,17 +31,20 @@ src/
       Weapons/  Passives/  Souls/  Mobs/  Bosses/  Waves/
       Swarm.luau           motor ayarları (TickRate, MaxMobs, doğuş yarıçapı ...)
       PlayerStats.luau     oyuncu taban statları
+    Net/                   Remotes (RemoteEvent'ler), MobProtocol (buffer paket formatı)
   server/                  -> ServerScriptService.Server
     Main.server.luau       tek giriş noktası, servisleri sırayla Init + Start eder
     Core/                  içerik altyapısı: WeaponBase, Behaviors (mob/boss/Soul tanım tipleri), Content (kayıt defteri)
     Swarm/                 motor parçaları: MobPool (havuz), WaveDirector (dalga doğuşu), SpatialGrid (uzamsal ızgara)
     Services/              SwarmService (15 Hz mob döngüsü + Context), DataService, GachaService, ShopService ...
+    Net/                   MobReplicator (mob doğum/ölüm + toplu konum gönderimi)
     Dev/                   sadece Studio'da çalışan hata ayıklama araçları (gerçek oyunda çalışmaz)
     Weapons/  Mobs/  Bosses/  Souls/  içerik davranış modülleri (ID ile adlandırılır)
     Data/                  Schema.luau, Migrations.luau
   client/                  -> StarterPlayerScripts.Client
     Main.client.luau       tek giriş noktası, controller'ları sırayla başlatır
-    Controllers/           MobRenderer, UIController ...
+    Controllers/           MobSyncController (mob verisini alır), MobRenderer, UIController ...
+    Dev/                   sadece Studio'da çalışan istemci hata ayıklama araçları
 assets/                    -> ReplicatedStorage.Assets (Kişi 3'ün .rbxm modelleri)
 Packages/, ServerPackages/ Wally çıktısı, git'e girmez
 ```

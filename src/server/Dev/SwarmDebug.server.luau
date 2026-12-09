@@ -77,6 +77,13 @@ command.OnInvoke = function(action: string, amount: number?): any
 			SwarmService.Context.DealDamage(mobs[current], math.huge, { Owner = nil, SourceId = "debug_kill" })
 		end
 		return n
+	elseif action == "positions" then
+		local positions: { [string]: { number } } = {}
+		for i = 1, count do
+			local mob = mobs[i]
+			positions[tostring(mob.Slot)] = { mob.Uid, mob.Position.X, mob.Position.Y, mob.Position.Z }
+		end
+		return positions
 	elseif action == "perf" then
 		return SwarmService:TakePerf()
 	end
@@ -146,13 +153,14 @@ RunService.Heartbeat:Connect(function(dt)
 		local perf = SwarmService:TakePerf()
 		print(
 			string.format(
-				"[Swarm] %d mob | tick ort %.2f ms, en kötü %.2f ms (%d tick) | doğan %d, havuzdan yeniden %d",
+				"[Swarm] %d mob | tick ort %.2f ms, en kötü %.2f ms (%d tick) | doğan %d, havuzdan yeniden %d | ağ %.1f KB/sn/oyuncu",
 				perf.ActiveMobs,
 				perf.TickAvgMs,
 				perf.TickMaxMs,
 				perf.Ticks,
 				perf.Spawned,
-				perf.Reused
+				perf.Reused,
+				perf.BytesSent / 1024 / math.max(perf.Ticks / Config.Swarm.TickRate, 1e-3)
 			)
 		)
 	end

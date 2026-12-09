@@ -20,8 +20,9 @@ type PoolData = {
 
 export type MobPool = typeof(setmetatable({} :: PoolData, MobPool))
 
-local function blankMob(): Types.Mob
+local function blankMob(slot: number): Types.Mob
 	return {
+		Slot = slot,
 		Uid = 0,
 		TypeId = "",
 		Position = Vector3.zero,
@@ -37,8 +38,9 @@ end
 
 function MobPool.new(capacity: number): MobPool
 	local free = table.create(capacity)
+	-- Ters sırayla: ilk doğan mob 1. slotu alsın.
 	for i = 1, capacity do
-		free[i] = blankMob()
+		free[i] = blankMob(capacity - i + 1)
 	end
 	return setmetatable({
 		Capacity = capacity,

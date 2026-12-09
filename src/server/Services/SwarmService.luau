@@ -3,7 +3,6 @@
 -- mob hareketi ve temas hasarı. İçerik modüllerine verilen Context burada doldurulur.
 --
 -- Bu sürümde (F1-2) bilinçli olarak basit tutulanlar:
---   * İstemciye mob konumu gönderilmez -> F1-4 ağ paketleri.
 --   * SpawnProjectile yok, hasar kriti yok -> F1-6.
 --   * Statlar sadece taban değer -> F1-8.
 --   * Run, ilk oyuncu gelince otomatik başlar -> F1-9 / F2-4 run akışı.
@@ -16,6 +15,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Types = require(ReplicatedStorage.Shared.Types)
 local Content = require(ServerScriptService.Server.Core.Content)
 local MobPool = require(ServerScriptService.Server.Swarm.MobPool)
+local MobReplicator = require(ServerScriptService.Server.Net.MobReplicator)
 local SpatialGrid = require(ServerScriptService.Server.Swarm.SpatialGrid)
 local WaveDirector = require(ServerScriptService.Server.Swarm.WaveDirector)
 
@@ -33,6 +33,7 @@ export type Perf = {
 	Ticks: number,
 	Reused: number,
 	Spawned: number,
+	BytesSent: number, -- pencere boyunca bir oyuncuya giden ham bayt
 }
 
 local SwarmService = {
@@ -99,6 +100,7 @@ local function removeMob(mob: Types.Mob)
 		director:OnMobRemoved(wave)
 	end
 	waveOf[mob] = nil
+	MobReplicator.OnDespawn(mob)
 	pool:Despawn(mob)
 end
 
@@ -173,6 +175,7 @@ local function spawnFromWave(mobId: string, waveIndex: number): boolean
 		return false
 	end
 	waveOf[mob] = waveIndex
+	MobReplicator.OnSpawn(mob)
 	return true
 end
 
@@ -294,6 +297,7 @@ local function tick(dt: number)
 	-- Hareketten sonra ızgarayı kur, itişmeyi uygula. Sorgular bir sonraki tick'e kadar bu ızgarayı kullanır.
 	grid:Rebuild(pool.Active, pool.ActiveCount)
 	separate()
+	MobReplicator.Flush(pool.Active, pool.ActiveCount)
 end
 
 local function onSimulation(frameDt: number)
@@ -331,7 +335,10 @@ function SwarmService.StopRun(self: typeof(SwarmService))
 		return
 	end
 	self.Running = false
+	-- pool:Clear tek tek Despawn çağırmaz (Replicator'ı atlar); istemciye tek "temizle" yeter.
 	pool:Clear()
+	MobReplicator.OnClear()
+	MobReplicator.Flush(pool.Active, 0)
 	table.clear(waveOf)
 	director = nil
 	print("[Swarm] Run durdu")
@@ -355,6 +362,7 @@ function SwarmService.TakePerf(_self: typeof(SwarmService)): Perf
 		Ticks = perfTicks,
 		Reused = pool.Reused,
 		Spawned = pool.NextUid,
+		BytesSent = MobReplicator.TakeBytesSent(),
 	}
 	perfTotal, perfMax, perfTicks = 0, 0, 0
 	return perf
@@ -369,6 +377,11 @@ function SwarmService:Start()
 	if workspace:GetAttribute("SwarmAutoRun") == false then
 		return
 	end
+	Players.PlayerAdded:Connect(function(player)
+		if self.Running then
+			MobReplicator.SendFullState(player, pool.Active, pool.ActiveCount)
+		end
+	end)
 	local function onPlayersChanged()
 		local count = #Players:GetPlayers()
 		if count > 0 and not self.Running then

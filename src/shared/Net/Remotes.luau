@@ -1,0 +1,42 @@
+--!strict
+-- Tüm RemoteEvent'ler tek yerde. Sunucu yaratır, istemci bekler.
+-- Yeni remote eklerken buraya ekleyin; kodda ReplicatedStorage'dan isimle aramayın.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+
+local FOLDER_NAME = "Remotes"
+
+local DEFINITIONS: { [string]: "RemoteEvent" | "UnreliableRemoteEvent" } = {
+	MobSnapshot = "UnreliableRemoteEvent", -- toplu mob konumları (kaybolabilir)
+	MobEvents = "RemoteEvent", -- doğum / ölüm / temizleme (kaybolmaz)
+}
+
+local folder: Instance
+if RunService:IsServer() then
+	local existing = ReplicatedStorage:FindFirstChild(FOLDER_NAME)
+	if existing then
+		folder = existing
+	else
+		folder = Instance.new("Folder")
+		folder.Name = FOLDER_NAME
+		folder.Parent = ReplicatedStorage
+	end
+	for name, className in DEFINITIONS do
+		if folder:FindFirstChild(name) == nil then
+			local remote = Instance.new(className)
+			remote.Name = name
+			remote.Parent = folder
+		end
+	end
+else
+	folder = ReplicatedStorage:WaitForChild(FOLDER_NAME)
+end
+
+local function get(name: string): any
+	return if RunService:IsServer() then folder:FindFirstChild(name) else folder:WaitForChild(name)
+end
+
+return {
+	MobSnapshot = get("MobSnapshot") :: UnreliableRemoteEvent,
+	MobEvents = get("MobEvents") :: RemoteEvent,
+}
