@@ -25,12 +25,13 @@ src/
   shared/                  -> ReplicatedStorage.Shared (sunucu + istemci)
     Types.luau             ortak tipler (WeaponConfig, SoulConfig, MobConfig, Stats ...)
     Config/                TÜM denge verisi. Kod yok, sadece veri.
-      init.luau            kayıt defteri: Config.Weapons[id], Config.Souls[id], Config.Mobs[id]
-      Weapons/  Souls/  Mobs/  Passives/
+      init.luau            kayıt defteri + doğrulama: Config.Weapons[id], .Passives, .Souls, .Mobs, .Bosses
+      Weapons/  Passives/  Souls/  Mobs/  Bosses/
   server/                  -> ServerScriptService.Server
     Main.server.luau       tek giriş noktası, servisleri sırayla Init + Start eder
+    Core/                  içerik altyapısı: WeaponBase, Behaviors (mob/boss/Soul tanım tipleri), Content (kayıt defteri)
     Services/              SwarmService, DataService, GachaService, ShopService ...
-    Weapons/  Souls/  Mobs/  içerik davranış modülleri (ID ile adlandırılır)
+    Weapons/  Mobs/  Bosses/  Souls/  içerik davranış modülleri (ID ile adlandırılır)
     Data/                  Schema.luau, Migrations.luau
   client/                  -> StarterPlayerScripts.Client
     Main.client.luau       tek giriş noktası, controller'ları sırayla başlatır
@@ -39,11 +40,26 @@ assets/                    -> ReplicatedStorage.Assets (Kişi 3'ün .rbxm modell
 Packages/, ServerPackages/ Wally çıktısı, git'e girmez
 ```
 
-Her içerik klasöründe bir `_Template.luau` vardır. Yeni içerik bu şablon kopyalanarak eklenir; `_` ile başlayan modülleri Config yükleyicisi atlar.
+Her içerik klasöründe bir `_Template.luau` vardır. Yeni içerik bu şablon kopyalanarak eklenir; `_` ile başlayan modülleri yükleyiciler atlar.
+
+### İçerik modülü sözleşmesi
+
+| Tip | Config (veri) | Davranış (kod) | Zorunlu mu |
+| --- | --- | --- | --- |
+| Silah | `Config/Weapons/<id>` (`WeaponConfig`) | `server/Weapons/<id>`: `WeaponBase.define({ Id, Fire })` | evet |
+| Pasif kart | `Config/Passives/<id>` (`PassiveCardConfig`) | yok, stat sistemi uygular | - |
+| Mob | `Config/Mobs/<id>` (`MobConfig`) | `server/Mobs/<id>`: `Behaviors.mob({ Id, Tick })` | hayır (yoksa düz kovalar) |
+| Boss | `Config/Bosses/<id>` (`BossConfig`) | `server/Bosses/<id>`: `Behaviors.boss({ Id, Attacks })` | evet, her saldırı ID'si için |
+| Soul | `Config/Souls/<id>` (`SoulConfig`) | `server/Souls/<id>`: `Behaviors.soul({ Id, Activate })` | sadece `Ability` varsa |
+
+- Davranış modülleri motorla **sadece** `Types.Context` (`ctx`) üzerinden konuşur: `FindNearestMob`, `FindMobsInRadius`, `DealDamage`, `DamagePlayer`, `SpawnProjectile`, `GetStats`, `GetPlayerPosition`, `GetPlayers`, `Now`. Servis require etmez, Instance yaratmaz, RemoteEvent kullanmaz. Bu sayede sahte bir `ctx` ile test edilebilir.
+- Davranışın denge sayıları da Config'te: silah için `Levels`, mob için `Params`, Soul için `Ability`, boss için `Attacks`. Davranış dosyasında sadece görsel/geometrik sabitler olur.
+- Açılışta `Config` ve `Core/Content` her şeyi doğrular (ID = dosya adı, önek, seviye uzunlukları, evrim bağlantıları, eksik davranış). Hata mesajı `[Config] <id>: ...` veya `[Content] <id>: ...` olarak konsola düşer.
+- Örnekler: `weapon_kunai` (+ evrimi `weapon_kunai_storm`, kartı `passive_swift_feet`), `mob_slime`, `mob_dasher`, `boss_stone_golem`, `soul_crow_ninja`.
 
 ## İsimlendirme
 
-- **İçerik ID'si**: küçük harf, snake_case, tip önekli: `weapon_kunai`, `soul_crow_ninja`, `mob_slime`, `boss_oni_king`, `passive_swift_feet`, `item_ring_xxx`. ID bir kez yayınlandıktan sonra **asla değişmez** (oyuncu kayıtları ID ile tutulur).
+- **İçerik ID'si**: küçük harf, snake_case, tip önekli: `weapon_kunai`, `soul_crow_ninja`, `mob_slime`, `boss_stone_golem`, `passive_swift_feet`, `item_ring_xxx`. ID bir kez yayınlandıktan sonra **asla değişmez** (oyuncu kayıtları ID ile tutulur).
 - **İçerik dosyaları**: dosya adı = ID (`src/shared/Config/Weapons/weapon_kunai.luau`, `src/server/Weapons/weapon_kunai.luau`). Config yükleyicisi `Id == dosya adı` kontrol eder.
 - **Servis / controller / genel modül**: PascalCase, sonek: `XxxService` (sunucu), `XxxController` (istemci), `XxxRenderer`.
 - **Değişken ve fonksiyon**: camelCase yerel, PascalCase modül üyeleri ve metotlar (`Weapon.new`, `:Tick`, `:Upgrade`). Sabitler `UPPER_SNAKE`.

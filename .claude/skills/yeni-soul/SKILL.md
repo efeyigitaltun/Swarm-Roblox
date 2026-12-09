@@ -22,7 +22,7 @@ Soul özgün bir karakter olmalı. Var olan bir anime karakterinin adı, saç/k�
 ## Adımlar
 
 1. **Config**: `src/shared/Config/Souls/_Template.luau` dosyasını `src/shared/Config/Souls/<id>.luau` olarak kopyala. `Id` dosya adıyla aynı. `Tiers` ve `ShardCostPerTier` aynı uzunlukta. Bonuslar eklenir (0.05 = %5); stat tavanlarını (ör. DamageReduction %50) aşacak değer koyma.
-2. **Aktif yetenek** (varsa): `src/server/Souls/<id>.luau` modülü yaz. Yetenek sunucuda çalışır, sayıları Config'ten okur, Instance yaratmaz. İstemci sadece görsel efekti çizer.
+2. **Aktif yetenek** (varsa): Config'te `Ability = { Cooldown, Damage, Range, DamagePerTier }` ver ve `src/server/Souls/_Template.luau`'yu `src/server/Souls/<id>.luau` olarak kopyala: `Behaviors.soul({ Id, Activate })`. Tam örnek: `soul_crow_ninja`. `Activate(owner, ability, tier, ctx, source)` sunucuda çalışır, sayıları `ability`'den okur, hasarı `ctx.DealDamage` ile verir, Instance yaratmaz. Ability yoksa davranış dosyası da olmamalı (Content açılışta kontrol eder).
 3. **Gacha tablosu**: Soul'u nadirliğinin havuzuna ekle (GachaService'in nadirlik tablosu Config'te). Olasılık yüzdeleri toplamı %100 kalmalı; oranları değiştirmen gerekiyorsa kullanıcıya sor, çünkü bunlar oyuncuya gösterilen yasal olasılıklar.
 4. **Profil**: Soul'lar profilde ID ile tutulur (`Souls[id] = { Tier }`). Yeni alan gerekmiyorsa şemaya dokunma. Gerekiyorsa `veri-semasi` skill'ini izle.
 5. **Lokalizasyon**: `DisplayNameKey` = `Soul.<PascalAd>.Name`.

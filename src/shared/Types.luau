@@ -1,63 +1,151 @@
 --!strict
 -- Ortak tipler. Sunucu ve istemci aynı tipleri kullanır.
 -- Yeni içerik tipi eklerken önce burayı güncelleyin.
+--
+-- Düzen: her içerik tipinin iki parçası var.
+--   *Config  -> src/shared/Config/<Tip>/<id>.luau   (sadece veri, Kişi 2 düzenler)
+--   davranış -> src/server/<Tip>/<id>.luau          (kod; motorla sadece Context üzerinden konuşur)
 
 export type Rarity = "Common" | "Rare" | "Epic" | "Legendary" | "Mythic"
 
--- Oyuncu statları. Son değer = taban + kart + ekipman + Soul, sonra tavanla sınırlanır.
-export type Stats = {
-	MaxHealth: number,
-	Damage: number, -- çarpan, 1 = %100
-	AttackSpeed: number, -- çarpan
-	MoveSpeed: number, -- çarpan
-	CritChance: number, -- 0..1
-	CritDamage: number, -- çarpan
-	DamageReduction: number, -- 0..1
-	PickupRange: number, -- stud
-	Luck: number, -- çarpan
-}
+-- Oyuncu statlarının adları. Kart, ekipman ve Soul bonusları bu adlarla yazılır.
+export type StatName =
+	"MaxHealth"
+	| "Damage"
+	| "AttackSpeed"
+	| "MoveSpeed"
+	| "CritChance"
+	| "CritDamage"
+	| "DamageReduction"
+	| "PickupRange"
+	| "Luck"
+	| "ProjectileCount"
+	| "Area"
 
--- Silahın seviye başına denge verisi (Config'te durur).
+-- Stat bonusu tablosu: { Damage = 0.1 } = +%10 hasar. Bonuslar toplanır.
+export type StatBonuses = { [StatName]: number }
+
+-- Hesaplanmış oyuncu statları (taban + kart + ekipman + Soul, tavanla sınırlı).
+export type Stats = { [StatName]: number }
+
+------------------------------------------------------------------------
+-- Silah
+------------------------------------------------------------------------
+
+-- Silahın bir seviyesinin denge verisi.
 export type WeaponLevel = {
 	Damage: number,
 	Cooldown: number, -- saniye
 	Projectiles: number,
 	Range: number, -- stud
+	Pierce: number?, -- mermi kaç moba çarpınca biter (yoksa 1)
+	ProjectileSpeed: number?, -- stud/sn (yoksa anlık vuruş)
+	Area: number?, -- alan hasarı yarıçapı (stud)
 }
 
 export type WeaponConfig = {
 	Id: string, -- "weapon_kunai"
 	DisplayNameKey: string, -- lokalizasyon anahtarı
+	DescriptionKey: string,
 	ModelName: string, -- ReplicatedStorage.Assets altındaki model adı
 	IconAssetId: string,
+	IsStarter: boolean, -- yeni hesapta sahip olunan 3 basic silahtan biri mi
 	MaxLevel: number,
-	Levels: { WeaponLevel },
+	Levels: { WeaponLevel }, -- uzunluğu MaxLevel ile aynı
 	EvolvesWith: string?, -- evrim için gereken pasif kart ID'si
 	EvolvesInto: string?, -- evrimleşmiş silahın ID'si
+	IsEvolution: boolean?, -- kart havuzunda çıkmaz, sadece evrimle gelir
 }
 
-export type SoulConfig = {
-	Id: string, -- "soul_crow_ninja"
+------------------------------------------------------------------------
+-- Pasif kart
+------------------------------------------------------------------------
+
+export type PassiveCardConfig = {
+	Id: string, -- "passive_swift_feet"
 	DisplayNameKey: string,
-	ModelName: string,
+	DescriptionKey: string,
 	IconAssetId: string,
-	Rarity: Rarity,
-	-- Tier başına stat bonusları (eklenir, çarpılmaz).
-	Tiers: { { [string]: number } },
-	ShardCostPerTier: { number },
+	MaxLevel: number,
+	-- Seviye başına eklenen bonus. Seviye 3 = 3 x StatPerLevel.
+	StatPerLevel: StatBonuses,
 }
+
+------------------------------------------------------------------------
+-- Mob ve boss
+------------------------------------------------------------------------
 
 export type MobConfig = {
 	Id: string, -- "mob_slime"
 	ModelName: string,
-	MaxHealth: number,
+	MaxHealth: number, -- taban; oyuncu sayısı ve zorluk çarpanları ayrıca uygulanır
 	MoveSpeed: number, -- stud/sn
 	ContactDamage: number,
 	HitboxRadius: number, -- stud
 	XpDrop: number,
 	GoldDrop: number,
-	IsBoss: boolean,
+	-- Davranış modülünün denge parametreleri (src/server/Mobs/<id>.luau varsa). Ör. { DashInterval = 4 }
+	Params: { [string]: number }?,
 }
+
+export type BossAttack = {
+	Id: string, -- davranış modülünün tanıdığı saldırı adı ("slam", "charge")
+	Cooldown: number,
+	Damage: number,
+	Range: number,
+	Telegraph: number, -- saniye: hasardan önce oyuncuya gösterilen uyarı süresi
+}
+
+export type BossPhase = {
+	HealthPercent: number, -- bu fazın başladığı can oranı (1 = başlangıç)
+	MoveSpeedMultiplier: number,
+	Attacks: { string }, -- bu fazda kullanılan BossAttack ID'leri
+}
+
+export type BossConfig = {
+	Id: string, -- "boss_stone_golem"
+	DisplayNameKey: string,
+	ModelName: string,
+	Kind: "MidBoss" | "MainBoss",
+	MaxHealth: number,
+	MoveSpeed: number,
+	ContactDamage: number,
+	HitboxRadius: number,
+	XpDrop: number,
+	GoldDrop: number,
+	ChestDrops: number, -- ara boss 2, main boss 3 (zorluk çarpanı ayrıca)
+	Attacks: { BossAttack },
+	Phases: { BossPhase }, -- HealthPercent'e göre azalan sırada
+}
+
+------------------------------------------------------------------------
+-- Soul
+------------------------------------------------------------------------
+
+export type SoulAbility = {
+	Cooldown: number,
+	Damage: number,
+	Range: number,
+	Duration: number?,
+	DamagePerTier: number, -- Tier başına hasar artışı: 0.1 = Tier 2'de +%10, Tier 3'te +%20
+}
+
+export type SoulConfig = {
+	Id: string, -- "soul_crow_ninja"
+	DisplayNameKey: string,
+	DescriptionKey: string,
+	ModelName: string,
+	IconAssetId: string,
+	Rarity: Rarity,
+	-- Tier başına stat bonusları. Tier N'de 1..N toplanır.
+	Tiers: { StatBonuses },
+	ShardCostPerTier: { number }, -- Tier N'yi açmak için gereken shard; uzunluğu Tiers ile aynı, ilki 0
+	Ability: SoulAbility?, -- aktif yetenek; varsa src/server/Souls/<id>.luau olmalı
+}
+
+------------------------------------------------------------------------
+-- Sunucu çalışma zamanı
+------------------------------------------------------------------------
 
 -- Sunucuda bir mob: Instance değil, düz tablo.
 export type Mob = {
@@ -65,24 +153,50 @@ export type Mob = {
 	TypeId: string,
 	Position: Vector3,
 	Health: number,
+	MaxHealth: number,
 	TargetUserId: number?,
 	Alive: boolean,
 }
 
--- Silah davranış modülünün arayüzü (src/server/Weapons/*).
-export type Weapon = {
-	Id: string,
-	Level: number,
-	Tick: (self: Weapon, dt: number) -> (),
-	Upgrade: (self: Weapon) -> (),
-	Evolve: (self: Weapon) -> (),
+-- Hasarın kaynağı: analitik, krit hesabı ve ödül paylaşımı için.
+export type DamageSource = {
+	Owner: Player?,
+	SourceId: string, -- "weapon_kunai", "soul_crow_ninja", "boss_stone_golem"
 }
 
--- Servis arayüzü: Main.server.luau önce tüm Init'leri, sonra tüm Start'ları çağırır.
-export type Service = {
-	Name: string,
-	Init: (self: any) -> (),
-	Start: (self: any) -> (),
+export type ProjectileSpec = {
+	Origin: Vector3,
+	Direction: Vector3, -- birim vektör
+	Speed: number,
+	Range: number,
+	Pierce: number,
+	Damage: number,
+	HitRadius: number,
+	VisualId: string, -- istemcinin havuzdan çizeceği model/efekt adı
+}
+
+-- Motor bağlamı: içerik modüllerinin motorla konuşmasının TEK yolu.
+-- İçerik modülü servis require etmez, Instance yaratmaz, RemoteEvent kullanmaz.
+-- SwarmService (F1-2/F1-3) ve hasar sistemi (F1-6) bunu doldurur; testler sahte bir Context verir.
+export type Context = {
+	-- Konuma en yakın canlı mob (uzamsal ızgaradan). Menzilde yoksa nil.
+	FindNearestMob: (position: Vector3, range: number) -> Mob?,
+	-- Yarıçap içindeki canlı moblar; sonuç `out` tablosuna yazılır (döngüde tablo yaratmamak için).
+	FindMobsInRadius: (position: Vector3, radius: number, out: { Mob }) -> number,
+	-- Hasar ver. Krit, stat çarpanları ve zorluk burada, sunucuda uygulanır. Verilen gerçek hasarı döner.
+	DealDamage: (mob: Mob, baseDamage: number, source: DamageSource) -> number,
+	-- Oyuncuya hasar ver (mob teması, boss saldırısı). DamageReduction burada uygulanır.
+	DamagePlayer: (player: Player, baseDamage: number, source: DamageSource) -> (),
+	-- Sunucu tarafında simüle edilen mermi; istemciye sadece görsel gider.
+	SpawnProjectile: (spec: ProjectileSpec, source: DamageSource) -> (),
+	-- Oyuncunun hesaplanmış statları (Damage, AttackSpeed, ProjectileCount ...).
+	GetStats: (player: Player) -> Stats,
+	-- Oyuncu karakterinin kök konumu; karakter yoksa nil.
+	GetPlayerPosition: (player: Player) -> Vector3?,
+	-- Bu run'daki canlı oyuncular.
+	GetPlayers: () -> { Player },
+	-- Run'ın başından beri geçen süre (saniye).
+	Now: () -> number,
 }
 
 return nil
