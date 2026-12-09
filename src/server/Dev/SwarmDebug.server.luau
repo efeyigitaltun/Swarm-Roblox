@@ -1,0 +1,159 @@
+--!strict
+-- Sadece Studio: Swarm motorunu gözle görmek için hata ayıklama görünümü.
+-- Gerçek istemci çizimi (MobRenderer, F1-5) gelene kadar mobları sunucuda basit küplerle gösterir.
+--
+--   * Küpler run başında bir kez yaratılır ve yeniden kullanılır (havuz mantığı).
+--   * Oyuncunun etrafındaki mobları yavaşça öldüren bir "test aurası" var; ölen mobun
+--     havuza dönüp yeniden doğduğunu görmek için.
+--   * Her 5 saniyede Output'a mob sayısı ve tick süresi yazar.
+--
+-- Kapatmak için Workspace attribute'ları: SwarmDebugView = false, SwarmDebugAura = false.
+-- Bu dosya mimari kuralların istisnasıdır ve gerçek oyunda çalışmaz (RunService:IsStudio()).
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local ServerScriptService = game:GetService("ServerScriptService")
+
+if not RunService:IsStudio() then
+	return
+end
+
+local Config = require(ReplicatedStorage.Shared.Config)
+local Types = require(ReplicatedStorage.Shared.Types)
+local SwarmService = require(ServerScriptService.Server.Services.SwarmService)
+
+local AURA_RADIUS = 10
+local AURA_DAMAGE = 6
+local AURA_INTERVAL = 0.25
+local REPORT_INTERVAL = 5
+local HIDDEN = CFrame.new(0, -500, 0)
+local COLORS: { [string]: Color3 } = {
+	mob_slime = Color3.fromRGB(90, 200, 90),
+	mob_dasher = Color3.fromRGB(220, 70, 70),
+}
+
+local showView = workspace:GetAttribute("SwarmDebugView") ~= false
+local useAura = workspace:GetAttribute("SwarmDebugAura") ~= false
+
+-- Küp havuzu ----------------------------------------------------------------------------
+local parts: { BasePart } = {}
+local cframes: { CFrame } = {}
+if showView then
+	local folder = Instance.new("Folder")
+	folder.Name = "SwarmDebugView"
+	for i = 1, Config.Swarm.MaxMobs do
+		local part = Instance.new("Part")
+		part.Name = `Mob{i}`
+		part.Anchored = true
+		part.CanCollide = false
+		part.CanQuery = false
+		part.CanTouch = false
+		part.CastShadow = false
+		part.Material = Enum.Material.SmoothPlastic
+		part.Size = Vector3.one * 3
+		part.CFrame = HIDDEN
+		part.Parent = folder
+		parts[i] = part
+		cframes[i] = HIDDEN
+	end
+	folder.Parent = workspace
+end
+
+-- Test komutları: Studio araçları (ör. MCP execute_luau) ayrı bir Lua ortamında çalıştığı için
+-- SwarmService'e bu BindableFunction üzerinden ulaşır. ServerStorage.SwarmDebugCommand:Invoke("stats")
+local command = Instance.new("BindableFunction")
+command.Name = "SwarmDebugCommand"
+command.OnInvoke = function(action: string, amount: number?): any
+	local mobs, count = SwarmService:GetActiveMobs()
+	if action == "stats" then
+		local byType: { [string]: number } = {}
+		for i = 1, count do
+			byType[mobs[i].TypeId] = (byType[mobs[i].TypeId] or 0) + 1
+		end
+		return { Active = count, ByType = byType, Running = SwarmService.Running }
+	elseif action == "kill" then
+		local n = math.min(amount or count, count)
+		for _ = 1, n do
+			local _, current = SwarmService:GetActiveMobs()
+			SwarmService.Context.DealDamage(mobs[current], math.huge, { Owner = nil, SourceId = "debug_kill" })
+		end
+		return n
+	elseif action == "perf" then
+		return SwarmService:TakePerf()
+	end
+	return nil
+end
+command.Parent = game:GetService("ServerStorage")
+
+local hits: { Types.Mob } = {}
+local auraTimer, reportTimer = 0, 0
+local lastCount = 0
+
+RunService.Heartbeat:Connect(function(dt)
+	if not SwarmService.Running then
+		return
+	end
+	local mobs, count = SwarmService:GetActiveMobs()
+
+	if showView then
+		for i = 1, count do
+			local mob = mobs[i]
+			local config = Config.Mobs[mob.TypeId]
+			local size = config.HitboxRadius * 2
+			local part = parts[i]
+			if part.Size.X ~= size then
+				part.Size = Vector3.one * size
+			end
+			local color = COLORS[mob.TypeId]
+			if color and part.Color ~= color then
+				part.Color = color
+			end
+			-- Oyuncu kök parçası yerden ~3 stud yukarıda; küpü yere oturt.
+			local p = mob.Position
+			cframes[i] = CFrame.new(p.X, p.Y - 3 + size / 2, p.Z)
+		end
+		for i = count + 1, lastCount do
+			cframes[i] = HIDDEN
+		end
+		local n = math.max(count, lastCount)
+		workspace:BulkMoveTo(
+			table.move(parts, 1, n, 1, {}),
+			table.move(cframes, 1, n, 1, {}),
+			Enum.BulkMoveMode.FireCFrameChanged
+		)
+		lastCount = count
+	end
+
+	if useAura then
+		auraTimer += dt
+		if auraTimer >= AURA_INTERVAL then
+			auraTimer = 0
+			local ctx = SwarmService.Context
+			for _, player in ctx.GetPlayers() do
+				local pos = ctx.GetPlayerPosition(player)
+				if pos then
+					local n = ctx.FindMobsInRadius(pos, AURA_RADIUS, hits)
+					for i = 1, n do
+						ctx.DealDamage(hits[i], AURA_DAMAGE, { Owner = player, SourceId = "debug_aura" })
+					end
+				end
+			end
+		end
+	end
+
+	reportTimer += dt
+	if reportTimer >= REPORT_INTERVAL then
+		reportTimer = 0
+		local perf = SwarmService:TakePerf()
+		print(
+			string.format(
+				"[Swarm] %d mob | tick ort %.2f ms, en kötü %.2f ms (%d tick) | doğan %d, havuzdan yeniden %d",
+				perf.ActiveMobs,
+				perf.TickAvgMs,
+				perf.TickMaxMs,
+				perf.Ticks,
+				perf.Spawned,
+				perf.Reused
+			)
+		)
+	end
+end)

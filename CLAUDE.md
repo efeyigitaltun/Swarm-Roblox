@@ -16,6 +16,8 @@ stylua src             # format
 selene src             # lint
 ```
 
+**Rojo uyarısı (7.7.1, Windows):** `rojo serve` açıkken git dal değiştirmek veya PR birleştirmek bir klasörü kısa süre silebilir ve Rojo çöker (`change_processor.rs` NotFound). Dal değiştirdikten sonra `rojo serve`'i yeniden başlatın ve Studio'da Rojo eklentisinden Disconnect + Connect yapın. Claude dal değiştirmeden önce kullanıcıya haber verir.
+
 PR'a girmeden önce `stylua --check src` ve `selene src` temiz olmalı. Claude'un `.luau` düzenlemelerinden sonra hook bunu otomatik çalıştırır.
 
 ## Klasör yapısı
@@ -26,11 +28,15 @@ src/
     Types.luau             ortak tipler (WeaponConfig, SoulConfig, MobConfig, Stats ...)
     Config/                TÜM denge verisi. Kod yok, sadece veri.
       init.luau            kayıt defteri + doğrulama: Config.Weapons[id], .Passives, .Souls, .Mobs, .Bosses
-      Weapons/  Passives/  Souls/  Mobs/  Bosses/
+      Weapons/  Passives/  Souls/  Mobs/  Bosses/  Waves/
+      Swarm.luau           motor ayarları (TickRate, MaxMobs, doğuş yarıçapı ...)
+      PlayerStats.luau     oyuncu taban statları
   server/                  -> ServerScriptService.Server
     Main.server.luau       tek giriş noktası, servisleri sırayla Init + Start eder
     Core/                  içerik altyapısı: WeaponBase, Behaviors (mob/boss/Soul tanım tipleri), Content (kayıt defteri)
-    Services/              SwarmService, DataService, GachaService, ShopService ...
+    Swarm/                 motor parçaları: MobPool (havuz), WaveDirector (dalga doğuşu)
+    Services/              SwarmService (15 Hz mob döngüsü + Context), DataService, GachaService, ShopService ...
+    Dev/                   sadece Studio'da çalışan hata ayıklama araçları (gerçek oyunda çalışmaz)
     Weapons/  Mobs/  Bosses/  Souls/  içerik davranış modülleri (ID ile adlandırılır)
     Data/                  Schema.luau, Migrations.luau
   client/                  -> StarterPlayerScripts.Client

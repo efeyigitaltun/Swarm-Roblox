@@ -148,14 +148,50 @@ export type SoulConfig = {
 ------------------------------------------------------------------------
 
 -- Sunucuda bir mob: Instance değil, düz tablo.
+-- Tablolar havuzdan gelir: ölen mob silinmez, temizlenip yeniden kullanılır.
+-- Mob tablosunu bir tick'ten sonrasına saklamayın; Alive false olduysa başka bir moba dönüşmüş olabilir.
 export type Mob = {
-	Uid: number,
+	Uid: number, -- her doğuşta yeni ve tekil (ağ kimliği); havuzdan tekrar çıkınca değişir
 	TypeId: string,
 	Position: Vector3,
 	Health: number,
 	MaxHealth: number,
 	TargetUserId: number?,
 	Alive: boolean,
+	SpawnTime: number, -- run saatinde doğduğu an
+	NextContactTime: number, -- bir sonraki temas hasarının en erken zamanı
+	State: { [string]: any }, -- davranış modülünün mob başına verisi; doğuşta temizlenir
+}
+
+-- Bir dalga: StartTime..EndTime arasında aktif. Aynı anda birden fazla dalga aktif olabilir.
+export type WaveEntry = {
+	MobId: string,
+	Weight: number, -- bu dalgada seçilme ağırlığı
+}
+
+export type Wave = {
+	StartTime: number, -- run başından saniye
+	EndTime: number,
+	SpawnsPerSecond: number,
+	MaxAlive: number, -- bu dalganın kendi doğurduğu moblar için üst sınır
+	Mobs: { WaveEntry },
+}
+
+export type WaveSetConfig = {
+	Id: string, -- "waves_test"
+	Waves: { Wave },
+}
+
+-- Swarm motorunun genel ayarları (src/shared/Config/Swarm.luau).
+export type SwarmSettings = {
+	TickRate: number, -- saniyede mob güncellemesi
+	MaxMobs: number, -- sunucudaki canlı mob üst sınırı (havuz boyutu)
+	SpawnRadiusMin: number, -- oyuncudan bu kadar uzakta doğar (stud)
+	SpawnRadiusMax: number,
+	DespawnDistance: number, -- tüm oyunculardan bu kadar uzaklaşan mob geri yakına alınır
+	ContactRange: number, -- mob Hitbox'ına eklenen temas payı (stud)
+	ContactDamageInterval: number, -- aynı mobun iki temas hasarı arası (saniye)
+	DefaultWaveSet: string,
 }
 
 -- Hasarın kaynağı: analitik, krit hesabı ve ödül paylaşımı için.

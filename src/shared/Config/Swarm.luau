@@ -1,0 +1,16 @@
+--!strict
+-- Swarm motorunun genel ayarları. Performans bütçesi CLAUDE.md'de.
+local Types = require(script.Parent.Parent.Types)
+
+local settings: Types.SwarmSettings = {
+	TickRate = 15,
+	MaxMobs = 150,
+	SpawnRadiusMin = 45,
+	SpawnRadiusMax = 60,
+	DespawnDistance = 110,
+	ContactRange = 1.5,
+	ContactDamageInterval = 1,
+	DefaultWaveSet = "waves_test",
+}
+
+return settings
