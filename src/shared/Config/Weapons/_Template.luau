@@ -1,13 +1,16 @@
 --!strict
 -- ŞABLON: yeni silah için bu dosyayı kopyalayın, adını silahın ID'si yapın (weapon_xxx.luau).
--- Bu dosyada sadece veri olur; davranış src/server/Weapons altında.
+-- Bu dosyada sadece veri olur; davranış src/server/Weapons/<aynı id>.luau içinde.
+-- Tam örnek: weapon_kunai.luau
 local Types = require(script.Parent.Parent.Parent.Types)
 
 local config: Types.WeaponConfig = {
 	Id = "weapon_template",
 	DisplayNameKey = "Weapon.Template.Name",
+	DescriptionKey = "Weapon.Template.Desc",
 	ModelName = "WeaponTemplate",
 	IconAssetId = "rbxassetid://0",
+	IsStarter = false,
 	MaxLevel = 3,
 	Levels = {
 		{ Damage = 10, Cooldown = 1.0, Projectiles = 1, Range = 30 },

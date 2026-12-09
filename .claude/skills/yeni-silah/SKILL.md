@@ -19,16 +19,16 @@ Kullanıcıdan şunları al, eksik olanlar için makul varsayılan koy ve sonund
 ## Adımlar
 
 1. **Config**: `src/shared/Config/Weapons/_Template.luau` dosyasını `src/shared/Config/Weapons/<id>.luau` olarak kopyala. `Id` dosya adıyla birebir aynı olmalı. Tüm sayılar buraya; `Levels` dizisinin uzunluğu `MaxLevel` ile aynı.
-2. **Davranış**: `src/server/Weapons/_Template.luau` dosyasını `src/server/Weapons/<id>.luau` olarak kopyala, `WEAPON_ID`'yi değiştir. `Tick` içinde:
-   - sayıları `self:GetLevelData()`'dan oku, koda sabit sayı yazma;
-   - hedefi uzamsal ızgaradan bul, tüm mobları tarama;
-   - hasarı sunucu hasar API'si ile ver (F1-6); istemciden hasar değeri alma;
-   - mermi için Instance yaratma, havuzdan al;
-   - döngüde tablo yaratma.
-3. **Evrim**: `EvolvesInto` verdiysen o silahın Config ve davranış dosyası da var olmalı. `EvolvesWith`'teki pasif kart `src/shared/Config/Passives/` altında var olmalı.
+2. **Davranış**: `src/server/Weapons/_Template.luau` dosyasını `src/server/Weapons/<id>.luau` olarak kopyala ve `Id`'yi değiştir. Tam örnek: `weapon_kunai.luau`. Bekleme süresi, AttackSpeed, seviye, yükseltme ve evrimi `WeaponBase` yapar; sen sadece `Fire(weapon, ctx, level, stats)` yazarsın:
+   - sayıları `level` (Config'teki o seviyenin satırı) ve `stats`'tan oku, koda denge sayısı yazma;
+   - motora sadece `ctx` ile eriş: hedef `ctx.FindNearestMob` / `ctx.FindMobsInRadius`, hasar `ctx.DealDamage`, mermi `ctx.SpawnProjectile`. Servis require etme;
+   - kaynak olarak `weapon.Source` ver;
+   - Instance yaratma, döngüde tablo yaratma (`FindMobsInRadius` için modül seviyesinde tek bir `out` tablosu tut);
+   - ateş ettiysen `true`, hedef yoksa `false` döndür (false bekleme süresini başlatmaz).
+3. **Evrim**: `EvolvesWith` ve `EvolvesInto` birlikte verilir. Evrim silahının da Config'i (`IsEvolution = true`) ve davranışı olmalı; `EvolvesWith`'teki kart `src/shared/Config/Passives/` altında olmalı. Örnek: `weapon_kunai` -> `weapon_kunai_storm`, kart `passive_swift_feet`. Config yükleyicisi eksik bağlantıda açılışta hata verir.
 4. **Lokalizasyon**: `DisplayNameKey` = `Weapon.<PascalAd>.Name`. Metni koda gömme.
 5. **Kontrol**: `stylua src` ve `selene src` çalıştır, hata kalmasın. `rojo build -o Swarm.rbxl` hatasız olmalı.
-6. **Test**: Studio MCP bağlıysa Play modunda silahı oyuncuya ver, `get_console_output` ile hata olmadığını gör.
+6. **Test**: Studio MCP bağlıysa (`rojo serve` açık) Play başlat, konsolda `[Server] İçerik yüklendi` satırını ve `[Config]`/`[Content]` hatası olmadığını gör. Sonra `execute_luau` (Server) ile sahte bir `ctx` kurup `WeaponBase.new("<id>", oyuncu, 1)` ile birkaç saniyelik `:Tick` döngüsü çalıştır; mermi sayısını ve hasarı Config'le karşılaştır.
 
 ## Bitirirken
 

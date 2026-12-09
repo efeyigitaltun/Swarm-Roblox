@@ -1,25 +1,135 @@
 --!strict
--- Config kayıt defteri: klasördeki tüm içerik modüllerini ID'leriyle yükler.
+-- Config kayıt defteri: klasördeki tüm içerik modüllerini ID'leriyle yükler ve doğrular.
 -- Adı "_" ile başlayan modüller (şablonlar) atlanır.
+-- Hatalı bir Config oyunu açılışta durdurur: hata mesajı hangi dosyanın neden bozuk olduğunu söyler.
 local Types = require(script.Parent.Types)
 
-local function loadFolder<T>(folder: Instance): { [string]: T }
-	local registry: { [string]: T } = {}
+local RARITIES = { Common = true, Rare = true, Epic = true, Legendary = true, Mythic = true }
+
+local function fail(id: string, message: string): never
+	error(`[Config] {id}: {message}`, 0)
+end
+
+local function loadFolder(folder: Instance, prefix: string): { [string]: any }
+	local registry: { [string]: any } = {}
 	for _, child in folder:GetChildren() do
 		if child:IsA("ModuleScript") and string.sub(child.Name, 1, 1) ~= "_" then
 			local data = (require :: any)(child)
-			assert(data.Id == child.Name, `Config ID dosya adıyla aynı olmalı: {child:GetFullName()}`)
-			assert(registry[data.Id] == nil, `Tekrarlanan ID: {data.Id}`)
+			if type(data) ~= "table" then
+				fail(child.Name, "modül tablo döndürmeli")
+			end
+			if data.Id ~= child.Name then
+				fail(child.Name, `Id ("{data.Id}") dosya adıyla aynı olmalı`)
+			end
+			if string.sub(data.Id, 1, #prefix) ~= prefix then
+				fail(data.Id, `ID "{prefix}" ile başlamalı`)
+			end
+			if registry[data.Id] ~= nil then
+				fail(data.Id, "tekrarlanan ID")
+			end
 			registry[data.Id] = data
 		end
 	end
 	return registry
 end
 
+local function validateWeapon(w: Types.WeaponConfig)
+	if #w.Levels ~= w.MaxLevel then
+		fail(w.Id, `Levels uzunluğu ({#w.Levels}) MaxLevel ({w.MaxLevel}) ile aynı olmalı`)
+	end
+	for i, level in w.Levels do
+		if level.Cooldown <= 0 then
+			fail(w.Id, `Levels[{i}].Cooldown 0'dan büyük olmalı`)
+		end
+		if level.Projectiles < 1 then
+			fail(w.Id, `Levels[{i}].Projectiles en az 1 olmalı`)
+		end
+	end
+end
+
+local function validateSoul(s: Types.SoulConfig)
+	if not RARITIES[s.Rarity] then
+		fail(s.Id, `geçersiz Rarity "{s.Rarity}"`)
+	end
+	if #s.Tiers ~= #s.ShardCostPerTier then
+		fail(s.Id, "Tiers ve ShardCostPerTier aynı uzunlukta olmalı")
+	end
+end
+
+local function validatePassive(p: Types.PassiveCardConfig)
+	if p.MaxLevel < 1 then
+		fail(p.Id, "MaxLevel en az 1 olmalı")
+	end
+	if next(p.StatPerLevel) == nil then
+		fail(p.Id, "StatPerLevel boş olamaz")
+	end
+end
+
+local function validateMob(m: Types.MobConfig)
+	if m.MaxHealth <= 0 or m.HitboxRadius <= 0 then
+		fail(m.Id, "MaxHealth ve HitboxRadius 0'dan büyük olmalı")
+	end
+end
+
+local function validateBoss(b: Types.BossConfig)
+	if b.Kind ~= "MidBoss" and b.Kind ~= "MainBoss" then
+		fail(b.Id, `geçersiz Kind "{b.Kind}"`)
+	end
+	local attackIds: { [string]: boolean } = {}
+	for _, attack in b.Attacks do
+		attackIds[attack.Id] = true
+	end
+	local previous = math.huge
+	for i, phase in b.Phases do
+		if phase.HealthPercent >= previous then
+			fail(b.Id, "Phases HealthPercent'e göre azalan sırada olmalı")
+		end
+		previous = phase.HealthPercent
+		for _, attackId in phase.Attacks do
+			if not attackIds[attackId] then
+				fail(b.Id, `Phases[{i}] bilinmeyen saldırı "{attackId}"`)
+			end
+		end
+	end
+end
+
+local Weapons = loadFolder(script.Weapons, "weapon_") :: { [string]: Types.WeaponConfig }
+local Passives = loadFolder(script.Passives, "passive_") :: { [string]: Types.PassiveCardConfig }
+local Souls = loadFolder(script.Souls, "soul_") :: { [string]: Types.SoulConfig }
+local Mobs = loadFolder(script.Mobs, "mob_") :: { [string]: Types.MobConfig }
+local Bosses = loadFolder(script.Bosses, "boss_") :: { [string]: Types.BossConfig }
+
+for _, w in Weapons do
+	validateWeapon(w)
+	if w.EvolvesWith and not Passives[w.EvolvesWith] then
+		fail(w.Id, `EvolvesWith "{w.EvolvesWith}" diye bir pasif kart yok`)
+	end
+	if w.EvolvesInto and not Weapons[w.EvolvesInto] then
+		fail(w.Id, `EvolvesInto "{w.EvolvesInto}" diye bir silah yok`)
+	end
+	if (w.EvolvesWith == nil) ~= (w.EvolvesInto == nil) then
+		fail(w.Id, "EvolvesWith ve EvolvesInto birlikte verilmeli")
+	end
+end
+for _, p in Passives do
+	validatePassive(p)
+end
+for _, s in Souls do
+	validateSoul(s)
+end
+for _, m in Mobs do
+	validateMob(m)
+end
+for _, b in Bosses do
+	validateBoss(b)
+end
+
 local Config = {
-	Weapons = loadFolder(script.Weapons) :: { [string]: Types.WeaponConfig },
-	Souls = loadFolder(script.Souls) :: { [string]: Types.SoulConfig },
-	Mobs = loadFolder(script.Mobs) :: { [string]: Types.MobConfig },
+	Weapons = Weapons,
+	Passives = Passives,
+	Souls = Souls,
+	Mobs = Mobs,
+	Bosses = Bosses,
 }
 
-return Config
+return table.freeze(Config)

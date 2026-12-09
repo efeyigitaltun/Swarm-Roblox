@@ -3,7 +3,12 @@
 -- Yeni servis eklerken SERVICE_ORDER listesine ekleyin.
 local ServerScriptService = game:GetService("ServerScriptService")
 
-local Services = ServerScriptService.Server.Services
+local Server = ServerScriptService.Server
+local Services = Server.Services
+
+-- İçerik önce yüklenir: hatalı bir Config veya eksik davranış modülü oyunu burada durdurur.
+require(Server.Core.Content)
+print("[Server] İçerik yüklendi")
 
 local SERVICE_ORDER = {
 	"DataService", -- önce veri: diğer servisler profile ihtiyaç duyar
