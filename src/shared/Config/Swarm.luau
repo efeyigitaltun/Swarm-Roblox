@@ -10,6 +10,9 @@ local settings: Types.SwarmSettings = {
 	DespawnDistance = 110,
 	ContactRange = 1.5,
 	ContactDamageInterval = 1,
+	GridCellSize = 5,
+	SeparationStrength = 1,
+	SeparationIterations = 3,
 	DefaultWaveSet = "waves_test",
 }
 
