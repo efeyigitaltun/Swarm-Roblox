@@ -1,0 +1,19 @@
+--!strict
+-- Oyuncunun taban statları. Kart, ekipman ve Soul bonusları bunun üstüne eklenir (F1-8).
+local Types = require(script.Parent.Parent.Types)
+
+local base: Types.Stats = {
+	MaxHealth = 100,
+	Damage = 0, -- bonus çarpanı: 0.1 = +%10
+	AttackSpeed = 0,
+	MoveSpeed = 0,
+	CritChance = 0.05,
+	CritDamage = 1.5,
+	DamageReduction = 0,
+	PickupRange = 8,
+	Luck = 0,
+	ProjectileCount = 0,
+	Area = 0,
+}
+
+return table.freeze(base)

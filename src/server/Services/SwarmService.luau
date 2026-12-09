@@ -1,15 +1,345 @@
 --!strict
--- Mob spawn, 15 Hz sunucu döngüsü, uzamsal ızgara ve mob ağ paketleri.
-local SwarmService = {
-	Name = "SwarmService",
+-- Swarm motoru: mob havuzu, sabit adımlı sunucu döngüsü (varsayılan 15 Hz), dalga doğuşu,
+-- mob hareketi ve temas hasarı. İçerik modüllerine verilen Context burada doldurulur.
+--
+-- Bu sürümde (F1-2) bilinçli olarak basit tutulanlar:
+--   * Hedef arama tüm mobları tarar -> F1-3 uzamsal ızgara ile değişecek.
+--   * İstemciye mob konumu gönderilmez -> F1-4 ağ paketleri.
+--   * SpawnProjectile yok, hasar kriti yok -> F1-6.
+--   * Statlar sadece taban değer -> F1-8.
+--   * Run, ilk oyuncu gelince otomatik başlar -> F1-9 / F2-4 run akışı.
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local ServerScriptService = game:GetService("ServerScriptService")
+
+local Config = require(ReplicatedStorage.Shared.Config)
+local Types = require(ReplicatedStorage.Shared.Types)
+local Content = require(ServerScriptService.Server.Core.Content)
+local MobPool = require(ServerScriptService.Server.Swarm.MobPool)
+local WaveDirector = require(ServerScriptService.Server.Swarm.WaveDirector)
+
+local SETTINGS = Config.Swarm
+local STEP = 1 / SETTINGS.TickRate
+local PLAYER_RADIUS = 1 -- karakter gövdesinin yaklaşık yarıçapı (stud)
+local MAX_STEPS_PER_FRAME = 3 -- sunucu takılırsa bir karede en fazla bu kadar tick yetiştir
+
+export type KilledCallback = (mob: Types.Mob, source: Types.DamageSource) -> ()
+
+export type Perf = {
+	ActiveMobs: number,
+	TickAvgMs: number,
+	TickMaxMs: number,
+	Ticks: number,
+	Reused: number,
+	Spawned: number,
 }
 
+local SwarmService = {
+	Name = "SwarmService",
+	Running = false,
+}
+
+-- Run durumu ------------------------------------------------------------------------
+local pool = MobPool.new(SETTINGS.MaxMobs)
+local director: WaveDirector.WaveDirector? = nil
+local waveOf: { [Types.Mob]: number } = {}
+local runTime = 0
+local accumulator = 0
+local random = Random.new()
+local killedCallbacks: { KilledCallback } = {}
+
+-- Her tick yeniden doldurulan, tekrar kullanılan tablolar (döngüde tablo yaratmamak için).
+local runPlayers: { Player } = {}
+local playerPositions: { [Player]: Vector3 } = {}
+
+-- Performans ölçümü (son pencere)
+local perfTotal, perfMax, perfTicks = 0, 0, 0
+
+-- Yardımcılar --------------------------------------------------------------------------
+local function refreshPlayers()
+	table.clear(runPlayers)
+	table.clear(playerPositions)
+	for _, player in Players:GetPlayers() do
+		local character = player.Character
+		local root = character and character:FindFirstChild("HumanoidRootPart")
+		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+		if root and root:IsA("BasePart") and humanoid and humanoid.Health > 0 then
+			table.insert(runPlayers, player)
+			playerPositions[player] = root.Position
+		end
+	end
+end
+
+local function nearestPlayer(position: Vector3): (Player?, Vector3?, number)
+	local best: Player? = nil
+	local bestPos: Vector3? = nil
+	local bestDistance = math.huge
+	for _, player in runPlayers do
+		local pos = playerPositions[player]
+		local dx, dz = pos.X - position.X, pos.Z - position.Z
+		local d = math.sqrt(dx * dx + dz * dz)
+		if d < bestDistance then
+			best, bestPos, bestDistance = player, pos, d
+		end
+	end
+	return best, bestPos, bestDistance
+end
+
+local function ringPosition(center: Vector3): Vector3
+	local angle = random:NextNumber() * math.pi * 2
+	local radius = random:NextNumber(SETTINGS.SpawnRadiusMin, SETTINGS.SpawnRadiusMax)
+	return Vector3.new(center.X + math.cos(angle) * radius, center.Y, center.Z + math.sin(angle) * radius)
+end
+
+local function removeMob(mob: Types.Mob)
+	local wave = waveOf[mob]
+	if wave and director then
+		director:OnMobRemoved(wave)
+	end
+	waveOf[mob] = nil
+	pool:Despawn(mob)
+end
+
+local function killMob(mob: Types.Mob, source: Types.DamageSource)
+	for _, callback in killedCallbacks do
+		task.spawn(callback, mob, source)
+	end
+	-- TODO (F1-7): XP orb'u ve altın düşürme.
+	removeMob(mob)
+end
+
+-- Context: içerik modüllerinin motora tek erişim yolu -----------------------------------
+local warnedProjectile = false
+
+local ctx: Types.Context = {
+	FindNearestMob = function(position, range)
+		-- TODO (F1-3): uzamsal ızgara.
+		local best: Types.Mob? = nil
+		local bestDistance = range
+		local active = pool.Active
+		for i = 1, pool.ActiveCount do
+			local mob = active[i]
+			local d = (mob.Position - position).Magnitude
+			if d <= bestDistance then
+				best, bestDistance = mob, d
+			end
+		end
+		return best
+	end,
+	FindMobsInRadius = function(position, radius, out)
+		table.clear(out)
+		local active = pool.Active
+		local count = 0
+		for i = 1, pool.ActiveCount do
+			local mob = active[i]
+			if (mob.Position - position).Magnitude <= radius then
+				count += 1
+				out[count] = mob
+			end
+		end
+		return count
+	end,
+	DealDamage = function(mob, baseDamage, source)
+		if not mob.Alive then
+			return 0
+		end
+		-- TODO (F1-6): krit ve stat çarpanları burada uygulanacak.
+		local damage = math.max(baseDamage, 0)
+		mob.Health -= damage
+		if mob.Health <= 0 then
+			killMob(mob, source)
+		end
+		return damage
+	end,
+	DamagePlayer = function(player, baseDamage, _source)
+		local character = player.Character
+		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+		if humanoid == nil or humanoid.Health <= 0 then
+			return
+		end
+		local reduction = math.clamp(Config.PlayerStats.DamageReduction, 0, 0.9)
+		humanoid:TakeDamage(baseDamage * (1 - reduction))
+	end,
+	SpawnProjectile = function(_spec, _source)
+		if not warnedProjectile then
+			warnedProjectile = true
+			warn("[Swarm] SpawnProjectile henüz yok (F1-6). Mermi atılmadı.")
+		end
+	end,
+	GetStats = function(_player)
+		return Config.PlayerStats -- TODO (F1-8): kart + ekipman + Soul
+	end,
+	GetPlayerPosition = function(player)
+		return playerPositions[player]
+	end,
+	GetPlayers = function()
+		return runPlayers
+	end,
+	Now = function()
+		return runTime
+	end,
+}
+
+-- Doğuş --------------------------------------------------------------------------------
+local function spawnFromWave(mobId: string, waveIndex: number): boolean
+	if pool:IsFull() or #runPlayers == 0 then
+		return false
+	end
+	local anchor = runPlayers[random:NextInteger(1, #runPlayers)]
+	local config = Config.Mobs[mobId]
+	local mob = pool:Spawn(mobId, ringPosition(playerPositions[anchor]), config.MaxHealth, runTime)
+	if mob == nil then
+		return false
+	end
+	waveOf[mob] = waveIndex
+	return true
+end
+
+-- Tick ---------------------------------------------------------------------------------
+local function chase(mob: Types.Mob, config: Types.MobConfig, dt: number)
+	local target, targetPos, distance = nearestPlayer(mob.Position)
+	if target == nil or targetPos == nil then
+		return
+	end
+	mob.TargetUserId = target.UserId
+	-- Oyuncunun içine girmesin: Hitbox kenarı oyuncuya değince durur. (Mobların birbirini itmesi F1-3.)
+	local remaining = distance - config.HitboxRadius - PLAYER_RADIUS
+	if remaining > 1e-3 then
+		local step = math.min(config.MoveSpeed * dt, remaining) / distance
+		local p = mob.Position
+		mob.Position = Vector3.new(p.X + (targetPos.X - p.X) * step, targetPos.Y, p.Z + (targetPos.Z - p.Z) * step)
+	end
+end
+
+local function tick(dt: number)
+	runTime += dt
+	refreshPlayers()
+	if #runPlayers == 0 then
+		return
+	end
+
+	local activeDirector = director
+	if activeDirector then
+		activeDirector:Step(runTime, dt, spawnFromWave)
+	end
+
+	local active = pool.Active
+	local i = pool.ActiveCount
+	while i >= 1 do
+		local mob = active[i]
+		local config = Config.Mobs[mob.TypeId]
+		local behavior = Content.Mobs[mob.TypeId]
+		if behavior then
+			behavior.Tick(mob, mob.State, config, ctx, dt)
+		else
+			chase(mob, config, dt)
+		end
+
+		local target, targetPos, distance = nearestPlayer(mob.Position)
+		if target and targetPos then
+			if distance > SETTINGS.DespawnDistance then
+				-- Çok geride kaldı: silmek yerine oyuncunun etrafına geri al.
+				mob.Position = ringPosition(targetPos)
+			elseif distance <= config.HitboxRadius + SETTINGS.ContactRange and runTime >= mob.NextContactTime then
+				mob.NextContactTime = runTime + SETTINGS.ContactDamageInterval
+				ctx.DamagePlayer(target, config.ContactDamage, { Owner = nil, SourceId = mob.TypeId })
+			end
+		end
+		-- Davranış veya hasar mobu öldürmüş olabilir; dizi kaydı, geri sayım güvenli.
+		i -= 1
+		if i > pool.ActiveCount then
+			i = pool.ActiveCount
+		end
+	end
+end
+
+local function onSimulation(frameDt: number)
+	if not SwarmService.Running then
+		return
+	end
+	accumulator = math.min(accumulator + frameDt, STEP * MAX_STEPS_PER_FRAME)
+	while accumulator >= STEP do
+		accumulator -= STEP
+		local started = os.clock()
+		tick(STEP)
+		local elapsed = os.clock() - started
+		perfTotal += elapsed
+		perfTicks += 1
+		if elapsed > perfMax then
+			perfMax = elapsed
+		end
+	end
+end
+
+-- Herkese açık API -------------------------------------------------------------------------
+SwarmService.Context = ctx
+
+function SwarmService.StartRun(self: typeof(SwarmService), waveSetId: string?)
+	self:StopRun()
+	director = WaveDirector.new(waveSetId or SETTINGS.DefaultWaveSet)
+	runTime = 0
+	accumulator = 0
+	self.Running = true
+	print(`[Swarm] Run başladı: {waveSetId or SETTINGS.DefaultWaveSet}, en fazla {SETTINGS.MaxMobs} mob`)
+end
+
+function SwarmService.StopRun(self: typeof(SwarmService))
+	if not self.Running then
+		return
+	end
+	self.Running = false
+	pool:Clear()
+	table.clear(waveOf)
+	director = nil
+	print("[Swarm] Run durdu")
+end
+
+-- Canlı moblar: dizi ve geçerli uzunluk. Dizi tick'ler arasında değişir, saklamayın.
+function SwarmService.GetActiveMobs(_self: typeof(SwarmService)): ({ Types.Mob }, number)
+	return pool.Active, pool.ActiveCount
+end
+
+function SwarmService.OnMobKilled(_self: typeof(SwarmService), callback: KilledCallback)
+	table.insert(killedCallbacks, callback)
+end
+
+-- Son çağrıdan beri ölçülen tick süreleri; çağrı pencereyi sıfırlar.
+function SwarmService.TakePerf(_self: typeof(SwarmService)): Perf
+	local perf: Perf = {
+		ActiveMobs = pool.ActiveCount,
+		TickAvgMs = perfTicks > 0 and perfTotal / perfTicks * 1000 or 0,
+		TickMaxMs = perfMax * 1000,
+		Ticks = perfTicks,
+		Reused = pool.Reused,
+		Spawned = pool.NextUid,
+	}
+	perfTotal, perfMax, perfTicks = 0, 0, 0
+	return perf
+end
+
 function SwarmService:Init()
-	-- Diğer servislere bağlanmadan önceki kurulum (Remote oluşturma, Config okuma).
+	RunService.PostSimulation:Connect(onSimulation)
 end
 
 function SwarmService:Start()
-	-- Tüm servisler Init olduktan sonra çalışır. Döngüler ve bağlantılar burada başlar.
+	-- Prototip: ilk oyuncu gelince run başlar, son oyuncu çıkınca durur. (F1-9 / F2-4 değiştirecek)
+	if workspace:GetAttribute("SwarmAutoRun") == false then
+		return
+	end
+	local function onPlayersChanged()
+		local count = #Players:GetPlayers()
+		if count > 0 and not self.Running then
+			self:StartRun()
+		elseif count == 0 and self.Running then
+			self:StopRun()
+		end
+	end
+	Players.PlayerAdded:Connect(onPlayersChanged)
+	Players.PlayerRemoving:Connect(function()
+		task.defer(onPlayersChanged)
+	end)
+	onPlayersChanged()
 end
 
 return SwarmService

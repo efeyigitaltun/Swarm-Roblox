@@ -98,6 +98,9 @@ local Passives = loadFolder(script.Passives, "passive_") :: { [string]: Types.Pa
 local Souls = loadFolder(script.Souls, "soul_") :: { [string]: Types.SoulConfig }
 local Mobs = loadFolder(script.Mobs, "mob_") :: { [string]: Types.MobConfig }
 local Bosses = loadFolder(script.Bosses, "boss_") :: { [string]: Types.BossConfig }
+local Waves = loadFolder(script.Waves, "waves_") :: { [string]: Types.WaveSetConfig }
+local Swarm = require(script.Swarm) :: Types.SwarmSettings
+local PlayerStats = require(script.PlayerStats) :: Types.Stats
 
 for _, w in Weapons do
 	validateWeapon(w)
@@ -123,6 +126,30 @@ end
 for _, b in Bosses do
 	validateBoss(b)
 end
+for _, waveSet in Waves do
+	for i, wave in waveSet.Waves do
+		if wave.EndTime <= wave.StartTime then
+			fail(waveSet.Id, `Waves[{i}] EndTime StartTime'dan büyük olmalı`)
+		end
+		if #wave.Mobs == 0 then
+			fail(waveSet.Id, `Waves[{i}] en az bir mob içermeli`)
+		end
+		for _, entry in wave.Mobs do
+			if Mobs[entry.MobId] == nil then
+				fail(waveSet.Id, `Waves[{i}] bilinmeyen mob "{entry.MobId}"`)
+			end
+			if entry.Weight <= 0 then
+				fail(waveSet.Id, `Waves[{i}] "{entry.MobId}" Weight 0'dan büyük olmalı`)
+			end
+		end
+	end
+end
+if Waves[Swarm.DefaultWaveSet] == nil then
+	fail("Swarm", `DefaultWaveSet "{Swarm.DefaultWaveSet}" diye bir dalga tablosu yok`)
+end
+if Swarm.SpawnRadiusMax < Swarm.SpawnRadiusMin then
+	fail("Swarm", "SpawnRadiusMax, SpawnRadiusMin'den küçük olamaz")
+end
 
 local Config = {
 	Weapons = Weapons,
@@ -130,6 +157,9 @@ local Config = {
 	Souls = Souls,
 	Mobs = Mobs,
 	Bosses = Bosses,
+	Waves = Waves,
+	Swarm = Swarm,
+	PlayerStats = PlayerStats,
 }
 
 return table.freeze(Config)
