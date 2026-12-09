@@ -151,6 +151,7 @@ export type SoulConfig = {
 -- Tablolar havuzdan gelir: ölen mob silinmez, temizlenip yeniden kullanılır.
 -- Mob tablosunu bir tick'ten sonrasına saklamayın; Alive false olduysa başka bir moba dönüşmüş olabilir.
 export type Mob = {
+	Slot: number, -- havuzdaki kalıcı yeri (1..MaxMobs); ağ paketlerinde mobu bu tanımlar
 	Uid: number, -- her doğuşta yeni ve tekil (ağ kimliği); havuzdan tekrar çıkınca değişir
 	TypeId: string,
 	Position: Vector3,
