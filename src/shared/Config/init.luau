@@ -158,6 +158,12 @@ end
 if Swarm.SeparationStrength < 0 or Swarm.SeparationStrength > 1 then
 	fail("Swarm", "SeparationStrength 0 ile 1 arasında olmalı")
 end
+if Swarm.MaxRenderedMobs < 1 or Swarm.MaxRenderedMobs % 1 ~= 0 then
+	fail("Swarm", "MaxRenderedMobs pozitif tam sayı olmalı")
+end
+if Swarm.RenderRefreshInterval <= 0 then
+	fail("Swarm", "RenderRefreshInterval 0'dan büyük olmalı")
+end
 if Swarm.SpawnRadiusMax < Swarm.SpawnRadiusMin then
 	fail("Swarm", "SpawnRadiusMax, SpawnRadiusMin'den küçük olamaz")
 end

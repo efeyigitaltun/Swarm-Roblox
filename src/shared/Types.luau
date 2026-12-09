@@ -196,6 +196,10 @@ export type SwarmSettings = {
 	SeparationStrength: number, -- 0..1: bir geçişte çakışmanın ne kadarı çözülür (1 = tamamı)
 	SeparationIterations: number, -- tick başına itişme geçişi sayısı (kalabalıkta sıkışmayı azaltır)
 	DefaultWaveSet: string,
+	-- İstemci çizimi (MobRenderer)
+	MaxRenderedMobs: number, -- istemci başına aynı anda çizilen en fazla mob; en yakınlar önce
+	RenderRefreshInterval: number, -- hangi mobların çizileceği kaç saniyede bir yeniden seçilir
+	AnimationDistance: number, -- bu mesafeden (stud) uzaktaki moblarda animasyon kapalı
 }
 
 -- Hasarın kaynağı: analitik, krit hesabı ve ödül paylaşımı için.

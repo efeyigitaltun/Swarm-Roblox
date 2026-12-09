@@ -14,6 +14,9 @@ local settings: Types.SwarmSettings = {
 	SeparationStrength = 1,
 	SeparationIterations = 3,
 	DefaultWaveSet = "waves_test",
+	MaxRenderedMobs = 120,
+	RenderRefreshInterval = 0.2,
+	AnimationDistance = 40,
 }
 
 return settings

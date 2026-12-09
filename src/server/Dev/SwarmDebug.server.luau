@@ -1,13 +1,13 @@
 --!strict
 -- Sadece Studio: Swarm motorunu gözle görmek için hata ayıklama görünümü.
--- Gerçek istemci çizimi (MobRenderer, F1-5) gelene kadar mobları sunucuda basit küplerle gösterir.
+-- İstemci artık mobları MobRenderer ile çizer; sunucu küpleri sadece karşılaştırma için, varsayılan kapalı.
 --
 --   * Küpler run başında bir kez yaratılır ve yeniden kullanılır (havuz mantığı).
 --   * Oyuncunun etrafındaki mobları yavaşça öldüren bir "test aurası" var; ölen mobun
 --     havuza dönüp yeniden doğduğunu görmek için.
 --   * Her 5 saniyede Output'a mob sayısı ve tick süresi yazar.
 --
--- Kapatmak için Workspace attribute'ları: SwarmDebugView = false, SwarmDebugAura = false.
+-- Workspace attribute'ları: SwarmDebugView = true sunucu küplerini açar, SwarmDebugAura = false aurayı kapatır.
 -- Bu dosya mimari kuralların istisnasıdır ve gerçek oyunda çalışmaz (RunService:IsStudio()).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -31,7 +31,7 @@ local COLORS: { [string]: Color3 } = {
 	mob_dasher = Color3.fromRGB(220, 70, 70),
 }
 
-local showView = workspace:GetAttribute("SwarmDebugView") ~= false
+local showView = workspace:GetAttribute("SwarmDebugView") == true
 local useAura = workspace:GetAttribute("SwarmDebugAura") ~= false
 
 -- Küp havuzu ----------------------------------------------------------------------------
