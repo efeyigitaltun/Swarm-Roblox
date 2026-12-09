@@ -1,0 +1,11 @@
+[package]
+name = "efeyigitaltun/swarm"
+version = "0.1.0"
+registry = "https://github.com/UpliftGames/wally-index"
+realm = "shared"
+private = true
+
+# Paket eklerken sürümü sabitleyin: Paket = "yazar/paket@1.2.3"
+[dependencies]
+
+[server-dependencies]

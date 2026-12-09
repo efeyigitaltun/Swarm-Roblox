@@ -1,0 +1,7 @@
+std = "roblox"
+exclude = ["Packages/**", "ServerPackages/**"]
+
+[lints]
+unused_variable = "warn"
+shadowing = "warn"
+global_usage = "deny"

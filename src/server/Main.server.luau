@@ -1,0 +1,32 @@
+--!strict
+-- Sunucunun tek giriş noktası. Servisler burada, sabit sırayla başlatılır.
+-- Yeni servis eklerken SERVICE_ORDER listesine ekleyin.
+local ServerScriptService = game:GetService("ServerScriptService")
+
+local Services = ServerScriptService.Server.Services
+
+local SERVICE_ORDER = {
+	"DataService", -- önce veri: diğer servisler profile ihtiyaç duyar
+	"ShopService",
+	"GachaService",
+	"SwarmService",
+}
+
+local loaded = {}
+for _, name in SERVICE_ORDER do
+	local module = Services:FindFirstChild(name)
+	assert(module and module:IsA("ModuleScript"), `Servis bulunamadı: {name}`)
+	local service = (require :: any)(module)
+	service:Init()
+	table.insert(loaded, service)
+	print(`[Server] {name} Init`)
+end
+
+for _, service in loaded do
+	task.spawn(function()
+		service:Start()
+	end)
+	print(`[Server] {service.Name} Start`)
+end
+
+print("[Server] Tüm servisler hazır")

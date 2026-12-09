@@ -1,0 +1,20 @@
+# Wally paketleri (wally install ile gelir)
+Packages/
+ServerPackages/
+
+# Rojo / Studio çıktıları
+sourcemap.json
+*.rbxl
+*.rbxlx
+*.rbxl.lock
+*.rbxlx.lock
+
+# Selene'nin indirdiği Roblox std dosyası
+roblox.yml
+
+# Kişisel Claude ayarları
+.claude/settings.local.json
+
+# Sistem
+.DS_Store
+Thumbs.db

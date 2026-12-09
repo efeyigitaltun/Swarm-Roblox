@@ -1,0 +1,112 @@
+# Swarm
+
+Roblox için anime temalı, co-op (1–4 oyuncu) swarm survivor oyunu. Oyuncular dalga dalga gelen yüzlerce moba karşı otomatik ateş eden silahlarla hayatta kalır, seviye atlayınca kart seçer, run sonunda altın ve chest kazanır. Meta: Soul gacha, ekipman, pasif ağaç, Endless Night modu.
+
+Ekip: Kişi 1 (sistem mimarı, motor/ağ/kayıt/ekonomi), Kişi 2 (içerik: silah, kart, mob, boss, Soul, denge), Kişi 3 (model, UI, VFX). Bu dosya herkesin ve herkesin Claude'unun ortak kural kitabıdır.
+
+## Komutlar
+
+```
+rokit install          # rokit.toml'daki araçları kurar (Rojo, Wally, StyLua, Selene)
+wally install          # paketleri Packages/ ve ServerPackages/ altına indirir
+rojo serve             # Studio'daki Rojo eklentisiyle canlı senkron
+rojo build -o Swarm.rbxl
+rojo sourcemap -o sourcemap.json   # luau-lsp için
+stylua src             # format
+selene src             # lint
+```
+
+PR'a girmeden önce `stylua --check src` ve `selene src` temiz olmalı. Claude'un `.luau` düzenlemelerinden sonra hook bunu otomatik çalıştırır.
+
+## Klasör yapısı
+
+```
+src/
+  shared/                  -> ReplicatedStorage.Shared (sunucu + istemci)
+    Types.luau             ortak tipler (WeaponConfig, SoulConfig, MobConfig, Stats ...)
+    Config/                TÜM denge verisi. Kod yok, sadece veri.
+      init.luau            kayıt defteri: Config.Weapons[id], Config.Souls[id], Config.Mobs[id]
+      Weapons/  Souls/  Mobs/  Passives/
+  server/                  -> ServerScriptService.Server
+    Main.server.luau       tek giriş noktası, servisleri sırayla Init + Start eder
+    Services/              SwarmService, DataService, GachaService, ShopService ...
+    Weapons/  Souls/  Mobs/  içerik davranış modülleri (ID ile adlandırılır)
+    Data/                  Schema.luau, Migrations.luau
+  client/                  -> StarterPlayerScripts.Client
+    Main.client.luau       tek giriş noktası, controller'ları sırayla başlatır
+    Controllers/           MobRenderer, UIController ...
+assets/                    -> ReplicatedStorage.Assets (Kişi 3'ün .rbxm modelleri)
+Packages/, ServerPackages/ Wally çıktısı, git'e girmez
+```
+
+Her içerik klasöründe bir `_Template.luau` vardır. Yeni içerik bu şablon kopyalanarak eklenir; `_` ile başlayan modülleri Config yükleyicisi atlar.
+
+## İsimlendirme
+
+- **İçerik ID'si**: küçük harf, snake_case, tip önekli: `weapon_kunai`, `soul_crow_ninja`, `mob_slime`, `boss_oni_king`, `passive_swift_feet`, `item_ring_xxx`. ID bir kez yayınlandıktan sonra **asla değişmez** (oyuncu kayıtları ID ile tutulur).
+- **İçerik dosyaları**: dosya adı = ID (`src/shared/Config/Weapons/weapon_kunai.luau`, `src/server/Weapons/weapon_kunai.luau`). Config yükleyicisi `Id == dosya adı` kontrol eder.
+- **Servis / controller / genel modül**: PascalCase, sonek: `XxxService` (sunucu), `XxxController` (istemci), `XxxRenderer`.
+- **Değişken ve fonksiyon**: camelCase yerel, PascalCase modül üyeleri ve metotlar (`Weapon.new`, `:Tick`, `:Upgrade`). Sabitler `UPPER_SNAKE`.
+- **Script uzantıları**: `.server.luau` (Script), `.client.luau` (LocalScript), `.luau` (ModuleScript). `.lua` kullanılmaz.
+- **Model içi Instance adları** (Kişi 3 ile sözleşme): kök Part `Root`, vuruş alanı `Hitbox`, tutma noktası `Handle`, efekt bağlantısı `VfxAttachment`. Model adı Config'teki `ModelName` ile aynıdır.
+- **UI adları**: ScreenGui `XxxGui` (`HudGui`, `CardPickGui`), çerçeve `XxxFrame`, buton `XxxButton`, metin `XxxLabel`. Kod UI'ya bu adlarla erişir.
+- **Lokalizasyon anahtarları**: `Tip.Ad.Alan` (`Weapon.Kunai.Name`). Görünen metin koda gömülmez.
+
+## Mimari kurallar (pazarlık yok)
+
+1. **Sunucu yetkilidir.** İstemci sadece istek gönderir ("şu kartı seçtim", "roll istiyorum"). Hasar, krit, XP, altın, drop, roll sonucu, stat ve satın alma her zaman sunucuda hesaplanır. Bir RemoteEvent'ten gelen sayı asla doğrudan kullanılmaz: tipi kontrol edilir, sınırları kontrol edilir, hız sınırı uygulanır.
+2. **Moblarda Humanoid yok.** Mob sunucuda düz bir tablodur (`Types.Mob`); istemci modeli havuzdan çizer. Oyuncular ve bosslar Humanoid kullanabilir.
+3. **Oyun sırasında Instance yaratma/silme yok.** Mermi, mob modeli, XP orb'u ve VFX havuzdan alınıp geri verilir.
+4. **Denge sayıları Config'te.** Kodda sabit hasar, can, süre, oran olmaz. Kişi 2 her değeri koda dokunmadan değiştirebilmeli.
+5. **Mob başına RemoteEvent yok.** Mob konumları toplu, sıkıştırılmış `buffer` ile `UnreliableRemoteEvent` üzerinden gider; doğum/ölüm güvenilir kanaldan.
+6. **Para işlemleri idempotent.** `ProcessReceipt`'te her `PurchaseId` profile yazılır; aynı satın alma iki kez işlenmez. Profil kaydedilmeden `PurchaseGranted` dönülmez.
+7. **Ücretli rastgele ürünler:** her roll/chest için yüzde listesi (toplam %100) UI'a veri olarak gider. `PolicyService:GetPolicyInfoForPlayerAsync().ArePaidRandomItemsRestricted` true ise ücretli roll ve chest gösterilmez.
+8. **Tipli Luau:** her yeni dosya `--!strict` ile başlar. `any` sadece `require` dinamik yüklemede ve migration'da.
+9. **Başlatma sırası:** servisler kendi başlarına çalışmaz; `Main.server.luau` önce tüm `:Init()`, sonra tüm `:Start()` çağırır. Yeni servis `SERVICE_ORDER`'a eklenir.
+10. **IP kuralı:** var olan anime karakterlerinin adı, görünüşü, sesi veya imza hareketi kullanılmaz. Karakterler özgündür. Her içeriğin görünen adı, modeli ve ikonu ayrı alanlardadır; telif şikâyetinde bir karakter oyuncu kayıtlarını bozmadan 1 günde yeniden giydirilebilmeli.
+
+## Mobil performans bütçesi
+
+Hedef: orta seviye Android'de 4 oyunculu run'da sabit 30 FPS.
+
+| Kalem | Sınır |
+| --- | --- |
+| Sunucu mob tick'i | 15 Hz, 150 mobda tick < 5 ms |
+| Sunucudaki canlı mob | Config'ten, varsayılan en fazla 150 |
+| İstemci başına çizilen mob | en fazla ~120, en yakınlar önce |
+| Ağ | oyuncu başına < 50 KB/sn |
+| Mob modeli | en fazla 6 parça/MeshPart, 1 doku, animasyon sadece yakındakilerde |
+| VFX | ekranda aynı anda en fazla ~20 aktif ParticleEmitter, Rate düşük, ışık (PointLight) mobda yok |
+| Dokular | 512x512 üstü yok (UI hariç) |
+| UI | her karede yeniden oluşturma yok; değişince güncelle |
+
+Döngü kuralları: sıcak döngülerde (`Heartbeat`, mob tick) tablo yaratmayın, `FindFirstChild` çağırmayın, `Instance` özelliklerini her kare okumayın. Hedef arama ve çarpışma uzamsal ızgara (spatial hash) üzerinden yapılır, tüm mobları taramayın. Uzaktaki moblarda animasyon ve efekt kapalı.
+
+## Veri şeması kuralları
+
+Profil şeması `src/server/Data/Schema.luau`, migration'lar `src/server/Data/Migrations.luau`.
+
+- Şemaya dokunan **her** değişiklik: `SCHEMA_VERSION` 1 artar, `Migrations[eski]` adımı eklenir, `Default()` güncellenir. Eski migration adımları silinmez ve değiştirilmez.
+- Alan silmek yerine önce kullanımdan kaldırın; silme ayrı bir migration'la yapılır.
+- Kayıtlarda sadece ID tutulur, görünen ad veya model tutulmaz.
+- Item'lar kısa formatta: `{ Id, Rarity, Level, Seed }`. Statlar tohumdan yeniden üretilir, kayda yazılmaz.
+- Kayıt Instance, `Vector3`, `CFrame` veya fonksiyon içermez; sadece JSON uyumlu tablo, sayı, string, boolean.
+- Profil boyutu: 5.000 item'lı test profili DataStore'un 4 MB sınırının rahatça altında kalmalı.
+- Profil işlemleri sadece `DataService` üzerinden. Başka servis DataStore'a doğrudan erişmez.
+- Ayrıntılı adımlar: `.claude/skills/veri-semasi`.
+
+## Bitti tanımı
+
+- main'e PR ile girdi; `stylua --check src` ve `selene src` temiz.
+- Test place'te mobil emulatörde ve PC'de denendi; co-op'u etkiliyorsa 4 kişiyle denendi.
+- Sunucu yetkili; istemciden değer kabul edilmiyor.
+- Denge değerleri Config'te.
+- Profil şeması değiştiyse `SCHEMA_VERSION` arttı ve migration yazıldı.
+- Gerekiyorsa analitik olayı eklendi.
+- Kişi 2 veya 3'ü etkiliyorsa ortak kanala 2 satırlık not düşüldü.
+
+## Claude için notlar
+
+- İçerik eklerken skill'leri kullanın: `yeni-silah`, `yeni-soul`, `yeni-mob`, `veri-semasi` (`.claude/skills/`).
+- Roblox Studio MCP bağlıysa değişiklikleri Studio'da `rojo serve` açıkken test edin; Studio'da elle script düzenlemeyin, kaynak her zaman `src/`.
+- Belirsiz bir denge değeri gerekiyorsa uydurmayın: Config'e makul bir başlangıç değeri koyun ve PR açıklamasında Kişi 2'ye not düşün.

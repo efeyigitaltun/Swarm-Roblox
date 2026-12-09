@@ -1,0 +1,21 @@
+--!strict
+-- ŞABLON: yeni silah için bu dosyayı kopyalayın, adını silahın ID'si yapın (weapon_xxx.luau).
+-- Bu dosyada sadece veri olur; davranış src/server/Weapons altında.
+local Types = require(script.Parent.Parent.Parent.Types)
+
+local config: Types.WeaponConfig = {
+	Id = "weapon_template",
+	DisplayNameKey = "Weapon.Template.Name",
+	ModelName = "WeaponTemplate",
+	IconAssetId = "rbxassetid://0",
+	MaxLevel = 3,
+	Levels = {
+		{ Damage = 10, Cooldown = 1.0, Projectiles = 1, Range = 30 },
+		{ Damage = 14, Cooldown = 0.9, Projectiles = 1, Range = 32 },
+		{ Damage = 18, Cooldown = 0.8, Projectiles = 2, Range = 34 },
+	},
+	EvolvesWith = nil,
+	EvolvesInto = nil,
+}
+
+return config
