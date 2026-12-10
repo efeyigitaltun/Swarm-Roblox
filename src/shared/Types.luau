@@ -276,7 +276,17 @@ export type SwarmSettings = {
 	AnimationDistance: number, -- bu mesafeden (stud) uzaktaki moblarda animasyon kapalı
 	-- Mermiler
 	MaxProjectiles: number, -- sunucuda aynı anda uçan en fazla mermi (havuz boyutu)
-	DefaultWeapon: string, -- run başında oyuncuya verilen silah (F1-9'da profil/lobiden gelecek)
+	DefaultWeapon: string, -- profilde kuşanılmış silah yoksa run başında verilen silah
+	PlayerScaling: PlayerScaling,
+}
+
+-- Oyuncu sayısına göre çarpanlar: her liste 4 elemanlı, [n] = run'da n oyuncu varken.
+-- Doğuş anında uygulanır (oyuncu çıkarsa yeni doğanlar azalır, var olanlar değişmez).
+export type PlayerScaling = {
+	MobHealth: { number }, -- mob canı
+	BossHealth: { number }, -- boss canı
+	SpawnRate: { number }, -- dalga SpawnsPerSecond
+	MaxAlive: { number }, -- dalga MaxAlive (havuz sınırı MaxMobs yine geçerli)
 }
 
 -- İstemcinin çizebildiği görsel adları (Config/Visuals). Ağda dizideki sıra numarasıyla gider.

@@ -271,6 +271,16 @@ end
 if Weapons[Swarm.DefaultWeapon] == nil then
 	fail("Swarm", `DefaultWeapon "{Swarm.DefaultWeapon}" diye bir silah yok`)
 end
+for name, list in Swarm.PlayerScaling :: any do
+	if #list ~= 4 then
+		fail("Swarm", `PlayerScaling.{name} 4 elemanlı olmalı (1-4 oyuncu)`)
+	end
+	for _, value in list do
+		if value <= 0 then
+			fail("Swarm", `PlayerScaling.{name} değerleri 0'dan büyük olmalı`)
+		end
+	end
+end
 if Swarm.SpawnRadiusMax < Swarm.SpawnRadiusMin then
 	fail("Swarm", "SpawnRadiusMax, SpawnRadiusMin'den küçük olamaz")
 end

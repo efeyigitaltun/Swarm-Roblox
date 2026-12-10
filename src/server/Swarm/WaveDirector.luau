@@ -61,7 +61,16 @@ local function pickMob(self: WaveDirector, waveIndex: number): string
 end
 
 -- now: run saati (saniye). Her sunucu tick'inde çağrılır.
-function WaveDirector.Step(self: WaveDirector, now: number, dt: number, spawn: SpawnFn, spawnBoss: BossSpawnFn)
+-- rateScale / aliveScale: oyuncu sayısı çarpanları (Config.Swarm.PlayerScaling).
+function WaveDirector.Step(
+	self: WaveDirector,
+	now: number,
+	dt: number,
+	spawn: SpawnFn,
+	spawnBoss: BossSpawnFn,
+	rateScale: number,
+	aliveScale: number
+)
 	local bosses = self.WaveSet.Bosses
 	if bosses then
 		while self.NextBoss <= #bosses and now >= bosses[self.NextBoss].Time do
@@ -73,8 +82,9 @@ function WaveDirector.Step(self: WaveDirector, now: number, dt: number, spawn: S
 	end
 	for i, wave in self.WaveSet.Waves do
 		if now >= wave.StartTime and now < wave.EndTime then
-			local pending = self.Accumulators[i] + wave.SpawnsPerSecond * dt
-			while pending >= 1 and self.AliveByWave[i] < wave.MaxAlive do
+			local pending = self.Accumulators[i] + wave.SpawnsPerSecond * rateScale * dt
+			local maxAlive = math.floor(wave.MaxAlive * aliveScale + 0.5)
+			while pending >= 1 and self.AliveByWave[i] < maxAlive do
 				if not spawn(pickMob(self, i), i) then
 					pending = 0 -- havuz dolu: birikimi sıfırla, sonradan toplu doğuş olmasın
 					break
