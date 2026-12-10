@@ -5,6 +5,7 @@ local Controllers = script.Parent:WaitForChild("Controllers")
 local CONTROLLER_ORDER = {
 	"MobSyncController", -- önce ağ: diğerleri mob verisini okur
 	"UIController",
+	"PartyController",
 	"MobRenderer",
 	"ProjectileRenderer",
 	"OrbRenderer",

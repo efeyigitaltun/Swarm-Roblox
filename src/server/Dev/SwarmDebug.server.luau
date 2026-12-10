@@ -21,6 +21,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Types = require(ReplicatedStorage.Shared.Types)
 local ProgressionService = require(ServerScriptService.Server.Services.ProgressionService)
 local DataService = require(ServerScriptService.Server.Services.DataService)
+local PartyService = require(ServerScriptService.Server.Services.PartyService)
 local LobbyService = require(ServerScriptService.Server.Services.LobbyService)
 local StatService = require(ServerScriptService.Server.Services.StatService)
 local SwarmService = require(ServerScriptService.Server.Services.SwarmService)
@@ -173,6 +174,19 @@ command.OnInvoke = function(action: string, amount: number?, extra: any?): any
 			data.Gold += amount
 		end
 		return data
+	elseif action == "party" then
+		-- ("party", 0, { From = userId, Action = "Invite", Target = userId }): isteği o oyuncudan gelmiş gibi işler.
+		-- Studio'da tek gerçek oyuncu varken test için kullanılır (sahte oyuncu yaratılamaz).
+		local from = game:GetService("Players"):GetPlayerByUserId(extra.From)
+		if from then
+			PartyService:HandleRequest(from, extra.Action, extra.Target)
+		end
+		local party = from and PartyService:GetParty(from)
+		local members = {}
+		for _, member in if party then party.Members else {} do
+			table.insert(members, member.Name)
+		end
+		return { Leader = party and party.Leader.Name, Members = members }
 	elseif action == "lobby" then
 		-- Portal durumları ve sunucu rolü.
 		return {

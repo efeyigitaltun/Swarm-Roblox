@@ -62,6 +62,10 @@ local xpCallbacks: { XpCallback } = {}
 local runCallbacks: { RunCallback } = {}
 local statsProvider: StatsProvider? = nil
 local frozenRoots: { BasePart } = {}
+-- Bu run'da ölen oyuncular: yeniden doğsalar bile run'dan çıkmışlardır (silah ateşlemez, mob
+-- hedeflemez, kart almaz). Diriltme (F2-6) Revive ile geri alır. Run başlayınca/bitince sıfırlanır.
+local outOfRun: { [Player]: boolean } = {}
+local outCallbacks: { (player: Player) -> () } = {}
 local director: WaveDirector.WaveDirector? = nil
 local waveOf: { [Types.Mob]: number } = {}
 local runTime = 0
@@ -72,6 +76,9 @@ local killedCallbacks: { KilledCallback } = {}
 -- Her tick yeniden doldurulan, tekrar kullanılan tablolar (döngüde tablo yaratmamak için).
 local runPlayers: { Player } = {}
 local playerPositions: { [Player]: Vector3 } = {}
+-- Oyuncunun son yere bastığı yükseklik. Zıplarken moblar havaya kalkmasın diye mob hedefi ve
+-- doğuşu bu yüksekliği kullanır (moblar yerde yürür).
+local groundY: { [Player]: number } = {}
 
 -- Performans ölçümü (son pencere)
 local perfTotal, perfMax, perfTicks = 0, 0, 0
@@ -84,9 +91,13 @@ local function refreshPlayers()
 		local character = player.Character
 		local root = character and character:FindFirstChild("HumanoidRootPart")
 		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-		if root and root:IsA("BasePart") and humanoid and humanoid.Health > 0 then
+		if root and root:IsA("BasePart") and humanoid and humanoid.Health > 0 and not outOfRun[player] then
 			table.insert(runPlayers, player)
-			playerPositions[player] = root.Position
+			local p = root.Position
+			if humanoid.FloorMaterial ~= Enum.Material.Air or groundY[player] == nil then
+				groundY[player] = p.Y
+			end
+			playerPositions[player] = Vector3.new(p.X, groundY[player], p.Z)
 		end
 	end
 end
@@ -440,6 +451,7 @@ SwarmService.Context = ctx
 
 function SwarmService.StartRun(self: typeof(SwarmService), waveSetId: string?)
 	self:StopRun()
+	table.clear(outOfRun)
 	director = WaveDirector.new(waveSetId or SETTINGS.DefaultWaveSet)
 	runTime = 0
 	accumulator = 0
@@ -465,6 +477,7 @@ function SwarmService.StopRun(self: typeof(SwarmService))
 	MobReplicator.OnClear()
 	MobReplicator.Flush(pool.Active, 0)
 	table.clear(waveOf)
+	table.clear(outOfRun)
 	director = nil
 	for _, callback in runCallbacks do
 		task.spawn(callback, false)
@@ -537,6 +550,26 @@ function SwarmService.OnXpCollected(_self: typeof(SwarmService), callback: XpCal
 end
 
 -- Run başlayınca true, bitince false ile çağrılır.
+-- Oyuncu run'da mı: karakteri canlı ve bu run'da ölmemiş.
+function SwarmService.IsInRun(_self: typeof(SwarmService), player: Player): boolean
+	if outOfRun[player] then
+		return false
+	end
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	return humanoid ~= nil and humanoid.Health > 0
+end
+
+-- Oyuncu run sırasında ölünce çağrılır.
+function SwarmService.OnPlayerOut(_self: typeof(SwarmService), callback: (player: Player) -> ())
+	table.insert(outCallbacks, callback)
+end
+
+-- Ölen oyuncuyu run'a geri alır (diriltme, F2-6).
+function SwarmService.Revive(_self: typeof(SwarmService), player: Player)
+	outOfRun[player] = nil
+end
+
 function SwarmService.OnRunChanged(_self: typeof(SwarmService), callback: RunCallback)
 	table.insert(runCallbacks, callback)
 end
@@ -578,8 +611,35 @@ function SwarmService:Start()
 			orbs:SendFullState(player)
 		end
 	end)
+	local function watchCharacter(player: Player, character: Model)
+		local humanoid = character:WaitForChild("Humanoid", 10)
+		if humanoid and humanoid:IsA("Humanoid") then
+			humanoid.Died:Connect(function()
+				if self.Running and not outOfRun[player] then
+					outOfRun[player] = true
+					for _, callback in outCallbacks do
+						task.spawn(callback, player)
+					end
+				end
+			end)
+		end
+	end
+	local function watchPlayer(player: Player)
+		player.CharacterAdded:Connect(function(character)
+			watchCharacter(player, character)
+		end)
+		if player.Character then
+			task.spawn(watchCharacter, player, player.Character)
+		end
+	end
+	Players.PlayerAdded:Connect(watchPlayer)
+	for _, player in Players:GetPlayers() do
+		watchPlayer(player)
+	end
 	Players.PlayerRemoving:Connect(function(player)
+		outOfRun[player] = nil
 		loadouts[player] = nil
+		groundY[player] = nil
 	end)
 end
 
