@@ -275,6 +275,37 @@ local function separatePass(strength: number)
 	end
 end
 
+-- İtişme mobları oyuncunun içine sokabilir: oyuncuya Hitbox + gövde yarıçapından yakın mobu
+-- dışarı, oyuncudan uzağa iter. En fazla 4 oyuncu, ızgarayla sadece yakındaki moblar.
+local nearPlayer: { Types.Mob } = {}
+local MAX_HITBOX = 0
+for _, mobConfig in Config.Mobs do
+	MAX_HITBOX = math.max(MAX_HITBOX, mobConfig.HitboxRadius)
+end
+
+local function pushOutOfPlayers()
+	for _, center in playerPositions do
+		-- +2: itişme mobu ızgara kurulduktan sonra biraz kaydırmış olabilir.
+		local n = grid:QueryRadius(center, MAX_HITBOX + PLAYER_RADIUS + 2, nearPlayer)
+		for k = 1, n do
+			local mob = nearPlayer[k]
+			local p = mob.Position
+			local dx, dz = p.X - center.X, p.Z - center.Z
+			local minDistance = radiusOf[mob] + PLAYER_RADIUS
+			local distSq = dx * dx + dz * dz
+			if distSq < minDistance * minDistance then
+				local dist = math.sqrt(distSq)
+				if dist < 1e-4 then
+					local angle = (mob.Uid * 2.399963) % (math.pi * 2)
+					dx, dz, dist = math.cos(angle), math.sin(angle), 1
+				end
+				local scale = minDistance / dist
+				mob.Position = Vector3.new(center.X + dx * scale, p.Y, center.Z + dz * scale)
+			end
+		end
+	end
+end
+
 local function separate()
 	local active = pool.Active
 	table.clear(radiusOf)
@@ -370,6 +401,7 @@ local function tick(dt: number)
 	-- Hareketten sonra ızgarayı kur, itişmeyi uygula. Sorgular bir sonraki tick'e kadar bu ızgarayı kullanır.
 	grid:Rebuild(pool.Active, pool.ActiveCount)
 	separate()
+	pushOutOfPlayers()
 
 	-- Önce uçan mermiler ilerler, sonra silahlar yeni mermi atar (yeni mermi istemcideki gibi
 	-- çıkış noktasından başlasın).
@@ -391,7 +423,9 @@ local function onSimulation(frameDt: number)
 	while accumulator >= STEP and not SwarmService.Paused do
 		accumulator -= STEP
 		local started = os.clock()
+		debug.profilebegin("Swarm.Tick") -- MicroProfiler'da görünür
 		tick(STEP)
+		debug.profileend()
 		local elapsed = os.clock() - started
 		perfTotal += elapsed
 		perfTicks += 1

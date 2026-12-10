@@ -47,6 +47,10 @@ local BOB_SPEED = 9
 local SETTINGS = Config.Swarm
 local STEP = 1 / SETTINGS.TickRate
 local MAX_RENDERED = math.min(SETTINGS.MaxRenderedMobs, SETTINGS.MaxMobs)
+local MIN_RENDERED = math.min(SETTINGS.MinRenderedMobs, MAX_RENDERED)
+-- Kalite ayarı: anlık üst sınır. Havuz MAX_RENDERED kadar; FPS düşükse daha azı çizilir.
+local renderCap = MAX_RENDERED
+local qualityTimer, qualityFrames = 0, 0
 local ANIM_DISTANCE_SQ = SETTINGS.AnimationDistance * SETTINGS.AnimationDistance
 
 local MobRenderer = {
@@ -137,7 +141,7 @@ end
 
 local function assign(mob: ClientMob)
 	local pool = pools[mob.TypeId]
-	if pool == nil or pool.FreeCount == 0 or renderedCount >= MAX_RENDERED then
+	if pool == nil or pool.FreeCount == 0 or renderedCount >= renderCap then
 		return
 	end
 	local root = pool.Free[pool.FreeCount]
@@ -190,7 +194,7 @@ local function focusPosition(): Vector3?
 	return camera and camera.Focus.Position
 end
 
--- En yakın MAX_RENDERED mobu seçer, gerisini bırakır.
+-- En yakın renderCap mobu seçer, gerisini bırakır.
 local function refreshSelection(focus: Vector3)
 	local n = 0
 	for _, mob in MobSyncController:GetMobs() do
@@ -205,12 +209,12 @@ local function refreshSelection(focus: Vector3)
 	for i = n + 1, #candidates do
 		candidates[i] = nil
 	end
-	if n > MAX_RENDERED then
+	if n > renderCap then
 		table.sort(candidates, byDistance)
 	end
 
 	table.clear(wanted)
-	for i = 1, math.min(n, MAX_RENDERED) do
+	for i = 1, math.min(n, renderCap) do
 		wanted[candidates[i].Slot] = true
 	end
 	local i = renderedCount
@@ -221,7 +225,7 @@ local function refreshSelection(focus: Vector3)
 		end
 		i -= 1
 	end
-	for k = 1, math.min(n, MAX_RENDERED) do
+	for k = 1, math.min(n, renderCap) do
 		local mob = candidates[k]
 		if visualsBySlot[mob.Slot] == nil then
 			assign(mob)
@@ -230,7 +234,24 @@ local function refreshSelection(focus: Vector3)
 end
 
 -- Kare döngüsü --------------------------------------------------------------------------
+-- FPS'i QualityCheckInterval'da bir ölçer, çizilen mob sınırını ayarlar.
+local function updateQuality(frameDt: number)
+	qualityTimer += frameDt
+	qualityFrames += 1
+	if qualityTimer < SETTINGS.QualityCheckInterval then
+		return
+	end
+	local fps = qualityFrames / qualityTimer
+	qualityTimer, qualityFrames = 0, 0
+	if fps < SETTINGS.QualityLowFps and renderCap > MIN_RENDERED then
+		renderCap = math.max(MIN_RENDERED, renderCap - SETTINGS.QualityStep)
+	elseif fps > SETTINGS.QualityHighFps and renderCap < MAX_RENDERED then
+		renderCap = math.min(MAX_RENDERED, renderCap + SETTINGS.QualityStep)
+	end
+end
+
 local function render(frameDt: number)
+	updateQuality(frameDt)
 	local focus = focusPosition()
 	refreshTimer += frameDt
 	if focus and refreshTimer >= SETTINGS.RenderRefreshInterval then
@@ -297,7 +318,7 @@ end
 -- Herkese açık API -------------------------------------------------------------------------
 
 function MobRenderer.GetStats(_self: typeof(MobRenderer))
-	return { Rendered = renderedCount, Max = MAX_RENDERED, Alive = MobSyncController:GetAliveCount() }
+	return { Rendered = renderedCount, Max = MAX_RENDERED, Cap = renderCap, Alive = MobSyncController:GetAliveCount() }
 end
 
 function MobRenderer:Init()
@@ -316,7 +337,12 @@ function MobRenderer:Init()
 end
 
 function MobRenderer:Start()
-	RunService.PreRender:Connect(render)
+	-- MicroProfiler'da "Swarm.MobRenderer" olarak görünür.
+	RunService.PreRender:Connect(function(dt)
+		debug.profilebegin("Swarm.MobRenderer")
+		render(dt)
+		debug.profileend()
+	end)
 end
 
 return MobRenderer

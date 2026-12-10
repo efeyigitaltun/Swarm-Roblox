@@ -1,0 +1,59 @@
+# F1-10: Performans ölçümü ve kapı testi
+
+Tarih: 2026-12-10. Ölçen: Kişi 1 (Claude ile, Roblox Studio, Windows PC).
+
+## 1. Studio ölçümleri (PC, tek oyuncu, 150 mob)
+
+Kurulum: `SwarmServerRole = "Run"`, `waves_test` dalgası 150 moba (120 slime, 30 dasher) ulaşana kadar beklendi, oyuncu ölümsüz, varsayılan silah (kunai) açık.
+
+| Kalem | Bütçe (CLAUDE.md) | Ölçülen | Durum |
+| --- | --- | --- | --- |
+| Sunucu mob tick'i, 150 mob | 15 Hz, < 5 ms | 15 Hz (75 tick / 5 sn); ort 1.5–1.8 ms, nadiren en kötü 5–8 ms | ✓ ort. bütçede; ara sıra sıçrama (aşağıda) |
+| Sunucu kare hızı | - | 60 kare/sn, en uzun kare 21 ms | ✓ |
+| Ağ | oyuncu başına < 50 KB/sn | 17.7 KB/sn/oyuncu (150 mob) | ✓ |
+| İstemci, çizilen mob | ~120, en yakınlar önce | en fazla 120; FPS düşünce 40'a kadar iner | ✓ |
+| İstemci, `Swarm.MobRenderer` | - | kare başı 0.07 ms (40 model) | ✓ |
+| İstemci, `Swarm.ProjectileRenderer` / `Swarm.OrbRenderer` | - | kare başı < 0.01 ms | ✓ |
+| Mobun oyuncunun içine girmesi | - | önce 0.2–1.6 stud içeri; düzeltmeden sonra 6000 örnekte en yakın 2.50 stud (sınır 2.5) | ✓ düzeltildi |
+
+Notlar:
+- **İstemci FPS'i Studio'da ölçülemedi.** Studio penceresi odakta değilken istemci kareleri 15/sn'ye kısılıyor (motorun davranışı, kodla ilgisi yok). Bu yüzden kalite ayarı Studio'da hemen 40 moba indi; bu, aşağı inme yolunun çalıştığını gösteriyor. Gerçek FPS cihazda ölçülmeli (bölüm 3).
+- **Sunucu sıçramaları (5–8 ms):** 150 mob sabitken bazı 5 sn'lik pencerelerde en kötü tick 5–8 ms. Ortalama 1.6 ms. Olası nedenler: Luau çöp toplama veya Studio'nun aynı makinede istemciyi de çalıştırması. Gerçek sunucuda (Roblox) Developer Console > Server Stats ile tekrar bakılmalı. Ortalama bütçenin 3'te biri olduğu için şimdilik engel değil.
+- Ölçümler `ServerStorage.SwarmDebugCommand` ("perf", "positions") ve MicroProfiler (LibMP) ile alındı.
+
+## 2. Bu PR'daki değişiklikler
+
+- **Kalite ayarı (istemci):** `MobRenderer` FPS'i `QualityCheckInterval` (2 sn) aralıkla ölçer. FPS `QualityLowFps` (28) altındaysa çizilen mob sınırı `QualityStep` (10) azalır, en az `MinRenderedMobs` (40). FPS `QualityHighFps` (45) üstündeyse geri çıkar, en fazla `MaxRenderedMobs` (120). Değerler `Config/Swarm.luau`'da.
+- **MicroProfiler etiketleri:** sunucuda `Swarm.Tick`, istemcide `Swarm.MobRenderer`, `Swarm.ProjectileRenderer`, `Swarm.OrbRenderer`. MicroProfiler'da (Ctrl+F6) bu adlarla aranabilir.
+- **Mob üst sınırı:** `MaxMobs = 150` olarak kalıyor. Sunucu ortalaması bütçenin çok altında; cihaz testinde istemci 30 FPS'i tutmazsa önce `MaxRenderedMobs` düşürülmeli, sunucu sınırı değil.
+- **Oyuncunun içine giren moblar:** itişmeden sonra oyuncuya Hitbox + gövde yarıçapından yakın mob dışarı itiliyor (oyuncu başına ızgara sorgusu).
+
+## 3. Kapı testi planı (ekip dışı)
+
+Amaç: orta seviye Android'de 4 oyunculu run'da sabit 30 FPS ve oyunun anlaşılır olduğunu görmek.
+
+**Ön koşul (Efe):** oyunu Roblox'a yayınlamak (Private veya Friends erişimi). Teleport ve ayrılmış sunucu sadece yayınlanmış oyunda çalışır.
+
+**Katılımcılar:** ekip dışından 4–8 kişi; en az 2'si orta seviye Android telefonla (ör. 3–4 GB RAM, 2–3 yıllık cihaz), en az 1'i iPhone, geri kalanı PC.
+
+**Oturum (yaklaşık 20 dk, 4'lü gruplar):**
+1. Lobide aynı portala girin, birlikte run sunucusuna gidin (F1-9 kabul kriteri: 2–4 kişi aynı sunucuda).
+2. 10 dk oynayın. En az 2 seviye atlama olsun (F1-7: tek duraklama, her pencerede ayrı kart).
+3. Telefonda Shift+F5 yok: bunun yerine Roblox menüsünden **Settings > Performance Stats** açılır, FPS ekran görüntüsü alınır (başta, 5. dk, 10. dk).
+4. PC'deki biri **F9 > Developer Console > Server Stats / ScriptProfiler** ile sunucuyu izler; `[Swarm] ... tick ort` satırları Studio dışında görünmez, Developer Console'daki Server Jobs ve ağ değerleri not edilir.
+
+**Not edilecekler (her cihaz için):**
+
+| Cihaz | Oyuncu sayısı | FPS (başta / 5. dk / 10. dk) | Takılma var mı | Isınma | Not |
+| --- | --- | --- | --- | --- | --- |
+| | | | | | |
+
+**Sorular (oturum sonu, 2 dk):** Ne yapacağını anladın mı? Kart seçimi net miydi? Seviye atlama duraklaması rahatsız etti mi? Tekrar oynar mısın?
+
+**Geçme koşulu:** orta seviye Android'de 4 oyunculu run boyunca FPS ≥ 30 (anlık düşüşler hariç), sunucu tick'i 15 Hz'te kalıyor, kopma yok.
+
+**Geçmezse:** önce `Config/Swarm.luau`'da `MaxRenderedMobs` (120 → 80) ve `QualityLowFps` ayarlanır; yetmezse mob modellerinin parça sayısı (Kişi 3) ve `AnimationDistance` düşürülür.
+
+## 4. Sonuçlar
+
+Kapı testi yapılınca bu bölüm doldurulacak.
