@@ -6,13 +6,13 @@ local strings: { [string]: string } = {
 	-- Silahlar
 	["Weapon.Kunai.Name"] = "Kunai",
 	["Weapon.Kunai.Desc"] = "En yakın düşmana kunai fırlatır.",
-	["Weapon.KunaiStorm.Name"] = "Kunai Fırtınası",
+	["Weapon.KunaiStorm.Name"] = "Kunai Storm",
 	["Weapon.KunaiStorm.Desc"] = "Etrafına her yöne kunai yağdırır.",
 	["Weapon.SpiritPulse.Name"] = "Ruh Dalgası",
 	["Weapon.SpiritPulse.Desc"] = "Etrafındaki tüm düşmanlara ruh enerjisi dalgası.",
 	["Weapon.Katana.Name"] = "Katana",
 	["Weapon.Katana.Desc"] = "Baktığın yöne geniş bir yay çizerek önündeki düşmanları biçer.",
-	["Weapon.MoonSlash.Name"] = "Ay Kesiği",
+	["Weapon.MoonSlash.Name"] = "Moon Slash",
 	["Weapon.MoonSlash.Desc"] = "Kendi etrafında dönerek her yöndeki düşmanları keser.",
 	-- Pasif kartlar
 	["Passive.SwiftFeet.Name"] = "Çevik Adımlar",
