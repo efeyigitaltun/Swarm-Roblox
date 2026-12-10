@@ -20,6 +20,7 @@ end
 local Config = require(ReplicatedStorage.Shared.Config)
 local Types = require(ReplicatedStorage.Shared.Types)
 local ProgressionService = require(ServerScriptService.Server.Services.ProgressionService)
+local StatService = require(ServerScriptService.Server.Services.StatService)
 local SwarmService = require(ServerScriptService.Server.Services.SwarmService)
 
 local AURA_RADIUS = 10
@@ -162,6 +163,43 @@ command.OnInvoke = function(action: string, amount: number?, extra: any?): any
 			Nearest = nearest and string.format("%.1f", (nearest.Position - (origin :: Vector3)).Magnitude) or "yok",
 			Paused = SwarmService.Paused,
 		}
+	elseif action == "playerstats" then
+		-- Oyuncunun hesaplanmış statları ve kaynakları; karakterdeki WalkSpeed / MaxHealth.
+		local player = game:GetService("Players"):GetPlayers()[1]
+		if player == nil then
+			return nil
+		end
+		local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+		return {
+			Stats = StatService:Get(player),
+			Cards = StatService:GetSource(player, "Cards"),
+			Equipment = StatService:GetSource(player, "Equipment"),
+			Soul = StatService:GetSource(player, "Soul"),
+			WalkSpeed = humanoid and humanoid.WalkSpeed,
+			MaxHealth = humanoid and humanoid.MaxHealth,
+		}
+	elseif action == "soul" then
+		-- ("soul", tier, "soul_crow_ninja") ; tier 0 = Soul'u çıkar
+		local player = game:GetService("Players"):GetPlayers()[1]
+		if player then
+			StatService:SetSoul(player, if (amount or 0) > 0 then extra else nil, amount)
+		end
+		return true
+	elseif action == "equip" then
+		-- ("equip", 0, { MoveSpeed = 1 }) : test için Equipment kaynağına doğrudan bonus yaz
+		local player = game:GetService("Players"):GetPlayers()[1]
+		if player then
+			StatService:SetSource(player, "Equipment", extra)
+		end
+		return true
+	elseif action == "offer" then
+		local player = game:GetService("Players"):GetPlayers()[1]
+		local offer = player and ProgressionService:GetOffer(player)
+		local list = {}
+		for _, option in offer or {} do
+			table.insert(list, `{option.Kind}:{option.Id}`)
+		end
+		return table.concat(list, ", ")
 	elseif action == "crittest" then
 		-- Bir moba sahibi oyuncu olan n vuruş (taban 10) uygular, dağılımı döner; mobun canı geri yüklenir.
 		local player = game:GetService("Players"):GetPlayers()[1]

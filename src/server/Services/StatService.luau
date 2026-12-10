@@ -1,0 +1,137 @@
+--!strict
+-- Oyuncu statları: taban + kart + ekipman + Soul, tavanlarla (shared/Stats/StatCalculator).
+--
+--   * Her kaynak ayrı tutulur; bir kaynak değişince toplam bir kez yeniden hesaplanır ve önbelleğe
+--     yazılır. Sıcak döngü (silah, hasar, orb) sadece önbelleği okur.
+--   * Kaynakları kim verir:
+--       Cards     -> ProgressionService (run içindeki pasif kartlar; run bitince sıfırlanır)
+--       Equipment -> ekipman sistemi (F3; o gelene kadar boş)
+--       Soul      -> lobi/profil (F1-9): SetSoul(player, soulId, tier)
+--   * Karaktere uygulanan statlar: MaxHealth -> Humanoid.MaxHealth (can oranı korunur),
+--     MoveSpeed -> Humanoid.WalkSpeed = BaseWalkSpeed * (1 + MoveSpeed).
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerScriptService = game:GetService("ServerScriptService")
+
+local Config = require(ReplicatedStorage.Shared.Config)
+local StatCalculator = require(ReplicatedStorage.Shared.Stats.StatCalculator)
+local SwarmService = require(ServerScriptService.Server.Services.SwarmService)
+local Types = require(ReplicatedStorage.Shared.Types)
+
+type PlayerStats = {
+	Sources: { [Types.StatSource]: Types.StatBonuses },
+	Stats: Types.Stats,
+}
+
+local StatService = {
+	Name = "StatService",
+}
+
+local EMPTY: Types.StatBonuses = table.freeze({})
+local BASE: Types.Stats = StatCalculator.Compute({})
+local players: { [Player]: PlayerStats } = {}
+
+local function applyToCharacter(player: Player, stats: Types.Stats)
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if humanoid == nil then
+		return
+	end
+	local maxHealth = stats.MaxHealth or 100
+	if humanoid.MaxHealth ~= maxHealth then
+		local ratio = if humanoid.MaxHealth > 0 then humanoid.Health / humanoid.MaxHealth else 1
+		humanoid.MaxHealth = maxHealth
+		humanoid.Health = math.clamp(maxHealth * ratio, if humanoid.Health > 0 then 1 else 0, maxHealth)
+	end
+	humanoid.WalkSpeed = Config.StatRules.BaseWalkSpeed * (1 + (stats.MoveSpeed or 0))
+end
+
+local function recompute(player: Player, entry: PlayerStats)
+	local list: { Types.StatBonuses } = {}
+	for _, bonuses in entry.Sources do
+		table.insert(list, bonuses)
+	end
+	entry.Stats = StatCalculator.Compute(list)
+	applyToCharacter(player, entry.Stats)
+end
+
+local function entryOf(player: Player): PlayerStats
+	local entry = players[player]
+	if entry == nil then
+		entry = { Sources = {}, Stats = BASE }
+		players[player] = entry
+	end
+	return entry :: PlayerStats
+end
+
+-- Herkese açık API -------------------------------------------------------------------------
+
+-- Oyuncunun hesaplanmış statları (önbellek; dondurulmuş tablo, değiştirmeyin).
+function StatService.Get(_self: typeof(StatService), player: Player): Types.Stats
+	local entry = players[player]
+	return if entry then entry.Stats else BASE
+end
+
+-- Bir kaynağın bonuslarını değiştirir (nil = kaynağı kaldır). Toplam hemen yeniden hesaplanır.
+function StatService.SetSource(
+	_self: typeof(StatService),
+	player: Player,
+	source: Types.StatSource,
+	bonuses: Types.StatBonuses?
+)
+	local entry = entryOf(player)
+	entry.Sources[source] = if bonuses and next(bonuses) ~= nil then table.clone(bonuses) else nil
+	recompute(player, entry)
+end
+
+function StatService.GetSource(_self: typeof(StatService), player: Player, source: Types.StatSource): Types.StatBonuses
+	local entry = players[player]
+	return entry and entry.Sources[source] or EMPTY
+end
+
+-- Kuşanılan Soul (nil = yok). Tier 1..#Tiers; Tier N'de 1..N bonusları toplanır.
+function StatService.SetSoul(self: typeof(StatService), player: Player, soulId: string?, tier: number?)
+	if soulId == nil then
+		self:SetSource(player, "Soul", nil)
+		return
+	end
+	assert(Config.Souls[soulId], `Bilinmeyen Soul: {soulId}`)
+	self:SetSource(player, "Soul", StatCalculator.SoulBonuses(soulId, tier or 1))
+end
+
+function StatService:Init()
+	SwarmService:SetStatsProvider(function(player)
+		local entry = players[player]
+		return if entry then entry.Stats else BASE
+	end)
+	-- Run bitince kart bonusları sıfırlanır (ekipman ve Soul kalır).
+	SwarmService:OnRunChanged(function()
+		for player, entry in players do
+			if entry.Sources.Cards then
+				entry.Sources.Cards = nil
+				recompute(player, entry)
+			end
+		end
+	end)
+end
+
+function StatService:Start()
+	local function watch(player: Player)
+		player.CharacterAdded:Connect(function(character)
+			character:WaitForChild("Humanoid")
+			applyToCharacter(player, StatService:Get(player))
+		end)
+		if player.Character then
+			applyToCharacter(player, StatService:Get(player))
+		end
+	end
+	Players.PlayerAdded:Connect(watch)
+	for _, player in Players:GetPlayers() do
+		watch(player)
+	end
+	Players.PlayerRemoving:Connect(function(player)
+		players[player] = nil
+	end)
+end
+
+return StatService

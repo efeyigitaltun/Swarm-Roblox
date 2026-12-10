@@ -103,6 +103,7 @@ local Swarm = require(script.Swarm) :: Types.SwarmSettings
 local PlayerStats = require(script.PlayerStats) :: Types.Stats
 local Visuals = require(script.Visuals) :: Types.VisualSettings
 local Progression = require(script.Progression) :: Types.ProgressionSettings
+local StatRules = require(script.StatRules) :: Types.StatRules
 
 for _, w in Weapons do
 	validateWeapon(w)
@@ -166,6 +167,37 @@ end
 if Swarm.RenderRefreshInterval <= 0 then
 	fail("Swarm", "RenderRefreshInterval 0'dan büyük olmalı")
 end
+for listName, list in { Caps = StatRules.Caps, Floors = StatRules.Floors } do
+	for stat in list do
+		if (PlayerStats :: any)[stat] == nil then
+			fail("StatRules", `{listName}: bilinmeyen stat "{stat}" (PlayerStats'ta yok)`)
+		end
+	end
+end
+for stat, cap in StatRules.Caps do
+	local floor = StatRules.Floors[stat]
+	if floor and floor > cap then
+		fail("StatRules", `{stat}: taban ({floor}) tavandan ({cap}) büyük olamaz`)
+	end
+end
+if StatRules.BaseWalkSpeed <= 0 then
+	fail("StatRules", "BaseWalkSpeed 0'dan büyük olmalı")
+end
+local function validateBonuses(id: string, bonuses: Types.StatBonuses)
+	for stat in bonuses do
+		if (PlayerStats :: any)[stat] == nil then
+			fail(id, `bilinmeyen stat "{stat}"`)
+		end
+	end
+end
+for _, p in Passives do
+	validateBonuses(p.Id, p.StatPerLevel)
+end
+for _, s in Souls do
+	for _, tier in s.Tiers do
+		validateBonuses(s.Id, tier)
+	end
+end
 for rarity in RARITIES do
 	if
 		(Progression.RarityWeights :: any)[rarity] == nil
@@ -221,6 +253,7 @@ local Config = {
 	Swarm = Swarm,
 	Visuals = Visuals,
 	Progression = Progression,
+	StatRules = StatRules,
 	PlayerStats = PlayerStats,
 }
 

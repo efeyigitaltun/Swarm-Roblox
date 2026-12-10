@@ -6,7 +6,6 @@
 -- mermiler sunucuda simüle edilir, istemciye sadece görsel gider.
 --
 -- Bilinçli olarak basit tutulanlar:
---   * Statlar sadece taban değer -> F1-8.
 --   * Her oyuncu run başında Config.Swarm.DefaultWeapon ile başlar -> F1-9 (lobi/profil).
 --   * Run, ilk oyuncu gelince otomatik başlar -> F1-9 / F2-4 run akışı.
 local Players = game:GetService("Players")
@@ -174,7 +173,8 @@ local ctx: Types.Context = {
 		if humanoid == nil or humanoid.Health <= 0 then
 			return
 		end
-		local reduction = math.clamp(Config.PlayerStats.DamageReduction, 0, 0.9)
+		-- Tavan Config.StatRules'ta (StatService kırpar).
+		local reduction = math.max(getStats(player).DamageReduction or 0, 0)
 		humanoid:TakeDamage(baseDamage * (1 - reduction))
 	end,
 	SpawnProjectile = function(spec, source)
@@ -507,7 +507,7 @@ function SwarmService.OnRunChanged(_self: typeof(SwarmService), callback: RunCal
 	table.insert(runCallbacks, callback)
 end
 
--- Oyuncu statlarını hesaplayan fonksiyon (ProgressionService verir). Sıcak döngüde çağrılır: önbellekli olmalı.
+-- Oyuncu statlarını veren fonksiyon (StatService kurar). Sıcak döngüde çağrılır: önbellekli olmalı.
 function SwarmService.SetStatsProvider(_self: typeof(SwarmService), provider: StatsProvider)
 	statsProvider = provider
 end

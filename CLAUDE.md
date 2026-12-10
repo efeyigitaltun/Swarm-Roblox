@@ -33,14 +33,16 @@ src/
       Visuals.luau         istemcinin çizebildiği mermi/efekt görsel adları (Kişi 3 ile sözleşme)
       Progression.luau     XP eğrisi, kart seçimi, kart nadirliği ve Luck etkisi
     Progression/           CardRarity (Luck'a göre nadirlik çekme, oranlar)
+    Stats/                 StatCalculator (taban + kaynaklar, tavanlarla)
     Localization/          Strings (anahtar -> görünen metin), Text.Get / Text.Format
       PlayerStats.luau     oyuncu taban statları
+      StatRules.luau       stat tavanları/tabanları, taban yürüme hızı
     Net/                   Remotes (RemoteEvent'ler), MobProtocol ve ProjectileProtocol (buffer paket formatları)
   server/                  -> ServerScriptService.Server
     Main.server.luau       tek giriş noktası, servisleri sırayla Init + Start eder
     Core/                  içerik altyapısı: WeaponBase, Behaviors (mob/boss/Soul tanım tipleri), Content (kayıt defteri)
     Swarm/                 motor parçaları: MobPool (havuz), WaveDirector (dalga doğuşu), SpatialGrid (uzamsal ızgara), ProjectileSystem (sunucu mermileri), XpOrbs (XP orb'ları)
-    Services/              SwarmService (15 Hz mob döngüsü + Context), ProgressionService (takım XP'si, seviye atlama, kart seçimi), DataService, GachaService, ShopService ...
+    Services/              SwarmService (15 Hz mob döngüsü + Context), StatService (oyuncu statları: taban + kart + ekipman + Soul), ProgressionService (takım XP'si, seviye atlama, kart seçimi), DataService, GachaService, ShopService ...
     Net/                   MobReplicator (mob doğum/ölüm + toplu konum), ProjectileReplicator (mermi/efekt görseli)
     Dev/                   sadece Studio'da çalışan hata ayıklama araçları (gerçek oyunda çalışmaz)
     Weapons/  Mobs/  Bosses/  Souls/  içerik davranış modülleri (ID ile adlandırılır)

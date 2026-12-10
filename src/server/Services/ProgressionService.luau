@@ -6,7 +6,8 @@
 --     sunulur; herkes seçince ya da PickTimeout dolunca run devam eder. Seçmeyene rastgele kart.
 --   * Birden fazla seviye birden atlanırsa turlar duraklama bitmeden art arda gelir.
 --   * İstemci sadece "kaçıncı kartı seçtim" gönderir; seçenekler, nadirlik ve etkiler sunucuda.
---   * Pasif kart bonusları oyuncunun statlarına eklenir (taban + kart). Ekipman, Soul ve tavanlar F1-8.
+--   * Pasif kart bonusları StatService'e "Cards" kaynağı olarak verilir (tavanlar orada).
+--   * Tüm statları tavandaki pasif kart artık teklif edilmez.
 --
 -- İstemcinin okuduğu durum ReplicatedStorage.RunState attribute'larında:
 --   Level, Xp, XpToNext, Paused, PickDeadline (workspace:GetServerTimeNow() cinsinden)
@@ -17,6 +18,8 @@ local ServerScriptService = game:GetService("ServerScriptService")
 local CardRarity = require(ReplicatedStorage.Shared.Progression.CardRarity)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
+local StatCalculator = require(ReplicatedStorage.Shared.Stats.StatCalculator)
+local StatService = require(ServerScriptService.Server.Services.StatService)
 local SwarmService = require(ServerScriptService.Server.Services.SwarmService)
 local Types = require(ReplicatedStorage.Shared.Types)
 
@@ -30,7 +33,6 @@ type PassiveState = {
 type PlayerState = {
 	Passives: { [string]: PassiveState },
 	PassiveCount: number,
-	Stats: Types.Stats, -- önbellek: taban + kart bonusları (sıcak döngü bunu okur)
 	Offer: { Types.CardOption }?,
 	Resolved: boolean,
 }
@@ -65,7 +67,6 @@ local function stateOf(player: Player): PlayerState
 		state = {
 			Passives = {},
 			PassiveCount = 0,
-			Stats = Config.PlayerStats,
 			Offer = nil,
 			Resolved = true,
 		}
@@ -74,14 +75,15 @@ local function stateOf(player: Player): PlayerState
 	return state :: PlayerState
 end
 
-local function recomputeStats(state: PlayerState)
-	local stats: Types.Stats = table.clone(Config.PlayerStats)
+-- Tüm pasif kartların toplam bonusu StatService'e "Cards" kaynağı olarak gider.
+local function pushCardStats(player: Player, state: PlayerState)
+	local total: Types.StatBonuses = {}
 	for _, passive in state.Passives do
 		for stat, value in passive.Bonus do
-			stats[stat] = (stats[stat] or 0) + value
+			total[stat] = (total[stat] or 0) + value
 		end
 	end
-	state.Stats = table.freeze(stats)
+	StatService:SetSource(player, "Cards", total)
 end
 
 -- Kart teklifi ------------------------------------------------------------------------------
@@ -119,8 +121,12 @@ local function buildOffer(player: Player): { Types.CardOption }
 		end
 	end
 
+	local stats = StatService:Get(player)
 	for id, config in Config.Passives do
 		local passive = state.Passives[id]
+		if StatCalculator.AllCapped(stats, config.StatPerLevel) then
+			continue -- statları tavanda: kart işe yaramaz, havuzdan çıkar
+		end
 		if passive then
 			if passive.Level < config.MaxLevel then
 				table.insert(candidates, { Kind = "Passive", Id = id, Level = passive.Level + 1 })
@@ -132,7 +138,7 @@ local function buildOffer(player: Player): { Types.CardOption }
 
 	-- Rastgele CardOptions tane (Fisher-Yates'in ilk adımları).
 	local count = math.min(SETTINGS.CardOptions, #candidates)
-	local luck = state.Stats.Luck or 0
+	local luck = stats.Luck or 0
 	local offer: { Types.CardOption } = {}
 	for i = 1, count do
 		local j = random:NextInteger(i, #candidates)
@@ -166,7 +172,7 @@ local function apply(player: Player, option: Types.CardOption)
 		for stat, value in config.StatPerLevel do
 			p.Bonus[stat] = (p.Bonus[stat] or 0) + value * multiplier
 		end
-		recomputeStats(state)
+		pushCardStats(player, state)
 	end
 end
 
@@ -303,6 +309,12 @@ function ProgressionService.AddXp(_self: typeof(ProgressionService), amount: num
 	onXp(amount, (nil :: any) :: Player)
 end
 
+-- Oyuncunun şu anki (seçilmemiş) kart teklifi; yoksa nil. Test ve hata ayıklama için.
+function ProgressionService.GetOffer(_self: typeof(ProgressionService), player: Player): { Types.CardOption }?
+	local state = states[player]
+	return if state and not state.Resolved then state.Offer else nil
+end
+
 -- Oyuncunun pasif kart seviyeleri (Id -> seviye).
 function ProgressionService.GetPassiveLevels(_self: typeof(ProgressionService), player: Player): { [string]: number }
 	local result: { [string]: number } = {}
@@ -321,10 +333,6 @@ function ProgressionService:Init()
 	runState.Parent = ReplicatedStorage
 	resetRun()
 
-	SwarmService:SetStatsProvider(function(player)
-		local state = states[player]
-		return if state then state.Stats else Config.PlayerStats
-	end)
 	SwarmService:OnXpCollected(onXp)
 	SwarmService:OnRunChanged(function()
 		resetRun()
