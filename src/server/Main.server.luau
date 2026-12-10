@@ -17,6 +17,8 @@ local SERVICE_ORDER = {
 	"SwarmService",
 	"StatService", -- SwarmService'e stat sağlayıcısını kurar
 	"ProgressionService", -- SwarmService'ten sonra: XP ve stat bağlantılarını ona kurar
+	"MatchService", -- run sunucusu: run'ı başlatır
+	"LobbyService", -- lobi sunucusu: portallar ve teleport
 }
 
 local loaded = {}

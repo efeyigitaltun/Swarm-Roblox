@@ -537,30 +537,16 @@ function SwarmService:Init()
 end
 
 function SwarmService:Start()
-	-- Prototip: ilk oyuncu gelince run başlar, son oyuncu çıkınca durur. (F1-9 / F2-4 değiştirecek)
-	if workspace:GetAttribute("SwarmAutoRun") == false then
-		return
-	end
+	-- Run'ı MatchService başlatır/durdurur; burada sadece geç gelen oyuncuya mevcut durum gider.
 	Players.PlayerAdded:Connect(function(player)
 		if self.Running then
 			MobReplicator.SendFullState(player, pool.Active, pool.ActiveCount)
 			orbs:SendFullState(player)
 		end
 	end)
-	local function onPlayersChanged()
-		local count = #Players:GetPlayers()
-		if count > 0 and not self.Running then
-			self:StartRun()
-		elseif count == 0 and self.Running then
-			self:StopRun()
-		end
-	end
-	Players.PlayerAdded:Connect(onPlayersChanged)
 	Players.PlayerRemoving:Connect(function(player)
 		loadouts[player] = nil
-		task.defer(onPlayersChanged)
 	end)
-	onPlayersChanged()
 end
 
 return SwarmService

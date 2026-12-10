@@ -20,6 +20,7 @@ end
 local Config = require(ReplicatedStorage.Shared.Config)
 local Types = require(ReplicatedStorage.Shared.Types)
 local ProgressionService = require(ServerScriptService.Server.Services.ProgressionService)
+local LobbyService = require(ServerScriptService.Server.Services.LobbyService)
 local StatService = require(ServerScriptService.Server.Services.StatService)
 local SwarmService = require(ServerScriptService.Server.Services.SwarmService)
 
@@ -162,6 +163,13 @@ command.OnInvoke = function(action: string, amount: number?, extra: any?): any
 			Origin = origin and tostring(origin) or "yok",
 			Nearest = nearest and string.format("%.1f", (nearest.Position - (origin :: Vector3)).Magnitude) or "yok",
 			Paused = SwarmService.Paused,
+		}
+	elseif action == "lobby" then
+		-- Portal durumları ve sunucu rolü.
+		return {
+			Role = game:GetService("ReplicatedStorage"):GetAttribute("ServerRole"),
+			Running = SwarmService.Running,
+			Portals = LobbyService:GetPortals(),
 		}
 	elseif action == "playerstats" then
 		-- Oyuncunun hesaplanmış statları ve kaynakları; karakterdeki WalkSpeed / MaxHealth.

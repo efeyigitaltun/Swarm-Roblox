@@ -196,6 +196,23 @@ export type WaveSetConfig = {
 }
 
 -- Swarm motorunun genel ayarları (src/shared/Config/Swarm.luau).
+-- Lobi ve run'a geçiş (Config/Lobby).
+export type LobbyPortal = {
+	Id: string, -- "portal_1"; parça adı ve TeleportData'da kullanılır
+	Position: Vector3, -- lobi haritasındaki yeri (zemin hizası)
+}
+
+export type LobbySettings = {
+	Portals: { LobbyPortal },
+	PortalRadius: number, -- portal alanının yarıçapı (stud, XZ)
+	MaxPlayers: number, -- bir portaldan aynı run'a giden en fazla oyuncu (1..4)
+	MinPlayers: number, -- geri sayımın başlaması için gereken oyuncu
+	Countdown: number, -- sn; MinPlayers dolunca başlar
+	FullCountdown: number, -- sn; portal dolunca geri sayım buna kısalır
+	TeleportRetries: number, -- teleport başarısız olursa tekrar deneme sayısı
+	RunWaitTime: number, -- run sunucusu: beklenen oyuncular gelmezse run bu kadar sn sonra yine başlar
+}
+
 export type SwarmSettings = {
 	TickRate: number, -- saniyede mob güncellemesi
 	MaxMobs: number, -- sunucudaki canlı mob üst sınırı (havuz boyutu)

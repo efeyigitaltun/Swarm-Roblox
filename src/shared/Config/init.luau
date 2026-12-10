@@ -104,6 +104,7 @@ local PlayerStats = require(script.PlayerStats) :: Types.Stats
 local Visuals = require(script.Visuals) :: Types.VisualSettings
 local Progression = require(script.Progression) :: Types.ProgressionSettings
 local StatRules = require(script.StatRules) :: Types.StatRules
+local Lobby = require(script.Lobby) :: Types.LobbySettings
 
 for _, w in Weapons do
 	validateWeapon(w)
@@ -183,6 +184,15 @@ end
 if StatRules.BaseWalkSpeed <= 0 then
 	fail("StatRules", "BaseWalkSpeed 0'dan büyük olmalı")
 end
+if #Lobby.Portals == 0 then
+	fail("Lobby", "en az bir portal olmalı")
+end
+if Lobby.MaxPlayers < 1 or Lobby.MaxPlayers > 4 or Lobby.MinPlayers < 1 or Lobby.MinPlayers > Lobby.MaxPlayers then
+	fail("Lobby", "1 <= MinPlayers <= MaxPlayers <= 4 olmalı")
+end
+if Lobby.FullCountdown > Lobby.Countdown or Lobby.FullCountdown < 0 then
+	fail("Lobby", "0 <= FullCountdown <= Countdown olmalı")
+end
 local function validateBonuses(id: string, bonuses: Types.StatBonuses)
 	for stat in bonuses do
 		if (PlayerStats :: any)[stat] == nil then
@@ -254,6 +264,7 @@ local Config = {
 	Visuals = Visuals,
 	Progression = Progression,
 	StatRules = StatRules,
+	Lobby = Lobby,
 	PlayerStats = PlayerStats,
 }
 

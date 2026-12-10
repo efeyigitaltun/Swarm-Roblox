@@ -31,6 +31,11 @@ local strings: { [string]: string } = {
 	["UI.CardPick.Title"] = "Seviye atladınız! Bir kart seçin",
 	["UI.CardPick.Timer"] = "{0} sn",
 	["UI.CardPick.Waiting"] = "Diğer oyuncular seçiyor...",
+	["UI.Lobby.PortalIdle"] = "Run'a başlamak için gir\n{0}/{1}",
+	["UI.Lobby.PortalCountdown"] = "{0}/{1} oyuncu\n{2} sn",
+	["UI.Lobby.PortalTeleporting"] = "Run'a gidiliyor...",
+	["UI.Lobby.TeleportFailed"] = "Run sunucusuna gidilemedi, tekrar deneyin.",
+	["UI.Run.WaitingPlayers"] = "Takım bekleniyor... {0}/{1}",
 }
 
 return strings
