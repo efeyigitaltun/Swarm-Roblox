@@ -42,15 +42,15 @@ src/
   server/                  -> ServerScriptService.Server
     Main.server.luau       tek giriş noktası, servisleri sırayla Init + Start eder
     Core/                  içerik altyapısı: WeaponBase, Behaviors (mob/boss/Soul tanım tipleri), Content (kayıt defteri), ServerRole (lobi mi run mı)
-    Swarm/                 motor parçaları: MobPool (havuz), WaveDirector (dalga doğuşu), SpatialGrid (uzamsal ızgara), ProjectileSystem (sunucu mermileri), XpOrbs (XP orb'ları)
-    Services/              SwarmService (15 Hz mob döngüsü + Context), StatService (oyuncu statları: taban + kart + ekipman + Soul), ProgressionService (takım XP'si, seviye atlama, kart seçimi), MatchService (run sunucusunda run'ı başlatır), LobbyService (portallar + TeleportAsync), PartyService (lobide parti: davet, lider, Roblox Party), DataService, GachaService, ShopService ...
+    Swarm/                 motor parçaları: MobPool (havuz), WaveDirector (dalga doğuşu), SpatialGrid (uzamsal ızgara), ProjectileSystem (sunucu mermileri), XpOrbs (XP orb'ları), BossRunner (boss fazları ve uyarılı saldırıları)
+    Services/              SwarmService (15 Hz mob döngüsü + Context), StatService (oyuncu statları: taban + kart + ekipman + Soul), ProgressionService (takım XP'si, seviye atlama, kart seçimi), MatchService (run yaşam döngüsü: başlangıç, zafer/yenilgi, ödül, lobiye dönüş), LobbyService (portallar + TeleportAsync), PartyService (lobide parti: davet, lider, Roblox Party), DataService, GachaService, ShopService ...
     Net/                   MobReplicator (mob doğum/ölüm + toplu konum), ProjectileReplicator (mermi/efekt görseli)
     Dev/                   sadece Studio'da çalışan hata ayıklama araçları (gerçek oyunda çalışmaz)
     Weapons/  Mobs/  Bosses/  Souls/  içerik davranış modülleri (ID ile adlandırılır)
     Data/                  Schema.luau, Migrations.luau
   client/                  -> StarterPlayerScripts.Client
     Main.client.luau       tek giriş noktası, controller'ları sırayla başlatır
-    Controllers/           MobSyncController (mob verisini alır), MobRenderer, ProjectileRenderer, OrbRenderer, UIController (HUD + kart seçimi), PartyController (lobi parti paneli)
+    Controllers/           MobSyncController (mob verisini alır), MobRenderer, ProjectileRenderer, OrbRenderer, UIController (HUD + kart seçimi), PartyController (lobi parti paneli), RunController (boss can çubuğu, run sonu ekranı)
     Util/                  ModelTemplate (havuz için model hazırlama), UiBuild (kodla kurulan yer tutucu UI)
     Dev/                   sadece Studio'da çalışan istemci hata ayıklama araçları
 assets/                    -> ReplicatedStorage.Assets (Kişi 3'ün .rbxm modelleri)
@@ -100,7 +100,7 @@ Her içerik klasöründe bir `_Template.luau` vardır. Yeni içerik bu şablon k
 
 ### Lobi ve run sunucusu
 
-Tek place var. Genel sunucu **lobi**dir: portala giren 1–4 oyuncu geri sayım bitince tek `TeleportAsync` ile aynı place'in yeni bir ayrılmış (reserved) sunucusuna gider; o sunucu **run** sunucusudur (`server/Core/ServerRole`). Studio'da teleport olmadığı için geri sayım bitince run aynı sunucuda başlar. Studio'da doğrudan run ile test için Workspace'e `SwarmServerRole = "Run"` niteliği verin. Portal modeli: `Workspace.Lobby.Portals.<portal Id>` (Model ise kökü `Root`), durum yazısı `StatusLabel`; yoksa yer tutucu disk çizilir. Parti lideri portala girince tüm parti onunla sıraya girer; üyeler tek başına portala giremez. "Hızlı katıl" oyuncuyu (partisiyle) yer olan en kalabalık portala taşır.
+Tek place var. Genel sunucu **lobi**dir: portala giren 1–4 oyuncu geri sayım bitince tek `TeleportAsync` ile aynı place'in yeni bir ayrılmış (reserved) sunucusuna gider; o sunucu **run** sunucusudur (`server/Core/ServerRole`). Studio'da teleport olmadığı için geri sayım bitince run aynı sunucuda başlar. Studio'da doğrudan run ile test için Workspace'e `SwarmServerRole = "Run"` niteliği verin. Portal modeli: `Workspace.Lobby.Portals.<portal Id>` (Model ise kökü `Root`), durum yazısı `StatusLabel`; yoksa yer tutucu disk çizilir. Run'da dalgalar sürerken dalga tablosundaki `Bosses` zamanlarında bosslar gelir; `Kind = "MainBoss"` olan boss ölünce zafer, hayatta kimse kalmayınca yenilgi. Sonuç ekranından `ResultScreenTime` sn sonra herkes lobiye döner; kazanılan altın profile yazılır. Bosslar da havuzdaki düz moblardır (`Config.Units` = Mobs + Bosses), modelleri `assets/Bosses/<ModelName>`. Parti lideri portala girince tüm parti onunla sıraya girer; üyeler tek başına portala giremez. "Hızlı katıl" oyuncuyu (partisiyle) yer olan en kalabalık portala taşır.
 
 ## Mobil performans bütçesi
 
