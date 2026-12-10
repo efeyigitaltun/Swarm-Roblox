@@ -73,7 +73,7 @@ Her içerik klasöründe bir `_Template.luau` vardır. Yeni içerik bu şablon k
 - **Servis / controller / genel modül**: PascalCase, sonek: `XxxService` (sunucu), `XxxController` (istemci), `XxxRenderer`.
 - **Değişken ve fonksiyon**: camelCase yerel, PascalCase modül üyeleri ve metotlar (`Weapon.new`, `:Tick`, `:Upgrade`). Sabitler `UPPER_SNAKE`.
 - **Script uzantıları**: `.server.luau` (Script), `.client.luau` (LocalScript), `.luau` (ModuleScript). `.lua` kullanılmaz.
-- **Model içi Instance adları** (Kişi 3 ile sözleşme): kök Part `Root`, vuruş alanı `Hitbox`, tutma noktası `Handle`, efekt bağlantısı `VfxAttachment`. Model adı Config'teki `ModelName` ile aynıdır.
+- **Model içi Instance adları** (Kişi 3 ile sözleşme): kök Part `Root`, vuruş alanı `Hitbox`, tutma noktası `Handle`, efekt bağlantısı `VfxAttachment`. Model adı Config'teki `ModelName` ile aynıdır. Mob modelleri `assets/Mobs/<ModelName>` altında durur, pivotu ayak hizasındadır; model yoksa istemci yer tutucu top çizer.
 - **UI adları**: ScreenGui `XxxGui` (`HudGui`, `CardPickGui`), çerçeve `XxxFrame`, buton `XxxButton`, metin `XxxLabel`. Kod UI'ya bu adlarla erişir.
 - **Lokalizasyon anahtarları**: `Tip.Ad.Alan` (`Weapon.Kunai.Name`). Görünen metin koda gömülmez.
 

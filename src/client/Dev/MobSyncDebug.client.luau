@@ -9,6 +9,7 @@ if not RunService:IsStudio() then
 	return
 end
 
+local MobRenderer = require(script.Parent.Parent.Controllers.MobRenderer)
 local MobSyncController = require(script.Parent.Parent.Controllers.MobSyncController)
 
 local command = Instance.new("BindableFunction")
@@ -24,6 +25,8 @@ command.OnInvoke = function(action: string): any
 		return { Alive = MobSyncController:GetAliveCount(), Positions = positions }
 	elseif action == "stats" then
 		return MobSyncController:TakeStats()
+	elseif action == "render" then
+		return MobRenderer:GetStats()
 	end
 	return nil
 end
