@@ -181,9 +181,9 @@ command.OnInvoke = function(action: string, amount: number?, extra: any?): any
 	elseif action == "analytics" then
 		-- Son analitik olayları (Studio'da AnalyticsService kaydetmez; burada görülür). amount = son kaç olay.
 		local recent = Analytics.Recent
-		local count = math.min(amount or #recent, #recent)
+		local shown = math.min(amount or #recent, #recent)
 		local out = {}
-		for i = #recent - count + 1, #recent do
+		for i = #recent - shown + 1, #recent do
 			local e = recent[i]
 			local fields = {}
 			for _, value in e.Fields or {} do
