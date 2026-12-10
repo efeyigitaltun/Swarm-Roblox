@@ -17,7 +17,6 @@ local config: Types.WeaponConfig = {
 		{ Damage = 14, Cooldown = 0.9, Projectiles = 1, Range = 32 },
 		{ Damage = 18, Cooldown = 0.8, Projectiles = 2, Range = 34 },
 	},
-	EvolvesWith = nil,
 	EvolvesInto = nil,
 }
 

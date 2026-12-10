@@ -1,5 +1,5 @@
 --!strict
--- ÖRNEK evrim: weapon_kunai max seviye + passive_swift_feet ile buna dönüşür.
+-- ÖRNEK evrim: weapon_kunai son seviyesine (5) gelince buna dönüşür.
 -- IsEvolution = true olduğu için kart havuzunda çıkmaz.
 local Types = require(script.Parent.Parent.Parent.Types)
 

@@ -91,18 +91,15 @@ local function buildOffer(player: Player): { Types.CardOption }
 	local state = stateOf(player)
 	local weapons = SwarmService:GetWeapons(player)
 	local candidates: { Types.CardOption } = {}
-
-	local passiveLevels: { [string]: number } = {}
-	for id, passive in state.Passives do
-		passiveLevels[id] = passive.Level
-	end
+	-- Evrim kartları rastgele çekilişe girmez, teklifin başına her zaman konur.
+	local evolutions: { Types.CardOption } = {}
 
 	-- Sahip olunan silahlar: yükseltme ya da evrim.
 	local owned: { [string]: boolean } = {}
 	for _, weapon in weapons do
 		owned[weapon.Id] = true
-		if weapon:CanEvolve(passiveLevels) then
-			table.insert(candidates, { Kind = "Evolve", Id = weapon.Id, Level = 1 })
+		if weapon:CanEvolve() then
+			table.insert(evolutions, { Kind = "Evolve", Id = weapon.Id, Level = 1 })
 		elseif not weapon:IsMaxLevel() then
 			table.insert(candidates, { Kind = "UpgradeWeapon", Id = weapon.Id, Level = weapon.Level + 1 })
 		end
@@ -136,10 +133,14 @@ local function buildOffer(player: Player): { Types.CardOption }
 		end
 	end
 
-	-- Rastgele CardOptions tane (Fisher-Yates'in ilk adımları).
-	local count = math.min(SETTINGS.CardOptions, #candidates)
-	local luck = stats.Luck or 0
+	-- Önce evrimler, kalan yerlere rastgele kartlar (Fisher-Yates'in ilk adımları).
 	local offer: { Types.CardOption } = {}
+	for i = 1, math.min(SETTINGS.CardOptions, #evolutions) do
+		offer[i] = evolutions[i]
+	end
+	local base = #offer
+	local count = math.min(SETTINGS.CardOptions - base, #candidates)
+	local luck = stats.Luck or 0
 	for i = 1, count do
 		local j = random:NextInteger(i, #candidates)
 		candidates[i], candidates[j] = candidates[j], candidates[i]
@@ -147,7 +148,7 @@ local function buildOffer(player: Player): { Types.CardOption }
 		if option.Kind == "Passive" then
 			option.Rarity = CardRarity.Roll(random, luck)
 		end
-		offer[i] = option
+		offer[base + i] = option
 	end
 	return offer
 end

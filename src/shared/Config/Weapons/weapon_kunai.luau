@@ -18,7 +18,6 @@ local config: Types.WeaponConfig = {
 		{ Damage = 14, Cooldown = 0.9, Projectiles = 3, Range = 45, Pierce = 2, ProjectileSpeed = 90 },
 		{ Damage = 17, Cooldown = 0.8, Projectiles = 3, Range = 50, Pierce = 3, ProjectileSpeed = 100 },
 	},
-	EvolvesWith = "passive_swift_feet",
 	EvolvesInto = "weapon_kunai_storm",
 }
 
