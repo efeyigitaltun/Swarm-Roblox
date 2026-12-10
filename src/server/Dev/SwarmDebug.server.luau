@@ -20,6 +20,7 @@ end
 local Config = require(ReplicatedStorage.Shared.Config)
 local Types = require(ReplicatedStorage.Shared.Types)
 local ProgressionService = require(ServerScriptService.Server.Services.ProgressionService)
+local Analytics = require(ServerScriptService.Server.Core.Analytics)
 local DataService = require(ServerScriptService.Server.Services.DataService)
 local PartyService = require(ServerScriptService.Server.Services.PartyService)
 local LobbyService = require(ServerScriptService.Server.Services.LobbyService)
@@ -177,6 +178,21 @@ command.OnInvoke = function(action: string, amount: number?, extra: any?): any
 			data.Gold += amount
 		end
 		return data
+	elseif action == "analytics" then
+		-- Son analitik olayları (Studio'da AnalyticsService kaydetmez; burada görülür). amount = son kaç olay.
+		local recent = Analytics.Recent
+		local count = math.min(amount or #recent, #recent)
+		local out = {}
+		for i = #recent - count + 1, #recent do
+			local e = recent[i]
+			local fields = {}
+			for _, value in e.Fields or {} do
+				table.insert(fields, value)
+			end
+			table.sort(fields)
+			table.insert(out, `{e.Kind} {e.Name} v={e.Value} [{table.concat(fields, ", ")}]`)
+		end
+		return table.concat(out, "\n")
 	elseif action == "cleared" then
 		-- ("cleared", nil, "Easy,Normal"): ilk oyuncunun bitirdiği zorluk modlarını ayarlar ("" = hiçbiri).
 		local player = game:GetService("Players"):GetPlayers()[1]
