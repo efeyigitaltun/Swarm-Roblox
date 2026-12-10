@@ -132,6 +132,8 @@ Profil şeması `src/server/Data/Schema.luau`, migration'lar `src/server/Data/Mi
 - Kayıt Instance, `Vector3`, `CFrame` veya fonksiyon içermez; sadece JSON uyumlu tablo, sayı, string, boolean.
 - Profil boyutu: 5.000 item'lı test profili DataStore'un 4 MB sınırının rahatça altında kalmalı.
 - Profil işlemleri sadece `DataService` üzerinden. Başka servis DataStore'a doğrudan erişmez.
+- Kayıt ProfileStore (`lm-loleris/profilestore`, Wally) ile: oturum kilidi, otomatik kayıt, çıkışta kayıt. Anahtar `Player_<UserId>`, DataStore adı `PlayerProfiles` (asla değişmez). Diğer servisler `DataService:GetData(player)` / `WaitForData` / `OnLoaded` kullanır.
+- Studio'da varsayılan sahte (mock) DataStore'dur, gerçek veriye dokunulmaz; gerçek DataStore için Workspace'e `SwarmUseRealData = true` (yayınlanmış place + API erişimi gerekir).
 - Ayrıntılı adımlar: `.claude/skills/veri-semasi`.
 
 ## Bitti tanımı

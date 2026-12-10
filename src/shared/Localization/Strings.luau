@@ -36,6 +36,9 @@ local strings: { [string]: string } = {
 	["UI.Lobby.PortalTeleporting"] = "Run'a gidiliyor...",
 	["UI.Lobby.TeleportFailed"] = "Run sunucusuna gidilemedi, tekrar deneyin.",
 	["UI.Run.WaitingPlayers"] = "Takım bekleniyor... {0}/{1}",
+	["UI.Data.LoadFailed"] = "Profilin yüklenemedi. Lütfen tekrar katıl.",
+	["UI.Data.SessionEnded"] = "Profilin başka bir sunucuda açıldı.",
+	["UI.Data.NewerVersion"] = "Oyun güncellendi, lütfen tekrar katıl.",
 }
 
 return strings
