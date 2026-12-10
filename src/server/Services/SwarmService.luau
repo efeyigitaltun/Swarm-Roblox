@@ -72,6 +72,9 @@ local killedCallbacks: { KilledCallback } = {}
 -- Her tick yeniden doldurulan, tekrar kullanılan tablolar (döngüde tablo yaratmamak için).
 local runPlayers: { Player } = {}
 local playerPositions: { [Player]: Vector3 } = {}
+-- Oyuncunun son yere bastığı yükseklik. Zıplarken moblar havaya kalkmasın diye mob hedefi ve
+-- doğuşu bu yüksekliği kullanır (moblar yerde yürür).
+local groundY: { [Player]: number } = {}
 
 -- Performans ölçümü (son pencere)
 local perfTotal, perfMax, perfTicks = 0, 0, 0
@@ -86,7 +89,11 @@ local function refreshPlayers()
 		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 		if root and root:IsA("BasePart") and humanoid and humanoid.Health > 0 then
 			table.insert(runPlayers, player)
-			playerPositions[player] = root.Position
+			local p = root.Position
+			if humanoid.FloorMaterial ~= Enum.Material.Air or groundY[player] == nil then
+				groundY[player] = p.Y
+			end
+			playerPositions[player] = Vector3.new(p.X, groundY[player], p.Z)
 		end
 	end
 end
@@ -580,6 +587,7 @@ function SwarmService:Start()
 	end)
 	Players.PlayerRemoving:Connect(function(player)
 		loadouts[player] = nil
+		groundY[player] = nil
 	end)
 end
 
