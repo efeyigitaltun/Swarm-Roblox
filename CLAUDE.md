@@ -72,7 +72,7 @@ Her içerik klasöründe bir `_Template.luau` vardır. Yeni içerik bu şablon k
 - Davranış modülleri motorla **sadece** `Types.Context` (`ctx`) üzerinden konuşur: `FindNearestMob`, `FindMobsInRadius`, `DealDamage`, `DamagePlayer`, `SpawnProjectile`, `SpawnEffect`, `GetStats`, `GetPlayerPosition`, `GetPlayers`, `Now`. Servis require etmez, Instance yaratmaz, RemoteEvent kullanmaz. Bu sayede sahte bir `ctx` ile test edilebilir.
 - `DealDamage`'e her zaman taban hasar verilir; Damage statı ve krit sadece orada, sunucuda uygulanır. Davranışın denge sayıları da Config'te: silah için `Levels`, mob için `Params`, Soul için `Ability`, boss için `Attacks`. Davranış dosyasında sadece görsel/geometrik sabitler olur.
 - Açılışta `Config` ve `Core/Content` her şeyi doğrular (ID = dosya adı, önek, seviye uzunlukları, evrim bağlantıları, eksik davranış). Hata mesajı `[Config] <id>: ...` veya `[Content] <id>: ...` olarak konsola düşer.
-- Örnekler: `weapon_kunai` (+ evrimi `weapon_kunai_storm`, kartı `passive_swift_feet`), `mob_slime`, `mob_dasher`, `boss_stone_golem`, `soul_crow_ninja`.
+- Örnekler: `weapon_kunai` (+ evrimi `weapon_kunai_storm`), pasif kart `passive_swift_feet`, `mob_slime`, `mob_dasher`, `boss_stone_golem`, `soul_crow_ninja`.
 
 ## İsimlendirme
 

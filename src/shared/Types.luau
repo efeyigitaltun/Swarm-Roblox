@@ -64,8 +64,7 @@ export type WeaponConfig = {
 	IsStarter: boolean, -- yeni hesapta sahip olunan 3 basic silahtan biri mi
 	MaxLevel: number,
 	Levels: { WeaponLevel }, -- uzunluğu MaxLevel ile aynı
-	EvolvesWith: string?, -- evrim için gereken pasif kart ID'si
-	EvolvesInto: string?, -- evrimleşmiş silahın ID'si
+	EvolvesInto: string?, -- evrimleşmiş silahın ID'si; silah MaxLevel'e gelince şartsız evrim kartı çıkar
 	IsEvolution: boolean?, -- kart havuzunda çıkmaz, sadece evrimle gelir
 }
 

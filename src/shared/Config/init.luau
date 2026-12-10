@@ -109,14 +109,11 @@ local Account = require(script.Account) :: Types.AccountSettings
 
 for _, w in Weapons do
 	validateWeapon(w)
-	if w.EvolvesWith and not Passives[w.EvolvesWith] then
-		fail(w.Id, `EvolvesWith "{w.EvolvesWith}" diye bir pasif kart yok`)
-	end
 	if w.EvolvesInto and not Weapons[w.EvolvesInto] then
 		fail(w.Id, `EvolvesInto "{w.EvolvesInto}" diye bir silah yok`)
 	end
-	if (w.EvolvesWith == nil) ~= (w.EvolvesInto == nil) then
-		fail(w.Id, "EvolvesWith ve EvolvesInto birlikte verilmeli")
+	if w.EvolvesInto and Weapons[w.EvolvesInto] and not Weapons[w.EvolvesInto].IsEvolution then
+		fail(w.Id, `EvolvesInto "{w.EvolvesInto}" silahında IsEvolution = true olmalı`)
 	end
 end
 for _, p in Passives do

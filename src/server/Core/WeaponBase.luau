@@ -6,7 +6,7 @@
 --   local weapon = WeaponBase.new("weapon_kunai", player, 1)
 --   weapon:Tick(dt, ctx)          -- her sunucu tick'inde
 --   weapon:Upgrade()              -- kart seçilince
---   if weapon:CanEvolve(passiveLevels) then weapon:Evolve() end
+--   if weapon:CanEvolve() then weapon:Evolve() end
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
@@ -91,13 +91,9 @@ function WeaponBase.Upgrade(self: Weapon)
 	end
 end
 
--- passiveLevels: oyuncunun bu run'daki pasif kart seviyeleri (Id -> seviye).
-function WeaponBase.CanEvolve(self: Weapon, passiveLevels: { [string]: number }): boolean
-	local config = Config.Weapons[self.Id]
-	if config.EvolvesInto == nil or config.EvolvesWith == nil then
-		return false
-	end
-	return self:IsMaxLevel() and (passiveLevels[config.EvolvesWith] or 0) > 0
+-- Evrim şartsızdır: evrimi olan silah son seviyesine (MaxLevel) gelince evrimleşebilir.
+function WeaponBase.CanEvolve(self: Weapon): boolean
+	return Config.Weapons[self.Id].EvolvesInto ~= nil and self:IsMaxLevel()
 end
 
 function WeaponBase.Evolve(self: Weapon)
