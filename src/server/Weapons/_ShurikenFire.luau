@@ -9,7 +9,14 @@ local WeaponBase = require(ServerScriptService.Server.Core.WeaponBase)
 local SPREAD = math.rad(10) -- iki shuriken arasındaki açı (görsel düzen, denge değeri değil)
 local HIT_RADIUS = 1
 
+-- Süreli atışlarda (Duration, ör. Shuriken Barrage) önceki shuriken bitmeden yenisi atılmaz:
+-- silah başına "meşgul bitiş zamanı". Saldırı hızı statı bu kuralı delemez.
+local busyUntil: { [any]: number } = setmetatable({}, { __mode = "k" }) :: any
+
 local function fire(weapon: WeaponBase.Weapon, ctx, level, stats): boolean
+	if level.Duration and ctx.Now() < (busyUntil[weapon] or 0) then
+		return false
+	end
 	local origin = ctx.GetPlayerPosition(weapon.Owner)
 	if origin == nil then
 		return false
@@ -47,6 +54,9 @@ local function fire(weapon: WeaponBase.Weapon, ctx, level, stats): boolean
 			BounceDamageMultiplier = level.BounceDamageMultiplier,
 			Lifetime = level.Duration,
 		}, weapon.Source)
+	end
+	if level.Duration then
+		busyUntil[weapon] = ctx.Now() + level.Duration
 	end
 	return true
 end

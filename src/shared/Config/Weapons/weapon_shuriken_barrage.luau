@@ -1,6 +1,8 @@
 --!strict
 -- F1-3 evrimi Shuriken Barrage: weapon_shuriken son seviyesine (5) gelince buna dönüşür.
 -- Shuriken'ler Duration saniye boyunca sınırsız seker (Bounces = -1); yine de aynı mobu iki kez vurmaz.
+-- Bir shuriken sekerken (Duration) yenisi atılmaz; o bitince sıradaki gelir. Bu yüzden Cooldown =
+-- Duration ve Projectiles = 1 (saldırı hızı statı da bu kuralı delemez, bkz. _ShurikenFire).
 -- Evrimden sonra 5 seviye daha alır. IsEvolution = true olduğu için kart havuzunda çıkmaz.
 -- Değerler başlangıç değeridir, dengeyi Kişi 2 ayarlar.
 -- Denge notu: sınırsız sekmede bir atışın kaç mob vurduğunu asıl belirleyen ProjectileSpeed x Duration'dır
@@ -21,18 +23,7 @@ local config: Types.WeaponConfig = {
 	Levels = {
 		{
 			Damage = 10,
-			Cooldown = 2.6,
-			Projectiles = 1,
-			Range = 40,
-			ProjectileSpeed = 35,
-			Bounces = -1,
-			BounceRange = 10,
-			BounceDamageMultiplier = 0.9,
-			Duration = 3,
-		},
-		{
-			Damage = 11,
-			Cooldown = 2.5,
+			Cooldown = 3.0,
 			Projectiles = 1,
 			Range = 40,
 			ProjectileSpeed = 35,
@@ -43,18 +34,18 @@ local config: Types.WeaponConfig = {
 		},
 		{
 			Damage = 12,
-			Cooldown = 2.4,
+			Cooldown = 3.0,
 			Projectiles = 1,
-			Range = 42,
-			ProjectileSpeed = 38,
+			Range = 40,
+			ProjectileSpeed = 35,
 			Bounces = -1,
-			BounceRange = 11,
+			BounceRange = 10,
 			BounceDamageMultiplier = 0.9,
 			Duration = 3,
 		},
 		{
 			Damage = 14,
-			Cooldown = 2.3,
+			Cooldown = 3.0,
 			Projectiles = 1,
 			Range = 42,
 			ProjectileSpeed = 38,
@@ -65,8 +56,19 @@ local config: Types.WeaponConfig = {
 		},
 		{
 			Damage = 16,
-			Cooldown = 2.2,
-			Projectiles = 2,
+			Cooldown = 3.0,
+			Projectiles = 1,
+			Range = 42,
+			ProjectileSpeed = 38,
+			Bounces = -1,
+			BounceRange = 11,
+			BounceDamageMultiplier = 0.9,
+			Duration = 3,
+		},
+		{
+			Damage = 19,
+			Cooldown = 3.0,
+			Projectiles = 1,
 			Range = 45,
 			ProjectileSpeed = 40,
 			Bounces = -1,
