@@ -4,7 +4,9 @@
 -- Evrimden sonra 5 seviye daha alır. IsEvolution = true olduğu için kart havuzunda çıkmaz.
 -- Değerler başlangıç değeridir, dengeyi Kişi 2 ayarlar.
 -- Denge notu: sınırsız sekmede bir atışın kaç mob vurduğunu asıl belirleyen ProjectileSpeed x Duration'dır
--- (mermi bu sürede ne kadar yol alırsa o kadar mob arasında seker). Güç düşürmek için önce hızı düşürün.
+-- (mermi bu sürede ne kadar yol alırsa o kadar mob arasında seker). Her sekmede hasar
+-- BounceDamageMultiplier ile azaldığı için bir atışın toplam hasarı en fazla Damage / (1 - çarpan) olur
+-- (0.9 ile 10 x Damage); sınırsız sekme bu yüzden kırık olmaz.
 local Types = require(script.Parent.Parent.Parent.Types)
 
 local config: Types.WeaponConfig = {
@@ -18,53 +20,58 @@ local config: Types.WeaponConfig = {
 	MaxLevel = 5,
 	Levels = {
 		{
-			Damage = 8,
-			Cooldown = 3.0,
-			Projectiles = 1,
-			Range = 40,
-			ProjectileSpeed = 35,
-			Bounces = -1,
-			BounceRange = 10,
-			Duration = 3,
-		},
-		{
-			Damage = 9,
-			Cooldown = 2.85,
-			Projectiles = 1,
-			Range = 40,
-			ProjectileSpeed = 35,
-			Bounces = -1,
-			BounceRange = 10,
-			Duration = 3,
-		},
-		{
 			Damage = 10,
-			Cooldown = 2.7,
+			Cooldown = 2.6,
 			Projectiles = 1,
-			Range = 42,
-			ProjectileSpeed = 38,
+			Range = 40,
+			ProjectileSpeed = 35,
 			Bounces = -1,
-			BounceRange = 11,
+			BounceRange = 10,
+			BounceDamageMultiplier = 0.9,
+			Duration = 3,
+		},
+		{
+			Damage = 11,
+			Cooldown = 2.5,
+			Projectiles = 1,
+			Range = 40,
+			ProjectileSpeed = 35,
+			Bounces = -1,
+			BounceRange = 10,
+			BounceDamageMultiplier = 0.9,
 			Duration = 3,
 		},
 		{
 			Damage = 12,
-			Cooldown = 2.55,
+			Cooldown = 2.4,
 			Projectiles = 1,
 			Range = 42,
 			ProjectileSpeed = 38,
 			Bounces = -1,
 			BounceRange = 11,
+			BounceDamageMultiplier = 0.9,
 			Duration = 3,
 		},
 		{
 			Damage = 14,
-			Cooldown = 2.4,
+			Cooldown = 2.3,
+			Projectiles = 1,
+			Range = 42,
+			ProjectileSpeed = 38,
+			Bounces = -1,
+			BounceRange = 11,
+			BounceDamageMultiplier = 0.9,
+			Duration = 3,
+		},
+		{
+			Damage = 16,
+			Cooldown = 2.2,
 			Projectiles = 2,
 			Range = 45,
 			ProjectileSpeed = 40,
 			Bounces = -1,
 			BounceRange = 12,
+			BounceDamageMultiplier = 0.9,
 			Duration = 3,
 		},
 	},

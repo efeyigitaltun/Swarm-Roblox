@@ -55,6 +55,7 @@ export type WeaponLevel = {
 	Area: number?, -- alan hasarı yarıçapı (stud)
 	Bounces: number?, -- mermi vurduktan sonra kaç kez sekebilir; -1 = Duration dolana kadar sınırsız
 	BounceRange: number?, -- sekme hedefi arama yarıçapı (stud)
+	BounceDamageMultiplier: number?, -- her sekmede hasar bununla çarpılır (yoksa 1 = azalmaz)
 	Duration: number?, -- merminin en uzun ömrü (sn)
 }
 
@@ -341,6 +342,7 @@ export type ProjectileSpec = {
 	VisualId: string, -- istemcinin çizeceği görsel (Assets/Projectiles/<VisualId>)
 	Bounces: number?, -- delme hakkı bitince en yakın vurulmamış moba kaç kez seker (math.huge = süre dolana kadar)
 	BounceRange: number?, -- sekme hedefi arama yarıçapı (stud); sekmeden sonraki uçuş menzili de bu
+	BounceDamageMultiplier: number?, -- her sekmede hasar bununla çarpılır (0.85 = sekme başı %15 düşüş; yoksa 1)
 	Lifetime: number?, -- saniye; dolunca mermi biter (yoksa sadece menzil bitirir)
 }
 

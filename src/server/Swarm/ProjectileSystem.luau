@@ -30,6 +30,7 @@ export type Projectile = {
 	BasePierce: number, -- sekince Pierce bu değere döner
 	Bounces: number, -- kalan sekme hakkı (math.huge = süre dolana kadar)
 	BounceRange: number, -- sekme hedefi arama yarıçapı
+	BounceDamageMultiplier: number, -- her sekmede hasar bununla çarpılır (1 = azalmaz)
 	Lifetime: number, -- kalan ömür (sn); math.huge = sadece menzil bitirir
 }
 
@@ -85,6 +86,7 @@ local function blank(): Projectile
 		BasePierce = 1,
 		Bounces = 0,
 		BounceRange = 0,
+		BounceDamageMultiplier = 1,
 		Lifetime = math.huge,
 	}
 end
@@ -141,6 +143,7 @@ function ProjectileSystem.Spawn(
 	p.BasePierce = p.Pierce
 	p.Bounces = math.max(spec.Bounces or 0, 0)
 	p.BounceRange = math.max(spec.BounceRange or 0, 0)
+	p.BounceDamageMultiplier = math.clamp(spec.BounceDamageMultiplier or 1, 0, 1)
 	p.Lifetime = if spec.Lifetime and spec.Lifetime > 0 then spec.Lifetime else math.huge
 
 	self.ActiveCount += 1
@@ -273,6 +276,7 @@ function ProjectileSystem.Step(
 							p.Remaining = p.BounceRange
 							p.Pierce = p.BasePierce
 							p.Bounces -= 1
+							p.Damage *= p.BounceDamageMultiplier
 							local oldId = p.Id
 							self.NextId = (self.NextId + 1) % 65536
 							p.Id = self.NextId
