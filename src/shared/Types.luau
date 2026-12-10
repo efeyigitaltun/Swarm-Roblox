@@ -57,6 +57,7 @@ export type WeaponLevel = {
 	BounceRange: number?, -- sekme hedefi arama yarıçapı (stud)
 	BounceDamageMultiplier: number?, -- her sekmede hasar bununla çarpılır (yoksa 1 = azalmaz)
 	Duration: number?, -- merminin en uzun ömrü (sn)
+	MaxActive: number?, -- Duration'lı silahlarda aynı anda en fazla kaç atış uçabilir (yoksa 1)
 }
 
 export type WeaponConfig = {

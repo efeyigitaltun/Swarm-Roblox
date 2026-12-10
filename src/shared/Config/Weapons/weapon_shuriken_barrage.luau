@@ -1,8 +1,10 @@
 --!strict
 -- F1-3 evrimi Shuriken Barrage: weapon_shuriken son seviyesine (5) gelince buna dönüşür.
 -- Shuriken'ler Duration saniye boyunca sınırsız seker (Bounces = -1); yine de aynı mobu iki kez vurmaz.
--- Bir shuriken sekerken (Duration) yenisi atılmaz; o bitince sıradaki gelir. Bu yüzden Cooldown =
--- Duration ve Projectiles = 1 (saldırı hızı statı da bu kuralı delemez, bkz. _ShurikenFire).
+-- MaxActive = slot sayısı: her shuriken bir slotu Duration boyunca doldurur, slot boşalmadan o slottan
+-- yenisi atılmaz; ekranda en fazla MaxActive Barrage shuriken'i olur. Cooldown = Duration / MaxActive
+-- olduğu için slotlar kaydırmalı atılır (3 slotta 1 sn arayla). Saldırı hızı statı bu sınırı delemez
+-- (bkz. _ShurikenFire).
 -- Evrimden sonra 5 seviye daha alır. IsEvolution = true olduğu için kart havuzunda çıkmaz.
 -- Değerler başlangıç değeridir, dengeyi Kişi 2 ayarlar.
 -- Denge notu: sınırsız sekmede bir atışın kaç mob vurduğunu asıl belirleyen ProjectileSpeed x Duration'dır
@@ -25,6 +27,7 @@ local config: Types.WeaponConfig = {
 			Damage = 10,
 			Cooldown = 3.0,
 			Projectiles = 1,
+			MaxActive = 1,
 			Range = 40,
 			ProjectileSpeed = 35,
 			Bounces = -1,
@@ -36,6 +39,7 @@ local config: Types.WeaponConfig = {
 			Damage = 12,
 			Cooldown = 3.0,
 			Projectiles = 1,
+			MaxActive = 1,
 			Range = 40,
 			ProjectileSpeed = 35,
 			Bounces = -1,
@@ -45,8 +49,9 @@ local config: Types.WeaponConfig = {
 		},
 		{
 			Damage = 14,
-			Cooldown = 3.0,
+			Cooldown = 1.5,
 			Projectiles = 1,
+			MaxActive = 2,
 			Range = 42,
 			ProjectileSpeed = 38,
 			Bounces = -1,
@@ -56,8 +61,9 @@ local config: Types.WeaponConfig = {
 		},
 		{
 			Damage = 16,
-			Cooldown = 3.0,
+			Cooldown = 1.5,
 			Projectiles = 1,
+			MaxActive = 2,
 			Range = 42,
 			ProjectileSpeed = 38,
 			Bounces = -1,
@@ -67,8 +73,9 @@ local config: Types.WeaponConfig = {
 		},
 		{
 			Damage = 19,
-			Cooldown = 3.0,
+			Cooldown = 1.0,
 			Projectiles = 1,
+			MaxActive = 3,
 			Range = 45,
 			ProjectileSpeed = 40,
 			Bounces = -1,

@@ -9,12 +9,28 @@ local WeaponBase = require(ServerScriptService.Server.Core.WeaponBase)
 local SPREAD = math.rad(10) -- iki shuriken arasındaki açı (görsel düzen, denge değeri değil)
 local HIT_RADIUS = 1
 
--- Süreli atışlarda (Duration, ör. Shuriken Barrage) önceki shuriken bitmeden yenisi atılmaz:
--- silah başına "meşgul bitiş zamanı". Saldırı hızı statı bu kuralı delemez.
-local busyUntil: { [any]: number } = setmetatable({}, { __mode = "k" }) :: any
+-- Süreli atışlarda (Duration, ör. Shuriken Barrage) silahın MaxActive kadar "slotu" vardır; her atış
+-- bir slotu Duration boyunca doldurur, boş slot yoksa atılmaz. Silah başına slotların bitiş zamanları.
+-- Saldırı hızı statı bu kuralı delemez (ekranda en fazla MaxActive atış olur).
+local slotEnds: { [any]: { number } } = setmetatable({}, { __mode = "k" }) :: any
+
+local function claimSlot(weapon: any, ctx, level): boolean
+	local ends = slotEnds[weapon]
+	if ends == nil then
+		ends = {}
+		slotEnds[weapon] = ends
+	end
+	local now = ctx.Now()
+	for k = #ends, 1, -1 do
+		if ends[k] <= now then
+			table.remove(ends, k)
+		end
+	end
+	return #ends < (level.MaxActive or 1)
+end
 
 local function fire(weapon: WeaponBase.Weapon, ctx, level, stats): boolean
-	if level.Duration and ctx.Now() < (busyUntil[weapon] or 0) then
+	if level.Duration and not claimSlot(weapon, ctx, level) then
 		return false
 	end
 	local origin = ctx.GetPlayerPosition(weapon.Owner)
@@ -56,7 +72,7 @@ local function fire(weapon: WeaponBase.Weapon, ctx, level, stats): boolean
 		}, weapon.Source)
 	end
 	if level.Duration then
-		busyUntil[weapon] = ctx.Now() + level.Duration
+		table.insert(slotEnds[weapon], ctx.Now() + level.Duration)
 	end
 	return true
 end
