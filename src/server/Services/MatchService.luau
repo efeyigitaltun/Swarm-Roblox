@@ -1,18 +1,31 @@
 --!strict
--- Run sunucusunda run'ın ne zaman başlayacağı.
+-- Run sunucusunda run'ın yaşam döngüsü: başlangıç, bitiş, ödül ve lobiye dönüş.
 --
 --   * Lobi oyuncuları tek TeleportAsync ile getirir; TeleportData.Expected kaç kişi geleceğini söyler.
 --     (Sunucudan gönderilir ama istemci join verisini değiştirebileceği için sadece 1..MaxPlayers
 --     aralığında bir bekleme ipucu olarak kullanılır.)
 --   * Beklenen herkes gelince ya da ilk oyuncudan RunWaitTime sn sonra run başlar.
+--   * Her oyuncu profilinde kuşandığı silahla (EquippedWeapon) başlar.
+--   * Dalgalar sürerken dalga tablosundaki zamanlarda bosslar gelir (ara boss, ana boss).
+--   * Bitiş: ana boss (Kind = "MainBoss") ölünce zafer; run'da hayatta kimse kalmayınca yenilgi.
+--     Run durur, her oyuncuya özet gider (RunEnded), kazandığı altın profiline yazılır.
+--     Altın oyuncuya özeldir: öldüğü ana kadar öldürülen mob ve bossların GoldDrop'u.
+--     (Ödül formülü F2-7'de genişler.)
+--   * ResultScreenTime sn sonra herkes tek TeleportAsync ile lobiye (genel sunucu) döner;
+--     profil oyuncu ayrılınca kaydedilir. Studio'da teleport yok: sunucu lobiye geri döner.
 --   * Herkes çıkınca run durur (ayrılmış sunucu boşalınca Roblox kapatır).
 --   * Studio'da: Workspace "SwarmAutoRun" = false ise run kendiliğinden başlamaz (testler için).
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 local ServerScriptService = game:GetService("ServerScriptService")
+local TeleportService = game:GetService("TeleportService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
+local Types = require(ReplicatedStorage.Shared.Types)
 local ServerRole = require(ServerScriptService.Server.Core.ServerRole)
+local DataService = require(ServerScriptService.Server.Services.DataService)
 local SwarmService = require(ServerScriptService.Server.Services.SwarmService)
 
 local SETTINGS = Config.Lobby
@@ -24,6 +37,11 @@ local MatchService = {
 local active = false
 local expected = 1
 local waitToken = 0
+
+-- Bu run'ın sayaçları (run başında sıfırlanır).
+local ended = false
+local kills = 0
+local goldOf: { [Player]: number } = {}
 
 local function expectedFrom(player: Player): number
 	local ok, joinData = pcall(function()
@@ -46,8 +64,116 @@ local function startRun()
 	waitToken += 1
 	publish(false)
 	if not SwarmService.Running then
+		ended = false
+		kills = 0
+		table.clear(goldOf)
 		SwarmService:StartRun()
 	end
+end
+
+-- Lobiye dönüş: tüm oyuncular tek TeleportAsync ile aynı genel lobi sunucusuna gider.
+local function returnToLobby()
+	local players = Players:GetPlayers()
+	if #players == 0 then
+		return
+	end
+	if RunService:IsStudio() then
+		print("[Match] Studio: teleport yok, sunucu lobiye dönüyor")
+		ServerRole.Set("Lobby")
+		for _, player in players do
+			task.spawn(function()
+				player:LoadCharacter()
+			end)
+		end
+		return
+	end
+	for attempt = 1, SETTINGS.TeleportRetries + 1 do
+		local ok, err = pcall(function()
+			TeleportService:TeleportAsync(game.PlaceId, players)
+		end)
+		if ok then
+			return
+		end
+		warn(`[Match] Lobiye dönüş başarısız (deneme {attempt}): {err}`)
+		task.wait(2 ^ attempt)
+		players = Players:GetPlayers()
+		if #players == 0 then
+			return
+		end
+	end
+end
+
+local function endRun(result: "Victory" | "Defeat")
+	if ended or not SwarmService.Running then
+		return
+	end
+	ended = true
+	local time = SwarmService:GetRunTime()
+	local runState = ReplicatedStorage:FindFirstChild("RunState")
+	local level = runState and runState:GetAttribute("Level")
+	SwarmService:StopRun()
+	print(`[Match] Run bitti: {result}, {math.floor(time)} sn, {kills} öldürme`)
+
+	for _, player in Players:GetPlayers() do
+		local gold = goldOf[player] or 0
+		local data = DataService:GetData(player)
+		if data then
+			data.Gold += gold
+		else
+			warn(`[Match] {player.Name} profili yüklü değil, {gold} altın yazılamadı`)
+		end
+		local summary: Types.RunSummary = {
+			Result = result,
+			Time = time,
+			Kills = kills,
+			Level = if type(level) == "number" then level else 1,
+			Gold = gold,
+			ReturnIn = SETTINGS.ResultScreenTime,
+		}
+		Remotes.RunEnded:FireClient(player, summary)
+	end
+	task.delay(SETTINGS.ResultScreenTime, returnToLobby)
+end
+
+local function onMobKilled(mob: Types.Mob)
+	if ended then
+		return
+	end
+	kills += 1
+	local gold = Config.Units[mob.TypeId].GoldDrop
+	for _, player in Players:GetPlayers() do
+		if SwarmService:IsInRun(player) then
+			goldOf[player] = (goldOf[player] or 0) + gold
+		end
+	end
+	local boss = Config.Bosses[mob.TypeId]
+	if boss and boss.Kind == "MainBoss" then
+		endRun("Victory")
+	end
+end
+
+-- Run'da hayatta kimse kalmadıysa yenilgi.
+local function checkDefeat()
+	if ended or not SwarmService.Running then
+		return
+	end
+	for _, player in Players:GetPlayers() do
+		if SwarmService:IsInRun(player) then
+			return
+		end
+	end
+	if #Players:GetPlayers() > 0 then
+		endRun("Defeat")
+	end
+end
+
+-- Oyuncunun run'a başladığı silah: profilde kuşandığı (sahip olduğu) silah.
+local function equippedWeapon(player: Player): string?
+	local data = DataService:GetData(player)
+	if data and table.find(data.OwnedWeapons, data.EquippedWeapon) then
+		return data.EquippedWeapon
+	end
+	return nil
 end
 
 local function onPlayersChanged()
@@ -112,10 +238,22 @@ function MatchService:Init()
 	publish(false)
 end
 
+-- Run'ı hemen bitirir (test ve ileride teslim olma için).
+function MatchService.EndRun(_self: typeof(MatchService), result: "Victory" | "Defeat")
+	endRun(result)
+end
+
 function MatchService:Start()
+	SwarmService:SetStartingWeaponProvider(equippedWeapon)
+	SwarmService:OnMobKilled(onMobKilled)
+	SwarmService:OnPlayerOut(function()
+		task.defer(checkDefeat)
+	end)
 	Players.PlayerAdded:Connect(onPlayersChanged)
-	Players.PlayerRemoving:Connect(function()
+	Players.PlayerRemoving:Connect(function(player)
+		goldOf[player] = nil
 		task.defer(onPlayersChanged)
+		task.defer(checkDefeat)
 	end)
 	if ServerRole.Get() == "Run" then
 		activate()
@@ -123,6 +261,8 @@ function MatchService:Start()
 	ServerRole.Changed:Connect(function(role)
 		if role == "Run" then
 			activate()
+		else
+			active = false -- Studio: run bitti, sunucu tekrar lobi
 		end
 	end)
 end

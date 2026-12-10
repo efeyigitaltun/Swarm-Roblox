@@ -129,6 +129,16 @@ for _, b in Bosses do
 	validateBoss(b)
 end
 for _, waveSet in Waves do
+	local lastTime = -math.huge
+	for i, spawn in waveSet.Bosses or {} do
+		if Bosses[spawn.BossId] == nil then
+			fail(waveSet.Id, `Bosses[{i}] bilinmeyen boss "{spawn.BossId}"`)
+		end
+		if spawn.Time < lastTime or spawn.Time < 0 then
+			fail(waveSet.Id, "Bosses Time'a göre artan sırada ve 0 veya büyük olmalı")
+		end
+		lastTime = spawn.Time
+	end
 	for i, wave in waveSet.Waves do
 		if wave.EndTime <= wave.StartTime then
 			fail(waveSet.Id, `Waves[{i}] EndTime StartTime'dan büyük olmalı`)
@@ -265,12 +275,23 @@ if Swarm.SpawnRadiusMax < Swarm.SpawnRadiusMin then
 	fail("Swarm", "SpawnRadiusMax, SpawnRadiusMin'den küçük olamaz")
 end
 
+if Lobby.ResultScreenTime < 0 then
+	fail("Lobby", "ResultScreenTime 0 veya büyük olmalı")
+end
+
+-- Motorun mob ve bossları aynı yoldan işlemesi için ortak tablo (ID'ler öneklerinden dolayı çakışmaz).
+local Units = table.clone(Mobs) :: { [string]: Types.UnitConfig }
+for id, b in Bosses do
+	Units[id] = b
+end
+
 local Config = {
 	Weapons = Weapons,
 	Passives = Passives,
 	Souls = Souls,
 	Mobs = Mobs,
 	Bosses = Bosses,
+	Units = Units,
 	Waves = Waves,
 	Swarm = Swarm,
 	Visuals = Visuals,

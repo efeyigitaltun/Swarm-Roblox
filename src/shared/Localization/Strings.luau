@@ -15,6 +15,9 @@ local strings: { [string]: string } = {
 	["Passive.SwiftFeet.Desc"] = "Hareket ve saldırı hızı artar.",
 	["Passive.SharpMind.Name"] = "Keskin Zihin",
 	["Passive.SharpMind.Desc"] = "Tüm hasar artar.",
+	-- Bosslar
+	["Boss.StoneGolem.Name"] = "Taş Golem",
+	["Boss.AncientGolem.Name"] = "Kadim Golem",
 	-- Nadirlik
 	["Rarity.Common"] = "Sıradan",
 	["Rarity.Rare"] = "Nadir",
@@ -36,6 +39,13 @@ local strings: { [string]: string } = {
 	["UI.Lobby.PortalTeleporting"] = "Run'a gidiliyor...",
 	["UI.Lobby.TeleportFailed"] = "Run sunucusuna gidilemedi, tekrar deneyin.",
 	["UI.Run.WaitingPlayers"] = "Takım bekleniyor... {0}/{1}",
+	["UI.Run.Victory"] = "Zafer!",
+	["UI.Run.Defeat"] = "Takım düştü",
+	["UI.Run.Time"] = "Süre: {0}",
+	["UI.Run.Kills"] = "Öldürülen: {0}",
+	["UI.Run.Level"] = "Seviye: {0}",
+	["UI.Run.Gold"] = "Altın: +{0}",
+	["UI.Run.Returning"] = "{0} sn içinde lobiye dönülüyor",
 	["UI.Party.Title"] = "Parti",
 	["UI.Party.Solo"] = "Tek başınasın",
 	["UI.Party.Leader"] = "{0} (lider)",

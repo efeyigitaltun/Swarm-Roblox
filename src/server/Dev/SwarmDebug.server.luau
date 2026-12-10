@@ -23,6 +23,7 @@ local ProgressionService = require(ServerScriptService.Server.Services.Progressi
 local DataService = require(ServerScriptService.Server.Services.DataService)
 local PartyService = require(ServerScriptService.Server.Services.PartyService)
 local LobbyService = require(ServerScriptService.Server.Services.LobbyService)
+local MatchService = require(ServerScriptService.Server.Services.MatchService)
 local StatService = require(ServerScriptService.Server.Services.StatService)
 local SwarmService = require(ServerScriptService.Server.Services.SwarmService)
 
@@ -187,6 +188,26 @@ command.OnInvoke = function(action: string, amount: number?, extra: any?): any
 			table.insert(members, member.Name)
 		end
 		return { Leader = party and party.Leader.Name, Members = members }
+	elseif action == "runtime" then
+		-- ("runtime", 175): run saatini ileri alır (boss zamanına atlamak için)
+		SwarmService:SetRunTime(amount)
+		return SwarmService:GetRunTime()
+	elseif action == "bosses" then
+		-- ("bosses", hasar?): canlı bosslar; hasar verilirse ilk bossa taban hasar uygulanır
+		local bosses = SwarmService:GetBosses()
+		if amount and amount > 0 and bosses[1] then
+			SwarmService.Context.DealDamage(bosses[1], amount, { Owner = nil, SourceId = "debug" })
+		end
+		local list = {}
+		for _, boss in bosses do
+			local phase = boss.State.Pending and boss.State.Pending.Id or "-"
+			table.insert(list, `{boss.TypeId} {math.floor(boss.Health)}/{boss.MaxHealth} saldırı:{phase}`)
+		end
+		return table.concat(list, "; ")
+	elseif action == "endrun" then
+		-- ("endrun", 0, "Victory" | "Defeat")
+		MatchService:EndRun(if extra == "Defeat" then "Defeat" else "Victory")
+		return true
 	elseif action == "lobby" then
 		-- Portal durumları ve sunucu rolü.
 		return {
@@ -266,7 +287,7 @@ RunService.Heartbeat:Connect(function(dt)
 	if showView then
 		for i = 1, count do
 			local mob = mobs[i]
-			local config = Config.Mobs[mob.TypeId]
+			local config = Config.Units[mob.TypeId]
 			local size = config.HitboxRadius * 2
 			local part = parts[i]
 			if part.Size.X ~= size then
