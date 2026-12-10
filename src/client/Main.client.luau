@@ -7,6 +7,7 @@ local CONTROLLER_ORDER = {
 	"UIController",
 	"MobRenderer",
 	"ProjectileRenderer",
+	"OrbRenderer",
 }
 
 local loaded = {}

@@ -211,6 +211,32 @@ export type VisualSettings = {
 	Effects: { string },
 }
 
+-- Run içi ilerleme: takım XP'si, seviye atlama ve kart seçimi (Config/Progression).
+export type ProgressionSettings = {
+	XpBase: number, -- 1 -> 2 için gereken XP
+	XpPerLevel: number, -- her seviyede gereken XP'ye eklenen miktar
+	XpScalePerExtraPlayer: number, -- 1'den fazla her oyuncu için gereken XP çarpanına eklenir (0.5 = +%50)
+	PickTimeout: number, -- saniye; seçmeyen oyuncuya rastgele kart
+	CardOptions: number, -- seviye başına sunulan kart sayısı
+	MaxWeapons: number, -- run'da aynı anda taşınabilecek silah
+	MaxPassives: number, -- run'da aynı anda taşınabilecek pasif kart
+	MaxOrbs: number, -- yerdeki en fazla XP orb'u (dolunca değer var olan orb'a eklenir)
+	-- Kart nadirliği: taban ağırlıklar ve nadirliğin pasif kart bonusuna çarpanı
+	RarityWeights: { [Rarity]: number },
+	RarityBonusMultiplier: { [Rarity]: number },
+	-- Luck etkisi: nadirlik sırası k (Common = 0) olan ağırlık (1 + Luck * LuckRarityScaling)^k ile çarpılır
+	LuckRarityScaling: number,
+}
+
+-- Seviye atlayınca sunulan bir kart.
+export type CardKind = "NewWeapon" | "UpgradeWeapon" | "Evolve" | "Passive"
+export type CardOption = {
+	Kind: CardKind,
+	Id: string, -- silah veya pasif kart ID'si (Evolve'da evrimleşecek silah)
+	Level: number, -- seçilirse ulaşılacak seviye
+	Rarity: Rarity?, -- sadece pasif kartlarda (bonus çarpanı)
+}
+
 -- Hasarın kaynağı: analitik, krit hesabı ve ödül paylaşımı için.
 export type DamageSource = {
 	Owner: Player?,

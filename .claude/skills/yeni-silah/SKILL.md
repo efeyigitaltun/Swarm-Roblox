@@ -26,7 +26,7 @@ Kullanıcıdan şunları al, eksik olanlar için makul varsayılan koy ve sonund
    - Instance yaratma, döngüde tablo yaratma (`FindMobsInRadius` için modül seviyesinde tek bir `out` tablosu tut);
    - ateş ettiysen `true`, hedef yoksa `false` döndür (false bekleme süresini başlatmaz).
 3. **Evrim**: `EvolvesWith` ve `EvolvesInto` birlikte verilir. Evrim silahının da Config'i (`IsEvolution = true`) ve davranışı olmalı; `EvolvesWith`'teki kart `src/shared/Config/Passives/` altında olmalı. Örnek: `weapon_kunai` -> `weapon_kunai_storm`, kart `passive_swift_feet`. Config yükleyicisi eksik bağlantıda açılışta hata verir.
-4. **Lokalizasyon**: `DisplayNameKey` = `Weapon.<PascalAd>.Name`. Metni koda gömme.
+4. **Lokalizasyon**: `DisplayNameKey` = `Weapon.<PascalAd>.Name`, `DescriptionKey` = `Weapon.<PascalAd>.Desc`. Metinleri `src/shared/Localization/Strings.luau`'ya ekle (kart seçim ekranı oradan okur). Metni koda gömme.
 5. **Kontrol**: `stylua src` ve `selene src` çalıştır, hata kalmasın. `rojo build -o Swarm.rbxl` hatasız olmalı.
 6. **Test**: Studio MCP bağlıysa (`rojo serve` açık) Play başlat, konsolda `[Server] İçerik yüklendi` satırını ve `[Config]`/`[Content]` hatası olmadığını gör. Sonra `execute_luau` (Server) ile sahte bir `ctx` kurup `WeaponBase.new("<id>", oyuncu, 1)` ile birkaç saniyelik `:Tick` döngüsü çalıştır; mermi sayısını ve hasarı Config'le karşılaştır.
 

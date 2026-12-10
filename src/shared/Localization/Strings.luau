@@ -1,0 +1,36 @@
+--!strict
+-- Görünen metinler: anahtar -> Türkçe metin. Kod metni gömmez, anahtarla buradan okur.
+-- İleride Roblox LocalizationTable'a taşınacak; anahtarlar aynı kalır.
+-- Format: Tip.Ad.Alan (Weapon.Kunai.Name). {0}, {1} yer tutucuları Text.Format ile doldurulur.
+local strings: { [string]: string } = {
+	-- Silahlar
+	["Weapon.Kunai.Name"] = "Kunai",
+	["Weapon.Kunai.Desc"] = "En yakın düşmana kunai fırlatır.",
+	["Weapon.KunaiStorm.Name"] = "Kunai Fırtınası",
+	["Weapon.KunaiStorm.Desc"] = "Etrafına her yöne kunai yağdırır.",
+	["Weapon.SpiritPulse.Name"] = "Ruh Dalgası",
+	["Weapon.SpiritPulse.Desc"] = "Etrafındaki tüm düşmanlara ruh enerjisi dalgası.",
+	-- Pasif kartlar
+	["Passive.SwiftFeet.Name"] = "Çevik Adımlar",
+	["Passive.SwiftFeet.Desc"] = "Hareket ve saldırı hızı artar.",
+	["Passive.SharpMind.Name"] = "Keskin Zihin",
+	["Passive.SharpMind.Desc"] = "Tüm hasar artar.",
+	-- Nadirlik
+	["Rarity.Common"] = "Sıradan",
+	["Rarity.Rare"] = "Nadir",
+	["Rarity.Epic"] = "Epik",
+	["Rarity.Legendary"] = "Efsanevi",
+	["Rarity.Mythic"] = "Mitik",
+	-- Kart türleri
+	["Card.NewWeapon"] = "Yeni silah",
+	["Card.UpgradeWeapon"] = "Seviye {0}",
+	["Card.Evolve"] = "EVRİM",
+	["Card.Passive"] = "Seviye {0}",
+	-- Arayüz
+	["UI.Hud.Level"] = "Seviye {0}",
+	["UI.CardPick.Title"] = "Seviye atladınız! Bir kart seçin",
+	["UI.CardPick.Timer"] = "{0} sn",
+	["UI.CardPick.Waiting"] = "Diğer oyuncular seçiyor...",
+}
+
+return strings

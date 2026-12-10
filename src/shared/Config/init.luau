@@ -102,6 +102,7 @@ local Waves = loadFolder(script.Waves, "waves_") :: { [string]: Types.WaveSetCon
 local Swarm = require(script.Swarm) :: Types.SwarmSettings
 local PlayerStats = require(script.PlayerStats) :: Types.Stats
 local Visuals = require(script.Visuals) :: Types.VisualSettings
+local Progression = require(script.Progression) :: Types.ProgressionSettings
 
 for _, w in Weapons do
 	validateWeapon(w)
@@ -165,6 +166,29 @@ end
 if Swarm.RenderRefreshInterval <= 0 then
 	fail("Swarm", "RenderRefreshInterval 0'dan büyük olmalı")
 end
+for rarity in RARITIES do
+	if
+		(Progression.RarityWeights :: any)[rarity] == nil
+		or (Progression.RarityBonusMultiplier :: any)[rarity] == nil
+	then
+		fail("Progression", `RarityWeights ve RarityBonusMultiplier "{rarity}" içermeli`)
+	end
+	if (Progression.RarityWeights :: any)[rarity] < 0 then
+		fail("Progression", `RarityWeights.{rarity} negatif olamaz`)
+	end
+end
+if Progression.XpBase <= 0 or Progression.XpPerLevel < 0 then
+	fail("Progression", "XpBase 0'dan büyük, XpPerLevel 0 veya büyük olmalı")
+end
+if Progression.CardOptions < 1 or Progression.CardOptions % 1 ~= 0 then
+	fail("Progression", "CardOptions pozitif tam sayı olmalı")
+end
+if Progression.PickTimeout <= 0 then
+	fail("Progression", "PickTimeout 0'dan büyük olmalı")
+end
+if Progression.MaxOrbs < 1 or Progression.MaxOrbs > 65535 or Progression.MaxOrbs % 1 ~= 0 then
+	fail("Progression", "MaxOrbs 1 ile 65535 arasında tam sayı olmalı")
+end
 for listName, list in { Projectiles = Visuals.Projectiles, Effects = Visuals.Effects } do
 	local seen: { [string]: boolean } = {}
 	if #list > 255 then
@@ -196,6 +220,7 @@ local Config = {
 	Waves = Waves,
 	Swarm = Swarm,
 	Visuals = Visuals,
+	Progression = Progression,
 	PlayerStats = PlayerStats,
 }
 
