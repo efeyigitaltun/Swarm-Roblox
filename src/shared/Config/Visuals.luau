@@ -9,9 +9,10 @@ local Types = require(script.Parent.Parent.Types)
 local visuals: Types.VisualSettings = {
 	Projectiles = {
 		"Kunai",
+		"Shuriken",
 	},
 	Effects = {
-		"SpiritPulse",
+		"SpiritPulse", -- silah kaldırıldı; sıra kaymasın diye ad listede kalıyor
 		"BossTelegraph", -- boss saldırısından önce uyarı halkası (Radius = saldırı menzili)
 	},
 }

@@ -1,0 +1,66 @@
+--!strict
+-- F1-3 Shuriken: en yakın düşmana shuriken fırlatır; çarpınca menzildeki en yakın vurulmamış
+-- düşmana seker. Her seviye +1 sekme. Aynı mobu iki kez vurmaz. Evrimi: weapon_shuriken_barrage.
+-- Değerler başlangıç değeridir, dengeyi Kişi 2 ayarlar.
+local Types = require(script.Parent.Parent.Parent.Types)
+
+local config: Types.WeaponConfig = {
+	Id = "weapon_shuriken",
+	DisplayNameKey = "Weapon.Shuriken.Name",
+	DescriptionKey = "Weapon.Shuriken.Desc",
+	ModelName = "Shuriken",
+	IconAssetId = "rbxassetid://0",
+	IsStarter = true,
+	MaxLevel = 5,
+	-- Range = ilk atış menzili, BounceRange = sekme hedefi arama yarıçapı, Bounces = sekme sayısı.
+	Levels = {
+		{
+			Damage = 9,
+			Cooldown = 1.3,
+			Projectiles = 1,
+			Range = 35,
+			ProjectileSpeed = 70,
+			Bounces = 1,
+			BounceRange = 12,
+		},
+		{
+			Damage = 10,
+			Cooldown = 1.25,
+			Projectiles = 1,
+			Range = 35,
+			ProjectileSpeed = 70,
+			Bounces = 2,
+			BounceRange = 12,
+		},
+		{
+			Damage = 12,
+			Cooldown = 1.2,
+			Projectiles = 1,
+			Range = 38,
+			ProjectileSpeed = 75,
+			Bounces = 3,
+			BounceRange = 13,
+		},
+		{
+			Damage = 13,
+			Cooldown = 1.1,
+			Projectiles = 1,
+			Range = 38,
+			ProjectileSpeed = 75,
+			Bounces = 4,
+			BounceRange = 13,
+		},
+		{
+			Damage = 15,
+			Cooldown = 1.0,
+			Projectiles = 1,
+			Range = 40,
+			ProjectileSpeed = 80,
+			Bounces = 5,
+			BounceRange = 14,
+		},
+	},
+	EvolvesInto = "weapon_shuriken_barrage",
+}
+
+return config

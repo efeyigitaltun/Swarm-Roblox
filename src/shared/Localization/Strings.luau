@@ -8,8 +8,10 @@ local strings: { [string]: string } = {
 	["Weapon.Kunai.Desc"] = "En yakın düşmana kunai fırlatır.",
 	["Weapon.KunaiStorm.Name"] = "Kunai Fırtınası",
 	["Weapon.KunaiStorm.Desc"] = "Etrafına her yöne kunai yağdırır.",
-	["Weapon.SpiritPulse.Name"] = "Ruh Dalgası",
-	["Weapon.SpiritPulse.Desc"] = "Etrafındaki tüm düşmanlara ruh enerjisi dalgası.",
+	["Weapon.Shuriken.Name"] = "Shuriken",
+	["Weapon.Shuriken.Desc"] = "Throws a shuriken that bounces to the nearest enemy it hasn't hit yet.",
+	["Weapon.ShurikenBarrage.Name"] = "Shuriken Barrage",
+	["Weapon.ShurikenBarrage.Desc"] = "Shuriken bounce endlessly between enemies for a few seconds.",
 	-- Pasif kartlar
 	["Passive.SwiftFeet.Name"] = "Çevik Adımlar",
 	["Passive.SwiftFeet.Desc"] = "Hareket ve saldırı hızı artar.",
