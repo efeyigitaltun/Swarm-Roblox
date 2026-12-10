@@ -213,6 +213,13 @@ export type LobbySettings = {
 	RunWaitTime: number, -- run sunucusu: beklenen oyuncular gelmezse run bu kadar sn sonra yine başlar
 }
 
+-- Hesap / profil başlangıç değerleri (Config/Account).
+export type AccountSettings = {
+	StartingWeapons: { string }, -- yeni hesabın sahip olduğu silahlar (evrim olmayan)
+	StartingEquippedWeapon: string, -- run'a bununla girilir; StartingWeapons içinde olmalı
+	MaxItems: number, -- profildeki en fazla ekipman item'ı (kayıt boyutu sınırı)
+}
+
 export type SwarmSettings = {
 	TickRate: number, -- saniyede mob güncellemesi
 	MaxMobs: number, -- sunucudaki canlı mob üst sınırı (havuz boyutu)

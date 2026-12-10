@@ -6,7 +6,7 @@
 --   * Kaynakları kim verir:
 --       Cards     -> ProgressionService (run içindeki pasif kartlar; run bitince sıfırlanır)
 --       Equipment -> ekipman sistemi (F3; o gelene kadar boş)
---       Soul      -> lobi/profil (F1-9): SetSoul(player, soulId, tier)
+--       Soul      -> profil: EquippedSoul ve Tier'ı (DataService yükleyince); SetSoul ile de değişir
 --   * Karaktere uygulanan statlar: MaxHealth -> Humanoid.MaxHealth (can oranı korunur),
 --     MoveSpeed -> Humanoid.WalkSpeed = BaseWalkSpeed * (1 + MoveSpeed).
 local Players = game:GetService("Players")
@@ -14,6 +14,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local DataService = require(ServerScriptService.Server.Services.DataService)
 local StatCalculator = require(ReplicatedStorage.Shared.Stats.StatCalculator)
 local SwarmService = require(ServerScriptService.Server.Services.SwarmService)
 local Types = require(ReplicatedStorage.Shared.Types)
@@ -116,6 +117,12 @@ function StatService:Init()
 end
 
 function StatService:Start()
+	DataService:OnLoaded(function(player, data)
+		local soulId = data.EquippedSoul
+		if soulId and data.Souls[soulId] then
+			StatService:SetSoul(player, soulId, data.Souls[soulId].Tier)
+		end
+	end)
 	local function watch(player: Player)
 		player.CharacterAdded:Connect(function(character)
 			character:WaitForChild("Humanoid")

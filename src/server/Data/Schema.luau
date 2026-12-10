@@ -2,16 +2,26 @@
 -- Oyuncu profil şeması. Bu dosyayı değiştiren HER değişiklikte:
 -- 1) SCHEMA_VERSION'ı 1 artırın, 2) Migrations.luau'ya bir adım ekleyin,
 -- 3) Default'u güncelleyin. Ayrıntı: .claude/skills/veri-semasi
+--
+-- Sürümler:
+--   v1  ilk şema
+--   v2  EquippedWeapon eklendi; yeni hesap başlangıç silahlarına sahip (Config/Account)
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Config = require(ReplicatedStorage.Shared.Config)
+local Types = require(ReplicatedStorage.Shared.Types)
+
 local Schema = {}
 
-Schema.SCHEMA_VERSION = 1
+Schema.SCHEMA_VERSION = 2
 
 -- Item kısa formatı: ID + nadirlik + seviye + stat tohumu (statlar tohumdan yeniden üretilir).
+-- Profilde en fazla Config.Account.MaxItems item tutulur.
 export type Item = {
-	Id: string,
-	Rarity: string,
+	Id: string, -- "item_ring_xxx"
+	Rarity: Types.Rarity,
 	Level: number,
-	Seed: number,
+	Seed: number, -- tam sayı; statlar bundan üretilir, kayda yazılmaz
 }
 
 export type Profile = {
@@ -19,14 +29,15 @@ export type Profile = {
 	Gold: number,
 	AccountLevel: number,
 	AccountXp: number,
-	OwnedWeapons: { string },
-	Souls: { [string]: { Tier: number } },
+	OwnedWeapons: { string }, -- silah ID'leri
+	EquippedWeapon: string, -- run'a bununla girilir; OwnedWeapons içinde
+	Souls: { [string]: { Tier: number } }, -- Soul ID -> Tier
 	Shards: { [string]: number }, -- nadirlik -> adet
 	EquippedSoul: string?,
 	Equipment: { Item },
 	UnlockedSlots: { Weapon: number, Soul: number },
 	ProcessedPurchases: { [string]: boolean }, -- PurchaseId -> true (idempotent)
-	Pity: { [string]: number },
+	Pity: { [string]: number }, -- banner ID -> pity sayacı
 }
 
 function Schema.Default(): Profile
@@ -35,7 +46,8 @@ function Schema.Default(): Profile
 		Gold = 0,
 		AccountLevel = 1,
 		AccountXp = 0,
-		OwnedWeapons = {},
+		OwnedWeapons = table.clone(Config.Account.StartingWeapons),
+		EquippedWeapon = Config.Account.StartingEquippedWeapon,
 		Souls = {},
 		Shards = {},
 		EquippedSoul = nil,

@@ -105,6 +105,7 @@ local Visuals = require(script.Visuals) :: Types.VisualSettings
 local Progression = require(script.Progression) :: Types.ProgressionSettings
 local StatRules = require(script.StatRules) :: Types.StatRules
 local Lobby = require(script.Lobby) :: Types.LobbySettings
+local Account = require(script.Account) :: Types.AccountSettings
 
 for _, w in Weapons do
 	validateWeapon(w)
@@ -193,6 +194,20 @@ end
 if Lobby.FullCountdown > Lobby.Countdown or Lobby.FullCountdown < 0 then
 	fail("Lobby", "0 <= FullCountdown <= Countdown olmalı")
 end
+for _, weaponId in Account.StartingWeapons do
+	local weapon = Weapons[weaponId]
+	if weapon == nil then
+		fail("Account", `StartingWeapons: bilinmeyen silah "{weaponId}"`)
+	elseif weapon.IsEvolution then
+		fail("Account", `StartingWeapons: evrim silahı başlangıçta verilemez ({weaponId})`)
+	end
+end
+if table.find(Account.StartingWeapons, Account.StartingEquippedWeapon) == nil then
+	fail("Account", "StartingEquippedWeapon, StartingWeapons içinde olmalı")
+end
+if Account.MaxItems < 1 then
+	fail("Account", "MaxItems 1'den küçük olamaz")
+end
 local function validateBonuses(id: string, bonuses: Types.StatBonuses)
 	for stat in bonuses do
 		if (PlayerStats :: any)[stat] == nil then
@@ -265,6 +280,7 @@ local Config = {
 	Progression = Progression,
 	StatRules = StatRules,
 	Lobby = Lobby,
+	Account = Account,
 	PlayerStats = PlayerStats,
 }
 
