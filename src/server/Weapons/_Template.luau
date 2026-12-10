@@ -8,7 +8,7 @@ local WeaponBase = require(ServerScriptService.Server.Core.WeaponBase)
 
 return WeaponBase.define({
 	Id = "weapon_template",
-	Fire = function(weapon, ctx, level, stats)
+	Fire = function(weapon, ctx, level, _stats)
 		local origin = ctx.GetPlayerPosition(weapon.Owner)
 		if origin == nil then
 			return false
@@ -17,7 +17,8 @@ return WeaponBase.define({
 		if target == nil then
 			return false -- hedef yok: bekleme sıfırlanmaz, sonraki tick tekrar dener
 		end
-		ctx.DealDamage(target, level.Damage * (1 + (stats.Damage or 0)), weapon.Source)
+		-- Taban hasarı verin: Damage statı ve krit DealDamage içinde uygulanır, burada çarpmayın.
+		ctx.DealDamage(target, level.Damage, weapon.Source)
 		return true
 	end,
 })

@@ -9,6 +9,7 @@ local FOLDER_NAME = "Remotes"
 local DEFINITIONS: { [string]: "RemoteEvent" | "UnreliableRemoteEvent" } = {
 	MobSnapshot = "UnreliableRemoteEvent", -- toplu mob konumları (kaybolabilir)
 	MobEvents = "RemoteEvent", -- doğum / ölüm / temizleme (kaybolmaz)
+	ProjectileEvents = "RemoteEvent", -- mermi doğumu / erken bitişi / alan efekti (sadece görsel)
 }
 
 local folder: Instance
@@ -39,4 +40,5 @@ end
 return {
 	MobSnapshot = get("MobSnapshot") :: UnreliableRemoteEvent,
 	MobEvents = get("MobEvents") :: RemoteEvent,
+	ProjectileEvents = get("ProjectileEvents") :: RemoteEvent,
 }

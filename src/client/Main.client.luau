@@ -6,6 +6,7 @@ local CONTROLLER_ORDER = {
 	"MobSyncController", -- önce ağ: diğerleri mob verisini okur
 	"UIController",
 	"MobRenderer",
+	"ProjectileRenderer",
 }
 
 local loaded = {}

@@ -17,6 +17,8 @@ local settings: Types.SwarmSettings = {
 	MaxRenderedMobs = 120,
 	RenderRefreshInterval = 0.2,
 	AnimationDistance = 40,
+	MaxProjectiles = 300,
+	DefaultWeapon = "weapon_kunai",
 }
 
 return settings

@@ -15,6 +15,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local ModelTemplate = require(script.Parent.Parent.Util.ModelTemplate)
 local MobSyncController = require(script.Parent.MobSyncController)
 
 type ClientMob = MobSyncController.ClientMob
@@ -75,72 +76,34 @@ local function byDistance(a: ClientMob, b: ClientMob): boolean
 end
 
 -- Model hazırlama (sadece Init) ----------------------------------------------------------
-local function placeholderColor(id: string): Color3
-	local hash = 0
-	for i = 1, #id do
-		hash = (hash * 31 + string.byte(id, i)) % 1000
-	end
-	return Color3.fromHSV(hash / 1000, 0.65, 0.9)
-end
-
-local function quietPart(part: BasePart)
-	part.CanCollide = false
-	part.CanQuery = false
-	part.CanTouch = false
-	part.CastShadow = false
-end
-
--- Bir mob tipi için şablon: (model, Root, pivot->Root ofseti)
-local function buildTemplate(typeId: string): (Instance, BasePart, CFrame)
+-- Bir mob tipi için şablon: (model, pivot->Root ofseti). Model yoksa yer tutucu top.
+local function buildTemplate(typeId: string): (Instance, CFrame)
 	local config = Config.Mobs[typeId]
-	local assets = ReplicatedStorage:FindFirstChild("Assets")
-	local mobs = assets and assets:FindFirstChild("Mobs")
-	local source = mobs and mobs:FindFirstChild(config.ModelName)
-	if source and source:IsA("Model") then
-		local root = source:FindFirstChild("Root")
-		if root and root:IsA("BasePart") then
-			local model = source:Clone()
-			local modelRoot = model:FindFirstChild("Root") :: BasePart
-			for _, d in model:GetDescendants() do
-				if d:IsA("BasePart") then
-					quietPart(d)
-					d.Anchored = d == modelRoot
-					if d ~= modelRoot then
-						local weld = Instance.new("WeldConstraint")
-						weld.Part0 = modelRoot
-						weld.Part1 = d
-						weld.Parent = d
-					end
-				end
-			end
-			model.PrimaryPart = modelRoot
-			return model, modelRoot, model:GetPivot():ToObjectSpace(modelRoot.CFrame)
-		end
-		warn(`[MobRenderer] {typeId}: "{config.ModelName}" modelinde "Root" parçası yok, yer tutucu kullanılıyor`)
+	local model, _, offset = ModelTemplate.FromAssets("Mobs", config.ModelName, "MobRenderer")
+	if model then
+		return model, offset
 	end
-
 	local radius = config.HitboxRadius
 	local part = Instance.new("Part")
 	part.Name = "Root"
 	part.Shape = Enum.PartType.Ball
 	part.Size = Vector3.one * radius * 2
 	part.Material = Enum.Material.SmoothPlastic
-	part.Color = placeholderColor(typeId)
+	part.Color = ModelTemplate.PlaceholderColor(typeId)
 	part.Anchored = true
-	quietPart(part)
-	return part, part, CFrame.new(0, radius, 0)
+	ModelTemplate.QuietPart(part)
+	return part, CFrame.new(0, radius, 0)
 end
 
 local function buildPools(folder: Folder)
 	for typeId in Config.Mobs do
-		local template, _, offset = buildTemplate(typeId)
+		local template, offset = buildTemplate(typeId)
 		local pool: TypePool = { Free = {}, FreeCount = 0, Offset = offset }
 		local typeFolder = Instance.new("Folder")
 		typeFolder.Name = typeId
 		for i = 1, MAX_RENDERED do
-			local copy = template:Clone()
+			local copy, root = ModelTemplate.CloneWithRoot(template)
 			copy.Name = `{typeId}_{i}`
-			local root = if copy:IsA("BasePart") then copy else copy:FindFirstChild("Root") :: BasePart
 			if copy:IsA("Model") then
 				copy:PivotTo(PARK)
 			else

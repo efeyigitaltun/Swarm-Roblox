@@ -200,6 +200,15 @@ export type SwarmSettings = {
 	MaxRenderedMobs: number, -- istemci başına aynı anda çizilen en fazla mob; en yakınlar önce
 	RenderRefreshInterval: number, -- hangi mobların çizileceği kaç saniyede bir yeniden seçilir
 	AnimationDistance: number, -- bu mesafeden (stud) uzaktaki moblarda animasyon kapalı
+	-- Mermiler
+	MaxProjectiles: number, -- sunucuda aynı anda uçan en fazla mermi (havuz boyutu)
+	DefaultWeapon: string, -- run başında oyuncuya verilen silah (F1-9'da profil/lobiden gelecek)
+}
+
+-- İstemcinin çizebildiği görsel adları (Config/Visuals). Ağda dizideki sıra numarasıyla gider.
+export type VisualSettings = {
+	Projectiles: { string },
+	Effects: { string },
 }
 
 -- Hasarın kaynağı: analitik, krit hesabı ve ödül paylaşımı için.
@@ -210,13 +219,20 @@ export type DamageSource = {
 
 export type ProjectileSpec = {
 	Origin: Vector3,
-	Direction: Vector3, -- birim vektör
-	Speed: number,
-	Range: number,
-	Pierce: number,
-	Damage: number,
-	HitRadius: number,
-	VisualId: string, -- istemcinin havuzdan çizeceği model/efekt adı
+	Direction: Vector3, -- XZ düzleminde yön (normalize edilir)
+	Speed: number, -- stud/sn
+	Range: number, -- bu kadar yol alınca biter
+	Pierce: number, -- kaç moba çarpınca biter
+	Damage: number, -- TABAN hasar; Damage statı ve krit vuruşta DealDamage'de uygulanır
+	HitRadius: number, -- merminin yarıçapı; mobun HitboxRadius'una eklenir
+	VisualId: string, -- istemcinin çizeceği görsel (Assets/Projectiles/<VisualId>)
+}
+
+-- Sadece görsel efekt (alan vuruşu, patlama). Oyun mantığı yok.
+export type EffectSpec = {
+	EffectId: string, -- istemcinin çizeceği efekt (Assets/Effects/<EffectId>)
+	Position: Vector3,
+	Radius: number, -- stud
 }
 
 -- Motor bağlamı: içerik modüllerinin motorla konuşmasının TEK yolu.
@@ -227,12 +243,15 @@ export type Context = {
 	FindNearestMob: (position: Vector3, range: number) -> Mob?,
 	-- Yarıçap içindeki canlı moblar (XZ düzleminde); sonuç `out` tablosuna yazılır (döngüde tablo yaratmamak için).
 	FindMobsInRadius: (position: Vector3, radius: number, out: { Mob }) -> number,
-	-- Hasar ver. Krit, stat çarpanları ve zorluk burada, sunucuda uygulanır. Verilen gerçek hasarı döner.
+	-- Hasar ver. baseDamage TABAN hasardır: sahibin Damage statı ve krit burada, sunucuda uygulanır.
+	-- Silah modülü stats.Damage ile kendisi çarpmaz. Verilen gerçek hasarı döner.
 	DealDamage: (mob: Mob, baseDamage: number, source: DamageSource) -> number,
 	-- Oyuncuya hasar ver (mob teması, boss saldırısı). DamageReduction burada uygulanır.
 	DamagePlayer: (player: Player, baseDamage: number, source: DamageSource) -> (),
 	-- Sunucu tarafında simüle edilen mermi; istemciye sadece görsel gider.
 	SpawnProjectile: (spec: ProjectileSpec, source: DamageSource) -> (),
+	-- Sadece görsel efekt (alan hasarını göstermek için). Hasar vermez.
+	SpawnEffect: (spec: EffectSpec) -> (),
 	-- Oyuncunun hesaplanmış statları (Damage, AttackSpeed, ProjectileCount ...).
 	GetStats: (player: Player) -> Stats,
 	-- Oyuncu karakterinin kök konumu; karakter yoksa nil.

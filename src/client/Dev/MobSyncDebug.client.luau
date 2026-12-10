@@ -11,6 +11,7 @@ end
 
 local MobRenderer = require(script.Parent.Parent.Controllers.MobRenderer)
 local MobSyncController = require(script.Parent.Parent.Controllers.MobSyncController)
+local ProjectileRenderer = require(script.Parent.Parent.Controllers.ProjectileRenderer)
 
 local command = Instance.new("BindableFunction")
 command.Name = "MobSyncDebugCommand"
@@ -27,6 +28,8 @@ command.OnInvoke = function(action: string): any
 		return MobSyncController:TakeStats()
 	elseif action == "render" then
 		return MobRenderer:GetStats()
+	elseif action == "projectiles" then
+		return ProjectileRenderer:TakeStats()
 	end
 	return nil
 end

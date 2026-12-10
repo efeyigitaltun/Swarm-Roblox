@@ -2,9 +2,12 @@
 -- Swarm motoru: mob havuzu, sabit adımlı sunucu döngüsü (varsayılan 15 Hz), dalga doğuşu,
 -- mob hareketi ve temas hasarı. İçerik modüllerine verilen Context burada doldurulur.
 --
--- Bu sürümde (F1-2) bilinçli olarak basit tutulanlar:
---   * SpawnProjectile yok, hasar kriti yok -> F1-6.
+-- Hasar (stat çarpanı + krit) ve mermiler (F1-6) de burada: silahlar her tick ateşler,
+-- mermiler sunucuda simüle edilir, istemciye sadece görsel gider.
+--
+-- Bilinçli olarak basit tutulanlar:
 --   * Statlar sadece taban değer -> F1-8.
+--   * Her oyuncu run başında Config.Swarm.DefaultWeapon ile başlar -> F1-9 (lobi/profil).
 --   * Run, ilk oyuncu gelince otomatik başlar -> F1-9 / F2-4 run akışı.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -14,8 +17,11 @@ local ServerScriptService = game:GetService("ServerScriptService")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Types = require(ReplicatedStorage.Shared.Types)
 local Content = require(ServerScriptService.Server.Core.Content)
+local WeaponBase = require(ServerScriptService.Server.Core.WeaponBase)
 local MobPool = require(ServerScriptService.Server.Swarm.MobPool)
 local MobReplicator = require(ServerScriptService.Server.Net.MobReplicator)
+local ProjectileReplicator = require(ServerScriptService.Server.Net.ProjectileReplicator)
+local ProjectileSystem = require(ServerScriptService.Server.Swarm.ProjectileSystem)
 local SpatialGrid = require(ServerScriptService.Server.Swarm.SpatialGrid)
 local WaveDirector = require(ServerScriptService.Server.Swarm.WaveDirector)
 
@@ -28,6 +34,7 @@ export type KilledCallback = (mob: Types.Mob, source: Types.DamageSource) -> ()
 
 export type Perf = {
 	ActiveMobs: number,
+	ActiveProjectiles: number,
 	TickAvgMs: number,
 	TickMaxMs: number,
 	Ticks: number,
@@ -44,6 +51,8 @@ local SwarmService = {
 -- Run durumu ------------------------------------------------------------------------
 local pool = MobPool.new(SETTINGS.MaxMobs)
 local grid = SpatialGrid.new(SETTINGS.GridCellSize)
+local projectiles = ProjectileSystem.new(SETTINGS.MaxProjectiles)
+local loadouts: { [Player]: { WeaponBase.Weapon } } = {}
 local director: WaveDirector.WaveDirector? = nil
 local waveOf: { [Types.Mob]: number } = {}
 local runTime = 0
@@ -113,7 +122,9 @@ local function killMob(mob: Types.Mob, source: Types.DamageSource)
 end
 
 -- Context: içerik modüllerinin motora tek erişim yolu -----------------------------------
-local warnedProjectile = false
+local function getStats(_player: Player): Types.Stats
+	return Config.PlayerStats -- TODO (F1-8): kart + ekipman + Soul
+end
 
 local ctx: Types.Context = {
 	FindNearestMob = function(position, range)
@@ -126,8 +137,16 @@ local ctx: Types.Context = {
 		if not mob.Alive then
 			return 0
 		end
-		-- TODO (F1-6): krit ve stat çarpanları burada uygulanacak.
 		local damage = math.max(baseDamage, 0)
+		-- Oyuncu kaynaklı hasar: Damage statı ve krit SADECE burada uygulanır.
+		local owner = source.Owner
+		if owner then
+			local stats = getStats(owner)
+			damage *= math.max(1 + (stats.Damage or 0), 0)
+			if random:NextNumber() < (stats.CritChance or 0) then
+				damage *= math.max(stats.CritDamage or 1, 1)
+			end
+		end
 		mob.Health -= damage
 		if mob.Health <= 0 then
 			killMob(mob, source)
@@ -143,15 +162,16 @@ local ctx: Types.Context = {
 		local reduction = math.clamp(Config.PlayerStats.DamageReduction, 0, 0.9)
 		humanoid:TakeDamage(baseDamage * (1 - reduction))
 	end,
-	SpawnProjectile = function(_spec, _source)
-		if not warnedProjectile then
-			warnedProjectile = true
-			warn("[Swarm] SpawnProjectile henüz yok (F1-6). Mermi atılmadı.")
+	SpawnProjectile = function(spec, source)
+		local p = projectiles:Spawn(spec, source)
+		if p then
+			ProjectileReplicator.OnSpawn(p.Id, spec.VisualId, spec.Origin, p.DirX, p.DirZ, p.Speed, spec.Range)
 		end
 	end,
-	GetStats = function(_player)
-		return Config.PlayerStats -- TODO (F1-8): kart + ekipman + Soul
+	SpawnEffect = function(spec)
+		ProjectileReplicator.OnEffect(spec.EffectId, spec.Position, spec.Radius)
 	end,
+	GetStats = getStats,
 	GetPlayerPosition = function(player)
 		return playerPositions[player]
 	end,
@@ -253,6 +273,28 @@ local function separate()
 	end
 end
 
+-- Mermiler ve silahlar -------------------------------------------------------------------
+local function onProjectileHit(p: ProjectileSystem.Projectile, mob: Types.Mob)
+	ctx.DealDamage(mob, p.Damage, p.Source)
+end
+
+local function onProjectileEarlyEnd(p: ProjectileSystem.Projectile)
+	ProjectileReplicator.OnEnd(p.Id)
+end
+
+local function tickWeapons(dt: number)
+	for _, player in runPlayers do
+		local weapons = loadouts[player]
+		if weapons == nil then
+			weapons = { WeaponBase.new(SETTINGS.DefaultWeapon, player, 1) }
+			loadouts[player] = weapons
+		end
+		for _, weapon in weapons :: { WeaponBase.Weapon } do
+			weapon:Tick(dt, ctx)
+		end
+	end
+end
+
 local function tick(dt: number)
 	runTime += dt
 	refreshPlayers()
@@ -297,7 +339,14 @@ local function tick(dt: number)
 	-- Hareketten sonra ızgarayı kur, itişmeyi uygula. Sorgular bir sonraki tick'e kadar bu ızgarayı kullanır.
 	grid:Rebuild(pool.Active, pool.ActiveCount)
 	separate()
+
+	-- Önce uçan mermiler ilerler, sonra silahlar yeni mermi atar (yeni mermi istemcideki gibi
+	-- çıkış noktasından başlasın).
+	projectiles:Step(dt, ctx.FindMobsInRadius, onProjectileHit, onProjectileEarlyEnd)
+	tickWeapons(dt)
+
 	MobReplicator.Flush(pool.Active, pool.ActiveCount)
+	ProjectileReplicator.Flush()
 end
 
 local function onSimulation(frameDt: number)
@@ -337,6 +386,8 @@ function SwarmService.StopRun(self: typeof(SwarmService))
 	self.Running = false
 	-- pool:Clear tek tek Despawn çağırmaz (Replicator'ı atlar); istemciye tek "temizle" yeter.
 	pool:Clear()
+	projectiles:Clear()
+	table.clear(loadouts)
 	MobReplicator.OnClear()
 	MobReplicator.Flush(pool.Active, 0)
 	table.clear(waveOf)
@@ -349,6 +400,31 @@ function SwarmService.GetActiveMobs(_self: typeof(SwarmService)): ({ Types.Mob }
 	return pool.Active, pool.ActiveCount
 end
 
+-- Oyuncuya silah ver (aynı silah varsa seviyesini ayarlar). Kart sistemi (F1-7) ve testler kullanır.
+function SwarmService.GiveWeapon(_self: typeof(SwarmService), player: Player, weaponId: string, level: number?)
+	assert(Config.Weapons[weaponId], `Bilinmeyen silah: {weaponId}`)
+	local weapons = loadouts[player]
+	if weapons == nil then
+		weapons = {}
+		loadouts[player] = weapons
+	end
+	for _, weapon in weapons :: { WeaponBase.Weapon } do
+		if weapon.Id == weaponId then
+			weapon.Level = math.clamp(level or weapon.Level, 1, Config.Weapons[weaponId].MaxLevel)
+			return
+		end
+	end
+	local maxLevel = Config.Weapons[weaponId].MaxLevel
+	table.insert(
+		weapons :: { WeaponBase.Weapon },
+		WeaponBase.new(weaponId, player, math.clamp(level or 1, 1, maxLevel))
+	)
+end
+
+function SwarmService.GetWeapons(_self: typeof(SwarmService), player: Player): { WeaponBase.Weapon }
+	return loadouts[player] or {}
+end
+
 function SwarmService.OnMobKilled(_self: typeof(SwarmService), callback: KilledCallback)
 	table.insert(killedCallbacks, callback)
 end
@@ -357,12 +433,13 @@ end
 function SwarmService.TakePerf(_self: typeof(SwarmService)): Perf
 	local perf: Perf = {
 		ActiveMobs = pool.ActiveCount,
+		ActiveProjectiles = projectiles.ActiveCount,
 		TickAvgMs = perfTicks > 0 and perfTotal / perfTicks * 1000 or 0,
 		TickMaxMs = perfMax * 1000,
 		Ticks = perfTicks,
 		Reused = pool.Reused,
 		Spawned = pool.NextUid,
-		BytesSent = MobReplicator.TakeBytesSent(),
+		BytesSent = MobReplicator.TakeBytesSent() + ProjectileReplicator.TakeBytesSent(),
 	}
 	perfTotal, perfMax, perfTicks = 0, 0, 0
 	return perf
@@ -391,7 +468,8 @@ function SwarmService:Start()
 		end
 	end
 	Players.PlayerAdded:Connect(onPlayersChanged)
-	Players.PlayerRemoving:Connect(function()
+	Players.PlayerRemoving:Connect(function(player)
+		loadouts[player] = nil
 		task.defer(onPlayersChanged)
 	end)
 	onPlayersChanged()

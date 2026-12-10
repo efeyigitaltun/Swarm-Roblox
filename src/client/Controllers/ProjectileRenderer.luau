@@ -1,0 +1,336 @@
+--!strict
+-- Mermi ve alan efekti görselleri. Sadece görsel: hasarı sunucu hesaplar, istemci hiçbir şey göndermez.
+--
+--   * Mermi: sunucu doğum anını, yönü, hızı ve menzili bir kez gönderir; istemci düz çizgide
+--     kendisi ilerletir. Delme hakkı dolup erken biten mermi için sunucu "bitti" gönderir.
+--   * Efekt: yer tutucu, yerde genişleyip solan bir disk.
+--   * Tüm modeller Init'te havuza alınır; oyun sırasında Instance yaratılmaz.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+
+local Config = require(ReplicatedStorage.Shared.Config)
+local ProjectileProtocol = require(ReplicatedStorage.Shared.Net.ProjectileProtocol)
+local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
+local ModelTemplate = require(script.Parent.Parent.Util.ModelTemplate)
+
+type Pool = {
+	Free: { BasePart },
+	FreeCount: number,
+	Offset: CFrame, -- pivot -> Root
+	Placeholder: boolean,
+}
+
+type Shot = {
+	Id: number,
+	Index: number,
+	Root: BasePart,
+	Pool: Pool,
+	X: number,
+	Y: number,
+	Z: number,
+	DirX: number,
+	DirZ: number,
+	Speed: number,
+	Range: number,
+	Start: number,
+	Rotation: CFrame,
+}
+
+type Effect = {
+	Index: number,
+	Root: BasePart,
+	Pool: Pool,
+	Position: Vector3,
+	Radius: number,
+	Start: number,
+}
+
+-- Görsel sabitler (denge değil).
+local PARK = CFrame.new(0, 5100, 0)
+local ROOT_HEIGHT = 3 -- sunucudaki Y oyuncu kök parçası yüksekliği; efekt diski yere iner
+local EFFECT_DURATION = 0.35
+local EFFECT_POOL_SIZE = 12
+local DEFAULT_POOL_SIZE = 40 -- Visuals listesinde olmayan ad için
+local FLAT = CFrame.Angles(0, 0, math.pi / 2) -- silindiri yere yatır
+
+local MAX_SHOTS = Config.Swarm.MaxProjectiles
+
+local ProjectileRenderer = {
+	Name = "ProjectileRenderer",
+}
+
+local shotPools: { [number]: Pool } = {} -- görsel numarası -> havuz (0 = varsayılan)
+local effectPools: { [number]: Pool } = {}
+
+local shots: { Shot } = {}
+local shotCount = 0
+local shotById: { [number]: Shot } = {}
+local freeShots: { Shot } = {} -- boştaki kayıt tabloları (yeniden kullanılır)
+local effects: { Effect } = {}
+local effectCount = 0
+local freeEffects: { Effect } = {}
+
+local moveParts: { BasePart } = {}
+local moveCFrames: { CFrame } = {}
+local lastMoveCount = 0
+local parkQueue: { BasePart } = {}
+local parkCount = 0
+local stats = { Spawned = 0, Ended = 0, Effects = 0, Bytes = 0 }
+
+-- Havuzlar (sadece Init) -------------------------------------------------------------------
+local function projectilePlaceholder(name: string): BasePart
+	local part = Instance.new("Part")
+	part.Name = "Root"
+	part.Size = Vector3.new(0.3, 0.3, 1.8)
+	part.Material = Enum.Material.Neon
+	part.Color = ModelTemplate.PlaceholderColor(name)
+	part.Anchored = true
+	ModelTemplate.QuietPart(part)
+	return part
+end
+
+local function effectPlaceholder(name: string): BasePart
+	local part = Instance.new("Part")
+	part.Name = "Root"
+	part.Shape = Enum.PartType.Cylinder
+	part.Size = Vector3.new(0.2, 2, 2)
+	part.Material = Enum.Material.Neon
+	part.Color = ModelTemplate.PlaceholderColor(name)
+	part.Transparency = 0.3
+	part.Anchored = true
+	ModelTemplate.QuietPart(part)
+	return part
+end
+
+local function buildPool(
+	folder: Folder,
+	category: string,
+	name: string,
+	size: number,
+	makePlaceholder: (string) -> BasePart
+): Pool
+	local model, _, offset = ModelTemplate.FromAssets(category, name, "ProjectileRenderer")
+	local template: Instance = model or makePlaceholder(name)
+	local pool: Pool = { Free = {}, FreeCount = 0, Offset = offset, Placeholder = model == nil }
+	local sub = Instance.new("Folder")
+	sub.Name = `{category}_{name}`
+	for i = 1, size do
+		local copy, root = ModelTemplate.CloneWithRoot(template)
+		copy.Name = `{name}_{i}`
+		if copy:IsA("Model") then
+			copy:PivotTo(PARK)
+		else
+			root.CFrame = PARK
+		end
+		copy.Parent = sub
+		pool.FreeCount += 1
+		pool.Free[pool.FreeCount] = root
+	end
+	sub.Parent = folder
+	return pool
+end
+
+local function take(pool: Pool): BasePart?
+	if pool.FreeCount == 0 then
+		return nil
+	end
+	local root = pool.Free[pool.FreeCount]
+	pool.Free[pool.FreeCount] = nil
+	pool.FreeCount -= 1
+	return root
+end
+
+local function giveBack(pool: Pool, root: BasePart)
+	pool.FreeCount += 1
+	pool.Free[pool.FreeCount] = root
+	parkCount += 1
+	parkQueue[parkCount] = root
+end
+
+-- Mermiler ---------------------------------------------------------------------------------
+local function releaseShot(shot: Shot)
+	local last = shots[shotCount]
+	shots[shot.Index] = last
+	last.Index = shot.Index
+	shots[shotCount] = nil
+	shotCount -= 1
+	if shotById[shot.Id] == shot then
+		shotById[shot.Id] = nil
+	end
+	giveBack(shot.Pool, shot.Root)
+	table.insert(freeShots, shot)
+end
+
+local handlers: ProjectileProtocol.Handlers = {
+	Spawn = function(id, visual, x, y, z, dirX, dirZ, speed, range)
+		stats.Spawned += 1
+		local pool = shotPools[visual] or shotPools[0]
+		local root = take(pool)
+		if root == nil then
+			return -- havuz dolu: bu mermi çizilmez
+		end
+		local previous = shotById[id]
+		if previous then
+			releaseShot(previous)
+		end
+		local shot = table.remove(freeShots)
+		if shot == nil then
+			shot = {
+				Id = 0,
+				Index = 0,
+				Root = root,
+				Pool = pool,
+				X = 0,
+				Y = 0,
+				Z = 0,
+				DirX = 1,
+				DirZ = 0,
+				Speed = 0,
+				Range = 0,
+				Start = 0,
+				Rotation = CFrame.identity,
+			}
+		end
+		local s = shot :: Shot
+		shotCount += 1
+		s.Id, s.Index, s.Root, s.Pool = id, shotCount, root, pool
+		s.X, s.Y, s.Z, s.DirX, s.DirZ = x, y, z, dirX, dirZ
+		s.Speed, s.Range, s.Start = speed, range, os.clock()
+		s.Rotation = CFrame.lookAlong(Vector3.zero, Vector3.new(dirX, 0, dirZ)) * pool.Offset
+		shots[shotCount] = s
+		shotById[id] = s
+	end,
+	End = function(id)
+		local shot = shotById[id]
+		if shot then
+			stats.Ended += 1
+			releaseShot(shot)
+		end
+	end,
+	Effect = function(effect, x, y, z, radius)
+		stats.Effects += 1
+		local pool = effectPools[effect] or effectPools[0]
+		local root = take(pool)
+		if root == nil then
+			return
+		end
+		local e = table.remove(freeEffects)
+		if e == nil then
+			e = { Index = 0, Root = root, Pool = pool, Position = Vector3.zero, Radius = 0, Start = 0 }
+		end
+		effectCount += 1
+		local rec = e :: Effect
+		rec.Index, rec.Root, rec.Pool = effectCount, root, pool
+		rec.Position = Vector3.new(x, y - ROOT_HEIGHT + 0.1, z)
+		rec.Radius, rec.Start = radius, os.clock()
+		effects[effectCount] = rec
+	end,
+}
+
+local function releaseEffect(e: Effect)
+	local last = effects[effectCount]
+	effects[e.Index] = last
+	last.Index = e.Index
+	effects[effectCount] = nil
+	effectCount -= 1
+	if e.Pool.Placeholder then
+		e.Root.Transparency = 0.3
+	end
+	giveBack(e.Pool, e.Root)
+	table.insert(freeEffects, e)
+end
+
+-- Kare döngüsü --------------------------------------------------------------------------
+local function render()
+	local now = os.clock()
+	local n = 0
+
+	local i = shotCount
+	while i >= 1 do
+		local shot = shots[i]
+		i -= 1
+		local distance = shot.Speed * (now - shot.Start)
+		if distance >= shot.Range then
+			releaseShot(shot)
+		else
+			n += 1
+			moveParts[n] = shot.Root
+			moveCFrames[n] = shot.Rotation
+				+ Vector3.new(shot.X + shot.DirX * distance, shot.Y, shot.Z + shot.DirZ * distance)
+		end
+	end
+
+	i = effectCount
+	while i >= 1 do
+		local e = effects[i]
+		i -= 1
+		local alpha = (now - e.Start) / EFFECT_DURATION
+		if alpha >= 1 then
+			releaseEffect(e)
+		else
+			if e.Pool.Placeholder then
+				-- Sadece aktif birkaç efektte özellik yazılır (her mobda değil).
+				local diameter = e.Radius * 2 * (0.3 + 0.7 * alpha)
+				e.Root.Size = Vector3.new(0.2, diameter, diameter)
+				e.Root.Transparency = 0.3 + 0.7 * alpha
+			end
+			n += 1
+			moveParts[n] = e.Root
+			moveCFrames[n] = CFrame.new(e.Position) * FLAT * e.Pool.Offset
+		end
+	end
+
+	for k = 1, parkCount do
+		n += 1
+		moveParts[n] = parkQueue[k]
+		moveCFrames[n] = PARK
+		parkQueue[k] = nil
+	end
+	parkCount = 0
+
+	for k = n + 1, lastMoveCount do
+		moveParts[k] = nil
+		moveCFrames[k] = nil
+	end
+	lastMoveCount = n
+	if n > 0 then
+		workspace:BulkMoveTo(moveParts, moveCFrames, Enum.BulkMoveMode.FireCFrameChanged)
+	end
+end
+
+-- Herkese açık API -------------------------------------------------------------------------
+
+-- Son çağrıdan beri alınan kayıtlar ve şu an çizilenler; çağrı sayaçları sıfırlar.
+function ProjectileRenderer.TakeStats(_self: typeof(ProjectileRenderer))
+	local copy = table.clone(stats)
+	stats.Spawned, stats.Ended, stats.Effects, stats.Bytes = 0, 0, 0, 0
+	return { Spawned = copy.Spawned, Ended = copy.Ended, Effects = copy.Effects, Bytes = copy.Bytes, Flying = shotCount }
+end
+
+function ProjectileRenderer:Init()
+	local folder = Instance.new("Folder")
+	folder.Name = "ProjectileModels"
+	shotPools[0] = buildPool(folder, "Projectiles", "Default", DEFAULT_POOL_SIZE, projectilePlaceholder)
+	for index, name in Config.Visuals.Projectiles do
+		shotPools[index] = buildPool(folder, "Projectiles", name, MAX_SHOTS, projectilePlaceholder)
+	end
+	effectPools[0] = buildPool(folder, "Effects", "Default", EFFECT_POOL_SIZE, effectPlaceholder)
+	for index, name in Config.Visuals.Effects do
+		effectPools[index] = buildPool(folder, "Effects", name, EFFECT_POOL_SIZE, effectPlaceholder)
+	end
+	folder.Parent = workspace
+
+	Remotes.ProjectileEvents.OnClientEvent:Connect(function(packet: buffer)
+		if typeof(packet) ~= "buffer" then
+			return
+		end
+		stats.Bytes += buffer.len(packet)
+		ProjectileProtocol.Decode(packet, handlers)
+	end)
+end
+
+function ProjectileRenderer:Start()
+	RunService.PreRender:Connect(render)
+end
+
+return ProjectileRenderer

@@ -21,7 +21,7 @@ Kullanıcıdan şunları al, eksik olanlar için makul varsayılan koy ve sonund
 1. **Config**: `src/shared/Config/Weapons/_Template.luau` dosyasını `src/shared/Config/Weapons/<id>.luau` olarak kopyala. `Id` dosya adıyla birebir aynı olmalı. Tüm sayılar buraya; `Levels` dizisinin uzunluğu `MaxLevel` ile aynı.
 2. **Davranış**: `src/server/Weapons/_Template.luau` dosyasını `src/server/Weapons/<id>.luau` olarak kopyala ve `Id`'yi değiştir. Tam örnek: `weapon_kunai.luau`. Bekleme süresi, AttackSpeed, seviye, yükseltme ve evrimi `WeaponBase` yapar; sen sadece `Fire(weapon, ctx, level, stats)` yazarsın:
    - sayıları `level` (Config'teki o seviyenin satırı) ve `stats`'tan oku, koda denge sayısı yazma;
-   - motora sadece `ctx` ile eriş: hedef `ctx.FindNearestMob` / `ctx.FindMobsInRadius`, hasar `ctx.DealDamage`, mermi `ctx.SpawnProjectile`. Servis require etme;
+   - motora sadece `ctx` ile eriş: hedef `ctx.FindNearestMob` / `ctx.FindMobsInRadius`, hasar `ctx.DealDamage` (TABAN hasarı ver; Damage statı ve krit orada uygulanır, `stats.Damage` ile çarpma), mermi `ctx.SpawnProjectile`, alan efekti `ctx.SpawnEffect`. Mermi `VisualId` ve efekt `EffectId` adları `Config/Visuals.luau` listesinde olmalı (yoksa ekle, SONA ekle). Servis require etme;
    - kaynak olarak `weapon.Source` ver;
    - Instance yaratma, döngüde tablo yaratma (`FindMobsInRadius` için modül seviyesinde tek bir `out` tablosu tut);
    - ateş ettiysen `true`, hedef yoksa `false` döndür (false bekleme süresini başlatmaz).

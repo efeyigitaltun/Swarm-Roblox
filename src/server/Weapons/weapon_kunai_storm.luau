@@ -14,7 +14,7 @@ return WeaponBase.define({
 			return false
 		end
 		local count = level.Projectiles + (stats.ProjectileCount or 0)
-		local damage = level.Damage * (1 + (stats.Damage or 0))
+		local damage = level.Damage -- taban hasar; Damage statı ve krit vuruşta DealDamage'de
 		local offset = ctx.Now() -- her atışta yelpazeyi biraz döndür
 		for i = 1, count do
 			local angle = offset + (i / count) * math.pi * 2
