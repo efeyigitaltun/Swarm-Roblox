@@ -72,10 +72,12 @@ command.OnInvoke = function(action: string, amount: number?, extra: any?): any
 	local mobs, count = SwarmService:GetActiveMobs()
 	if action == "stats" then
 		local byType: { [string]: number } = {}
+		local maxHealth: { [string]: number } = {}
 		for i = 1, count do
 			byType[mobs[i].TypeId] = (byType[mobs[i].TypeId] or 0) + 1
+			maxHealth[mobs[i].TypeId] = mobs[i].MaxHealth
 		end
-		return { Active = count, ByType = byType, Running = SwarmService.Running }
+		return { Active = count, ByType = byType, MaxHealth = maxHealth, Running = SwarmService.Running }
 	elseif action == "kill" then
 		local n = math.min(amount or count, count)
 		for _ = 1, n do

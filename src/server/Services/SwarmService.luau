@@ -28,6 +28,7 @@ local XpOrbs = require(ServerScriptService.Server.Swarm.XpOrbs)
 local SETTINGS = Config.Swarm
 local UNITS = Config.Units
 local BOSSES = Config.Bosses
+local SCALING = SETTINGS.PlayerScaling
 local STEP = 1 / SETTINGS.TickRate
 local PLAYER_RADIUS = 1 -- karakter gövdesinin yaklaşık yarıçapı (stud)
 local MAX_STEPS_PER_FRAME = 3 -- sunucu takılırsa bir karede en fazla bu kadar tick yetiştir
@@ -221,13 +222,20 @@ local ctx: Types.Context = {
 }
 
 -- Doğuş --------------------------------------------------------------------------------
+-- Ölçekleme için oyuncu sayısı: run sunucusundaki oyuncular (ölüler dahil, run'ı onlarla
+-- başlattık), 1..4. Studio'da lobiden run'a dönüşen sunucuda da aynı.
+local function playerCount(): number
+	return math.clamp(#Players:GetPlayers(), 1, 4)
+end
+
 local function spawnFromWave(mobId: string, waveIndex: number): boolean
 	if pool:IsFull() or #runPlayers == 0 then
 		return false
 	end
 	local anchor = runPlayers[random:NextInteger(1, #runPlayers)]
 	local config = Config.Mobs[mobId]
-	local mob = pool:Spawn(mobId, ringPosition(playerPositions[anchor]), config.MaxHealth, runTime)
+	local health = config.MaxHealth * SCALING.MobHealth[playerCount()]
+	local mob = pool:Spawn(mobId, ringPosition(playerPositions[anchor]), health, runTime)
 	if mob == nil then
 		return false
 	end
@@ -252,7 +260,8 @@ local function spawnBoss(bossId: string): boolean
 	end
 	local anchor = runPlayers[random:NextInteger(1, #runPlayers)]
 	local config = BOSSES[bossId]
-	local boss = pool:Spawn(bossId, ringPosition(playerPositions[anchor]), config.MaxHealth, runTime)
+	local health = config.MaxHealth * SCALING.BossHealth[playerCount()]
+	local boss = pool:Spawn(bossId, ringPosition(playerPositions[anchor]), health, runTime)
 	if boss == nil then
 		return false
 	end
@@ -437,7 +446,8 @@ local function tick(dt: number)
 
 	local activeDirector = director
 	if activeDirector then
-		activeDirector:Step(runTime, dt, spawnFromWave, spawnBoss)
+		local n = playerCount()
+		activeDirector:Step(runTime, dt, spawnFromWave, spawnBoss, SCALING.SpawnRate[n], SCALING.MaxAlive[n])
 	end
 
 	local active = pool.Active
