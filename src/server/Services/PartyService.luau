@@ -134,8 +134,10 @@ local function allowRequest(player: Player): boolean
 	return true
 end
 
+-- Tam sayı ve bu sunucudaki bir oyuncu olmalı. Studio'nun test oyuncularının (Clients and Servers)
+-- UserId'si negatiftir (-1, -2 ...), o yüzden sadece 0 reddedilir.
 local function playerFromUserId(value: unknown): Player?
-	if type(value) ~= "number" or value ~= value or value % 1 ~= 0 or value <= 0 then
+	if type(value) ~= "number" or value ~= value or value % 1 ~= 0 or value == 0 or math.abs(value) > 2 ^ 53 then
 		return nil
 	end
 	return Players:GetPlayerByUserId(value)
