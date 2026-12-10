@@ -18,6 +18,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local ServerScriptService = game:GetService("ServerScriptService")
 
+local Config = require(ReplicatedStorage.Shared.Config)
 local ProfileStore = require(ServerScriptService.ServerPackages.ProfileStore)
 local Schema = require(ServerScriptService.Server.Data.Schema)
 local Text = require(ReplicatedStorage.Shared.Localization.Text)
@@ -42,6 +43,21 @@ end
 
 local function useMock(): boolean
 	return RunService:IsStudio() and workspace:GetAttribute("SwarmUseRealData") ~= true
+end
+
+-- Kayıttaki ID'ler oyunda artık yoksa (içerik kaldırıldı) profili oynanabilir tutar.
+-- Veriyi silmez: sahip olunan listeler korunur, sadece kuşanılı olan geçerli birine döner.
+local function repair(data: Schema.Profile)
+	local equipped = data.EquippedWeapon
+	if Config.Weapons[equipped] == nil or table.find(data.OwnedWeapons, equipped) == nil then
+		data.EquippedWeapon = Config.Account.StartingEquippedWeapon
+		if table.find(data.OwnedWeapons, data.EquippedWeapon) == nil then
+			table.insert(data.OwnedWeapons, data.EquippedWeapon)
+		end
+	end
+	if data.EquippedSoul and (Config.Souls[data.EquippedSoul] == nil or data.Souls[data.EquippedSoul] == nil) then
+		data.EquippedSoul = nil
+	end
 end
 
 local function onPlayerAdded(player: Player)
@@ -71,6 +87,7 @@ local function onPlayerAdded(player: Player)
 		return
 	end
 	profile:Reconcile()
+	repair(profile.Data)
 
 	profile.OnSessionEnd:Connect(function()
 		profiles[player] = nil

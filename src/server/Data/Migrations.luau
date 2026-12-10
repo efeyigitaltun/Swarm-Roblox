@@ -7,9 +7,19 @@ local Schema = require(script.Parent.Schema)
 type Step = (profile: any) -> ()
 
 local Migrations: { [number]: Step } = {
-	-- [1] = function(profile)
-	--     profile.YeniAlan = 0
-	-- end,
+	-- v1 -> v2: kuşanılı silah ve başlangıç silahları. Değerler bu sürümün değerleridir ve
+	-- Config değişse de burada değişmez (eski adım hep aynı sonucu vermeli).
+	[1] = function(profile)
+		profile.OwnedWeapons = profile.OwnedWeapons or {}
+		for _, weaponId in { "weapon_kunai", "weapon_spirit_pulse" } do
+			if table.find(profile.OwnedWeapons, weaponId) == nil then
+				table.insert(profile.OwnedWeapons, weaponId)
+			end
+		end
+		if type(profile.EquippedWeapon) ~= "string" then
+			profile.EquippedWeapon = "weapon_kunai"
+		end
+	end,
 }
 
 -- Profili yerinde günceller. steps/target sadece test içindir (varsayılan: gerçek adımlar ve
