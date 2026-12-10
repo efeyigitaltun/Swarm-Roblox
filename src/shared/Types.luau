@@ -227,6 +227,12 @@ export type SwarmSettings = {
 	DefaultWaveSet: string,
 	-- İstemci çizimi (MobRenderer)
 	MaxRenderedMobs: number, -- istemci başına aynı anda çizilen en fazla mob; en yakınlar önce
+	-- Kalite ayarı (istemci): FPS düşükse çizilen mob sayısı MinRenderedMobs'a kadar iner, yükselince geri çıkar.
+	MinRenderedMobs: number,
+	QualityLowFps: number, -- bunun altında çizilen mob sayısı QualityStep kadar azalır
+	QualityHighFps: number, -- bunun üstünde QualityStep kadar artar (MaxRenderedMobs'a kadar)
+	QualityStep: number,
+	QualityCheckInterval: number, -- sn; FPS bu aralıkla ölçülür
 	RenderRefreshInterval: number, -- hangi mobların çizileceği kaç saniyede bir yeniden seçilir
 	AnimationDistance: number, -- bu mesafeden (stud) uzaktaki moblarda animasyon kapalı
 	-- Mermiler

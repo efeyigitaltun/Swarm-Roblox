@@ -117,6 +117,8 @@ Hedef: orta seviye Android'de 4 oyunculu run'da sabit 30 FPS.
 | Dokular | 512x512 üstü yok (UI hariç) |
 | UI | her karede yeniden oluşturma yok; değişince güncelle |
 
+Ölçüm: MicroProfiler'da (Ctrl+F6) sunucu `Swarm.Tick`, istemci `Swarm.MobRenderer` / `Swarm.ProjectileRenderer` / `Swarm.OrbRenderer` etiketleri var. İstemci FPS düşünce çizilen mob sayısını kendisi azaltır (`Config/Swarm` `Quality*`). Son ölçüm ve kapı testi planı: `docs/F1-10-performans.md`.
+
 Döngü kuralları: sıcak döngülerde (`Heartbeat`, mob tick) tablo yaratmayın, `FindFirstChild` çağırmayın, `Instance` özelliklerini her kare okumayın. Hedef arama ve çarpışma uzamsal ızgara (spatial hash) üzerinden yapılır, tüm mobları taramayın. Uzaktaki moblarda animasyon ve efekt kapalı.
 
 ## Veri şeması kuralları

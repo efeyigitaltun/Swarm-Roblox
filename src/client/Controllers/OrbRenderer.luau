@@ -219,7 +219,11 @@ function OrbRenderer:Init()
 end
 
 function OrbRenderer:Start()
-	RunService.PreRender:Connect(render)
+	RunService.PreRender:Connect(function()
+		debug.profilebegin("Swarm.OrbRenderer")
+		render()
+		debug.profileend()
+	end)
 end
 
 return OrbRenderer

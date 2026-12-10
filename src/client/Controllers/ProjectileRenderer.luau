@@ -341,7 +341,11 @@ function ProjectileRenderer:Start()
 	runState:GetAttributeChangedSignal("Paused"):Connect(function()
 		paused = runState:GetAttribute("Paused") == true
 	end)
-	RunService.PreRender:Connect(render)
+	RunService.PreRender:Connect(function(dt)
+		debug.profilebegin("Swarm.ProjectileRenderer")
+		render(dt)
+		debug.profileend()
+	end)
 end
 
 return ProjectileRenderer
