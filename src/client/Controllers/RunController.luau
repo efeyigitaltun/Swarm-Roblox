@@ -5,17 +5,21 @@
 --            ReplicatedStorage "BossId" / "BossHealth" (0..1) niteliklerinden; boss yoksa gizli.
 --   RunGui > ResultFrame > ResultTitleLabel, ResultStatsLabel, ReturnLabel
 --            Remotes.RunEnded ile gelen özet (Types.RunSummary); lobiye dönüşe geri sayar.
+--   RunGui > SpectateFrame > DeadLabel, WatchingLabel, PrevButton, NextButton, ReviveButton
+--            Oyuncunun "OutOfRun" niteliği true iken: kamera yaşayan bir takım arkadaşını izler.
+--            ReviveButton şimdilik test içindir (Studio ya da oyunun sahibi; sunucu da kontrol eder).
 --
 -- Değerler sadece gösterilir; hepsi sunucuda hesaplanır.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local Text = require(ReplicatedStorage.Shared.Localization.Text)
 local UiBuild = require(script.Parent.Parent.Util.UiBuild)
 
-local make, label = UiBuild.make, UiBuild.label
+local make, label, button = UiBuild.make, UiBuild.label, UiBuild.button
 
 local RunController = {}
 
@@ -30,6 +34,79 @@ local resultStats: TextLabel
 local returnLabel: TextLabel
 local resultToken = 0
 local lastSummary: { [string]: any }? = nil
+local spectateFrame: Frame
+local watchingLabel: TextLabel
+local reviveButton: TextButton
+local watched: Player? = nil
+local watchConnection: RBXScriptConnection? = nil
+
+-- İzleme ---------------------------------------------------------------------------------
+local function isOut(): boolean
+	return localPlayer:GetAttribute("OutOfRun") == true
+end
+
+-- İzlenebilecekler: run'da olan (OutOfRun değil) ve karakteri canlı diğer oyuncular.
+local function candidates(): { Player }
+	local list = {}
+	for _, player in Players:GetPlayers() do
+		local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+		if player ~= localPlayer and player:GetAttribute("OutOfRun") ~= true and humanoid and humanoid.Health > 0 then
+			table.insert(list, player)
+		end
+	end
+	table.sort(list, function(a, b)
+		return a.UserId < b.UserId
+	end)
+	return list
+end
+
+local watch: (step: number) -> ()
+
+watch = function(step: number)
+	if watchConnection then
+		watchConnection:Disconnect()
+		watchConnection = nil
+	end
+	local list = candidates()
+	local camera = workspace.CurrentCamera
+	if #list == 0 then
+		watched = nil
+		watchingLabel.Text = Text.Get("UI.Spectate.NoOne")
+		return
+	end
+	local index = (watched and table.find(list, watched)) or 0
+	index = ((index - 1 + step) % #list) + 1
+	local target = list[index]
+	watched = target
+	local humanoid = (target.Character :: Model):FindFirstChildOfClass("Humanoid") :: Humanoid
+	camera.CameraSubject = humanoid
+	watchingLabel.Text = Text.Format("UI.Spectate.Watching", target.DisplayName)
+	-- İzlenen ölürse sıradakine geç.
+	watchConnection = humanoid.Died:Connect(function()
+		if isOut() then
+			watch(1)
+		end
+	end)
+end
+
+local function updateSpectate()
+	local out = isOut() and gui.Enabled
+	spectateFrame.Visible = out and not resultFrame.Visible
+	if out then
+		watch(0)
+	else
+		if watchConnection then
+			watchConnection:Disconnect()
+			watchConnection = nil
+		end
+		watched = nil
+		local humanoid = localPlayer.Character and localPlayer.Character:FindFirstChildOfClass("Humanoid")
+		if humanoid then
+			local camera = workspace.CurrentCamera
+			camera.CameraSubject = humanoid
+		end
+	end
+end
 
 local function formatTime(seconds: number): string
 	local total = math.floor(seconds)
@@ -73,6 +150,7 @@ local function showResult(summary: any)
 	}, "\n")
 	resultFrame.Visible = true
 	bossFrame.Visible = false
+	spectateFrame.Visible = false
 
 	resultToken += 1
 	local token = resultToken
@@ -140,6 +218,56 @@ local function build()
 		Font = Enum.Font.Gotham,
 		TextXAlignment = Enum.TextXAlignment.Left,
 	})
+	spectateFrame = make("Frame", {
+		Name = "SpectateFrame",
+		AnchorPoint = Vector2.new(0.5, 1),
+		Position = UDim2.new(0.5, 0, 1, -20),
+		Size = UDim2.fromOffset(360, 110),
+		BackgroundColor3 = UiBuild.PANEL,
+		BackgroundTransparency = 0.2,
+		BorderSizePixel = 0,
+		Visible = false,
+	}, gui)
+	make("UICorner", { CornerRadius = UDim.new(0, 10) }, spectateFrame)
+	label("DeadLabel", spectateFrame, {
+		Position = UDim2.fromOffset(10, 6),
+		Size = UDim2.new(1, -20, 0, 24),
+		Text = Text.Get("UI.Spectate.Dead"),
+		TextColor3 = Color3.fromRGB(230, 90, 90),
+	})
+	watchingLabel = label("WatchingLabel", spectateFrame, {
+		Position = UDim2.fromOffset(50, 36),
+		Size = UDim2.new(1, -100, 0, 26),
+		Font = Enum.Font.Gotham,
+	})
+	local prev = button("PrevButton", spectateFrame, Text.Get("UI.Spectate.Prev"), {
+		Position = UDim2.fromOffset(10, 34),
+		Size = UDim2.fromOffset(34, 30),
+	})
+	local nextButton = button("NextButton", spectateFrame, Text.Get("UI.Spectate.Next"), {
+		AnchorPoint = Vector2.new(1, 0),
+		Position = UDim2.new(1, -10, 0, 34),
+		Size = UDim2.fromOffset(34, 30),
+	})
+	prev.Activated:Connect(function()
+		watch(-1)
+	end)
+	nextButton.Activated:Connect(function()
+		watch(1)
+	end)
+	reviveButton = button("ReviveButton", spectateFrame, Text.Get("UI.Spectate.Revive"), {
+		AnchorPoint = Vector2.new(0.5, 1),
+		Position = UDim2.new(0.5, 0, 1, -8),
+		Size = UDim2.fromOffset(160, 32),
+		BackgroundColor3 = UiBuild.ACCENT,
+		-- Sadece test: Studio ya da oyunun sahibi (sunucu da aynı kontrolü yapar).
+		Visible = RunService:IsStudio()
+			or (game.CreatorType == Enum.CreatorType.User and localPlayer.UserId == game.CreatorId),
+	})
+	reviveButton.Activated:Connect(function()
+		Remotes.ReviveRequest:FireServer()
+	end)
+
 	returnLabel = label("ReturnLabel", resultFrame, {
 		Position = UDim2.new(0, 10, 1, -44),
 		Size = UDim2.new(1, -20, 0, 30),
@@ -158,6 +286,14 @@ function RunController.GetState(_self: typeof(RunController)): { [string]: any }
 		ResultVisible = resultFrame.Visible,
 		ResultTitle = resultTitle.Text,
 		ResultStats = resultStats.Text,
+		SpectateVisible = spectateFrame.Visible,
+		Watching = watchingLabel.Text,
+		ReviveVisible = reviveButton.Visible,
+		CameraSubject = (function()
+			local subject = workspace.CurrentCamera.CameraSubject
+			local model = subject and subject.Parent
+			return if model then model.Name else nil
+		end)(),
 		Return = returnLabel.Text,
 		Summary = lastSummary,
 	}
@@ -168,7 +304,15 @@ function RunController:Init()
 	for _, attribute in { "BossId", "BossHealth" } do
 		ReplicatedStorage:GetAttributeChangedSignal(attribute):Connect(updateBoss)
 	end
-	ReplicatedStorage:GetAttributeChangedSignal("ServerRole"):Connect(updateRole)
+	ReplicatedStorage:GetAttributeChangedSignal("ServerRole"):Connect(function()
+		updateRole()
+		updateSpectate()
+	end)
+	localPlayer:GetAttributeChangedSignal("OutOfRun"):Connect(updateSpectate)
+	-- Yeni karakter (diriltme) gelince kamera kendisine döner.
+	localPlayer.CharacterAdded:Connect(function()
+		task.defer(updateSpectate)
+	end)
 	Remotes.RunEnded.OnClientEvent:Connect(showResult)
 	updateRole()
 	updateBoss()

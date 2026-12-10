@@ -20,6 +20,7 @@ local settings: Types.LobbySettings = {
 	PartyRequestLimit = 6,
 	PartyRequestWindow = 3,
 	ResultScreenTime = 10,
+	ReviveShieldTime = 3,
 }
 
 return settings

@@ -70,8 +70,9 @@ local startingWeaponProvider: WeaponProvider? = nil
 local activeBosses: { Types.Mob } = {}
 local publishedBossHealth = -1
 local frozenRoots: { BasePart } = {}
--- Bu run'da ölen oyuncular: yeniden doğsalar bile run'dan çıkmışlardır (silah ateşlemez, mob
--- hedeflemez, kart almaz). Diriltme (F2-6) Revive ile geri alır. Run başlayınca/bitince sıfırlanır.
+-- Bu run'da ölen oyuncular: izleyicidir (silah ateşlemez, mob hedeflemez, kart almaz, yeniden
+-- doğmaz). Diriltme Revive ile geri alır. Run başlayınca/bitince sıfırlanır.
+-- İstemci için oyuncunun "OutOfRun" niteliği de yazılır (izleyici ekranı).
 local outOfRun: { [Player]: boolean } = {}
 local outCallbacks: { (player: Player) -> () } = {}
 local director: WaveDirector.WaveDirector? = nil
@@ -92,6 +93,13 @@ local groundY: { [Player]: number } = {}
 local perfTotal, perfMax, perfTicks = 0, 0, 0
 
 -- Yardımcılar --------------------------------------------------------------------------
+local function clearOut()
+	for player in outOfRun do
+		player:SetAttribute("OutOfRun", nil)
+	end
+	table.clear(outOfRun)
+end
+
 local function refreshPlayers()
 	table.clear(runPlayers)
 	table.clear(playerPositions)
@@ -527,7 +535,7 @@ SwarmService.Context = ctx
 
 function SwarmService.StartRun(self: typeof(SwarmService), waveSetId: string?)
 	self:StopRun()
-	table.clear(outOfRun)
+	clearOut()
 	director = WaveDirector.new(waveSetId or SETTINGS.DefaultWaveSet)
 	runTime = 0
 	accumulator = 0
@@ -553,7 +561,7 @@ function SwarmService.StopRun(self: typeof(SwarmService))
 	MobReplicator.OnClear()
 	MobReplicator.Flush(pool.Active, 0)
 	table.clear(waveOf)
-	table.clear(outOfRun)
+	clearOut()
 	table.clear(activeBosses)
 	publishBoss()
 	director = nil
@@ -658,9 +666,10 @@ function SwarmService.OnPlayerOut(_self: typeof(SwarmService), callback: (player
 	table.insert(outCallbacks, callback)
 end
 
--- Ölen oyuncuyu run'a geri alır (diriltme, F2-6).
+-- Ölen oyuncuyu run'a geri alır (diriltme). Karakteri çağıran yeniden yükler.
 function SwarmService.Revive(_self: typeof(SwarmService), player: Player)
 	outOfRun[player] = nil
+	player:SetAttribute("OutOfRun", nil)
 end
 
 function SwarmService.OnRunChanged(_self: typeof(SwarmService), callback: RunCallback)
@@ -715,6 +724,7 @@ function SwarmService:Start()
 			humanoid.Died:Connect(function()
 				if self.Running and not outOfRun[player] then
 					outOfRun[player] = true
+					player:SetAttribute("OutOfRun", true)
 					for _, callback in outCallbacks do
 						task.spawn(callback, player)
 					end
