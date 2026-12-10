@@ -101,6 +101,7 @@ local Bosses = loadFolder(script.Bosses, "boss_") :: { [string]: Types.BossConfi
 local Waves = loadFolder(script.Waves, "waves_") :: { [string]: Types.WaveSetConfig }
 local Swarm = require(script.Swarm) :: Types.SwarmSettings
 local PlayerStats = require(script.PlayerStats) :: Types.Stats
+local Visuals = require(script.Visuals) :: Types.VisualSettings
 
 for _, w in Weapons do
 	validateWeapon(w)
@@ -164,6 +165,24 @@ end
 if Swarm.RenderRefreshInterval <= 0 then
 	fail("Swarm", "RenderRefreshInterval 0'dan büyük olmalı")
 end
+for listName, list in { Projectiles = Visuals.Projectiles, Effects = Visuals.Effects } do
+	local seen: { [string]: boolean } = {}
+	if #list > 255 then
+		fail("Visuals", `{listName} en fazla 255 ad içerebilir`)
+	end
+	for _, name in list do
+		if seen[name] then
+			fail("Visuals", `{listName} içinde tekrarlanan ad "{name}"`)
+		end
+		seen[name] = true
+	end
+end
+if Swarm.MaxProjectiles < 1 or Swarm.MaxProjectiles % 1 ~= 0 or Swarm.MaxProjectiles > 65535 then
+	fail("Swarm", "MaxProjectiles 1 ile 65535 arasında tam sayı olmalı")
+end
+if Weapons[Swarm.DefaultWeapon] == nil then
+	fail("Swarm", `DefaultWeapon "{Swarm.DefaultWeapon}" diye bir silah yok`)
+end
 if Swarm.SpawnRadiusMax < Swarm.SpawnRadiusMin then
 	fail("Swarm", "SpawnRadiusMax, SpawnRadiusMin'den küçük olamaz")
 end
@@ -176,6 +195,7 @@ local Config = {
 	Bosses = Bosses,
 	Waves = Waves,
 	Swarm = Swarm,
+	Visuals = Visuals,
 	PlayerStats = PlayerStats,
 }
 

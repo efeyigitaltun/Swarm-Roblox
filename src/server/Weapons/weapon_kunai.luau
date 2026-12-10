@@ -26,7 +26,7 @@ return WeaponBase.define({
 		end
 		local baseAngle = math.atan2(flat.Z, flat.X)
 		local count = level.Projectiles + (stats.ProjectileCount or 0)
-		local damage = level.Damage * (1 + (stats.Damage or 0))
+		local damage = level.Damage -- taban hasar; Damage statı ve krit vuruşta DealDamage'de
 
 		for i = 1, count do
 			local angle = baseAngle + (i - (count + 1) / 2) * SPREAD

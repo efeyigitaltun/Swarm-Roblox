@@ -1,0 +1,229 @@
+--!strict
+-- Sunucu tarafı mermiler: düz tablo, havuzdan, Instance yok. XZ düzleminde düz çizgide uçar.
+--
+-- Çarpışma: her tick mermi bir doğru parçası boyunca ilerler (hızlı mermi aradaki mobu atlamasın diye).
+-- Parçanın etrafı uzamsal ızgaradan sorgulanır; mob merkezinin parçaya uzaklığı
+-- (mermi HitRadius + mob HitboxRadius) içindeyse vuruş. Vuruşlar yol sırasına göre işlenir;
+-- Pierce dolunca mermi o noktada biter. Aynı mob aynı mermiden iki kez hasar almaz.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Config = require(ReplicatedStorage.Shared.Config)
+local Types = require(ReplicatedStorage.Shared.Types)
+
+export type Projectile = {
+	Id: number, -- 0..65535, ağda kullanılır
+	Index: number, -- Active dizisindeki yeri
+	X: number,
+	Y: number,
+	Z: number,
+	DirX: number,
+	DirZ: number,
+	Speed: number,
+	Remaining: number, -- kalan menzil
+	Pierce: number, -- kalan vuruş hakkı
+	Damage: number,
+	HitRadius: number,
+	Source: Types.DamageSource,
+	Hits: { number }, -- vurulan mob Uid'leri (mob tablosu havuzda yeniden kullanıldığı için Uid)
+	HitCount: number,
+}
+
+-- Vuruş: mermiyi ve mobu verir. Mermi daha uçabiliyorsa true dönmesi gerekmez; sistem Pierce'ı kendi düşer.
+export type HitFn = (projectile: Projectile, mob: Types.Mob) -> ()
+export type QueryFn = (position: Vector3, radius: number, out: { Types.Mob }) -> number
+export type EndFn = (projectile: Projectile) -> ()
+
+local ProjectileSystem = {}
+ProjectileSystem.__index = ProjectileSystem
+
+-- En büyük mob yarıçapı: sorgu çemberini bununla genişletiriz.
+local MAX_MOB_RADIUS = 0
+for _, mob in Config.Mobs do
+	MAX_MOB_RADIUS = math.max(MAX_MOB_RADIUS, mob.HitboxRadius)
+end
+
+type SystemData = {
+	Capacity: number,
+	Active: { Projectile },
+	ActiveCount: number,
+	Free: { Projectile },
+	FreeCount: number,
+	NextId: number,
+	-- tekrar kullanılan çalışma tabloları
+	Candidates: { Types.Mob },
+	HitMobs: { Types.Mob },
+	HitT: { number },
+}
+
+export type ProjectileSystem = typeof(setmetatable({} :: SystemData, ProjectileSystem))
+
+local function blank(): Projectile
+	return {
+		Id = 0,
+		Index = 0,
+		X = 0,
+		Y = 0,
+		Z = 0,
+		DirX = 1,
+		DirZ = 0,
+		Speed = 0,
+		Remaining = 0,
+		Pierce = 0,
+		Damage = 0,
+		HitRadius = 0,
+		Source = { Owner = nil, SourceId = "" },
+		Hits = {},
+		HitCount = 0,
+	}
+end
+
+function ProjectileSystem.new(capacity: number): ProjectileSystem
+	local free = table.create(capacity)
+	for i = 1, capacity do
+		free[i] = blank()
+	end
+	return setmetatable({
+		Capacity = capacity,
+		Active = table.create(capacity),
+		ActiveCount = 0,
+		Free = free,
+		FreeCount = capacity,
+		NextId = 0,
+		Candidates = {},
+		HitMobs = {},
+		HitT = {},
+	}, ProjectileSystem)
+end
+
+-- Yeni mermi. Havuz doluysa nil (mermi atılmaz; bütçe aşımı).
+function ProjectileSystem.Spawn(
+	self: ProjectileSystem,
+	spec: Types.ProjectileSpec,
+	source: Types.DamageSource
+): Projectile?
+	if self.FreeCount == 0 then
+		return nil
+	end
+	local dx, dz = spec.Direction.X, spec.Direction.Z
+	local length = math.sqrt(dx * dx + dz * dz)
+	if length < 1e-6 or spec.Speed <= 0 or spec.Range <= 0 then
+		return nil
+	end
+	local p = self.Free[self.FreeCount]
+	self.Free[self.FreeCount] = nil
+	self.FreeCount -= 1
+
+	self.NextId = (self.NextId + 1) % 65536
+	p.Id = self.NextId
+	p.X, p.Y, p.Z = spec.Origin.X, spec.Origin.Y, spec.Origin.Z
+	p.DirX, p.DirZ = dx / length, dz / length
+	p.Speed = spec.Speed
+	p.Remaining = spec.Range
+	p.Pierce = math.max(math.floor(spec.Pierce), 1)
+	p.Damage = spec.Damage
+	p.HitRadius = math.max(spec.HitRadius, 0)
+	p.Source = source
+	table.clear(p.Hits)
+	p.HitCount = 0
+
+	self.ActiveCount += 1
+	p.Index = self.ActiveCount
+	self.Active[self.ActiveCount] = p
+	return p
+end
+
+function ProjectileSystem.Release(self: ProjectileSystem, p: Projectile)
+	local last = self.Active[self.ActiveCount]
+	self.Active[p.Index] = last
+	last.Index = p.Index
+	self.Active[self.ActiveCount] = nil
+	self.ActiveCount -= 1
+	self.FreeCount += 1
+	self.Free[self.FreeCount] = p
+end
+
+function ProjectileSystem.Clear(self: ProjectileSystem)
+	while self.ActiveCount > 0 do
+		self:Release(self.Active[self.ActiveCount])
+	end
+end
+
+local function alreadyHit(p: Projectile, uid: number): boolean
+	for i = 1, p.HitCount do
+		if p.Hits[i] == uid then
+			return true
+		end
+	end
+	return false
+end
+
+-- Tüm mermileri dt kadar ilerletir. onHit her vuruşta, onEarlyEnd mermi delme hakkı dolup
+-- menzilden önce bittiğinde çağrılır (istemciye "bitti" göndermek için).
+function ProjectileSystem.Step(self: ProjectileSystem, dt: number, query: QueryFn, onHit: HitFn, onEarlyEnd: EndFn)
+	local candidates, hitMobs, hitT = self.Candidates, self.HitMobs, self.HitT
+	local i = self.ActiveCount
+	while i >= 1 do
+		local p = self.Active[i]
+		i -= 1
+
+		local travel = math.min(p.Speed * dt, p.Remaining)
+		local x0, z0 = p.X, p.Z
+		local midX, midZ = x0 + p.DirX * travel * 0.5, z0 + p.DirZ * travel * 0.5
+		local reach = travel * 0.5 + p.HitRadius + MAX_MOB_RADIUS
+		local n = query(Vector3.new(midX, p.Y, midZ), reach, candidates)
+
+		-- Parça üstündeki vuruşları yol sırasına göre topla (küçük liste: ekleme sıralaması).
+		local hits = 0
+		for k = 1, n do
+			local mob = candidates[k]
+			if mob.Alive and not alreadyHit(p, mob.Uid) then
+				local mx, mz = mob.Position.X - x0, mob.Position.Z - z0
+				local t = math.clamp(mx * p.DirX + mz * p.DirZ, 0, travel)
+				local cx, cz = mx - p.DirX * t, mz - p.DirZ * t
+				local limit = p.HitRadius + Config.Mobs[mob.TypeId].HitboxRadius
+				if cx * cx + cz * cz <= limit * limit then
+					hits += 1
+					local j = hits
+					while j > 1 and hitT[j - 1] > t do
+						hitT[j] = hitT[j - 1]
+						hitMobs[j] = hitMobs[j - 1]
+						j -= 1
+					end
+					hitT[j] = t
+					hitMobs[j] = mob
+				end
+			end
+		end
+
+		local ended = false
+		for k = 1, hits do
+			local mob = hitMobs[k]
+			if mob.Alive then
+				p.HitCount += 1
+				p.Hits[p.HitCount] = mob.Uid
+				onHit(p, mob)
+				p.Pierce -= 1
+				if p.Pierce <= 0 then
+					travel = hitT[k]
+					ended = true
+					break
+				end
+			end
+		end
+		for k = 1, hits do
+			hitMobs[k] = nil :: any
+		end
+
+		p.X += p.DirX * travel
+		p.Z += p.DirZ * travel
+		p.Remaining -= travel
+		if ended then
+			onEarlyEnd(p)
+			self:Release(p)
+		elseif p.Remaining <= 1e-6 then
+			self:Release(p)
+		end
+	end
+end
+
+return ProjectileSystem

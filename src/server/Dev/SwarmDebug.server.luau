@@ -62,7 +62,7 @@ end
 -- SwarmService'e bu BindableFunction üzerinden ulaşır. ServerStorage.SwarmDebugCommand:Invoke("stats")
 local command = Instance.new("BindableFunction")
 command.Name = "SwarmDebugCommand"
-command.OnInvoke = function(action: string, amount: number?): any
+command.OnInvoke = function(action: string, amount: number?, extra: any?): any
 	local mobs, count = SwarmService:GetActiveMobs()
 	if action == "stats" then
 		local byType: { [string]: number } = {}
@@ -86,6 +86,57 @@ command.OnInvoke = function(action: string, amount: number?): any
 		return positions
 	elseif action == "perf" then
 		return SwarmService:TakePerf()
+	elseif action == "give" then
+		-- ServerStorage.SwarmDebugCommand:Invoke("give", 1, "weapon_spirit_pulse") -> ilk oyuncuya seviye 1
+		local player = game:GetService("Players"):GetPlayers()[1]
+		if player and type(extra) == "string" then
+			SwarmService:GiveWeapon(player, extra, amount)
+			local list = {}
+			for _, weapon in SwarmService:GetWeapons(player) do
+				table.insert(list, `{weapon.Id}@{weapon.Level}`)
+			end
+			return table.concat(list, ", ")
+		end
+		return nil
+	elseif action == "projectilestress" then
+		-- n yavaş, uzun menzilli, hasarsız mermi: havuz ve çarpışma maliyetini ölçmek için.
+		local player = game:GetService("Players"):GetPlayers()[1]
+		local origin = player and SwarmService.Context.GetPlayerPosition(player)
+		if origin == nil then
+			return 0
+		end
+		local n = amount or 100
+		for i = 1, n do
+			local angle = i / n * math.pi * 2
+			SwarmService.Context.SpawnProjectile({
+				Origin = origin,
+				Direction = Vector3.new(math.cos(angle), 0, math.sin(angle)),
+				Speed = 6,
+				Range = 60,
+				Pierce = 1000,
+				Damage = 0,
+				HitRadius = 1,
+				VisualId = "Kunai",
+			}, { Owner = nil, SourceId = "debug_stress" })
+		end
+		return n
+	elseif action == "crittest" then
+		-- Bir moba sahibi oyuncu olan n vuruş (taban 10) uygular, dağılımı döner; mobun canı geri yüklenir.
+		local player = game:GetService("Players"):GetPlayers()[1]
+		local mob = mobs[1]
+		if player == nil or mob == nil then
+			return nil
+		end
+		local saved = mob.Health
+		mob.Health = math.huge
+		local results: { [string]: number } = {}
+		for _ = 1, amount or 1000 do
+			local dealt = SwarmService.Context.DealDamage(mob, 10, { Owner = player, SourceId = "debug_crit" })
+			local key = string.format("%.2f", dealt)
+			results[key] = (results[key] or 0) + 1
+		end
+		mob.Health = saved
+		return results
 	end
 	return nil
 end
@@ -153,8 +204,9 @@ RunService.Heartbeat:Connect(function(dt)
 		local perf = SwarmService:TakePerf()
 		print(
 			string.format(
-				"[Swarm] %d mob | tick ort %.2f ms, en kötü %.2f ms (%d tick) | doğan %d, havuzdan yeniden %d | ağ %.1f KB/sn/oyuncu",
+				"[Swarm] %d mob, %d mermi | tick ort %.2f ms, en kötü %.2f ms (%d tick) | doğan %d, havuzdan yeniden %d | ağ %.1f KB/sn/oyuncu",
 				perf.ActiveMobs,
+				perf.ActiveProjectiles,
 				perf.TickAvgMs,
 				perf.TickMaxMs,
 				perf.Ticks,
