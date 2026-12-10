@@ -99,6 +99,18 @@ export type MobConfig = {
 	Params: { [string]: number }?,
 }
 
+-- Motorun mob ve boss için ortak kullandığı alanlar (Config.Units = Mobs + Bosses).
+export type UnitConfig = {
+	Id: string,
+	ModelName: string,
+	MaxHealth: number,
+	MoveSpeed: number,
+	ContactDamage: number,
+	HitboxRadius: number,
+	XpDrop: number,
+	GoldDrop: number,
+}
+
 export type BossAttack = {
 	Id: string, -- davranış modülünün tanıdığı saldırı adı ("slam", "charge")
 	Cooldown: number,
@@ -189,9 +201,26 @@ export type Wave = {
 	Mobs: { WaveEntry },
 }
 
+-- Run'ın boss zaman çizelgesi: Time sn'de BossId doğar. Kind = "MainBoss" olan boss ölünce run kazanılır.
+export type BossSpawn = {
+	Time: number, -- run başından saniye
+	BossId: string,
+}
+
 export type WaveSetConfig = {
 	Id: string, -- "waves_test"
 	Waves: { Wave },
+	Bosses: { BossSpawn }?, -- Time'a göre artan sırada; yoksa run boss'suz (sonsuz) sürer
+}
+
+-- Run sonu özeti (sunucu -> istemci, RunEnded). Altın oyuncuya özel: öldüğü ana kadar kazandığı.
+export type RunSummary = {
+	Result: "Victory" | "Defeat",
+	Time: number, -- sn
+	Kills: number, -- takımın öldürdüğü mob + boss
+	Level: number, -- takım seviyesi
+	Gold: number, -- bu oyuncunun kazandığı, profile yazılan
+	ReturnIn: number, -- sn; lobiye dönüşe kalan süre
 }
 
 -- Swarm motorunun genel ayarları (src/shared/Config/Swarm.luau).
@@ -213,6 +242,7 @@ export type LobbySettings = {
 	InviteTimeout: number, -- sn; parti daveti bu sürede kabul edilmezse düşer
 	PartyRequestLimit: number, -- bir oyuncunun PartyRequestWindow sn içinde gönderebileceği en fazla parti isteği
 	PartyRequestWindow: number,
+	ResultScreenTime: number, -- run sunucusu: run bitince sonuç ekranı bu kadar sn kalır, sonra lobiye dönülür
 }
 
 -- Hesap / profil başlangıç değerleri (Config/Account).

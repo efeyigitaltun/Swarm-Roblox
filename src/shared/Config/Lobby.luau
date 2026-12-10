@@ -19,6 +19,7 @@ local settings: Types.LobbySettings = {
 	InviteTimeout = 30,
 	PartyRequestLimit = 6,
 	PartyRequestWindow = 3,
+	ResultScreenTime = 10,
 }
 
 return settings

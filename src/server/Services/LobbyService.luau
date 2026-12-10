@@ -345,12 +345,21 @@ function LobbyService:Start()
 			setText(portal, Text.Get("UI.Lobby.TeleportFailed"))
 		end
 	end)
-	-- Studio benzetiminde lobi run'a dönüşünce portallar gizlenir.
+	-- Studio benzetiminde lobi run'a dönüşünce portallar gizlenir; run bitip lobiye
+	-- dönülünce geri gelir ve sıralar boşalır.
+	local hiddenLobby: Instance? = nil
 	ServerRole.Changed:Connect(function(role)
 		if role == "Run" then
 			local lobby = workspace:FindFirstChild("Lobby")
 			if lobby then
+				hiddenLobby = lobby
 				lobby.Parent = nil
+			end
+		elseif hiddenLobby then
+			hiddenLobby.Parent = workspace
+			hiddenLobby = nil
+			for _, portal in portals do
+				release(portal)
 			end
 		end
 	end)

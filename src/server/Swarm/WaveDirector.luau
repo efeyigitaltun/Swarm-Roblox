@@ -15,12 +15,15 @@ type DirectorData = {
 	AliveByWave: { number }, -- dalga başına canlı mob sayısı
 	TotalWeights: { number },
 	Random: Random,
+	NextBoss: number, -- WaveSet.Bosses içinde sıradaki doğacak boss
 }
 
 export type WaveDirector = typeof(setmetatable({} :: DirectorData, WaveDirector))
 
 -- spawn(mobId, waveIndex) -> boolean: mob doğduysa true
 export type SpawnFn = (mobId: string, waveIndex: number) -> boolean
+-- spawnBoss(bossId) -> boolean: boss doğduysa true (doğmazsa bir sonraki tick tekrar denenir)
+export type BossSpawnFn = (bossId: string) -> boolean
 
 function WaveDirector.new(waveSetId: string, seed: number?): WaveDirector
 	local waveSet = Config.Waves[waveSetId]
@@ -41,6 +44,7 @@ function WaveDirector.new(waveSetId: string, seed: number?): WaveDirector
 		AliveByWave = alive,
 		TotalWeights = weights,
 		Random = Random.new(seed),
+		NextBoss = 1,
 	}, WaveDirector)
 end
 
@@ -57,7 +61,16 @@ local function pickMob(self: WaveDirector, waveIndex: number): string
 end
 
 -- now: run saati (saniye). Her sunucu tick'inde çağrılır.
-function WaveDirector.Step(self: WaveDirector, now: number, dt: number, spawn: SpawnFn)
+function WaveDirector.Step(self: WaveDirector, now: number, dt: number, spawn: SpawnFn, spawnBoss: BossSpawnFn)
+	local bosses = self.WaveSet.Bosses
+	if bosses then
+		while self.NextBoss <= #bosses and now >= bosses[self.NextBoss].Time do
+			if not spawnBoss(bosses[self.NextBoss].BossId) then
+				break
+			end
+			self.NextBoss += 1
+		end
+	end
 	for i, wave in self.WaveSet.Waves do
 		if now >= wave.StartTime and now < wave.EndTime then
 			local pending = self.Accumulators[i] + wave.SpawnsPerSecond * dt

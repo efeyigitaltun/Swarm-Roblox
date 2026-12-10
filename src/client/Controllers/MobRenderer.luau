@@ -48,6 +48,7 @@ local SETTINGS = Config.Swarm
 local STEP = 1 / SETTINGS.TickRate
 local MAX_RENDERED = math.min(SETTINGS.MaxRenderedMobs, SETTINGS.MaxMobs)
 local MIN_RENDERED = math.min(SETTINGS.MinRenderedMobs, MAX_RENDERED)
+local BOSS_COPIES = 2 -- boss tipi başına havuzdaki model
 -- Kalite ayarı: anlık üst sınır. Havuz MAX_RENDERED kadar; FPS düşükse daha azı çizilir.
 local renderCap = MAX_RENDERED
 local qualityTimer, qualityFrames = 0, 0
@@ -82,8 +83,10 @@ end
 -- Model hazırlama (sadece Init) ----------------------------------------------------------
 -- Bir mob tipi için şablon: (model, pivot->Root ofseti). Model yoksa yer tutucu top.
 local function buildTemplate(typeId: string): (Instance, CFrame)
-	local config = Config.Mobs[typeId]
-	local model, _, offset = ModelTemplate.FromAssets("Mobs", config.ModelName, "MobRenderer")
+	local config = Config.Units[typeId]
+	-- Boss modelleri assets/Bosses/<ModelName> altında.
+	local assetFolder = if Config.Bosses[typeId] then "Bosses" else "Mobs"
+	local model, _, offset = ModelTemplate.FromAssets(assetFolder, config.ModelName, "MobRenderer")
 	if model then
 		return model, offset
 	end
@@ -100,12 +103,14 @@ local function buildTemplate(typeId: string): (Instance, CFrame)
 end
 
 local function buildPools(folder: Folder)
-	for typeId in Config.Mobs do
+	for typeId in Config.Units do
 		local template, offset = buildTemplate(typeId)
+		-- Aynı anda en fazla birkaç boss olur.
+		local copies = if Config.Bosses[typeId] then BOSS_COPIES else MAX_RENDERED
 		local pool: TypePool = { Free = {}, FreeCount = 0, Offset = offset }
 		local typeFolder = Instance.new("Folder")
 		typeFolder.Name = typeId
-		for i = 1, MAX_RENDERED do
+		for i = 1, copies do
 			local copy, root = ModelTemplate.CloneWithRoot(template)
 			copy.Name = `{typeId}_{i}`
 			if copy:IsA("Model") then

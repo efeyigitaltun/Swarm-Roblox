@@ -5,6 +5,10 @@ local Types = require(script.Parent.Parent.Parent.Types)
 
 local config: Types.WaveSetConfig = {
 	Id = "waves_template",
+	-- İsteğe bağlı: boss zaman çizelgesi. MainBoss ölünce run kazanılır. Bosses yoksa run sonsuz sürer.
+	Bosses = {
+		{ Time = 300, BossId = "boss_stone_golem" },
+	},
 	Waves = {
 		{
 			StartTime = 0,
