@@ -1,14 +1,14 @@
 --!strict
--- F1-2 Yay Kılıcı: oyuncunun baktığı yöne 120° yay şeklinde alan vuruşu.
+-- F1-2 Katana: oyuncunun baktığı yöne 120° yay şeklinde alan vuruşu.
 -- Seviye arttıkça yay genişler (Range) ve hızlanır (Cooldown düşer). Evrimi: weapon_moon_slash.
 -- Değerler başlangıç değeridir, dengeyi Kişi 2 ayarlar.
 local Types = require(script.Parent.Parent.Parent.Types)
 
 local config: Types.WeaponConfig = {
-	Id = "weapon_arc_blade",
-	DisplayNameKey = "Weapon.ArcBlade.Name",
-	DescriptionKey = "Weapon.ArcBlade.Desc",
-	ModelName = "ArcBlade",
+	Id = "weapon_katana",
+	DisplayNameKey = "Weapon.Katana.Name",
+	DescriptionKey = "Weapon.Katana.Desc",
+	ModelName = "Katana",
 	IconAssetId = "rbxassetid://0",
 	IsStarter = true,
 	MaxLevel = 5,

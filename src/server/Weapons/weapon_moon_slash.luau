@@ -1,6 +1,6 @@
 --!strict
 -- F1-2 evrimi Ay Kesiği: oyuncu kendi etrafında döner, yarıçap içindeki her yöndeki moblara hasar.
--- Yay Kılıcı'nın 360° hali; yön gerekmez. Yakında mob yoksa ateşlemez (bekleme başlamaz).
+-- Katana'nın 360° hali; yön gerekmez. Yakında mob yoksa ateşlemez (bekleme başlamaz).
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local WeaponBase = require(ServerScriptService.Server.Core.WeaponBase)

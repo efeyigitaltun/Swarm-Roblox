@@ -10,8 +10,8 @@ local strings: { [string]: string } = {
 	["Weapon.KunaiStorm.Desc"] = "Etrafına her yöne kunai yağdırır.",
 	["Weapon.SpiritPulse.Name"] = "Ruh Dalgası",
 	["Weapon.SpiritPulse.Desc"] = "Etrafındaki tüm düşmanlara ruh enerjisi dalgası.",
-	["Weapon.ArcBlade.Name"] = "Yay Kılıcı",
-	["Weapon.ArcBlade.Desc"] = "Baktığın yöne geniş bir yay çizerek önündeki düşmanları biçer.",
+	["Weapon.Katana.Name"] = "Katana",
+	["Weapon.Katana.Desc"] = "Baktığın yöne geniş bir yay çizerek önündeki düşmanları biçer.",
 	["Weapon.MoonSlash.Name"] = "Ay Kesiği",
 	["Weapon.MoonSlash.Desc"] = "Kendi etrafında dönerek her yöndeki düşmanları keser.",
 	-- Pasif kartlar

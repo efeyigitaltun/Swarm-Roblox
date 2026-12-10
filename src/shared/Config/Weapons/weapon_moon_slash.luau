@@ -1,5 +1,5 @@
 --!strict
--- F1-2 evrimi Ay Kesiği: weapon_arc_blade son seviyesine (5) gelince buna dönüşür.
+-- F1-2 evrimi Ay Kesiği: weapon_katana son seviyesine (5) gelince buna dönüşür.
 -- 360° dönüş vuruşu: etrafındaki her yöndeki moblara hasar. Evrimden sonra 5 seviye daha alır.
 -- IsEvolution = true olduğu için kart havuzunda çıkmaz. Değerler başlangıç değeridir, dengeyi Kişi 2 ayarlar.
 local Types = require(script.Parent.Parent.Parent.Types)

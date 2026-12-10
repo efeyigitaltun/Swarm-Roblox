@@ -1,5 +1,5 @@
 --!strict
--- F1-2 Yay Kılıcı: oyuncunun baktığı yöne ortalı, Angle derecelik yay içindeki moblara anlık hasar.
+-- F1-2 Katana: oyuncunun baktığı yöne ortalı, Angle derecelik yay içindeki moblara anlık hasar.
 -- Mermi yok: yarıçaptaki moblar FindMobsInRadius ile bulunur, açıya göre süzülür; istemciye sadece efekt gider.
 -- Yayın içinde mob yoksa ateşlemez (bekleme başlamaz), yani boşa sallamaz.
 local ServerScriptService = game:GetService("ServerScriptService")
@@ -10,7 +10,7 @@ local hits = {} -- tekrar kullanılan sonuç tablosu
 local inArc = {} -- yayın içine düşen moblar (tekrar kullanılır)
 
 return WeaponBase.define({
-	Id = "weapon_arc_blade",
+	Id = "weapon_katana",
 	Fire = function(weapon, ctx, level, stats)
 		local origin = ctx.GetPlayerPosition(weapon.Owner)
 		if origin == nil then
