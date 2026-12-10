@@ -16,6 +16,7 @@ local RunService = game:GetService("RunService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
+local Difficulty = require(ReplicatedStorage.Shared.Progression.Difficulty)
 local Text = require(ReplicatedStorage.Shared.Localization.Text)
 local UiBuild = require(script.Parent.Parent.Util.UiBuild)
 
@@ -108,6 +109,11 @@ local function updateSpectate()
 	end
 end
 
+local function difficultyName(id: any): string
+	local mode = if type(id) == "string" then Difficulty.Get(id) else nil
+	return if mode then Text.Get(mode.NameKey) else "?"
+end
+
 local function formatTime(seconds: number): string
 	local total = math.floor(seconds)
 	return string.format("%d:%02d", total // 60, total % 60)
@@ -142,12 +148,17 @@ local function showResult(summary: any)
 	local victory = summary.Result == "Victory"
 	resultTitle.Text = Text.Get(if victory then "UI.Run.Victory" else "UI.Run.Defeat")
 	resultTitle.TextColor3 = if victory then Color3.fromRGB(255, 215, 90) else Color3.fromRGB(230, 90, 90)
-	resultStats.Text = table.concat({
+	local lines = {
+		Text.Format("UI.Run.Difficulty", difficultyName(summary.Difficulty)),
 		Text.Format("UI.Run.Time", formatTime(tonumber(summary.Time) or 0)),
 		Text.Format("UI.Run.Kills", tonumber(summary.Kills) or 0),
 		Text.Format("UI.Run.Level", tonumber(summary.Level) or 1),
 		Text.Format("UI.Run.Gold", tonumber(summary.Gold) or 0),
-	}, "\n")
+	}
+	if type(summary.Unlocked) == "string" then
+		table.insert(lines, Text.Format("UI.Run.Unlocked", difficultyName(summary.Unlocked)))
+	end
+	resultStats.Text = table.concat(lines, "\n")
 	resultFrame.Visible = true
 	bossFrame.Visible = false
 	spectateFrame.Visible = false

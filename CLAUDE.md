@@ -32,7 +32,8 @@ src/
       Swarm.luau           motor ayarları (TickRate, MaxMobs, doğuş yarıçapı ...)
       Visuals.luau         istemcinin çizebildiği mermi/efekt görsel adları (Kişi 3 ile sözleşme)
       Progression.luau     XP eğrisi, kart seçimi, kart nadirliği ve Luck etkisi
-    Progression/           CardRarity (Luck'a göre nadirlik çekme, oranlar)
+      Difficulty.luau      zorluk modları (Easy/Normal/Hard/Insane çarpanları; sırayla açılır)
+    Progression/           CardRarity (Luck'a göre nadirlik çekme, oranlar), Difficulty (mod açılma kuralı)
     Stats/                 StatCalculator (taban + kaynaklar, tavanlarla)
     Localization/          Strings (anahtar -> görünen metin), Text.Get / Text.Format
       PlayerStats.luau     oyuncu taban statları
@@ -100,7 +101,7 @@ Her içerik klasöründe bir `_Template.luau` vardır. Yeni içerik bu şablon k
 
 ### Lobi ve run sunucusu
 
-Tek place var. Genel sunucu **lobi**dir: portala giren 1–4 oyuncu geri sayım bitince tek `TeleportAsync` ile aynı place'in yeni bir ayrılmış (reserved) sunucusuna gider; o sunucu **run** sunucusudur (`server/Core/ServerRole`). Studio'da teleport olmadığı için geri sayım bitince run aynı sunucuda başlar. Studio'da doğrudan run ile test için Workspace'e `SwarmServerRole = "Run"` niteliği verin. Portal modeli: `Workspace.Lobby.Portals.<portal Id>` (Model ise kökü `Root`), durum yazısı `StatusLabel`; yoksa yer tutucu disk çizilir. Run'da dalgalar sürerken dalga tablosundaki `Bosses` zamanlarında bosslar gelir; `Kind = "MainBoss"` olan boss ölünce zafer, hayatta kimse kalmayınca yenilgi. Sonuç ekranından `ResultScreenTime` sn sonra herkes lobiye döner; kazanılan altın profile yazılır. Bosslar da havuzdaki düz moblardır (`Config.Units` = Mobs + Bosses), modelleri `assets/Bosses/<ModelName>`. Parti lideri portala girince tüm parti onunla sıraya girer; üyeler tek başına portala giremez. "Hızlı katıl" oyuncuyu (partisiyle) yer olan en kalabalık portala taşır.
+Tek place var. Genel sunucu **lobi**dir: portala giren 1–4 oyuncu geri sayım bitince tek `TeleportAsync` ile aynı place'in yeni bir ayrılmış (reserved) sunucusuna gider; o sunucu **run** sunucusudur (`server/Core/ServerRole`). Studio'da teleport olmadığı için geri sayım bitince run aynı sunucuda başlar. Studio'da doğrudan run ile test için Workspace'e `SwarmServerRole = "Run"` niteliği verin. Portal modeli: `Workspace.Lobby.Portals.<portal Id>` (Model ise kökü `Root`), durum yazısı `StatusLabel`; yoksa yer tutucu disk çizilir. Run'da dalgalar sürerken dalga tablosundaki `Bosses` zamanlarında bosslar gelir; `Kind = "MainBoss"` olan boss ölünce zafer, hayatta kimse kalmayınca yenilgi. Sonuç ekranından `ResultScreenTime` sn sonra herkes lobiye döner; kazanılan altın profile yazılır. Her portal bir zorluk moduna bağlıdır (`Config/Lobby` `Portals[i].Difficulty`); portala sadece grubun herkesi o modu açmışsa girilir. Ana boss yenilince mod profilde bitirilmiş sayılır (`ClearedDifficulties`) ve sıradaki açılır. Studio'da run zorluğu için Workspace'e `SwarmDifficulty = "Hard"` verilebilir (açık değilse daha kolay moda düşer). Bosslar da havuzdaki düz moblardır (`Config.Units` = Mobs + Bosses), modelleri `assets/Bosses/<ModelName>`. Parti lideri portala girince tüm parti onunla sıraya girer; üyeler tek başına portala giremez. "Hızlı katıl" oyuncuyu (partisiyle) yer olan en kalabalık portala taşır.
 
 ## Mobil performans bütçesi
 

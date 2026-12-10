@@ -18,6 +18,11 @@ local strings: { [string]: string } = {
 	-- Bosslar
 	["Boss.StoneGolem.Name"] = "Taş Golem",
 	["Boss.AncientGolem.Name"] = "Kadim Golem",
+	-- Zorluk modları
+	["Difficulty.Easy.Name"] = "Kolay",
+	["Difficulty.Normal.Name"] = "Normal",
+	["Difficulty.Hard.Name"] = "Zor",
+	["Difficulty.Insane.Name"] = "Çılgın",
 	-- Nadirlik
 	["Rarity.Common"] = "Sıradan",
 	["Rarity.Rare"] = "Nadir",
@@ -34,8 +39,8 @@ local strings: { [string]: string } = {
 	["UI.CardPick.Title"] = "Seviye atladınız! Bir kart seçin",
 	["UI.CardPick.Timer"] = "{0} sn",
 	["UI.CardPick.Waiting"] = "Diğer oyuncular seçiyor...",
-	["UI.Lobby.PortalIdle"] = "Run'a başlamak için gir\n{0}/{1}",
-	["UI.Lobby.PortalCountdown"] = "{0}/{1} oyuncu\n{2} sn",
+	["UI.Lobby.PortalIdle"] = "{2}\nRun'a başlamak için gir\n{0}/{1}",
+	["UI.Lobby.PortalCountdown"] = "{3}\n{0}/{1} oyuncu\n{2} sn",
 	["UI.Lobby.PortalTeleporting"] = "Run'a gidiliyor...",
 	["UI.Lobby.TeleportFailed"] = "Run sunucusuna gidilemedi, tekrar deneyin.",
 	["UI.Run.WaitingPlayers"] = "Takım bekleniyor... {0}/{1}",
@@ -46,6 +51,8 @@ local strings: { [string]: string } = {
 	["UI.Run.Level"] = "Seviye: {0}",
 	["UI.Run.Gold"] = "Altın: +{0}",
 	["UI.Run.Returning"] = "{0} sn içinde lobiye dönülüyor",
+	["UI.Run.Difficulty"] = "Zorluk: {0}",
+	["UI.Run.Unlocked"] = "Yeni zorluk açıldı: {0}!",
 	["UI.Spectate.Dead"] = "Düştün! Takımını izliyorsun",
 	["UI.Spectate.Watching"] = "{0} izleniyor",
 	["UI.Spectate.NoOne"] = "İzlenecek kimse kalmadı",

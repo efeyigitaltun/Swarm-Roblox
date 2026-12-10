@@ -20,6 +20,12 @@ local Migrations: { [number]: Step } = {
 			profile.EquippedWeapon = "weapon_kunai"
 		end
 	end,
+	-- v2 -> v3: zorluk modu ilerlemesi (bitirilen modlar). Eski hesaplar hiçbir modu bitirmemiş sayılır.
+	[2] = function(profile)
+		if type(profile.ClearedDifficulties) ~= "table" then
+			profile.ClearedDifficulties = {}
+		end
+	end,
 }
 
 -- Profili yerinde günceller. steps/target sadece test içindir (varsayılan: gerçek adımlar ve
