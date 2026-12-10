@@ -15,6 +15,7 @@ local SERVICE_ORDER = {
 	"ShopService",
 	"GachaService",
 	"SwarmService",
+	"StatService", -- SwarmService'e stat sağlayıcısını kurar
 	"ProgressionService", -- SwarmService'ten sonra: XP ve stat bağlantılarını ona kurar
 }
 

@@ -28,6 +28,18 @@ export type StatBonuses = { [StatName]: number }
 -- Hesaplanmış oyuncu statları (taban + kart + ekipman + Soul, tavanla sınırlı).
 export type Stats = { [StatName]: number }
 
+-- Statın nereden geldiği. Her kaynak ayrı tutulur, toplam StatService'te hesaplanır.
+export type StatSource = "Cards" | "Equipment" | "Soul"
+
+-- Stat kuralları (Config/StatRules): tavanlar ve karaktere uygulama.
+export type StatRules = {
+	-- Stat'ın ulaşabileceği en yüksek değer (toplam). Listede olmayan statın tavanı yok.
+	Caps: { [StatName]: number },
+	-- Stat'ın inebileceği en düşük değer (negatif bonuslar için). Listede olmayanın tabanı yok.
+	Floors: { [StatName]: number },
+	BaseWalkSpeed: number, -- MoveSpeed 0'dayken karakter hızı (stud/sn); MoveSpeed 0.1 = +%10
+}
+
 ------------------------------------------------------------------------
 -- Silah
 ------------------------------------------------------------------------
