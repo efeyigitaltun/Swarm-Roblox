@@ -26,6 +26,13 @@ local Migrations: { [number]: Step } = {
 			profile.ClearedDifficulties = {}
 		end
 	end,
+	-- v3 -> v4: analitik onboarding adımı. Eski hesaplar 0'dan başlar (AnalyticsService zaten
+	-- daha önce kaydedilmiş adımları yok sayar).
+	[3] = function(profile)
+		if type(profile.OnboardingStep) ~= "number" then
+			profile.OnboardingStep = 0
+		end
+	end,
 }
 
 -- Profili yerinde günceller. steps/target sadece test içindir (varsayılan: gerçek adımlar ve

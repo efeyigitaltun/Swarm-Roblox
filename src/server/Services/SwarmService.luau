@@ -77,6 +77,7 @@ local frozenRoots: { BasePart } = {}
 -- İstemci için oyuncunun "OutOfRun" niteliği de yazılır (izleyici ekranı).
 local outOfRun: { [Player]: boolean } = {}
 local outCallbacks: { (player: Player) -> () } = {}
+local bossCallbacks: { (bossId: string) -> () } = {}
 local director: WaveDirector.WaveDirector? = nil
 local waveOf: { [Types.Mob]: number } = {}
 local runTime = 0
@@ -278,6 +279,9 @@ local function spawnBoss(bossId: string): boolean
 	table.insert(activeBosses, boss)
 	MobReplicator.OnSpawn(boss)
 	print(`[Swarm] Boss geldi: {bossId} ({config.Kind})`)
+	for _, callback in bossCallbacks do
+		task.spawn(callback, bossId)
+	end
 	return true
 end
 
@@ -671,6 +675,11 @@ end
 -- Oyuncu run sırasında ölünce çağrılır.
 function SwarmService.OnPlayerOut(_self: typeof(SwarmService), callback: (player: Player) -> ())
 	table.insert(outCallbacks, callback)
+end
+
+-- Boss doğunca çağrılır (analitik için).
+function SwarmService.OnBossSpawned(_self: typeof(SwarmService), callback: (bossId: string) -> ())
+	table.insert(bossCallbacks, callback)
 end
 
 -- Ölen oyuncuyu run'a geri alır (diriltme). Karakteri çağıran yeniden yükler.

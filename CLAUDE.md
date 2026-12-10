@@ -147,6 +147,8 @@ Profil şeması `src/server/Data/Schema.luau`, migration'lar `src/server/Data/Mi
 - Gerekiyorsa analitik olayı eklendi.
 - Kişi 2 veya 3'ü etkiliyorsa ortak kanala 2 satırlık not düşüldü.
 
+Analitik olayları sadece `server/Core/Analytics` üzerinden gönderilir (olay adları, funnel adımları ve alan biçimi orada; limitler: 10 para birimi, 10 funnel, 100 özel olay adı). Studio'da kaydedilmez; son olaylar `SwarmDebugCommand:Invoke("analytics")` ile görülür.
+
 ## Claude için notlar
 
 - İçerik eklerken skill'leri kullanın: `yeni-silah`, `yeni-soul`, `yeni-mob`, `veri-semasi` (`.claude/skills/`).
