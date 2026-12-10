@@ -234,7 +234,8 @@ startRound = function()
 
 	for _, player in Players:GetPlayers() do
 		local state = stateOf(player)
-		local offer = buildOffer(player)
+		-- Run'da ölen oyuncu kart almaz; tur sadece hayattakileri bekler.
+		local offer = if SwarmService:IsInRun(player) then buildOffer(player) else {}
 		if #offer == 0 then
 			state.Offer = nil
 			state.Resolved = true
@@ -363,6 +364,16 @@ function ProgressionService:Start()
 	end)
 	Players.PlayerAdded:Connect(function()
 		publish()
+	end)
+	-- Seçim sırasında ölen oyuncunun teklifi kapanır, tur onu beklemez.
+	SwarmService:OnPlayerOut(function(player)
+		local state = states[player]
+		if state and state.Offer and not state.Resolved then
+			state.Resolved = true
+			state.Offer = nil
+			Remotes.CardOffer:FireClient(player, nil)
+		end
+		checkRound()
 	end)
 end
 

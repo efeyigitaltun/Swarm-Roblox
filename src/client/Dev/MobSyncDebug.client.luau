@@ -12,6 +12,7 @@ end
 local MobRenderer = require(script.Parent.Parent.Controllers.MobRenderer)
 local OrbRenderer = require(script.Parent.Parent.Controllers.OrbRenderer)
 local MobSyncController = require(script.Parent.Parent.Controllers.MobSyncController)
+local PartyController = require(script.Parent.Parent.Controllers.PartyController)
 local ProjectileRenderer = require(script.Parent.Parent.Controllers.ProjectileRenderer)
 
 local command = Instance.new("BindableFunction")
@@ -27,6 +28,13 @@ command.OnInvoke = function(action: string, ...: any): any
 		return { Alive = MobSyncController:GetAliveCount(), Positions = positions }
 	elseif action == "stats" then
 		return MobSyncController:TakeStats()
+	elseif action == "party" then
+		return PartyController:GetState()
+	elseif action == "partyrequest" then
+		-- ("partyrequest", eylem, hedef): istemciden gerçek istek gönderir (doğrulama testi için)
+		local Remotes = require(game:GetService("ReplicatedStorage").Shared.Net.Remotes)
+		Remotes.PartyRequest:FireServer(...)
+		return true
 	elseif action == "render" then
 		return MobRenderer:GetStats()
 	elseif action == "orbs" then

@@ -13,6 +13,8 @@ local DEFINITIONS: { [string]: "RemoteEvent" | "UnreliableRemoteEvent" } = {
 	OrbEvents = "RemoteEvent", -- XP orb'u doğumu / toplanması (sadece görsel)
 	CardOffer = "RemoteEvent", -- sunucu -> istemci: seçilecek kartlar (nil = ekranı kapat)
 	CardPick = "RemoteEvent", -- istemci -> sunucu: seçilen kartın sırası (1..CardOptions), başka değer yok
+	PartyRequest = "RemoteEvent", -- istemci -> sunucu: (eylem adı, hedef UserId?) parti isteği
+	PartyState = "RemoteEvent", -- sunucu -> istemci: parti üyeleri, lider, bekleyen davetler
 }
 
 local folder: Instance
@@ -47,4 +49,6 @@ return {
 	OrbEvents = get("OrbEvents") :: RemoteEvent,
 	CardOffer = get("CardOffer") :: RemoteEvent,
 	CardPick = get("CardPick") :: RemoteEvent,
+	PartyRequest = get("PartyRequest") :: RemoteEvent,
+	PartyState = get("PartyState") :: RemoteEvent,
 }

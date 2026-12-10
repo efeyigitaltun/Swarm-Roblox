@@ -16,6 +16,9 @@ local settings: Types.LobbySettings = {
 	FullCountdown = 3,
 	TeleportRetries = 3,
 	RunWaitTime = 20,
+	InviteTimeout = 30,
+	PartyRequestLimit = 6,
+	PartyRequestWindow = 3,
 }
 
 return settings

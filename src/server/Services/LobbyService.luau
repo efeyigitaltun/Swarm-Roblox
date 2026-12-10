@@ -21,6 +21,7 @@ local TeleportService = game:GetService("TeleportService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local MatchService = require(ServerScriptService.Server.Services.MatchService)
+local PartyService = require(ServerScriptService.Server.Services.PartyService)
 local ServerRole = require(ServerScriptService.Server.Core.ServerRole)
 local Text = require(ReplicatedStorage.Shared.Localization.Text)
 local Types = require(ReplicatedStorage.Shared.Types)
@@ -166,26 +167,45 @@ local function updatePortal(portal: Portal, now: number)
 		setText(portal, Text.Get("UI.Lobby.PortalTeleporting"))
 		return
 	end
-	-- Alandan çıkan ya da ölen oyuncu sıradan düşer.
-	for i = #portal.Queue, 1, -1 do
-		local player = portal.Queue[i]
+	-- Sırada kalanlar: alanın içindeki lider/tek oyuncular ve onların parti üyeleri (üyeler
+	-- nerede olursa olsun liderle gider). Diğerleri sıradan düşer.
+	local old = portal.Queue
+	local queue: { Player } = {}
+	for _, player in old do
 		local position = rootPosition(player)
-		if position == nil or not inside(portal, position) then
-			table.remove(portal.Queue, i)
+		if position and inside(portal, position) and PartyService:IsLeaderOrSolo(player) then
+			for _, member in PartyService:GetGroup(player) do
+				if #queue < SETTINGS.MaxPlayers and not table.find(queue, member) then
+					table.insert(queue, member)
+				end
+			end
+		end
+	end
+	for _, player in old do
+		if not table.find(queue, player) and portalOf[player] == portal then
 			portalOf[player] = nil
 		end
 	end
-	-- Yeni gelenler (yer varsa).
-	if #portal.Queue < SETTINGS.MaxPlayers then
-		for _, player in Players:GetPlayers() do
-			if portalOf[player] == nil then
-				local position = rootPosition(player)
-				if position and inside(portal, position) then
-					table.insert(portal.Queue, player)
-					portalOf[player] = portal
-					if #portal.Queue >= SETTINGS.MaxPlayers then
-						break
+	portal.Queue = queue
+	-- Yeni gelenler: alana giren lider ya da tek oyuncu, grubu sığıyorsa grubuyla birlikte.
+	for _, player in Players:GetPlayers() do
+		if #queue >= SETTINGS.MaxPlayers then
+			break
+		end
+		if portalOf[player] == nil and PartyService:IsLeaderOrSolo(player) then
+			local position = rootPosition(player)
+			local group = PartyService:GetGroup(player)
+			if position and inside(portal, position) and #queue + #group <= SETTINGS.MaxPlayers then
+				for _, member in group do
+					local previous = portalOf[member]
+					if previous and previous ~= portal then
+						local index = table.find(previous.Queue, member)
+						if index then
+							table.remove(previous.Queue, index)
+						end
 					end
+					table.insert(queue, member)
+					portalOf[member] = portal
 				end
 			end
 		end
@@ -229,11 +249,41 @@ local function onHeartbeat(dt: number)
 	end
 end
 
+-- Hızlı katıl: dolmamış bir portala (önce en kalabalık, geri sayımdaki) oyuncuyu taşır; partisi
+-- liderle birlikte sıraya girer. Partideki üye (lider değil) hızlı katılamaz, lideri bekler.
+local function quickJoin(player: Player)
+	if ServerRole.Get() ~= "Lobby" or portalOf[player] or not PartyService:IsLeaderOrSolo(player) then
+		return
+	end
+	local character = player.Character
+	if character == nil or rootPosition(player) == nil then
+		return
+	end
+	local size = #PartyService:GetGroup(player)
+	local best: Portal? = nil
+	for _, portal in portals do
+		if portal.State ~= "Teleporting" and #portal.Queue + size <= SETTINGS.MaxPlayers then
+			if best == nil or #portal.Queue > #(best :: Portal).Queue then
+				best = portal
+			end
+		end
+	end
+	if best then
+		local angle = math.random() * math.pi * 2
+		local offset = Vector3.new(math.cos(angle), 0, math.sin(angle)) * SETTINGS.PortalRadius * 0.4
+		character:PivotTo(CFrame.new(best.Position + offset + Vector3.new(0, 3, 0)))
+	end
+end
+
 -- Test ve hata ayıklama için: portal durumları.
-function LobbyService.GetPortals(_self: typeof(LobbyService)): { { Id: string, State: string, Count: number } }
+function LobbyService.GetPortals(_self: typeof(LobbyService)): { { [string]: any } }
 	local list = {}
 	for _, portal in portals do
-		table.insert(list, { Id = portal.Id, State = portal.State, Count = #portal.Queue })
+		local names = {}
+		for _, player in portal.Queue do
+			table.insert(names, player.Name)
+		end
+		table.insert(list, { Id = portal.Id, State = portal.State, Count = #portal.Queue, Players = names })
 	end
 	return list
 end
@@ -272,6 +322,7 @@ function LobbyService:Start()
 		return
 	end
 	RunService.Heartbeat:Connect(onHeartbeat)
+	PartyService:SetQuickJoinHandler(quickJoin)
 	Players.PlayerRemoving:Connect(function(player)
 		local portal = portalOf[player]
 		portalOf[player] = nil
