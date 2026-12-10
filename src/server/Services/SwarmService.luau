@@ -84,6 +84,8 @@ local killedCallbacks: { KilledCallback } = {}
 -- Her tick yeniden doldurulan, tekrar kullanılan tablolar (döngüde tablo yaratmamak için).
 local runPlayers: { Player } = {}
 local playerPositions: { [Player]: Vector3 } = {}
+-- Oyuncunun baktığı yön (XZ, birim). Yay vuruşu gibi yönlü silahlar için.
+local playerFacing: { [Player]: Vector3 } = {}
 -- Oyuncunun son yere bastığı yükseklik. Zıplarken moblar havaya kalkmasın diye mob hedefi ve
 -- doğuşu bu yüksekliği kullanır (moblar yerde yürür).
 local groundY: { [Player]: number } = {}
@@ -95,6 +97,7 @@ local perfTotal, perfMax, perfTicks = 0, 0, 0
 local function refreshPlayers()
 	table.clear(runPlayers)
 	table.clear(playerPositions)
+	table.clear(playerFacing)
 	for _, player in Players:GetPlayers() do
 		local character = player.Character
 		local root = character and character:FindFirstChild("HumanoidRootPart")
@@ -106,6 +109,11 @@ local function refreshPlayers()
 				groundY[player] = p.Y
 			end
 			playerPositions[player] = Vector3.new(p.X, groundY[player], p.Z)
+			local look = root.CFrame.LookVector
+			local flat = Vector3.new(look.X, 0, look.Z)
+			if flat.Magnitude > 1e-3 then
+				playerFacing[player] = flat.Unit
+			end
 		end
 	end
 end
@@ -212,6 +220,9 @@ local ctx: Types.Context = {
 	GetStats = getStats,
 	GetPlayerPosition = function(player)
 		return playerPositions[player]
+	end,
+	GetPlayerFacing = function(player)
+		return playerFacing[player]
 	end,
 	GetPlayers = function()
 		return runPlayers
