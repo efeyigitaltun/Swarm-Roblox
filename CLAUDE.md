@@ -37,12 +37,13 @@ src/
     Localization/          Strings (anahtar -> görünen metin), Text.Get / Text.Format
       PlayerStats.luau     oyuncu taban statları
       StatRules.luau       stat tavanları/tabanları, taban yürüme hızı
+      Lobby.luau           lobi portalları, geri sayım, run sunucusunda bekleme
     Net/                   Remotes (RemoteEvent'ler), MobProtocol ve ProjectileProtocol (buffer paket formatları)
   server/                  -> ServerScriptService.Server
     Main.server.luau       tek giriş noktası, servisleri sırayla Init + Start eder
-    Core/                  içerik altyapısı: WeaponBase, Behaviors (mob/boss/Soul tanım tipleri), Content (kayıt defteri)
+    Core/                  içerik altyapısı: WeaponBase, Behaviors (mob/boss/Soul tanım tipleri), Content (kayıt defteri), ServerRole (lobi mi run mı)
     Swarm/                 motor parçaları: MobPool (havuz), WaveDirector (dalga doğuşu), SpatialGrid (uzamsal ızgara), ProjectileSystem (sunucu mermileri), XpOrbs (XP orb'ları)
-    Services/              SwarmService (15 Hz mob döngüsü + Context), StatService (oyuncu statları: taban + kart + ekipman + Soul), ProgressionService (takım XP'si, seviye atlama, kart seçimi), DataService, GachaService, ShopService ...
+    Services/              SwarmService (15 Hz mob döngüsü + Context), StatService (oyuncu statları: taban + kart + ekipman + Soul), ProgressionService (takım XP'si, seviye atlama, kart seçimi), MatchService (run sunucusunda run'ı başlatır), LobbyService (portallar + TeleportAsync), DataService, GachaService, ShopService ...
     Net/                   MobReplicator (mob doğum/ölüm + toplu konum), ProjectileReplicator (mermi/efekt görseli)
     Dev/                   sadece Studio'da çalışan hata ayıklama araçları (gerçek oyunda çalışmaz)
     Weapons/  Mobs/  Bosses/  Souls/  içerik davranış modülleri (ID ile adlandırılır)
@@ -96,6 +97,10 @@ Her içerik klasöründe bir `_Template.luau` vardır. Yeni içerik bu şablon k
 8. **Tipli Luau:** her yeni dosya `--!strict` ile başlar. `any` sadece `require` dinamik yüklemede ve migration'da.
 9. **Başlatma sırası:** servisler kendi başlarına çalışmaz; `Main.server.luau` önce tüm `:Init()`, sonra tüm `:Start()` çağırır. Yeni servis `SERVICE_ORDER`'a eklenir.
 10. **IP kuralı:** var olan anime karakterlerinin adı, görünüşü, sesi veya imza hareketi kullanılmaz. Karakterler özgündür. Her içeriğin görünen adı, modeli ve ikonu ayrı alanlardadır; telif şikâyetinde bir karakter oyuncu kayıtlarını bozmadan 1 günde yeniden giydirilebilmeli.
+
+### Lobi ve run sunucusu
+
+Tek place var. Genel sunucu **lobi**dir: portala giren 1–4 oyuncu geri sayım bitince tek `TeleportAsync` ile aynı place'in yeni bir ayrılmış (reserved) sunucusuna gider; o sunucu **run** sunucusudur (`server/Core/ServerRole`). Studio'da teleport olmadığı için geri sayım bitince run aynı sunucuda başlar. Studio'da doğrudan run ile test için Workspace'e `SwarmServerRole = "Run"` niteliği verin. Portal modeli: `Workspace.Lobby.Portals.<portal Id>` (Model ise kökü `Root`), durum yazısı `StatusLabel`; yoksa yer tutucu disk çizilir.
 
 ## Mobil performans bütçesi
 

@@ -1,6 +1,7 @@
 --!strict
 -- Basit HUD (takım XP barı) ve kart seçim ekranı. Görünüşü Kişi 3 değiştirecek; adlar sözleşmedir:
---   HudGui > XpBarFrame > XpFillFrame, LevelLabel; HudGui > WaitingLabel
+--   HudGui > XpBarFrame > XpFillFrame, LevelLabel; HudGui > WaitingLabel, TeamWaitLabel
+--   HudGui sadece run sunucusunda görünür (ReplicatedStorage "ServerRole" niteliği).
 --   CardPickGui > CardPickFrame > TitleLabel, TimerLabel, CardsFrame > Card1Button.. (NameLabel, KindLabel, DescLabel)
 -- Sunucuya sadece istek gider: "kaçıncı kartı seçtim". Değer göndermez.
 -- UI bir kez kurulur; sadece değer değişince güncellenir (her kare yeniden oluşturma yok).
@@ -31,6 +32,8 @@ local runState: Instance
 local xpFill: Frame
 local levelLabel: TextLabel
 local waitingLabel: TextLabel
+local teamWaitLabel: TextLabel
+local hudGui: ScreenGui
 local pickGui: ScreenGui
 local timerLabel: TextLabel
 local cardButtons: { TextButton } = {}
@@ -65,6 +68,7 @@ end
 -- Kurulum ---------------------------------------------------------------------------------
 local function buildHud(playerGui: Instance)
 	local hud = make("ScreenGui", { Name = "HudGui", ResetOnSpawn = false }, playerGui) :: ScreenGui
+	hudGui = hud
 	local bar = make("Frame", {
 		Name = "XpBarFrame",
 		AnchorPoint = Vector2.new(0.5, 0),
@@ -89,6 +93,25 @@ local function buildHud(playerGui: Instance)
 		Text = Text.Get("UI.CardPick.Waiting"),
 		Visible = false,
 	})
+	teamWaitLabel = label("TeamWaitLabel", hud, {
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.2),
+		Size = UDim2.new(0.5, 0, 0, 36),
+		Visible = false,
+	})
+end
+
+local function updateRole()
+	hudGui.Enabled = ReplicatedStorage:GetAttribute("ServerRole") == "Run"
+	local waiting = ReplicatedStorage:GetAttribute("RunWaiting") == true
+	teamWaitLabel.Visible = waiting
+	if waiting then
+		teamWaitLabel.Text = Text.Format(
+			"UI.Run.WaitingPlayers",
+			#Players:GetPlayers(),
+			ReplicatedStorage:GetAttribute("RunExpected") or 1
+		)
+	end
 end
 
 local function buildCardPick(playerGui: Instance)
@@ -244,7 +267,13 @@ function UIController:Init()
 		end
 		showOffer(offer)
 	end)
+	for _, attribute in { "ServerRole", "RunWaiting", "RunExpected" } do
+		ReplicatedStorage:GetAttributeChangedSignal(attribute):Connect(updateRole)
+	end
+	Players.PlayerAdded:Connect(updateRole)
+	Players.PlayerRemoving:Connect(updateRole)
 	updateXp()
+	updateRole()
 end
 
 function UIController:Start()
