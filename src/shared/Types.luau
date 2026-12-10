@@ -211,6 +211,9 @@ export type LobbySettings = {
 	FullCountdown: number, -- sn; portal dolunca geri sayım buna kısalır
 	TeleportRetries: number, -- teleport başarısız olursa tekrar deneme sayısı
 	RunWaitTime: number, -- run sunucusu: beklenen oyuncular gelmezse run bu kadar sn sonra yine başlar
+	InviteTimeout: number, -- sn; parti daveti bu sürede kabul edilmezse düşer
+	PartyRequestLimit: number, -- bir oyuncunun PartyRequestWindow sn içinde gönderebileceği en fazla parti isteği
+	PartyRequestWindow: number,
 }
 
 -- Hesap / profil başlangıç değerleri (Config/Account).
