@@ -24,6 +24,7 @@ local ProjectileReplicator = require(ServerScriptService.Server.Net.ProjectileRe
 local ProjectileSystem = require(ServerScriptService.Server.Swarm.ProjectileSystem)
 local SpatialGrid = require(ServerScriptService.Server.Swarm.SpatialGrid)
 local WaveDirector = require(ServerScriptService.Server.Swarm.WaveDirector)
+local XpOrbs = require(ServerScriptService.Server.Swarm.XpOrbs)
 
 local SETTINGS = Config.Swarm
 local STEP = 1 / SETTINGS.TickRate
@@ -31,6 +32,9 @@ local PLAYER_RADIUS = 1 -- karakter gövdesinin yaklaşık yarıçapı (stud)
 local MAX_STEPS_PER_FRAME = 3 -- sunucu takılırsa bir karede en fazla bu kadar tick yetiştir
 
 export type KilledCallback = (mob: Types.Mob, source: Types.DamageSource) -> ()
+export type XpCallback = (amount: number, collector: Player) -> ()
+export type RunCallback = (running: boolean) -> ()
+export type StatsProvider = (player: Player) -> Types.Stats
 
 export type Perf = {
 	ActiveMobs: number,
@@ -46,6 +50,7 @@ export type Perf = {
 local SwarmService = {
 	Name = "SwarmService",
 	Running = false,
+	Paused = false, -- seviye atlama ekranında tüm run durur (mob, mermi, silah, orb, dalga zamanı)
 }
 
 -- Run durumu ------------------------------------------------------------------------
@@ -53,6 +58,11 @@ local pool = MobPool.new(SETTINGS.MaxMobs)
 local grid = SpatialGrid.new(SETTINGS.GridCellSize)
 local projectiles = ProjectileSystem.new(SETTINGS.MaxProjectiles)
 local loadouts: { [Player]: { WeaponBase.Weapon } } = {}
+local orbs = XpOrbs.new(Config.Progression.MaxOrbs)
+local xpCallbacks: { XpCallback } = {}
+local runCallbacks: { RunCallback } = {}
+local statsProvider: StatsProvider? = nil
+local frozenRoots: { BasePart } = {}
 local director: WaveDirector.WaveDirector? = nil
 local waveOf: { [Types.Mob]: number } = {}
 local runTime = 0
@@ -117,13 +127,18 @@ local function killMob(mob: Types.Mob, source: Types.DamageSource)
 	for _, callback in killedCallbacks do
 		task.spawn(callback, mob, source)
 	end
-	-- TODO (F1-7): XP orb'u ve altın düşürme.
+	orbs:Spawn(mob.Position, Config.Mobs[mob.TypeId].XpDrop)
+	-- TODO (F2): altın düşürme.
 	removeMob(mob)
 end
 
 -- Context: içerik modüllerinin motora tek erişim yolu -----------------------------------
-local function getStats(_player: Player): Types.Stats
-	return Config.PlayerStats -- TODO (F1-8): kart + ekipman + Soul
+local function getStats(player: Player): Types.Stats
+	local provider = statsProvider
+	if provider then
+		return provider(player)
+	end
+	return Config.PlayerStats
 end
 
 local ctx: Types.Context = {
@@ -282,16 +297,32 @@ local function onProjectileEarlyEnd(p: ProjectileSystem.Projectile)
 	ProjectileReplicator.OnEnd(p.Id)
 end
 
+-- Oyuncunun silah listesi; ilk kez istenince Config.Swarm.DefaultWeapon ile başlar (F1-9'a kadar).
+local function loadoutOf(player: Player): { WeaponBase.Weapon }
+	local weapons = loadouts[player]
+	if weapons == nil then
+		weapons = { WeaponBase.new(SETTINGS.DefaultWeapon, player, 1) }
+		loadouts[player] = weapons
+	end
+	return weapons :: { WeaponBase.Weapon }
+end
+
 local function tickWeapons(dt: number)
 	for _, player in runPlayers do
-		local weapons = loadouts[player]
-		if weapons == nil then
-			weapons = { WeaponBase.new(SETTINGS.DefaultWeapon, player, 1) }
-			loadouts[player] = weapons
-		end
-		for _, weapon in weapons :: { WeaponBase.Weapon } do
+		for _, weapon in loadoutOf(player) do
 			weapon:Tick(dt, ctx)
 		end
+	end
+end
+
+-- XP orb'ları ------------------------------------------------------------------------------
+local function pickupRange(player: Player): number
+	return getStats(player).PickupRange or 0
+end
+
+local function onOrbCollected(orb: XpOrbs.Orb, player: Player)
+	for _, callback in xpCallbacks do
+		callback(orb.Value, player)
 	end
 end
 
@@ -344,17 +375,20 @@ local function tick(dt: number)
 	-- çıkış noktasından başlasın).
 	projectiles:Step(dt, ctx.FindMobsInRadius, onProjectileHit, onProjectileEarlyEnd)
 	tickWeapons(dt)
+	-- XP en son: seviye atlatırsa duraklama bir sonraki tick'ten itibaren geçerli.
+	orbs:Collect(runPlayers, playerPositions, pickupRange, onOrbCollected)
 
 	MobReplicator.Flush(pool.Active, pool.ActiveCount)
 	ProjectileReplicator.Flush()
+	orbs:Flush()
 end
 
 local function onSimulation(frameDt: number)
-	if not SwarmService.Running then
+	if not SwarmService.Running or SwarmService.Paused then
 		return
 	end
 	accumulator = math.min(accumulator + frameDt, STEP * MAX_STEPS_PER_FRAME)
-	while accumulator >= STEP do
+	while accumulator >= STEP and not SwarmService.Paused do
 		accumulator -= STEP
 		local started = os.clock()
 		tick(STEP)
@@ -376,6 +410,9 @@ function SwarmService.StartRun(self: typeof(SwarmService), waveSetId: string?)
 	runTime = 0
 	accumulator = 0
 	self.Running = true
+	for _, callback in runCallbacks do
+		task.spawn(callback, true)
+	end
 	print(`[Swarm] Run başladı: {waveSetId or SETTINGS.DefaultWaveSet}, en fazla {SETTINGS.MaxMobs} mob`)
 end
 
@@ -384,14 +421,20 @@ function SwarmService.StopRun(self: typeof(SwarmService))
 		return
 	end
 	self.Running = false
+	self:SetPaused(false)
 	-- pool:Clear tek tek Despawn çağırmaz (Replicator'ı atlar); istemciye tek "temizle" yeter.
 	pool:Clear()
 	projectiles:Clear()
 	table.clear(loadouts)
+	orbs:Clear()
+	orbs:Flush()
 	MobReplicator.OnClear()
 	MobReplicator.Flush(pool.Active, 0)
 	table.clear(waveOf)
 	director = nil
+	for _, callback in runCallbacks do
+		task.spawn(callback, false)
+	end
 	print("[Swarm] Run durdu")
 end
 
@@ -400,29 +443,73 @@ function SwarmService.GetActiveMobs(_self: typeof(SwarmService)): ({ Types.Mob }
 	return pool.Active, pool.ActiveCount
 end
 
--- Oyuncuya silah ver (aynı silah varsa seviyesini ayarlar). Kart sistemi (F1-7) ve testler kullanır.
+-- Oyuncuya silah ver (aynı silah varsa seviyesini ayarlar). Kart sistemi ve testler kullanır.
 function SwarmService.GiveWeapon(_self: typeof(SwarmService), player: Player, weaponId: string, level: number?)
 	assert(Config.Weapons[weaponId], `Bilinmeyen silah: {weaponId}`)
-	local weapons = loadouts[player]
-	if weapons == nil then
-		weapons = {}
-		loadouts[player] = weapons
-	end
-	for _, weapon in weapons :: { WeaponBase.Weapon } do
+	local weapons = loadoutOf(player)
+	for _, weapon in weapons do
 		if weapon.Id == weaponId then
 			weapon.Level = math.clamp(level or weapon.Level, 1, Config.Weapons[weaponId].MaxLevel)
 			return
 		end
 	end
 	local maxLevel = Config.Weapons[weaponId].MaxLevel
-	table.insert(
-		weapons :: { WeaponBase.Weapon },
-		WeaponBase.new(weaponId, player, math.clamp(level or 1, 1, maxLevel))
-	)
+	table.insert(weapons, WeaponBase.new(weaponId, player, math.clamp(level or 1, 1, maxLevel)))
 end
 
 function SwarmService.GetWeapons(_self: typeof(SwarmService), player: Player): { WeaponBase.Weapon }
-	return loadouts[player] or {}
+	return loadoutOf(player)
+end
+
+-- Silahı evrimleştirir (koşulları çağıran kontrol eder: WeaponBase:CanEvolve).
+function SwarmService.EvolveWeapon(_self: typeof(SwarmService), player: Player, weaponId: string)
+	for _, weapon in loadoutOf(player) do
+		if weapon.Id == weaponId then
+			weapon:Evolve()
+			return
+		end
+	end
+end
+
+-- Seviye atlama ekranı için tüm run'ı durdurur/devam ettirir. Duraklamada karakterler de sabitlenir.
+function SwarmService.SetPaused(self: typeof(SwarmService), paused: boolean)
+	if self.Paused == paused then
+		return
+	end
+	self.Paused = paused
+	if paused then
+		for _, player in Players:GetPlayers() do
+			local character = player.Character
+			local root = character and character:FindFirstChild("HumanoidRootPart")
+			if root and root:IsA("BasePart") and not root.Anchored then
+				root.Anchored = true
+				table.insert(frozenRoots, root)
+			end
+		end
+	else
+		for _, root in frozenRoots do
+			if root.Parent then
+				root.Anchored = false
+			end
+		end
+		table.clear(frozenRoots)
+		accumulator = 0
+	end
+end
+
+-- Takım XP'si toplandığında (orb). Senkron çağrılır; uzun iş yapmayın.
+function SwarmService.OnXpCollected(_self: typeof(SwarmService), callback: XpCallback)
+	table.insert(xpCallbacks, callback)
+end
+
+-- Run başlayınca true, bitince false ile çağrılır.
+function SwarmService.OnRunChanged(_self: typeof(SwarmService), callback: RunCallback)
+	table.insert(runCallbacks, callback)
+end
+
+-- Oyuncu statlarını hesaplayan fonksiyon (ProgressionService verir). Sıcak döngüde çağrılır: önbellekli olmalı.
+function SwarmService.SetStatsProvider(_self: typeof(SwarmService), provider: StatsProvider)
+	statsProvider = provider
 end
 
 function SwarmService.OnMobKilled(_self: typeof(SwarmService), callback: KilledCallback)
@@ -439,7 +526,7 @@ function SwarmService.TakePerf(_self: typeof(SwarmService)): Perf
 		Ticks = perfTicks,
 		Reused = pool.Reused,
 		Spawned = pool.NextUid,
-		BytesSent = MobReplicator.TakeBytesSent() + ProjectileReplicator.TakeBytesSent(),
+		BytesSent = MobReplicator.TakeBytesSent() + ProjectileReplicator.TakeBytesSent() + orbs:TakeBytesSent(),
 	}
 	perfTotal, perfMax, perfTicks = 0, 0, 0
 	return perf
@@ -457,6 +544,7 @@ function SwarmService:Start()
 	Players.PlayerAdded:Connect(function(player)
 		if self.Running then
 			MobReplicator.SendFullState(player, pool.Active, pool.ActiveCount)
+			orbs:SendFullState(player)
 		end
 	end)
 	local function onPlayersChanged()

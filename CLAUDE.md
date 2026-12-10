@@ -31,20 +31,24 @@ src/
       Weapons/  Passives/  Souls/  Mobs/  Bosses/  Waves/
       Swarm.luau           motor ayarları (TickRate, MaxMobs, doğuş yarıçapı ...)
       Visuals.luau         istemcinin çizebildiği mermi/efekt görsel adları (Kişi 3 ile sözleşme)
+      Progression.luau     XP eğrisi, kart seçimi, kart nadirliği ve Luck etkisi
+    Progression/           CardRarity (Luck'a göre nadirlik çekme, oranlar)
+    Localization/          Strings (anahtar -> görünen metin), Text.Get / Text.Format
       PlayerStats.luau     oyuncu taban statları
     Net/                   Remotes (RemoteEvent'ler), MobProtocol ve ProjectileProtocol (buffer paket formatları)
   server/                  -> ServerScriptService.Server
     Main.server.luau       tek giriş noktası, servisleri sırayla Init + Start eder
     Core/                  içerik altyapısı: WeaponBase, Behaviors (mob/boss/Soul tanım tipleri), Content (kayıt defteri)
-    Swarm/                 motor parçaları: MobPool (havuz), WaveDirector (dalga doğuşu), SpatialGrid (uzamsal ızgara), ProjectileSystem (sunucu mermileri)
-    Services/              SwarmService (15 Hz mob döngüsü + Context), DataService, GachaService, ShopService ...
+    Swarm/                 motor parçaları: MobPool (havuz), WaveDirector (dalga doğuşu), SpatialGrid (uzamsal ızgara), ProjectileSystem (sunucu mermileri), XpOrbs (XP orb'ları)
+    Services/              SwarmService (15 Hz mob döngüsü + Context), ProgressionService (takım XP'si, seviye atlama, kart seçimi), DataService, GachaService, ShopService ...
     Net/                   MobReplicator (mob doğum/ölüm + toplu konum), ProjectileReplicator (mermi/efekt görseli)
     Dev/                   sadece Studio'da çalışan hata ayıklama araçları (gerçek oyunda çalışmaz)
     Weapons/  Mobs/  Bosses/  Souls/  içerik davranış modülleri (ID ile adlandırılır)
     Data/                  Schema.luau, Migrations.luau
   client/                  -> StarterPlayerScripts.Client
     Main.client.luau       tek giriş noktası, controller'ları sırayla başlatır
-    Controllers/           MobSyncController (mob verisini alır), MobRenderer, ProjectileRenderer, UIController ...
+    Controllers/           MobSyncController (mob verisini alır), MobRenderer, ProjectileRenderer, OrbRenderer, UIController (HUD + kart seçimi)
+    Util/                  ModelTemplate (havuz için model hazırlama)
     Dev/                   sadece Studio'da çalışan istemci hata ayıklama araçları
 assets/                    -> ReplicatedStorage.Assets (Kişi 3'ün .rbxm modelleri)
 Packages/, ServerPackages/ Wally çıktısı, git'e girmez
@@ -76,7 +80,7 @@ Her içerik klasöründe bir `_Template.luau` vardır. Yeni içerik bu şablon k
 - **Script uzantıları**: `.server.luau` (Script), `.client.luau` (LocalScript), `.luau` (ModuleScript). `.lua` kullanılmaz.
 - **Model içi Instance adları** (Kişi 3 ile sözleşme): kök Part `Root`, vuruş alanı `Hitbox`, tutma noktası `Handle`, efekt bağlantısı `VfxAttachment`. Model adı Config'teki `ModelName` ile aynıdır. Mob modelleri `assets/Mobs/<ModelName>` altında durur, pivotu ayak hizasındadır; model yoksa istemci yer tutucu top çizer.
 - **UI adları**: ScreenGui `XxxGui` (`HudGui`, `CardPickGui`), çerçeve `XxxFrame`, buton `XxxButton`, metin `XxxLabel`. Kod UI'ya bu adlarla erişir.
-- **Lokalizasyon anahtarları**: `Tip.Ad.Alan` (`Weapon.Kunai.Name`). Görünen metin koda gömülmez.
+- **Lokalizasyon anahtarları**: `Tip.Ad.Alan` (`Weapon.Kunai.Name`). Görünen metin koda gömülmez; `src/shared/Localization/Strings.luau`'ya eklenir, kod `Text.Get(anahtar)` ile okur. Yeni silah/kart eklerken metnini de ekleyin.
 
 ## Mimari kurallar (pazarlık yok)
 

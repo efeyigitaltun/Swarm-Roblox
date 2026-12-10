@@ -19,6 +19,7 @@ end
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Types = require(ReplicatedStorage.Shared.Types)
+local ProgressionService = require(ServerScriptService.Server.Services.ProgressionService)
 local SwarmService = require(ServerScriptService.Server.Services.SwarmService)
 
 local AURA_RADIUS = 10
@@ -120,6 +121,47 @@ command.OnInvoke = function(action: string, amount: number?, extra: any?): any
 			}, { Owner = nil, SourceId = "debug_stress" })
 		end
 		return n
+	elseif action == "xp" then
+		-- Takıma doğrudan XP ver (seviye atlatmak için).
+		ProgressionService:AddXp(amount or 10)
+		return ProgressionService:GetLevel()
+	elseif action == "progress" then
+		local player = game:GetService("Players"):GetPlayers()[1]
+		local weapons = {}
+		if player then
+			for _, weapon in SwarmService:GetWeapons(player) do
+				table.insert(weapons, `{weapon.Id}@{weapon.Level}`)
+			end
+		end
+		local rs = game:GetService("ReplicatedStorage"):FindFirstChild("RunState")
+		return {
+			Level = ProgressionService:GetLevel(),
+			Paused = SwarmService.Paused,
+			Weapons = table.concat(weapons, ", "),
+			Passives = player and ProgressionService:GetPassiveLevels(player) or {},
+			Xp = rs and rs:GetAttribute("Xp"),
+			XpToNext = rs and rs:GetAttribute("XpToNext"),
+			Damage = player and SwarmService.Context.GetStats(player).Damage,
+		}
+	elseif action == "weapons" then
+		-- Silah bekleme süreleri ve en yakın mob (silah ateşlemiyorsa nedenini görmek için).
+		local player = game:GetService("Players"):GetPlayers()[1]
+		if player == nil then
+			return nil
+		end
+		local ctx = SwarmService.Context
+		local origin = ctx.GetPlayerPosition(player)
+		local nearest = origin and ctx.FindNearestMob(origin, 40)
+		local list = {}
+		for _, weapon in SwarmService:GetWeapons(player) do
+			table.insert(list, string.format("%s@%d cd %.2f", weapon.Id, weapon.Level, weapon.Cooldown))
+		end
+		return {
+			Weapons = table.concat(list, ", "),
+			Origin = origin and tostring(origin) or "yok",
+			Nearest = nearest and string.format("%.1f", (nearest.Position - (origin :: Vector3)).Magnitude) or "yok",
+			Paused = SwarmService.Paused,
+		}
 	elseif action == "crittest" then
 		-- Bir moba sahibi oyuncu olan n vuruş (taban 10) uygular, dağılımı döner; mobun canı geri yüklenir.
 		local player = game:GetService("Players"):GetPlayers()[1]

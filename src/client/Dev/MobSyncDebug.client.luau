@@ -10,12 +10,13 @@ if not RunService:IsStudio() then
 end
 
 local MobRenderer = require(script.Parent.Parent.Controllers.MobRenderer)
+local OrbRenderer = require(script.Parent.Parent.Controllers.OrbRenderer)
 local MobSyncController = require(script.Parent.Parent.Controllers.MobSyncController)
 local ProjectileRenderer = require(script.Parent.Parent.Controllers.ProjectileRenderer)
 
 local command = Instance.new("BindableFunction")
 command.Name = "MobSyncDebugCommand"
-command.OnInvoke = function(action: string): any
+command.OnInvoke = function(action: string, ...: any): any
 	if action == "state" then
 		local positions: { [string]: { number } } = {}
 		for slot, mob in MobSyncController:GetMobs() do
@@ -28,6 +29,34 @@ command.OnInvoke = function(action: string): any
 		return MobSyncController:TakeStats()
 	elseif action == "render" then
 		return MobRenderer:GetStats()
+	elseif action == "orbs" then
+		return OrbRenderer:GetStats()
+	elseif action == "ui" then
+		-- Ekrandaki kart seçim durumu (test için).
+		local gui = (Players.LocalPlayer :: Player):WaitForChild("PlayerGui")
+		local pick = gui:FindFirstChild("CardPickGui") :: ScreenGui?
+		local hud = gui:FindFirstChild("HudGui")
+		local cards = {}
+		if pick then
+			for _, button in pick:GetDescendants() do
+				if button:IsA("TextButton") and button.Visible then
+					local name = button:FindFirstChild("NameLabel") :: TextLabel
+					local kind = button:FindFirstChild("KindLabel") :: TextLabel
+					table.insert(cards, `{button.Name}: {name.Text} ({kind.Text})`)
+				end
+			end
+		end
+		local level = hud and hud:FindFirstChild("LevelLabel", true) :: TextLabel?
+		local waiting = hud and hud:FindFirstChild("WaitingLabel") :: TextLabel?
+		return {
+			PickOpen = pick and pick.Enabled,
+			Cards = table.concat(cards, " | "),
+			Level = level and level.Text,
+			Waiting = waiting and waiting.Visible,
+		}
+	elseif action == "pick" then
+		require(game:GetService("ReplicatedStorage").Shared.Net.Remotes).CardPick:FireServer(...)
+		return true
 	elseif action == "projectiles" then
 		return ProjectileRenderer:TakeStats()
 	end

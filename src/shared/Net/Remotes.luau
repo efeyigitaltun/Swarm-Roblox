@@ -10,6 +10,9 @@ local DEFINITIONS: { [string]: "RemoteEvent" | "UnreliableRemoteEvent" } = {
 	MobSnapshot = "UnreliableRemoteEvent", -- toplu mob konumları (kaybolabilir)
 	MobEvents = "RemoteEvent", -- doğum / ölüm / temizleme (kaybolmaz)
 	ProjectileEvents = "RemoteEvent", -- mermi doğumu / erken bitişi / alan efekti (sadece görsel)
+	OrbEvents = "RemoteEvent", -- XP orb'u doğumu / toplanması (sadece görsel)
+	CardOffer = "RemoteEvent", -- sunucu -> istemci: seçilecek kartlar (nil = ekranı kapat)
+	CardPick = "RemoteEvent", -- istemci -> sunucu: seçilen kartın sırası (1..CardOptions), başka değer yok
 }
 
 local folder: Instance
@@ -41,4 +44,7 @@ return {
 	MobSnapshot = get("MobSnapshot") :: UnreliableRemoteEvent,
 	MobEvents = get("MobEvents") :: RemoteEvent,
 	ProjectileEvents = get("ProjectileEvents") :: RemoteEvent,
+	OrbEvents = get("OrbEvents") :: RemoteEvent,
+	CardOffer = get("CardOffer") :: RemoteEvent,
+	CardPick = get("CardPick") :: RemoteEvent,
 }

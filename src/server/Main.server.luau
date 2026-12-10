@@ -15,6 +15,7 @@ local SERVICE_ORDER = {
 	"ShopService",
 	"GachaService",
 	"SwarmService",
+	"ProgressionService", -- SwarmService'ten sonra: XP ve stat bağlantılarını ona kurar
 }
 
 local loaded = {}
