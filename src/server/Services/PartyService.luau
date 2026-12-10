@@ -15,6 +15,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local ServerRole = require(ServerScriptService.Server.Core.ServerRole)
+local SecurityService = require(ServerScriptService.Server.Services.SecurityService)
 
 local SETTINGS = Config.Lobby
 
@@ -295,7 +296,7 @@ end
 function PartyService:Init() end
 
 function PartyService:Start()
-	Remotes.PartyRequest.OnServerEvent:Connect(onRequest)
+	SecurityService:Guard(Remotes.PartyRequest, "PartyRequest", onRequest)
 	local function added(player: Player)
 		if ServerRole.Get() ~= "Lobby" then
 			return

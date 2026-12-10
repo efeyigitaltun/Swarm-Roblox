@@ -40,6 +40,7 @@ local RewardLedger = require(ServerScriptService.Server.Core.RewardLedger)
 local ServerRole = require(ServerScriptService.Server.Core.ServerRole)
 local DataService = require(ServerScriptService.Server.Services.DataService)
 local SwarmService = require(ServerScriptService.Server.Services.SwarmService)
+local SecurityService = require(ServerScriptService.Server.Services.SecurityService)
 
 local SETTINGS = Config.Lobby
 
@@ -363,6 +364,7 @@ function MatchService.BeginLocalRun(_self: typeof(MatchService), players: { Play
 	for i, player in players do
 		local character = player.Character
 		if character then
+			SecurityService:AllowTeleport(player)
 			character:PivotTo(CFrame.new((i - 1) * 4 - 6, 4, 0))
 		end
 	end
@@ -401,6 +403,7 @@ local function revive(player: Player)
 	player:LoadCharacter()
 	local character = player.Character
 	if character then
+		SecurityService:AllowTeleport(player)
 		character:PivotTo(anchor * CFrame.new(4, 0, 0))
 		local shield = Instance.new("ForceField")
 		shield.Visible = true
@@ -429,7 +432,7 @@ function MatchService.Revive(_self: typeof(MatchService), player: Player)
 end
 
 function MatchService:Start()
-	Remotes.ReviveRequest.OnServerEvent:Connect(function(player)
+	SecurityService:Guard(Remotes.ReviveRequest, "ReviveRequest", function(player)
 		if canUseTestRevive(player) then
 			revive(player)
 		end

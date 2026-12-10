@@ -44,7 +44,7 @@ src/
     Main.server.luau       tek giriş noktası, servisleri sırayla Init + Start eder
     Core/                  içerik altyapısı: WeaponBase, Behaviors (mob/boss/Soul tanım tipleri), Content (kayıt defteri), ServerRole (lobi mi run mı)
     Swarm/                 motor parçaları: MobPool (havuz), WaveDirector (dalga doğuşu), SpatialGrid (uzamsal ızgara), ProjectileSystem (sunucu mermileri), XpOrbs (XP orb'ları), BossRunner (boss fazları ve uyarılı saldırıları)
-    Services/              SwarmService (15 Hz mob döngüsü + Context), StatService (oyuncu statları: taban + kart + ekipman + Soul), ProgressionService (takım XP'si, seviye atlama, kart seçimi), MatchService (run yaşam döngüsü: başlangıç, zafer/yenilgi, ödül, lobiye dönüş), LobbyService (portallar + TeleportAsync), PartyService (lobide parti: davet, lider, Roblox Party), DataService, GachaService, ShopService ...
+    Services/              SecurityService (remote hız sınırı, oyuncu hız kontrolü), SwarmService (15 Hz mob döngüsü + Context), StatService (oyuncu statları: taban + kart + ekipman + Soul), ProgressionService (takım XP'si, seviye atlama, kart seçimi), MatchService (run yaşam döngüsü: başlangıç, zafer/yenilgi, ödül, lobiye dönüş), LobbyService (portallar + TeleportAsync), PartyService (lobide parti: davet, lider, Roblox Party), DataService, GachaService, ShopService ...
     Net/                   MobReplicator (mob doğum/ölüm + toplu konum), ProjectileReplicator (mermi/efekt görseli)
     Dev/                   sadece Studio'da çalışan hata ayıklama araçları (gerçek oyunda çalışmaz)
     Weapons/  Mobs/  Bosses/  Souls/  içerik davranış modülleri (ID ile adlandırılır)
@@ -88,7 +88,7 @@ Her içerik klasöründe bir `_Template.luau` vardır. Yeni içerik bu şablon k
 
 ## Mimari kurallar (pazarlık yok)
 
-1. **Sunucu yetkilidir.** İstemci sadece istek gönderir ("şu kartı seçtim", "roll istiyorum"). Hasar, krit, XP, altın, drop, roll sonucu, stat ve satın alma her zaman sunucuda hesaplanır. Bir RemoteEvent'ten gelen sayı asla doğrudan kullanılmaz: tipi kontrol edilir, sınırları kontrol edilir, hız sınırı uygulanır.
+1. **Sunucu yetkilidir.** İstemci sadece istek gönderir ("şu kartı seçtim", "roll istiyorum"). Hasar, krit, XP, altın, drop, roll sonucu, stat ve satın alma her zaman sunucuda hesaplanır. Bir RemoteEvent'ten gelen sayı asla doğrudan kullanılmaz: tipi kontrol edilir, sınırları kontrol edilir, hız sınırı uygulanır. İstemciden gelen her remote `SecurityService:Guard(remote, ad, işleyici)` ile bağlanır (sınırı `Config/Security` `Remotes`'a eklenir); doğrudan `OnServerEvent` kullanılmaz. Sunucu oyuncuyu ışınlarsa önce `SecurityService:AllowTeleport(player)` çağrılır, yoksa hız kontrolü geri alır.
 2. **Moblarda Humanoid yok.** Mob sunucuda düz bir tablodur (`Types.Mob`); istemci modeli havuzdan çizer. Oyuncular ve bosslar Humanoid kullanabilir.
 3. **Oyun sırasında Instance yaratma/silme yok.** Mermi, mob modeli, XP orb'u ve VFX havuzdan alınıp geri verilir.
 4. **Denge sayıları Config'te.** Kodda sabit hasar, can, süre, oran olmaz. Kişi 2 her değeri koda dokunmadan değiştirebilmeli.

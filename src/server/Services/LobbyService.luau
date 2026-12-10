@@ -26,6 +26,7 @@ local MatchService = require(ServerScriptService.Server.Services.MatchService)
 local PartyService = require(ServerScriptService.Server.Services.PartyService)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local ServerRole = require(ServerScriptService.Server.Core.ServerRole)
+local SecurityService = require(ServerScriptService.Server.Services.SecurityService)
 local Text = require(ReplicatedStorage.Shared.Localization.Text)
 local Types = require(ReplicatedStorage.Shared.Types)
 
@@ -331,6 +332,7 @@ local function quickJoin(player: Player)
 	if best then
 		local angle = math.random() * math.pi * 2
 		local offset = Vector3.new(math.cos(angle), 0, math.sin(angle)) * SETTINGS.PortalRadius * 0.4
+		SecurityService:AllowTeleport(player)
 		character:PivotTo(CFrame.new(best.Position + offset + Vector3.new(0, 3, 0)))
 	end
 end

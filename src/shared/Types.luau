@@ -233,6 +233,24 @@ export type LobbyPortal = {
 	Difficulty: string, -- bu portaldan girilen run'ın zorluk modu (Config.Difficulty.Modes[i].Id)
 }
 
+-- Hile koruması ayarları (Config/Security).
+export type RemoteLimit = {
+	Rate: number, -- saniyede izin verilen istek (ortalama)
+	Burst: number, -- art arda izin verilen en fazla istek
+}
+
+export type SecuritySettings = {
+	-- İstemci -> sunucu remote'ları. Burada olmayan remote'a gelen her istek ihlal sayılır.
+	Remotes: { [string]: RemoteLimit },
+	ViolationWindow: number, -- sn; ihlaller bu pencerede sayılır
+	KickAfterViolations: number, -- pencerede bu kadar ihlal olursa oyuncu atılır (0 = atma)
+	SpeedCheckInterval: number, -- sn; oyuncu hız kontrolü aralığı
+	SpeedTolerance: number, -- WalkSpeed çarpanı (gecikme ve itmeler için pay)
+	SpeedSlack: number, -- stud; her kontrolde ek pay
+	SpeedStrikes: number, -- art arda bu kadar aşımda oyuncu son geçerli yerine geri alınır
+	TeleportDistance: number, -- stud; izinden bu kadar fazla tek sıçrama ışınlanmadır, hemen geri alınır
+}
+
 -- Zorluk modu (Config/Difficulty). Çarpanlar Normal'e göre.
 export type DifficultyMode = {
 	Id: string, -- "Easy"; kayıtta bu tutulur, asla değişmez
