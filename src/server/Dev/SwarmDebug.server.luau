@@ -215,6 +215,10 @@ command.OnInvoke = function(action: string, amount: number?, extra: any?): any
 			MatchService:Revive(player)
 		end
 		return player and player:GetAttribute("OutOfRun")
+	elseif action == "rungold" then
+		-- Oyuncunun bu run'da şu ana kadar kazandığı altın
+		local player = game:GetService("Players"):GetPlayers()[1]
+		return player and MatchService:GetRunGold(player)
 	elseif action == "endrun" then
 		-- ("endrun", 0, "Victory" | "Defeat")
 		MatchService:EndRun(if extra == "Defeat" then "Defeat" else "Victory")

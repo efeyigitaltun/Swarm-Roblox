@@ -9,8 +9,8 @@
 --   * Dalgalar sürerken dalga tablosundaki zamanlarda bosslar gelir (ara boss, ana boss).
 --   * Bitiş: ana boss (Kind = "MainBoss") ölünce zafer; run'da hayatta kimse kalmayınca yenilgi.
 --     Run durur, her oyuncuya özet gider (RunEnded), kazandığı altın profiline yazılır.
---     Altın oyuncuya özeldir: öldüğü ana kadar öldürülen mob ve bossların GoldDrop'u.
---     (Ödül formülü F2-7'de genişler.)
+--     Ödüller kişiseldir (Core/RewardLedger): öldürülen her mob/bossun GoldDrop'u o an run'da
+--     olan herkese yazılır; ölü kalınan sürede yazılmaz, dirilince devam eder.
 --   * ResultScreenTime sn sonra herkes tek TeleportAsync ile lobiye (genel sunucu) döner;
 --     profil oyuncu ayrılınca kaydedilir. Studio'da teleport yok: sunucu lobiye geri döner.
 --   * Ölen oyuncu yeniden doğmaz, run bitene kadar izleyicidir (istemci: RunController).
@@ -27,6 +27,7 @@ local TeleportService = game:GetService("TeleportService")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local Types = require(ReplicatedStorage.Shared.Types)
+local RewardLedger = require(ServerScriptService.Server.Core.RewardLedger)
 local ServerRole = require(ServerScriptService.Server.Core.ServerRole)
 local DataService = require(ServerScriptService.Server.Services.DataService)
 local SwarmService = require(ServerScriptService.Server.Services.SwarmService)
@@ -44,7 +45,8 @@ local waitToken = 0
 -- Bu run'ın sayaçları (run başında sıfırlanır).
 local ended = false
 local kills = 0
-local goldOf: { [Player]: number } = {}
+local ledger = RewardLedger.new()
+local recipients: { Player } = {} -- her öldürmede yeniden doldurulur
 
 local function expectedFrom(player: Player): number
 	local ok, joinData = pcall(function()
@@ -69,7 +71,7 @@ local function startRun()
 	if not SwarmService.Running then
 		ended = false
 		kills = 0
-		table.clear(goldOf)
+		ledger:Clear()
 		-- Run'da ölen yeniden doğmaz (izleyici olur); karakteri diriltme yükler.
 		Players.CharacterAutoLoads = false
 		-- Henüz karakteri yüklenmemiş (yeni katılmış) oyuncular otomatik yüklenmeyecek: elle yükle.
@@ -127,7 +129,7 @@ local function endRun(result: "Victory" | "Defeat")
 	print(`[Match] Run bitti: {result}, {math.floor(time)} sn, {kills} öldürme`)
 
 	for _, player in Players:GetPlayers() do
-		local gold = goldOf[player] or 0
+		local gold = ledger:Take(player).Gold or 0
 		local data = DataService:GetData(player)
 		if data then
 			data.Gold += gold
@@ -152,12 +154,13 @@ local function onMobKilled(mob: Types.Mob)
 		return
 	end
 	kills += 1
-	local gold = Config.Units[mob.TypeId].GoldDrop
+	table.clear(recipients)
 	for _, player in Players:GetPlayers() do
 		if SwarmService:IsInRun(player) then
-			goldOf[player] = (goldOf[player] or 0) + gold
+			table.insert(recipients, player)
 		end
 	end
+	ledger:Credit("Gold", Config.Units[mob.TypeId].GoldDrop, recipients)
 	local boss = Config.Bosses[mob.TypeId]
 	if boss and boss.Kind == "MainBoss" then
 		endRun("Victory")
@@ -295,6 +298,11 @@ function MatchService.EndRun(_self: typeof(MatchService), result: "Victory" | "D
 	endRun(result)
 end
 
+-- Oyuncunun bu run'da şu ana kadar kazandığı altın (test ve ileride HUD için).
+function MatchService.GetRunGold(_self: typeof(MatchService), player: Player): number
+	return ledger:Get(player, "Gold")
+end
+
 -- Test: oyuncuyu doğrudan dirilt (yetki kontrolü yok, SwarmDebug kullanır).
 function MatchService.Revive(_self: typeof(MatchService), player: Player)
 	revive(player)
@@ -319,7 +327,7 @@ function MatchService:Start()
 		end
 	end)
 	Players.PlayerRemoving:Connect(function(player)
-		goldOf[player] = nil
+		ledger:Remove(player)
 		reviving[player] = nil
 		task.defer(onPlayersChanged)
 		task.defer(checkDefeat)
