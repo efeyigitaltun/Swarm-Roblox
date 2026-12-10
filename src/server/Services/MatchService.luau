@@ -13,6 +13,9 @@
 --     (Ödül formülü F2-7'de genişler.)
 --   * ResultScreenTime sn sonra herkes tek TeleportAsync ile lobiye (genel sunucu) döner;
 --     profil oyuncu ayrılınca kaydedilir. Studio'da teleport yok: sunucu lobiye geri döner.
+--   * Ölen oyuncu yeniden doğmaz, run bitene kadar izleyicidir (istemci: RunController).
+--     Diriltme şimdilik test düğmesiyle: sadece Studio'da ya da oyunun sahibine açık. Robux ile
+--     diriltme taşı mağaza işinde bu isteğe bağlanacak.
 --   * Herkes çıkınca run durur (ayrılmış sunucu boşalınca Roblox kapatır).
 --   * Studio'da: Workspace "SwarmAutoRun" = false ise run kendiliğinden başlamaz (testler için).
 local Players = game:GetService("Players")
@@ -67,6 +70,14 @@ local function startRun()
 		ended = false
 		kills = 0
 		table.clear(goldOf)
+		-- Run'da ölen yeniden doğmaz (izleyici olur); karakteri diriltme yükler.
+		Players.CharacterAutoLoads = false
+		-- Henüz karakteri yüklenmemiş (yeni katılmış) oyuncular otomatik yüklenmeyecek: elle yükle.
+		for _, player in Players:GetPlayers() do
+			if player.Character == nil then
+				task.spawn(player.LoadCharacter, player)
+			end
+		end
 		SwarmService:StartRun()
 	end
 end
@@ -79,6 +90,7 @@ local function returnToLobby()
 	end
 	if RunService:IsStudio() then
 		print("[Match] Studio: teleport yok, sunucu lobiye dönüyor")
+		Players.CharacterAutoLoads = true
 		ServerRole.Set("Lobby")
 		for _, player in players do
 			task.spawn(function()
@@ -238,20 +250,77 @@ function MatchService:Init()
 	publish(false)
 end
 
+-- Diriltme: oyuncuyu run'a geri alır, yaşayan bir takım arkadaşının yanında doğurur.
+-- Test düğmesi: sadece Studio'da veya oyunun sahibine (Robux'lu diriltme mağaza işinde gelecek).
+local function canUseTestRevive(player: Player): boolean
+	return RunService:IsStudio() or (game.CreatorType == Enum.CreatorType.User and player.UserId == game.CreatorId)
+end
+
+local reviving: { [Player]: boolean } = {}
+
+local function revive(player: Player)
+	if ended or not SwarmService.Running or reviving[player] or player:GetAttribute("OutOfRun") ~= true then
+		return
+	end
+	local anchor: CFrame? = nil
+	for _, other in Players:GetPlayers() do
+		local root = other.Character and other.Character:FindFirstChild("HumanoidRootPart")
+		if other ~= player and SwarmService:IsInRun(other) and root and root:IsA("BasePart") then
+			anchor = root.CFrame
+			break
+		end
+	end
+	if anchor == nil then
+		return -- hayatta kimse yoksa run zaten bitiyor
+	end
+	reviving[player] = true
+	SwarmService:Revive(player)
+	player:LoadCharacter()
+	local character = player.Character
+	if character then
+		character:PivotTo(anchor * CFrame.new(4, 0, 0))
+		local shield = Instance.new("ForceField")
+		shield.Visible = true
+		shield.Parent = character
+		task.delay(SETTINGS.ReviveShieldTime, function()
+			shield:Destroy()
+		end)
+	end
+	reviving[player] = nil
+	print(`[Match] {player.Name} dirildi`)
+end
+
 -- Run'ı hemen bitirir (test ve ileride teslim olma için).
 function MatchService.EndRun(_self: typeof(MatchService), result: "Victory" | "Defeat")
 	endRun(result)
 end
 
+-- Test: oyuncuyu doğrudan dirilt (yetki kontrolü yok, SwarmDebug kullanır).
+function MatchService.Revive(_self: typeof(MatchService), player: Player)
+	revive(player)
+end
+
 function MatchService:Start()
+	Remotes.ReviveRequest.OnServerEvent:Connect(function(player)
+		if canUseTestRevive(player) then
+			revive(player)
+		end
+	end)
 	SwarmService:SetStartingWeaponProvider(equippedWeapon)
 	SwarmService:OnMobKilled(onMobKilled)
 	SwarmService:OnPlayerOut(function()
 		task.defer(checkDefeat)
 	end)
 	Players.PlayerAdded:Connect(onPlayersChanged)
+	-- Run sürerken (yeniden) katılan oyuncunun karakteri otomatik yüklenmez: elle yükle.
+	Players.PlayerAdded:Connect(function(player)
+		if active and SwarmService.Running and not Players.CharacterAutoLoads then
+			player:LoadCharacter()
+		end
+	end)
 	Players.PlayerRemoving:Connect(function(player)
 		goldOf[player] = nil
+		reviving[player] = nil
 		task.defer(onPlayersChanged)
 		task.defer(checkDefeat)
 	end)

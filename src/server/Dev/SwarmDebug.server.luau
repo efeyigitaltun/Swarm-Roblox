@@ -206,6 +206,15 @@ command.OnInvoke = function(action: string, amount: number?, extra: any?): any
 			table.insert(list, `{boss.TypeId} {math.floor(boss.Health)}/{boss.MaxHealth} saldırı:{phase}`)
 		end
 		return table.concat(list, "; ")
+	elseif action == "revive" then
+		-- ("revive", 0, userId?): oyuncuyu dirilt (yetki kontrolü yok)
+		local player = if extra
+			then game:GetService("Players"):GetPlayerByUserId(extra)
+			else game:GetService("Players"):GetPlayers()[1]
+		if player then
+			MatchService:Revive(player)
+		end
+		return player and player:GetAttribute("OutOfRun")
 	elseif action == "endrun" then
 		-- ("endrun", 0, "Victory" | "Defeat")
 		MatchService:EndRun(if extra == "Defeat" then "Defeat" else "Victory")

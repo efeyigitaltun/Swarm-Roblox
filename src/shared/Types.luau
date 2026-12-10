@@ -243,6 +243,7 @@ export type LobbySettings = {
 	PartyRequestLimit: number, -- bir oyuncunun PartyRequestWindow sn içinde gönderebileceği en fazla parti isteği
 	PartyRequestWindow: number,
 	ResultScreenTime: number, -- run sunucusu: run bitince sonuç ekranı bu kadar sn kalır, sonra lobiye dönülür
+	ReviveShieldTime: number, -- sn; dirilen oyuncu bu süre hasar almaz (ForceField)
 }
 
 -- Hesap / profil başlangıç değerleri (Config/Account).
