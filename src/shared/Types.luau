@@ -221,6 +221,8 @@ export type RunSummary = {
 	Level: number, -- takım seviyesi
 	Gold: number, -- bu oyuncunun kazandığı, profile yazılan
 	ReturnIn: number, -- sn; lobiye dönüşe kalan süre
+	Difficulty: string, -- oynanan zorluk modu ID'si
+	Unlocked: string?, -- bu run'la açılan yeni zorluk modu ID'si (varsa)
 }
 
 -- Swarm motorunun genel ayarları (src/shared/Config/Swarm.luau).
@@ -228,6 +230,22 @@ export type RunSummary = {
 export type LobbyPortal = {
 	Id: string, -- "portal_1"; parça adı ve TeleportData'da kullanılır
 	Position: Vector3, -- lobi haritasındaki yeri (zemin hizası)
+	Difficulty: string, -- bu portaldan girilen run'ın zorluk modu (Config.Difficulty.Modes[i].Id)
+}
+
+-- Zorluk modu (Config/Difficulty). Çarpanlar Normal'e göre.
+export type DifficultyMode = {
+	Id: string, -- "Easy"; kayıtta bu tutulur, asla değişmez
+	NameKey: string, -- görünen ad (Strings)
+	MobHealth: number, -- mob ve boss canı
+	MobDamage: number, -- moblardan ve bosslardan oyuncuya gelen hasar
+	Gold: number, -- run altını
+	Chests: number, -- chest sayısı (F3-4)
+}
+
+export type DifficultySettings = {
+	-- Sırayla: ilki baştan açık; bir modu zaferle bitirmek sıradakini açar.
+	Modes: { DifficultyMode },
 }
 
 export type LobbySettings = {

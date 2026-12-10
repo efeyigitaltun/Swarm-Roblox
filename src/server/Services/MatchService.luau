@@ -16,6 +16,10 @@
 --   * Ölen oyuncu yeniden doğmaz, run bitene kadar izleyicidir (istemci: RunController).
 --     Diriltme şimdilik test düğmesiyle: sadece Studio'da ya da oyunun sahibine açık. Robux ile
 --     diriltme taşı mağaza işinde bu isteğe bağlanacak.
+--   * Zorluk modu: lobi TeleportData.Difficulty ile söyler (Studio: BeginLocalRun ya da Workspace
+--     "SwarmDifficulty"). İstemci join verisini değiştirebileceği için sunucu her oyuncunun profilinde
+--     modun açık olduğunu kontrol eder; değilse herkesin açtığı en yakın kolay moda düşer.
+--     Ana boss yenilince oyuncuların hepsi bu modu "bitirmiş" sayılır ve sıradaki mod açılır.
 --   * Herkes çıkınca run durur (ayrılmış sunucu boşalınca Roblox kapatır).
 --   * Studio'da: Workspace "SwarmAutoRun" = false ise run kendiliğinden başlamaz (testler için).
 local Players = game:GetService("Players")
@@ -25,6 +29,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 local TeleportService = game:GetService("TeleportService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local Difficulty = require(ReplicatedStorage.Shared.Progression.Difficulty)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local Types = require(ReplicatedStorage.Shared.Types)
 local RewardLedger = require(ServerScriptService.Server.Core.RewardLedger)
@@ -46,6 +51,9 @@ local waitToken = 0
 local ended = false
 local kills = 0
 local ledger = RewardLedger.new()
+local starting = false
+local requestedDifficulty: string? = nil -- Studio benzetimi (BeginLocalRun)
+local difficulty: Types.DifficultyMode = Difficulty.Get(Difficulty.DEFAULT) :: Types.DifficultyMode
 local recipients: { Player } = {} -- her öldürmede yeniden doldurulur
 
 local function expectedFrom(player: Player): number
@@ -60,6 +68,35 @@ local function expectedFrom(player: Player): number
 	return math.clamp(math.floor(count), 1, SETTINGS.MaxPlayers)
 end
 
+local function difficultyFrom(player: Player): string?
+	local ok, joinData = pcall(function()
+		return player:GetJoinData()
+	end)
+	local data = ok and type(joinData) == "table" and (joinData :: any).TeleportData
+	local id = type(data) == "table" and (data :: any).Difficulty
+	return if type(id) == "string" and Difficulty.Get(id) then id else nil
+end
+
+-- Bu run'ın zorluğu: istenen mod, herkesin profilinde açık değilse açık olan en yakın kolay mod.
+local function resolveDifficulty(): Types.DifficultyMode
+	local requested = requestedDifficulty
+	if requested == nil and RunService:IsStudio() then
+		local override = workspace:GetAttribute("SwarmDifficulty")
+		requested = if type(override) == "string" and Difficulty.Get(override) then override else nil
+	end
+	local cleared = {}
+	for _, player in Players:GetPlayers() do
+		requested = requested or difficultyFrom(player)
+		local data = DataService:WaitForData(player, 10)
+		table.insert(cleared, if data then data.ClearedDifficulties else {})
+	end
+	local id = Difficulty.Resolve(requested or Difficulty.DEFAULT, cleared)
+	if requested and id ~= requested then
+		warn(`[Match] {requested} herkeste açık değil, {id} oynanıyor`)
+	end
+	return Difficulty.Get(id) :: Types.DifficultyMode
+end
+
 local function publish(waiting: boolean)
 	ReplicatedStorage:SetAttribute("RunWaiting", waiting)
 	ReplicatedStorage:SetAttribute("RunExpected", expected)
@@ -68,7 +105,16 @@ end
 local function startRun()
 	waitToken += 1
 	publish(false)
-	if not SwarmService.Running then
+	if not SwarmService.Running and not starting then
+		starting = true
+		difficulty = resolveDifficulty() -- profiller yüklenene kadar bekleyebilir
+		starting = false
+		if SwarmService.Running or #Players:GetPlayers() == 0 then
+			return
+		end
+		SwarmService:SetDifficulty(difficulty)
+		ReplicatedStorage:SetAttribute("Difficulty", difficulty.Id)
+		print(`[Match] Zorluk: {difficulty.Id}`)
 		ended = false
 		kills = 0
 		ledger:Clear()
@@ -128,11 +174,20 @@ local function endRun(result: "Victory" | "Defeat")
 	SwarmService:StopRun()
 	print(`[Match] Run bitti: {result}, {math.floor(time)} sn, {kills} öldürme`)
 
+	local nextId = if result == "Victory" then Difficulty.NextOf(difficulty.Id) else nil
 	for _, player in Players:GetPlayers() do
-		local gold = ledger:Take(player).Gold or 0
+		local gold = math.floor((ledger:Take(player).Gold or 0) * difficulty.Gold + 0.5)
 		local data = DataService:GetData(player)
+		local unlocked: string? = nil
 		if data then
 			data.Gold += gold
+			if result == "Victory" and not table.find(data.ClearedDifficulties, difficulty.Id) then
+				table.insert(data.ClearedDifficulties, difficulty.Id)
+				-- Sıradaki mod bu zaferle yeni açıldıysa sonuç ekranında söylenir.
+				if nextId and table.find(data.ClearedDifficulties, nextId) == nil then
+					unlocked = nextId
+				end
+			end
 		else
 			warn(`[Match] {player.Name} profili yüklü değil, {gold} altın yazılamadı`)
 		end
@@ -143,6 +198,8 @@ local function endRun(result: "Victory" | "Defeat")
 			Level = if type(level) == "number" then level else 1,
 			Gold = gold,
 			ReturnIn = SETTINGS.ResultScreenTime,
+			Difficulty = difficulty.Id,
+			Unlocked = unlocked,
 		}
 		Remotes.RunEnded:FireClient(player, summary)
 	end
@@ -237,8 +294,9 @@ local function activate()
 end
 
 -- Studio'daki teleport benzetimi: lobi sunucusu bu oyuncularla run'a dönüşür.
-function MatchService.BeginLocalRun(_self: typeof(MatchService), players: { Player })
+function MatchService.BeginLocalRun(_self: typeof(MatchService), players: { Player }, difficultyId: string?)
 	expected = #players
+	requestedDifficulty = difficultyId
 	ServerRole.Set("Run")
 	for i, player in players do
 		local character = player.Character

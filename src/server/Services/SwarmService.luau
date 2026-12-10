@@ -68,6 +68,8 @@ local statsProvider: StatsProvider? = nil
 local startingWeaponProvider: WeaponProvider? = nil
 -- Canlı bosslar (en fazla birkaç) ve istemciye son yayınlanan boss can oranı.
 local activeBosses: { Types.Mob } = {}
+-- Zorluk modu çarpanları (MatchService run başında kurar; varsayılan Normal = 1).
+local difficultyHealth, difficultyDamage = 1, 1
 local publishedBossHealth = -1
 local frozenRoots: { BasePart } = {}
 -- Bu run'da ölen oyuncular: izleyicidir (silah ateşlemez, mob hedeflemez, kart almaz, yeniden
@@ -206,7 +208,7 @@ local ctx: Types.Context = {
 		end
 		-- Tavan Config.StatRules'ta (StatService kırpar).
 		local reduction = math.max(getStats(player).DamageReduction or 0, 0)
-		humanoid:TakeDamage(baseDamage * (1 - reduction))
+		humanoid:TakeDamage(baseDamage * difficultyDamage * (1 - reduction))
 	end,
 	SpawnProjectile = function(spec, source)
 		local p = projectiles:Spawn(spec, source)
@@ -242,7 +244,7 @@ local function spawnFromWave(mobId: string, waveIndex: number): boolean
 	end
 	local anchor = runPlayers[random:NextInteger(1, #runPlayers)]
 	local config = Config.Mobs[mobId]
-	local health = config.MaxHealth * SCALING.MobHealth[playerCount()]
+	local health = config.MaxHealth * SCALING.MobHealth[playerCount()] * difficultyHealth
 	local mob = pool:Spawn(mobId, ringPosition(playerPositions[anchor]), health, runTime)
 	if mob == nil then
 		return false
@@ -268,7 +270,7 @@ local function spawnBoss(bossId: string): boolean
 	end
 	local anchor = runPlayers[random:NextInteger(1, #runPlayers)]
 	local config = BOSSES[bossId]
-	local health = config.MaxHealth * SCALING.BossHealth[playerCount()]
+	local health = config.MaxHealth * SCALING.BossHealth[playerCount()] * difficultyHealth
 	local boss = pool:Spawn(bossId, ringPosition(playerPositions[anchor]), health, runTime)
 	if boss == nil then
 		return false
@@ -569,6 +571,11 @@ function SwarmService.StopRun(self: typeof(SwarmService))
 		task.spawn(callback, false)
 	end
 	print("[Swarm] Run durdu")
+end
+
+-- Zorluk modu: mob/boss canı ve oyuncuya gelen hasar çarpanları. Run başlamadan çağrılır.
+function SwarmService.SetDifficulty(_self: typeof(SwarmService), mode: Types.DifficultyMode)
+	difficultyHealth, difficultyDamage = mode.MobHealth, mode.MobDamage
 end
 
 -- Run'ın başından beri geçen süre (sn; duraklamada durur).

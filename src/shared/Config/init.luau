@@ -106,6 +106,7 @@ local Progression = require(script.Progression) :: Types.ProgressionSettings
 local StatRules = require(script.StatRules) :: Types.StatRules
 local Lobby = require(script.Lobby) :: Types.LobbySettings
 local Account = require(script.Account) :: Types.AccountSettings
+local Difficulty = require(script.Difficulty) :: Types.DifficultySettings
 
 for _, w in Weapons do
 	validateWeapon(w)
@@ -285,6 +286,26 @@ if Swarm.SpawnRadiusMax < Swarm.SpawnRadiusMin then
 	fail("Swarm", "SpawnRadiusMax, SpawnRadiusMin'den küçük olamaz")
 end
 
+if #Difficulty.Modes == 0 then
+	fail("Difficulty", "en az bir mod olmalı")
+end
+local difficultyIds: { [string]: boolean } = {}
+for _, mode in Difficulty.Modes do
+	if difficultyIds[mode.Id] then
+		fail("Difficulty", `tekrarlanan mod "{mode.Id}"`)
+	end
+	difficultyIds[mode.Id] = true
+	for _, field in { "MobHealth", "MobDamage", "Gold", "Chests" } do
+		if (mode :: any)[field] <= 0 then
+			fail("Difficulty", `{mode.Id}.{field} 0'dan büyük olmalı`)
+		end
+	end
+end
+for _, portal in Lobby.Portals do
+	if not difficultyIds[portal.Difficulty] then
+		fail("Lobby", `{portal.Id}: bilinmeyen zorluk "{portal.Difficulty}"`)
+	end
+end
 if Lobby.ResultScreenTime < 0 then
 	fail("Lobby", "ResultScreenTime 0 veya büyük olmalı")
 end
@@ -309,6 +330,7 @@ local Config = {
 	StatRules = StatRules,
 	Lobby = Lobby,
 	Account = Account,
+	Difficulty = Difficulty,
 	PlayerStats = PlayerStats,
 }
 

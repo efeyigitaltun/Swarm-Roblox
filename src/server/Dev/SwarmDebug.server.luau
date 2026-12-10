@@ -177,6 +177,14 @@ command.OnInvoke = function(action: string, amount: number?, extra: any?): any
 			data.Gold += amount
 		end
 		return data
+	elseif action == "cleared" then
+		-- ("cleared", nil, "Easy,Normal"): ilk oyuncunun bitirdiği zorluk modlarını ayarlar ("" = hiçbiri).
+		local player = game:GetService("Players"):GetPlayers()[1]
+		local data = player and DataService:GetData(player)
+		if data and type(extra) == "string" then
+			data.ClearedDifficulties = if extra == "" then {} else string.split(extra, ",")
+		end
+		return data and data.ClearedDifficulties
 	elseif action == "party" then
 		-- ("party", 0, { From = userId, Action = "Invite", Target = userId }): isteği o oyuncudan gelmiş gibi işler.
 		-- Studio'da tek gerçek oyuncu varken test için kullanılır (sahte oyuncu yaratılamaz).
