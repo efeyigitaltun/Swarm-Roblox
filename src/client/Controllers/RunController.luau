@@ -1,5 +1,6 @@
 --!strict
--- Run'a özel ekranlar (yer tutucu UI; Kişi 3'ün tasarımı aynı adlarla bağlanabilir).
+-- Run'a özel ekranlar. Kişi 3'ün tasarımı assets/UI/RunGui altındaysa o kullanılır, yoksa yer
+-- tutucu (Util/UiBuild, docs/UI-sozlesmesi.md). Sözleşme:
 --
 --   RunGui > BossFrame > BossNameLabel, BossBarFrame > BossFillFrame
 --            ReplicatedStorage "BossId" / "BossHealth" (0..1) niteliklerinden; boss yoksa gizli.
@@ -26,18 +27,18 @@ local RunController = {}
 
 local localPlayer = Players.LocalPlayer :: Player
 local gui: ScreenGui
-local bossFrame: Frame
+local bossFrame: GuiObject
 local bossName: TextLabel
-local bossFill: Frame
-local resultFrame: Frame
+local bossFill: GuiObject
+local resultFrame: GuiObject
 local resultTitle: TextLabel
 local resultStats: TextLabel
 local returnLabel: TextLabel
 local resultToken = 0
 local lastSummary: { [string]: any }? = nil
-local spectateFrame: Frame
+local spectateFrame: GuiObject
 local watchingLabel: TextLabel
-local reviveButton: TextButton
+local reviveButton: GuiButton
 local watched: Player? = nil
 local watchConnection: RBXScriptConnection? = nil
 
@@ -175,61 +176,78 @@ local function showResult(summary: any)
 	end)
 end
 
-local function build()
-	gui = make("ScreenGui", {
-		Name = "RunGui",
-		ResetOnSpawn = false,
-		Enabled = false,
-		DisplayOrder = 5,
-	}, localPlayer:WaitForChild("PlayerGui"))
+local SPEC: UiBuild.Spec = {
+	BossFrame = "GuiObject",
+	["BossFrame/BossNameLabel"] = "TextLabel",
+	["BossFrame/BossFillFrame"] = "GuiObject", -- genişliği (Size.X.Scale) 0..1 boss canı
+	ResultFrame = "GuiObject",
+	["ResultFrame/ResultTitleLabel"] = "TextLabel",
+	["ResultFrame/ResultStatsLabel"] = "TextLabel",
+	["ResultFrame/ReturnLabel"] = "TextLabel",
+	SpectateFrame = "GuiObject",
+	["SpectateFrame/DeadLabel"] = "TextLabel",
+	["SpectateFrame/WatchingLabel"] = "TextLabel",
+	["SpectateFrame/PrevButton"] = "GuiButton",
+	["SpectateFrame/NextButton"] = "GuiButton",
+	["SpectateFrame/ReviveButton"] = "GuiButton",
+}
 
-	bossFrame = make("Frame", {
+local function placeholder(screen: ScreenGui)
+	local boss = make("Frame", {
 		Name = "BossFrame",
 		AnchorPoint = Vector2.new(0.5, 0),
 		Position = UDim2.new(0.5, 0, 0, 70),
 		Size = UDim2.new(0.5, 0, 0, 46),
 		BackgroundTransparency = 1,
 		Visible = false,
-	}, gui)
-	bossName = label("BossNameLabel", bossFrame, { Size = UDim2.new(1, 0, 0, 20) })
+	}, screen)
+	label("BossNameLabel", boss, { Size = UDim2.new(1, 0, 0, 20) })
 	local bar = make("Frame", {
 		Name = "BossBarFrame",
 		Position = UDim2.fromOffset(0, 24),
 		Size = UDim2.new(1, 0, 0, 18),
 		BackgroundColor3 = UiBuild.PANEL,
 		BorderSizePixel = 0,
-	}, bossFrame)
+	}, boss)
 	make("UICorner", { CornerRadius = UDim.new(0, 6) }, bar)
-	bossFill = make("Frame", {
+	local fill = make("Frame", {
 		Name = "BossFillFrame",
 		Size = UDim2.fromScale(1, 1),
 		BackgroundColor3 = Color3.fromRGB(200, 60, 60),
 		BorderSizePixel = 0,
 	}, bar)
-	make("UICorner", { CornerRadius = UDim.new(0, 6) }, bossFill)
+	make("UICorner", { CornerRadius = UDim.new(0, 6) }, fill)
 
-	resultFrame = make("Frame", {
+	local result = make("Frame", {
 		Name = "ResultFrame",
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.5),
-		Size = UDim2.fromOffset(340, 260),
+		Size = UDim2.fromOffset(340, 280),
 		BackgroundColor3 = UiBuild.PANEL,
 		BackgroundTransparency = 0.1,
 		BorderSizePixel = 0,
 		Visible = false,
-	}, gui)
-	make("UICorner", { CornerRadius = UDim.new(0, 10) }, resultFrame)
-	resultTitle = label("ResultTitleLabel", resultFrame, {
+	}, screen) :: Frame
+	make("UICorner", { CornerRadius = UDim.new(0, 10) }, result)
+	UiBuild.fitHeight(result)
+	label("ResultTitleLabel", result, {
 		Position = UDim2.fromOffset(10, 12),
 		Size = UDim2.new(1, -20, 0, 44),
 	})
-	resultStats = label("ResultStatsLabel", resultFrame, {
-		Position = UDim2.fromOffset(20, 66),
-		Size = UDim2.new(1, -40, 0, 130),
+	label("ResultStatsLabel", result, {
+		Position = UDim2.fromOffset(20, 64),
+		Size = UDim2.new(1, -40, 0, 160),
 		Font = Enum.Font.Gotham,
 		TextXAlignment = Enum.TextXAlignment.Left,
 	})
-	spectateFrame = make("Frame", {
+	label("ReturnLabel", result, {
+		Position = UDim2.new(0, 10, 1, -44),
+		Size = UDim2.new(1, -20, 0, 30),
+		Font = Enum.Font.Gotham,
+		TextColor3 = Color3.fromRGB(190, 190, 205),
+	})
+
+	local spectate = make("Frame", {
 		Name = "SpectateFrame",
 		AnchorPoint = Vector2.new(0.5, 1),
 		Position = UDim2.new(0.5, 0, 1, -20),
@@ -238,53 +256,71 @@ local function build()
 		BackgroundTransparency = 0.2,
 		BorderSizePixel = 0,
 		Visible = false,
-	}, gui)
-	make("UICorner", { CornerRadius = UDim.new(0, 10) }, spectateFrame)
-	label("DeadLabel", spectateFrame, {
+	}, screen) :: Frame
+	make("UICorner", { CornerRadius = UDim.new(0, 10) }, spectate)
+	UiBuild.fitHeight(spectate)
+	label("DeadLabel", spectate, {
 		Position = UDim2.fromOffset(10, 6),
 		Size = UDim2.new(1, -20, 0, 24),
-		Text = Text.Get("UI.Spectate.Dead"),
 		TextColor3 = Color3.fromRGB(230, 90, 90),
 	})
-	watchingLabel = label("WatchingLabel", spectateFrame, {
+	label("WatchingLabel", spectate, {
 		Position = UDim2.fromOffset(50, 36),
 		Size = UDim2.new(1, -100, 0, 26),
 		Font = Enum.Font.Gotham,
 	})
-	local prev = button("PrevButton", spectateFrame, Text.Get("UI.Spectate.Prev"), {
+	button("PrevButton", spectate, "", {
 		Position = UDim2.fromOffset(10, 34),
 		Size = UDim2.fromOffset(34, 30),
 	})
-	local nextButton = button("NextButton", spectateFrame, Text.Get("UI.Spectate.Next"), {
+	button("NextButton", spectate, "", {
 		AnchorPoint = Vector2.new(1, 0),
 		Position = UDim2.new(1, -10, 0, 34),
 		Size = UDim2.fromOffset(34, 30),
 	})
-	prev.Activated:Connect(function()
-		watch(-1)
-	end)
-	nextButton.Activated:Connect(function()
-		watch(1)
-	end)
-	reviveButton = button("ReviveButton", spectateFrame, Text.Get("UI.Spectate.Revive"), {
+	button("ReviveButton", spectate, "", {
 		AnchorPoint = Vector2.new(0.5, 1),
 		Position = UDim2.new(0.5, 0, 1, -8),
 		Size = UDim2.fromOffset(160, 32),
 		BackgroundColor3 = UiBuild.ACCENT,
-		-- Sadece test: Studio ya da oyunun sahibi (sunucu da aynı kontrolü yapar).
-		Visible = RunService:IsStudio()
-			or (game.CreatorType == Enum.CreatorType.User and localPlayer.UserId == game.CreatorId),
 	})
+end
+
+local function bind()
+	gui = UiBuild.screen("RunGui", SPEC, placeholder, { Enabled = false, DisplayOrder = 5 })
+	local get = UiBuild.get
+	bossFrame = get(gui, "BossFrame")
+	bossName = get(gui, "BossFrame/BossNameLabel")
+	bossFill = get(gui, "BossFrame/BossFillFrame")
+	resultFrame = get(gui, "ResultFrame")
+	resultTitle = get(gui, "ResultFrame/ResultTitleLabel")
+	resultStats = get(gui, "ResultFrame/ResultStatsLabel")
+	returnLabel = get(gui, "ResultFrame/ReturnLabel")
+	spectateFrame = get(gui, "SpectateFrame")
+	watchingLabel = get(gui, "SpectateFrame/WatchingLabel")
+	reviveButton = get(gui, "SpectateFrame/ReviveButton")
+	UiBuild.setTexts(gui, {
+		["SpectateFrame/DeadLabel"] = "UI.Spectate.Dead",
+		["SpectateFrame/PrevButton"] = "UI.Spectate.Prev",
+		["SpectateFrame/NextButton"] = "UI.Spectate.Next",
+		["SpectateFrame/ReviveButton"] = "UI.Spectate.Revive",
+	})
+	bossFrame.Visible = false
+	resultFrame.Visible = false
+	spectateFrame.Visible = false
+	-- Sadece test: Studio ya da oyunun sahibi (sunucu da aynı kontrolü yapar).
+	reviveButton.Visible = RunService:IsStudio()
+		or (game.CreatorType == Enum.CreatorType.User and localPlayer.UserId == game.CreatorId)(
+			get(gui, "SpectateFrame/PrevButton") :: GuiButton
+		).Activated:Connect(function()
+			watch(-1)
+		end);
+	(get(gui, "SpectateFrame/NextButton") :: GuiButton).Activated:Connect(function()
+		watch(1)
+	end)
 	reviveButton.Activated:Connect(function()
 		Remotes.ReviveRequest:FireServer()
 	end)
-
-	returnLabel = label("ReturnLabel", resultFrame, {
-		Position = UDim2.new(0, 10, 1, -44),
-		Size = UDim2.new(1, -20, 0, 30),
-		Font = Enum.Font.Gotham,
-		TextColor3 = Color3.fromRGB(190, 190, 205),
-	})
 end
 
 -- Test için: ekranların görünen hali.
@@ -311,7 +347,7 @@ function RunController.GetState(_self: typeof(RunController)): { [string]: any }
 end
 
 function RunController:Init()
-	build()
+	bind()
 	for _, attribute in { "BossId", "BossHealth" } do
 		ReplicatedStorage:GetAttributeChangedSignal(attribute):Connect(updateBoss)
 	end

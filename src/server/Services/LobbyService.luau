@@ -24,6 +24,7 @@ local Difficulty = require(ReplicatedStorage.Shared.Progression.Difficulty)
 local DataService = require(ServerScriptService.Server.Services.DataService)
 local MatchService = require(ServerScriptService.Server.Services.MatchService)
 local PartyService = require(ServerScriptService.Server.Services.PartyService)
+local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local ServerRole = require(ServerScriptService.Server.Core.ServerRole)
 local Text = require(ReplicatedStorage.Shared.Localization.Text)
 local Types = require(ReplicatedStorage.Shared.Types)
@@ -52,6 +53,7 @@ local LobbyService = {
 
 local portals: { Portal } = {}
 local portalOf: { [Player]: Portal } = {} -- teleport bekleyen oyuncular dahil
+local warnedAt: { [Player]: Portal } = {} -- kilitli portal uyarısı bu portal için gönderildi
 local accumulator = 0
 
 local function setText(portal: Portal, text: string)
@@ -136,6 +138,27 @@ local function canEnter(portal: Portal, group: { Player }): boolean
 	return true
 end
 
+-- Kilitli portala giren lider/tek oyuncuya bir kez (alandan çıkıp girene kadar) bildirim.
+local function warnLocked(portal: Portal, player: Player, group: { Player })
+	if warnedAt[player] == portal then
+		return
+	end
+	warnedAt[player] = portal
+	local data = DataService:GetData(player)
+	if data and not Difficulty.IsUnlocked(data.ClearedDifficulties, portal.Difficulty) then
+		local index = Difficulty.IndexOf(portal.Difficulty) or 1
+		local previous = Config.Difficulty.Modes[math.max(index - 1, 1)]
+		Remotes.Notice:FireClient(
+			player,
+			"UI.Notice.DifficultyLocked",
+			portal.DifficultyName,
+			Text.Get(previous.NameKey)
+		)
+	elseif #group > 1 then
+		Remotes.Notice:FireClient(player, "UI.Notice.PartyDifficultyLocked", portal.DifficultyName)
+	end
+end
+
 local function release(portal: Portal)
 	for _, player in portal.Queue do
 		if portalOf[player] == portal then
@@ -210,12 +233,14 @@ local function updatePortal(portal: Portal, now: number)
 		if portalOf[player] == nil and PartyService:IsLeaderOrSolo(player) then
 			local position = rootPosition(player)
 			local group = PartyService:GetGroup(player)
-			if
-				position
-				and inside(portal, position)
-				and #queue + #group <= SETTINGS.MaxPlayers
-				and canEnter(portal, group)
-			then
+			local here = position ~= nil and inside(portal, position :: Vector3)
+			local allowed = here and canEnter(portal, group)
+			if here and not allowed then
+				warnLocked(portal, player, group)
+			elseif not here and warnedAt[player] == portal then
+				warnedAt[player] = nil
+			end
+			if allowed and #queue + #group <= SETTINGS.MaxPlayers then
 				for _, member in group do
 					local previous = portalOf[member]
 					if previous and previous ~= portal then
@@ -368,6 +393,7 @@ function LobbyService:Start()
 	PartyService:SetQuickJoinHandler(quickJoin)
 	Players.PlayerRemoving:Connect(function(player)
 		local portal = portalOf[player]
+		warnedAt[player] = nil
 		portalOf[player] = nil
 		if portal then
 			local index = table.find(portal.Queue, player)
