@@ -11,9 +11,9 @@ local strings: { [string]: string } = {
 	["Weapon.SpiritPulse.Name"] = "Ruh Dalgası",
 	["Weapon.SpiritPulse.Desc"] = "Etrafındaki tüm düşmanlara ruh enerjisi dalgası.",
 	["Weapon.Katana.Name"] = "Katana",
-	["Weapon.Katana.Desc"] = "Baktığın yöne geniş bir yay çizerek önündeki düşmanları biçer.",
+	["Weapon.Katana.Desc"] = "Cuts a wide arc in the direction you face, slicing every enemy in front of you.",
 	["Weapon.MoonSlash.Name"] = "Moon Slash",
-	["Weapon.MoonSlash.Desc"] = "Kendi etrafında dönerek her yöndeki düşmanları keser.",
+	["Weapon.MoonSlash.Desc"] = "Spins in a full circle, slashing enemies in every direction.",
 	-- Pasif kartlar
 	["Passive.SwiftFeet.Name"] = "Çevik Adımlar",
 	["Passive.SwiftFeet.Desc"] = "Hareket ve saldırı hızı artar.",
