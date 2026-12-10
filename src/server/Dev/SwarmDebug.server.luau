@@ -20,6 +20,7 @@ end
 local Config = require(ReplicatedStorage.Shared.Config)
 local Types = require(ReplicatedStorage.Shared.Types)
 local ProgressionService = require(ServerScriptService.Server.Services.ProgressionService)
+local DataService = require(ServerScriptService.Server.Services.DataService)
 local LobbyService = require(ServerScriptService.Server.Services.LobbyService)
 local StatService = require(ServerScriptService.Server.Services.StatService)
 local SwarmService = require(ServerScriptService.Server.Services.SwarmService)
@@ -164,6 +165,14 @@ command.OnInvoke = function(action: string, amount: number?, extra: any?): any
 			Nearest = nearest and string.format("%.1f", (nearest.Position - (origin :: Vector3)).Magnitude) or "yok",
 			Paused = SwarmService.Paused,
 		}
+	elseif action == "profile" then
+		-- ("profile", n): profil verisi; n verilirse Gold'a n eklenir (kayıt testi için).
+		local player = game:GetService("Players"):GetPlayers()[1]
+		local data = player and DataService:GetData(player)
+		if data and amount then
+			data.Gold += amount
+		end
+		return data
 	elseif action == "lobby" then
 		-- Portal durumları ve sunucu rolü.
 		return {
