@@ -31,7 +31,7 @@ export type StatBonuses = { [StatName]: number }
 export type Stats = { [StatName]: number }
 
 -- Statın nereden geldiği. Her kaynak ayrı tutulur, toplam StatService'te hesaplanır.
-export type StatSource = "Cards" | "Equipment" | "Soul"
+export type StatSource = "Cards" | "Equipment" | "Soul" | "Tree"
 
 -- Stat kuralları (Config/StatRules): tavanlar ve karaktere uygulama.
 export type StatRules = {
@@ -355,6 +355,55 @@ export type Item = {
 	Rarity: Rarity,
 	Level: number,
 	Seed: number,
+}
+
+-- Pasif ağaç (Config/PassiveTree).
+export type PassiveTreeNode = {
+	Id: string, -- "node_xxx"; kayıtta bu tutulur, asla değişmez
+	NameKey: string,
+	Cost: number, -- altın
+	Requires: { string }, -- önce açılması gereken düğümler (listede bundan önce)
+	Column: number, -- ekrandaki sütun (0..)
+	Row: number, -- ekrandaki satır (0..)
+	Stats: StatBonuses?, -- kalıcı stat bonusu
+	WeaponSlots: number?, -- ek silah yuvası
+	SoulSlots: number?, -- ek Soul slotu
+}
+export type PassiveTreeSettings = {
+	Nodes: { PassiveTreeNode },
+	MaxSoulSlots: number, -- Soul slotu tavanı (ağaç + satın alma)
+}
+
+-- Mağaza (Config/Shop).
+export type ProductGrant = {
+	Tickets: number?,
+	Chests: { [string]: number }?,
+	ReviveStones: number?,
+	SoulSlots: number?,
+}
+export type ShopProduct = {
+	Key: string,
+	ProductId: number, -- Developer Product ID (0 = henüz oluşturulmadı)
+	NameKey: string,
+	DescKey: string,
+	Grant: ProductGrant,
+	Limit: number?,
+	Requires: string?,
+	PaidRandom: boolean?,
+	BlockedByPass: string?,
+}
+export type ShopGamePass = {
+	Key: string,
+	GamePassId: number, -- 0 = henüz oluşturulmadı
+	NameKey: string,
+	DescKey: string,
+	GoldBonus: number?,
+	SoulSlots: number?,
+	AutoRoll: boolean?,
+}
+export type ShopSettings = {
+	Products: { ShopProduct },
+	GamePasses: { ShopGamePass },
 }
 
 export type AccountSettings = {

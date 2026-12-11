@@ -114,6 +114,8 @@ local Security = require(script.Security) :: Types.SecuritySettings
 local Gacha = require(script.Gacha) :: Types.GachaSettings
 local Chests = require(script.Chests) :: Types.ChestSettings
 local Equipment = require(script.Equipment) :: Types.EquipmentSettings
+local PassiveTree = require(script.PassiveTree) :: Types.PassiveTreeSettings
+local Shop = require(script.Shop) :: Types.ShopSettings
 
 for _, w in Weapons do
 	validateWeapon(w)
@@ -366,6 +368,67 @@ end
 if next(Items) == nil then
 	fail("Equipment", "chest'ten çıkacak en az bir item olmalı (Config/Items)")
 end
+local treeSeen: { [string]: boolean } = {}
+local treeCells: { [string]: string } = {}
+for _, node in PassiveTree.Nodes do
+	if string.sub(node.Id, 1, 5) ~= "node_" or treeSeen[node.Id] then
+		fail(node.Id, `düğüm ID'si "node_" ile başlamalı ve tekil olmalı`)
+	end
+	for _, required in node.Requires do
+		if not treeSeen[required] then
+			fail(node.Id, `Requires "{required}" yok ya da listede bu düğümden sonra yazılmış`)
+		end
+	end
+	if node.Cost < 0 or node.Column < 0 or node.Row < 0 then
+		fail(node.Id, "Cost, Column ve Row negatif olamaz")
+	end
+	local cell = `{node.Column},{node.Row}`
+	if treeCells[cell] then
+		fail(node.Id, `{treeCells[cell]} ile aynı yerde (Column {node.Column}, Row {node.Row})`)
+	end
+	for stat in node.Stats or {} do
+		if (PlayerStats :: any)[stat] == nil then
+			fail(node.Id, `bilinmeyen stat "{stat}"`)
+		end
+	end
+	treeSeen[node.Id] = true
+	treeCells[cell] = node.Id
+end
+local shopKeys: { [string]: boolean } = {}
+local shopIds: { [number]: string } = {}
+for _, product in Shop.Products do
+	if shopKeys[product.Key] then
+		fail("Shop", `tekrarlanan Key "{product.Key}"`)
+	end
+	if product.Requires and not shopKeys[product.Requires] then
+		fail("Shop", `{product.Key}: Requires "{product.Requires}" yok ya da listede bundan sonra`)
+	end
+	for chestId in product.Grant.Chests or {} do
+		if Chests.Types[chestId] == nil then
+			fail("Shop", `{product.Key}: "{chestId}" diye bir chest tipi yok`)
+		end
+	end
+	if product.ProductId ~= 0 then
+		if shopIds[product.ProductId] then
+			fail("Shop", `{product.Key}: ProductId {shopIds[product.ProductId]} ile aynı`)
+		end
+		shopIds[product.ProductId] = product.Key
+	end
+	shopKeys[product.Key] = true
+end
+local passKeys: { [string]: boolean } = {}
+for _, pass in Shop.GamePasses do
+	if shopKeys[pass.Key] then
+		fail("Shop", `tekrarlanan Key "{pass.Key}"`)
+	end
+	shopKeys[pass.Key] = true
+	passKeys[pass.Key] = true
+end
+for _, product in Shop.Products do
+	if product.BlockedByPass and not passKeys[product.BlockedByPass] then
+		fail("Shop", `{product.Key}: BlockedByPass "{product.BlockedByPass}" diye bir Game Pass yok`)
+	end
+end
 if Chests.RoundLength <= 0 then
 	fail("Chests", "RoundLength 0'dan büyük olmalı")
 end
@@ -448,6 +511,8 @@ local Config = {
 	Souls = Souls,
 	Items = Items,
 	Equipment = Equipment,
+	PassiveTree = PassiveTree,
+	Shop = Shop,
 	Mobs = Mobs,
 	Bosses = Bosses,
 	Units = Units,
