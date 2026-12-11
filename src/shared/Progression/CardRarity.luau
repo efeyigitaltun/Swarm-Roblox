@@ -10,13 +10,13 @@ local Types = require(ReplicatedStorage.Shared.Types)
 
 local CardRarity = {}
 
-CardRarity.ORDER = { "Common", "Rare", "Epic", "Legendary", "Mythic" } :: { Types.Rarity }
+CardRarity.ORDER = { "Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic" } :: { Types.Rarity }
 
 local function weightOf(index: number, luck: number): number
 	local settings = Config.Progression
 	local rarity = CardRarity.ORDER[index]
 	local factor = math.max(1 + luck * settings.LuckRarityScaling, 0)
-	return settings.RarityWeights[rarity] * factor ^ (index - 1)
+	return (settings.RarityWeights[rarity] or 0) * factor ^ (index - 1)
 end
 
 -- Nadirlik -> yüzde (toplam 100). UI'da oran göstermek için.

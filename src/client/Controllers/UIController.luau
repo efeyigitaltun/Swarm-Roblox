@@ -20,6 +20,7 @@ local UiBuild = require(script.Parent.Parent.Util.UiBuild)
 -- Görsel sabitler (Kişi 3 değiştirecek).
 local RARITY_COLORS: { [string]: Color3 } = {
 	Common = Color3.fromRGB(200, 200, 200),
+	Uncommon = Color3.fromRGB(90, 200, 90),
 	Rare = Color3.fromRGB(80, 160, 255),
 	Epic = Color3.fromRGB(180, 90, 255),
 	Legendary = Color3.fromRGB(255, 170, 40),
