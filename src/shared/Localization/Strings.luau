@@ -12,6 +12,8 @@ local strings: { [string]: string } = {
 	["Weapon.SpiritPulse.Desc"] = "Etrafındaki tüm düşmanlara ruh enerjisi dalgası.",
 	["Weapon.Thunderbolt.Name"] = "Thunderbolt",
 	["Weapon.Thunderbolt.Desc"] = "Calls lightning down on a random enemy that chains to nearby foes.",
+	["Weapon.StormCloud.Name"] = "Storm Cloud",
+	["Weapon.StormCloud.Desc"] = "Summons storm clouds that roam around you and strike enemies below with chaining lightning.",
 	-- Pasif kartlar
 	["Passive.SwiftFeet.Name"] = "Çevik Adımlar",
 	["Passive.SwiftFeet.Desc"] = "Hareket ve saldırı hızı artar.",

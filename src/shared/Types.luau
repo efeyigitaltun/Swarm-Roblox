@@ -56,6 +56,9 @@ export type WeaponLevel = {
 	Chains: number?, -- zincirleme vuruşta ilk hedeften sonra kaç kez atlar
 	ChainRange: number?, -- zincirin bir sonraki hedefi arama yarıçapı (stud)
 	ChainDamageMultiplier: number?, -- her zincir atlamasında hasar bununla çarpılır (yoksa 1)
+	StrikeInterval: number?, -- bulut silahlarında her bulutun iki yıldırımı arası (sn)
+	WanderRadius: number?, -- bulutların oyuncu çevresinde dolaştığı alanın yarıçapı (stud)
+	CloudSpeed: number?, -- bulutların dolaşma hızı (stud/sn)
 }
 
 export type WeaponConfig = {

@@ -1,5 +1,5 @@
 --!strict
--- Thunderbolt'un (ve ileride evrimi Storm Cloud'un) ortak atışı ("_" ile başladığı için Content bunu silah saymaz).
+-- Thunderbolt ve evrimi Storm Cloud'un ortak yıldırımı ("_" ile başladığı için Content bunu silah saymaz).
 -- Oyuncunun çevresinde (Range) rastgele bir moba yıldırım düşer, sonra her atlamada ChainRange içindeki
 -- en yakın vurulmamış moba zincirlenir (en fazla Chains atlama). Her atlamada hasar
 -- ChainDamageMultiplier ile çarpılır. Aynı yıldırım bir mobu iki kez vurmaz.
@@ -62,7 +62,11 @@ local function strike(weapon: WeaponBase.Weapon, ctx, level, origin: Vector3, ra
 	return true
 end
 
-local function fire(weapon: WeaponBase.Weapon, ctx, level, stats): boolean
+-- Storm Cloud bulutları da aynı yıldırımı kullanır: origin etrafındaki radius içinde rastgele moba düşer.
+local LightningFire = {}
+LightningFire.Strike = strike
+
+function LightningFire.Fire(weapon: WeaponBase.Weapon, ctx, level, stats): boolean
 	local origin = ctx.GetPlayerPosition(weapon.Owner)
 	if origin == nil then
 		return false
@@ -78,4 +82,4 @@ local function fire(weapon: WeaponBase.Weapon, ctx, level, stats): boolean
 	return fired
 end
 
-return fire
+return LightningFire

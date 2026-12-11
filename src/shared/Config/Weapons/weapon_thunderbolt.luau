@@ -1,8 +1,8 @@
 --!strict
--- F1-4 Thunderbolt (Common): oyuncunun çevresinde (Range) rastgele bir düşmana yıldırım düşer,
+-- F1-4 Thunderbolt (Uncommon ayarında; Kunai/Shuriken Common): oyuncunun çevresinde (Range) rastgele bir düşmana yıldırım düşer,
 -- ChainRange içindeki en yakın vurulmamış düşmanlara Chains kez zincirlenir (Seviye 1: 2 zincir,
 -- her seviye +1). Her atlamada hasar ChainDamageMultiplier ile çarpılır. Kalabalıkta güçlü, tek hedefte zayıf.
--- Vuruş başı hasar Kunai'den düşüktür (Kunai ölçüt silahtır). Evrimi: Storm Cloud (henüz yok).
+-- Zincirdeki hasar düşüşü Shuriken'den yumuşaktır (0.92 / 0.85). Evrimi: weapon_storm_cloud.
 -- Değerler başlangıç değeridir, dengeyi Kişi 2 ayarlar.
 local Types = require(script.Parent.Parent.Parent.Types)
 
@@ -23,7 +23,7 @@ local config: Types.WeaponConfig = {
 			Range = 30,
 			Chains = 2,
 			ChainRange = 10,
-			ChainDamageMultiplier = 0.85,
+			ChainDamageMultiplier = 0.92,
 		},
 		{
 			Damage = 6,
@@ -32,7 +32,7 @@ local config: Types.WeaponConfig = {
 			Range = 30,
 			Chains = 3,
 			ChainRange = 10,
-			ChainDamageMultiplier = 0.85,
+			ChainDamageMultiplier = 0.92,
 		},
 		{
 			Damage = 7,
@@ -41,7 +41,7 @@ local config: Types.WeaponConfig = {
 			Range = 32,
 			Chains = 4,
 			ChainRange = 11,
-			ChainDamageMultiplier = 0.85,
+			ChainDamageMultiplier = 0.92,
 		},
 		{
 			Damage = 8,
@@ -50,7 +50,7 @@ local config: Types.WeaponConfig = {
 			Range = 32,
 			Chains = 5,
 			ChainRange = 11,
-			ChainDamageMultiplier = 0.85,
+			ChainDamageMultiplier = 0.92,
 		},
 		{
 			Damage = 10,
@@ -59,10 +59,10 @@ local config: Types.WeaponConfig = {
 			Range = 35,
 			Chains = 6,
 			ChainRange = 12,
-			ChainDamageMultiplier = 0.85,
+			ChainDamageMultiplier = 0.92,
 		},
 	},
-	-- Evrimi (weapon_storm_cloud) davranışı Ekin onaylayınca eklenecek.
+	EvolvesInto = "weapon_storm_cloud",
 }
 
 return config
