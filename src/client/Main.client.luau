@@ -11,6 +11,7 @@ local CONTROLLER_ORDER = {
 	"EquipmentController",
 	"PassiveTreeController",
 	"ShopController",
+	"OnboardingController", -- yeni oyuncu rehberi ve silah seçimi (lobi)
 	"TestController",
 	"RunController",
 	"MobRenderer",

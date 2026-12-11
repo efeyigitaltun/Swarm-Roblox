@@ -13,6 +13,7 @@
 --   v8  EquippedItems (yuva -> item tohumu), AutoSellBelow (otomatik altına çevirme)
 --   v9  TreeNodes (açılmış pasif ağaç düğümleri)
 --   v10 ReviveStones (diriltme taşı), Purchases (mağaza ürünü -> alınma sayısı)
+--   v11 TutorialStep (yeni oyuncu rehberi adımı, Progression/Onboarding)
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
@@ -20,7 +21,7 @@ local Types = require(ReplicatedStorage.Shared.Types)
 
 local Schema = {}
 
-Schema.SCHEMA_VERSION = 10
+Schema.SCHEMA_VERSION = 11
 
 -- Item kısa formatı: ID + nadirlik + seviye + stat tohumu (statlar tohumdan yeniden üretilir).
 -- Profilde en fazla Config.Account.MaxItems item tutulur.
@@ -59,6 +60,7 @@ export type Profile = {
 	Chests: { [string]: number }, -- açılmamış chest'ler: tip ID (Config/Chests) -> adet
 	ClearedDifficulties: { string }, -- zaferle bitirilen zorluk modu ID'leri (sıradakini açar)
 	OnboardingStep: number, -- analitik onboarding funnel'ında gönderilen son adım (Core/Analytics)
+	TutorialStep: number, -- yeni oyuncu rehberinin adımı (Progression/Onboarding.Steps; 5 = bitti)
 }
 
 function Schema.Default(): Profile
@@ -86,6 +88,7 @@ function Schema.Default(): Profile
 		Chests = {},
 		ClearedDifficulties = {},
 		OnboardingStep = 0,
+		TutorialStep = 1,
 	}
 end
 

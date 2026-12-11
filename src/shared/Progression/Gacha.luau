@@ -102,12 +102,22 @@ local function pickRarity(random: Random, banner: Types.GachaBanner, pool: Pool,
 	return last
 end
 
--- Tek roll. pity yerinde güncellenir. Havuz boşsa nil.
-function Gacha.Roll(random: Random, bannerId: string, pity: PityState, pool: Pool?): (string?, Types.Rarity?)
+-- Tek roll. pity yerinde güncellenir. Havuz boşsa nil. minRarity: en az bu nadirlik (rehberin
+-- bedava roll'u); o nadirlik ve üstünde Soul yoksa yok sayılır.
+function Gacha.Roll(
+	random: Random,
+	bannerId: string,
+	pity: PityState,
+	pool: Pool?,
+	minRarity: Types.Rarity?
+): (string?, Types.Rarity?)
 	local banner = Config.Gacha.Banners[bannerId]
 	local souls = pool or Gacha.Pool()
-	-- Garanti: sayacı dolan en yüksek pity kuralı.
 	local minRank = 1
+	if minRarity and totalWeight(banner, souls, RANK[minRarity]) > 0 then
+		minRank = RANK[minRarity]
+	end
+	-- Garanti: sayacı dolan en yüksek pity kuralı.
 	for _, rule in banner.Pity do
 		local count = pity[Gacha.PityKey(bannerId, rule.Rarity)] or 0
 		if
