@@ -372,6 +372,38 @@ export type PassiveTreeSettings = {
 	MaxSoulSlots: number, -- Soul slotu tavanı (ağaç + satın alma)
 }
 
+-- Mağaza (Config/Shop).
+export type ProductGrant = {
+	Tickets: number?,
+	Chests: { [string]: number }?,
+	ReviveStones: number?,
+	SoulSlots: number?,
+}
+export type ShopProduct = {
+	Key: string,
+	ProductId: number, -- Developer Product ID (0 = henüz oluşturulmadı)
+	NameKey: string,
+	DescKey: string,
+	Grant: ProductGrant,
+	Limit: number?,
+	Requires: string?,
+	PaidRandom: boolean?,
+	BlockedByPass: string?,
+}
+export type ShopGamePass = {
+	Key: string,
+	GamePassId: number, -- 0 = henüz oluşturulmadı
+	NameKey: string,
+	DescKey: string,
+	GoldBonus: number?,
+	SoulSlots: number?,
+	AutoRoll: boolean?,
+}
+export type ShopSettings = {
+	Products: { ShopProduct },
+	GamePasses: { ShopGamePass },
+}
+
 export type AccountSettings = {
 	StartingWeapons: { string }, -- yeni hesabın sahip olduğu silahlar (evrim olmayan)
 	StartingEquippedWeapon: string, -- run'a bununla girilir; StartingWeapons içinde olmalı

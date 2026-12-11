@@ -34,11 +34,15 @@ function PassiveTree.Bonuses(unlocked: { string }): Bonuses
 	return result
 end
 
--- Etkin yuvalar: profildeki taban (başlangıç + satın alma) + ağaç, tavanlarla.
-function PassiveTree.Slots(unlockedSlots: { Weapon: number, Soul: number }, nodes: { string }): (number, number)
+-- Etkin yuvalar: profildeki taban (başlangıç + Robux ürünü) + ağaç + Game Pass (extraSoul), tavanlarla.
+function PassiveTree.Slots(
+	unlockedSlots: { Weapon: number, Soul: number },
+	nodes: { string },
+	extraSoul: number?
+): (number, number)
 	local bonuses = PassiveTree.Bonuses(nodes)
 	local weapon = math.min(unlockedSlots.Weapon + bonuses.WeaponSlots, Config.Progression.MaxWeapons)
-	local soul = math.min(unlockedSlots.Soul + bonuses.SoulSlots, Config.PassiveTree.MaxSoulSlots)
+	local soul = math.min(unlockedSlots.Soul + bonuses.SoulSlots + (extraSoul or 0), Config.PassiveTree.MaxSoulSlots)
 	return weapon, soul
 end
 

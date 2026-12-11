@@ -35,6 +35,11 @@ local function equippedOf(player: Player): (string?, number)
 end
 
 -- İstemciye güncel durum (sahip olunan Soul'lar, slotlar, kuşanılan, shard'lar).
+-- Soul slot Game Pass'inin verdiği ek slot (ShopService oyuncunun "PassSoulSlots" niteliğine yazar).
+local function passSoulSlots(player: Player): number
+	return tonumber(player:GetAttribute("PassSoulSlots")) or 0
+end
+
 function SoulService.Publish(_self: typeof(SoulService), player: Player)
 	local data = DataService:GetData(player)
 	if data == nil then
@@ -43,7 +48,7 @@ function SoulService.Publish(_self: typeof(SoulService), player: Player)
 	Remotes.SoulState:FireClient(player, {
 		Souls = data.Souls,
 		Slots = data.SoulSlots,
-		SlotCount = select(2, Tree.Slots(data.UnlockedSlots, data.TreeNodes)),
+		SlotCount = select(2, Tree.Slots(data.UnlockedSlots, data.TreeNodes, passSoulSlots(player))),
 		Equipped = data.EquippedSoul,
 		Shards = data.Shards,
 	})
@@ -61,7 +66,7 @@ function SoulService.Equip(self: typeof(SoulService), player: Player, soulId: st
 		return false, nil
 	end
 	if table.find(data.SoulSlots, soulId) == nil then
-		local _, slotCount = Tree.Slots(data.UnlockedSlots, data.TreeNodes)
+		local _, slotCount = Tree.Slots(data.UnlockedSlots, data.TreeNodes, passSoulSlots(player))
 		if #data.SoulSlots >= slotCount then
 			return false, "UI.Notice.SoulSlotsFull"
 		end

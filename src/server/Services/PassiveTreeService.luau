@@ -31,7 +31,8 @@ function PassiveTreeService.Publish(_self: typeof(PassiveTreeService), player: P
 	if data == nil then
 		return
 	end
-	local weapon, soul = Tree.Slots(data.UnlockedSlots, data.TreeNodes)
+	local weapon, soul =
+		Tree.Slots(data.UnlockedSlots, data.TreeNodes, tonumber(player:GetAttribute("PassSoulSlots")) or 0)
 	Remotes.TreeState:FireClient(player, { Nodes = data.TreeNodes, WeaponSlots = weapon, SoulSlots = soul })
 end
 
