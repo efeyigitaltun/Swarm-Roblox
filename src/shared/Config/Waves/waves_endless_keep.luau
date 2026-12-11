@@ -1,35 +1,39 @@
 --!strict
--- Endless Keep (1. harita) dalgaları: 10 dakikalık kademeli run. Moblar sırayla eklenir:
--- Tiny Spider -> az Cannon Demon -> Bloated Spider -> Giant Demon. Ara boss 5. dk, ana boss 10. dk
+-- Endless Keep (1. harita) dalgaları: kademeli run, hızlı deneme için şimdilik 6 dakika. Moblar sırayla eklenir:
+-- Tiny Spider -> az Cannon Demon -> Bloated Spider -> Giant Demon. Ara boss 3. dk, ana boss 6. dk
 -- (ana boss gelince dalgalar durur: Config.Swarm.MainBossStopsWaves; sonrası Endless Night, waves_endless).
 -- Ana dalgalar (W) ekrandaki mob sayısını kademeli artırır; kısa ek dalgalar (S) yoğun anlar yaratır;
--- 4:45-5:00 ve 9:45-10:00 arası doğuş yoktur (boss öncesi nefes). Aynı anda açık dalgaların MaxAlive
+-- 2:51-3:00 ve 5:51-6:00 arası doğuş yoktur (boss öncesi nefes). Aynı anda açık dalgaların MaxAlive
 -- toplamı 150'yi (Config.Swarm.MaxMobs) aşmaz. Değerler 1 oyuncu içindir; oyuncu sayısı çarpanları
 -- Config.Swarm.PlayerScaling'de.
+--
+-- 10 DAKİKAYA DÖNÜŞ (asıl hedef süre): bütün zamanları (StartTime, EndTime, Bosses.Time) 10/6 ile çarpın,
+-- HealthPerMinute = 0.10, DamagePerMinute = 0.05 yapın. Doğuş hızları, MaxAlive ve ağırlıklar aynı kalır.
+-- XP eğrisi (Config/Progression) ve mob XP'leri zaten 10 dakikaya göre ayarlıdır.
 local Types = require(script.Parent.Parent.Parent.Types)
 
 local config: Types.WaveSetConfig = {
 	Id = "waves_endless_keep",
-	-- Dakikaya göre mob güçlenmesi: 10. dakikada can ×2, hasar ×1.5 (bosslar hariç).
-	HealthPerMinute = 0.10,
-	DamagePerMinute = 0.05,
+	-- Dakikaya göre mob güçlenmesi: 6. dakikada can ×2, hasar ×1.5 (bosslar hariç).
+	HealthPerMinute = 1 / 6,
+	DamagePerMinute = 0.5 / 6,
 	Bosses = {
-		{ Time = 300, BossId = "boss_stone_golem" }, -- ara boss
-		{ Time = 600, BossId = "boss_ancient_golem" }, -- ana boss (ölünce run kazanılır)
+		{ Time = 180, BossId = "boss_stone_golem" }, -- ara boss
+		{ Time = 360, BossId = "boss_ancient_golem" }, -- ana boss (ölünce run kazanılır)
 	},
 	Waves = {
-		-- W1 0:00-0:45 ısınma: sadece örümcek sürüleri (~25 ekranda). İlk seviye (5 XP) 10-15 sn'de.
+		-- W1 0:00-0:27 ısınma: sadece örümcek sürüleri (~25 ekranda). İlk seviye (5 XP) 10-15 sn'de.
 		{
 			StartTime = 0,
-			EndTime = 45,
+			EndTime = 27,
 			SpawnsPerSecond = 3,
 			MaxAlive = 25,
 			Mobs = { { MobId = "mob_tiny_spider", Weight = 1 } },
 		},
-		-- W2 0:45-2:00: az Cannon Demon başlar (~45).
+		-- W2 0:27-1:12: az Cannon Demon başlar (~45).
 		{
-			StartTime = 45,
-			EndTime = 120,
+			StartTime = 27,
+			EndTime = 72,
 			SpawnsPerSecond = 4,
 			MaxAlive = 45,
 			Mobs = {
@@ -37,18 +41,18 @@ local config: Types.WaveSetConfig = {
 				{ MobId = "mob_cannon_demon", Weight = 15 },
 			},
 		},
-		-- S1 1:30-1:50: örümcek sürüsü baskını (+30).
+		-- S1 0:54-1:06: örümcek sürüsü baskını (+30).
 		{
-			StartTime = 90,
-			EndTime = 110,
+			StartTime = 54,
+			EndTime = 66,
 			SpawnsPerSecond = 8,
 			MaxAlive = 30,
 			Mobs = { { MobId = "mob_tiny_spider", Weight = 1 } },
 		},
-		-- W3 2:00-3:30: Bloated Spider girer (~70).
+		-- W3 1:12-2:06: Bloated Spider girer (~70).
 		{
-			StartTime = 120,
-			EndTime = 210,
+			StartTime = 72,
+			EndTime = 126,
 			SpawnsPerSecond = 5,
 			MaxAlive = 70,
 			Mobs = {
@@ -57,18 +61,18 @@ local config: Types.WaveSetConfig = {
 				{ MobId = "mob_cannon_demon", Weight = 15 },
 			},
 		},
-		-- S2 3:00-3:10: Bloated hücumu (+15).
+		-- S2 1:48-1:54: Bloated hücumu (+15).
 		{
-			StartTime = 180,
-			EndTime = 190,
+			StartTime = 108,
+			EndTime = 114,
 			SpawnsPerSecond = 2,
 			MaxAlive = 15,
 			Mobs = { { MobId = "mob_bloated_spider", Weight = 1 } },
 		},
-		-- W4 3:30-4:45 (~90).
+		-- W4 2:06-2:51 (~90).
 		{
-			StartTime = 210,
-			EndTime = 285,
+			StartTime = 126,
+			EndTime = 171,
 			SpawnsPerSecond = 6,
 			MaxAlive = 90,
 			Mobs = {
@@ -77,18 +81,18 @@ local config: Types.WaveSetConfig = {
 				{ MobId = "mob_cannon_demon", Weight = 20 },
 			},
 		},
-		-- S3 4:15-4:25: top yağmuru (+8 Cannon).
+		-- S3 2:33-2:39: top yağmuru (+8 Cannon).
 		{
-			StartTime = 255,
-			EndTime = 265,
+			StartTime = 153,
+			EndTime = 159,
 			SpawnsPerSecond = 1,
 			MaxAlive = 8,
 			Mobs = { { MobId = "mob_cannon_demon", Weight = 1 } },
 		},
-		-- 4:45-5:00 doğuş yok. W5 5:00-6:00 ara boss sırasında hafif kalabalık (~60).
+		-- 2:51-3:00 doğuş yok. W5 3:00-3:36 ara boss sırasında hafif kalabalık (~60).
 		{
-			StartTime = 300,
-			EndTime = 360,
+			StartTime = 180,
+			EndTime = 216,
 			SpawnsPerSecond = 4,
 			MaxAlive = 60,
 			Mobs = {
@@ -97,10 +101,10 @@ local config: Types.WaveSetConfig = {
 				{ MobId = "mob_cannon_demon", Weight = 15 },
 			},
 		},
-		-- W6 6:00-7:30: Giant Demon girer (~110).
+		-- W6 3:36-4:30: Giant Demon girer (~110).
 		{
-			StartTime = 360,
-			EndTime = 450,
+			StartTime = 216,
+			EndTime = 270,
 			SpawnsPerSecond = 7,
 			MaxAlive = 110,
 			Mobs = {
@@ -110,25 +114,25 @@ local config: Types.WaveSetConfig = {
 				{ MobId = "mob_giant_demon", Weight = 10 },
 			},
 		},
-		-- S4 7:00-7:15: 4 Giant + örümcek sürüsü.
+		-- S4 4:12-4:21: 4 Giant + örümcek sürüsü.
 		{
-			StartTime = 420,
-			EndTime = 435,
+			StartTime = 252,
+			EndTime = 261,
 			SpawnsPerSecond = 0.4,
 			MaxAlive = 4,
 			Mobs = { { MobId = "mob_giant_demon", Weight = 1 } },
 		},
 		{
-			StartTime = 420,
-			EndTime = 435,
+			StartTime = 252,
+			EndTime = 261,
 			SpawnsPerSecond = 6,
 			MaxAlive = 30,
 			Mobs = { { MobId = "mob_tiny_spider", Weight = 1 } },
 		},
-		-- W7 7:30-9:00 (~120).
+		-- W7 4:30-5:24 (~120).
 		{
-			StartTime = 450,
-			EndTime = 540,
+			StartTime = 270,
+			EndTime = 324,
 			SpawnsPerSecond = 8,
 			MaxAlive = 120,
 			Mobs = {
@@ -138,10 +142,10 @@ local config: Types.WaveSetConfig = {
 				{ MobId = "mob_giant_demon", Weight = 15 },
 			},
 		},
-		-- S5 8:30-8:50: herkes birden gelir (+30, toplam 150).
+		-- S5 5:06-5:18: herkes birden gelir (+30, toplam 150).
 		{
-			StartTime = 510,
-			EndTime = 530,
+			StartTime = 306,
+			EndTime = 318,
 			SpawnsPerSecond = 10,
 			MaxAlive = 30,
 			Mobs = {
@@ -151,10 +155,10 @@ local config: Types.WaveSetConfig = {
 				{ MobId = "mob_giant_demon", Weight = 15 },
 			},
 		},
-		-- W8 9:00-9:45 zirve: tavan 150. 9:45-10:00 doğuş yok, sonra ana boss.
+		-- W8 5:24-5:51 zirve: tavan 150. 5:51-6:00 doğuş yok, sonra ana boss.
 		{
-			StartTime = 540,
-			EndTime = 585,
+			StartTime = 324,
+			EndTime = 351,
 			SpawnsPerSecond = 10,
 			MaxAlive = 150,
 			Mobs = {
