@@ -148,7 +148,7 @@ local function drawLink(from: Types.PassiveTreeNode, to: Types.PassiveTreeNode)
 		Rotation = math.deg(math.atan2(delta.Y, delta.X)),
 		BackgroundColor3 = Color3.fromRGB(120, 120, 140),
 		BorderSizePixel = 0,
-		ZIndex = 0,
+		ZIndex = 1,
 	}, nodesFrame)
 end
 
@@ -223,7 +223,13 @@ local function buildNodes()
 		nodeButton.Name = node.Id
 		nodeButton.Visible = true
 		nodeButton.Position = UDim2.fromOffset(node.Column * CELL_W + 8, node.Row * CELL_H + 8)
+		-- Çizgilerin üstünde kalsın (ekran Global ZIndex kullanıyor olabilir).
 		nodeButton.ZIndex = 2
+		for _, child in nodeButton:GetDescendants() do
+			if child:IsA("GuiObject") then
+				child.ZIndex = 3
+			end
+		end
 		local nameLabel = UiBuild.get(nodeButton, "NameLabel") :: TextLabel
 		local costLabel = UiBuild.get(nodeButton, "CostLabel") :: TextLabel
 		nameLabel.Text = Text.Get(node.NameKey)

@@ -8,6 +8,7 @@
 --   Column, Row  ekrandaki yer (0'dan başlar; Row aşağı doğru)
 --   Stats     kalıcı stat bonusu (her run'da geçerli)
 --   WeaponSlots / SoulSlots  ek yuva (silah: run'da taşınabilen silah; Soul: Soul slotu)
+-- Silah yuvası: oyuncu 1 ile başlar, her "Silah Yuvası" düğümü +1 (II = 2 ... VI = 6), hepsi altınla.
 -- Sayılar başlangıç değeridir.
 local Types = require(script.Parent.Parent.Types)
 
@@ -32,13 +33,49 @@ local settings: Types.PassiveTreeSettings = {
 			Stats = { Damage = 0.05 },
 		},
 		{
-			Id = "node_weapon_slots_1",
-			NameKey = "Tree.WeaponSlots1.Name",
+			Id = "node_weapon_slot_2",
+			NameKey = "Tree.WeaponSlot2.Name",
 			Cost = 500,
 			Requires = { "node_vigor" },
 			Column = 1,
 			Row = 1,
-			WeaponSlots = 2,
+			WeaponSlots = 1,
+		},
+		{
+			Id = "node_weapon_slot_3",
+			NameKey = "Tree.WeaponSlot3.Name",
+			Cost = 1000,
+			Requires = { "node_weapon_slot_2" },
+			Column = 1,
+			Row = 2,
+			WeaponSlots = 1,
+		},
+		{
+			Id = "node_weapon_slot_4",
+			NameKey = "Tree.WeaponSlot4.Name",
+			Cost = 2000,
+			Requires = { "node_weapon_slot_3" },
+			Column = 1,
+			Row = 3,
+			WeaponSlots = 1,
+		},
+		{
+			Id = "node_weapon_slot_5",
+			NameKey = "Tree.WeaponSlot5.Name",
+			Cost = 3500,
+			Requires = { "node_weapon_slot_4" },
+			Column = 1,
+			Row = 4,
+			WeaponSlots = 1,
+		},
+		{
+			Id = "node_weapon_slot_6",
+			NameKey = "Tree.WeaponSlot6.Name",
+			Cost = 5000,
+			Requires = { "node_weapon_slot_5" },
+			Column = 1,
+			Row = 5,
+			WeaponSlots = 1,
 		},
 		{
 			Id = "node_soul_slot_1",
@@ -66,15 +103,6 @@ local settings: Types.PassiveTreeSettings = {
 			Column = 0,
 			Row = 2,
 			Stats = { Damage = 0.05, CritChance = 0.02 },
-		},
-		{
-			Id = "node_weapon_slots_2",
-			NameKey = "Tree.WeaponSlots2.Name",
-			Cost = 3000,
-			Requires = { "node_weapon_slots_1" },
-			Column = 1,
-			Row = 2,
-			WeaponSlots = 3,
 		},
 		{
 			Id = "node_soul_slot_2",
