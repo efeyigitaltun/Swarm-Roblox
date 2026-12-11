@@ -78,6 +78,9 @@ local soulActivations = 0 -- test/ölçüm için toplam yetenek çalışması
 local activeBosses: { Types.Mob } = {}
 -- Zorluk modu çarpanları (MatchService run başında kurar; varsayılan Normal = 1).
 local difficultyHealth, difficultyDamage = 1, 1
+-- Endless Night çarpanları (MatchService dalga ilerledikçe kurar; normal run'da 1).
+local endlessHealth, endlessDamage, endlessRate = 1, 1, 1
+local directorStart = 0 -- etkin dalga tablosunun başladığı run saati (Endless Night'ta > 0)
 local publishedBossHealth = -1
 local frozenRoots: { BasePart } = {}
 -- Bu run'da ölen oyuncular: izleyicidir (silah ateşlemez, mob hedeflemez, kart almaz, yeniden
@@ -245,7 +248,7 @@ local ctx: Types.Context = {
 		end
 		-- Tavan Config.StatRules'ta (StatService kırpar).
 		local reduction = math.max(getStats(player).DamageReduction or 0, 0)
-		humanoid:TakeDamage(baseDamage * difficultyDamage * (1 - reduction))
+		humanoid:TakeDamage(baseDamage * difficultyDamage * endlessDamage * (1 - reduction))
 	end,
 	SpawnProjectile = function(spec, source)
 		local p = projectiles:Spawn(spec, source)
@@ -284,7 +287,7 @@ local function spawnFromWave(mobId: string, waveIndex: number): boolean
 	end
 	local anchor = runPlayers[random:NextInteger(1, #runPlayers)]
 	local config = Config.Mobs[mobId]
-	local health = config.MaxHealth * SCALING.MobHealth[playerCount()] * difficultyHealth
+	local health = config.MaxHealth * SCALING.MobHealth[playerCount()] * difficultyHealth * endlessHealth
 	local mob = pool:Spawn(mobId, ringPosition(playerPositions[anchor]), health, runTime)
 	if mob == nil then
 		return false
@@ -310,7 +313,7 @@ local function spawnBoss(bossId: string): boolean
 	end
 	local anchor = runPlayers[random:NextInteger(1, #runPlayers)]
 	local config = BOSSES[bossId]
-	local health = config.MaxHealth * SCALING.BossHealth[playerCount()] * difficultyHealth
+	local health = config.MaxHealth * SCALING.BossHealth[playerCount()] * difficultyHealth * endlessHealth
 	local boss = pool:Spawn(bossId, ringPosition(playerPositions[anchor]), health, runTime)
 	if boss == nil then
 		return false
@@ -563,7 +566,14 @@ local function tick(dt: number)
 	local activeDirector = director
 	if activeDirector and not wavesStopped then
 		local n = playerCount()
-		activeDirector:Step(runTime, dt, spawnFromWave, spawnBoss, SCALING.SpawnRate[n], SCALING.MaxAlive[n])
+		activeDirector:Step(
+			runTime - directorStart,
+			dt,
+			spawnFromWave,
+			spawnBoss,
+			SCALING.SpawnRate[n] * endlessRate,
+			SCALING.MaxAlive[n]
+		)
 	end
 
 	local active = pool.Active
@@ -646,6 +656,8 @@ function SwarmService.StartRun(self: typeof(SwarmService), waveSetId: string?)
 	self:StopRun()
 	clearOut()
 	director = WaveDirector.new(waveSetId or SETTINGS.DefaultWaveSet)
+	directorStart = 0
+	endlessHealth, endlessDamage, endlessRate = 1, 1, 1
 	wavesStopped = false
 	runTime = 0
 	shownRunTime = 0
@@ -688,6 +700,26 @@ function SwarmService.StopRun(self: typeof(SwarmService))
 		task.spawn(callback, false)
 	end
 	print("[Swarm] Run durdu")
+end
+
+-- Run sürerken dalga tablosunu değiştirir (Endless Night): yeni tablonun zamanları şu andan sayılır.
+-- Eski dalgaların canlı mobları kalır ama yeni tablonun sınırlarına sayılmaz.
+function SwarmService.StartWaveSet(_self: typeof(SwarmService), waveSetId: string)
+	director = WaveDirector.new(waveSetId)
+	directorStart = runTime
+	wavesStopped = false
+	table.clear(waveOf)
+end
+
+-- Endless Night çarpanları: mob canı (yeni doğanlar), oyuncuya gelen hasar, doğuş hızı.
+function SwarmService.SetEndlessScale(_self: typeof(SwarmService), health: number, damage: number, rate: number)
+	endlessHealth, endlessDamage, endlessRate = health, damage, rate
+end
+
+-- Oyuncuyu ölmeden run'dan çıkarır (Endless Night çıkış portalı): izleyici olur, ölüm sayılmaz.
+function SwarmService.Withdraw(_self: typeof(SwarmService), player: Player)
+	outOfRun[player] = true
+	player:SetAttribute("OutOfRun", true)
 end
 
 -- Zorluk modu: mob/boss canı ve oyuncuya gelen hasar çarpanları. Run başlamadan çağrılır.

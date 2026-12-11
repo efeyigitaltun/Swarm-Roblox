@@ -1,0 +1,30 @@
+--!strict
+-- Endless Night (iş planı F4-1): her modda ana boss yenilince run bitmez, sonsuz dalgalar başlar ve
+-- bir çıkış portalı açılır. Değerler başlangıç değeridir, dengeyi Kişi 2 ayarlar.
+--   * Dalga = WaveLength sn. Her dalgada mob canı, mobun verdiği hasar ve doğuş hızı artar.
+--   * Her CheckpointEvery dalgada checkpoint: ödül çarpanı MultiplierPerCheckpoint artar ve o an
+--     hayatta olan herkesin ödülü kaydedilir.
+--   * Portala ölmeden giren, o ana kadar kazandığı her şeyi güncel çarpanla alır.
+--   * Ölen (ve dirilmeyen) son checkpoint'teki ödülünü o checkpoint'in çarpanıyla alır.
+--     İlk checkpoint'ten önce ölen, ana boss yenildiği andaki ödülü alır (çarpan 1).
+--   Her oyuncu için ayrıdır: takımdan biri çıkınca diğerleri devam eder.
+local Types = require(script.Parent.Parent.Types)
+
+local settings: Types.EndlessSettings = {
+	Enabled = true,
+	WaveSet = "waves_endless", -- Config/Waves: Endless Night'ın mob tablosu (zamanlar Endless başından)
+	WaveLength = 30, -- sn
+	CheckpointEvery = 10, -- dalga
+	MultiplierPerCheckpoint = 0.25, -- checkpoint başına ödül çarpanı artışı (1 -> 1.25 -> 1.5 ...)
+	-- Dalga başına artış (1. dalga = taban; 11. dalgada can x1.8 gibi)
+	HealthPerWave = 0.08,
+	DamagePerWave = 0.05,
+	SpawnRatePerWave = 0.03,
+	-- Çıkış portalı: haritada bu adda bir BasePart varsa orası; yoksa arenanın doğma noktasına göre
+	-- PortalOffset'te yer tutucu portal çizilir.
+	PortalName = "ExitPortal",
+	PortalOffset = Vector3.new(0, 0, -40),
+	PortalRadius = 7, -- sn değil stud: oyuncu bu mesafeye girince çıkar
+}
+
+return settings

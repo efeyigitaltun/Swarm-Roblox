@@ -357,6 +357,20 @@ command.OnInvoke = function(action: string, amount: number?, extra: any?): any
 			table.insert(members, member.Name)
 		end
 		return { Leader = party and party.Leader.Name, Members = members }
+	elseif action == "tutorial" then
+		-- ("tutorial", 5): rehber adımını ayarla (5 = bitti; kısa ilk run'ı kapatmak için)
+		local player = game:GetService("Players"):GetPlayers()[1]
+		local data = player and DataService:GetData(player)
+		if data then
+			data.TutorialStep = amount or 5
+		end
+		return data ~= nil
+	elseif action == "endless" then
+		-- ("endless"): Endless Night'ı hemen başlatır; ("endless", 1): durumunu döndürür
+		if amount == 1 then
+			return MatchService:GetEndless()
+		end
+		return MatchService:StartEndless()
 	elseif action == "runtime" then
 		-- ("runtime", 175): run saatini ileri alır (boss zamanına atlamak için)
 		SwarmService:SetRunTime(amount)

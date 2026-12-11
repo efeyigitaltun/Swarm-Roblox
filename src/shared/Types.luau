@@ -228,8 +228,26 @@ export type WaveSetConfig = {
 }
 
 -- Run sonu özeti (sunucu -> istemci, RunEnded). Altın oyuncuya özel: öldüğü ana kadar kazandığı.
+export type EndlessSettings = {
+	Enabled: boolean,
+	WaveSet: string, -- Config/Waves
+	WaveLength: number,
+	CheckpointEvery: number,
+	MultiplierPerCheckpoint: number,
+	HealthPerWave: number,
+	DamagePerWave: number,
+	SpawnRatePerWave: number,
+	PortalName: string,
+	PortalOffset: Vector3,
+	PortalRadius: number,
+}
+
 export type RunSummary = {
-	Result: "Victory" | "Defeat" | "Complete", -- Complete: rehberin kısa ilk run'ı süresinde bitti
+	-- Complete: rehberin kısa ilk run'ı süresinde bitti. Escaped: Endless Night'tan portalla çıktı.
+	-- Fallen: Endless Night'ta düştü (son checkpoint ödülü).
+	Result: "Victory" | "Defeat" | "Complete" | "Escaped" | "Fallen",
+	EndlessWave: number?, -- Endless Night'ta ulaşılan dalga (Escaped / Fallen)
+	Multiplier: number?, -- uygulanan ödül çarpanı (Escaped / Fallen)
 	Time: number, -- sn
 	Kills: number, -- takımın öldürdüğü mob + boss
 	Level: number, -- takım seviyesi

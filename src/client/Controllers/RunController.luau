@@ -47,8 +47,9 @@ local watched: Player? = nil
 local watchConnection: RBXScriptConnection? = nil
 
 -- İzleme ---------------------------------------------------------------------------------
+-- Ölüp izleyici olan (Endless Night portalından çıkan izlemez: sonuç ekranındadır).
 local function isOut(): boolean
-	return localPlayer:GetAttribute("OutOfRun") == true
+	return localPlayer:GetAttribute("OutOfRun") == true and localPlayer:GetAttribute("Escaped") ~= true
 end
 
 -- İzlenebilecekler: run'da olan (OutOfRun değil) ve karakteri canlı diğer oyuncular.
@@ -153,10 +154,15 @@ local function showResult(summary: any)
 	end
 	lastSummary = summary
 	-- Complete: yeni oyuncu rehberinin kısa ilk run'ı süresinde bitti (başarı sayılır).
-	local victory = summary.Result == "Victory" or summary.Result == "Complete"
-	resultTitle.Text = Text.Get(
-		if summary.Result == "Complete" then "UI.Run.Complete" elseif victory then "UI.Run.Victory" else "UI.Run.Defeat"
-	)
+	-- Endless Night: Escaped (portaldan çıktı) ve Fallen (düştü) de zaferden sonra gelir.
+	local victory = summary.Result ~= "Defeat"
+	local titles: { [string]: string } = {
+		Complete = "UI.Run.Complete",
+		Victory = "UI.Run.Victory",
+		Escaped = "UI.Run.Escaped",
+		Fallen = "UI.Run.Fallen",
+	}
+	resultTitle.Text = Text.Get(titles[summary.Result] or "UI.Run.Defeat")
 	resultTitle.TextColor3 = if victory then Color3.fromRGB(255, 215, 90) else Color3.fromRGB(230, 90, 90)
 	local lines = {
 		Text.Format("UI.Run.Difficulty", difficultyName(summary.Difficulty)),
@@ -165,6 +171,9 @@ local function showResult(summary: any)
 		Text.Format("UI.Run.Level", tonumber(summary.Level) or 1),
 		Text.Format("UI.Run.Gold", tonumber(summary.Gold) or 0),
 	}
+	if type(summary.EndlessWave) == "number" then
+		table.insert(lines, 2, Text.Format("UI.Run.Endless", summary.EndlessWave, tonumber(summary.Multiplier) or 1))
+	end
 	if type(summary.Chests) == "table" then
 		local parts = {}
 		for _, id in Chests.Order() do
@@ -422,6 +431,7 @@ function RunController:Init()
 		updateSpectate()
 	end)
 	localPlayer:GetAttributeChangedSignal("OutOfRun"):Connect(updateSpectate)
+	localPlayer:GetAttributeChangedSignal("Escaped"):Connect(updateSpectate)
 	-- Yeni karakter (diriltme) gelince kamera kendisine döner.
 	localPlayer.CharacterAdded:Connect(function()
 		task.defer(updateSpectate)
