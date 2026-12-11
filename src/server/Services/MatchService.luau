@@ -87,6 +87,7 @@ local endlessWave = 0
 local checkpoints = 0
 local snapshots: { [Player]: Snapshot } = {} -- son checkpoint'teki ödül (düşerse bu verilir)
 local finished: { [Player]: boolean } = {} -- portaldan çıktı, ödülünü aldı
+local reviving: { [Player]: boolean } = {} -- diriltme sürüyor (karakteri kendisi yerleştirir)
 local leaving: { [Player]: boolean } = {} -- lobiye teleportu başladı (tekrar teleport edilmez)
 local unlockedFor: { [Player]: string } = {} -- ana boss yenilince açılan mod (sonuç ekranı için)
 local portal: BasePart? = nil
@@ -248,15 +249,41 @@ local function moveToArena(player: Player, index: number)
 	local target = if spawnPart
 		then CFrame.new(spawnPart.Position + Vector3.new(offset, spawnPart.Size.Y / 2 + 3, 0))
 		else CFrame.new(offset, 4, 0)
-	shield(character, SETTINGS.SpawnShieldTime)
 	pcall(function()
 		player:RequestStreamAroundAsync(target.Position, SETTINGS.SpawnShieldTime)
 	end)
-	if player.Character ~= character or character.Parent == nil then
+	-- Beklerken karakter yenilenmiş olabilir (Roblox'un kendi yüklemesi): güncel karakteri taşı.
+	local current = player.Character
+	if current == nil or current.Parent == nil then
 		return
 	end
+	shield(current, SETTINGS.SpawnShieldTime)
+	current:SetAttribute("SwarmPlaced", true)
 	SecurityService:AllowTeleport(player)
-	character:PivotTo(target)
+	current:PivotTo(target)
+end
+
+-- Run sürerken kodun yerleştirmediği karakter (ör. run başlarken Roblox'un otomatik yüklediği
+-- ikinci karakter lobinin doğma noktasına düşer) arenaya alınır. Arenaya koyan ve diriltme
+-- karaktere "SwarmPlaced" niteliği yazar.
+local function watchSpawn(player: Player)
+	player.CharacterAdded:Connect(function(character)
+		task.delay(1, function()
+			if
+				not SwarmService.Running
+				or ended
+				or reviving[player]
+				or finished[player]
+				or player:GetAttribute("OutOfRun") == true
+				or player.Character ~= character
+				or character:GetAttribute("SwarmPlaced") == true
+			then
+				return
+			end
+			warn(`[Match] {player.Name} arenanın dışında doğdu, arenaya alınıyor`)
+			moveToArena(player, table.find(Players:GetPlayers(), player) or 1)
+		end)
+	end)
 end
 
 local function hidePortal()
@@ -954,7 +981,6 @@ end
 -- Diriltme (iş planı F3-8): oyuncuyu run'a geri alır, yaşayan bir takım arkadaşının yanında doğurur.
 -- Ölen oyuncu ReviveRequest gönderir: diriltme taşı varsa biri harcanır, yoksa taşın satın alma
 -- penceresi açılır (Config/Shop ReviveProduct). Taş ölüyken alınırsa makbuz işlenir işlenmez kullanılır.
-local reviving: { [Player]: boolean } = {}
 
 local function revive(player: Player): boolean
 	if
@@ -993,6 +1019,7 @@ local function revive(player: Player): boolean
 		SecurityService:AllowTeleport(player)
 		character:PivotTo(anchor * CFrame.new(4, 0, 0))
 		shield(character, SETTINGS.ReviveShieldTime)
+		character:SetAttribute("SwarmPlaced", true)
 	end
 	reviving[player] = nil
 	print(`[Match] {player.Name} dirildi`)
@@ -1152,6 +1179,10 @@ function MatchService:Start()
 		task.defer(onPlayersChanged)
 		task.defer(checkDefeat)
 	end)
+	for _, player in Players:GetPlayers() do
+		watchSpawn(player)
+	end
+	Players.PlayerAdded:Connect(watchSpawn)
 	if ServerRole.Get() == "Run" then
 		activate()
 	end
