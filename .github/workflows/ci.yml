@@ -11,17 +11,36 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Kurulum betiği GitHub API'sine gider; kimliksiz istekler sınıra takılıp 403 alabiliyor.
+      # Betik GITHUB_PAT varsa onunla istek atar. Geçici ağ hatalarına karşı 3 kez denenir.
       - name: Rokit kur
-        # Kurulum betiği GitHub API'sine gider; kimliksiz istekler sınıra takılıp 403 alabiliyor.
-        # Betik GITHUB_PAT varsa onunla istek atar.
         run: |
-          curl -sSf https://raw.githubusercontent.com/rojo-rbx/rokit/main/scripts/install.sh | bash
+          for attempt in 1 2 3; do
+            if curl -sSf --retry 3 --retry-delay 5 https://raw.githubusercontent.com/rojo-rbx/rokit/main/scripts/install.sh | bash; then
+              break
+            fi
+            if [ "$attempt" = 3 ]; then
+              exit 1
+            fi
+            echo "Rokit kurulumu başarısız, tekrar deneniyor ($attempt/3)"
+            sleep $((attempt * 10))
+          done
           echo "$HOME/.rokit/bin" >> "$GITHUB_PATH"
         env:
           GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Araçları kur
-        run: rokit install --no-trust-check
+        run: |
+          for attempt in 1 2 3; do
+            if rokit install --no-trust-check; then
+              break
+            fi
+            if [ "$attempt" = 3 ]; then
+              exit 1
+            fi
+            echo "Araç kurulumu başarısız, tekrar deneniyor ($attempt/3)"
+            sleep $((attempt * 10))
+          done
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
