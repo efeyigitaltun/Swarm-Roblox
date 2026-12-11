@@ -33,7 +33,8 @@ src/
       Visuals.luau         istemcinin çizebildiği mermi/efekt görsel adları (Kişi 3 ile sözleşme)
       Progression.luau     XP eğrisi, kart seçimi, kart nadirliği ve Luck etkisi
       Difficulty.luau      zorluk modları (Easy/Normal/Hard/Insane çarpanları; sırayla açılır)
-    Progression/           CardRarity (Luck'a göre nadirlik çekme, oranlar), Difficulty (mod açılma kuralı)
+      Gacha.luau           Soul roll: banner'lar, nadirlik ağırlıkları, pity, roll maliyeti, kopya shard'ı
+    Progression/           CardRarity (Luck'a göre nadirlik çekme, oranlar), Difficulty (mod açılma kuralı), Gacha (Soul roll, pity, gösterilen oranlar)
     Stats/                 StatCalculator (taban + kaynaklar, tavanlarla)
     Localization/          Strings (anahtar -> görünen metin), Text.Get / Text.Format
       PlayerStats.luau     oyuncu taban statları

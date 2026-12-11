@@ -245,7 +245,7 @@ local function endRun(result: "Victory" | "Defeat")
 		)
 		if data then
 			data.Gold += gold
-			DataService:PublishGold(player)
+			DataService:PublishCurrency(player)
 			Analytics.GoldSource(
 				player,
 				gold,

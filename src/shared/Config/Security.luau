@@ -9,6 +9,7 @@ local settings: Types.SecuritySettings = {
 		CardPick = { Rate = 2, Burst = 4 }, -- kart seçimi: seviye başına 1
 		PartyRequest = { Rate = 3, Burst = 8 }, -- parti düğmeleri (PartyService ayrıca sınırlar)
 		ReviveRequest = { Rate = 1, Burst = 2 }, -- diriltme (şimdilik test düğmesi)
+		RollRequest = { Rate = 2, Burst = 4 }, -- Soul roll (çoklu roll tek istek)
 	},
 	ViolationWindow = 60,
 	KickAfterViolations = 300,
