@@ -13,10 +13,10 @@ local config: Types.WeaponConfig = {
 	MaxLevel = 5,
 	Levels = {
 		{ Damage = 8, Cooldown = 1.2, Projectiles = 1, Range = 40, Pierce = 1, ProjectileSpeed = 80 },
-		{ Damage = 10, Cooldown = 1.1, Projectiles = 2, Range = 40, Pierce = 1, ProjectileSpeed = 80 },
-		{ Damage = 12, Cooldown = 1.0, Projectiles = 2, Range = 45, Pierce = 2, ProjectileSpeed = 90 },
-		{ Damage = 14, Cooldown = 0.9, Projectiles = 3, Range = 45, Pierce = 2, ProjectileSpeed = 90 },
-		{ Damage = 17, Cooldown = 0.8, Projectiles = 3, Range = 50, Pierce = 3, ProjectileSpeed = 100 },
+		{ Damage = 10, Cooldown = 1.15, Projectiles = 2, Range = 40, Pierce = 1, ProjectileSpeed = 80 },
+		{ Damage = 12, Cooldown = 1.1, Projectiles = 2, Range = 45, Pierce = 2, ProjectileSpeed = 90 },
+		{ Damage = 14, Cooldown = 1.05, Projectiles = 3, Range = 45, Pierce = 2, ProjectileSpeed = 90 },
+		{ Damage = 17, Cooldown = 1.0, Projectiles = 3, Range = 50, Pierce = 2, ProjectileSpeed = 100 },
 	},
 	EvolvesInto = "weapon_kunai_storm",
 }

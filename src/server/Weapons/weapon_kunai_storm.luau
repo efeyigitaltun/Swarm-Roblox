@@ -1,5 +1,6 @@
 --!strict
--- ÖRNEK evrim silahı: oyuncunun etrafına her yöne kunai yağdırır, hedef gerektirmez.
+-- Kunai evosu: oyuncunun etrafına her yöne kunai yağdırır, hedef gerektirmez. Yelpaze, varsa en yakın
+-- düşmana hizalanır (bir kunai doğrudan ona gider), böylece tek hedefte de evosuz Kunai'den zayıf kalmaz.
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local WeaponBase = require(ServerScriptService.Server.Core.WeaponBase)
@@ -15,7 +16,14 @@ return WeaponBase.define({
 		end
 		local count = level.Projectiles + (stats.ProjectileCount or 0)
 		local damage = level.Damage -- taban hasar; Damage statı ve krit vuruşta DealDamage'de
-		local offset = ctx.Now() -- her atışta yelpazeyi biraz döndür
+		local offset = ctx.Now() -- hedef yoksa yelpaze her atışta biraz döner
+		local nearest = ctx.FindNearestMob(origin, level.Range)
+		if nearest then
+			local dx, dz = nearest.Position.X - origin.X, nearest.Position.Z - origin.Z
+			if dx * dx + dz * dz > 1e-6 then
+				offset = math.atan2(dz, dx) -- i = count olan kunai tam bu açıya gider
+			end
+		end
 		for i = 1, count do
 			local angle = offset + (i / count) * math.pi * 2
 			ctx.SpawnProjectile({
