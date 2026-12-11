@@ -111,6 +111,7 @@ return {
 	["UI.Spectate.Next"] = ">",
 	["UI.Spectate.Revive"] = "Diril ({0} taş)",
 	["UI.Spectate.ReviveBuy"] = "Diriltme taşı al",
+	["UI.Spectate.Countdown"] = "Takım düştü! {0} sn içinde dirilmezsen run biter",
 	["UI.Party.Title"] = "Parti",
 	["UI.Party.Solo"] = "Tek başınasın",
 	["UI.Party.Leader"] = "{0} (lider)",

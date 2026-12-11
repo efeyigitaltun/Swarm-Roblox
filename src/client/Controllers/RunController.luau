@@ -328,6 +328,28 @@ local function bind()
 	end
 	localPlayer:GetAttributeChangedSignal("ReviveStones"):Connect(updateRevive)
 	updateRevive()
+
+	-- Herkes düşünce: "Takım düştü! 8 sn içinde dirilmezsen run biter" geri sayımı (sunucu "DefeatAt").
+	local deadLabel = get(gui, "SpectateFrame/DeadLabel") :: TextLabel
+	local countdownToken = 0
+	local function updateCountdown()
+		countdownToken += 1
+		local token = countdownToken
+		local defeatAt = ReplicatedStorage:GetAttribute("DefeatAt")
+		if type(defeatAt) ~= "number" then
+			deadLabel.Text = Text.Get("UI.Spectate.Dead")
+			return
+		end
+		task.spawn(function()
+			while token == countdownToken do
+				local left = math.max(0, math.ceil(defeatAt - workspace:GetServerTimeNow()))
+				deadLabel.Text = Text.Format("UI.Spectate.Countdown", left)
+				task.wait(0.25)
+			end
+		end)
+	end
+	ReplicatedStorage:GetAttributeChangedSignal("DefeatAt"):Connect(updateCountdown)
+	updateCountdown()
 	local prevButton = get(gui, "SpectateFrame/PrevButton") :: GuiButton
 	local nextButton = get(gui, "SpectateFrame/NextButton") :: GuiButton
 	prevButton.Activated:Connect(function()
@@ -355,6 +377,7 @@ function RunController.GetState(_self: typeof(RunController)): { [string]: any }
 		Watching = watchingLabel.Text,
 		ReviveVisible = reviveButton.Visible,
 		ReviveText = if reviveButton:IsA("TextButton") then reviveButton.Text else "",
+		DeadText = (spectateFrame:FindFirstChild("DeadLabel") :: TextLabel).Text,
 		CameraSubject = (function()
 			local subject = workspace.CurrentCamera.CameraSubject
 			local model = subject and subject.Parent

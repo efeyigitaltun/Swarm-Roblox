@@ -150,8 +150,18 @@ local function publish(waiting: boolean)
 	ReplicatedStorage:SetAttribute("RunExpected", expected)
 end
 
+-- Herkes düşünce ReviveWindow sn beklenir (ReplicatedStorage "DefeatAt" = bitiş anı, sunucu saati);
+-- bu sürede biri dirilirse (taşla ya da satın alarak) run sürer, yoksa yenilgi (checkDefeat).
+local defeatToken = 0
+
+local function clearDefeatTimer()
+	defeatToken += 1
+	ReplicatedStorage:SetAttribute("DefeatAt", nil)
+end
+
 local function startRun()
 	waitToken += 1
+	clearDefeatTimer()
 	publish(false)
 	if not SwarmService.Running and not starting then
 		starting = true
@@ -245,6 +255,7 @@ local function endRun(result: "Victory" | "Defeat")
 	if ended or not SwarmService.Running then
 		return
 	end
+	clearDefeatTimer()
 	creditRounds() -- run tam raund sınırında bittiyse o raund da sayılır
 	ended = true
 	local time = SwarmService:GetRunTime()
@@ -357,22 +368,48 @@ local function onMobKilled(mob: Types.Mob)
 end
 
 -- Run'da hayatta kimse kalmadıysa yenilgi.
+local function anyoneInRun(): boolean
+	for _, player in Players:GetPlayers() do
+		if SwarmService:IsInRun(player) then
+			return true
+		end
+	end
+	return false
+end
+
 local function checkDefeat()
 	if ended or not SwarmService.Running then
 		return
 	end
-	for _, player in Players:GetPlayers() do
-		if SwarmService:IsInRun(player) then
-			return
+	if anyoneInRun() then
+		if ReplicatedStorage:GetAttribute("DefeatAt") ~= nil then
+			clearDefeatTimer()
 		end
+		return
 	end
 	-- Studio: tek kişiyle diriltmeyi denemek için yenilgi kapatılabilir.
 	if RunService:IsStudio() and workspace:GetAttribute("SwarmNoDefeat") == true then
 		return
 	end
-	if #Players:GetPlayers() > 0 then
-		endRun("Defeat")
+	if #Players:GetPlayers() == 0 or ReplicatedStorage:GetAttribute("DefeatAt") ~= nil then
+		return
 	end
+	if SETTINGS.ReviveWindow <= 0 then
+		endRun("Defeat")
+		return
+	end
+	defeatToken += 1
+	local token = defeatToken
+	ReplicatedStorage:SetAttribute("DefeatAt", workspace:GetServerTimeNow() + SETTINGS.ReviveWindow)
+	task.delay(SETTINGS.ReviveWindow, function()
+		if token ~= defeatToken then
+			return
+		end
+		ReplicatedStorage:SetAttribute("DefeatAt", nil)
+		if not ended and SwarmService.Running and not anyoneInRun() and #Players:GetPlayers() > 0 then
+			endRun("Defeat")
+		end
+	end)
 end
 
 -- Oyuncunun run'a başladığı silah: profilde kuşandığı (sahip olduğu) silah.
@@ -466,11 +503,11 @@ local function revive(player: Player): boolean
 		end
 	end
 	if anchor == nil then
-		-- Hayatta kimse yoksa run zaten bitiyor (Studio'da SwarmNoDefeat ile başlangıç noktası).
-		if not (RunService:IsStudio() and workspace:GetAttribute("SwarmNoDefeat") == true) then
-			return false
-		end
-		anchor = CFrame.new(-4, 4, 0)
+		-- Herkes düşmüş (diriltme süresi): düştüğü yerde dirilir.
+		local oldRoot = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+		anchor = if oldRoot and oldRoot:IsA("BasePart")
+			then oldRoot.CFrame * CFrame.new(-4, 0, 0)
+			else CFrame.new(-4, 4, 0)
 	end
 	reviving[player] = true
 	SwarmService:Revive(player)
@@ -488,6 +525,7 @@ local function revive(player: Player): boolean
 	end
 	reviving[player] = nil
 	print(`[Match] {player.Name} dirildi`)
+	checkDefeat() -- bekleyen yenilgi sayacını iptal eder
 	return true
 end
 

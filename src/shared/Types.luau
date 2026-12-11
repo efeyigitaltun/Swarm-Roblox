@@ -285,6 +285,7 @@ export type LobbySettings = {
 	PartyRequestWindow: number,
 	ResultScreenTime: number, -- run sunucusu: run bitince sonuç ekranı bu kadar sn kalır, sonra lobiye dönülür
 	ReviveShieldTime: number, -- sn; dirilen oyuncu bu süre hasar almaz (ForceField)
+	ReviveWindow: number, -- sn; herkes düşünce yenilgiden önce diriltme için beklenen süre (0 = hemen biter)
 }
 
 -- Hesap / profil başlangıç değerleri (Config/Account).
