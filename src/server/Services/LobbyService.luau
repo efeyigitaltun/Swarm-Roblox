@@ -366,8 +366,9 @@ local function quickJoin(player: Player)
 		local angle = math.random() * math.pi * 2
 		local offset = Vector3.new(math.cos(angle), 0, math.sin(angle)) * SETTINGS.PortalRadius * 0.4
 		armed[player] = best -- hızlı katıl zaten bir seçim: ayrıca "Katıl"a basmak gerekmez
-		SecurityService:AllowTeleport(player)
-		character:PivotTo(CFrame.new(best.Position + offset + Vector3.new(0, 3, 0)))
+		local spot = best.Position + offset + Vector3.new(0, 3, 0)
+		SecurityService:AllowTeleport(player, spot)
+		character:PivotTo(CFrame.new(spot))
 	end
 end
 
@@ -390,8 +391,9 @@ function LobbyService.SendToPortal(_self: typeof(LobbyService), player: Player, 
 			and canEnter(portal, group)
 		then
 			armed[player] = portal
-			SecurityService:AllowTeleport(player)
-			character:PivotTo(CFrame.new(portal.Position + Vector3.new(0, 3, 0)))
+			local spot = portal.Position + Vector3.new(0, 3, 0)
+			SecurityService:AllowTeleport(player, spot)
+			character:PivotTo(CFrame.new(spot))
 			return true
 		end
 	end

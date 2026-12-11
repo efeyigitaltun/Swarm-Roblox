@@ -373,6 +373,10 @@ export type SecuritySettings = {
 	SpeedSlack: number, -- stud; her kontrolde ek pay
 	SpeedStrikes: number, -- art arda bu kadar aşımda oyuncu son geçerli yerine geri alınır
 	TeleportDistance: number, -- stud; izinden bu kadar fazla tek sıçrama ışınlanmadır, hemen geri alınır
+	-- sn; sunucu oyuncuyu ışınlayınca istemcinin yeni yeri kabul etmesi için beklenen süre. Bu sürede
+	-- istemciden gelen eski konum (gecikme) geçerli sayılmaz; süre dolunca oyuncu hedefe yeniden konur.
+	TeleportGrace: number,
+	TeleportRetries: number, -- istemci hedefi kabul etmezse en fazla kaç kez yeniden konur
 	-- Test paneli (bedava sandık, bilet, altın, parça): Studio'da herkese, yayınlanmış oyunda sadece
 	-- oyunun sahibine ve bu listedeki UserId'lere açık. Kapalı alfadan önce liste boşaltılır.
 	TesterUserIds: { number },

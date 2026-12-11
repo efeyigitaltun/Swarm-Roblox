@@ -26,7 +26,15 @@ local SecurityService = {
 }
 
 type Bucket = { Tokens: number, Last: number }
-type Motion = { Last: Vector3?, Valid: Vector3?, Time: number, Strikes: number }
+type Motion = {
+	Last: Vector3?,
+	Valid: Vector3?,
+	Time: number,
+	Strikes: number,
+	Target: Vector3?, -- sunucunun ışınladığı yer; istemci kabul edene kadar dolu
+	GraceUntil: number?,
+	Retries: number?,
+}
 
 local buckets: { [Player]: { [string]: Bucket } } = {}
 local violations: { [Player]: { number } } = {}
@@ -110,8 +118,25 @@ function SecurityService.Guard(
 end
 
 -- Sunucunun kendisi oyuncuyu ışınladı: hız kontrolü yeni yerden başlar.
-function SecurityService.AllowTeleport(_self: typeof(SecurityService), player: Player)
-	motion[player] = nil
+-- target verilirse: karakteri istemci yönettiği için ışınlanma istemciye gecikmeyle ulaşır ve o arada
+-- istemci eski konumu göndermeye devam eder. Bu eski konum "son geçerli yer" sayılırsa hız kontrolü
+-- oyuncuyu ışınlandığı yerden eski yerine geri atar (run başında lobiye düşme). Bu yüzden
+-- TeleportGrace boyunca hedefin uzağındaki konumlar yok sayılır; istemci hâlâ kabul etmediyse
+-- oyuncu hedefe yeniden konur.
+function SecurityService.AllowTeleport(_self: typeof(SecurityService), player: Player, target: Vector3?)
+	if target == nil then
+		motion[player] = nil
+		return
+	end
+	motion[player] = {
+		Last = target,
+		Valid = target,
+		Time = os.clock(),
+		Strikes = 0,
+		Target = target,
+		GraceUntil = os.clock() + SETTINGS.TeleportGrace,
+		Retries = 0,
+	}
 end
 
 -- Test ve hata ayıklama için sayaçlar.
@@ -135,6 +160,28 @@ local function checkSpeed(player: Player, now: number)
 	end
 	local position = root.Position
 	local state = motion[player]
+	local target = state and state.Target
+	if state and target then
+		local dx, dz = position.X - target.X, position.Z - target.Z
+		if dx * dx + dz * dz <= SETTINGS.TeleportDistance * SETTINGS.TeleportDistance then
+			-- İstemci ışınlanmayı kabul etti: kontrol buradan devam eder.
+			state.Target, state.GraceUntil = nil, nil
+			state.Last, state.Valid, state.Time, state.Strikes = position, position, now, 0
+		elseif now >= (state.GraceUntil or 0) then
+			local retries = (state.Retries or 0) + 1
+			if retries > SETTINGS.TeleportRetries then
+				-- Vazgeç: oyuncu nerede ise oradan devam (sonsuz döngüye girmesin).
+				warn(`[Security] {player.Name} ışınlanmayı kabul etmedi, bulunduğu yerden devam`)
+				state.Target, state.GraceUntil = nil, nil
+				state.Last, state.Valid, state.Time, state.Strikes = position, position, now, 0
+			else
+				state.Retries = retries
+				state.GraceUntil = now + SETTINGS.TeleportGrace
+				character:PivotTo(CFrame.new(target) * root.CFrame.Rotation)
+			end
+		end
+		return
+	end
 	if state == nil or state.Last == nil then
 		motion[player] = { Last = position, Valid = position, Time = now, Strikes = 0 }
 		return
