@@ -334,7 +334,14 @@ local function showNotice(key: any, ...: any)
 	if type(key) ~= "string" or string.sub(key, 1, 10) ~= "UI.Notice." then
 		return
 	end
-	noticeLabel.Text = Text.Format(key, ...)
+	-- Metin argümanları da anahtar olabilir ("Rarity.Rare" -> "Nadir"); anahtar değilse kendisi kalır.
+	local args = table.pack(...)
+	for i = 1, args.n do
+		if type(args[i]) == "string" then
+			args[i] = Text.Get(args[i])
+		end
+	end
+	noticeLabel.Text = Text.Format(key, table.unpack(args, 1, args.n))
 	noticeLabel.Visible = true
 	noticeToken += 1
 	local token = noticeToken

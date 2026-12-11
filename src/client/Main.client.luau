@@ -7,6 +7,7 @@ local CONTROLLER_ORDER = {
 	"UIController",
 	"PartyController",
 	"GachaController",
+	"SoulController",
 	"RunController",
 	"MobRenderer",
 	"ProjectileRenderer",
