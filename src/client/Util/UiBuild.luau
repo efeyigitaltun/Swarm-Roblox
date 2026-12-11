@@ -170,4 +170,65 @@ function UiBuild.fitHeight(frame: GuiObject)
 	end
 end
 
+-- İsteğe bağlı ölçek/yerleşim (Kişi 3 şablonu): RootFrame > UIScale tasarımı ekran yüksekliğine
+-- ölçekler (ScreenGui "DesignHeight" niteliği). Kısa ekranda ("PhoneMaxHeight" altı) parçaların
+-- Phone* nitelikleri (PhonePosition, PhoneSize, PhoneAnchorPoint, PhoneTextSize, PhoneVisible)
+-- uygulanır ve ölçek "PhoneDesignHeight"a göre hesaplanır. Sadece ekran boyutu değişince çalışır.
+local PHONE_PROPS = {
+	PhonePosition = "Position",
+	PhoneSize = "Size",
+	PhoneAnchorPoint = "AnchorPoint",
+	PhoneTextSize = "TextSize",
+	PhoneVisible = "Visible",
+}
+
+function UiBuild.bindLayout(gui: ScreenGui)
+	local root = gui:FindFirstChild("RootFrame")
+	local scaler = root and root:FindFirstChildOfClass("UIScale")
+	local designHeight = gui:GetAttribute("DesignHeight")
+	if not (root and root:IsA("GuiObject") and scaler and typeof(designHeight) == "number") then
+		return
+	end
+	local phoneHeight = gui:GetAttribute("PhoneDesignHeight")
+	local phoneMax = gui:GetAttribute("PhoneMaxHeight")
+
+	-- Phone* niteliği olan her parçanın PC değerleri bir kez saklanır.
+	local entries: { { object: Instance, pc: { [string]: any }, phone: { [string]: any } } } = {}
+	for _, object in root:GetDescendants() do
+		local pc, phone = {}, {}
+		local found = false
+		for attribute, property in PHONE_PROPS do
+			local value = object:GetAttribute(attribute)
+			if value ~= nil then
+				pc[property] = (object :: any)[property]
+				phone[property] = value
+				found = true
+			end
+		end
+		if found then
+			table.insert(entries, { object = object, pc = pc, phone = phone })
+		end
+	end
+
+	local camera = workspace.CurrentCamera
+	local lastPhone: boolean? = nil
+	local function apply()
+		local viewport = camera.ViewportSize
+		local isPhone = typeof(phoneHeight) == "number" and typeof(phoneMax) == "number" and viewport.Y <= phoneMax
+		local scale = viewport.Y / (if isPhone then phoneHeight else designHeight)
+		scaler.Scale = scale
+		root.Size = UDim2.fromScale(1 / scale, 1 / scale)
+		if isPhone ~= lastPhone then
+			lastPhone = isPhone
+			for _, entry in entries do
+				for property, value in (if isPhone then entry.phone else entry.pc) do
+					(entry.object :: any)[property] = value
+				end
+			end
+		end
+	end
+	camera:GetPropertyChangedSignal("ViewportSize"):Connect(apply)
+	apply()
+end
+
 return UiBuild

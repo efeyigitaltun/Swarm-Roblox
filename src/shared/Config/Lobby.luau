@@ -26,6 +26,9 @@ local settings: Types.LobbySettings = {
 	ReviveShieldTime = 3,
 	-- Herkes düşünce run hemen bitmez: bu kadar sn içinde biri dirilirse devam eder (tek kişilik run'da da).
 	ReviveWindow = 8,
+	-- Run arenası: haritadaki bu adlı parça (ör. Workspace.Map.EndlessKeep.Spawns.PlayerSpawn). Run başında
+	-- oyuncular buraya konur; lobide doğulmasın diye SpawnLocation ise kapatılır. Yoksa dünya merkezi.
+	RunSpawnName = "PlayerSpawn",
 }
 
 return settings

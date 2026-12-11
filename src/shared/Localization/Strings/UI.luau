@@ -1,7 +1,7 @@
 --!strict
 -- Arayüz metinleri (UI.*) ve banner adları (Gacha.*).
 return {
-	["UI.Hud.Level"] = "Level {0}",
+	["UI.Hud.Level"] = "{0} lvl",
 	["UI.Hud.Gold"] = "Gold: {0}",
 	["UI.CardPick.Title"] = "Level up! Choose a card",
 	["UI.CardPick.Timer"] = "{0}s",
@@ -101,6 +101,7 @@ return {
 	["UI.Run.Level"] = "Level: {0}",
 	["UI.Run.Gold"] = "Gold: +{0}",
 	["UI.Run.Chests"] = "Chests: {0}",
+	["UI.Run.Reward"] = "REWARD",
 	["UI.Run.Returning"] = "Returning to the lobby in {0}s",
 	["UI.Run.Difficulty"] = "Difficulty: {0}",
 	["UI.Run.Unlocked"] = "New difficulty unlocked: {0}!",

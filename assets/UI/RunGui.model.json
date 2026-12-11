@@ -1,0 +1,1222 @@
+{
+	"className": "ScreenGui",
+	"attributes": {
+		"DesignHeight": 1080,
+		"PhoneDesignHeight": 390,
+		"PhoneMaxHeight": 500
+	},
+	"properties": {
+		"ResetOnSpawn": false,
+		"IgnoreGuiInset": true,
+		"ScreenInsets": "None",
+		"ZIndexBehavior": "Sibling",
+		"DisplayOrder": 5
+	},
+	"children": [
+		{
+			"name": "RootFrame",
+			"className": "Frame",
+			"properties": {
+				"BackgroundTransparency": 1,
+				"BorderSizePixel": 0,
+				"Size": {
+					"UDim2": [
+						[
+							1,
+							0
+						],
+						[
+							1,
+							0
+						]
+					]
+				}
+			},
+			"children": [
+				{
+					"name": "UIScale",
+					"className": "UIScale",
+					"properties": {
+						"Scale": 1
+					}
+				},
+				{
+					"name": "BossFrame",
+					"className": "Frame",
+					"properties": {
+						"BackgroundTransparency": 1,
+						"BorderSizePixel": 0,
+						"AnchorPoint": [
+							0.5,
+							0
+						],
+						"Position": {
+							"UDim2": [
+								[
+									0.5,
+									0
+								],
+								[
+									0,
+									80
+								]
+							]
+						},
+						"Size": {
+							"UDim2": [
+								[
+									0,
+									720
+								],
+								[
+									0,
+									62
+								]
+							]
+						},
+						"Visible": false
+					},
+					"children": [
+						{
+							"name": "BossNameLabel",
+							"className": "TextLabel",
+							"properties": {
+								"BackgroundTransparency": 1,
+								"BorderSizePixel": 0,
+								"FontFace": {
+									"Font": {
+										"family": "rbxasset://fonts/families/Bangers.json",
+										"weight": "Regular",
+										"style": "Normal"
+									}
+								},
+								"TextColor3": [
+									1,
+									0.8941176470588236,
+									0.6039215686274509
+								],
+								"TextSize": 32,
+								"Text": "",
+								"Size": {
+									"UDim2": [
+										[
+											1,
+											0
+										],
+										[
+											0.5,
+											0
+										]
+									]
+								},
+								"TextStrokeColor3": [
+									0.49411764705882355,
+									0.22745098039215686,
+									0.6588235294117647
+								],
+								"TextStrokeTransparency": 0.1
+							},
+							"children": [],
+							"attributes": {
+								"PhoneTextSize": 19
+							}
+						},
+						{
+							"name": "BossBarFrame",
+							"className": "Frame",
+							"properties": {
+								"BackgroundTransparency": 0,
+								"BorderSizePixel": 0,
+								"BackgroundColor3": [
+									0.11764705882352941,
+									0.11764705882352941,
+									0.13333333333333333
+								],
+								"ClipsDescendants": true,
+								"Position": {
+									"UDim2": [
+										[
+											0,
+											0
+										],
+										[
+											0.56,
+											0
+										]
+									]
+								},
+								"Size": {
+									"UDim2": [
+										[
+											1,
+											0
+										],
+										[
+											0.44,
+											0
+										]
+									]
+								}
+							},
+							"children": [
+								{
+									"name": "UICorner",
+									"className": "UICorner",
+									"properties": {
+										"CornerRadius": {
+											"UDim": [
+												0,
+												6
+											]
+										}
+									}
+								},
+								{
+									"name": "UIStroke",
+									"className": "UIStroke",
+									"properties": {
+										"Color": {
+											"Color3": [
+												0.49411764705882355,
+												0.22745098039215686,
+												0.6588235294117647
+											]
+										},
+										"Thickness": 2,
+										"Transparency": 0,
+										"ApplyStrokeMode": "Border"
+									}
+								},
+								{
+									"name": "BossFillFrame",
+									"className": "Frame",
+									"properties": {
+										"BackgroundTransparency": 0,
+										"BorderSizePixel": 0,
+										"BackgroundColor3": [
+											0.8313725490196079,
+											0.0784313725490196,
+											0.23529411764705882
+										],
+										"Size": {
+											"UDim2": [
+												[
+													1,
+													0
+												],
+												[
+													1,
+													0
+												]
+											]
+										}
+									},
+									"children": [
+										{
+											"name": "UICorner",
+											"className": "UICorner",
+											"properties": {
+												"CornerRadius": {
+													"UDim": [
+														0,
+														6
+													]
+												}
+											}
+										}
+									]
+								}
+							]
+						}
+					],
+					"attributes": {
+						"PhonePosition": {
+							"UDim2": [
+								[
+									0.5,
+									0
+								],
+								[
+									0,
+									42
+								]
+							]
+						},
+						"PhoneSize": {
+							"UDim2": [
+								[
+									0,
+									380
+								],
+								[
+									0,
+									40
+								]
+							]
+						}
+					}
+				},
+				{
+					"name": "SpectateFrame",
+					"className": "Frame",
+					"properties": {
+						"BackgroundTransparency": 1,
+						"BorderSizePixel": 0,
+						"Size": {
+							"UDim2": [
+								[
+									1,
+									0
+								],
+								[
+									1,
+									0
+								]
+							]
+						},
+						"Visible": false
+					},
+					"children": [
+						{
+							"name": "SpectateBarFrame",
+							"className": "Frame",
+							"properties": {
+								"BackgroundTransparency": 0.08,
+								"BorderSizePixel": 0,
+								"AnchorPoint": [
+									0.5,
+									1
+								],
+								"BackgroundColor3": [
+									0.16470588235294117,
+									0.09803921568627451,
+									0.06274509803921569
+								],
+								"Position": {
+									"UDim2": [
+										[
+											0.5,
+											0
+										],
+										[
+											1,
+											-160
+										]
+									]
+								},
+								"Size": {
+									"UDim2": [
+										[
+											0,
+											640
+										],
+										[
+											0,
+											168
+										]
+									]
+								}
+							},
+							"children": [
+								{
+									"name": "UICorner",
+									"className": "UICorner",
+									"properties": {
+										"CornerRadius": {
+											"UDim": [
+												0,
+												12
+											]
+										}
+									}
+								},
+								{
+									"name": "UIStroke",
+									"className": "UIStroke",
+									"properties": {
+										"Color": {
+											"Color3": [
+												0.5019607843137255,
+												0.11764705882352941,
+												0.08627450980392157
+											]
+										},
+										"Thickness": 2,
+										"Transparency": 0,
+										"ApplyStrokeMode": "Border"
+									}
+								},
+								{
+									"name": "DeadLabel",
+									"className": "TextLabel",
+									"properties": {
+										"BackgroundTransparency": 1,
+										"BorderSizePixel": 0,
+										"FontFace": {
+											"Font": {
+												"family": "rbxasset://fonts/families/Bangers.json",
+												"weight": "Regular",
+												"style": "Normal"
+											}
+										},
+										"TextColor3": [
+											0.8313725490196079,
+											0.0784313725490196,
+											0.23529411764705882
+										],
+										"TextSize": 38,
+										"Text": "",
+										"Position": {
+											"UDim2": [
+												[
+													0.05,
+													0
+												],
+												[
+													0.05,
+													0
+												]
+											]
+										},
+										"Size": {
+											"UDim2": [
+												[
+													0.9,
+													0
+												],
+												[
+													0.28,
+													0
+												]
+											]
+										}
+									},
+									"children": [],
+									"attributes": {
+										"PhoneTextSize": 24
+									}
+								},
+								{
+									"name": "PrevButton",
+									"className": "TextButton",
+									"properties": {
+										"BorderSizePixel": 0,
+										"AutoButtonColor": true,
+										"BackgroundColor3": [
+											0.32941176470588235,
+											0.20392156862745098,
+											0.13333333333333333
+										],
+										"FontFace": {
+											"Font": {
+												"family": "rbxasset://fonts/families/Oswald.json",
+												"weight": "Bold",
+												"style": "Normal"
+											}
+										},
+										"TextColor3": [
+											1,
+											0.8941176470588236,
+											0.6039215686274509
+										],
+										"TextSize": 28,
+										"Text": "",
+										"Position": {
+											"UDim2": [
+												[
+													0.04,
+													0
+												],
+												[
+													0.38,
+													0
+												]
+											]
+										},
+										"Size": {
+											"UDim2": [
+												[
+													0.1,
+													0
+												],
+												[
+													0.27,
+													0
+												]
+											]
+										}
+									},
+									"children": [
+										{
+											"name": "UICorner",
+											"className": "UICorner",
+											"properties": {
+												"CornerRadius": {
+													"UDim": [
+														0,
+														8
+													]
+												}
+											}
+										},
+										{
+											"name": "UIStroke",
+											"className": "UIStroke",
+											"properties": {
+												"Color": {
+													"Color3": [
+														1,
+														0.7529411764705882,
+														0.4
+													]
+												},
+												"Thickness": 2,
+												"Transparency": 0,
+												"ApplyStrokeMode": "Border"
+											}
+										}
+									],
+									"attributes": {
+										"PhoneTextSize": 18
+									}
+								},
+								{
+									"name": "WatchingLabel",
+									"className": "TextLabel",
+									"properties": {
+										"BackgroundTransparency": 1,
+										"BorderSizePixel": 0,
+										"FontFace": {
+											"Font": {
+												"family": "rbxasset://fonts/families/Nunito.json",
+												"weight": "Bold",
+												"style": "Normal"
+											}
+										},
+										"TextColor3": [
+											1,
+											0.8941176470588236,
+											0.6039215686274509
+										],
+										"TextSize": 24,
+										"Text": "",
+										"Position": {
+											"UDim2": [
+												[
+													0.16,
+													0
+												],
+												[
+													0.38,
+													0
+												]
+											]
+										},
+										"Size": {
+											"UDim2": [
+												[
+													0.68,
+													0
+												],
+												[
+													0.27,
+													0
+												]
+											]
+										},
+										"TextTruncate": "AtEnd"
+									},
+									"children": [],
+									"attributes": {
+										"PhoneTextSize": 15
+									}
+								},
+								{
+									"name": "NextButton",
+									"className": "TextButton",
+									"properties": {
+										"BorderSizePixel": 0,
+										"AutoButtonColor": true,
+										"BackgroundColor3": [
+											0.32941176470588235,
+											0.20392156862745098,
+											0.13333333333333333
+										],
+										"FontFace": {
+											"Font": {
+												"family": "rbxasset://fonts/families/Oswald.json",
+												"weight": "Bold",
+												"style": "Normal"
+											}
+										},
+										"TextColor3": [
+											1,
+											0.8941176470588236,
+											0.6039215686274509
+										],
+										"TextSize": 28,
+										"Text": "",
+										"AnchorPoint": [
+											1,
+											0
+										],
+										"Position": {
+											"UDim2": [
+												[
+													0.96,
+													0
+												],
+												[
+													0.38,
+													0
+												]
+											]
+										},
+										"Size": {
+											"UDim2": [
+												[
+													0.1,
+													0
+												],
+												[
+													0.27,
+													0
+												]
+											]
+										}
+									},
+									"children": [
+										{
+											"name": "UICorner",
+											"className": "UICorner",
+											"properties": {
+												"CornerRadius": {
+													"UDim": [
+														0,
+														8
+													]
+												}
+											}
+										},
+										{
+											"name": "UIStroke",
+											"className": "UIStroke",
+											"properties": {
+												"Color": {
+													"Color3": [
+														1,
+														0.7529411764705882,
+														0.4
+													]
+												},
+												"Thickness": 2,
+												"Transparency": 0,
+												"ApplyStrokeMode": "Border"
+											}
+										}
+									],
+									"attributes": {
+										"PhoneTextSize": 18
+									}
+								},
+								{
+									"name": "ReviveButton",
+									"className": "TextButton",
+									"properties": {
+										"BorderSizePixel": 0,
+										"AutoButtonColor": true,
+										"BackgroundColor3": [
+											0.5019607843137255,
+											0.11764705882352941,
+											0.08627450980392157
+										],
+										"FontFace": {
+											"Font": {
+												"family": "rbxasset://fonts/families/Nunito.json",
+												"weight": "Bold",
+												"style": "Normal"
+											}
+										},
+										"TextColor3": [
+											1,
+											0.8941176470588236,
+											0.6039215686274509
+										],
+										"TextSize": 20,
+										"Text": "",
+										"AnchorPoint": [
+											0.5,
+											1
+										],
+										"Position": {
+											"UDim2": [
+												[
+													0.5,
+													0
+												],
+												[
+													0.94,
+													0
+												]
+											]
+										},
+										"Size": {
+											"UDim2": [
+												[
+													0.4,
+													0
+												],
+												[
+													0.22,
+													0
+												]
+											]
+										}
+									},
+									"children": [
+										{
+											"name": "UICorner",
+											"className": "UICorner",
+											"properties": {
+												"CornerRadius": {
+													"UDim": [
+														0,
+														8
+													]
+												}
+											}
+										},
+										{
+											"name": "UIStroke",
+											"className": "UIStroke",
+											"properties": {
+												"Color": {
+													"Color3": [
+														1,
+														0.7529411764705882,
+														0.4
+													]
+												},
+												"Thickness": 2,
+												"Transparency": 0,
+												"ApplyStrokeMode": "Border"
+											}
+										}
+									],
+									"attributes": {
+										"PhoneTextSize": 13
+									}
+								}
+							],
+							"attributes": {
+								"PhonePosition": {
+									"UDim2": [
+										[
+											0.5,
+											0
+										],
+										[
+											1,
+											-26
+										]
+									]
+								},
+								"PhoneSize": {
+									"UDim2": [
+										[
+											0,
+											400
+										],
+										[
+											0,
+											112
+										]
+									]
+								}
+							}
+						}
+					]
+				},
+				{
+					"name": "ResultFrame",
+					"className": "Frame",
+					"properties": {
+						"BackgroundTransparency": 0.35,
+						"BorderSizePixel": 0,
+						"BackgroundColor3": [
+							0,
+							0,
+							0
+						],
+						"Size": {
+							"UDim2": [
+								[
+									1,
+									0
+								],
+								[
+									1,
+									0
+								]
+							]
+						},
+						"Visible": false
+					},
+					"children": [
+						{
+							"name": "ResultPanelFrame",
+							"className": "Frame",
+							"properties": {
+								"BackgroundTransparency": 0.04,
+								"BorderSizePixel": 0,
+								"AnchorPoint": [
+									0.5,
+									0.5
+								],
+								"BackgroundColor3": [
+									0.16470588235294117,
+									0.09803921568627451,
+									0.06274509803921569
+								],
+								"Position": {
+									"UDim2": [
+										[
+											0.5,
+											0
+										],
+										[
+											0.5,
+											0
+										]
+									]
+								},
+								"Size": {
+									"UDim2": [
+										[
+											0,
+											600
+										],
+										[
+											0,
+											600
+										]
+									]
+								}
+							},
+							"children": [
+								{
+									"name": "UICorner",
+									"className": "UICorner",
+									"properties": {
+										"CornerRadius": {
+											"UDim": [
+												0,
+												16
+											]
+										}
+									}
+								},
+								{
+									"name": "UIStroke",
+									"className": "UIStroke",
+									"properties": {
+										"Color": {
+											"Color3": [
+												0.5019607843137255,
+												0.11764705882352941,
+												0.08627450980392157
+											]
+										},
+										"Thickness": 3,
+										"Transparency": 0,
+										"ApplyStrokeMode": "Border"
+									}
+								},
+								{
+									"name": "ResultTitleLabel",
+									"className": "TextLabel",
+									"properties": {
+										"BackgroundTransparency": 1,
+										"BorderSizePixel": 0,
+										"FontFace": {
+											"Font": {
+												"family": "rbxasset://fonts/families/Bangers.json",
+												"weight": "Regular",
+												"style": "Normal"
+											}
+										},
+										"TextColor3": [
+											1,
+											0.8941176470588236,
+											0.6039215686274509
+										],
+										"TextSize": 64,
+										"Text": "",
+										"Position": {
+											"UDim2": [
+												[
+													0.05,
+													0
+												],
+												[
+													0.04,
+													0
+												]
+											]
+										},
+										"Size": {
+											"UDim2": [
+												[
+													0.9,
+													0
+												],
+												[
+													0.14,
+													0
+												]
+											]
+										},
+										"TextStrokeColor3": [
+											0,
+											0,
+											0
+										],
+										"TextStrokeTransparency": 0.5
+									},
+									"children": [],
+									"attributes": {
+										"PhoneTextSize": 34
+									}
+								},
+								{
+									"name": "DividerFrame",
+									"className": "Frame",
+									"properties": {
+										"BackgroundTransparency": 0.4,
+										"BorderSizePixel": 0,
+										"BackgroundColor3": [
+											1,
+											0.7529411764705882,
+											0.4
+										],
+										"Position": {
+											"UDim2": [
+												[
+													0.1,
+													0
+												],
+												[
+													0.195,
+													0
+												]
+											]
+										},
+										"Size": {
+											"UDim2": [
+												[
+													0.8,
+													0
+												],
+												[
+													0,
+													2
+												]
+											]
+										}
+									},
+									"children": []
+								},
+								{
+									"name": "RewardFrame",
+									"className": "Frame",
+									"properties": {
+										"BackgroundTransparency": 0,
+										"BorderSizePixel": 0,
+										"BackgroundColor3": [
+											0.32941176470588235,
+											0.20392156862745098,
+											0.13333333333333333
+										],
+										"Position": {
+											"UDim2": [
+												[
+													0.1,
+													0
+												],
+												[
+													0.23,
+													0
+												]
+											]
+										},
+										"Size": {
+											"UDim2": [
+												[
+													0.8,
+													0
+												],
+												[
+													0.17,
+													0
+												]
+											]
+										}
+									},
+									"children": [
+										{
+											"name": "UICorner",
+											"className": "UICorner",
+											"properties": {
+												"CornerRadius": {
+													"UDim": [
+														0,
+														10
+													]
+												}
+											}
+										},
+										{
+											"name": "UIStroke",
+											"className": "UIStroke",
+											"properties": {
+												"Color": {
+													"Color3": [
+														1,
+														0.7529411764705882,
+														0.4
+													]
+												},
+												"Thickness": 2,
+												"Transparency": 0,
+												"ApplyStrokeMode": "Border"
+											}
+										},
+										{
+											"name": "RewardTitleLabel",
+											"className": "TextLabel",
+											"properties": {
+												"BackgroundTransparency": 1,
+												"BorderSizePixel": 0,
+												"FontFace": {
+													"Font": {
+														"family": "rbxasset://fonts/families/Nunito.json",
+														"weight": "Bold",
+														"style": "Normal"
+													}
+												},
+												"TextColor3": [
+													0.6980392156862745,
+													0.6039215686274509,
+													0.49411764705882355
+												],
+												"TextSize": 26,
+												"Text": "",
+												"Position": {
+													"UDim2": [
+														[
+															0.06,
+															0
+														],
+														[
+															0,
+															0
+														]
+													]
+												},
+												"Size": {
+													"UDim2": [
+														[
+															0.44,
+															0
+														],
+														[
+															1,
+															0
+														]
+													]
+												},
+												"TextXAlignment": "Left"
+											},
+											"children": [],
+											"attributes": {
+												"PhoneTextSize": 14
+											}
+										},
+										{
+											"name": "RewardGoldLabel",
+											"className": "TextLabel",
+											"properties": {
+												"BackgroundTransparency": 1,
+												"BorderSizePixel": 0,
+												"FontFace": {
+													"Font": {
+														"family": "rbxasset://fonts/families/Oswald.json",
+														"weight": "Bold",
+														"style": "Normal"
+													}
+												},
+												"TextColor3": [
+													1,
+													0.7529411764705882,
+													0.4
+												],
+												"TextSize": 52,
+												"Text": "+0",
+												"Position": {
+													"UDim2": [
+														[
+															0.5,
+															0
+														],
+														[
+															0,
+															0
+														]
+													]
+												},
+												"Size": {
+													"UDim2": [
+														[
+															0.44,
+															0
+														],
+														[
+															1,
+															0
+														]
+													]
+												},
+												"TextXAlignment": "Right"
+											},
+											"children": [],
+											"attributes": {
+												"PhoneTextSize": 28
+											}
+										}
+									]
+								},
+								{
+									"name": "ResultStatsLabel",
+									"className": "TextLabel",
+									"properties": {
+										"BackgroundTransparency": 1,
+										"BorderSizePixel": 0,
+										"FontFace": {
+											"Font": {
+												"family": "rbxasset://fonts/families/Nunito.json",
+												"weight": "SemiBold",
+												"style": "Normal"
+											}
+										},
+										"TextColor3": [
+											1,
+											0.8941176470588236,
+											0.6039215686274509
+										],
+										"TextSize": 30,
+										"Text": "",
+										"LineHeight": 1.15,
+										"Position": {
+											"UDim2": [
+												[
+													0.1,
+													0
+												],
+												[
+													0.44,
+													0
+												]
+											]
+										},
+										"Size": {
+											"UDim2": [
+												[
+													0.8,
+													0
+												],
+												[
+													0.42,
+													0
+												]
+											]
+										},
+										"TextXAlignment": "Left",
+										"TextYAlignment": "Top"
+									},
+									"children": [],
+									"attributes": {
+										"PhoneTextSize": 16
+									}
+								},
+								{
+									"name": "ReturnLabel",
+									"className": "TextLabel",
+									"properties": {
+										"BackgroundTransparency": 1,
+										"BorderSizePixel": 0,
+										"FontFace": {
+											"Font": {
+												"family": "rbxasset://fonts/families/Nunito.json",
+												"weight": "Regular",
+												"style": "Normal"
+											}
+										},
+										"TextColor3": [
+											0.6980392156862745,
+											0.6039215686274509,
+											0.49411764705882355
+										],
+										"TextSize": 22,
+										"Text": "",
+										"Position": {
+											"UDim2": [
+												[
+													0.05,
+													0
+												],
+												[
+													0.88,
+													0
+												]
+											]
+										},
+										"Size": {
+											"UDim2": [
+												[
+													0.9,
+													0
+												],
+												[
+													0.08,
+													0
+												]
+											]
+										}
+									},
+									"children": [],
+									"attributes": {
+										"PhoneTextSize": 12
+									}
+								}
+							],
+							"attributes": {
+								"PhoneSize": {
+									"UDim2": [
+										[
+											0,
+											400
+										],
+										[
+											0,
+											340
+										]
+									]
+								}
+							}
+						}
+					]
+				}
+			]
+		}
+	]
+}

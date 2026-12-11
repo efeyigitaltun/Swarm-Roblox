@@ -1,0 +1,1028 @@
+{
+	"className": "Model",
+	"attributes": {
+		"Source": "docs/art-style.md (H1)"
+	},
+	"children": [
+		{
+			"name": "01_DarkWood",
+			"className": "Part",
+			"properties": {
+				"Anchored": true,
+				"CanCollide": false,
+				"CanQuery": false,
+				"CanTouch": false,
+				"Size": [
+					4,
+					4,
+					1
+				],
+				"Color": [
+					0.16470588235294117,
+					0.09803921568627451,
+					0.06274509803921569
+				],
+				"Material": "Wood",
+				"CFrame": {
+					"CFrame": {
+						"position": [
+							0,
+							2,
+							0
+						],
+						"orientation": [
+							[
+								1,
+								0,
+								0
+							],
+							[
+								0,
+								1,
+								0
+							],
+							[
+								0,
+								0,
+								1
+							]
+						]
+					}
+				}
+			},
+			"attributes": {
+				"Hex": "#2A1910",
+				"DisplayName": "Koyu Ahşap"
+			}
+		},
+		{
+			"name": "02_FloorWood",
+			"className": "Part",
+			"properties": {
+				"Anchored": true,
+				"CanCollide": false,
+				"CanQuery": false,
+				"CanTouch": false,
+				"Size": [
+					4,
+					4,
+					1
+				],
+				"Color": [
+					0.32941176470588235,
+					0.20392156862745098,
+					0.13333333333333333
+				],
+				"Material": "WoodPlanks",
+				"CFrame": {
+					"CFrame": {
+						"position": [
+							5,
+							2,
+							0
+						],
+						"orientation": [
+							[
+								1,
+								0,
+								0
+							],
+							[
+								0,
+								1,
+								0
+							],
+							[
+								0,
+								0,
+								1
+							]
+						]
+					}
+				}
+			},
+			"attributes": {
+				"Hex": "#543422",
+				"DisplayName": "Döşeme Ahşabı (Koyu Ahşap açık tonu)"
+			}
+		},
+		{
+			"name": "03_RoofSlate",
+			"className": "Part",
+			"properties": {
+				"Anchored": true,
+				"CanCollide": false,
+				"CanQuery": false,
+				"CanTouch": false,
+				"Size": [
+					4,
+					4,
+					1
+				],
+				"Color": [
+					0.16862745098039217,
+					0.18823529411764706,
+					0.2196078431372549
+				],
+				"Material": "Slate",
+				"CFrame": {
+					"CFrame": {
+						"position": [
+							10,
+							2,
+							0
+						],
+						"orientation": [
+							[
+								1,
+								0,
+								0
+							],
+							[
+								0,
+								1,
+								0
+							],
+							[
+								0,
+								0,
+								1
+							]
+						]
+					}
+				}
+			},
+			"attributes": {
+				"Hex": "#2B3038",
+				"DisplayName": "Çatı Kayrağı"
+			}
+		},
+		{
+			"name": "04_RoofSlateDark",
+			"className": "Part",
+			"properties": {
+				"Anchored": true,
+				"CanCollide": false,
+				"CanQuery": false,
+				"CanTouch": false,
+				"Size": [
+					4,
+					4,
+					1
+				],
+				"Color": [
+					0.11764705882352941,
+					0.11764705882352941,
+					0.13333333333333333
+				],
+				"Material": "Slate",
+				"CFrame": {
+					"CFrame": {
+						"position": [
+							15,
+							2,
+							0
+						],
+						"orientation": [
+							[
+								1,
+								0,
+								0
+							],
+							[
+								0,
+								1,
+								0
+							],
+							[
+								0,
+								0,
+								1
+							]
+						]
+					}
+				}
+			},
+			"attributes": {
+				"Hex": "#1E1E22",
+				"DisplayName": "Çatı Kayrağı koyu tonu"
+			}
+		},
+		{
+			"name": "05_Lacquer",
+			"className": "Part",
+			"properties": {
+				"Anchored": true,
+				"CanCollide": false,
+				"CanQuery": false,
+				"CanTouch": false,
+				"Size": [
+					4,
+					4,
+					1
+				],
+				"Color": [
+					0.5019607843137255,
+					0.11764705882352941,
+					0.08627450980392157
+				],
+				"Material": "Wood",
+				"CFrame": {
+					"CFrame": {
+						"position": [
+							20,
+							2,
+							0
+						],
+						"orientation": [
+							[
+								1,
+								0,
+								0
+							],
+							[
+								0,
+								1,
+								0
+							],
+							[
+								0,
+								0,
+								1
+							]
+						]
+					}
+				}
+			},
+			"attributes": {
+				"Hex": "#801E16",
+				"DisplayName": "Lake Kırmızısı"
+			}
+		},
+		{
+			"name": "06_LacquerDark",
+			"className": "Part",
+			"properties": {
+				"Anchored": true,
+				"CanCollide": false,
+				"CanQuery": false,
+				"CanTouch": false,
+				"Size": [
+					4,
+					4,
+					1
+				],
+				"Color": [
+					0.4235294117647059,
+					0.10196078431372549,
+					0.07450980392156863
+				],
+				"Material": "Wood",
+				"CFrame": {
+					"CFrame": {
+						"position": [
+							25,
+							2,
+							0
+						],
+						"orientation": [
+							[
+								1,
+								0,
+								0
+							],
+							[
+								0,
+								1,
+								0
+							],
+							[
+								0,
+								0,
+								1
+							]
+						]
+					}
+				}
+			},
+			"attributes": {
+				"Hex": "#6C1A13",
+				"DisplayName": "Lake Kırmızısı koyu tonu"
+			}
+		},
+		{
+			"name": "07_Plaster",
+			"className": "Part",
+			"properties": {
+				"Anchored": true,
+				"CanCollide": false,
+				"CanQuery": false,
+				"CanTouch": false,
+				"Size": [
+					4,
+					4,
+					1
+				],
+				"Color": [
+					0.6980392156862745,
+					0.6039215686274509,
+					0.49411764705882355
+				],
+				"Material": "Plaster",
+				"CFrame": {
+					"CFrame": {
+						"position": [
+							30,
+							2,
+							0
+						],
+						"orientation": [
+							[
+								1,
+								0,
+								0
+							],
+							[
+								0,
+								1,
+								0
+							],
+							[
+								0,
+								0,
+								1
+							]
+						]
+					}
+				}
+			},
+			"attributes": {
+				"Hex": "#B29A7E",
+				"DisplayName": "Sıva"
+			}
+		},
+		{
+			"name": "08_PlasterLight",
+			"className": "Part",
+			"properties": {
+				"Anchored": true,
+				"CanCollide": false,
+				"CanQuery": false,
+				"CanTouch": false,
+				"Size": [
+					4,
+					4,
+					1
+				],
+				"Color": [
+					0.8392156862745098,
+					0.7686274509803922,
+					0.6509803921568628
+				],
+				"Material": "Plaster",
+				"CFrame": {
+					"CFrame": {
+						"position": [
+							35,
+							2,
+							0
+						],
+						"orientation": [
+							[
+								1,
+								0,
+								0
+							],
+							[
+								0,
+								1,
+								0
+							],
+							[
+								0,
+								0,
+								1
+							]
+						]
+					}
+				}
+			},
+			"attributes": {
+				"Hex": "#D6C4A6",
+				"DisplayName": "Sıva açık tonu"
+			}
+		},
+		{
+			"name": "09_Tatami",
+			"className": "Part",
+			"properties": {
+				"Anchored": true,
+				"CanCollide": false,
+				"CanQuery": false,
+				"CanTouch": false,
+				"Size": [
+					4,
+					4,
+					1
+				],
+				"Color": [
+					0.6901960784313725,
+					0.6274509803921569,
+					0.40784313725490196
+				],
+				"Material": "Fabric",
+				"CFrame": {
+					"CFrame": {
+						"position": [
+							40,
+							2,
+							0
+						],
+						"orientation": [
+							[
+								1,
+								0,
+								0
+							],
+							[
+								0,
+								1,
+								0
+							],
+							[
+								0,
+								0,
+								1
+							]
+						]
+					}
+				}
+			},
+			"attributes": {
+				"Hex": "#B0A068",
+				"DisplayName": "Tatami"
+			}
+		},
+		{
+			"name": "10_LanternLight",
+			"className": "Part",
+			"properties": {
+				"Anchored": true,
+				"CanCollide": false,
+				"CanQuery": false,
+				"CanTouch": false,
+				"Size": [
+					4,
+					4,
+					1
+				],
+				"Color": [
+					1,
+					0.7529411764705882,
+					0.4
+				],
+				"Material": "SmoothPlastic",
+				"CFrame": {
+					"CFrame": {
+						"position": [
+							45,
+							2,
+							0
+						],
+						"orientation": [
+							[
+								1,
+								0,
+								0
+							],
+							[
+								0,
+								1,
+								0
+							],
+							[
+								0,
+								0,
+								1
+							]
+						]
+					}
+				}
+			},
+			"attributes": {
+				"Hex": "#FFC066",
+				"DisplayName": "Fener Işığı"
+			}
+		},
+		{
+			"name": "11_ShojiPaper",
+			"className": "Part",
+			"properties": {
+				"Anchored": true,
+				"CanCollide": false,
+				"CanQuery": false,
+				"CanTouch": false,
+				"Size": [
+					4,
+					4,
+					1
+				],
+				"Color": [
+					1,
+					0.8941176470588236,
+					0.6039215686274509
+				],
+				"Material": "SmoothPlastic",
+				"CFrame": {
+					"CFrame": {
+						"position": [
+							50,
+							2,
+							0
+						],
+						"orientation": [
+							[
+								1,
+								0,
+								0
+							],
+							[
+								0,
+								1,
+								0
+							],
+							[
+								0,
+								0,
+								1
+							]
+						]
+					}
+				}
+			},
+			"attributes": {
+				"Hex": "#FFE49A",
+				"DisplayName": "Shoji Kağıdı (Fener Işığı açık tonu)"
+			}
+		},
+		{
+			"name": "12_DangerRed",
+			"className": "Part",
+			"properties": {
+				"Anchored": true,
+				"CanCollide": false,
+				"CanQuery": false,
+				"CanTouch": false,
+				"Size": [
+					4,
+					4,
+					1
+				],
+				"Color": [
+					0.8313725490196079,
+					0.0784313725490196,
+					0.23529411764705882
+				],
+				"Material": "SmoothPlastic",
+				"CFrame": {
+					"CFrame": {
+						"position": [
+							55,
+							2,
+							0
+						],
+						"orientation": [
+							[
+								1,
+								0,
+								0
+							],
+							[
+								0,
+								1,
+								0
+							],
+							[
+								0,
+								0,
+								1
+							]
+						]
+					}
+				}
+			},
+			"attributes": {
+				"Hex": "#D4143C",
+				"DisplayName": "Kan Kırmızısı (sadece tehlike)"
+			}
+		},
+		{
+			"name": "13_SpiritCyan",
+			"className": "Part",
+			"properties": {
+				"Anchored": true,
+				"CanCollide": false,
+				"CanQuery": false,
+				"CanTouch": false,
+				"Size": [
+					4,
+					4,
+					1
+				],
+				"Color": [
+					0.24705882352941178,
+					0.8470588235294118,
+					0.8784313725490196
+				],
+				"Material": "SmoothPlastic",
+				"CFrame": {
+					"CFrame": {
+						"position": [
+							60,
+							2,
+							0
+						],
+						"orientation": [
+							[
+								1,
+								0,
+								0
+							],
+							[
+								0,
+								1,
+								0
+							],
+							[
+								0,
+								0,
+								1
+							]
+						]
+					}
+				}
+			},
+			"attributes": {
+				"Hex": "#3FD8E0",
+				"DisplayName": "Ruh Camgöbeği (sadece oyuncu tarafı)"
+			}
+		},
+		{
+			"name": "14_DemonPurple",
+			"className": "Part",
+			"properties": {
+				"Anchored": true,
+				"CanCollide": false,
+				"CanQuery": false,
+				"CanTouch": false,
+				"Size": [
+					4,
+					4,
+					1
+				],
+				"Color": [
+					0.49411764705882355,
+					0.22745098039215686,
+					0.6588235294117647
+				],
+				"Material": "SmoothPlastic",
+				"CFrame": {
+					"CFrame": {
+						"position": [
+							65,
+							2,
+							0
+						],
+						"orientation": [
+							[
+								1,
+								0,
+								0
+							],
+							[
+								0,
+								1,
+								0
+							],
+							[
+								0,
+								0,
+								1
+							]
+						]
+					}
+				}
+			},
+			"attributes": {
+				"Hex": "#7E3AA8",
+				"DisplayName": "İblis Moru (elit, büyü, boss faz 2)"
+			}
+		},
+		{
+			"name": "15_RarityCommon",
+			"className": "Part",
+			"properties": {
+				"Anchored": true,
+				"CanCollide": false,
+				"CanQuery": false,
+				"CanTouch": false,
+				"Size": [
+					4,
+					4,
+					1
+				],
+				"Color": [
+					0.6039215686274509,
+					0.6274509803921569,
+					0.6509803921568628
+				],
+				"Material": "SmoothPlastic",
+				"CFrame": {
+					"CFrame": {
+						"position": [
+							70,
+							2,
+							0
+						],
+						"orientation": [
+							[
+								1,
+								0,
+								0
+							],
+							[
+								0,
+								1,
+								0
+							],
+							[
+								0,
+								0,
+								1
+							]
+						]
+					}
+				}
+			},
+			"attributes": {
+				"Hex": "#9AA0A6",
+				"DisplayName": "Nadirlik Common (Sıradan; sadece UI)"
+			}
+		},
+		{
+			"name": "16_RarityUncommon",
+			"className": "Part",
+			"properties": {
+				"Anchored": true,
+				"CanCollide": false,
+				"CanQuery": false,
+				"CanTouch": false,
+				"Size": [
+					4,
+					4,
+					1
+				],
+				"Color": [
+					0.3568627450980392,
+					0.7568627450980392,
+					0.3411764705882353
+				],
+				"Material": "SmoothPlastic",
+				"CFrame": {
+					"CFrame": {
+						"position": [
+							75,
+							2,
+							0
+						],
+						"orientation": [
+							[
+								1,
+								0,
+								0
+							],
+							[
+								0,
+								1,
+								0
+							],
+							[
+								0,
+								0,
+								1
+							]
+						]
+					}
+				}
+			},
+			"attributes": {
+				"Hex": "#5BC157",
+				"DisplayName": "Nadirlik Uncommon (Yaygın, sadece Soul; sadece UI)"
+			}
+		},
+		{
+			"name": "17_RarityRare",
+			"className": "Part",
+			"properties": {
+				"Anchored": true,
+				"CanCollide": false,
+				"CanQuery": false,
+				"CanTouch": false,
+				"Size": [
+					4,
+					4,
+					1
+				],
+				"Color": [
+					0.22745098039215686,
+					0.4823529411764706,
+					0.9098039215686274
+				],
+				"Material": "SmoothPlastic",
+				"CFrame": {
+					"CFrame": {
+						"position": [
+							80,
+							2,
+							0
+						],
+						"orientation": [
+							[
+								1,
+								0,
+								0
+							],
+							[
+								0,
+								1,
+								0
+							],
+							[
+								0,
+								0,
+								1
+							]
+						]
+					}
+				}
+			},
+			"attributes": {
+				"Hex": "#3A7BE8",
+				"DisplayName": "Nadirlik Rare (Nadir; sadece UI)"
+			}
+		},
+		{
+			"name": "18_RarityEpic",
+			"className": "Part",
+			"properties": {
+				"Anchored": true,
+				"CanCollide": false,
+				"CanQuery": false,
+				"CanTouch": false,
+				"Size": [
+					4,
+					4,
+					1
+				],
+				"Color": [
+					0.6901960784313725,
+					0.3607843137254902,
+					0.9411764705882353
+				],
+				"Material": "SmoothPlastic",
+				"CFrame": {
+					"CFrame": {
+						"position": [
+							85,
+							2,
+							0
+						],
+						"orientation": [
+							[
+								1,
+								0,
+								0
+							],
+							[
+								0,
+								1,
+								0
+							],
+							[
+								0,
+								0,
+								1
+							]
+						]
+					}
+				}
+			},
+			"attributes": {
+				"Hex": "#B05CF0",
+				"DisplayName": "Nadirlik Epic (Destansı; sadece UI)"
+			}
+		},
+		{
+			"name": "19_RarityLegendary",
+			"className": "Part",
+			"properties": {
+				"Anchored": true,
+				"CanCollide": false,
+				"CanQuery": false,
+				"CanTouch": false,
+				"Size": [
+					4,
+					4,
+					1
+				],
+				"Color": [
+					1,
+					0.5411764705882353,
+					0.12156862745098039
+				],
+				"Material": "SmoothPlastic",
+				"CFrame": {
+					"CFrame": {
+						"position": [
+							90,
+							2,
+							0
+						],
+						"orientation": [
+							[
+								1,
+								0,
+								0
+							],
+							[
+								0,
+								1,
+								0
+							],
+							[
+								0,
+								0,
+								1
+							]
+						]
+					}
+				}
+			},
+			"attributes": {
+				"Hex": "#FF8A1F",
+				"DisplayName": "Nadirlik Legendary (Efsanevi; sadece UI)"
+			}
+		},
+		{
+			"name": "20_RarityMythic",
+			"className": "Part",
+			"properties": {
+				"Anchored": true,
+				"CanCollide": false,
+				"CanQuery": false,
+				"CanTouch": false,
+				"Size": [
+					4,
+					4,
+					1
+				],
+				"Color": [
+					1,
+					0.30980392156862746,
+					0.7215686274509804
+				],
+				"Material": "SmoothPlastic",
+				"CFrame": {
+					"CFrame": {
+						"position": [
+							95,
+							2,
+							0
+						],
+						"orientation": [
+							[
+								1,
+								0,
+								0
+							],
+							[
+								0,
+								1,
+								0
+							],
+							[
+								0,
+								0,
+								1
+							]
+						]
+					}
+				}
+			},
+			"attributes": {
+				"Hex": "#FF4FB8",
+				"DisplayName": "Nadirlik Mythic (Mitik; sadece UI)"
+			}
+		}
+	]
+}

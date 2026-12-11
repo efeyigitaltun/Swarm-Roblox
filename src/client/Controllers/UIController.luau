@@ -11,6 +11,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local CardImages = require(ReplicatedStorage.Shared.Config.CardImages)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local Text = require(ReplicatedStorage.Shared.Localization.Text)
@@ -41,6 +42,7 @@ local teamWaitLabel: TextLabel
 local hudGui: ScreenGui
 local pickGui: ScreenGui
 local timerLabel: TextLabel
+local pickWaitingLabel: TextLabel? = nil
 local cardButtons: { GuiButton } = {}
 local noticeGui: ScreenGui
 local noticeLabel: TextLabel
@@ -196,8 +198,54 @@ local function placeholderGold(gui: ScreenGui)
 end
 
 -- Bağlama --------------------------------------------------------------------------------
+-- İsteğe bağlı can çubuğu (Kişi 3 şablonu): "HealthBarFrame/HealthFillFrame" genişliği ve
+-- "HealthLabel" metni yerel karakterin Humanoid canından. Sadece gösterim; can sunucuda.
+local function bindHealth(hud: ScreenGui)
+	local fill = UiBuild.find(hud, "HealthBarFrame/HealthFillFrame")
+	local text = UiBuild.find(hud, "HealthLabel")
+	if not (fill and fill:IsA("GuiObject")) then
+		return
+	end
+	local function track(character: Model)
+		local humanoid = character:WaitForChild("Humanoid", 10)
+		if not (humanoid and humanoid:IsA("Humanoid")) then
+			return
+		end
+		local function update()
+			local ratio = if humanoid.MaxHealth > 0 then math.clamp(humanoid.Health / humanoid.MaxHealth, 0, 1) else 0
+			fill.Size = UDim2.new(ratio, 0, fill.Size.Y.Scale, fill.Size.Y.Offset)
+			if text and text:IsA("TextLabel") then
+				text.Text = `{math.ceil(humanoid.Health)} / {math.ceil(humanoid.MaxHealth)}`
+			end
+		end
+		humanoid.HealthChanged:Connect(update)
+		humanoid:GetPropertyChangedSignal("MaxHealth"):Connect(update)
+		update()
+	end
+	local player = Players.LocalPlayer
+	player.CharacterAdded:Connect(track)
+	if player.Character then
+		task.spawn(track, player.Character)
+	end
+end
+
+-- İsteğe bağlı: seçimden sonra seçilmeyen kartların görselleri soluklaşır (FrameImage, IconImage).
+local function fadeCards(chosen: number?)
+	for i, button in cardButtons do
+		local transparency = if chosen and i ~= chosen then 0.6 else 0
+		for _, name in { "FrameImage", "IconImage" } do
+			local image = button:FindFirstChild(name, true)
+			if image and image:IsA("ImageLabel") then
+				image.ImageTransparency = transparency
+			end
+		end
+	end
+end
+
 local function bind()
 	hudGui = UiBuild.screen("HudGui", HUD_SPEC, placeholderHud)
+	UiBuild.bindLayout(hudGui)
+	bindHealth(hudGui)
 	xpFill = UiBuild.get(hudGui, "XpBarFrame/XpFillFrame")
 	levelLabel = UiBuild.get(hudGui, "LevelLabel")
 	waitingLabel = UiBuild.get(hudGui, "WaitingLabel")
@@ -206,12 +254,15 @@ local function bind()
 
 	pickGui = UiBuild.screen("CardPickGui", CARD_SPEC, placeholderCardPick, { Enabled = false })
 	timerLabel = UiBuild.get(pickGui, "TimerLabel")
-	UiBuild.setTexts(pickGui, { TitleLabel = "UI.CardPick.Title" })
+	UiBuild.setTexts(pickGui, { TitleLabel = "UI.CardPick.Title", PickWaitingLabel = "UI.CardPick.Waiting" })
+	local pickWaiting = UiBuild.find(pickGui, "PickWaitingLabel")
+	pickWaitingLabel = if pickWaiting and pickWaiting:IsA("TextLabel") then pickWaiting else nil
 	for i = 1, Config.Progression.CardOptions do
 		local button = UiBuild.get(pickGui, `Card{i}Button`) :: GuiButton
 		button.Activated:Connect(function()
 			if offerOpen and not picked then
 				picked = true
+				fadeCards(i)
 				Remotes.CardPick:FireServer(i)
 			end
 		end)
@@ -258,6 +309,9 @@ end
 
 local function updateWaiting()
 	waitingLabel.Visible = runState:GetAttribute("Paused") == true and (not offerOpen or picked)
+	if pickWaitingLabel then
+		pickWaitingLabel.Visible = offerOpen and picked
+	end
 end
 
 -- Evrim silahının seviyesi kartta aslının devamı olarak yazılır: evrimin 1. seviyesi evrim adımıdır,
@@ -300,6 +354,7 @@ local function showOffer(offer: { Types.CardOption }?)
 		return
 	end
 	offerOpen, picked = true, false
+	fadeCards(nil)
 	for i, button in cardButtons do
 		local option = offer[i]
 		button.Visible = option ~= nil
@@ -315,6 +370,22 @@ local function showOffer(offer: { Types.CardOption }?)
 				stroke.Color = RARITY_COLORS[option.Rarity or "Common"]
 			end
 			button:SetAttribute("Rarity", option.Rarity or "Common")
+			-- İsteğe bağlı görseller (Kişi 3 şablonu): "FrameImage" nadirliğe göre kart çerçevesi,
+			-- "IconImage" silahın ikonu (Config/CardImages). Yoksa ya da ID boşsa dokunulmaz.
+			local frameImage = button:FindFirstChild("FrameImage", true)
+			if frameImage and frameImage:IsA("ImageLabel") then
+				-- Çerçevesi olmayan nadirlik (ör. Uncommon) Common çerçevesine düşer.
+				local id = CardImages.Frames[option.Rarity or "Common"] or CardImages.Frames.Common
+				if id and id ~= "" then
+					frameImage.Image = id
+				end
+			end
+			local iconImage = button:FindFirstChild("IconImage", true)
+			if iconImage and iconImage:IsA("ImageLabel") then
+				local id = if option.Kind ~= "Passive" then CardImages.WeaponIcons[option.Id] else nil
+				iconImage.Image = id or ""
+				iconImage.Visible = id ~= nil and id ~= ""
+			end
 		end
 	end
 	pickGui.Enabled = true

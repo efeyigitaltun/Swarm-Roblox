@@ -1,0 +1,2979 @@
+{
+	"className": "ScreenGui",
+	"attributes": {
+		"DesignHeight": 1080,
+		"PhoneDesignHeight": 390,
+		"PhoneMaxHeight": 500
+	},
+	"properties": {
+		"ResetOnSpawn": false,
+		"IgnoreGuiInset": true,
+		"ScreenInsets": "None",
+		"ZIndexBehavior": "Sibling"
+	},
+	"children": [
+		{
+			"name": "RootFrame",
+			"className": "Frame",
+			"properties": {
+				"BackgroundTransparency": 1,
+				"BorderSizePixel": 0,
+				"Size": {
+					"UDim2": [
+						[
+							1,
+							0
+						],
+						[
+							1,
+							0
+						]
+					]
+				}
+			},
+			"children": [
+				{
+					"name": "UIScale",
+					"className": "UIScale",
+					"properties": {
+						"Scale": 1
+					}
+				},
+				{
+					"name": "XpBarFrame",
+					"className": "Frame",
+					"properties": {
+						"BackgroundTransparency": 0,
+						"BorderSizePixel": 0,
+						"BackgroundColor3": [
+							0.11764705882352941,
+							0.11764705882352941,
+							0.13333333333333333
+						],
+						"ClipsDescendants": true,
+						"Size": {
+							"UDim2": [
+								[
+									1,
+									0
+								],
+								[
+									0,
+									12
+								]
+							]
+						}
+					},
+					"children": [
+						{
+							"name": "UIStroke",
+							"className": "UIStroke",
+							"properties": {
+								"Color": {
+									"Color3": [
+										0.11764705882352941,
+										0.11764705882352941,
+										0.13333333333333333
+									]
+								},
+								"Thickness": 2,
+								"Transparency": 0,
+								"ApplyStrokeMode": "Border"
+							}
+						},
+						{
+							"name": "XpFillFrame",
+							"className": "Frame",
+							"properties": {
+								"BackgroundTransparency": 0,
+								"BorderSizePixel": 0,
+								"BackgroundColor3": [
+									0.24705882352941178,
+									0.8470588235294118,
+									0.8784313725490196
+								],
+								"Size": {
+									"UDim2": [
+										[
+											0.7,
+											0
+										],
+										[
+											1,
+											0
+										]
+									]
+								}
+							},
+							"children": []
+						}
+					]
+				},
+				{
+					"name": "StatusFrame",
+					"className": "Frame",
+					"properties": {
+						"BackgroundTransparency": 1,
+						"BorderSizePixel": 0,
+						"Position": {
+							"UDim2": [
+								[
+									0,
+									16
+								],
+								[
+									0,
+									72
+								]
+							]
+						},
+						"Size": {
+							"UDim2": [
+								[
+									0,
+									380
+								],
+								[
+									0,
+									96
+								]
+							]
+						}
+					},
+					"children": [
+						{
+							"name": "HealthBarFrame",
+							"className": "Frame",
+							"properties": {
+								"BackgroundTransparency": 0,
+								"BorderSizePixel": 0,
+								"BackgroundColor3": [
+									0.11764705882352941,
+									0.11764705882352941,
+									0.13333333333333333
+								],
+								"ClipsDescendants": true,
+								"Size": {
+									"UDim2": [
+										[
+											1,
+											0
+										],
+										[
+											0,
+											30
+										]
+									]
+								}
+							},
+							"children": [
+								{
+									"name": "UICorner",
+									"className": "UICorner",
+									"properties": {
+										"CornerRadius": {
+											"UDim": [
+												0,
+												8
+											]
+										}
+									}
+								},
+								{
+									"name": "UIStroke",
+									"className": "UIStroke",
+									"properties": {
+										"Color": {
+											"Color3": [
+												0.11764705882352941,
+												0.11764705882352941,
+												0.13333333333333333
+											]
+										},
+										"Thickness": 2,
+										"Transparency": 0,
+										"ApplyStrokeMode": "Border"
+									}
+								},
+								{
+									"name": "HealthFillFrame",
+									"className": "Frame",
+									"properties": {
+										"BackgroundTransparency": 0,
+										"BorderSizePixel": 0,
+										"BackgroundColor3": [
+											0.8313725490196079,
+											0.0784313725490196,
+											0.23529411764705882
+										],
+										"Size": {
+											"UDim2": [
+												[
+													0.7,
+													0
+												],
+												[
+													1,
+													0
+												]
+											]
+										}
+									},
+									"children": [
+										{
+											"name": "UICorner",
+											"className": "UICorner",
+											"properties": {
+												"CornerRadius": {
+													"UDim": [
+														0,
+														8
+													]
+												}
+											}
+										}
+									]
+								},
+								{
+									"name": "HealthLabel",
+									"className": "TextLabel",
+									"properties": {
+										"BackgroundTransparency": 1,
+										"BorderSizePixel": 0,
+										"FontFace": {
+											"Font": {
+												"family": "rbxasset://fonts/families/Oswald.json",
+												"weight": "SemiBold",
+												"style": "Normal"
+											}
+										},
+										"TextColor3": [
+											1,
+											0.8941176470588236,
+											0.6039215686274509
+										],
+										"TextSize": 16,
+										"Text": "",
+										"TextStrokeColor3": [
+											0,
+											0,
+											0
+										],
+										"TextStrokeTransparency": 0.55,
+										"Size": {
+											"UDim2": [
+												[
+													1,
+													0
+												],
+												[
+													1,
+													0
+												]
+											]
+										},
+										"ZIndex": 2
+									},
+									"attributes": {
+										"PhoneTextSize": 13
+									}
+								}
+							],
+							"attributes": {
+								"PhoneSize": {
+									"UDim2": [
+										[
+											1,
+											0
+										],
+										[
+											0,
+											20
+										]
+									]
+								}
+							}
+						},
+						{
+							"name": "WeaponSlotsFrame",
+							"className": "Frame",
+							"properties": {
+								"BackgroundTransparency": 1,
+								"BorderSizePixel": 0,
+								"Position": {
+									"UDim2": [
+										[
+											0,
+											0
+										],
+										[
+											0,
+											40
+										]
+									]
+								},
+								"Size": {
+									"UDim2": [
+										[
+											0,
+											184
+										],
+										[
+											0,
+											123
+										]
+									]
+								}
+							},
+							"children": [
+								{
+									"name": "WeaponSlot_1",
+									"className": "Frame",
+									"properties": {
+										"BackgroundTransparency": 0,
+										"BorderSizePixel": 0,
+										"BackgroundColor3": [
+											0.16470588235294117,
+											0.09803921568627451,
+											0.06274509803921569
+										],
+										"Position": {
+											"UDim2": [
+												[
+													0,
+													0
+												],
+												[
+													0,
+													0
+												]
+											]
+										},
+										"Size": {
+											"UDim2": [
+												[
+													0,
+													56
+												],
+												[
+													0,
+													56
+												]
+											]
+										}
+									},
+									"children": [
+										{
+											"name": "UICorner",
+											"className": "UICorner",
+											"properties": {
+												"CornerRadius": {
+													"UDim": [
+														0,
+														10
+													]
+												}
+											}
+										},
+										{
+											"name": "UIStroke",
+											"className": "UIStroke",
+											"properties": {
+												"Color": {
+													"Color3": [
+														0.32941176470588235,
+														0.20392156862745098,
+														0.13333333333333333
+													]
+												},
+												"Thickness": 2,
+												"Transparency": 0,
+												"ApplyStrokeMode": "Border"
+											}
+										},
+										{
+											"name": "WeaponIcon",
+											"className": "ImageLabel",
+											"properties": {
+												"BackgroundColor3": [
+													0.6980392156862745,
+													0.6039215686274509,
+													0.49411764705882355
+												],
+												"BackgroundTransparency": 1,
+												"BorderSizePixel": 0,
+												"Position": {
+													"UDim2": [
+														[
+															0.1875,
+															0
+														],
+														[
+															0.125,
+															0
+														]
+													]
+												},
+												"Size": {
+													"UDim2": [
+														[
+															0.625,
+															0
+														],
+														[
+															0.625,
+															0
+														]
+													]
+												},
+												"Image": "",
+												"Visible": false
+											},
+											"children": [
+												{
+													"name": "UICorner",
+													"className": "UICorner",
+													"properties": {
+														"CornerRadius": {
+															"UDim": [
+																0,
+																6
+															]
+														}
+													}
+												}
+											]
+										},
+										{
+											"name": "SlotLevelLabel",
+											"className": "TextLabel",
+											"properties": {
+												"BackgroundTransparency": 1,
+												"BorderSizePixel": 0,
+												"FontFace": {
+													"Font": {
+														"family": "rbxasset://fonts/families/Oswald.json",
+														"weight": "SemiBold",
+														"style": "Normal"
+													}
+												},
+												"TextColor3": [
+													1,
+													0.8941176470588236,
+													0.6039215686274509
+												],
+												"TextSize": 13,
+												"Text": "",
+												"TextStrokeColor3": [
+													0,
+													0,
+													0
+												],
+												"TextStrokeTransparency": 0.55,
+												"AnchorPoint": [
+													1,
+													1
+												],
+												"Position": {
+													"UDim2": [
+														[
+															1,
+															-3
+														],
+														[
+															1,
+															-1
+														]
+													]
+												},
+												"Size": {
+													"UDim2": [
+														[
+															0,
+															30
+														],
+														[
+															0,
+															15
+														]
+													]
+												},
+												"TextXAlignment": "Right",
+												"Visible": false
+											},
+											"attributes": {
+												"PhoneTextSize": 10
+											}
+										}
+									],
+									"attributes": {
+										"PhonePosition": {
+											"UDim2": [
+												[
+													0,
+													0
+												],
+												[
+													0,
+													0
+												]
+											]
+										},
+										"PhoneSize": {
+											"UDim2": [
+												[
+													0,
+													32
+												],
+												[
+													0,
+													32
+												]
+											]
+										}
+									}
+								},
+								{
+									"name": "WeaponSlot_2",
+									"className": "Frame",
+									"properties": {
+										"BackgroundTransparency": 0,
+										"BorderSizePixel": 0,
+										"BackgroundColor3": [
+											0.16470588235294117,
+											0.09803921568627451,
+											0.06274509803921569
+										],
+										"Position": {
+											"UDim2": [
+												[
+													0,
+													64
+												],
+												[
+													0,
+													0
+												]
+											]
+										},
+										"Size": {
+											"UDim2": [
+												[
+													0,
+													56
+												],
+												[
+													0,
+													56
+												]
+											]
+										}
+									},
+									"children": [
+										{
+											"name": "UICorner",
+											"className": "UICorner",
+											"properties": {
+												"CornerRadius": {
+													"UDim": [
+														0,
+														10
+													]
+												}
+											}
+										},
+										{
+											"name": "UIStroke",
+											"className": "UIStroke",
+											"properties": {
+												"Color": {
+													"Color3": [
+														0.32941176470588235,
+														0.20392156862745098,
+														0.13333333333333333
+													]
+												},
+												"Thickness": 2,
+												"Transparency": 0,
+												"ApplyStrokeMode": "Border"
+											}
+										},
+										{
+											"name": "WeaponIcon",
+											"className": "ImageLabel",
+											"properties": {
+												"BackgroundColor3": [
+													0.6980392156862745,
+													0.6039215686274509,
+													0.49411764705882355
+												],
+												"BackgroundTransparency": 1,
+												"BorderSizePixel": 0,
+												"Position": {
+													"UDim2": [
+														[
+															0.1875,
+															0
+														],
+														[
+															0.125,
+															0
+														]
+													]
+												},
+												"Size": {
+													"UDim2": [
+														[
+															0.625,
+															0
+														],
+														[
+															0.625,
+															0
+														]
+													]
+												},
+												"Image": "",
+												"Visible": false
+											},
+											"children": [
+												{
+													"name": "UICorner",
+													"className": "UICorner",
+													"properties": {
+														"CornerRadius": {
+															"UDim": [
+																0,
+																6
+															]
+														}
+													}
+												}
+											]
+										},
+										{
+											"name": "SlotLevelLabel",
+											"className": "TextLabel",
+											"properties": {
+												"BackgroundTransparency": 1,
+												"BorderSizePixel": 0,
+												"FontFace": {
+													"Font": {
+														"family": "rbxasset://fonts/families/Oswald.json",
+														"weight": "SemiBold",
+														"style": "Normal"
+													}
+												},
+												"TextColor3": [
+													1,
+													0.8941176470588236,
+													0.6039215686274509
+												],
+												"TextSize": 13,
+												"Text": "",
+												"TextStrokeColor3": [
+													0,
+													0,
+													0
+												],
+												"TextStrokeTransparency": 0.55,
+												"AnchorPoint": [
+													1,
+													1
+												],
+												"Position": {
+													"UDim2": [
+														[
+															1,
+															-3
+														],
+														[
+															1,
+															-1
+														]
+													]
+												},
+												"Size": {
+													"UDim2": [
+														[
+															0,
+															30
+														],
+														[
+															0,
+															15
+														]
+													]
+												},
+												"TextXAlignment": "Right",
+												"Visible": false
+											},
+											"attributes": {
+												"PhoneTextSize": 10
+											}
+										}
+									],
+									"attributes": {
+										"PhonePosition": {
+											"UDim2": [
+												[
+													0,
+													36
+												],
+												[
+													0,
+													0
+												]
+											]
+										},
+										"PhoneSize": {
+											"UDim2": [
+												[
+													0,
+													32
+												],
+												[
+													0,
+													32
+												]
+											]
+										}
+									}
+								},
+								{
+									"name": "WeaponSlot_3",
+									"className": "Frame",
+									"properties": {
+										"BackgroundTransparency": 0,
+										"BorderSizePixel": 0,
+										"BackgroundColor3": [
+											0.16470588235294117,
+											0.09803921568627451,
+											0.06274509803921569
+										],
+										"Position": {
+											"UDim2": [
+												[
+													0,
+													128
+												],
+												[
+													0,
+													0
+												]
+											]
+										},
+										"Size": {
+											"UDim2": [
+												[
+													0,
+													56
+												],
+												[
+													0,
+													56
+												]
+											]
+										}
+									},
+									"children": [
+										{
+											"name": "UICorner",
+											"className": "UICorner",
+											"properties": {
+												"CornerRadius": {
+													"UDim": [
+														0,
+														10
+													]
+												}
+											}
+										},
+										{
+											"name": "UIStroke",
+											"className": "UIStroke",
+											"properties": {
+												"Color": {
+													"Color3": [
+														0.32941176470588235,
+														0.20392156862745098,
+														0.13333333333333333
+													]
+												},
+												"Thickness": 2,
+												"Transparency": 0,
+												"ApplyStrokeMode": "Border"
+											}
+										},
+										{
+											"name": "WeaponIcon",
+											"className": "ImageLabel",
+											"properties": {
+												"BackgroundColor3": [
+													0.6980392156862745,
+													0.6039215686274509,
+													0.49411764705882355
+												],
+												"BackgroundTransparency": 1,
+												"BorderSizePixel": 0,
+												"Position": {
+													"UDim2": [
+														[
+															0.1875,
+															0
+														],
+														[
+															0.125,
+															0
+														]
+													]
+												},
+												"Size": {
+													"UDim2": [
+														[
+															0.625,
+															0
+														],
+														[
+															0.625,
+															0
+														]
+													]
+												},
+												"Image": "",
+												"Visible": false
+											},
+											"children": [
+												{
+													"name": "UICorner",
+													"className": "UICorner",
+													"properties": {
+														"CornerRadius": {
+															"UDim": [
+																0,
+																6
+															]
+														}
+													}
+												}
+											]
+										},
+										{
+											"name": "SlotLevelLabel",
+											"className": "TextLabel",
+											"properties": {
+												"BackgroundTransparency": 1,
+												"BorderSizePixel": 0,
+												"FontFace": {
+													"Font": {
+														"family": "rbxasset://fonts/families/Oswald.json",
+														"weight": "SemiBold",
+														"style": "Normal"
+													}
+												},
+												"TextColor3": [
+													1,
+													0.8941176470588236,
+													0.6039215686274509
+												],
+												"TextSize": 13,
+												"Text": "",
+												"TextStrokeColor3": [
+													0,
+													0,
+													0
+												],
+												"TextStrokeTransparency": 0.55,
+												"AnchorPoint": [
+													1,
+													1
+												],
+												"Position": {
+													"UDim2": [
+														[
+															1,
+															-3
+														],
+														[
+															1,
+															-1
+														]
+													]
+												},
+												"Size": {
+													"UDim2": [
+														[
+															0,
+															30
+														],
+														[
+															0,
+															15
+														]
+													]
+												},
+												"TextXAlignment": "Right",
+												"Visible": false
+											},
+											"attributes": {
+												"PhoneTextSize": 10
+											}
+										}
+									],
+									"attributes": {
+										"PhonePosition": {
+											"UDim2": [
+												[
+													0,
+													72
+												],
+												[
+													0,
+													0
+												]
+											]
+										},
+										"PhoneSize": {
+											"UDim2": [
+												[
+													0,
+													32
+												],
+												[
+													0,
+													32
+												]
+											]
+										}
+									}
+								},
+								{
+									"name": "WeaponSlot_4",
+									"className": "Frame",
+									"properties": {
+										"BackgroundTransparency": 0.2,
+										"BorderSizePixel": 0,
+										"BackgroundColor3": [
+											0.11764705882352941,
+											0.11764705882352941,
+											0.13333333333333333
+										],
+										"Position": {
+											"UDim2": [
+												[
+													0,
+													0
+												],
+												[
+													0,
+													67
+												]
+											]
+										},
+										"Size": {
+											"UDim2": [
+												[
+													0,
+													56
+												],
+												[
+													0,
+													56
+												]
+											]
+										}
+									},
+									"children": [
+										{
+											"name": "UICorner",
+											"className": "UICorner",
+											"properties": {
+												"CornerRadius": {
+													"UDim": [
+														0,
+														10
+													]
+												}
+											}
+										},
+										{
+											"name": "UIStroke",
+											"className": "UIStroke",
+											"properties": {
+												"Color": {
+													"Color3": [
+														0.16862745098039217,
+														0.18823529411764706,
+														0.2196078431372549
+													]
+												},
+												"Thickness": 2,
+												"Transparency": 0.2,
+												"ApplyStrokeMode": "Border"
+											}
+										},
+										{
+											"name": "WeaponIcon",
+											"className": "ImageLabel",
+											"properties": {
+												"BackgroundColor3": [
+													0.6980392156862745,
+													0.6039215686274509,
+													0.49411764705882355
+												],
+												"BackgroundTransparency": 1,
+												"BorderSizePixel": 0,
+												"Position": {
+													"UDim2": [
+														[
+															0.1875,
+															0
+														],
+														[
+															0.125,
+															0
+														]
+													]
+												},
+												"Size": {
+													"UDim2": [
+														[
+															0.625,
+															0
+														],
+														[
+															0.625,
+															0
+														]
+													]
+												},
+												"Image": "",
+												"Visible": false
+											},
+											"children": [
+												{
+													"name": "UICorner",
+													"className": "UICorner",
+													"properties": {
+														"CornerRadius": {
+															"UDim": [
+																0,
+																6
+															]
+														}
+													}
+												}
+											]
+										},
+										{
+											"name": "SlotLevelLabel",
+											"className": "TextLabel",
+											"properties": {
+												"BackgroundTransparency": 1,
+												"BorderSizePixel": 0,
+												"FontFace": {
+													"Font": {
+														"family": "rbxasset://fonts/families/Oswald.json",
+														"weight": "SemiBold",
+														"style": "Normal"
+													}
+												},
+												"TextColor3": [
+													1,
+													0.8941176470588236,
+													0.6039215686274509
+												],
+												"TextSize": 13,
+												"Text": "",
+												"TextStrokeColor3": [
+													0,
+													0,
+													0
+												],
+												"TextStrokeTransparency": 0.55,
+												"AnchorPoint": [
+													1,
+													1
+												],
+												"Position": {
+													"UDim2": [
+														[
+															1,
+															-3
+														],
+														[
+															1,
+															-1
+														]
+													]
+												},
+												"Size": {
+													"UDim2": [
+														[
+															0,
+															30
+														],
+														[
+															0,
+															15
+														]
+													]
+												},
+												"TextXAlignment": "Right",
+												"Visible": false
+											},
+											"attributes": {
+												"PhoneTextSize": 10
+											}
+										}
+									],
+									"attributes": {
+										"PhonePosition": {
+											"UDim2": [
+												[
+													0,
+													0
+												],
+												[
+													0,
+													38
+												]
+											]
+										},
+										"PhoneSize": {
+											"UDim2": [
+												[
+													0,
+													32
+												],
+												[
+													0,
+													32
+												]
+											]
+										}
+									}
+								},
+								{
+									"name": "WeaponSlot_5",
+									"className": "Frame",
+									"properties": {
+										"BackgroundTransparency": 0.2,
+										"BorderSizePixel": 0,
+										"BackgroundColor3": [
+											0.11764705882352941,
+											0.11764705882352941,
+											0.13333333333333333
+										],
+										"Position": {
+											"UDim2": [
+												[
+													0,
+													62
+												],
+												[
+													0,
+													67
+												]
+											]
+										},
+										"Size": {
+											"UDim2": [
+												[
+													0,
+													56
+												],
+												[
+													0,
+													56
+												]
+											]
+										}
+									},
+									"children": [
+										{
+											"name": "UICorner",
+											"className": "UICorner",
+											"properties": {
+												"CornerRadius": {
+													"UDim": [
+														0,
+														10
+													]
+												}
+											}
+										},
+										{
+											"name": "UIStroke",
+											"className": "UIStroke",
+											"properties": {
+												"Color": {
+													"Color3": [
+														0.16862745098039217,
+														0.18823529411764706,
+														0.2196078431372549
+													]
+												},
+												"Thickness": 2,
+												"Transparency": 0.2,
+												"ApplyStrokeMode": "Border"
+											}
+										},
+										{
+											"name": "WeaponIcon",
+											"className": "ImageLabel",
+											"properties": {
+												"BackgroundColor3": [
+													0.6980392156862745,
+													0.6039215686274509,
+													0.49411764705882355
+												],
+												"BackgroundTransparency": 1,
+												"BorderSizePixel": 0,
+												"Position": {
+													"UDim2": [
+														[
+															0.1875,
+															0
+														],
+														[
+															0.125,
+															0
+														]
+													]
+												},
+												"Size": {
+													"UDim2": [
+														[
+															0.625,
+															0
+														],
+														[
+															0.625,
+															0
+														]
+													]
+												},
+												"Image": "",
+												"Visible": false
+											},
+											"children": [
+												{
+													"name": "UICorner",
+													"className": "UICorner",
+													"properties": {
+														"CornerRadius": {
+															"UDim": [
+																0,
+																6
+															]
+														}
+													}
+												}
+											]
+										},
+										{
+											"name": "SlotLevelLabel",
+											"className": "TextLabel",
+											"properties": {
+												"BackgroundTransparency": 1,
+												"BorderSizePixel": 0,
+												"FontFace": {
+													"Font": {
+														"family": "rbxasset://fonts/families/Oswald.json",
+														"weight": "SemiBold",
+														"style": "Normal"
+													}
+												},
+												"TextColor3": [
+													1,
+													0.8941176470588236,
+													0.6039215686274509
+												],
+												"TextSize": 13,
+												"Text": "",
+												"TextStrokeColor3": [
+													0,
+													0,
+													0
+												],
+												"TextStrokeTransparency": 0.55,
+												"AnchorPoint": [
+													1,
+													1
+												],
+												"Position": {
+													"UDim2": [
+														[
+															1,
+															-3
+														],
+														[
+															1,
+															-1
+														]
+													]
+												},
+												"Size": {
+													"UDim2": [
+														[
+															0,
+															30
+														],
+														[
+															0,
+															15
+														]
+													]
+												},
+												"TextXAlignment": "Right",
+												"Visible": false
+											},
+											"attributes": {
+												"PhoneTextSize": 10
+											}
+										}
+									],
+									"attributes": {
+										"PhonePosition": {
+											"UDim2": [
+												[
+													0,
+													36
+												],
+												[
+													0,
+													38
+												]
+											]
+										},
+										"PhoneSize": {
+											"UDim2": [
+												[
+													0,
+													32
+												],
+												[
+													0,
+													32
+												]
+											]
+										}
+									}
+								},
+								{
+									"name": "WeaponSlot_6",
+									"className": "Frame",
+									"properties": {
+										"BackgroundTransparency": 0.2,
+										"BorderSizePixel": 0,
+										"BackgroundColor3": [
+											0.11764705882352941,
+											0.11764705882352941,
+											0.13333333333333333
+										],
+										"Position": {
+											"UDim2": [
+												[
+													0,
+													128
+												],
+												[
+													0,
+													67
+												]
+											]
+										},
+										"Size": {
+											"UDim2": [
+												[
+													0,
+													56
+												],
+												[
+													0,
+													56
+												]
+											]
+										}
+									},
+									"children": [
+										{
+											"name": "UICorner",
+											"className": "UICorner",
+											"properties": {
+												"CornerRadius": {
+													"UDim": [
+														0,
+														10
+													]
+												}
+											}
+										},
+										{
+											"name": "UIStroke",
+											"className": "UIStroke",
+											"properties": {
+												"Color": {
+													"Color3": [
+														0.16862745098039217,
+														0.18823529411764706,
+														0.2196078431372549
+													]
+												},
+												"Thickness": 2,
+												"Transparency": 0.2,
+												"ApplyStrokeMode": "Border"
+											}
+										},
+										{
+											"name": "WeaponIcon",
+											"className": "ImageLabel",
+											"properties": {
+												"BackgroundColor3": [
+													0.6980392156862745,
+													0.6039215686274509,
+													0.49411764705882355
+												],
+												"BackgroundTransparency": 1,
+												"BorderSizePixel": 0,
+												"Position": {
+													"UDim2": [
+														[
+															0.1875,
+															0
+														],
+														[
+															0.125,
+															0
+														]
+													]
+												},
+												"Size": {
+													"UDim2": [
+														[
+															0.625,
+															0
+														],
+														[
+															0.625,
+															0
+														]
+													]
+												},
+												"Image": "",
+												"Visible": false
+											},
+											"children": [
+												{
+													"name": "UICorner",
+													"className": "UICorner",
+													"properties": {
+														"CornerRadius": {
+															"UDim": [
+																0,
+																6
+															]
+														}
+													}
+												}
+											]
+										},
+										{
+											"name": "SlotLevelLabel",
+											"className": "TextLabel",
+											"properties": {
+												"BackgroundTransparency": 1,
+												"BorderSizePixel": 0,
+												"FontFace": {
+													"Font": {
+														"family": "rbxasset://fonts/families/Oswald.json",
+														"weight": "SemiBold",
+														"style": "Normal"
+													}
+												},
+												"TextColor3": [
+													1,
+													0.8941176470588236,
+													0.6039215686274509
+												],
+												"TextSize": 13,
+												"Text": "",
+												"TextStrokeColor3": [
+													0,
+													0,
+													0
+												],
+												"TextStrokeTransparency": 0.55,
+												"AnchorPoint": [
+													1,
+													1
+												],
+												"Position": {
+													"UDim2": [
+														[
+															1,
+															-3
+														],
+														[
+															1,
+															-1
+														]
+													]
+												},
+												"Size": {
+													"UDim2": [
+														[
+															0,
+															30
+														],
+														[
+															0,
+															15
+														]
+													]
+												},
+												"TextXAlignment": "Right",
+												"Visible": false
+											},
+											"attributes": {
+												"PhoneTextSize": 10
+											}
+										}
+									],
+									"attributes": {
+										"PhonePosition": {
+											"UDim2": [
+												[
+													0,
+													72
+												],
+												[
+													0,
+													38
+												]
+											]
+										},
+										"PhoneSize": {
+											"UDim2": [
+												[
+													0,
+													32
+												],
+												[
+													0,
+													32
+												]
+											]
+										}
+									}
+								}
+							],
+							"attributes": {
+								"PhonePosition": {
+									"UDim2": [
+										[
+											0,
+											0
+										],
+										[
+											0,
+											26
+										]
+									]
+								},
+								"PhoneSize": {
+									"UDim2": [
+										[
+											0,
+											104
+										],
+										[
+											0,
+											70
+										]
+									]
+								}
+							}
+						}
+					],
+					"attributes": {
+						"PhonePosition": {
+							"UDim2": [
+								[
+									0,
+									59
+								],
+								[
+									0,
+									52
+								]
+							]
+						},
+						"PhoneSize": {
+							"UDim2": [
+								[
+									0,
+									210
+								],
+								[
+									0,
+									58
+								]
+							]
+						}
+					}
+				},
+				{
+					"name": "TimerFrame",
+					"className": "Frame",
+					"properties": {
+						"BackgroundTransparency": 0,
+						"BorderSizePixel": 0,
+						"AnchorPoint": [
+							0.5,
+							0
+						],
+						"BackgroundColor3": [
+							0.16470588235294117,
+							0.09803921568627451,
+							0.06274509803921569
+						],
+						"Position": {
+							"UDim2": [
+								[
+									0.5,
+									0
+								],
+								[
+									0,
+									16
+								]
+							]
+						},
+						"Size": {
+							"UDim2": [
+								[
+									0,
+									115
+								],
+								[
+									0,
+									49
+								]
+							]
+						}
+					},
+					"children": [
+						{
+							"name": "UICorner",
+							"className": "UICorner",
+							"properties": {
+								"CornerRadius": {
+									"UDim": [
+										0,
+										8
+									]
+								}
+							}
+						},
+						{
+							"name": "UIStroke",
+							"className": "UIStroke",
+							"properties": {
+								"Color": {
+									"Color3": [
+										0.5019607843137255,
+										0.11764705882352941,
+										0.08627450980392157
+									]
+								},
+								"Thickness": 2,
+								"Transparency": 0,
+								"ApplyStrokeMode": "Border"
+							}
+						},
+						{
+							"name": "TimerLabel",
+							"className": "TextLabel",
+							"properties": {
+								"BackgroundTransparency": 1,
+								"BorderSizePixel": 0,
+								"FontFace": {
+									"Font": {
+										"family": "rbxasset://fonts/families/Oswald.json",
+										"weight": "Bold",
+										"style": "Normal"
+									}
+								},
+								"TextColor3": [
+									1,
+									0.8941176470588236,
+									0.6039215686274509
+								],
+								"TextSize": 32,
+								"Text": "00:00",
+								"Size": {
+									"UDim2": [
+										[
+											1,
+											0
+										],
+										[
+											1,
+											0
+										]
+									]
+								}
+							},
+							"attributes": {
+								"PhoneTextSize": 22
+							}
+						}
+					],
+					"attributes": {
+						"PhonePosition": {
+							"UDim2": [
+								[
+									0.5,
+									6
+								],
+								[
+									0,
+									8
+								]
+							]
+						},
+						"PhoneSize": {
+							"UDim2": [
+								[
+									0,
+									90
+								],
+								[
+									0,
+									29
+								]
+							]
+						}
+					}
+				},
+				{
+					"name": "LevelLabel",
+					"className": "TextLabel",
+					"properties": {
+						"BackgroundTransparency": 1,
+						"BorderSizePixel": 0,
+						"FontFace": {
+							"Font": {
+								"family": "rbxasset://fonts/families/Oswald.json",
+								"weight": "Bold",
+								"style": "Normal"
+							}
+						},
+						"TextColor3": [
+							1,
+							0.8941176470588236,
+							0.6039215686274509
+						],
+						"TextSize": 32,
+						"Text": "",
+						"AnchorPoint": [
+							1,
+							0
+						],
+						"Position": {
+							"UDim2": [
+								[
+									1,
+									-10
+								],
+								[
+									0,
+									22
+								]
+							]
+						},
+						"Size": {
+							"UDim2": [
+								[
+									0,
+									160
+								],
+								[
+									0,
+									37
+								]
+							]
+						},
+						"TextXAlignment": "Right"
+					},
+					"attributes": {
+						"PhonePosition": {
+							"UDim2": [
+								[
+									1,
+									-46
+								],
+								[
+									0,
+									16
+								]
+							]
+						},
+						"PhoneSize": {
+							"UDim2": [
+								[
+									0,
+									90
+								],
+								[
+									0,
+									22
+								]
+							]
+						},
+						"PhoneTextSize": 20
+					}
+				},
+				{
+					"name": "SoulAbilitiesFrame",
+					"className": "Frame",
+					"properties": {
+						"BackgroundTransparency": 1,
+						"BorderSizePixel": 0,
+						"AnchorPoint": [
+							0.5,
+							1
+						],
+						"Position": {
+							"UDim2": [
+								[
+									0.5,
+									0
+								],
+								[
+									1,
+									-36
+								]
+							]
+						},
+						"Size": {
+							"UDim2": [
+								[
+									0,
+									281
+								],
+								[
+									0,
+									104
+								]
+							]
+						}
+					},
+					"children": [
+						{
+							"name": "PassiveFrame",
+							"className": "Frame",
+							"properties": {
+								"BackgroundTransparency": 1,
+								"BorderSizePixel": 0,
+								"Position": {
+									"UDim2": [
+										[
+											0,
+											0
+										],
+										[
+											0,
+											48
+										]
+									]
+								},
+								"Size": {
+									"UDim2": [
+										[
+											0,
+											56
+										],
+										[
+											0,
+											56
+										]
+									]
+								}
+							},
+							"children": [
+								{
+									"name": "Body",
+									"className": "Frame",
+									"properties": {
+										"BackgroundTransparency": 0,
+										"BorderSizePixel": 0,
+										"BackgroundColor3": [
+											0.32941176470588235,
+											0.20392156862745098,
+											0.13333333333333333
+										],
+										"Position": {
+											"UDim2": [
+												[
+													0.0208,
+													0
+												],
+												[
+													0.0208,
+													0
+												]
+											]
+										},
+										"Size": {
+											"UDim2": [
+												[
+													0.9583,
+													0
+												],
+												[
+													0.9583,
+													0
+												]
+											]
+										}
+									},
+									"children": [
+										{
+											"name": "UICorner",
+											"className": "UICorner",
+											"properties": {
+												"CornerRadius": {
+													"UDim": [
+														0.5,
+														0
+													]
+												}
+											}
+										},
+										{
+											"name": "UIStroke",
+											"className": "UIStroke",
+											"properties": {
+												"Color": {
+													"Color3": [
+														0.6980392156862745,
+														0.6039215686274509,
+														0.49411764705882355
+													]
+												},
+												"Thickness": 2,
+												"Transparency": 0,
+												"ApplyStrokeMode": "Border"
+											}
+										}
+									]
+								},
+								{
+									"name": "AbilityIcon",
+									"className": "Frame",
+									"properties": {
+										"BackgroundTransparency": 0,
+										"BorderSizePixel": 0,
+										"BackgroundColor3": [
+											0.6980392156862745,
+											0.6039215686274509,
+											0.49411764705882355
+										],
+										"Position": {
+											"UDim2": [
+												[
+													0.225,
+													0
+												],
+												[
+													0.225,
+													0
+												]
+											]
+										},
+										"Size": {
+											"UDim2": [
+												[
+													0.55,
+													0
+												],
+												[
+													0.55,
+													0
+												]
+											]
+										},
+										"ZIndex": 2
+									},
+									"children": [
+										{
+											"name": "UICorner",
+											"className": "UICorner",
+											"properties": {
+												"CornerRadius": {
+													"UDim": [
+														0.5,
+														0
+													]
+												}
+											}
+										}
+									]
+								}
+							],
+							"attributes": {
+								"PhonePosition": {
+									"UDim2": [
+										[
+											0,
+											121
+										],
+										[
+											0,
+											14
+										]
+									]
+								},
+								"PhoneSize": {
+									"UDim2": [
+										[
+											0,
+											36
+										],
+										[
+											0,
+											36
+										]
+									]
+								}
+							}
+						},
+						{
+							"name": "UltiButton",
+							"className": "Frame",
+							"properties": {
+								"BackgroundTransparency": 1,
+								"BorderSizePixel": 0,
+								"Position": {
+									"UDim2": [
+										[
+											0,
+											80
+										],
+										[
+											0,
+											0
+										]
+									]
+								},
+								"Size": {
+									"UDim2": [
+										[
+											0,
+											104
+										],
+										[
+											0,
+											104
+										]
+									]
+								}
+							},
+							"children": [
+								{
+									"name": "ChargeTrack",
+									"className": "Frame",
+									"properties": {
+										"BackgroundTransparency": 0,
+										"BorderSizePixel": 0,
+										"BackgroundColor3": [
+											0.11764705882352941,
+											0.11764705882352941,
+											0.13333333333333333
+										],
+										"Position": {
+											"UDim2": [
+												[
+													0,
+													0
+												],
+												[
+													0,
+													0
+												]
+											]
+										},
+										"Size": {
+											"UDim2": [
+												[
+													1,
+													0
+												],
+												[
+													1,
+													0
+												]
+											]
+										}
+									},
+									"children": [
+										{
+											"name": "UICorner",
+											"className": "UICorner",
+											"properties": {
+												"CornerRadius": {
+													"UDim": [
+														0.5,
+														0
+													]
+												}
+											}
+										}
+									]
+								},
+								{
+									"name": "Body",
+									"className": "Frame",
+									"properties": {
+										"BackgroundTransparency": 0,
+										"BorderSizePixel": 0,
+										"BackgroundColor3": [
+											0.32941176470588235,
+											0.20392156862745098,
+											0.13333333333333333
+										],
+										"Position": {
+											"UDim2": [
+												[
+													0.0909,
+													0
+												],
+												[
+													0.0909,
+													0
+												]
+											]
+										},
+										"Size": {
+											"UDim2": [
+												[
+													0.8182,
+													0
+												],
+												[
+													0.8182,
+													0
+												]
+											]
+										},
+										"ZIndex": 2
+									},
+									"children": [
+										{
+											"name": "UICorner",
+											"className": "UICorner",
+											"properties": {
+												"CornerRadius": {
+													"UDim": [
+														0.5,
+														0
+													]
+												}
+											}
+										},
+										{
+											"name": "UIStroke",
+											"className": "UIStroke",
+											"properties": {
+												"Color": {
+													"Color3": [
+														1,
+														0.7529411764705882,
+														0.4
+													]
+												},
+												"Thickness": 3,
+												"Transparency": 0,
+												"ApplyStrokeMode": "Border"
+											}
+										}
+									]
+								},
+								{
+									"name": "AbilityIcon",
+									"className": "Frame",
+									"properties": {
+										"BackgroundTransparency": 0,
+										"BorderSizePixel": 0,
+										"BackgroundColor3": [
+											0.6980392156862745,
+											0.6039215686274509,
+											0.49411764705882355
+										],
+										"Position": {
+											"UDim2": [
+												[
+													0.275,
+													0
+												],
+												[
+													0.275,
+													0
+												]
+											]
+										},
+										"Size": {
+											"UDim2": [
+												[
+													0.45,
+													0
+												],
+												[
+													0.45,
+													0
+												]
+											]
+										},
+										"ZIndex": 3
+									},
+									"children": [
+										{
+											"name": "UICorner",
+											"className": "UICorner",
+											"properties": {
+												"CornerRadius": {
+													"UDim": [
+														0.5,
+														0
+													]
+												}
+											}
+										}
+									]
+								},
+								{
+									"name": "KeyBadge",
+									"className": "Frame",
+									"properties": {
+										"BackgroundTransparency": 0,
+										"BorderSizePixel": 0,
+										"AnchorPoint": [
+											1,
+											1
+										],
+										"BackgroundColor3": [
+											0.16470588235294117,
+											0.09803921568627451,
+											0.06274509803921569
+										],
+										"Position": {
+											"UDim2": [
+												[
+													1,
+													2
+												],
+												[
+													1,
+													2
+												]
+											]
+										},
+										"Size": {
+											"UDim2": [
+												[
+													0,
+													22
+												],
+												[
+													0,
+													22
+												]
+											]
+										},
+										"ZIndex": 4
+									},
+									"children": [
+										{
+											"name": "UICorner",
+											"className": "UICorner",
+											"properties": {
+												"CornerRadius": {
+													"UDim": [
+														0,
+														6
+													]
+												}
+											}
+										},
+										{
+											"name": "UIStroke",
+											"className": "UIStroke",
+											"properties": {
+												"Color": {
+													"Color3": [
+														1,
+														0.7529411764705882,
+														0.4
+													]
+												},
+												"Thickness": 1.5,
+												"Transparency": 0,
+												"ApplyStrokeMode": "Border"
+											}
+										},
+										{
+											"name": "KeyLabel",
+											"className": "TextLabel",
+											"properties": {
+												"BackgroundTransparency": 1,
+												"BorderSizePixel": 0,
+												"FontFace": {
+													"Font": {
+														"family": "rbxasset://fonts/families/Nunito.json",
+														"weight": "Bold",
+														"style": "Normal"
+													}
+												},
+												"TextColor3": [
+													1,
+													0.8941176470588236,
+													0.6039215686274509
+												],
+												"TextSize": 15,
+												"Text": "R",
+												"Size": {
+													"UDim2": [
+														[
+															1,
+															0
+														],
+														[
+															1,
+															0
+														]
+													]
+												},
+												"ZIndex": 4
+											}
+										}
+									],
+									"attributes": {
+										"PhoneVisible": false
+									}
+								}
+							],
+							"attributes": {
+								"PhonePosition": {
+									"UDim2": [
+										[
+											0,
+											-6
+										],
+										[
+											0,
+											94
+										]
+									]
+								},
+								"PhoneSize": {
+									"UDim2": [
+										[
+											0,
+											68
+										],
+										[
+											0,
+											68
+										]
+									]
+								}
+							}
+						},
+						{
+							"name": "SkillButton",
+							"className": "Frame",
+							"properties": {
+								"BackgroundTransparency": 1,
+								"BorderSizePixel": 0,
+								"Position": {
+									"UDim2": [
+										[
+											0,
+											208
+										],
+										[
+											0,
+											29
+										]
+									]
+								},
+								"Size": {
+									"UDim2": [
+										[
+											0,
+											73
+										],
+										[
+											0,
+											75
+										]
+									]
+								}
+							},
+							"children": [
+								{
+									"name": "Body",
+									"className": "Frame",
+									"properties": {
+										"BackgroundTransparency": 0,
+										"BorderSizePixel": 0,
+										"BackgroundColor3": [
+											0.32941176470588235,
+											0.20392156862745098,
+											0.13333333333333333
+										],
+										"Position": {
+											"UDim2": [
+												[
+													0,
+													0
+												],
+												[
+													0,
+													0
+												]
+											]
+										},
+										"Size": {
+											"UDim2": [
+												[
+													1,
+													0
+												],
+												[
+													1,
+													0
+												]
+											]
+										}
+									},
+									"children": [
+										{
+											"name": "UICorner",
+											"className": "UICorner",
+											"properties": {
+												"CornerRadius": {
+													"UDim": [
+														0.5,
+														0
+													]
+												}
+											}
+										},
+										{
+											"name": "UIStroke",
+											"className": "UIStroke",
+											"properties": {
+												"Color": {
+													"Color3": [
+														1,
+														0.7529411764705882,
+														0.4
+													]
+												},
+												"Thickness": 3,
+												"Transparency": 0,
+												"ApplyStrokeMode": "Border"
+											}
+										}
+									]
+								},
+								{
+									"name": "AbilityIcon",
+									"className": "Frame",
+									"properties": {
+										"BackgroundTransparency": 0,
+										"BorderSizePixel": 0,
+										"BackgroundColor3": [
+											0.6980392156862745,
+											0.6039215686274509,
+											0.49411764705882355
+										],
+										"Position": {
+											"UDim2": [
+												[
+													0.225,
+													0
+												],
+												[
+													0.225,
+													0
+												]
+											]
+										},
+										"Size": {
+											"UDim2": [
+												[
+													0.55,
+													0
+												],
+												[
+													0.55,
+													0
+												]
+											]
+										},
+										"ZIndex": 2
+									},
+									"children": [
+										{
+											"name": "UICorner",
+											"className": "UICorner",
+											"properties": {
+												"CornerRadius": {
+													"UDim": [
+														0.5,
+														0
+													]
+												}
+											}
+										}
+									]
+								},
+								{
+									"name": "CooldownOverlay",
+									"className": "Frame",
+									"properties": {
+										"BackgroundTransparency": 0.38,
+										"BorderSizePixel": 0,
+										"BackgroundColor3": [
+											0,
+											0,
+											0
+										],
+										"Position": {
+											"UDim2": [
+												[
+													0,
+													0
+												],
+												[
+													0,
+													0
+												]
+											]
+										},
+										"Size": {
+											"UDim2": [
+												[
+													1,
+													0
+												],
+												[
+													1,
+													0
+												]
+											]
+										},
+										"ZIndex": 3
+									},
+									"children": [
+										{
+											"name": "UICorner",
+											"className": "UICorner",
+											"properties": {
+												"CornerRadius": {
+													"UDim": [
+														0.5,
+														0
+													]
+												}
+											}
+										}
+									]
+								},
+								{
+									"name": "CooldownLabel",
+									"className": "TextLabel",
+									"properties": {
+										"BackgroundTransparency": 1,
+										"BorderSizePixel": 0,
+										"FontFace": {
+											"Font": {
+												"family": "rbxasset://fonts/families/Oswald.json",
+												"weight": "Bold",
+												"style": "Normal"
+											}
+										},
+										"TextColor3": [
+											1,
+											0.8941176470588236,
+											0.6039215686274509
+										],
+										"TextSize": 32,
+										"Text": "4",
+										"Size": {
+											"UDim2": [
+												[
+													1,
+													0
+												],
+												[
+													1,
+													0
+												]
+											]
+										},
+										"ZIndex": 3
+									},
+									"attributes": {
+										"PhoneTextSize": 26
+									}
+								},
+								{
+									"name": "KeyBadge",
+									"className": "Frame",
+									"properties": {
+										"BackgroundTransparency": 0,
+										"BorderSizePixel": 0,
+										"AnchorPoint": [
+											1,
+											1
+										],
+										"BackgroundColor3": [
+											0.16470588235294117,
+											0.09803921568627451,
+											0.06274509803921569
+										],
+										"Position": {
+											"UDim2": [
+												[
+													1,
+													2
+												],
+												[
+													1,
+													2
+												]
+											]
+										},
+										"Size": {
+											"UDim2": [
+												[
+													0,
+													22
+												],
+												[
+													0,
+													22
+												]
+											]
+										},
+										"ZIndex": 4
+									},
+									"children": [
+										{
+											"name": "UICorner",
+											"className": "UICorner",
+											"properties": {
+												"CornerRadius": {
+													"UDim": [
+														0,
+														6
+													]
+												}
+											}
+										},
+										{
+											"name": "UIStroke",
+											"className": "UIStroke",
+											"properties": {
+												"Color": {
+													"Color3": [
+														1,
+														0.7529411764705882,
+														0.4
+													]
+												},
+												"Thickness": 1.5,
+												"Transparency": 0,
+												"ApplyStrokeMode": "Border"
+											}
+										},
+										{
+											"name": "KeyLabel",
+											"className": "TextLabel",
+											"properties": {
+												"BackgroundTransparency": 1,
+												"BorderSizePixel": 0,
+												"FontFace": {
+													"Font": {
+														"family": "rbxasset://fonts/families/Nunito.json",
+														"weight": "Bold",
+														"style": "Normal"
+													}
+												},
+												"TextColor3": [
+													1,
+													0.8941176470588236,
+													0.6039215686274509
+												],
+												"TextSize": 15,
+												"Text": "Q",
+												"Size": {
+													"UDim2": [
+														[
+															1,
+															0
+														],
+														[
+															1,
+															0
+														]
+													]
+												},
+												"ZIndex": 4
+											}
+										}
+									],
+									"attributes": {
+										"PhoneVisible": false
+									}
+								}
+							],
+							"attributes": {
+								"PhonePosition": {
+									"UDim2": [
+										[
+											0,
+											34
+										],
+										[
+											0,
+											14
+										]
+									]
+								},
+								"PhoneSize": {
+									"UDim2": [
+										[
+											0,
+											56
+										],
+										[
+											0,
+											56
+										]
+									]
+								}
+							}
+						}
+					],
+					"attributes": {
+						"PhonePosition": {
+							"UDim2": [
+								[
+									1,
+									-46
+								],
+								[
+									1,
+									-37
+								]
+							]
+						},
+						"PhoneSize": {
+							"UDim2": [
+								[
+									0,
+									162
+								],
+								[
+									0,
+									162
+								]
+							]
+						},
+						"PhoneAnchorPoint": {
+							"Vector2": [
+								1,
+								1
+							]
+						}
+					}
+				},
+				{
+					"name": "WaitingLabel",
+					"className": "TextLabel",
+					"properties": {
+						"BackgroundTransparency": 1,
+						"BorderSizePixel": 0,
+						"FontFace": {
+							"Font": {
+								"family": "rbxasset://fonts/families/Oswald.json",
+								"weight": "SemiBold",
+								"style": "Normal"
+							}
+						},
+						"TextColor3": [
+							1,
+							0.8941176470588236,
+							0.6039215686274509
+						],
+						"TextSize": 28,
+						"Text": "",
+						"TextStrokeColor3": [
+							0,
+							0,
+							0
+						],
+						"TextStrokeTransparency": 0.55,
+						"AnchorPoint": [
+							0.5,
+							0
+						],
+						"Position": {
+							"UDim2": [
+								[
+									0.5,
+									0
+								],
+								[
+									0,
+									84
+								]
+							]
+						},
+						"Size": {
+							"UDim2": [
+								[
+									0,
+									700
+								],
+								[
+									0,
+									40
+								]
+							]
+						},
+						"Visible": false
+					},
+					"attributes": {
+						"PhonePosition": {
+							"UDim2": [
+								[
+									0.5,
+									0
+								],
+								[
+									0,
+									44
+								]
+							]
+						},
+						"PhoneSize": {
+							"UDim2": [
+								[
+									0,
+									400
+								],
+								[
+									0,
+									24
+								]
+							]
+						},
+						"PhoneTextSize": 18
+					}
+				},
+				{
+					"name": "TeamWaitLabel",
+					"className": "TextLabel",
+					"properties": {
+						"BackgroundTransparency": 1,
+						"BorderSizePixel": 0,
+						"FontFace": {
+							"Font": {
+								"family": "rbxasset://fonts/families/Oswald.json",
+								"weight": "SemiBold",
+								"style": "Normal"
+							}
+						},
+						"TextColor3": [
+							1,
+							0.8941176470588236,
+							0.6039215686274509
+						],
+						"TextSize": 28,
+						"Text": "",
+						"TextStrokeColor3": [
+							0,
+							0,
+							0
+						],
+						"TextStrokeTransparency": 0.55,
+						"AnchorPoint": [
+							0.5,
+							0
+						],
+						"Position": {
+							"UDim2": [
+								[
+									0.5,
+									0
+								],
+								[
+									0,
+									130
+								]
+							]
+						},
+						"Size": {
+							"UDim2": [
+								[
+									0,
+									700
+								],
+								[
+									0,
+									40
+								]
+							]
+						},
+						"Visible": false
+					},
+					"attributes": {
+						"PhonePosition": {
+							"UDim2": [
+								[
+									0.5,
+									0
+								],
+								[
+									0,
+									70
+								]
+							]
+						},
+						"PhoneSize": {
+							"UDim2": [
+								[
+									0,
+									400
+								],
+								[
+									0,
+									24
+								]
+							]
+						},
+						"PhoneTextSize": 18
+					}
+				}
+			]
+		}
+	]
+}

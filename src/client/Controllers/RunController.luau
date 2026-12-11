@@ -12,6 +12,7 @@
 --            penceresini sunucu açar; alınan taş hemen kullanılır).
 --
 -- Değerler sadece gösterilir; hepsi sunucuda hesaplanır.
+local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -35,6 +36,8 @@ local resultFrame: GuiObject
 local resultTitle: TextLabel
 local resultStats: TextLabel
 local returnLabel: TextLabel
+local rewardGoldLabel: TextLabel? = nil
+local grayEffect: ColorCorrectionEffect
 local resultToken = 0
 local lastSummary: { [string]: any }? = nil
 local spectateFrame: GuiObject
@@ -94,6 +97,8 @@ end
 
 local function updateSpectate()
 	local out = isOut() and gui.Enabled
+	-- Ölünce ekran griye döner (sadece bu istemcide).
+	grayEffect.Enabled = out
 	spectateFrame.Visible = out and not resultFrame.Visible
 	if out then
 		watch(0)
@@ -171,6 +176,9 @@ local function showResult(summary: any)
 		table.insert(lines, Text.Format("UI.Run.Unlocked", difficultyName(summary.Unlocked)))
 	end
 	resultStats.Text = table.concat(lines, "\n")
+	if rewardGoldLabel then
+		rewardGoldLabel.Text = `+{tonumber(summary.Gold) or 0}`
+	end
 	resultFrame.Visible = true
 	bossFrame.Visible = false
 	spectateFrame.Visible = false
@@ -299,6 +307,18 @@ end
 
 local function bind()
 	gui = UiBuild.screen("RunGui", SPEC, placeholder, { Enabled = false, DisplayOrder = 5 })
+	UiBuild.bindLayout(gui)
+	-- İsteğe bağlı ödül kutusu (Kişi 3 şablonu): "RewardGoldLabel" bu run'da kazanılan altın.
+	local rewardGold = UiBuild.find(gui, "RewardGoldLabel")
+	rewardGoldLabel = if rewardGold and rewardGold:IsA("TextLabel") then rewardGold else nil
+	-- Ölüm filtresi: kurulumda bir kez yaratılır, sadece açılıp kapanır.
+	grayEffect = make("ColorCorrectionEffect", {
+		Name = "SwarmSpectateGray",
+		Saturation = -1,
+		Contrast = 0.1,
+		Brightness = -0.05,
+		Enabled = false,
+	}, Lighting)
 	local get = UiBuild.get
 	bossFrame = get(gui, "BossFrame")
 	bossName = get(gui, "BossFrame/BossNameLabel")
@@ -314,6 +334,7 @@ local function bind()
 		["SpectateFrame/DeadLabel"] = "UI.Spectate.Dead",
 		["SpectateFrame/PrevButton"] = "UI.Spectate.Prev",
 		["SpectateFrame/NextButton"] = "UI.Spectate.Next",
+		RewardTitleLabel = "UI.Run.Reward",
 	})
 	bossFrame.Visible = false
 	resultFrame.Visible = false
