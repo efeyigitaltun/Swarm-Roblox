@@ -5,8 +5,10 @@ local Types = require(script.Parent.Parent.Types)
 
 local settings: Types.ProgressionSettings = {
 	-- Gereken XP = (XpBase + XpPerLevel * (seviye - 1)) * (1 + XpScalePerExtraPlayer * (oyuncu - 1))
+	-- Hedef: 10 dk'lık run'da ~50 kart. Bir silah evo + Lv10 = 11 kart; 3 full silah + 3 evo'suz silah +
+	-- pasifler ya da az pasifle 6 evo buna sığar. Evo sayısı sınırsızdır.
 	XpBase = 5,
-	XpPerLevel = 8,
+	XpPerLevel = 5,
 	XpScalePerExtraPlayer = 0.5,
 
 	PickTimeout = 20,
