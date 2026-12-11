@@ -17,6 +17,9 @@ local settings: Types.MapSettings = {
 	StorageName = "Maps",
 	MobSpawnName = "MobSpawn",
 	BossSpawnName = "BossSpawn",
+	-- Mob alanı: haritada bu adlı görünmez bir parça (XZ kutusu) varsa moblar onun içinde kalır;
+	-- yoksa haritanın MobArea değeri kullanılır.
+	MobAreaName = "MobArea",
 	MobSpawnMaxDistance = 95, -- Config/Swarm DespawnDistance altında kalmalı
 	Maps = {
 		{
@@ -24,6 +27,8 @@ local settings: Types.MapSettings = {
 			NameKey = "Map.EndlessKeep.Name",
 			ModelName = "EndlessKeep",
 			WaveSet = "waves_endless_keep",
+			-- Arenanın duvarları (ArenaV2.Bounds) x -121..127, z -121..121; birkaç stud içeride.
+			MobArea = { Center = Vector3.new(3, 0, 0), Size = Vector3.new(236, 0, 234) },
 		},
 		{
 			Id = "map_moonlit_shrine",

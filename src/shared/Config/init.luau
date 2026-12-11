@@ -551,6 +551,10 @@ do
 		if map.Placeholder and map.Placeholder.Size < 2 * Swarm.SpawnRadiusMin then
 			fail(map.Id, "Placeholder.Size en az 2 x Swarm.SpawnRadiusMin olmalı")
 		end
+		local area = map.MobArea
+		if area and (area.Size.X < 2 * Swarm.SpawnRadiusMin or area.Size.Z < 2 * Swarm.SpawnRadiusMin) then
+			fail(map.Id, "MobArea.Size X ve Z en az 2 x Swarm.SpawnRadiusMin olmalı")
+		end
 	end
 	if not seen[Maps.Default] then
 		fail("Maps", `Default "{Maps.Default}" listede yok`)
