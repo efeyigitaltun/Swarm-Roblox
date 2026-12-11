@@ -341,8 +341,8 @@ export type ProgressionSettings = {
 	PickTimeout: number, -- saniye; seçmeyen oyuncuya rastgele kart
 	CardOptions: number, -- seviye başına sunulan kart sayısı
 	MaxWeapons: number, -- run'da aynı anda taşınabilecek silah
-	-- Bir silahın ulaşabileceği en yüksek seviye. Evrimi olan silahta: aslının MaxLevel'i + evriminin MaxLevel'i
-	-- (ör. kunai 5 seviye, evrimi 5 seviye daha = 10).
+	-- Bir silahın ulaşabileceği en yüksek seviye. Evrimi olan silahta: aslının MaxLevel'i + evriminin MaxLevel'i - 1
+	-- (evrimin 1. seviyesi evrim adımıdır; ör. kunai 1-5, evrim, fırtına 6-10).
 	WeaponMaxLevel: number,
 	MaxPassives: number, -- run'da aynı anda taşınabilecek pasif kart
 	MaxOrbs: number, -- yerdeki en fazla XP orb'u (dolunca değer var olan orb'a eklenir)

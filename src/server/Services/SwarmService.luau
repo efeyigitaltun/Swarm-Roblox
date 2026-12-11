@@ -89,9 +89,24 @@ local killedCallbacks: { KilledCallback } = {}
 -- Her tick yeniden doldurulan, tekrar kullanılan tablolar (döngüde tablo yaratmamak için).
 local runPlayers: { Player } = {}
 local playerPositions: { [Player]: Vector3 } = {}
--- Oyuncunun son yere bastığı yükseklik. Zıplarken moblar havaya kalkmasın diye mob hedefi ve
--- doğuşu bu yüksekliği kullanır (moblar yerde yürür).
+-- Oyuncunun altındaki zeminin "ayakta duran kök" yüksekliği. Zıplarken moblar havaya kalkmasın diye
+-- mob hedefi ve doğuşu bu yüksekliği kullanır (moblar yerde yürür). Zemin sunucuda aşağı ışın
+-- atılarak bulunur: Humanoid.FloorMaterial sunucuda istemcinin karakteri için gecikmeli geliyor,
+-- yayınlanmış oyunda zıplamanın başı "yerde" sayılıp moblar zıplıyordu.
 local groundY: { [Player]: number } = {}
+local GROUND_RAY = Vector3.new(0, -60, 0)
+local groundParams = RaycastParams.new()
+groundParams.FilterType = Enum.RaycastFilterType.Exclude
+groundParams.IgnoreWater = true
+local function refreshGroundFilter()
+	local characters: { Instance } = {}
+	for _, player in Players:GetPlayers() do
+		if player.Character then
+			table.insert(characters, player.Character)
+		end
+	end
+	groundParams.FilterDescendantsInstances = characters
+end
 
 -- Performans ölçümü (son pencere)
 local perfTotal, perfMax, perfTicks = 0, 0, 0
@@ -114,7 +129,11 @@ local function refreshPlayers()
 		if root and root:IsA("BasePart") and humanoid and humanoid.Health > 0 and not outOfRun[player] then
 			table.insert(runPlayers, player)
 			local p = root.Position
-			if humanoid.FloorMaterial ~= Enum.Material.Air or groundY[player] == nil then
+			local hit = workspace:Raycast(p, GROUND_RAY, groundParams)
+			if hit then
+				-- Ayakta dururken kökün zeminden yüksekliği: HipHeight + kökün yarı boyu (R15).
+				groundY[player] = hit.Position.Y + humanoid.HipHeight + root.Size.Y / 2
+			elseif groundY[player] == nil then
 				groundY[player] = p.Y
 			end
 			playerPositions[player] = Vector3.new(p.X, groundY[player], p.Z)
@@ -755,6 +774,7 @@ function SwarmService:Start()
 	end
 	local function watchPlayer(player: Player)
 		player.CharacterAdded:Connect(function(character)
+			refreshGroundFilter()
 			watchCharacter(player, character)
 		end)
 		if player.Character then
@@ -769,7 +789,9 @@ function SwarmService:Start()
 		outOfRun[player] = nil
 		loadouts[player] = nil
 		groundY[player] = nil
+		task.defer(refreshGroundFilter)
 	end)
+	refreshGroundFilter()
 end
 
 return SwarmService

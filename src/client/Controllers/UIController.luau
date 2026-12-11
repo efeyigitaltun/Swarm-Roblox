@@ -258,12 +258,13 @@ local function updateWaiting()
 	waitingLabel.Visible = runState:GetAttribute("Paused") == true and (not offerOpen or picked)
 end
 
--- Evrim silahının seviyesi kartta aslının devamı olarak yazılır (kunai 5 + fırtına 2 = "Seviye 7").
+-- Evrim silahının seviyesi kartta aslının devamı olarak yazılır: evrimin 1. seviyesi evrim adımıdır,
+-- 2. seviyesi "Seviye 6" (kunai 5 + 2 - 1).
 local function shownLevel(weaponId: string, level: number): number
 	if Config.Weapons[weaponId].IsEvolution then
 		for _, base in Config.Weapons do
 			if base.EvolvesInto == weaponId then
-				return base.MaxLevel + level
+				return base.MaxLevel + level - 1
 			end
 		end
 	end
