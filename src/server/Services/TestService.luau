@@ -46,6 +46,8 @@ function TestService.Grant(self: typeof(TestService), player: Player, kind: stri
 		data.RollTickets += grants.Tickets
 	elseif kind == "Gold" then
 		data.Gold += grants.Gold
+	elseif kind == "ReviveStones" then
+		data.ReviveStones += grants.ReviveStones
 	elseif kind == "Shards" then
 		for _, rarity in RARITIES do
 			data.Shards[rarity] = (data.Shards[rarity] or 0) + grants.Shards
