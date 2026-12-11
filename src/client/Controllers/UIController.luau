@@ -5,6 +5,7 @@
 --   HudGui sadece run sunucusunda görünür (ReplicatedStorage "ServerRole" niteliği).
 --   CardPickGui > CardPickFrame, TitleLabel, TimerLabel, Card1Button.. (NameLabel, KindLabel, DescLabel)
 --   NoticeGui > NoticeLabel (Remotes.Notice ile gelen "UI.Notice.*" metni birkaç saniye görünür)
+--   GoldGui > GoldLabel (lobide profildeki altın, run'da bu run'da toplanan altın; sağ üst)
 -- Sunucuya sadece istek gider: "kaçıncı kartı seçtim". Değer göndermez.
 -- UI bir kez kurulur; sadece değer değişince güncellenir (her kare yeniden oluşturma yok).
 local Players = game:GetService("Players")
@@ -42,6 +43,7 @@ local timerLabel: TextLabel
 local cardButtons: { GuiButton } = {}
 local noticeGui: ScreenGui
 local noticeLabel: TextLabel
+local goldLabel: TextLabel
 local noticeToken = 0
 local offerOpen = false
 local picked = false
@@ -68,6 +70,7 @@ for i = 1, Config.Progression.CardOptions do
 	CARD_SPEC[`Card{i}Button/DescLabel`] = "TextLabel"
 end
 local NOTICE_SPEC: UiBuild.Spec = { NoticeLabel = "TextLabel" }
+local GOLD_SPEC: UiBuild.Spec = { GoldLabel = "TextLabel" }
 local NOTICE_TIME = 3 -- sn; bildirim yazısının ekranda kalma süresi (görsel)
 
 -- Yer tutucular --------------------------------------------------------------------------
@@ -179,6 +182,17 @@ local function placeholderNotice(gui: ScreenGui)
 	})
 end
 
+local function placeholderGold(gui: ScreenGui)
+	label("GoldLabel", gui, {
+		AnchorPoint = Vector2.new(1, 0),
+		Position = UDim2.new(1, -8, 0, 6),
+		Size = UDim2.fromOffset(130, 26),
+		BackgroundColor3 = PANEL,
+		BackgroundTransparency = 0.25,
+		TextColor3 = Color3.fromRGB(255, 210, 80),
+	})
+end
+
 -- Bağlama --------------------------------------------------------------------------------
 local function bind()
 	hudGui = UiBuild.screen("HudGui", HUD_SPEC, placeholderHud)
@@ -204,6 +218,19 @@ local function bind()
 
 	noticeGui = UiBuild.screen("NoticeGui", NOTICE_SPEC, placeholderNotice, { DisplayOrder = 10 })
 	noticeLabel = UiBuild.get(noticeGui, "NoticeLabel")
+
+	local goldGui = UiBuild.screen("GoldGui", GOLD_SPEC, placeholderGold)
+	goldLabel = UiBuild.get(goldGui, "GoldLabel")
+end
+
+-- Altın: sunucunun yazdığı oyuncu nitelikleri (sadece gösterim).
+local function updateGold()
+	local player = Players.LocalPlayer
+	if ReplicatedStorage:GetAttribute("ServerRole") == "Run" then
+		goldLabel.Text = Text.Format("UI.Run.Gold", player:GetAttribute("RunGold") or 0)
+	else
+		goldLabel.Text = Text.Format("UI.Hud.Gold", player:GetAttribute("Gold") or 0)
+	end
 end
 
 local function updateRole()
@@ -231,6 +258,18 @@ local function updateWaiting()
 	waitingLabel.Visible = runState:GetAttribute("Paused") == true and (not offerOpen or picked)
 end
 
+-- Evrim silahının seviyesi kartta aslının devamı olarak yazılır (kunai 5 + fırtına 2 = "Seviye 7").
+local function shownLevel(weaponId: string, level: number): number
+	if Config.Weapons[weaponId].IsEvolution then
+		for _, base in Config.Weapons do
+			if base.EvolvesInto == weaponId then
+				return base.MaxLevel + level
+			end
+		end
+	end
+	return level
+end
+
 local function describe(option: Types.CardOption): (string, string, string)
 	if option.Kind == "Passive" then
 		local config = Config.Passives[option.Id]
@@ -246,7 +285,7 @@ local function describe(option: Types.CardOption): (string, string, string)
 	end
 	local kind = if option.Kind == "NewWeapon"
 		then Text.Get("Card.NewWeapon")
-		else Text.Format("Card.UpgradeWeapon", option.Level)
+		else Text.Format("Card.UpgradeWeapon", shownLevel(option.Id, option.Level))
 	return Text.Get(weapon.DisplayNameKey), kind, Text.Get(weapon.DescriptionKey)
 end
 
@@ -312,6 +351,7 @@ function UIController.GetState(_self: typeof(UIController)): { [string]: any }
 		XpFill = xpFill.Size.X.Scale,
 		PickEnabled = pickGui.Enabled,
 		NoticeVisible = noticeLabel.Visible,
+		Gold = goldLabel.Text,
 		Notice = noticeLabel.Text,
 	}
 end
@@ -336,8 +376,13 @@ function UIController:Init()
 	end
 	Players.PlayerAdded:Connect(updateRole)
 	Players.PlayerRemoving:Connect(updateRole)
+	for _, attribute in { "Gold", "RunGold" } do
+		Players.LocalPlayer:GetAttributeChangedSignal(attribute):Connect(updateGold)
+	end
+	ReplicatedStorage:GetAttributeChangedSignal("ServerRole"):Connect(updateGold)
 	updateXp()
 	updateRole()
+	updateGold()
 end
 
 function UIController:Start()

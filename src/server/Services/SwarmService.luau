@@ -79,6 +79,7 @@ local outOfRun: { [Player]: boolean } = {}
 local outCallbacks: { (player: Player) -> () } = {}
 local bossCallbacks: { (bossId: string) -> () } = {}
 local director: WaveDirector.WaveDirector? = nil
+local wavesStopped = false -- ana boss geldi (MainBossStopsWaves): yeni dalga mobu doğmaz
 local waveOf: { [Types.Mob]: number } = {}
 local runTime = 0
 local accumulator = 0
@@ -278,6 +279,9 @@ local function spawnBoss(bossId: string): boolean
 	end
 	table.insert(activeBosses, boss)
 	MobReplicator.OnSpawn(boss)
+	if config.Kind == "MainBoss" and SETTINGS.MainBossStopsWaves then
+		wavesStopped = true
+	end
 	print(`[Swarm] Boss geldi: {bossId} ({config.Kind})`)
 	for _, callback in bossCallbacks do
 		task.spawn(callback, bossId)
@@ -459,7 +463,7 @@ local function tick(dt: number)
 	end
 
 	local activeDirector = director
-	if activeDirector then
+	if activeDirector and not wavesStopped then
 		local n = playerCount()
 		activeDirector:Step(runTime, dt, spawnFromWave, spawnBoss, SCALING.SpawnRate[n], SCALING.MaxAlive[n])
 	end
@@ -543,6 +547,7 @@ function SwarmService.StartRun(self: typeof(SwarmService), waveSetId: string?)
 	self:StopRun()
 	clearOut()
 	director = WaveDirector.new(waveSetId or SETTINGS.DefaultWaveSet)
+	wavesStopped = false
 	runTime = 0
 	accumulator = 0
 	self.Running = true

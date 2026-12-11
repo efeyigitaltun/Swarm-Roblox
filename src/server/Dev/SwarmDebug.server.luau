@@ -177,6 +177,7 @@ command.OnInvoke = function(action: string, amount: number?, extra: any?): any
 		local data = player and DataService:GetData(player)
 		if data and amount then
 			data.Gold += amount
+			DataService:PublishGold(player)
 		end
 		return data
 	elseif action == "security" then
