@@ -11,7 +11,7 @@ Kod, ekranları **adla** bulur. Yerleşim, boyut, renk, font, görsel ve animasy
   - **TextLabel**: metni kod yazar.
   - **GuiButton**: `TextButton` ya da `ImageButton` olabilir; metni varsa kod yazar.
   - **GuiObject**: `Frame`, `ImageLabel` gibi herhangi bir görsel parça.
-- Görünen metin `Strings.luau`'dan gelir. Şablondaki yazı sadece tasarım önizlemesidir ve oyunda üzerine yazılır.
+- Görünen metin `Localization/Strings/`'ten gelir. Şablondaki yazı sadece tasarım önizlemesidir ve oyunda üzerine yazılır.
 - **Dolum çubukları** (`XpFillFrame`, `BossFillFrame`): kod sadece `Size.X.Scale`'i 0..1 arası ayarlar. Çubuğun sol kenarı sabit kalacak şekilde tasarlayın; `AnchorPoint.X = 0` olmalı.
 - **Ölçekleme**: tasarım hem telefona (en küçük hedef: Galaxy A06, yatayda 705x338 görüntü alanı) hem PC'ye sığmalı. `UIScale`, `UIAspectRatioConstraint` ve `UITextSizeConstraint` serbesttir.
 - Telefonda sol alt köşede hareket çubuğu, sağ altta zıplama düğmesi vardır. Oralara tıklanabilir parça koymayın.
