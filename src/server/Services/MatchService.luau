@@ -255,7 +255,9 @@ local function endRun(result: "Victory" | "Defeat")
 	local nextId = if result == "Victory" then Difficulty.NextOf(difficulty.Id) else nil
 	for _, player in Players:GetPlayers() do
 		local rewards = ledger:Take(player)
-		local gold = math.floor((rewards.Gold or 0) * difficulty.Gold + 0.5)
+		-- VIP Game Pass'i run altınına oran ekler (ShopService "PassGoldBonus" niteliği).
+		local passBonus = tonumber(player:GetAttribute("PassGoldBonus")) or 0
+		local gold = math.floor((rewards.Gold or 0) * difficulty.Gold * (1 + passBonus) + 0.5)
 		local chestCount = Chests.Count(rewards.Chests or 0, difficulty.Chests)
 		local chests: { [string]: number } = {}
 		for _ = 1, chestCount do

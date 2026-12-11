@@ -3,7 +3,7 @@
 --   * Aynı anda tek Soul kuşanılır: statları (StatService) ve yeteneği (SwarmService) sadece onunki
 --     çalışır. Slotlar güç vermez; slottaki diğer Soul'lar lobide hızlı değiştirmek için bekler.
 --   * Kuşanmak slota koyar (slot doluysa önce biri çıkarılmalı). Slot sayısı profilde
---     UnlockedSlots.Soul (1; pasif ağaçla 3, Game Pass / Robux ile 5: F3-6, F3-7).
+--     UnlockedSlots.Soul + pasif ağaç (Progression/PassiveTree.Slots; 1, ağaçla 3, Game Pass / Robux ile 5).
 --   * Değişiklik sadece lobide: run sunucusunda istekler yok sayılır, run boyunca Soul değişmez.
 --   * Güçlendirme: Tier N+1 için o Soul'un nadirliğinden ShardCostPerTier[N+1] parça harcanır.
 -- İstemci sadece istek gönderir: (eylem, Soul ID). Durum SoulState ile döner.
@@ -12,6 +12,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
+local Tree = require(ReplicatedStorage.Shared.Progression.PassiveTree)
 local ServerRole = require(ServerScriptService.Server.Core.ServerRole)
 local DataService = require(ServerScriptService.Server.Services.DataService)
 local SecurityService = require(ServerScriptService.Server.Services.SecurityService)
@@ -34,6 +35,11 @@ local function equippedOf(player: Player): (string?, number)
 end
 
 -- İstemciye güncel durum (sahip olunan Soul'lar, slotlar, kuşanılan, shard'lar).
+-- Soul slot Game Pass'inin verdiği ek slot (ShopService oyuncunun "PassSoulSlots" niteliğine yazar).
+local function passSoulSlots(player: Player): number
+	return tonumber(player:GetAttribute("PassSoulSlots")) or 0
+end
+
 function SoulService.Publish(_self: typeof(SoulService), player: Player)
 	local data = DataService:GetData(player)
 	if data == nil then
@@ -42,7 +48,7 @@ function SoulService.Publish(_self: typeof(SoulService), player: Player)
 	Remotes.SoulState:FireClient(player, {
 		Souls = data.Souls,
 		Slots = data.SoulSlots,
-		SlotCount = data.UnlockedSlots.Soul,
+		SlotCount = select(2, Tree.Slots(data.UnlockedSlots, data.TreeNodes, passSoulSlots(player))),
 		Equipped = data.EquippedSoul,
 		Shards = data.Shards,
 	})
@@ -60,7 +66,8 @@ function SoulService.Equip(self: typeof(SoulService), player: Player, soulId: st
 		return false, nil
 	end
 	if table.find(data.SoulSlots, soulId) == nil then
-		if #data.SoulSlots >= data.UnlockedSlots.Soul then
+		local _, slotCount = Tree.Slots(data.UnlockedSlots, data.TreeNodes, passSoulSlots(player))
+		if #data.SoulSlots >= slotCount then
 			return false, "UI.Notice.SoulSlotsFull"
 		end
 		table.insert(data.SoulSlots, soulId)
