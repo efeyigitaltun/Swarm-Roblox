@@ -4,7 +4,8 @@
 --   * Yeni Soul -> profile Tier 1 olarak eklenir.
 --   * Kopya Soul -> o nadirliğin shard'ı (Config.Gacha.DuplicateShards) verilir.
 -- İstemci sadece istek gönderir: (banner ID, adet, ödeme). Sonuç RollResult ile döner.
--- Roll sadece lobide yapılır. Ücretli roll kısıtı (PolicyService) F3-2'de eklenir.
+-- Roll sadece lobide yapılır. Biletle roll ücretli rastgele üründür: PolicyService kısıtlıysa
+-- (ComplianceService) kabul edilmez; altınla roll serbesttir (altın Robux'la satılmıyor).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
@@ -14,6 +15,7 @@ local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local Types = require(ReplicatedStorage.Shared.Types)
 local Analytics = require(ServerScriptService.Server.Core.Analytics)
 local ServerRole = require(ServerScriptService.Server.Core.ServerRole)
+local ComplianceService = require(ServerScriptService.Server.Services.ComplianceService)
 local DataService = require(ServerScriptService.Server.Services.DataService)
 local SecurityService = require(ServerScriptService.Server.Services.SecurityService)
 
@@ -101,6 +103,9 @@ local function onRollRequest(player: Player, bannerId: unknown, count: unknown, 
 	end
 	if payment ~= "Ticket" and payment ~= "Gold" then
 		return
+	end
+	if payment == "Ticket" and ComplianceService:ArePaidRandomItemsRestricted(player) then
+		return -- UI bu düğmeyi göstermez
 	end
 	local results, notice, amount = GachaService:Roll(player, bannerId, count :: number, payment :: Payment)
 	if results then

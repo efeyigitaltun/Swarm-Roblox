@@ -18,7 +18,7 @@ selene src             # lint
 
 **Rojo uyarısı (7.7.1, Windows):** `rojo serve` açıkken git dal değiştirmek veya PR birleştirmek bir klasörü kısa süre silebilir ve Rojo çöker (`change_processor.rs` NotFound). Dal değiştirdikten sonra `rojo serve`'i yeniden başlatın ve Studio'da Rojo eklentisinden Disconnect + Connect yapın. Claude dal değiştirmeden önce kullanıcıya haber verir.
 
-PR'a girmeden önce `stylua --check src` ve `selene src` temiz olmalı. Claude'un `.luau` düzenlemelerinden sonra hook bunu otomatik çalıştırır.
+PR'a girmeden önce `stylua --check src`, `selene src` ve `python tools/check_ambiguous_calls.py src` temiz olmalı (son kontrol: `(` ile başlayan satır Luau'da önceki satırın çağrısı sayılır; değeri önce bir local'e atayın). Claude'un `.luau` düzenlemelerinden sonra hook bunu otomatik çalıştırır.
 
 ## Klasör yapısı
 
@@ -45,14 +45,14 @@ src/
     Main.server.luau       tek giriş noktası, servisleri sırayla Init + Start eder
     Core/                  içerik altyapısı: WeaponBase, Behaviors (mob/boss/Soul tanım tipleri), Content (kayıt defteri), ServerRole (lobi mi run mı)
     Swarm/                 motor parçaları: MobPool (havuz), WaveDirector (dalga doğuşu), SpatialGrid (uzamsal ızgara), ProjectileSystem (sunucu mermileri), XpOrbs (XP orb'ları), BossRunner (boss fazları ve uyarılı saldırıları)
-    Services/              SecurityService (remote hız sınırı, oyuncu hız kontrolü), SwarmService (15 Hz mob döngüsü + Context), StatService (oyuncu statları: taban + kart + ekipman + Soul), ProgressionService (takım XP'si, seviye atlama, kart seçimi), MatchService (run yaşam döngüsü: başlangıç, zafer/yenilgi, ödül, lobiye dönüş), LobbyService (portallar + TeleportAsync), PartyService (lobide parti: davet, lider, Roblox Party), DataService, GachaService, ShopService ...
+    Services/              ComplianceService (PolicyService: ücretli rastgele ürün kısıtı), GachaService (Soul roll), SecurityService (remote hız sınırı, oyuncu hız kontrolü), SwarmService (15 Hz mob döngüsü + Context), StatService (oyuncu statları: taban + kart + ekipman + Soul), ProgressionService (takım XP'si, seviye atlama, kart seçimi), MatchService (run yaşam döngüsü: başlangıç, zafer/yenilgi, ödül, lobiye dönüş), LobbyService (portallar + TeleportAsync), PartyService (lobide parti: davet, lider, Roblox Party), DataService, ShopService ...
     Net/                   MobReplicator (mob doğum/ölüm + toplu konum), ProjectileReplicator (mermi/efekt görseli)
     Dev/                   sadece Studio'da çalışan hata ayıklama araçları (gerçek oyunda çalışmaz)
     Weapons/  Mobs/  Bosses/  Souls/  içerik davranış modülleri (ID ile adlandırılır)
     Data/                  Schema.luau, Migrations.luau
   client/                  -> StarterPlayerScripts.Client
     Main.client.luau       tek giriş noktası, controller'ları sırayla başlatır
-    Controllers/           MobSyncController (mob verisini alır), MobRenderer, ProjectileRenderer, OrbRenderer, UIController (HUD + kart seçimi), PartyController (lobi parti paneli), RunController (boss can çubuğu, run sonu ekranı)
+    Controllers/           MobSyncController (mob verisini alır), MobRenderer, ProjectileRenderer, OrbRenderer, UIController (HUD + kart seçimi + altın), PartyController (lobi parti paneli), GachaController (Soul roll ekranı ve oranlar), RunController (boss can çubuğu, run sonu ekranı)
     Util/                  ModelTemplate (havuz için model hazırlama), UiBuild (UI bağlama: Kişi 3'ün şablonu ya da yer tutucu)
     Dev/                   sadece Studio'da çalışan istemci hata ayıklama araçları
 assets/                    -> ReplicatedStorage.Assets (Kişi 3'ün .rbxm modelleri)
@@ -95,7 +95,7 @@ Her içerik klasöründe bir `_Template.luau` vardır. Yeni içerik bu şablon k
 4. **Denge sayıları Config'te.** Kodda sabit hasar, can, süre, oran olmaz. Kişi 2 her değeri koda dokunmadan değiştirebilmeli.
 5. **Mob başına RemoteEvent yok.** Mob konumları toplu, sıkıştırılmış `buffer` ile `UnreliableRemoteEvent` üzerinden gider; doğum/ölüm güvenilir kanaldan.
 6. **Para işlemleri idempotent.** `ProcessReceipt`'te her `PurchaseId` profile yazılır; aynı satın alma iki kez işlenmez. Profil kaydedilmeden `PurchaseGranted` dönülmez.
-7. **Ücretli rastgele ürünler:** her roll/chest için yüzde listesi (toplam %100) UI'a veri olarak gider. `PolicyService:GetPolicyInfoForPlayerAsync().ArePaidRandomItemsRestricted` true ise ücretli roll ve chest gösterilmez.
+7. **Ücretli rastgele ürünler:** her roll/chest için yüzde listesi (toplam %100) UI'a veri olarak gider (roll: `Progression/Gacha.Odds`). `PolicyService:GetPolicyInfoForPlayerAsync().ArePaidRandomItemsRestricted` true ise ücretli roll ve chest gösterilmez ve sunucu kabul etmez: `ComplianceService:ArePaidRandomItemsRestricted(player)` (istemcide oyuncunun `PaidRandomItemsRestricted` niteliği). Studio'da denemek için Workspace'e `SwarmPaidRandomRestricted = true`.
 8. **Tipli Luau:** her yeni dosya `--!strict` ile başlar. `any` sadece `require` dinamik yüklemede ve migration'da.
 9. **Başlatma sırası:** servisler kendi başlarına çalışmaz; `Main.server.luau` önce tüm `:Init()`, sonra tüm `:Start()` çağırır. Yeni servis `SERVICE_ORDER`'a eklenir.
 10. **IP kuralı:** var olan anime karakterlerinin adı, görünüşü, sesi veya imza hareketi kullanılmaz. Karakterler özgündür. Her içeriğin görünen adı, modeli ve ikonu ayrı alanlardadır; telif şikâyetinde bir karakter oyuncu kayıtlarını bozmadan 1 günde yeniden giydirilebilmeli.
@@ -140,7 +140,7 @@ Profil şeması `src/server/Data/Schema.luau`, migration'lar `src/server/Data/Mi
 
 ## Bitti tanımı
 
-- main'e PR ile girdi; `stylua --check src` ve `selene src` temiz.
+- main'e PR ile girdi; `stylua --check src`, `selene src` ve `python tools/check_ambiguous_calls.py src` temiz.
 - Test place'te mobil emulatörde ve PC'de denendi; co-op'u etkiliyorsa 4 kişiyle denendi.
 - Sunucu yetkili; istemciden değer kabul edilmiyor.
 - Denge değerleri Config'te.

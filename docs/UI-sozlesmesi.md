@@ -56,7 +56,24 @@ Kart sayısı `Config/Progression` `CardOptions` kadardır, şu an 3.
 
 | Parça | Sınıf | Kod ne yapar |
 | --- | --- | --- |
-| `GoldLabel` | TextLabel | lobide "Altın: 1460" (profil), run'da "Altın: +24" (bu run'da toplanan, zorluk çarpanıyla) |
+| `GoldLabel` | TextLabel | sağ kenarda (sağ üst köşe Roblox'un oyuncu listesi); lobide "Altın: 1460" (profil), run'da "Altın: +24" (bu run'da toplanan, zorluk çarpanıyla) |
+
+### GachaGui (sadece lobide açık)
+
+Soul roll ekranı. Oranlar Config'ten hesaplanıp `OddsLabel`'a yazılır (Roblox kuralı: her rastgele ürünün yüzdeleri görünmeli). Oyuncunun bölgesinde ücretli rastgele ürünler yasaksa biletle roll düğmeleri gizlenir.
+
+| Parça | Sınıf | Kod ne yapar |
+| --- | --- | --- |
+| `OpenButton` | GuiButton | ekranı açar/kapar |
+| `GachaFrame` | GuiObject | ana panel |
+| `GachaFrame/TitleLabel` | TextLabel | banner adı |
+| `GachaFrame/OddsLabel` | TextLabel | nadirlik ve Soul yüzdeleri, garanti kuralları (çok satırlı) |
+| `GachaFrame/TicketsLabel` | TextLabel | bilet sayısı (ya da kısıt yazısı) |
+| `GachaFrame/RollTicketButton` | GuiButton | 1 roll, bilet (kısıtlı oyuncuda gizli) |
+| `GachaFrame/RollTicketMultiButton` | GuiButton | 10 roll, bilet (kısıtlı oyuncuda gizli) |
+| `GachaFrame/RollGoldButton` | GuiButton | 1 roll, altın |
+| `GachaFrame/ResultLabel` | TextLabel | son roll'un sonucu |
+| `GachaFrame/CloseButton` | GuiButton | kapatır |
 
 ### RunGui (sadece run'da açık)
 
