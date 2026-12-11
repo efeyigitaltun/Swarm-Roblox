@@ -117,6 +117,7 @@ local Equipment = require(script.Equipment) :: Types.EquipmentSettings
 local PassiveTree = require(script.PassiveTree) :: Types.PassiveTreeSettings
 local Shop = require(script.Shop) :: Types.ShopSettings
 local Onboarding = require(script.Onboarding) :: Types.OnboardingSettings
+local EndlessNight = require(script.EndlessNight) :: Types.EndlessSettings
 local Daily = require(script.Daily) :: Types.DailySettings
 
 for _, w in Weapons do
@@ -510,6 +511,19 @@ if Lobby.ResultScreenTime < 0 then
 	fail("Lobby", "ResultScreenTime 0 veya büyük olmalı")
 end
 
+-- Endless Night.
+if EndlessNight.Enabled and Waves[EndlessNight.WaveSet] == nil then
+	fail("EndlessNight", `bilinmeyen dalga tablosu "{EndlessNight.WaveSet}"`)
+end
+if EndlessNight.WaveLength <= 0 or EndlessNight.CheckpointEvery < 1 or EndlessNight.PortalRadius <= 0 then
+	fail("EndlessNight", "WaveLength ve PortalRadius > 0, CheckpointEvery >= 1 olmalı")
+end
+for _, field in { "MultiplierPerCheckpoint", "HealthPerWave", "DamagePerWave", "SpawnRatePerWave" } do
+	if (EndlessNight :: any)[field] < 0 then
+		fail("EndlessNight", `{field} negatif olamaz`)
+	end
+end
+
 -- Günlük ödül ve görevler.
 local function validateReward(owner: string, reward: Types.DailyReward)
 	for _, field in { "Gold", "RollTickets" } do
@@ -598,6 +612,7 @@ local Config = {
 	Gacha = Gacha,
 	Chests = Chests,
 	Onboarding = Onboarding,
+	EndlessNight = EndlessNight,
 	Daily = Daily,
 	PlayerStats = PlayerStats,
 }

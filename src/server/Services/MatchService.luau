@@ -8,6 +8,9 @@
 --   * Her oyuncu profilinde kuşandığı silahla (EquippedWeapon) başlar.
 --   * Dalgalar sürerken dalga tablosundaki zamanlarda bosslar gelir (ara boss, ana boss).
 --   * Bitiş: ana boss (Kind = "MainBoss") ölünce zafer; run'da hayatta kimse kalmayınca yenilgi.
+--     Config/EndlessNight Enabled ise ana boss ölünce run bitmez: Endless Night başlar (mod o an
+--     bitirilmiş sayılır), dalgalar sonsuz sürer ve çıkış portalı açılır. Portala giren oyuncu o ana
+--     kadarki ödülünü güncel çarpanla alıp çıkar; düşen son checkpoint'teki ödülünü alır.
 --     Run durur, her oyuncuya özet gider (RunEnded), kazandığı altın profiline yazılır.
 --     Ödüller kişiseldir (Core/RewardLedger): öldürülen her mob/bossun GoldDrop'u o an run'da
 --     olan herkese yazılır; ölü kalınan sürede yazılmaz, dirilince devam eder.
@@ -70,6 +73,20 @@ local runId = "" -- analitik funnel oturumu (her run'da yeni)
 local runFunnelStep: { [Player]: number } = {} -- oyuncunun bu run'da ulaştığı Run funnel adımı
 
 local WAVES = Config.Waves[Config.Swarm.DefaultWaveSet].Waves
+local ENDLESS = Config.EndlessNight
+
+-- Endless Night durumu (run başında sıfırlanır).
+type Snapshot = { Gold: number, Chests: number, Multiplier: number, Wave: number }
+local endless = false
+local endlessStart = 0 -- run saati
+local endlessWave = 0
+local checkpoints = 0
+local snapshots: { [Player]: Snapshot } = {} -- son checkpoint'teki ödül (düşerse bu verilir)
+local finished: { [Player]: boolean } = {} -- portaldan çıktı, ödülünü aldı
+local unlockedFor: { [Player]: string } = {} -- ana boss yenilince açılan mod (sonuç ekranı için)
+local portal: BasePart? = nil
+local portalTransparency = 0 -- haritadaki portalın asıl görünürlüğü
+local checkDefeat: () -> () -- aşağıda tanımlı (portaldan çıkış da çağırır)
 
 -- Analitik alanları: az çeşitli değerler (mod, oyuncu sayısı, dakika, dalga).
 local function minuteField(time: number): string
@@ -99,10 +116,15 @@ local function runStep(player: Player, step: number)
 	Analytics.RunStepEvent(player, runId, step, runFields())
 end
 
+local function endlessMultiplier(): number
+	return math.floor((1 + checkpoints * ENDLESS.MultiplierPerCheckpoint) * 100 + 0.5) / 100
+end
+
 -- Run'da toplanan altın, zorluk çarpanıyla (run sonunda verilecek miktar). Oyuncunun "RunGold"
 -- niteliği; sadece gösterim.
 local function publishRunGold(player: Player)
-	player:SetAttribute("RunGold", math.floor(ledger:Get(player, "Gold") * difficulty.Gold + 0.5))
+	local multiplier = if endless then endlessMultiplier() else 1
+	player:SetAttribute("RunGold", math.floor(ledger:Get(player, "Gold") * multiplier * difficulty.Gold + 0.5))
 end
 
 local function expectedFrom(player: Player): number
@@ -181,6 +203,33 @@ local function moveToArena(player: Player, index: number)
 	character:PivotTo(target)
 end
 
+local function hidePortal()
+	local current = portal
+	if current then
+		if current.Name == ENDLESS.PortalName and current:GetAttribute("SwarmPlaceholder") == nil then
+			current.Transparency = 1
+		else
+			current.Parent = nil
+		end
+	end
+end
+
+local function resetEndless()
+	endless = false
+	endlessWave = 0
+	checkpoints = 0
+	table.clear(snapshots)
+	table.clear(finished)
+	table.clear(unlockedFor)
+	hidePortal()
+	ReplicatedStorage:SetAttribute("EndlessWave", nil)
+	ReplicatedStorage:SetAttribute("EndlessMultiplier", nil)
+	ReplicatedStorage:SetAttribute("EndlessCheckpointIn", nil)
+	for _, player in Players:GetPlayers() do
+		player:SetAttribute("Escaped", nil)
+	end
+end
+
 local runEndedCallbacks: { (player: Player, result: string, time: number, kills: number) -> () } = {}
 
 -- Run bitince her oyuncu için çağrılır (ödüller profile yazıldıktan sonra; ör. günlük görevler).
@@ -210,6 +259,7 @@ local function startRun()
 		ended = false
 		kills = 0
 		ledger:Clear()
+		resetEndless()
 		roundsDone = 0
 		table.clear(firstRoundDone)
 		for _, player in Players:GetPlayers() do
@@ -299,6 +349,120 @@ local function creditRounds()
 	end
 end
 
+type RunResult = "Victory" | "Defeat" | "Complete" | "Escaped" | "Fallen"
+
+-- Bir oyuncunun run ödülünü profile yazar ve sonuç ekranını gönderir. rewards: defterdeki ham
+-- miktarlar (Gold, Chests puanı); multiplier: Endless Night çarpanı (normal run'da 1).
+local function grantRewards(
+	player: Player,
+	result: RunResult,
+	rewards: { [string]: number },
+	multiplier: number,
+	time: number,
+	level: number,
+	wave: number?
+)
+	-- VIP Game Pass'i run altınına oran ekler (ShopService "PassGoldBonus" niteliği).
+	local passBonus = tonumber(player:GetAttribute("PassGoldBonus")) or 0
+	local gold = math.floor((rewards.Gold or 0) * multiplier * difficulty.Gold * (1 + passBonus) + 0.5)
+	local chestCount = Chests.Count((rewards.Chests or 0) * multiplier, difficulty.Chests)
+	local chests: { [string]: number } = {}
+	for _ = 1, chestCount do
+		local id = Chests.Roll(chestRandom)
+		chests[id] = (chests[id] or 0) + 1
+	end
+	-- İlk raundu tamamlayamayan da en az 1 chest alır (sadece ilk raund için).
+	if not firstRoundDone[player] then
+		local id = Config.Chests.FirstRoundChest
+		chests[id] = (chests[id] or 0) + 1
+		chestCount += 1
+	end
+	local data = DataService:GetData(player)
+	-- Yeni oyuncu rehberinin ilk run'ı: ne olursa olsun en az 1 chest, sonra "chest aç" adımı.
+	local firstRun = data ~= nil and data.TutorialStep <= Onboarding.Steps.Run
+	if firstRun and chestCount == 0 then
+		local id = Config.Onboarding.FirstRunChest
+		chests[id] = (chests[id] or 0) + 1
+		chestCount += 1
+	end
+	local unlocked: string? = unlockedFor[player]
+	if result == "Victory" then
+		runStep(player, Analytics.RunStep.Victory)
+	end
+	Analytics.Custom(
+		player,
+		"RunEnded",
+		math.floor(time),
+		Analytics.Fields(`Result - {result}`, `Difficulty - {difficulty.Id}`, `Players - {#Players:GetPlayers()}`)
+	)
+	if wave then
+		Analytics.Custom(
+			player,
+			"EndlessEnded",
+			wave,
+			Analytics.Fields(`Result - {result}`, `Difficulty - {difficulty.Id}`, `Multiplier - {multiplier}`)
+		)
+	end
+	if data then
+		data.Gold += gold
+		for id, count in chests do
+			data.Chests[id] = (data.Chests[id] or 0) + count
+		end
+		DataService:PublishCurrency(player)
+		Analytics.GoldSource(
+			player,
+			gold,
+			data.Gold,
+			"RunReward",
+			Analytics.Fields(`Result - {result}`, `Difficulty - {difficulty.Id}`)
+		)
+		Analytics.OnboardingStep(player, data, Analytics.Onboarding.FirstRunEnded)
+		if firstRun then
+			data.TutorialStep = Onboarding.Steps.Chest
+			Analytics.Custom(player, "TutorialStep", Onboarding.Steps.Chest, Analytics.Fields("Step - Chest"))
+		end
+		Analytics.Custom(
+			player,
+			"ChestsEarned",
+			chestCount,
+			Analytics.Fields(`Result - {result}`, `Difficulty - {difficulty.Id}`)
+		)
+		if result == "Victory" and not table.find(data.ClearedDifficulties, difficulty.Id) then
+			table.insert(data.ClearedDifficulties, difficulty.Id)
+			-- Sıradaki mod bu zaferle yeni açıldıysa sonuç ekranında söylenir.
+			local nextId = Difficulty.NextOf(difficulty.Id)
+			if nextId and table.find(data.ClearedDifficulties, nextId) == nil then
+				unlocked = nextId
+			end
+		end
+	else
+		warn(`[Match] {player.Name} profili yüklü değil, {gold} altın ve {chestCount} chest yazılamadı`)
+	end
+	local summary: Types.RunSummary = {
+		Result = result,
+		Time = time,
+		Kills = kills,
+		Level = level,
+		Gold = gold,
+		ReturnIn = SETTINGS.ResultScreenTime,
+		Difficulty = difficulty.Id,
+		Unlocked = unlocked,
+		Chests = chests,
+		EndlessWave = wave,
+		Multiplier = if wave then multiplier else nil,
+	}
+	Remotes.RunEnded:FireClient(player, summary)
+	for _, callback in runEndedCallbacks do
+		task.spawn(callback, player, result, time, kills)
+	end
+end
+
+local function currentLevel(): number
+	local runState = ReplicatedStorage:FindFirstChild("RunState")
+	local level = runState and runState:GetAttribute("Level")
+	return if type(level) == "number" then level else 1
+end
+
 local function endRun(result: "Victory" | "Defeat" | "Complete")
 	if ended or not SwarmService.Running then
 		return
@@ -307,98 +471,196 @@ local function endRun(result: "Victory" | "Defeat" | "Complete")
 	creditRounds() -- run tam raund sınırında bittiyse o raund da sayılır
 	ended = true
 	local time = SwarmService:GetRunTime()
-	local runState = ReplicatedStorage:FindFirstChild("RunState")
-	local level = runState and runState:GetAttribute("Level")
+	local level = currentLevel()
 	SwarmService:StopRun()
 	print(`[Match] Run bitti: {result}, {math.floor(time)} sn, {kills} öldürme`)
 
-	local nextId = if result == "Victory" then Difficulty.NextOf(difficulty.Id) else nil
 	for _, player in Players:GetPlayers() do
-		local rewards = ledger:Take(player)
-		-- VIP Game Pass'i run altınına oran ekler (ShopService "PassGoldBonus" niteliği).
-		local passBonus = tonumber(player:GetAttribute("PassGoldBonus")) or 0
-		local gold = math.floor((rewards.Gold or 0) * difficulty.Gold * (1 + passBonus) + 0.5)
-		local chestCount = Chests.Count(rewards.Chests or 0, difficulty.Chests)
-		local chests: { [string]: number } = {}
-		for _ = 1, chestCount do
-			local id = Chests.Roll(chestRandom)
-			chests[id] = (chests[id] or 0) + 1
+		if finished[player] then
+			continue -- portaldan çıktı, ödülünü aldı
 		end
-		-- İlk raundu tamamlayamayan da en az 1 chest alır (sadece ilk raund için).
-		if not firstRoundDone[player] then
-			local id = Config.Chests.FirstRoundChest
-			chests[id] = (chests[id] or 0) + 1
-			chestCount += 1
-		end
-		local data = DataService:GetData(player)
-		-- Yeni oyuncu rehberinin ilk run'ı: ne olursa olsun en az 1 chest, sonra "chest aç" adımı.
-		local firstRun = data ~= nil and data.TutorialStep <= Onboarding.Steps.Run
-		if firstRun and chestCount == 0 then
-			local id = Config.Onboarding.FirstRunChest
-			chests[id] = (chests[id] or 0) + 1
-			chestCount += 1
-		end
-		local unlocked: string? = nil
-		if result == "Victory" then
-			runStep(player, Analytics.RunStep.Victory)
-		end
-		Analytics.Custom(
-			player,
-			"RunEnded",
-			math.floor(time),
-			Analytics.Fields(`Result - {result}`, `Difficulty - {difficulty.Id}`, `Players - {#Players:GetPlayers()}`)
-		)
-		if data then
-			data.Gold += gold
-			for id, count in chests do
-				data.Chests[id] = (data.Chests[id] or 0) + count
-			end
-			DataService:PublishCurrency(player)
-			Analytics.GoldSource(
+		if endless then
+			-- Endless Night'ta düşen: son checkpoint'teki ödül, o checkpoint'in çarpanıyla.
+			local snapshot = snapshots[player] or { Gold = 0, Chests = 0, Multiplier = 1, Wave = 0 }
+			ledger:Remove(player)
+			grantRewards(
 				player,
-				gold,
-				data.Gold,
-				"RunReward",
-				Analytics.Fields(`Result - {result}`, `Difficulty - {difficulty.Id}`)
+				"Fallen",
+				{ Gold = snapshot.Gold, Chests = snapshot.Chests },
+				snapshot.Multiplier,
+				time,
+				level,
+				endlessWave
 			)
-			Analytics.OnboardingStep(player, data, Analytics.Onboarding.FirstRunEnded)
-			if firstRun then
-				data.TutorialStep = Onboarding.Steps.Chest
-				Analytics.Custom(player, "TutorialStep", Onboarding.Steps.Chest, Analytics.Fields("Step - Chest"))
-			end
-			Analytics.Custom(
-				player,
-				"ChestsEarned",
-				chestCount,
-				Analytics.Fields(`Result - {result}`, `Difficulty - {difficulty.Id}`)
-			)
-			if result == "Victory" and not table.find(data.ClearedDifficulties, difficulty.Id) then
-				table.insert(data.ClearedDifficulties, difficulty.Id)
-				-- Sıradaki mod bu zaferle yeni açıldıysa sonuç ekranında söylenir.
-				if nextId and table.find(data.ClearedDifficulties, nextId) == nil then
-					unlocked = nextId
-				end
-			end
 		else
-			warn(`[Match] {player.Name} profili yüklü değil, {gold} altın ve {chestCount} chest yazılamadı`)
-		end
-		local summary: Types.RunSummary = {
-			Result = result,
-			Time = time,
-			Kills = kills,
-			Level = if type(level) == "number" then level else 1,
-			Gold = gold,
-			ReturnIn = SETTINGS.ResultScreenTime,
-			Difficulty = difficulty.Id,
-			Unlocked = unlocked,
-			Chests = chests,
-		}
-		Remotes.RunEnded:FireClient(player, summary)
-		for _, callback in runEndedCallbacks do
-			task.spawn(callback, player, result, time, kills)
+			grantRewards(player, result, ledger:Take(player), 1, time, level, nil)
 		end
 	end
+	hidePortal()
 	task.delay(SETTINGS.ResultScreenTime, returnToLobby)
+end
+
+-- Endless Night ---------------------------------------------------------------------------
+local function snapshot(player: Player)
+	snapshots[player] = {
+		Gold = ledger:Get(player, "Gold"),
+		Chests = ledger:Get(player, "Chests"),
+		Multiplier = endlessMultiplier(),
+		Wave = endlessWave,
+	}
+end
+
+local function notifyAll(key: string, ...: any)
+	for _, player in Players:GetPlayers() do
+		Remotes.Notice:FireClient(player, key, ...)
+	end
+end
+
+-- Çıkış portalı: haritada ExitPortal varsa o görünür olur; yoksa arenanın doğma noktasına göre bir
+-- yer tutucu (run başına bir kez yaratılır, sonra yeniden kullanılır).
+local function openPortal()
+	local found = workspace:FindFirstChild(ENDLESS.PortalName, true)
+	if found and found:IsA("BasePart") and found:GetAttribute("SwarmPlaceholder") == nil then
+		if portal ~= found then
+			portalTransparency = found.Transparency
+		end
+		portal = found
+		found.Transparency = portalTransparency
+		return
+	end
+	local current = portal
+	if current == nil then
+		local part = Instance.new("Part")
+		part.Name = ENDLESS.PortalName
+		part:SetAttribute("SwarmPlaceholder", true)
+		part.Shape = Enum.PartType.Cylinder
+		part.Size = Vector3.new(0.6, ENDLESS.PortalRadius * 2, ENDLESS.PortalRadius * 2)
+		part.Material = Enum.Material.Neon
+		part.Color = Color3.fromRGB(150, 90, 255)
+		part.Anchored = true
+		part.CanCollide = false
+		part.CanQuery = false
+		part.CanTouch = false
+		local light = Instance.new("PointLight")
+		light.Color = part.Color
+		light.Range = 16
+		light.Parent = part
+		current = part
+		portal = part
+	end
+	local spawnPart = findRunSpawn()
+	local base = if spawnPart
+		then spawnPart.Position + Vector3.new(0, spawnPart.Size.Y / 2, 0)
+		else Vector3.new(0, 0.5, 0)
+	local part = current :: BasePart
+	part.CFrame = CFrame.new(base + ENDLESS.PortalOffset + Vector3.new(0, 0.3, 0)) * CFrame.Angles(0, 0, math.pi / 2)
+	part.Parent = workspace
+end
+
+local function applyEndlessWave()
+	local n = endlessWave - 1
+	SwarmService:SetEndlessScale(
+		1 + ENDLESS.HealthPerWave * n,
+		1 + ENDLESS.DamagePerWave * n,
+		1 + ENDLESS.SpawnRatePerWave * n
+	)
+	ReplicatedStorage:SetAttribute("EndlessWave", endlessWave)
+	ReplicatedStorage:SetAttribute("EndlessMultiplier", endlessMultiplier())
+	ReplicatedStorage:SetAttribute("EndlessCheckpointIn", ENDLESS.CheckpointEvery - n % ENDLESS.CheckpointEvery)
+end
+
+-- Ana boss yenildi: mod bitirilmiş sayılır, sonsuz dalgalar ve çıkış portalı başlar.
+local function startEndless()
+	endless = true
+	endlessStart = SwarmService:GetRunTime()
+	endlessWave = 1
+	checkpoints = 0
+	local nextId = Difficulty.NextOf(difficulty.Id)
+	for _, player in Players:GetPlayers() do
+		runStep(player, Analytics.RunStep.Victory)
+		local data = DataService:GetData(player)
+		if data and not table.find(data.ClearedDifficulties, difficulty.Id) then
+			table.insert(data.ClearedDifficulties, difficulty.Id)
+			if nextId and table.find(data.ClearedDifficulties, nextId) == nil then
+				unlockedFor[player] = nextId
+			end
+		end
+		snapshot(player) -- checkpoint 0: ana boss anındaki ödül
+	end
+	SwarmService:StartWaveSet(ENDLESS.WaveSet)
+	applyEndlessWave()
+	openPortal()
+	notifyAll("UI.Notice.EndlessStart")
+	print("[Match] Endless Night başladı")
+end
+
+-- Portala ölmeden giren oyuncu: o ana kadarki her şey, güncel çarpanla.
+local function escape(player: Player)
+	if finished[player] or not SwarmService:IsInRun(player) then
+		return
+	end
+	finished[player] = true
+	local rewards = ledger:Take(player)
+	SwarmService:Withdraw(player)
+	player:SetAttribute("Escaped", true)
+	local character = player.Character
+	if character then
+		character:Destroy()
+	end
+	print(`[Match] {player.Name} Endless Night'tan çıktı: dalga {endlessWave}, x{endlessMultiplier()}`)
+	grantRewards(
+		player,
+		"Escaped",
+		rewards,
+		endlessMultiplier(),
+		SwarmService:GetRunTime(),
+		currentLevel(),
+		endlessWave
+	)
+	-- Takım sürerken çıkan oyuncu tek başına lobiye döner (Studio'da teleport yok).
+	if not RunService:IsStudio() then
+		task.delay(SETTINGS.ResultScreenTime, function()
+			if player.Parent then
+				pcall(function()
+					TeleportService:TeleportAsync(game.PlaceId, { player })
+				end)
+			end
+		end)
+	end
+	task.defer(checkDefeat)
+end
+
+local function stepEndless()
+	local wave = math.floor((SwarmService:GetRunTime() - endlessStart) / ENDLESS.WaveLength) + 1
+	if wave ~= endlessWave then
+		endlessWave = wave
+		local reached = (wave - 1) // ENDLESS.CheckpointEvery
+		if reached > checkpoints then
+			checkpoints = reached
+			for _, player in Players:GetPlayers() do
+				if SwarmService:IsInRun(player) then
+					snapshot(player)
+				end
+				publishRunGold(player)
+			end
+			notifyAll("UI.Notice.EndlessCheckpoint", wave - 1, endlessMultiplier())
+		end
+		applyEndlessWave()
+	end
+	local current = portal
+	if current == nil then
+		return
+	end
+	local center = current.Position
+	for _, player in Players:GetPlayers() do
+		local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+		if root and root:IsA("BasePart") and not finished[player] then
+			local offset = root.Position - center
+			if Vector2.new(offset.X, offset.Z).Magnitude <= ENDLESS.PortalRadius and math.abs(offset.Y) < 12 then
+				escape(player)
+			end
+		end
+	end
 end
 
 local function onMobKilled(mob: Types.Mob)
@@ -424,8 +686,12 @@ local function onMobKilled(mob: Types.Mob)
 		local sources = Config.Chests.Sources
 		ledger:Credit("Chests", if boss.Kind == "MainBoss" then sources.MainBoss else sources.MidBoss, recipients)
 	end
-	if boss and boss.Kind == "MainBoss" then
-		endRun("Victory")
+	if boss and boss.Kind == "MainBoss" and not endless then
+		if ENDLESS.Enabled then
+			startEndless()
+		else
+			endRun("Victory")
+		end
 	end
 end
 
@@ -439,9 +705,22 @@ local function anyoneInRun(): boolean
 	return false
 end
 
-local function checkDefeat()
+checkDefeat = function()
 	if ended or not SwarmService.Running then
 		return
+	end
+	-- Endless Night'ta herkes portaldan çıktıysa beklemeden biter.
+	if endless and not anyoneInRun() then
+		local allOut = true
+		for _, player in Players:GetPlayers() do
+			if not finished[player] then
+				allOut = false
+			end
+		end
+		if allOut then
+			endRun("Defeat")
+			return
+		end
 	end
 	if anyoneInRun() then
 		if ReplicatedStorage:GetAttribute("DefeatAt") ~= nil then
@@ -554,7 +833,13 @@ end
 local reviving: { [Player]: boolean } = {}
 
 local function revive(player: Player): boolean
-	if ended or not SwarmService.Running or reviving[player] or player:GetAttribute("OutOfRun") ~= true then
+	if
+		ended
+		or not SwarmService.Running
+		or reviving[player]
+		or finished[player]
+		or player:GetAttribute("OutOfRun") ~= true
+	then
 		return false
 	end
 	local anchor: CFrame? = nil
@@ -618,6 +903,35 @@ function MatchService.EndRun(_self: typeof(MatchService), result: "Victory" | "D
 	endRun(result)
 end
 
+-- Test: Endless Night'ı hemen başlatır (ana boss yenilmiş gibi). Run sürmüyorsa false.
+function MatchService.StartEndless(_self: typeof(MatchService)): boolean
+	if ended or not SwarmService.Running or endless then
+		return false
+	end
+	startEndless()
+	return true
+end
+
+-- Test / HUD: Endless Night durumu.
+function MatchService.GetEndless(_self: typeof(MatchService)): { [string]: any }
+	local list = {}
+	for player, snap in snapshots do
+		list[player.Name] = `{snap.Gold} altın, {snap.Chests} chest puanı, x{snap.Multiplier} (dalga {snap.Wave})`
+	end
+	local done = {}
+	for player in finished do
+		table.insert(done, player.Name)
+	end
+	return {
+		Active = endless,
+		Wave = endlessWave,
+		Multiplier = endlessMultiplier(),
+		Snapshots = list,
+		Escaped = done,
+		Portal = if portal then tostring(portal.Position) else nil,
+	}
+end
+
 -- Oyuncunun bu run'da şu ana kadar kazandığı altın (test ve ileride HUD için).
 function MatchService.GetRunGold(_self: typeof(MatchService), player: Player): number
 	return ledger:Get(player, "Gold")
@@ -630,7 +944,7 @@ end
 
 -- ReviveRequest ile aynı: taş varsa kullanır, yoksa satın alma penceresi (test de kullanır).
 function MatchService.RequestRevive(_self: typeof(MatchService), player: Player): string
-	if ended or not SwarmService.Running or player:GetAttribute("OutOfRun") ~= true then
+	if ended or not SwarmService.Running or finished[player] or player:GetAttribute("OutOfRun") ~= true then
 		return "NotDead"
 	end
 	if useReviveStone(player, "Stone") then
@@ -693,7 +1007,9 @@ function MatchService:Start()
 	RunService.Heartbeat:Connect(function()
 		if SwarmService.Running and not ended then
 			creditRounds()
-			if firstRunLimit and SwarmService:GetRunTime() >= firstRunLimit then
+			if endless then
+				stepEndless()
+			elseif firstRunLimit and SwarmService:GetRunTime() >= firstRunLimit then
 				endRun("Complete")
 			end
 		end
@@ -701,6 +1017,9 @@ function MatchService:Start()
 	Players.PlayerRemoving:Connect(function(player)
 		ledger:Remove(player)
 		firstRoundDone[player] = nil
+		snapshots[player] = nil
+		finished[player] = nil
+		unlockedFor[player] = nil
 		reviving[player] = nil
 		runFunnelStep[player] = nil
 		task.defer(onPlayersChanged)

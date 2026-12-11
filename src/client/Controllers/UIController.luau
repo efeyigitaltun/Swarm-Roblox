@@ -301,6 +301,40 @@ local function bindRunHud(hud: ScreenGui)
 	ReplicatedStorage:GetAttributeChangedSignal("RunTime"):Connect(updateTimer)
 	updateTimer()
 
+	-- Endless Night: dalga, ödül çarpanı, checkpoint'e kalan dalga. Şablonda EndlessLabel yoksa
+	-- süre yazısının altına bir tane eklenir.
+	local endlessPart = UiBuild.find(hud, "EndlessLabel")
+	local endlessLabel: TextLabel
+	if endlessPart and endlessPart:IsA("TextLabel") then
+		endlessLabel = endlessPart
+	else
+		local anchor = timer.Parent :: GuiObject
+		local holder = if anchor:IsA("GuiObject") and anchor.Name ~= hud.Name then anchor else timer
+		endlessLabel = label("EndlessLabel", holder, {
+			AnchorPoint = Vector2.new(0.5, 0),
+			Position = UDim2.new(0.5, 0, 1, 4),
+			Size = UDim2.fromScale(4, 0.6),
+			TextColor3 = Color3.fromRGB(190, 150, 255),
+			TextStrokeTransparency = 0.4,
+		})
+	end
+	local function updateEndless()
+		local wave = ReplicatedStorage:GetAttribute("EndlessWave")
+		endlessLabel.Visible = typeof(wave) == "number"
+		if typeof(wave) == "number" then
+			endlessLabel.Text = Text.Format(
+				"UI.Hud.Endless",
+				wave,
+				ReplicatedStorage:GetAttribute("EndlessMultiplier") or 1,
+				ReplicatedStorage:GetAttribute("EndlessCheckpointIn") or 0
+			)
+		end
+	end
+	for _, attribute in { "EndlessWave", "EndlessMultiplier", "EndlessCheckpointIn" } do
+		ReplicatedStorage:GetAttributeChangedSignal(attribute):Connect(updateEndless)
+	end
+	updateEndless()
+
 	-- Silah yuvaları: WeaponSlot_1.. sırayla; boş yuvada ikon ve seviye gizli.
 	local slotsFrame = UiBuild.find(hud, "WeaponSlotsFrame")
 	if slotsFrame then
