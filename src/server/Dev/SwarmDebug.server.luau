@@ -354,6 +354,7 @@ command.OnInvoke = function(action: string, amount: number?, extra: any?): any
 			Cards = StatService:GetSource(player, "Cards"),
 			Equipment = StatService:GetSource(player, "Equipment"),
 			Soul = StatService:GetSource(player, "Soul"),
+			Tree = StatService:GetSource(player, "Tree"),
 			WalkSpeed = humanoid and humanoid.WalkSpeed,
 			MaxHealth = humanoid and humanoid.MaxHealth,
 		}

@@ -11,6 +11,7 @@
 --   v6  SoulSlots (slotlardaki Soul'lar; kuşanılan Soul bunlardan biri)
 --   v7  Chests (açılmamış run chest'leri)
 --   v8  EquippedItems (yuva -> item tohumu), AutoSellBelow (otomatik altına çevirme)
+--   v9  TreeNodes (açılmış pasif ağaç düğümleri)
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
@@ -18,7 +19,7 @@ local Types = require(ReplicatedStorage.Shared.Types)
 
 local Schema = {}
 
-Schema.SCHEMA_VERSION = 8
+Schema.SCHEMA_VERSION = 9
 
 -- Item kısa formatı: ID + nadirlik + seviye + stat tohumu (statlar tohumdan yeniden üretilir).
 -- Profilde en fazla Config.Account.MaxItems item tutulur.
@@ -46,7 +47,9 @@ export type Profile = {
 	EquippedItems: { [string]: number }, -- yuva (Config/Equipment Slots) -> kuşanılan item'ın Seed'i
 	-- Chest açarken bu nadirliğin ALTINDAKİ item'lar otomatik altına çevrilir (nil = kapalı).
 	AutoSellBelow: string?,
+	-- Yuva tabanı: başlangıç + satın alma. Etkin yuva = bu + pasif ağaç (Progression/PassiveTree.Slots).
 	UnlockedSlots: { Weapon: number, Soul: number },
+	TreeNodes: { string }, -- açılmış pasif ağaç düğümleri (Config/PassiveTree)
 	ProcessedPurchases: { [string]: boolean }, -- PurchaseId -> true (idempotent)
 	Pity: { [string]: number }, -- "<banner>:<nadirlik>" -> pity sayacı (Progression/Gacha)
 	RollTickets: number, -- Soul roll bileti (Robux ürünleri ve ödüllerle gelir)
@@ -71,6 +74,7 @@ function Schema.Default(): Profile
 		EquippedItems = {},
 		AutoSellBelow = nil,
 		UnlockedSlots = { Weapon = 1, Soul = 1 },
+		TreeNodes = {},
 		ProcessedPurchases = {},
 		Pity = {},
 		RollTickets = 0,

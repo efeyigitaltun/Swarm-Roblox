@@ -29,7 +29,7 @@ export type StatBonuses = { [StatName]: number }
 export type Stats = { [StatName]: number }
 
 -- Statın nereden geldiği. Her kaynak ayrı tutulur, toplam StatService'te hesaplanır.
-export type StatSource = "Cards" | "Equipment" | "Soul"
+export type StatSource = "Cards" | "Equipment" | "Soul" | "Tree"
 
 -- Stat kuralları (Config/StatRules): tavanlar ve karaktere uygulama.
 export type StatRules = {
@@ -353,6 +353,23 @@ export type Item = {
 	Rarity: Rarity,
 	Level: number,
 	Seed: number,
+}
+
+-- Pasif ağaç (Config/PassiveTree).
+export type PassiveTreeNode = {
+	Id: string, -- "node_xxx"; kayıtta bu tutulur, asla değişmez
+	NameKey: string,
+	Cost: number, -- altın
+	Requires: { string }, -- önce açılması gereken düğümler (listede bundan önce)
+	Column: number, -- ekrandaki sütun (0..)
+	Row: number, -- ekrandaki satır (0..)
+	Stats: StatBonuses?, -- kalıcı stat bonusu
+	WeaponSlots: number?, -- ek silah yuvası
+	SoulSlots: number?, -- ek Soul slotu
+}
+export type PassiveTreeSettings = {
+	Nodes: { PassiveTreeNode },
+	MaxSoulSlots: number, -- Soul slotu tavanı (ağaç + satın alma)
 }
 
 export type AccountSettings = {

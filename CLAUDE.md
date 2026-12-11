@@ -36,7 +36,8 @@ src/
       Gacha.luau           Soul roll: banner'lar, nadirlik ağırlıkları, pity, roll maliyeti, kopya shard'ı
       Chests.luau          run sonu chest'leri: raund uzunluğu, kaynak puanları (raund, ara/ana boss), chest tipi ağırlıkları, ilk raund garantisi
       Equipment.luau       ekipman: 6 yuva, nadirliğe göre stat sayısı/gücü, stat aralıkları, yükseltme ve satış fiyatı
-    Progression/           CardRarity (Luck'a göre nadirlik çekme, oranlar), Difficulty (mod açılma kuralı), Gacha (Soul roll, pity, gösterilen oranlar), Chests (chest tipi çekme, oranlar, sayı), Equipment (item statları tohumdan, yükseltme/satış fiyatı)
+      PassiveTree.luau     pasif ağaç düğümleri: altın maliyeti, önkoşul, ekrandaki yer, stat / silah yuvası / Soul slotu
+    Progression/           CardRarity (Luck'a göre nadirlik çekme, oranlar), Difficulty (mod açılma kuralı), Gacha (Soul roll, pity, gösterilen oranlar), Chests (chest tipi çekme, oranlar, sayı), Equipment (item statları tohumdan, yükseltme/satış fiyatı), PassiveTree (düğüm açma kuralı, etkin silah ve Soul yuvası)
     Stats/                 StatCalculator (taban + kaynaklar, tavanlarla)
     Localization/          Strings (anahtar -> görünen metin), Text.Get / Text.Format
       PlayerStats.luau     oyuncu taban statları
@@ -47,14 +48,14 @@ src/
     Main.server.luau       tek giriş noktası, servisleri sırayla Init + Start eder
     Core/                  içerik altyapısı: WeaponBase, Behaviors (mob/boss/Soul tanım tipleri), Content (kayıt defteri), ServerRole (lobi mi run mı)
     Swarm/                 motor parçaları: MobPool (havuz), WaveDirector (dalga doğuşu), SpatialGrid (uzamsal ızgara), ProjectileSystem (sunucu mermileri), XpOrbs (XP orb'ları), BossRunner (boss fazları ve uyarılı saldırıları)
-    Services/              ComplianceService (PolicyService: ücretli rastgele ürün kısıtı), GachaService (Soul roll), SoulService (Soul kuşanma, slotlar, parçayla Tier açma; yetenek run'da SwarmService'te), EquipmentService (sandık açma, ekipman kuşanma/yükseltme/satma, otomatik altına çevirme), TestService (test paneli: bedava sandık/bilet/altın/parça; Studio, oyunun sahibi ve `Config/Security` `TesterUserIds`), SecurityService (remote hız sınırı, oyuncu hız kontrolü), SwarmService (15 Hz mob döngüsü + Context), StatService (oyuncu statları: taban + kart + ekipman + Soul), ProgressionService (takım XP'si, seviye atlama, kart seçimi), MatchService (run yaşam döngüsü: başlangıç, zafer/yenilgi, ödül, lobiye dönüş), LobbyService (portallar + TeleportAsync), PartyService (lobide parti: davet, lider, Roblox Party), DataService, ShopService ...
+    Services/              ComplianceService (PolicyService: ücretli rastgele ürün kısıtı), GachaService (Soul roll), SoulService (Soul kuşanma, slotlar, parçayla Tier açma; yetenek run'da SwarmService'te), EquipmentService (sandık açma, ekipman kuşanma/yükseltme/satma, otomatik altına çevirme), PassiveTreeService (pasif ağaç: altınla düğüm açma, kalıcı stat ve yuvalar), TestService (test paneli: bedava sandık/bilet/altın/parça; Studio, oyunun sahibi ve `Config/Security` `TesterUserIds`), SecurityService (remote hız sınırı, oyuncu hız kontrolü), SwarmService (15 Hz mob döngüsü + Context), StatService (oyuncu statları: taban + kart + ekipman + Soul + pasif ağaç), ProgressionService (takım XP'si, seviye atlama, kart seçimi), MatchService (run yaşam döngüsü: başlangıç, zafer/yenilgi, ödül, lobiye dönüş), LobbyService (portallar + TeleportAsync), PartyService (lobide parti: davet, lider, Roblox Party), DataService, ShopService ...
     Net/                   MobReplicator (mob doğum/ölüm + toplu konum), ProjectileReplicator (mermi/efekt görseli)
     Dev/                   sadece Studio'da çalışan hata ayıklama araçları (gerçek oyunda çalışmaz)
     Weapons/  Mobs/  Bosses/  Souls/  içerik davranış modülleri (ID ile adlandırılır)
     Data/                  Schema.luau, Migrations.luau
   client/                  -> StarterPlayerScripts.Client
     Main.client.luau       tek giriş noktası, controller'ları sırayla başlatır
-    Controllers/           MobSyncController (mob verisini alır), MobRenderer, ProjectileRenderer, OrbRenderer, UIController (HUD + kart seçimi + altın), PartyController (lobi parti paneli), GachaController (Soul roll ekranı ve oranlar), SoulController (Ruhlar ekranı), EquipmentController (Envanter ekranı), TestController (test paneli, sadece test edenler), RunController (boss can çubuğu, run sonu ekranı)
+    Controllers/           MobSyncController (mob verisini alır), MobRenderer, ProjectileRenderer, OrbRenderer, UIController (HUD + kart seçimi + altın), PartyController (lobi parti paneli), GachaController (Soul roll ekranı ve oranlar), SoulController (Ruhlar ekranı), EquipmentController (Envanter ekranı), PassiveTreeController (Pasif ağaç ekranı), TestController (test paneli, sadece test edenler), RunController (boss can çubuğu, run sonu ekranı)
     Util/                  ModelTemplate (havuz için model hazırlama), UiBuild (UI bağlama: Kişi 3'ün şablonu ya da yer tutucu)
     Dev/                   sadece Studio'da çalışan istemci hata ayıklama araçları
 assets/                    -> ReplicatedStorage.Assets (Kişi 3'ün .rbxm modelleri)
