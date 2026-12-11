@@ -5,6 +5,7 @@
 -- yenisi atılmaz; ekranda en fazla MaxActive Barrage shuriken'i olur. Cooldown = Duration / MaxActive
 -- olduğu için slotlar kaydırmalı atılır (3 slotta 1 sn arayla). Saldırı hızı statı bu sınırı delemez
 -- (bkz. _ShurikenFire).
+-- Sıra (Efe'nin #31 modeli): shuriken 5 -> evrim -> 6 ... 10. Levels[1] evrim anı, Levels[2..6] = seviye 6-10.
 -- Evrimden sonra 5 seviye daha alır. IsEvolution = true olduğu için kart havuzunda çıkmaz.
 -- Değerler başlangıç değeridir, dengeyi Kişi 2 ayarlar.
 -- Denge notu: sınırsız sekmede bir atışın kaç mob vurduğunu asıl belirleyen ProjectileSpeed x Duration'dır
@@ -21,7 +22,7 @@ local config: Types.WeaponConfig = {
 	IconAssetId = "rbxassetid://0",
 	IsStarter = false,
 	IsEvolution = true,
-	MaxLevel = 5,
+	MaxLevel = 6,
 	Levels = {
 		{
 			Damage = 17,
@@ -73,6 +74,18 @@ local config: Types.WeaponConfig = {
 		},
 		{
 			Damage = 21,
+			Cooldown = 1.0,
+			Projectiles = 1,
+			MaxActive = 3,
+			Range = 45,
+			ProjectileSpeed = 40,
+			Bounces = -1,
+			BounceRange = 12,
+			BounceDamageMultiplier = 0.9,
+			Duration = 3,
+		},
+		{
+			Damage = 24,
 			Cooldown = 1.0,
 			Projectiles = 1,
 			MaxActive = 3,

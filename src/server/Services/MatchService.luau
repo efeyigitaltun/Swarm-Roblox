@@ -9,24 +9,38 @@
 --   * Dalgalar sürerken dalga tablosundaki zamanlarda bosslar gelir (ara boss, ana boss).
 --   * Bitiş: ana boss (Kind = "MainBoss") ölünce zafer; run'da hayatta kimse kalmayınca yenilgi.
 --     Run durur, her oyuncuya özet gider (RunEnded), kazandığı altın profiline yazılır.
---     Altın oyuncuya özeldir: öldüğü ana kadar öldürülen mob ve bossların GoldDrop'u.
---     (Ödül formülü F2-7'de genişler.)
+--     Ödüller kişiseldir (Core/RewardLedger): öldürülen her mob/bossun GoldDrop'u o an run'da
+--     olan herkese yazılır; ölü kalınan sürede yazılmaz, dirilince devam eder.
 --   * ResultScreenTime sn sonra herkes tek TeleportAsync ile lobiye (genel sunucu) döner;
 --     profil oyuncu ayrılınca kaydedilir. Studio'da teleport yok: sunucu lobiye geri döner.
+--   * Ölen oyuncu yeniden doğmaz, run bitene kadar izleyicidir (istemci: RunController).
+--     Diriltme şimdilik test düğmesiyle: sadece Studio'da ya da oyunun sahibine açık. Robux ile
+--     diriltme taşı mağaza işinde bu isteğe bağlanacak.
+--   * Zorluk modu: lobi TeleportData.Difficulty ile söyler (Studio: BeginLocalRun ya da Workspace
+--     "SwarmDifficulty"). İstemci join verisini değiştirebileceği için sunucu her oyuncunun profilinde
+--     modun açık olduğunu kontrol eder; değilse herkesin açtığı en yakın kolay moda düşer.
+--     Ana boss yenilince oyuncuların hepsi bu modu "bitirmiş" sayılır ve sıradaki mod açılır.
+--   * Analitik (Core/Analytics): onboarding adımları, "Run" funnel'ı (başladı, ara boss, ana boss,
+--     zafer), RunEnded ve PlayerDied özel olayları, run sonu altını (Economy, Gold Source).
 --   * Herkes çıkınca run durur (ayrılmış sunucu boşalınca Roblox kapatır).
 --   * Studio'da: Workspace "SwarmAutoRun" = false ise run kendiliğinden başlamaz (testler için).
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local ServerScriptService = game:GetService("ServerScriptService")
+local HttpService = game:GetService("HttpService")
 local TeleportService = game:GetService("TeleportService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local Difficulty = require(ReplicatedStorage.Shared.Progression.Difficulty)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local Types = require(ReplicatedStorage.Shared.Types)
+local Analytics = require(ServerScriptService.Server.Core.Analytics)
+local RewardLedger = require(ServerScriptService.Server.Core.RewardLedger)
 local ServerRole = require(ServerScriptService.Server.Core.ServerRole)
 local DataService = require(ServerScriptService.Server.Services.DataService)
 local SwarmService = require(ServerScriptService.Server.Services.SwarmService)
+local SecurityService = require(ServerScriptService.Server.Services.SecurityService)
 
 local SETTINGS = Config.Lobby
 
@@ -41,7 +55,49 @@ local waitToken = 0
 -- Bu run'ın sayaçları (run başında sıfırlanır).
 local ended = false
 local kills = 0
-local goldOf: { [Player]: number } = {}
+local ledger = RewardLedger.new()
+local starting = false
+local requestedDifficulty: string? = nil -- Studio benzetimi (BeginLocalRun)
+local difficulty: Types.DifficultyMode = Difficulty.Get(Difficulty.DEFAULT) :: Types.DifficultyMode
+local recipients: { Player } = {} -- her öldürmede yeniden doldurulur
+local runId = "" -- analitik funnel oturumu (her run'da yeni)
+local runFunnelStep: { [Player]: number } = {} -- oyuncunun bu run'da ulaştığı Run funnel adımı
+
+local WAVES = Config.Waves[Config.Swarm.DefaultWaveSet].Waves
+
+-- Analitik alanları: az çeşitli değerler (mod, oyuncu sayısı, dakika, dalga).
+local function minuteField(time: number): string
+	return `Minute - {math.floor(time / 60)}`
+end
+
+-- Run süresine göre başlamış en son dalganın sırası.
+local function waveAt(time: number): number
+	local index = 0
+	for i, wave in WAVES do
+		if wave.StartTime <= time then
+			index = i
+		end
+	end
+	return index
+end
+
+local function runFields(): { [string]: string }
+	return Analytics.Fields(`Difficulty - {difficulty.Id}`, `Players - {#Players:GetPlayers()}`)
+end
+
+local function runStep(player: Player, step: number)
+	if (runFunnelStep[player] or 0) >= step then
+		return
+	end
+	runFunnelStep[player] = step
+	Analytics.RunStepEvent(player, runId, step, runFields())
+end
+
+-- Run'da toplanan altın, zorluk çarpanıyla (run sonunda verilecek miktar). Oyuncunun "RunGold"
+-- niteliği; sadece gösterim.
+local function publishRunGold(player: Player)
+	player:SetAttribute("RunGold", math.floor(ledger:Get(player, "Gold") * difficulty.Gold + 0.5))
+end
 
 local function expectedFrom(player: Player): number
 	local ok, joinData = pcall(function()
@@ -55,6 +111,35 @@ local function expectedFrom(player: Player): number
 	return math.clamp(math.floor(count), 1, SETTINGS.MaxPlayers)
 end
 
+local function difficultyFrom(player: Player): string?
+	local ok, joinData = pcall(function()
+		return player:GetJoinData()
+	end)
+	local data = ok and type(joinData) == "table" and (joinData :: any).TeleportData
+	local id = type(data) == "table" and (data :: any).Difficulty
+	return if type(id) == "string" and Difficulty.Get(id) then id else nil
+end
+
+-- Bu run'ın zorluğu: istenen mod, herkesin profilinde açık değilse açık olan en yakın kolay mod.
+local function resolveDifficulty(): Types.DifficultyMode
+	local requested = requestedDifficulty
+	if requested == nil and RunService:IsStudio() then
+		local override = workspace:GetAttribute("SwarmDifficulty")
+		requested = if type(override) == "string" and Difficulty.Get(override) then override else nil
+	end
+	local cleared = {}
+	for _, player in Players:GetPlayers() do
+		requested = requested or difficultyFrom(player)
+		local data = DataService:WaitForData(player, 10)
+		table.insert(cleared, if data then data.ClearedDifficulties else {})
+	end
+	local id = Difficulty.Resolve(requested or Difficulty.DEFAULT, cleared)
+	if requested and id ~= requested then
+		warn(`[Match] {requested} herkeste açık değil, {id} oynanıyor`)
+	end
+	return Difficulty.Get(id) :: Types.DifficultyMode
+end
+
 local function publish(waiting: boolean)
 	ReplicatedStorage:SetAttribute("RunWaiting", waiting)
 	ReplicatedStorage:SetAttribute("RunExpected", expected)
@@ -63,10 +148,39 @@ end
 local function startRun()
 	waitToken += 1
 	publish(false)
-	if not SwarmService.Running then
+	if not SwarmService.Running and not starting then
+		starting = true
+		difficulty = resolveDifficulty() -- profiller yüklenene kadar bekleyebilir
+		starting = false
+		if SwarmService.Running or #Players:GetPlayers() == 0 then
+			return
+		end
+		SwarmService:SetDifficulty(difficulty)
+		ReplicatedStorage:SetAttribute("Difficulty", difficulty.Id)
+		print(`[Match] Zorluk: {difficulty.Id}`)
 		ended = false
 		kills = 0
-		table.clear(goldOf)
+		ledger:Clear()
+		for _, player in Players:GetPlayers() do
+			player:SetAttribute("RunGold", 0)
+		end
+		runId = HttpService:GenerateGUID(false)
+		table.clear(runFunnelStep)
+		for _, player in Players:GetPlayers() do
+			runStep(player, Analytics.RunStep.Started)
+			local data = DataService:GetData(player)
+			if data then
+				Analytics.OnboardingStep(player, data, Analytics.Onboarding.FirstRun)
+			end
+		end
+		-- Run'da ölen yeniden doğmaz (izleyici olur); karakteri diriltme yükler.
+		Players.CharacterAutoLoads = false
+		-- Henüz karakteri yüklenmemiş (yeni katılmış) oyuncular otomatik yüklenmeyecek: elle yükle.
+		for _, player in Players:GetPlayers() do
+			if player.Character == nil then
+				task.spawn(player.LoadCharacter, player)
+			end
+		end
 		SwarmService:StartRun()
 	end
 end
@@ -79,6 +193,7 @@ local function returnToLobby()
 	end
 	if RunService:IsStudio() then
 		print("[Match] Studio: teleport yok, sunucu lobiye dönüyor")
+		Players.CharacterAutoLoads = true
 		ServerRole.Set("Lobby")
 		for _, player in players do
 			task.spawn(function()
@@ -114,11 +229,38 @@ local function endRun(result: "Victory" | "Defeat")
 	SwarmService:StopRun()
 	print(`[Match] Run bitti: {result}, {math.floor(time)} sn, {kills} öldürme`)
 
+	local nextId = if result == "Victory" then Difficulty.NextOf(difficulty.Id) else nil
 	for _, player in Players:GetPlayers() do
-		local gold = goldOf[player] or 0
+		local gold = math.floor((ledger:Take(player).Gold or 0) * difficulty.Gold + 0.5)
 		local data = DataService:GetData(player)
+		local unlocked: string? = nil
+		if result == "Victory" then
+			runStep(player, Analytics.RunStep.Victory)
+		end
+		Analytics.Custom(
+			player,
+			"RunEnded",
+			math.floor(time),
+			Analytics.Fields(`Result - {result}`, `Difficulty - {difficulty.Id}`, `Players - {#Players:GetPlayers()}`)
+		)
 		if data then
 			data.Gold += gold
+			DataService:PublishCurrency(player)
+			Analytics.GoldSource(
+				player,
+				gold,
+				data.Gold,
+				"RunReward",
+				Analytics.Fields(`Result - {result}`, `Difficulty - {difficulty.Id}`)
+			)
+			Analytics.OnboardingStep(player, data, Analytics.Onboarding.FirstRunEnded)
+			if result == "Victory" and not table.find(data.ClearedDifficulties, difficulty.Id) then
+				table.insert(data.ClearedDifficulties, difficulty.Id)
+				-- Sıradaki mod bu zaferle yeni açıldıysa sonuç ekranında söylenir.
+				if nextId and table.find(data.ClearedDifficulties, nextId) == nil then
+					unlocked = nextId
+				end
+			end
 		else
 			warn(`[Match] {player.Name} profili yüklü değil, {gold} altın yazılamadı`)
 		end
@@ -129,6 +271,8 @@ local function endRun(result: "Victory" | "Defeat")
 			Level = if type(level) == "number" then level else 1,
 			Gold = gold,
 			ReturnIn = SETTINGS.ResultScreenTime,
+			Difficulty = difficulty.Id,
+			Unlocked = unlocked,
 		}
 		Remotes.RunEnded:FireClient(player, summary)
 	end
@@ -140,10 +284,17 @@ local function onMobKilled(mob: Types.Mob)
 		return
 	end
 	kills += 1
-	local gold = Config.Units[mob.TypeId].GoldDrop
+	table.clear(recipients)
 	for _, player in Players:GetPlayers() do
 		if SwarmService:IsInRun(player) then
-			goldOf[player] = (goldOf[player] or 0) + gold
+			table.insert(recipients, player)
+		end
+	end
+	local goldDrop = Config.Units[mob.TypeId].GoldDrop
+	ledger:Credit("Gold", goldDrop, recipients)
+	if goldDrop > 0 then
+		for _, player in recipients do
+			publishRunGold(player)
 		end
 	end
 	local boss = Config.Bosses[mob.TypeId]
@@ -222,12 +373,14 @@ local function activate()
 end
 
 -- Studio'daki teleport benzetimi: lobi sunucusu bu oyuncularla run'a dönüşür.
-function MatchService.BeginLocalRun(_self: typeof(MatchService), players: { Player })
+function MatchService.BeginLocalRun(_self: typeof(MatchService), players: { Player }, difficultyId: string?)
 	expected = #players
+	requestedDifficulty = difficultyId
 	ServerRole.Set("Run")
 	for i, player in players do
 		local character = player.Character
 		if character then
+			SecurityService:AllowTeleport(player)
 			character:PivotTo(CFrame.new((i - 1) * 4 - 6, 4, 0))
 		end
 	end
@@ -238,20 +391,108 @@ function MatchService:Init()
 	publish(false)
 end
 
+-- Diriltme: oyuncuyu run'a geri alır, yaşayan bir takım arkadaşının yanında doğurur.
+-- Test düğmesi: sadece Studio'da veya oyunun sahibine (Robux'lu diriltme mağaza işinde gelecek).
+local function canUseTestRevive(player: Player): boolean
+	return RunService:IsStudio() or (game.CreatorType == Enum.CreatorType.User and player.UserId == game.CreatorId)
+end
+
+local reviving: { [Player]: boolean } = {}
+
+local function revive(player: Player)
+	if ended or not SwarmService.Running or reviving[player] or player:GetAttribute("OutOfRun") ~= true then
+		return
+	end
+	local anchor: CFrame? = nil
+	for _, other in Players:GetPlayers() do
+		local root = other.Character and other.Character:FindFirstChild("HumanoidRootPart")
+		if other ~= player and SwarmService:IsInRun(other) and root and root:IsA("BasePart") then
+			anchor = root.CFrame
+			break
+		end
+	end
+	if anchor == nil then
+		return -- hayatta kimse yoksa run zaten bitiyor
+	end
+	reviving[player] = true
+	SwarmService:Revive(player)
+	player:LoadCharacter()
+	local character = player.Character
+	if character then
+		SecurityService:AllowTeleport(player)
+		character:PivotTo(anchor * CFrame.new(4, 0, 0))
+		local shield = Instance.new("ForceField")
+		shield.Visible = true
+		shield.Parent = character
+		task.delay(SETTINGS.ReviveShieldTime, function()
+			shield:Destroy()
+		end)
+	end
+	reviving[player] = nil
+	print(`[Match] {player.Name} dirildi`)
+end
+
 -- Run'ı hemen bitirir (test ve ileride teslim olma için).
 function MatchService.EndRun(_self: typeof(MatchService), result: "Victory" | "Defeat")
 	endRun(result)
 end
 
+-- Oyuncunun bu run'da şu ana kadar kazandığı altın (test ve ileride HUD için).
+function MatchService.GetRunGold(_self: typeof(MatchService), player: Player): number
+	return ledger:Get(player, "Gold")
+end
+
+-- Test: oyuncuyu doğrudan dirilt (yetki kontrolü yok, SwarmDebug kullanır).
+function MatchService.Revive(_self: typeof(MatchService), player: Player)
+	revive(player)
+end
+
 function MatchService:Start()
+	SecurityService:Guard(Remotes.ReviveRequest, "ReviveRequest", function(player)
+		if canUseTestRevive(player) then
+			revive(player)
+		end
+	end)
 	SwarmService:SetStartingWeaponProvider(equippedWeapon)
 	SwarmService:OnMobKilled(onMobKilled)
-	SwarmService:OnPlayerOut(function()
+	SwarmService:OnPlayerOut(function(player)
+		if not ended then
+			local time = SwarmService:GetRunTime()
+			Analytics.Custom(
+				player,
+				"PlayerDied",
+				math.floor(time),
+				Analytics.Fields(`Difficulty - {difficulty.Id}`, `Wave - {waveAt(time)}`, minuteField(time))
+			)
+		end
 		task.defer(checkDefeat)
 	end)
+	SwarmService:OnBossSpawned(function(bossId)
+		local boss = Config.Bosses[bossId]
+		local step = if boss and boss.Kind == "MainBoss" then Analytics.RunStep.MainBoss else Analytics.RunStep.MidBoss
+		for _, player in Players:GetPlayers() do
+			runStep(player, step)
+			local data = DataService:GetData(player)
+			if data then
+				Analytics.OnboardingStep(player, data, Analytics.Onboarding.FirstBoss)
+			end
+		end
+	end)
+	-- İlk giriş: profil her yüklendiğinde (lobi ya da run); adım bir kez gönderilir.
+	DataService:OnLoaded(function(player, data)
+		Analytics.OnboardingStep(player, data, Analytics.Onboarding.Joined)
+	end)
 	Players.PlayerAdded:Connect(onPlayersChanged)
+	-- Run sürerken (yeniden) katılan oyuncunun karakteri otomatik yüklenmez: elle yükle.
+	Players.PlayerAdded:Connect(function(player)
+		if active and SwarmService.Running and not Players.CharacterAutoLoads then
+			player:LoadCharacter()
+		end
+	end)
 	Players.PlayerRemoving:Connect(function(player)
-		goldOf[player] = nil
+		ledger:Remove(player)
+		reviving[player] = nil
+		runFunnelStep[player] = nil
 		task.defer(onPlayersChanged)
 		task.defer(checkDefeat)
 	end)

@@ -19,7 +19,10 @@ end
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Types = require(ReplicatedStorage.Shared.Types)
+local Gacha = require(ReplicatedStorage.Shared.Progression.Gacha)
 local ProgressionService = require(ServerScriptService.Server.Services.ProgressionService)
+local Analytics = require(ServerScriptService.Server.Core.Analytics)
+local SecurityService = require(ServerScriptService.Server.Services.SecurityService)
 local DataService = require(ServerScriptService.Server.Services.DataService)
 local PartyService = require(ServerScriptService.Server.Services.PartyService)
 local LobbyService = require(ServerScriptService.Server.Services.LobbyService)
@@ -175,8 +178,96 @@ command.OnInvoke = function(action: string, amount: number?, extra: any?): any
 		local data = player and DataService:GetData(player)
 		if data and amount then
 			data.Gold += amount
+			DataService:PublishCurrency(player)
 		end
 		return data
+	elseif action == "tickets" then
+		-- ("tickets", n): ilk oyuncuya n roll bileti
+		local player = game:GetService("Players"):GetPlayers()[1]
+		local data = player and DataService:GetData(player)
+		if data then
+			data.RollTickets += amount or 0
+			DataService:PublishCurrency(player)
+			return data.RollTickets
+		end
+		return nil
+	elseif action == "gachasim" then
+		-- ("gachasim", n, "full"?): n roll'u yeni bir pity ile simüle eder (profile dokunmaz).
+		-- "full": her nadirlikte sahte bir Soul olan havuz (gerçek havuzda henüz her nadirlik yok).
+		-- "nopity": pity kapalı (oranlar tabloyla karşılaştırmak için). Birlikte: "full,nopity".
+		local n = amount or 10000
+		local pool: Gacha.Pool? = nil
+		local text = if type(extra) == "string" then extra else ""
+		local noPity = string.find(text, "nopity") ~= nil
+		if string.find(text, "full") then
+			pool = { Common = { "c" }, Rare = { "r" }, Epic = { "e" }, Legendary = { "l" }, Mythic = { "m" } }
+		end
+		local bannerId = Config.Gacha.DefaultBanner
+		local pity: Gacha.PityState = {}
+		local counts: { [string]: number } = {}
+		local since: { [string]: number } = {}
+		local maxGap: { [string]: number } = {}
+		local rng = Random.new(12345)
+		for _ = 1, n do
+			if noPity then
+				table.clear(pity)
+			end
+			local _, rarity = Gacha.Roll(rng, bannerId, pity, pool)
+			if rarity then
+				counts[rarity] = (counts[rarity] or 0) + 1
+				for _, rule in Config.Gacha.Banners[bannerId].Pity do
+					local key = rule.Rarity
+					since[key] = (since[key] or 0) + 1
+					if Gacha.Rank(rarity) >= Gacha.Rank(rule.Rarity) then
+						maxGap[key] = math.max(maxGap[key] or 0, since[key])
+						since[key] = 0
+					end
+				end
+			end
+		end
+		local odds = Gacha.Odds(bannerId, pool)
+		local rows = {}
+		for _, rarity in Gacha.ORDER do
+			local got = (counts[rarity] or 0) / n * 100
+			table.insert(rows, string.format("%s %.2f%% (tablo %.2f%%)", rarity, got, odds[rarity] or 0))
+		end
+		for key, gap in maxGap do
+			table.insert(rows, `{key}+ en uzun aralık {gap}`)
+		end
+		return table.concat(rows, "\n")
+	elseif action == "security" then
+		-- Hile koruması sayaçları; extra = "allowtp" ise ilk oyuncunun ışınlanmasına izin verir
+		-- (test kodu PivotTo'dan önce çağırır).
+		if extra == "allowtp" then
+			local player = game:GetService("Players"):GetPlayers()[1]
+			if player then
+				SecurityService:AllowTeleport(player)
+			end
+		end
+		return SecurityService:GetStats()
+	elseif action == "analytics" then
+		-- Son analitik olayları (Studio'da AnalyticsService kaydetmez; burada görülür). amount = son kaç olay.
+		local recent = Analytics.Recent
+		local shown = math.min(amount or #recent, #recent)
+		local out = {}
+		for i = #recent - shown + 1, #recent do
+			local e = recent[i]
+			local fields = {}
+			for _, value in e.Fields or {} do
+				table.insert(fields, value)
+			end
+			table.sort(fields)
+			table.insert(out, `{e.Kind} {e.Name} v={e.Value} [{table.concat(fields, ", ")}]`)
+		end
+		return table.concat(out, "\n")
+	elseif action == "cleared" then
+		-- ("cleared", nil, "Easy,Normal"): ilk oyuncunun bitirdiği zorluk modlarını ayarlar ("" = hiçbiri).
+		local player = game:GetService("Players"):GetPlayers()[1]
+		local data = player and DataService:GetData(player)
+		if data and type(extra) == "string" then
+			data.ClearedDifficulties = if extra == "" then {} else string.split(extra, ",")
+		end
+		return data and data.ClearedDifficulties
 	elseif action == "party" then
 		-- ("party", 0, { From = userId, Action = "Invite", Target = userId }): isteği o oyuncudan gelmiş gibi işler.
 		-- Studio'da tek gerçek oyuncu varken test için kullanılır (sahte oyuncu yaratılamaz).
@@ -206,6 +297,19 @@ command.OnInvoke = function(action: string, amount: number?, extra: any?): any
 			table.insert(list, `{boss.TypeId} {math.floor(boss.Health)}/{boss.MaxHealth} saldırı:{phase}`)
 		end
 		return table.concat(list, "; ")
+	elseif action == "revive" then
+		-- ("revive", 0, userId?): oyuncuyu dirilt (yetki kontrolü yok)
+		local player = if extra
+			then game:GetService("Players"):GetPlayerByUserId(extra)
+			else game:GetService("Players"):GetPlayers()[1]
+		if player then
+			MatchService:Revive(player)
+		end
+		return player and player:GetAttribute("OutOfRun")
+	elseif action == "rungold" then
+		-- Oyuncunun bu run'da şu ana kadar kazandığı altın
+		local player = game:GetService("Players"):GetPlayers()[1]
+		return player and MatchService:GetRunGold(player)
 	elseif action == "endrun" then
 		-- ("endrun", 0, "Victory" | "Defeat")
 		MatchService:EndRun(if extra == "Defeat" then "Defeat" else "Victory")

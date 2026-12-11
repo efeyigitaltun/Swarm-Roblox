@@ -21,6 +21,7 @@ local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local StatCalculator = require(ReplicatedStorage.Shared.Stats.StatCalculator)
 local StatService = require(ServerScriptService.Server.Services.StatService)
 local SwarmService = require(ServerScriptService.Server.Services.SwarmService)
+local SecurityService = require(ServerScriptService.Server.Services.SecurityService)
 local Types = require(ReplicatedStorage.Shared.Types)
 
 local SETTINGS = Config.Progression
@@ -125,7 +126,7 @@ local function buildOffer(player: Player): { Types.CardOption }
 			continue -- statları tavanda: kart işe yaramaz, havuzdan çıkar
 		end
 		if passive then
-			if passive.Level < config.MaxLevel then
+			if passive.Level < (config.MaxLevel or math.huge) then
 				table.insert(candidates, { Kind = "Passive", Id = id, Level = passive.Level + 1 })
 			end
 		elseif state.PassiveCount < SETTINGS.MaxPassives then
@@ -342,7 +343,7 @@ function ProgressionService:Init()
 
 	-- İstemciden gelen TEK değer: seçilen kartın sırası. Tip, tam sayı ve aralık kontrol edilir;
 	-- teklif yoksa ya da zaten seçildiyse yok sayılır (tekrar göndermek bir şey değiştirmez).
-	Remotes.CardPick.OnServerEvent:Connect(function(player: Player, index: unknown)
+	SecurityService:Guard(Remotes.CardPick, "CardPick", function(player: Player, index: unknown)
 		if type(index) ~= "number" or index ~= index or index % 1 ~= 0 then
 			return
 		end
