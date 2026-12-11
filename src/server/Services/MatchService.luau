@@ -181,11 +181,8 @@ local function moveToArena(player: Player, index: number)
 	character:PivotTo(target)
 end
 
-<<<<<<< HEAD
-=======
 local firstRunLimit: number? = nil -- rehberin kısa ilk run'ı: bu sn'de "Complete" ile biter
 
->>>>>>> origin/main
 local function startRun()
 	waitToken += 1
 	clearDefeatTimer()
@@ -229,8 +226,6 @@ local function startRun()
 				end)
 			else
 				moveToArena(player, i)
-<<<<<<< HEAD
-=======
 			end
 		end
 		-- Grubun hepsi rehberin ilk run'ındaysa run kısa tutulur (Config/Onboarding FirstRunTime).
@@ -239,7 +234,6 @@ local function startRun()
 			local data = DataService:GetData(player)
 			if data == nil or data.TutorialStep > Onboarding.Steps.Run then
 				firstRunLimit = nil
->>>>>>> origin/main
 			end
 		end
 		SwarmService:StartRun()
