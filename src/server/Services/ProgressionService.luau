@@ -138,9 +138,9 @@ local function buildOffer(player: Player): { Types.CardOption }
 			owned[id] = true
 		end
 	end
-	-- Silah yuvası: profil tabanı + pasif ağaç (en fazla MaxWeapons). Profil yoksa taban 1.
+	-- Silah yuvası: profil tabanı + pasif ağaç (en fazla MaxWeapons). Profil yoksa taban 2.
 	local data = DataService:GetData(player)
-	local weaponSlots = if data then Tree.Slots(data.UnlockedSlots, data.TreeNodes) else 1
+	local weaponSlots = if data then Tree.Slots(data.UnlockedSlots, data.TreeNodes) else 2
 	if #weapons < weaponSlots then
 		for id, config in Config.Weapons do
 			if not owned[id] and not config.IsEvolution then

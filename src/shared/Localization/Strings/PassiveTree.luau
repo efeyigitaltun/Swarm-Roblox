@@ -3,7 +3,6 @@
 return {
 	["Tree.Vigor.Name"] = "Vigor",
 	["Tree.Power.Name"] = "Power",
-	["Tree.WeaponSlot2.Name"] = "Weapon Slot II",
 	["Tree.WeaponSlot3.Name"] = "Weapon Slot III",
 	["Tree.WeaponSlot4.Name"] = "Weapon Slot IV",
 	["Tree.WeaponSlot5.Name"] = "Weapon Slot V",

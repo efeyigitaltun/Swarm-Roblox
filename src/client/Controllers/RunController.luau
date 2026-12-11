@@ -4,8 +4,9 @@
 --
 --   RunGui > BossFrame > BossNameLabel, BossBarFrame > BossFillFrame
 --            ReplicatedStorage "BossId" / "BossHealth" (0..1) niteliklerinden; boss yoksa gizli.
---   RunGui > ResultFrame > ResultTitleLabel, ResultStatsLabel, ReturnLabel
+--   RunGui > ResultFrame > ResultTitleLabel, ResultStatsLabel, ReturnLabel, ReturnButton
 --            Remotes.RunEnded ile gelen özet (Types.RunSummary); lobiye dönüşe geri sayar.
+--            ReturnButton: beklemeden lobiye dön (basılmazsa süre bitince otomatik).
 --   RunGui > SpectateFrame > DeadLabel, WatchingLabel, PrevButton, NextButton, ReviveButton
 --            Oyuncunun "OutOfRun" niteliği true iken: kamera yaşayan bir takım arkadaşını izler.
 --            ReviveButton: diriltme taşı varsa "Diril (N taş)", yoksa "Diriltme taşı al" (satın alma
@@ -37,6 +38,8 @@ local resultFrame: GuiObject
 local resultTitle: TextLabel
 local resultStats: TextLabel
 local returnLabel: TextLabel
+local returnButton: GuiButton
+local returning = false
 local rewardGoldLabel: TextLabel? = nil
 local grayEffect: ColorCorrectionEffect
 local resultToken = 0
@@ -204,10 +207,15 @@ local function showResult(summary: any)
 
 	resultToken += 1
 	local token = resultToken
+	returning = false
+	returnButton.Visible = true
+	returnButton.Active = true
 	local remaining = math.max(math.floor(tonumber(summary.ReturnIn) or 0), 0)
 	task.spawn(function()
 		while token == resultToken and remaining >= 0 do
-			returnLabel.Text = Text.Format("UI.Run.Returning", remaining)
+			returnLabel.Text = if returning
+				then Text.Get("UI.Run.ReturningNow")
+				else Text.Format("UI.Run.Returning", remaining)
 			task.wait(1)
 			remaining -= 1
 		end
@@ -222,6 +230,7 @@ local SPEC: UiBuild.Spec = {
 	["ResultFrame/ResultTitleLabel"] = "TextLabel",
 	["ResultFrame/ResultStatsLabel"] = "TextLabel",
 	["ResultFrame/ReturnLabel"] = "TextLabel",
+	["ResultFrame/ReturnButton"] = "GuiButton",
 	SpectateFrame = "GuiObject",
 	["SpectateFrame/DeadLabel"] = "TextLabel",
 	["SpectateFrame/WatchingLabel"] = "TextLabel",
@@ -260,7 +269,7 @@ local function placeholder(screen: ScreenGui)
 		Name = "ResultFrame",
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.5),
-		Size = UDim2.fromOffset(340, 280),
+		Size = UDim2.fromOffset(340, 320),
 		BackgroundColor3 = UiBuild.PANEL,
 		BackgroundTransparency = 0.1,
 		BorderSizePixel = 0,
@@ -277,6 +286,11 @@ local function placeholder(screen: ScreenGui)
 		Size = UDim2.new(1, -40, 0, 160),
 		Font = Enum.Font.Gotham,
 		TextXAlignment = Enum.TextXAlignment.Left,
+	})
+	UiBuild.button("ReturnButton", result, "", {
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.new(0.5, 0, 1, -86),
+		Size = UDim2.fromOffset(180, 34),
 	})
 	label("ReturnLabel", result, {
 		Position = UDim2.new(0, 10, 1, -44),
@@ -346,11 +360,13 @@ local function bind()
 	resultTitle = get(gui, "ResultFrame/ResultTitleLabel")
 	resultStats = get(gui, "ResultFrame/ResultStatsLabel")
 	returnLabel = get(gui, "ResultFrame/ReturnLabel")
+	returnButton = get(gui, "ResultFrame/ReturnButton")
 	spectateFrame = get(gui, "SpectateFrame")
 	watchingLabel = get(gui, "SpectateFrame/WatchingLabel")
 	reviveButton = get(gui, "SpectateFrame/ReviveButton")
 	UiBuild.setTexts(gui, {
 		["SpectateFrame/DeadLabel"] = "UI.Spectate.Dead",
+		["ResultFrame/ReturnButton"] = "UI.Run.ReturnButton",
 		["SpectateFrame/PrevButton"] = "UI.Spectate.Prev",
 		["SpectateFrame/NextButton"] = "UI.Spectate.Next",
 		RewardTitleLabel = "UI.Run.Reward",
@@ -402,6 +418,15 @@ local function bind()
 	nextButton.Activated:Connect(function()
 		watch(1)
 	end)
+	returnButton.Activated:Connect(function()
+		if returning or not resultFrame.Visible then
+			return
+		end
+		returning = true
+		returnButton.Visible = false
+		returnLabel.Text = Text.Get("UI.Run.ReturningNow")
+		Remotes.ReturnToLobby:FireServer()
+	end)
 	reviveButton.Activated:Connect(function()
 		Remotes.ReviveRequest:FireServer()
 	end)
@@ -428,6 +453,7 @@ function RunController.GetState(_self: typeof(RunController)): { [string]: any }
 			return if model then model.Name else nil
 		end)(),
 		Return = returnLabel.Text,
+		ReturnButton = returnButton.Visible,
 		Summary = lastSummary,
 	}
 end

@@ -3,7 +3,6 @@
 return {
 	["Tree.Vigor.Name"] = "Dinçlik",
 	["Tree.Power.Name"] = "Güç",
-	["Tree.WeaponSlot2.Name"] = "Silah Yuvası II",
 	["Tree.WeaponSlot3.Name"] = "Silah Yuvası III",
 	["Tree.WeaponSlot4.Name"] = "Silah Yuvası IV",
 	["Tree.WeaponSlot5.Name"] = "Silah Yuvası V",

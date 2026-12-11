@@ -126,18 +126,18 @@ function TestController:Init()
 	gui = UiBuild.make("ScreenGui", { Name = "TestGui", ResetOnSpawn = false, Enabled = false, DisplayOrder = -2 })
 	local panel = UiBuild.make("Frame", {
 		Name = "TestFrame",
-		AnchorPoint = Vector2.new(1, 1),
-		Position = UDim2.new(1, -8, 1, -8),
+		AnchorPoint = Vector2.new(0, 1),
+		Position = UDim2.new(0, 8, 1, -8),
 		Size = UDim2.fromOffset(150, 30 + (#GRANTS + 1) * 30),
 		BackgroundColor3 = UiBuild.PANEL,
 		BackgroundTransparency = 0.2,
 	}, gui) :: Frame
 	UiBuild.make("UICorner", { CornerRadius = UDim.new(0, 8) }, panel)
-	-- Telefonda sağ alt köşe zıplama tuşunun; panel alt ortaya küçülerek geçer.
+	-- PC'de sol alt (sağda lobi menüsü var); telefonda sol alt joystick, sağ alt zıplama: alt ortaya küçülür.
 	local scale = UiBuild.make("UIScale", {}, panel) :: UIScale
 	UiBuild.onViewport(function(isPhone)
-		panel.AnchorPoint = if isPhone then Vector2.new(0.5, 1) else Vector2.new(1, 1)
-		panel.Position = if isPhone then UDim2.new(0.5, 0, 1, -4) else UDim2.new(1, -8, 1, -8)
+		panel.AnchorPoint = if isPhone then Vector2.new(0.5, 1) else Vector2.new(0, 1)
+		panel.Position = if isPhone then UDim2.new(0.5, 0, 1, -4) else UDim2.new(0, 8, 1, -8)
 		scale.Scale = if isPhone then 0.7 else 1
 	end)
 	local title = UiBuild.label("TitleLabel", panel, {

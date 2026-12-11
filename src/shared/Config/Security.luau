@@ -19,6 +19,7 @@ local settings: Types.SecuritySettings = {
 		DailyRequest = { Rate = 2, Burst = 5 }, -- günlük ödül ve görev ödülü alma
 		AchievementRequest = { Rate = 3, Burst = 8 }, -- başarım ödülü alma
 		MapSelect = { Rate = 3, Burst = 6 }, -- lobide harita seçimi
+		ReturnToLobby = { Rate = 1, Burst = 3 }, -- run sonu "Lobiye dön"
 		ClientErrors = { Rate = 0.5, Burst = 3 }, -- istemci hata paketi (istemci ClientSendInterval'den sık göndermez)
 		ErrorLogRequest = { Rate = 1, Burst = 3 }, -- test paneli: hata özeti
 		TutorialRequest = { Rate = 2, Burst = 4 }, -- rehber düğmeleri (bedava roll, portala git, geç)
@@ -32,6 +33,9 @@ local settings: Types.SecuritySettings = {
 	TeleportDistance = 40,
 	-- Test paneli: oyunun sahibi her zaman açık; ekip üyelerinin UserId'lerini buraya ekleyin.
 	TesterUserIds = {},
+	-- GEÇİCİ (kapalı test): test paneli ve hata kaydı herkese açık; herkes bedava sandık/altın alabilir.
+	-- Herkese açık yayından önce MUTLAKA false yapılmalı (docs/F4-6-kapsam.md).
+	TestPanelForEveryone = true,
 	-- Bir tıkta verilen: her nadirlikten sandık, roll bileti, altın, her nadirlikten Soul parçası, diriltme taşı
 	TestGrants = { Chests = 5, Tickets = 10, Gold = 5000, Shards = 20, ReviveStones = 3 },
 }
