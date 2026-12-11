@@ -6,7 +6,6 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
-local Text = require(ReplicatedStorage.Shared.Localization.Text)
 local UiBuild = require(script.Parent.Parent.Util.UiBuild)
 
 local TestController = {}
@@ -42,12 +41,13 @@ function TestController:Init()
 		Position = UDim2.fromOffset(6, 4),
 		Size = UDim2.new(1, -12, 0, 22),
 	})
-	title.Text = Text.Get("UI.Test.Title")
+	UiBuild.setText(title, "UI.Test.Title")
 	for i, kind in GRANTS do
-		local grant = UiBuild.button(`{kind}Button`, panel, Text.Get(`UI.Test.{kind}`), {
+		local grant = UiBuild.button(`{kind}Button`, panel, "", {
 			Position = UDim2.fromOffset(6, 0 + i * 30),
 			Size = UDim2.new(1, -12, 0, 26),
 		})
+		UiBuild.setText(grant, `UI.Test.{kind}`)
 		grant.Activated:Connect(function()
 			Remotes.TestGrant:FireServer(kind)
 		end)

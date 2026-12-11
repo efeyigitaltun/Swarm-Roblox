@@ -1,0 +1,26 @@
+--!strict
+-- Türkçe: pasif kart adları ve açıklamaları (Strings/Passives ile aynı anahtarlar).
+return {
+	["Passive.Damage.Name"] = "Hasar",
+	["Passive.Damage.Desc"] = "Tüm hasarı artırır.",
+	["Passive.AttackSpeed.Name"] = "Saldırı Hızı",
+	["Passive.AttackSpeed.Desc"] = "Silahlar daha hızlı saldırır.",
+	["Passive.MoveSpeed.Name"] = "Hareket Hızı",
+	["Passive.MoveSpeed.Desc"] = "Hareket hızını artırır.",
+	["Passive.MaxHp.Name"] = "Azami Can",
+	["Passive.MaxHp.Desc"] = "Azami canı artırır.",
+	["Passive.Regen.Name"] = "Yenilenme",
+	["Passive.Regen.Desc"] = "Her saniye can yeniler.",
+	["Passive.Armor.Name"] = "Zırh",
+	["Passive.Armor.Desc"] = "Alınan hasarı azaltır.",
+	["Passive.CritChance.Name"] = "Kritik Şansı",
+	["Passive.CritChance.Desc"] = "Kritik vuruş şansını artırır.",
+	["Passive.CritDamage.Name"] = "Kritik Hasarı",
+	["Passive.CritDamage.Desc"] = "Kritik vuruşlar daha çok hasar verir.",
+	["Passive.PickupRange.Name"] = "Toplama Menzili",
+	["Passive.PickupRange.Desc"] = "XP kürelerini daha uzaktan toplar.",
+	["Passive.XpGain.Name"] = "XP Kazancı",
+	["Passive.XpGain.Desc"] = "Kürelerden daha çok deneyim kazanırsın.",
+	["Passive.SwiftFeet.Name"] = "Çevik Ayaklar",
+	["Passive.SwiftFeet.Desc"] = "Hareket ve saldırı hızını artırır.",
+} :: { [string]: string }

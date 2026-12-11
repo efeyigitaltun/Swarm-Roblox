@@ -162,9 +162,9 @@ local function attach(board: BasePart)
 	local surface = create()
 	surface.Adornee = board
 	local title = surface:FindFirstChild("TitleLabel", true) :: TextLabel
-	title.Text = Text.Get("UI.Board.Title")
+	UiBuild.setText(title, "UI.Board.Title")
 	emptyLabel = surface:FindFirstChild("EmptyLabel", true) :: TextLabel
-	emptyLabel.Text = Text.Get("UI.Board.Empty")
+	UiBuild.setText(emptyLabel, "UI.Board.Empty")
 	youLabel = surface:FindFirstChild("YouLabel", true) :: TextLabel
 	resetLabel = surface:FindFirstChild("ResetLabel", true) :: TextLabel
 	table.clear(rows)
@@ -185,7 +185,9 @@ local function attach(board: BasePart)
 	render()
 end
 
-function LeaderboardController:Init() end
+function LeaderboardController:Init()
+	Text.OnChanged(render)
+end
 
 function LeaderboardController:Start()
 	task.spawn(function()

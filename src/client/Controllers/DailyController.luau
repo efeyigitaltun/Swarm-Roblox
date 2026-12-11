@@ -303,6 +303,7 @@ end
 function DailyController:Init()
 	bind()
 	Remotes.DailyState.OnClientEvent:Connect(onState)
+	Text.OnChanged(render)
 	ReplicatedStorage:GetAttributeChangedSignal("ServerRole"):Connect(updateRole)
 	updateRole()
 	-- Geri sayım: sadece ekran açıkken, saniyede bir.

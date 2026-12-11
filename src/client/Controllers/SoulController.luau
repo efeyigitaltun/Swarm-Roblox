@@ -312,6 +312,7 @@ function SoulController:Init()
 	bind()
 	render()
 	Remotes.SoulState.OnClientEvent:Connect(onState)
+	Text.OnChanged(render)
 	ReplicatedStorage:GetAttributeChangedSignal("ServerRole"):Connect(updateRole)
 	updateRole()
 end
