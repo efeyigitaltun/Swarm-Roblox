@@ -1,7 +1,7 @@
 --!strict
--- Kunai evosu (Ekin onaylı denge, 2026-12-11): weapon_kunai son seviyesine (5) gelince buna dönüşür. Sıra: kunai 4 -> 5 -> evrim -> 6 ... 10.
--- Levels[1] evrim anının değerleri; Levels[2..6] kartlarda kunai'nin devamı olarak 6-10. seviye görünür.
--- IsEvolution = true olduğu için kart havuzunda çıkmaz.
+-- Kunai evosu: weapon_kunai son seviyesine (5) gelince buna dönüşür.
+-- Evrim tek seviyedir: evrimden sonra seviye almaz, kart havuzundan çıkar (IsEvolution = true, MaxLevel = 1).
+-- Denge (120 mobluk test alanında ölçülen sürü DPS'i): ~193. Common evo hedefi ~190-200.
 local Types = require(script.Parent.Parent.Parent.Types)
 
 local config: Types.WeaponConfig = {
@@ -12,14 +12,9 @@ local config: Types.WeaponConfig = {
 	IconAssetId = "rbxassetid://0",
 	IsStarter = false,
 	IsEvolution = true,
-	MaxLevel = 6,
+	MaxLevel = 1,
 	Levels = {
-		{ Damage = 17, Cooldown = 1.0, Projectiles = 8, Range = 50, Pierce = 1, ProjectileSpeed = 110 }, -- evrim
-		{ Damage = 17, Cooldown = 0.95, Projectiles = 8, Range = 52, Pierce = 1, ProjectileSpeed = 110 }, -- 6
-		{ Damage = 17, Cooldown = 0.9, Projectiles = 9, Range = 54, Pierce = 1, ProjectileSpeed = 115 }, -- 7
-		{ Damage = 19, Cooldown = 0.9, Projectiles = 9, Range = 56, Pierce = 1, ProjectileSpeed = 115 }, -- 8
-		{ Damage = 19, Cooldown = 0.85, Projectiles = 10, Range = 58, Pierce = 1, ProjectileSpeed = 120 }, -- 9
-		{ Damage = 20, Cooldown = 0.8, Projectiles = 10, Range = 60, Pierce = 1, ProjectileSpeed = 120 }, -- 10
+		{ Damage = 19, Cooldown = 0.9, Projectiles = 9, Range = 56, Pierce = 1, ProjectileSpeed = 115 },
 	},
 }
 

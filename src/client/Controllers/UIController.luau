@@ -249,8 +249,8 @@ local function fadeCards(chosen: number?)
 	end
 end
 
--- Evrim silahının seviyesi kartta aslının devamı olarak yazılır: evrimin 1. seviyesi evrim adımıdır,
--- 2. seviyesi "Seviye 6" (kunai 5 + 2 - 1).
+-- Evrim silahının seviyesi aslının devamı olarak yazılır: evrimin 1. seviyesi evrim adımıdır, yani yuvada
+-- aslının son seviyesi görünür (kunai 5 + 1 - 1 = 5).
 local function shownLevel(weaponId: string, level: number): number
 	if Config.Weapons[weaponId].IsEvolution then
 		for _, base in Config.Weapons do

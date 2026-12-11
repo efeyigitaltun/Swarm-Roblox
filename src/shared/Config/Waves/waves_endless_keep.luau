@@ -112,12 +112,20 @@ local config: Types.WaveSetConfig = {
 				{ MobId = "mob_bloated_spider", Weight = 15 },
 			},
 		},
-		-- C3 3:00-4:30 (en fazla 6).
+		-- C3 3:00-3:36 (en fazla 6).
 		{
 			StartTime = 180,
-			EndTime = 270,
+			EndTime = 216,
 			SpawnsPerSecond = 0.5,
 			MaxAlive = 6,
+			Mobs = { { MobId = "mob_cannon_demon", Weight = 1 } },
+		},
+		-- C4 3:36-4:30: geç oyunda Cannon artar (en fazla 10).
+		{
+			StartTime = 216,
+			EndTime = 270,
+			SpawnsPerSecond = 0.8,
+			MaxAlive = 10,
 			Mobs = { { MobId = "mob_cannon_demon", Weight = 1 } },
 		},
 		-- W6 3:36-4:30: Giant Demon girer (~105).
@@ -147,24 +155,24 @@ local config: Types.WaveSetConfig = {
 			MaxAlive = 30,
 			Mobs = { { MobId = "mob_tiny_spider", Weight = 1 } },
 		},
-		-- W7 4:30-5:24 (~112).
+		-- W7 4:30-5:24 (~105).
 		{
 			StartTime = 270,
 			EndTime = 324,
 			SpawnsPerSecond = 10,
-			MaxAlive = 112,
+			MaxAlive = 105,
 			Mobs = {
 				{ MobId = "mob_tiny_spider", Weight = 68 },
 				{ MobId = "mob_bloated_spider", Weight = 20 },
 				{ MobId = "mob_giant_demon", Weight = 12 },
 			},
 		},
-		-- C4 4:30-5:51 (en fazla 8).
+		-- C5 4:30-5:51 (en fazla 15).
 		{
 			StartTime = 270,
 			EndTime = 351,
-			SpawnsPerSecond = 0.7,
-			MaxAlive = 8,
+			SpawnsPerSecond = 1.2,
+			MaxAlive = 15,
 			Mobs = { { MobId = "mob_cannon_demon", Weight = 1 } },
 		},
 		-- S5 5:06-5:18: yoğun an (+30, toplam 150).
@@ -184,7 +192,7 @@ local config: Types.WaveSetConfig = {
 			StartTime = 324,
 			EndTime = 351,
 			SpawnsPerSecond = 12,
-			MaxAlive = 142,
+			MaxAlive = 135,
 			Mobs = {
 				{ MobId = "mob_tiny_spider", Weight = 68 },
 				{ MobId = "mob_bloated_spider", Weight = 20 },
