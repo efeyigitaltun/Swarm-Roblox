@@ -12,6 +12,7 @@ print("[Server] İçerik yüklendi")
 
 local SERVICE_ORDER = {
 	"DataService", -- önce veri: diğer servisler profile ihtiyaç duyar
+	"ComplianceService", -- PolicyService: ücretli rastgele ürün kısıtı (Gacha ve mağaza okur)
 	"ShopService",
 	"GachaService",
 	"SwarmService",
@@ -20,6 +21,7 @@ local SERVICE_ORDER = {
 	"MatchService", -- run sunucusu: run'ı başlatır
 	"PartyService", -- lobi: parti davetleri (LobbyService'ten önce)
 	"LobbyService", -- lobi sunucusu: portallar ve teleport
+	"SecurityService", -- EN SONDA: korumasız kalan remote'ları yakalar (diğerleri Guard'ı önce çağırır)
 }
 
 local loaded = {}

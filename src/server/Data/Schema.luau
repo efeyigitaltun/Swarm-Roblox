@@ -6,6 +6,8 @@
 -- Sürümler:
 --   v1  ilk şema
 --   v2  EquippedWeapon eklendi; yeni hesap başlangıç silahlarına sahip (Config/Account)
+--   v3  ClearedDifficulties, v4 OnboardingStep
+--   v5  RollTickets (Soul roll bileti)
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
@@ -13,7 +15,7 @@ local Types = require(ReplicatedStorage.Shared.Types)
 
 local Schema = {}
 
-Schema.SCHEMA_VERSION = 2
+Schema.SCHEMA_VERSION = 5
 
 -- Item kısa formatı: ID + nadirlik + seviye + stat tohumu (statlar tohumdan yeniden üretilir).
 -- Profilde en fazla Config.Account.MaxItems item tutulur.
@@ -37,7 +39,10 @@ export type Profile = {
 	Equipment: { Item },
 	UnlockedSlots: { Weapon: number, Soul: number },
 	ProcessedPurchases: { [string]: boolean }, -- PurchaseId -> true (idempotent)
-	Pity: { [string]: number }, -- banner ID -> pity sayacı
+	Pity: { [string]: number }, -- "<banner>:<nadirlik>" -> pity sayacı (Progression/Gacha)
+	RollTickets: number, -- Soul roll bileti (Robux ürünleri ve ödüllerle gelir)
+	ClearedDifficulties: { string }, -- zaferle bitirilen zorluk modu ID'leri (sıradakini açar)
+	OnboardingStep: number, -- analitik onboarding funnel'ında gönderilen son adım (Core/Analytics)
 }
 
 function Schema.Default(): Profile
@@ -55,6 +60,9 @@ function Schema.Default(): Profile
 		UnlockedSlots = { Weapon = 1, Soul = 1 },
 		ProcessedPurchases = {},
 		Pity = {},
+		RollTickets = 0,
+		ClearedDifficulties = {},
+		OnboardingStep = 0,
 	}
 end
 

@@ -6,18 +6,28 @@ local CONTROLLER_ORDER = {
 	"MobSyncController", -- önce ağ: diğerleri mob verisini okur
 	"UIController",
 	"PartyController",
+	"GachaController",
 	"RunController",
 	"MobRenderer",
 	"ProjectileRenderer",
 	"OrbRenderer",
 }
 
+-- Bir controller hata verirse diğerleri yine başlar (ör. bir UI hatası mob çizimini durdurmasın).
+-- Hata F9 konsolunda "[Client] <ad> ..." olarak görünür.
 local loaded = {}
+local failed = 0
 for _, name in CONTROLLER_ORDER do
 	local module = Controllers:WaitForChild(name)
-	local controller = (require :: any)(module)
-	controller:Init()
-	table.insert(loaded, controller)
+	local ok, err = pcall(function()
+		local controller = (require :: any)(module)
+		controller:Init()
+		table.insert(loaded, controller)
+	end)
+	if not ok then
+		failed += 1
+		warn(`[Client] {name} başlatılamadı: {err}`)
+	end
 end
 
 for _, controller in loaded do
@@ -26,4 +36,8 @@ for _, controller in loaded do
 	end)
 end
 
-print("[Client] Tüm controller'lar hazır")
+if failed == 0 then
+	print("[Client] Tüm controller'lar hazır")
+else
+	warn(`[Client] {failed} controller başlatılamadı`)
+end

@@ -57,7 +57,7 @@ local function validateSoul(s: Types.SoulConfig)
 end
 
 local function validatePassive(p: Types.PassiveCardConfig)
-	if p.MaxLevel < 1 then
+	if p.MaxLevel and p.MaxLevel < 1 then
 		fail(p.Id, "MaxLevel en az 1 olmalı")
 	end
 	if next(p.StatPerLevel) == nil then
@@ -106,6 +106,9 @@ local Progression = require(script.Progression) :: Types.ProgressionSettings
 local StatRules = require(script.StatRules) :: Types.StatRules
 local Lobby = require(script.Lobby) :: Types.LobbySettings
 local Account = require(script.Account) :: Types.AccountSettings
+local Difficulty = require(script.Difficulty) :: Types.DifficultySettings
+local Security = require(script.Security) :: Types.SecuritySettings
+local Gacha = require(script.Gacha) :: Types.GachaSettings
 
 for _, w in Weapons do
 	validateWeapon(w)
@@ -114,6 +117,18 @@ for _, w in Weapons do
 	end
 	if w.EvolvesInto and Weapons[w.EvolvesInto] and not Weapons[w.EvolvesInto].IsEvolution then
 		fail(w.Id, `EvolvesInto "{w.EvolvesInto}" silahında IsEvolution = true olmalı`)
+	end
+	-- Toplam seviye WeaponMaxLevel'i geçemez. Evrimin 1. seviyesi evrim adımıdır (numara almaz),
+	-- 2. seviyesi aslının MaxLevel'inden sonraki numaradır: kunai 5 + fırtına 6 - 1 = 10.
+	local total = w.MaxLevel
+	if w.EvolvesInto and Weapons[w.EvolvesInto] then
+		total += Weapons[w.EvolvesInto].MaxLevel - 1
+	end
+	if not w.IsEvolution and total > Progression.WeaponMaxLevel then
+		fail(
+			w.Id,
+			`toplam seviye ({total}, evrim dahil) Progression.WeaponMaxLevel'ı ({Progression.WeaponMaxLevel}) geçiyor`
+		)
 	end
 end
 for _, p in Passives do
@@ -285,6 +300,74 @@ if Swarm.SpawnRadiusMax < Swarm.SpawnRadiusMin then
 	fail("Swarm", "SpawnRadiusMax, SpawnRadiusMin'den küçük olamaz")
 end
 
+for name, limit in Security.Remotes do
+	if limit.Rate <= 0 or limit.Burst < 1 then
+		fail("Security", `{name}: Rate > 0 ve Burst >= 1 olmalı`)
+	end
+end
+if Security.SpeedCheckInterval <= 0 or Security.SpeedTolerance < 1 or Security.SpeedStrikes < 1 then
+	fail("Security", "SpeedCheckInterval > 0, SpeedTolerance >= 1, SpeedStrikes >= 1 olmalı")
+end
+if Gacha.Banners[Gacha.DefaultBanner] == nil then
+	fail("Gacha", `DefaultBanner "{Gacha.DefaultBanner}" yok`)
+end
+for id, banner in Gacha.Banners do
+	if banner.Id ~= id then
+		fail("Gacha", `{id}: Id anahtarla aynı olmalı`)
+	end
+	local total = 0
+	for rarity, weight in banner.RarityWeights do
+		if not RARITIES[rarity] or weight < 0 then
+			fail("Gacha", `{id}: geçersiz ağırlık {rarity} = {weight}`)
+		end
+		total += weight
+	end
+	if total <= 0 then
+		fail("Gacha", `{id}: ağırlıkların toplamı 0'dan büyük olmalı`)
+	end
+	local rollable = false
+	for _, soul in Souls do
+		if (banner.RarityWeights[soul.Rarity] or 0) > 0 then
+			rollable = true
+		end
+	end
+	if not rollable then
+		fail("Gacha", `{id}: ağırlığı olan nadirlikte hiç Soul yok`)
+	end
+	for _, pity in banner.Pity do
+		if not RARITIES[pity.Rarity] or pity.Every < 1 then
+			fail("Gacha", `{id}: geçersiz pity {pity.Rarity}/{pity.Every}`)
+		end
+	end
+	if banner.TicketCost < 1 or banner.MultiCount < 1 or (banner.GoldCost and banner.GoldCost < 1) then
+		fail("Gacha", `{id}: TicketCost, MultiCount ve GoldCost en az 1 olmalı`)
+	end
+end
+for rarity in RARITIES do
+	if (Gacha.DuplicateShards :: any)[rarity] == nil then
+		fail("Gacha", `DuplicateShards'ta {rarity} eksik`)
+	end
+end
+if #Difficulty.Modes == 0 then
+	fail("Difficulty", "en az bir mod olmalı")
+end
+local difficultyIds: { [string]: boolean } = {}
+for _, mode in Difficulty.Modes do
+	if difficultyIds[mode.Id] then
+		fail("Difficulty", `tekrarlanan mod "{mode.Id}"`)
+	end
+	difficultyIds[mode.Id] = true
+	for _, field in { "MobHealth", "MobDamage", "Gold", "Chests" } do
+		if (mode :: any)[field] <= 0 then
+			fail("Difficulty", `{mode.Id}.{field} 0'dan büyük olmalı`)
+		end
+	end
+end
+for _, portal in Lobby.Portals do
+	if not difficultyIds[portal.Difficulty] then
+		fail("Lobby", `{portal.Id}: bilinmeyen zorluk "{portal.Difficulty}"`)
+	end
+end
 if Lobby.ResultScreenTime < 0 then
 	fail("Lobby", "ResultScreenTime 0 veya büyük olmalı")
 end
@@ -309,6 +392,9 @@ local Config = {
 	StatRules = StatRules,
 	Lobby = Lobby,
 	Account = Account,
+	Difficulty = Difficulty,
+	Security = Security,
+	Gacha = Gacha,
 	PlayerStats = PlayerStats,
 }
 

@@ -78,7 +78,7 @@ export type PassiveCardConfig = {
 	DisplayNameKey: string,
 	DescriptionKey: string,
 	IconAssetId: string,
-	MaxLevel: number,
+	MaxLevel: number?, -- yoksa sınırsız (statların tavanı yine StatRules'tan gelir)
 	-- Seviye başına eklenen bonus. Seviye 3 = 3 x StatPerLevel.
 	StatPerLevel: StatBonuses,
 }
@@ -222,6 +222,8 @@ export type RunSummary = {
 	Level: number, -- takım seviyesi
 	Gold: number, -- bu oyuncunun kazandığı, profile yazılan
 	ReturnIn: number, -- sn; lobiye dönüşe kalan süre
+	Difficulty: string, -- oynanan zorluk modu ID'si
+	Unlocked: string?, -- bu run'la açılan yeni zorluk modu ID'si (varsa)
 }
 
 -- Swarm motorunun genel ayarları (src/shared/Config/Swarm.luau).
@@ -229,6 +231,40 @@ export type RunSummary = {
 export type LobbyPortal = {
 	Id: string, -- "portal_1"; parça adı ve TeleportData'da kullanılır
 	Position: Vector3, -- lobi haritasındaki yeri (zemin hizası)
+	Difficulty: string, -- bu portaldan girilen run'ın zorluk modu (Config.Difficulty.Modes[i].Id)
+}
+
+-- Hile koruması ayarları (Config/Security).
+export type RemoteLimit = {
+	Rate: number, -- saniyede izin verilen istek (ortalama)
+	Burst: number, -- art arda izin verilen en fazla istek
+}
+
+export type SecuritySettings = {
+	-- İstemci -> sunucu remote'ları. Burada olmayan remote'a gelen her istek ihlal sayılır.
+	Remotes: { [string]: RemoteLimit },
+	ViolationWindow: number, -- sn; ihlaller bu pencerede sayılır
+	KickAfterViolations: number, -- pencerede bu kadar ihlal olursa oyuncu atılır (0 = atma)
+	SpeedCheckInterval: number, -- sn; oyuncu hız kontrolü aralığı
+	SpeedTolerance: number, -- WalkSpeed çarpanı (gecikme ve itmeler için pay)
+	SpeedSlack: number, -- stud; her kontrolde ek pay
+	SpeedStrikes: number, -- art arda bu kadar aşımda oyuncu son geçerli yerine geri alınır
+	TeleportDistance: number, -- stud; izinden bu kadar fazla tek sıçrama ışınlanmadır, hemen geri alınır
+}
+
+-- Zorluk modu (Config/Difficulty). Çarpanlar Normal'e göre.
+export type DifficultyMode = {
+	Id: string, -- "Easy"; kayıtta bu tutulur, asla değişmez
+	NameKey: string, -- görünen ad (Strings)
+	MobHealth: number, -- mob ve boss canı
+	MobDamage: number, -- moblardan ve bosslardan oyuncuya gelen hasar
+	Gold: number, -- run altını
+	Chests: number, -- chest sayısı (F3-4)
+}
+
+export type DifficultySettings = {
+	-- Sırayla: ilki baştan açık; bir modu zaferle bitirmek sıradakini açar.
+	Modes: { DifficultyMode },
 }
 
 export type LobbySettings = {
@@ -244,9 +280,35 @@ export type LobbySettings = {
 	PartyRequestLimit: number, -- bir oyuncunun PartyRequestWindow sn içinde gönderebileceği en fazla parti isteği
 	PartyRequestWindow: number,
 	ResultScreenTime: number, -- run sunucusu: run bitince sonuç ekranı bu kadar sn kalır, sonra lobiye dönülür
+	ReviveShieldTime: number, -- sn; dirilen oyuncu bu süre hasar almaz (ForceField)
 }
 
 -- Hesap / profil başlangıç değerleri (Config/Account).
+-- Soul roll (gacha) ayarları: Config/Gacha.
+export type GachaPity = {
+	Rarity: Rarity, -- bu nadirlik ya da üstü
+	Every: number, -- en geç bu kadar roll'da bir gelir (ör. 10 roll'da en az bir Epic)
+}
+export type GachaBanner = {
+	Id: string, -- "banner_standard"
+	DisplayNameKey: string,
+	-- Nadirlik ağırlıkları. Soul'u olmayan nadirlik çekilişe girmez; oranlar kalanlara göre yeniden
+	-- hesaplanır ve UI'a o yüzdeler gider (Progression/Gacha.Odds).
+	RarityWeights: { [Rarity]: number },
+	Pity: { GachaPity },
+	-- Roll başına bilet. Biletler Robux ile satıldığı için biletle roll "ücretli rastgele ürün"dür:
+	-- PolicyService kısıtlı oyuncuda kapalıdır (ComplianceService).
+	TicketCost: number,
+	GoldCost: number?, -- roll başına altın; nil = altınla roll yok
+	MultiCount: number, -- çoklu roll'da kaç roll (ör. 10)
+}
+export type GachaSettings = {
+	DefaultBanner: string,
+	Banners: { [string]: GachaBanner },
+	-- Zaten sahip olunan Soul çıkarsa o nadirliğin shard'ından bu kadar verilir.
+	DuplicateShards: { [Rarity]: number },
+}
+
 export type AccountSettings = {
 	StartingWeapons: { string }, -- yeni hesabın sahip olduğu silahlar (evrim olmayan)
 	StartingEquippedWeapon: string, -- run'a bununla girilir; StartingWeapons içinde olmalı
@@ -278,6 +340,7 @@ export type SwarmSettings = {
 	-- Mermiler
 	MaxProjectiles: number, -- sunucuda aynı anda uçan en fazla mermi (havuz boyutu)
 	DefaultWeapon: string, -- profilde kuşanılmış silah yoksa run başında verilen silah
+	MainBossStopsWaves: boolean, -- true: ana boss gelince yeni dalga mobu doğmaz (sahadakiler kalır)
 	PlayerScaling: PlayerScaling,
 }
 
@@ -304,6 +367,9 @@ export type ProgressionSettings = {
 	PickTimeout: number, -- saniye; seçmeyen oyuncuya rastgele kart
 	CardOptions: number, -- seviye başına sunulan kart sayısı
 	MaxWeapons: number, -- run'da aynı anda taşınabilecek silah
+	-- Bir silahın ulaşabileceği en yüksek seviye. Evrimi olan silahta: aslının MaxLevel'i + evriminin MaxLevel'i - 1
+	-- (evrimin 1. seviyesi evrim adımıdır; ör. kunai 1-5, evrim, fırtına 6-10).
+	WeaponMaxLevel: number,
 	MaxPassives: number, -- run'da aynı anda taşınabilecek pasif kart
 	MaxOrbs: number, -- yerdeki en fazla XP orb'u (dolunca değer var olan orb'a eklenir)
 	-- Kart nadirliği: taban ağırlıklar ve nadirliğin pasif kart bonusuna çarpanı
