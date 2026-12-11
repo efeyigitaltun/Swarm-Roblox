@@ -53,6 +53,7 @@ export type WeaponLevel = {
 	Pierce: number?, -- mermi kaç moba çarpınca biter (yoksa 1)
 	ProjectileSpeed: number?, -- stud/sn (yoksa anlık vuruş)
 	Area: number?, -- alan hasarı yarıçapı (stud)
+	Angle: number?, -- yay vuruşunun açısı (derece, oyuncunun baktığı yöne ortalı); 360 = her yön
 }
 
 export type WeaponConfig = {
@@ -530,6 +531,8 @@ export type Context = {
 	GetStats: (player: Player) -> Stats,
 	-- Oyuncu karakterinin kök konumu; karakter yoksa nil.
 	GetPlayerPosition: (player: Player) -> Vector3?,
+	-- Oyuncunun baktığı yön (XZ düzleminde birim vektör); karakter yoksa nil.
+	GetPlayerFacing: (player: Player) -> Vector3?,
 	-- Bu run'daki canlı oyuncular.
 	GetPlayers: () -> { Player },
 	-- Run'ın başından beri geçen süre (saniye).
