@@ -1,16 +1,16 @@
 --!strict
 -- Pasif ağaç düğüm adları (Kişi 2). Anahtar: Tree.<Ad>.Name
 return {
-	["Tree.Vigor.Name"] = "Dayanıklılık",
-	["Tree.Power.Name"] = "Güç",
-	["Tree.WeaponSlot2.Name"] = "Silah Yuvası II",
-	["Tree.WeaponSlot3.Name"] = "Silah Yuvası III",
-	["Tree.WeaponSlot4.Name"] = "Silah Yuvası IV",
-	["Tree.WeaponSlot5.Name"] = "Silah Yuvası V",
-	["Tree.WeaponSlot6.Name"] = "Silah Yuvası VI",
-	["Tree.SoulSlot1.Name"] = "Ruh Yuvası II",
-	["Tree.Swift.Name"] = "Çeviklik",
-	["Tree.SharpEye.Name"] = "Keskin Göz",
-	["Tree.SoulSlot2.Name"] = "Ruh Yuvası III",
-	["Tree.Fortune.Name"] = "Talih",
+	["Tree.Vigor.Name"] = "Vigor",
+	["Tree.Power.Name"] = "Power",
+	["Tree.WeaponSlot2.Name"] = "Weapon Slot II",
+	["Tree.WeaponSlot3.Name"] = "Weapon Slot III",
+	["Tree.WeaponSlot4.Name"] = "Weapon Slot IV",
+	["Tree.WeaponSlot5.Name"] = "Weapon Slot V",
+	["Tree.WeaponSlot6.Name"] = "Weapon Slot VI",
+	["Tree.SoulSlot1.Name"] = "Soul Slot II",
+	["Tree.Swift.Name"] = "Agility",
+	["Tree.SharpEye.Name"] = "Sharp Eye",
+	["Tree.SoulSlot2.Name"] = "Soul Slot III",
+	["Tree.Fortune.Name"] = "Fortune",
 } :: { [string]: string }
