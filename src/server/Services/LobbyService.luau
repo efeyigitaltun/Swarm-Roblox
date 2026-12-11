@@ -40,7 +40,7 @@ type Portal = {
 	Id: string,
 	Position: Vector3,
 	Difficulty: string,
-	DifficultyName: string,
+	DifficultyName: string, -- zorluk adının anahtarı (Difficulty.Easy.Name)
 	Label: TextLabel?,
 	Queue: { Player }, -- giriş sırasına göre
 	State: PortalState,
@@ -57,13 +57,21 @@ local portalOf: { [Player]: Portal } = {} -- teleport bekleyen oyuncular dahil
 local warnedAt: { [Player]: Portal } = {} -- kilitli portal uyarısı bu portal için gönderildi
 local accumulator = 0
 
-local function setText(portal: Portal, text: string)
-	if portal.LastText == text then
+-- Portal yazısı her oyuncunun dilinde istemcide çizilir: etikete anahtar ("TextKey") ve argümanlar
+-- ("TextArgs", JSON) yazılır, LanguageController çevirir. Text ise İngilizce yedek.
+local function setText(portal: Portal, key: string, ...: any)
+	local args = { ... }
+	local encoded = HttpService:JSONEncode(args)
+	local signature = key .. encoded
+	if portal.LastText == signature then
 		return
 	end
-	portal.LastText = text
-	if portal.Label then
-		portal.Label.Text = text
+	portal.LastText = signature
+	local label = portal.Label
+	if label then
+		label:SetAttribute("TextKey", key)
+		label:SetAttribute("TextArgs", encoded)
+		label.Text = Text.FormatKeyed(key, table.unpack(args))
 	end
 end
 
@@ -149,12 +157,7 @@ local function warnLocked(portal: Portal, player: Player, group: { Player })
 	if data and not Difficulty.IsUnlocked(data.ClearedDifficulties, portal.Difficulty) then
 		local index = Difficulty.IndexOf(portal.Difficulty) or 1
 		local previous = Config.Difficulty.Modes[math.max(index - 1, 1)]
-		Remotes.Notice:FireClient(
-			player,
-			"UI.Notice.DifficultyLocked",
-			portal.DifficultyName,
-			Text.Get(previous.NameKey)
-		)
+		Remotes.Notice:FireClient(player, "UI.Notice.DifficultyLocked", portal.DifficultyName, previous.NameKey)
 	elseif #group > 1 then
 		Remotes.Notice:FireClient(player, "UI.Notice.PartyDifficultyLocked", portal.DifficultyName)
 	end
@@ -198,12 +201,12 @@ local function teleport(portal: Portal, group: { Player })
 		end
 	end
 	release(portal)
-	setText(portal, Text.Get("UI.Lobby.TeleportFailed"))
+	setText(portal, "UI.Lobby.TeleportFailed")
 end
 
 local function updatePortal(portal: Portal, now: number)
 	if portal.State == "Teleporting" then
-		setText(portal, Text.Get("UI.Lobby.PortalTeleporting"))
+		setText(portal, "UI.Lobby.PortalTeleporting")
 		return
 	end
 	-- Sırada kalanlar: alanın içindeki lider/tek oyuncular ve onların parti üyeleri (üyeler
@@ -260,7 +263,7 @@ local function updatePortal(portal: Portal, now: number)
 	local count = #portal.Queue
 	if count < SETTINGS.MinPlayers then
 		portal.State = "Idle"
-		setText(portal, Text.Format("UI.Lobby.PortalIdle", count, SETTINGS.MaxPlayers, portal.DifficultyName))
+		setText(portal, "UI.Lobby.PortalIdle", count, SETTINGS.MaxPlayers, portal.DifficultyName)
 		return
 	end
 	if portal.State == "Idle" then
@@ -274,18 +277,16 @@ local function updatePortal(portal: Portal, now: number)
 	if remaining > 0 then
 		setText(
 			portal,
-			Text.Format(
-				"UI.Lobby.PortalCountdown",
-				count,
-				SETTINGS.MaxPlayers,
-				math.ceil(remaining),
-				portal.DifficultyName
-			)
+			"UI.Lobby.PortalCountdown",
+			count,
+			SETTINGS.MaxPlayers,
+			math.ceil(remaining),
+			portal.DifficultyName
 		)
 		return
 	end
 	portal.State = "Teleporting"
-	setText(portal, Text.Get("UI.Lobby.PortalTeleporting"))
+	setText(portal, "UI.Lobby.PortalTeleporting")
 	task.spawn(teleport, portal, table.clone(portal.Queue))
 end
 
@@ -403,7 +404,7 @@ function LobbyService:Init()
 			Id = config.Id,
 			Position = config.Position,
 			Difficulty = config.Difficulty,
-			DifficultyName = Text.Get((Difficulty.Get(config.Difficulty) :: Types.DifficultyMode).NameKey),
+			DifficultyName = (Difficulty.Get(config.Difficulty) :: Types.DifficultyMode).NameKey, -- anahtar: istemci çevirir
 			Label = buildPortal(folder :: Instance, config),
 			Queue = {},
 			State = "Idle",
@@ -439,7 +440,7 @@ function LobbyService:Start()
 		local portal = portalOf[player]
 		if portal and portal.State == "Teleporting" then
 			release(portal)
-			setText(portal, Text.Get("UI.Lobby.TeleportFailed"))
+			setText(portal, "UI.Lobby.TeleportFailed")
 		end
 	end)
 	-- Studio benzetiminde lobi run'a dönüşünce portallar gizlenir; run bitip lobiye

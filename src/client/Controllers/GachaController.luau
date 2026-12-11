@@ -179,6 +179,17 @@ local function updatePolicy()
 		else Text.Format("UI.Gacha.Tickets", localPlayer:GetAttribute("RollTickets") or 0)
 end
 
+-- Düğme yazıları (dil değişince de yeniden yazılır).
+local function writeButtons()
+	setText(autoButton, Text.Get(if autoRolling then "UI.Gacha.AutoRollStop" else "UI.Gacha.AutoRoll"))
+	setText(ticketButton, Text.Format("UI.Gacha.RollTicket", banner.TicketCost))
+	setText(
+		ticketMultiButton,
+		Text.Format("UI.Gacha.RollTicketMulti", banner.MultiCount, banner.TicketCost * banner.MultiCount)
+	)
+	setText(goldButton, Text.Format("UI.Gacha.RollGold", banner.GoldCost or 0))
+end
+
 local function updateRole()
 	local lobby = ReplicatedStorage:GetAttribute("ServerRole") ~= "Run"
 	gui.Enabled = lobby
@@ -236,15 +247,8 @@ local function bind()
 		["GachaFrame/TitleLabel"] = banner.DisplayNameKey,
 		["GachaFrame/CloseButton"] = "UI.Gacha.Close",
 	})
-	local setButton = setText
-	setButton(autoButton, Text.Get("UI.Gacha.AutoRoll"))
-	setButton(ticketButton, Text.Format("UI.Gacha.RollTicket", banner.TicketCost))
-	setButton(
-		ticketMultiButton,
-		Text.Format("UI.Gacha.RollTicketMulti", banner.MultiCount, banner.TicketCost * banner.MultiCount)
-	)
 	goldButton.Visible = banner.GoldCost ~= nil
-	setButton(goldButton, Text.Format("UI.Gacha.RollGold", banner.GoldCost or 0))
+	writeButtons()
 	resultLabel.Text = ""
 
 	local openButton = UiBuild.get(gui, "OpenButton") :: GuiButton
@@ -299,6 +303,11 @@ function GachaController:Init()
 		localPlayer:GetAttributeChangedSignal(attribute):Connect(updatePolicy)
 	end
 	ReplicatedStorage:GetAttributeChangedSignal("ServerRole"):Connect(updateRole)
+	Text.OnChanged(function()
+		renderOdds()
+		writeButtons()
+		updatePolicy()
+	end)
 	updatePolicy()
 	updateRole()
 end

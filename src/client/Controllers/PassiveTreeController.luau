@@ -196,6 +196,11 @@ end
 local function render()
 	slotsLabel.Text = Text.Format("UI.Tree.Slots", weaponSlots, soulSlots)
 	for id, nodeButton in nodeButtons do
+		local node = Tree.Node(id)
+		if node then
+			(UiBuild.get(nodeButton, "NameLabel") :: TextLabel).Text = Text.Get(node.NameKey);
+			(UiBuild.get(nodeButton, "CostLabel") :: TextLabel).Text = Text.Format("UI.Tree.Cost", node.Cost)
+		end
 		local state = stateOf(id)
 		nodeButton:SetAttribute("State", state)
 		if nodeTemplate == nil then
@@ -322,6 +327,7 @@ function PassiveTreeController:Init()
 	bind()
 	render()
 	Remotes.TreeState.OnClientEvent:Connect(onState)
+	Text.OnChanged(render)
 	ReplicatedStorage:GetAttributeChangedSignal("ServerRole"):Connect(updateRole)
 	updateRole()
 end

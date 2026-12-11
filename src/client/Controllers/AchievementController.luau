@@ -376,6 +376,7 @@ end
 function AchievementController:Init()
 	bind()
 	Remotes.AchievementState.OnClientEvent:Connect(onState)
+	Text.OnChanged(render)
 	ReplicatedStorage:GetAttributeChangedSignal("ServerRole"):Connect(updateRole)
 	updateRole()
 end

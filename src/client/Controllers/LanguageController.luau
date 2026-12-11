@@ -1,0 +1,102 @@
+--!strict
+-- Oyunun dili: oyuncunun Roblox dili (Player.LocaleId; oyun içi dil seçicisi değişince
+-- Translator.LocaleId). Desteklenmeyen dil İngilizceye düşer (Text.LANGUAGES).
+-- Studio'da denemek için Workspace'e "SwarmLanguage" niteliği ("tr" / "en"); oyun sırasında
+-- değiştirilince tüm ekranlar yeniden yazılır.
+local LocalizationService = game:GetService("LocalizationService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local HttpService = game:GetService("HttpService")
+local RunService = game:GetService("RunService")
+
+local Text = require(ReplicatedStorage.Shared.Localization.Text)
+
+local localPlayer = Players.LocalPlayer
+local LanguageController = {}
+
+local translatorLocale: string? = nil
+
+-- Sunucunun herkes için yazdığı dünya yazıları (lobi portalları): sunucu "TextKey" ve "TextArgs"
+-- (JSON) niteliklerini yazar, her istemci kendi dilinde çizer. Sunucunun Text'i İngilizce yedektir.
+local worldLabels: { [TextLabel]: boolean } = {}
+
+local function renderWorldLabel(label: TextLabel)
+	local key = label:GetAttribute("TextKey")
+	if type(key) ~= "string" then
+		return
+	end
+	local raw = label:GetAttribute("TextArgs")
+	local ok, args = pcall(HttpService.JSONDecode, HttpService, if type(raw) == "string" then raw else "[]")
+	local list = if ok and type(args) == "table" then args else {}
+	local text = Text.FormatKeyed(key, table.unpack(list))
+	if label.Text ~= text then
+		label.Text = text
+	end
+end
+
+local function watchWorldLabel(object: Instance)
+	if not object:IsA("TextLabel") or worldLabels[object] then
+		return
+	end
+	worldLabels[object] = true
+	object.Destroying:Once(function()
+		worldLabels[object] = nil
+	end)
+	local function render()
+		renderWorldLabel(object)
+	end
+	object:GetAttributeChangedSignal("TextKey"):Connect(render)
+	object:GetAttributeChangedSignal("TextArgs"):Connect(render)
+	-- Sunucunun İngilizce yedeği sonradan gelirse yeniden çevir.
+	object:GetPropertyChangedSignal("Text"):Connect(render)
+	render()
+end
+
+local function watchLobby(lobby: Instance)
+	for _, object in lobby:GetDescendants() do
+		watchWorldLabel(object)
+	end
+	lobby.DescendantAdded:Connect(watchWorldLabel)
+end
+
+local function update()
+	local override = if RunService:IsStudio() then workspace:GetAttribute("SwarmLanguage") else nil
+	local locale = if type(override) == "string" and override ~= ""
+		then override
+		else translatorLocale or localPlayer.LocaleId
+	Text.SetLanguage(locale)
+	localPlayer:SetAttribute("Language", Text.GetLanguage())
+end
+
+function LanguageController:Init()
+	update()
+	localPlayer:GetPropertyChangedSignal("LocaleId"):Connect(update)
+	workspace:GetAttributeChangedSignal("SwarmLanguage"):Connect(update)
+	Text.OnChanged(function()
+		for label in worldLabels do
+			renderWorldLabel(label)
+		end
+	end)
+	task.spawn(function()
+		local lobby = workspace:WaitForChild("Lobby", 30)
+		if lobby then
+			watchLobby(lobby)
+		end
+	end)
+	-- Translator oyun içi dil seçimini de yansıtır; beklemeden (yield) ayrı iş parçacığında alınır.
+	task.spawn(function()
+		local ok, translator = pcall(LocalizationService.GetTranslatorForPlayerAsync, LocalizationService, localPlayer)
+		if ok and translator then
+			local function fromTranslator()
+				translatorLocale = translator.LocaleId
+				update()
+			end
+			translator:GetPropertyChangedSignal("LocaleId"):Connect(fromTranslator)
+			fromTranslator()
+		end
+	end)
+end
+
+function LanguageController:Start() end
+
+return LanguageController

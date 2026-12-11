@@ -166,8 +166,8 @@ function UiBuild.screen(
 end
 
 -- Sadece büyük harf çizen yazı tipleri (ör. Bangers) küçük "i"yi noktalı büyük harf (İ) olarak çizer:
--- "Training" -> "TRAİNİNG". Bu yazı tipindeki metinler önceden büyük harfe çevrilir (string.upper
--- sadece ASCII'yi çevirir, "i" -> "I"). Sadece metin değişince çalışır.
+-- "Training" -> "TRAİNİNG". Bu yazı tipindeki metinler önceden dile göre büyük harfe çevrilir
+-- (Text.Upper: İngilizcede "i" -> "I", Türkçede "i" -> "İ"). Sadece metin değişince çalışır.
 local CAPS_FONTS = { "Bangers" }
 
 local function isCapsFont(object: TextLabel | TextButton): boolean
@@ -185,7 +185,7 @@ function UiBuild.capsFonts(root: Instance)
 		if (object:IsA("TextLabel") or object:IsA("TextButton")) and isCapsFont(object) then
 			local target = object :: TextLabel
 			local function upper()
-				local text = string.upper(target.Text)
+				local text = Text.Upper(target.Text)
 				if text ~= target.Text then
 					target.Text = text
 				end
@@ -198,14 +198,41 @@ end
 
 -- Sabit metinler: yol -> Strings anahtarı. Metin her zaman Strings'ten gelir (şablondaki yazı
 -- sadece tasarım içindir). Parça yoksa ya da metin taşımıyorsa (ImageButton) atlanır.
+-- Anahtar parçada "TextKey" niteliği olarak da durur; dil değişince bu metinler kendiliğinden
+-- yeniden yazılır (değişken metinleri controller'lar Text.OnChanged ile yeniden çizer).
+-- (Zayıf tablo değil: Roblox'ta Instance anahtarlı zayıf tablo girdileri Instance yaşarken de
+-- düşebilir; silinen parça Destroying ile çıkarılır.)
+local keyed: { [Instance]: string } = {}
+
+function UiBuild.setText(target: Instance, key: string)
+	if target:IsA("TextLabel") or target:IsA("TextButton") then
+		if keyed[target] == nil then
+			target.Destroying:Once(function()
+				keyed[target] = nil
+			end)
+		end
+		keyed[target] = key
+		target:SetAttribute("TextKey", key);
+		(target :: any).Text = Text.Get(key)
+	end
+end
+
 function UiBuild.setTexts(root: Instance, texts: { [string]: string })
 	for path, key in texts do
 		local target = UiBuild.find(root, path)
-		if target and (target:IsA("TextLabel") or target:IsA("TextButton")) then
-			(target :: any).Text = Text.Get(key)
+		if target then
+			UiBuild.setText(target, key)
 		end
 	end
 end
+
+Text.OnChanged(function()
+	for target, key in keyed do
+		if target.Parent then
+			(target :: any).Text = Text.Get(key)
+		end
+	end
+end)
 
 -- Ekran boyutu değişince (ve hemen bir kez) çağrılır. Argüman: telefon gibi kısa ekran mı.
 local PHONE_MAX_HEIGHT = 500

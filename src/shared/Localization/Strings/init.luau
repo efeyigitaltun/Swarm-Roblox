@@ -1,10 +1,11 @@
 --!strict
--- Görünen metinler: anahtar -> Türkçe metin. Kod metni gömmez, anahtarla buradan okur (Text.Get).
+-- Görünen metinler: anahtar -> İngilizce metin (ana dil). Kod metni gömmez, anahtarla okur
+-- (Text.Get). Diğer diller Translations/<dil>/ altında aynı dosya adlarıyla durur.
 -- Metinler türe göre bu klasördeki dosyalarda durur (aynı dosyada çok kişi çalışınca çakışma
 -- olmasın diye): Weapons, Passives, Souls, Bosses (Kişi 2), Game, UI. Yeni dosya eklemek de olur;
 -- hepsi burada birleştirilir. Aynı anahtar iki dosyada olursa açılışta hata verir.
 -- Format: Tip.Ad.Alan (Weapon.Kunai.Name). {0}, {1} yer tutucuları Text.Format ile doldurulur.
--- İleride Roblox LocalizationTable'a taşınacak; anahtarlar aynı kalır.
+-- Roblox LocalizationTable (Creator Hub) için CSV: python tools/export_localization.py
 local strings: { [string]: string } = {}
 local sources: { [string]: string } = {}
 

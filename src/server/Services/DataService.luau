@@ -70,7 +70,7 @@ local function onPlayerAdded(player: Player)
 	}) :: Profile?
 	if profile == nil then
 		if player.Parent == Players then
-			player:Kick(Text.Get("UI.Data.LoadFailed"))
+			player:Kick(Text.GetFor(player, "UI.Data.LoadFailed"))
 		end
 		return
 	end
@@ -82,7 +82,7 @@ local function onPlayerAdded(player: Player)
 		-- Veriye dokunmadan bırak. (Daha yeni bir sunucu sürümünün yazdığı profil olabilir.)
 		profile:EndSession()
 		if player.Parent == Players then
-			player:Kick(Text.Get("UI.Data.NewerVersion"))
+			player:Kick(Text.GetFor(player, "UI.Data.NewerVersion"))
 		end
 		return
 	end
@@ -92,7 +92,7 @@ local function onPlayerAdded(player: Player)
 	profile.OnSessionEnd:Connect(function()
 		profiles[player] = nil
 		if player.Parent == Players then
-			player:Kick(Text.Get("UI.Data.SessionEnded"))
+			player:Kick(Text.GetFor(player, "UI.Data.SessionEnded"))
 		end
 	end)
 

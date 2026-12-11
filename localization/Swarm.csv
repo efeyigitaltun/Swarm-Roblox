@@ -1,0 +1,323 @@
+Key,Source,Context,Example,tr
+Achievement.Chests50.Name,Treasure Hoarder,,,Hazine Avcısı
+Achievement.Difficulty4.Name,Insanity Tamed,,,Çılgınlığı Evcilleştiren
+Achievement.Endless10.Name,Into the Dark,,,Karanlığa Doğru
+Achievement.Endless30.Name,Dawn Never Comes,,,Şafak Hiç Sökmez
+Achievement.Kills1000.Name,Swarm Breaker,,,Sürü Kıran
+Achievement.Kills25000.Name,Living Calamity,,,Yürüyen Felaket
+Achievement.Kind.DifficultiesCleared,Clear {0} difficulties,,,{0} zorluk modunu bitir
+Achievement.Kind.EndlessWave,Reach wave {0} in the Endless Night,,,Sonsuz Gece'de {0}. dalgaya ulaş
+Achievement.Kind.Kills,Defeat {0} enemies,,,{0} düşman yen
+Achievement.Kind.OpenChests,Open {0} chests,,,{0} sandık aç
+Achievement.Kind.RunMinutes,Play {0} minutes in runs,,,Run'larda {0} dakika oyna
+Achievement.Kind.Runs,Finish {0} runs,,,{0} run bitir
+Achievement.Kind.SoulRolls,Roll {0} Souls,,,{0} Soul çağır
+Achievement.Kind.SoulsOwned,Own {0} different Souls,,,{0} farklı Soul'a sahip ol
+Achievement.Kind.Victories,Main bosses defeated: {0},,,Yenilen ana boss: {0}
+Achievement.Minutes120.Name,Night Owl,,,Gece Kuşu
+Achievement.Rolls50.Name,Soul Seeker,,,Ruh Arayıcı
+Achievement.Runs10.Name,Regular,,,Müdavim
+Achievement.Souls3.Name,Collector,,,Koleksiyoncu
+Achievement.Victory1.Name,Giant Slayer,,,Dev Avcısı
+Achievement.Victory10.Name,Boss Hunter,,,Boss Avcısı
+Boss.AncientGolem.Name,Ancient Golem,,,Kadim Golem
+Boss.StoneGolem.Name,Stone Golem,,,Taş Golem
+Card.Evolve,EVOLUTION,,,EVRİM
+Card.NewWeapon,New weapon,,,Yeni silah
+Card.Passive,Level {0},,,Seviye {0}
+Card.UpgradeWeapon,Level {0},,,Seviye {0}
+Difficulty.Easy.Name,Easy,,,Kolay
+Difficulty.Hard.Name,Hard,,,Zor
+Difficulty.Insane.Name,Insane,,,Çılgın
+Difficulty.Normal.Name,Normal,,,Normal
+Gacha.Standard.Name,Soul Summon,,,Soul Çağırma
+Item.EmberGloves.Name,Ember Gloves,,,Kor Eldivenler
+Item.FoxRing.Name,Fox Ring,,,Tilki Yüzüğü
+Item.MoonCharm.Name,Moon Charm,,,Ay Tılsımı
+Item.ScoutHood.Name,Scout Hood,,,İzci Başlığı
+Item.WandererCoat.Name,Wanderer Coat,,,Gezgin Paltosu
+Item.WindBoots.Name,Wind Boots,,,Rüzgâr Çizmeleri
+Passive.Armor.Desc,Reduces damage taken.,,,Alınan hasarı azaltır.
+Passive.Armor.Name,Armor,,,Zırh
+Passive.AttackSpeed.Desc,Weapons attack faster.,,,Silahlar daha hızlı saldırır.
+Passive.AttackSpeed.Name,Attack Speed,,,Saldırı Hızı
+Passive.CritChance.Desc,Increases critical hit chance.,,,Kritik vuruş şansını artırır.
+Passive.CritChance.Name,Crit Chance,,,Kritik Şansı
+Passive.CritDamage.Desc,Critical hits deal more damage.,,,Kritik vuruşlar daha çok hasar verir.
+Passive.CritDamage.Name,Crit Damage,,,Kritik Hasarı
+Passive.Damage.Desc,Increases all damage.,,,Tüm hasarı artırır.
+Passive.Damage.Name,Damage,,,Hasar
+Passive.MaxHp.Desc,Increases maximum health.,,,Azami canı artırır.
+Passive.MaxHp.Name,Max HP,,,Azami Can
+Passive.MoveSpeed.Desc,Increases movement speed.,,,Hareket hızını artırır.
+Passive.MoveSpeed.Name,Move Speed,,,Hareket Hızı
+Passive.PickupRange.Desc,Collect XP orbs from farther away.,,,XP kürelerini daha uzaktan toplar.
+Passive.PickupRange.Name,Pickup Range,,,Toplama Menzili
+Passive.Regen.Desc,Regenerates health every second.,,,Her saniye can yeniler.
+Passive.Regen.Name,Regen,,,Yenilenme
+Passive.SwiftFeet.Desc,Increases movement and attack speed.,,,Hareket ve saldırı hızını artırır.
+Passive.SwiftFeet.Name,Swift Feet,,,Çevik Ayaklar
+Passive.XpGain.Desc,Gain more experience from orbs.,,,Kürelerden daha çok deneyim kazanırsın.
+Passive.XpGain.Name,XP Gain,,,XP Kazancı
+Quest.Kills,Defeat {0} enemies,,,{0} düşman yen
+Quest.OpenChests,Open {0} chests,,,{0} sandık aç
+Quest.RunMinutes,Play {0} minutes in runs,,,Run'larda {0} dakika oyna
+Quest.Runs,Finish {0} runs,,,{0} run bitir
+Quest.SoulRolls,Roll {0} Souls,,,{0} Soul çağır
+Rarity.Common,Common,,,Sıradan
+Rarity.Epic,Epic,,,Destansı
+Rarity.Legendary,Legendary,,,Efsanevi
+Rarity.Mythic,Mythic,,,Mitik
+Rarity.Rare,Rare,,,Nadir
+Rarity.Uncommon,Uncommon,,,Nadir Olmayan
+Shop.AutoRoll.Desc,Rolls automatically in Soul Summon until you run out of tickets.,,,Biletlerin bitene kadar Soul Çağırma'da otomatik çağırır.
+Shop.AutoRoll.Name,Auto Roll,,,Otomatik Çağırma
+Shop.ChestMythic.Desc,Contains one Mythic equipment item.,,,İçinden bir Mitik ekipman çıkar.
+Shop.ChestMythic.Name,Mythic Chest,,,Mitik Sandık
+Shop.ReviveStone.Desc,"When you fall in a run, you revive next to your team.",,,Run'da düşersen takımının yanında dirilirsin.
+Shop.ReviveStone.Name,Revive Stone,,,Diriltme Taşı
+Shop.SoulSlot.Desc,Permanently +1 Soul slot.,,,Kalıcı olarak +1 Soul yuvası.
+Shop.SoulSlot4.Name,Soul Slot IV,,,Soul Yuvası IV
+Shop.SoulSlot5.Name,Soul Slot V,,,Soul Yuvası V
+Shop.SoulSlotPass.Desc,Permanently +2 Soul slots (IV and V).,,,Kalıcı olarak +2 Soul yuvası (IV ve V).
+Shop.SoulSlotPass.Name,Soul Slot Bundle,,,Soul Yuvası Paketi
+Shop.Tickets.Desc,A ticket to roll in Soul Summon. Roll odds are shown on the Soul Summon screen.,,,Soul Çağırma'da kullanılan bilet. Oranlar Soul Çağırma ekranında yazar.
+Shop.Tickets1.Name,1 Roll Ticket,,,1 Çağırma Bileti
+Shop.Tickets10.Name,10 Roll Tickets,,,10 Çağırma Bileti
+Shop.Vip.Desc,+20% gold at the end of each run.,,,Her run sonunda %20 fazla altın.
+Shop.Vip.Name,VIP,,,VIP
+Slot.Amulet,Amulet,,,Kolye
+Slot.Body,Body,,,Gövde
+Slot.Feet,Feet,,,Ayaklar
+Slot.Hands,Hands,,,Eller
+Slot.Head,Head,,,Kafa
+Slot.Ring,Ring,,,Yüzük
+Soul.CrowNinja.Desc,Fast and precise. Ability: a storm of feathers around you.,,,Hızlı ve isabetli. Yetenek: etrafında bir tüy fırtınası.
+Soul.CrowNinja.Name,Crow Ninja,,,Karga Ninja
+Stat.Area,Area,,,Alan
+Stat.AttackSpeed,Attack speed,,,Saldırı hızı
+Stat.CritChance,Crit chance,,,Kritik şansı
+Stat.CritDamage,Crit damage,,,Kritik hasarı
+Stat.Damage,Damage,,,Hasar
+Stat.DamageReduction,Damage reduction,,,Hasar azaltma
+Stat.Luck,Luck,,,Şans
+Stat.MaxHealth,Health,,,Can
+Stat.MoveSpeed,Move speed,,,Hareket hızı
+Stat.PickupRange,Pickup range,,,Toplama menzili
+Stat.ProjectileCount,Projectiles,,,Mermi
+Tree.Fortune.Name,Fortune,,,Talih
+Tree.Power.Name,Power,,,Güç
+Tree.SharpEye.Name,Sharp Eye,,,Keskin Göz
+Tree.SoulSlot1.Name,Soul Slot II,,,Soul Yuvası II
+Tree.SoulSlot2.Name,Soul Slot III,,,Soul Yuvası III
+Tree.Swift.Name,Agility,,,Çeviklik
+Tree.Vigor.Name,Vigor,,,Dinçlik
+Tree.WeaponSlot2.Name,Weapon Slot II,,,Silah Yuvası II
+Tree.WeaponSlot3.Name,Weapon Slot III,,,Silah Yuvası III
+Tree.WeaponSlot4.Name,Weapon Slot IV,,,Silah Yuvası IV
+Tree.WeaponSlot5.Name,Weapon Slot V,,,Silah Yuvası V
+Tree.WeaponSlot6.Name,Weapon Slot VI,,,Silah Yuvası VI
+UI.Achievements.Count,{0}/{1} claimed,,,{0}/{1} alındı
+UI.Achievements.Open,Achievements,,,Başarımlar
+UI.Achievements.OpenReady,Achievements (!),,,Başarımlar (!)
+UI.Achievements.Tab,Achievements,,,Başarımlar
+UI.Achievements.Title,Achievements,,,Başarımlar
+UI.Board.Empty,No one has braved the night yet,,,Bu hafta henüz kimse geceye meydan okumadı
+UI.Board.Reset,Resets in {0}d {1}h {2}m,,,Sıfırlanmaya {0}g {1}s {2}dk
+UI.Board.Title,Endless Night: this week,,,Sonsuz Gece: bu hafta
+UI.Board.Wave,Wave {0},,,Dalga {0}
+UI.Board.You,Your best this week: wave {0},,,Bu haftaki en iyin: dalga {0}
+UI.Board.YouNone,Beat a main boss to enter the Endless Night,,,Sonsuz Gece'ye girmek için bir ana bossu yen
+UI.CardPick.Timer,{0}s,,,{0} sn
+UI.CardPick.Title,Level up! Choose a card,,,Seviye atladın! Bir kart seç
+UI.CardPick.Waiting,Waiting for other players...,,,Diğer oyuncular bekleniyor...
+UI.Daily.Claim,Claim,,,Al
+UI.Daily.Claimed,Claimed,,,Alındı
+UI.Daily.Open,Daily,,,Günlük
+UI.Daily.OpenReady,Daily (!),,,Günlük (!)
+UI.Daily.Progress,{0}/{1},,,{0}/{1}
+UI.Daily.Reset,New quests in {0},,,Yeni görevlere {0}
+UI.Daily.Reward.Chest,{0} {1} chest,,,{0} {1} sandık
+UI.Daily.Reward.Gold,{0} gold,,,{0} altın
+UI.Daily.Reward.Tickets,{0} roll ticket(s),,,{0} çağırma bileti
+UI.Daily.Streak,Login streak: day {0}. Reward: {1},,,Giriş serisi: {0}. gün. Ödül: {1}
+UI.Daily.Title,Daily rewards,,,Günlük ödüller
+UI.Data.LoadFailed,Your profile couldn't be loaded. Please rejoin.,,,Profilin yüklenemedi. Lütfen yeniden katıl.
+UI.Data.NewerVersion,The game was updated. Please rejoin.,,,Oyun güncellendi. Lütfen yeniden katıl.
+UI.Data.SessionEnded,Your profile was opened on another server.,,,Profilin başka bir sunucuda açıldı.
+UI.Dex.Count,{0} owned · {1} seen · {2} total,,,{0} sahip · {1} görüldü · {2} toplam
+UI.Dex.Owned,{0} · Owned · Tier {1},,,{0} · Sahipsin · Kademe {1}
+UI.Dex.Seen,{0} · Seen on a teammate,,,{0} · Bir takım arkadaşında görüldü
+UI.Dex.Tab,Soul Dex,,,Soul Rehberi
+UI.Dex.Unknown,???,,,???
+UI.Dex.UnknownHint,{0} · Not discovered yet,,,{0} · Henüz keşfedilmedi
+UI.Equipment.AutoSell,Auto-sell: below {0},,,Otomatik sat: {0} altı
+UI.Equipment.AutoSellOff,Auto-sell: off,,,Otomatik sat: kapalı
+UI.Equipment.AutoSold,{0} items turned into gold (+{1} gold),,,{0} eşya altına çevrildi (+{1} altın)
+UI.Equipment.Chests,Chests: {0},,,Sandıklar: {0}
+UI.Equipment.Count,{0} items,,,{0} eşya
+UI.Equipment.Equip,Equip,,,Kuşan
+UI.Equipment.Equipped,Equipped,,,Kuşanıldı
+UI.Equipment.ItemName,{0} +{1} · {2},,,{0} +{1} · {2}
+UI.Equipment.MaxLevel,Max level,,,En yüksek seviye
+UI.Equipment.NoChests,No unopened chests,,,Açılmamış sandık yok
+UI.Equipment.Open,Inventory,,,Envanter
+UI.Equipment.OpenAll,Open all,,,Hepsini aç
+UI.Equipment.OpenOne,Open 1 chest,,,1 sandık aç
+UI.Equipment.Opened,Opened {0} chests: {1},,,{0} sandık açıldı: {1}
+UI.Equipment.Sell,Sell ({0}),,,Sat ({0})
+UI.Equipment.SlotEmpty,{0}: empty,,,{0}: boş
+UI.Equipment.SlotItem,{0}: {1},,,{0}: {1}
+UI.Equipment.Title,Inventory,,,Envanter
+UI.Equipment.Upgrade,Upgrade ({0}),,,Yükselt ({0})
+UI.Gacha.AutoRoll,Auto roll,,,Otomatik çağır
+UI.Gacha.AutoRollStop,Stop auto roll,,,Otomatiği durdur
+UI.Gacha.Close,Close,,,Kapat
+UI.Gacha.OddsTitle,Odds,,,Oranlar
+UI.Gacha.Open,Soul Summon,,,Soul Çağırma
+UI.Gacha.Pity,Guaranteed {1} or better within {0} summons,,,{0} çağırma içinde en az {1} garanti
+UI.Gacha.Restricted,Ticket summons are disabled due to rules in your region.,,,Bölgendeki kurallar nedeniyle biletli çağırma kapalı.
+UI.Gacha.ResultDuplicate,{0} ({1}) +{2} shards,,,{0} ({1}) +{2} parça
+UI.Gacha.ResultNew,{0} ({1}) NEW!,,,{0} ({1}) YENİ!
+UI.Gacha.RollGold,1 summon ({0} gold),,,1 çağırma ({0} altın)
+UI.Gacha.RollTicket,1 summon ({0} tickets),,,1 çağırma ({0} bilet)
+UI.Gacha.RollTicketMulti,{0} summons ({1} tickets),,,{0} çağırma ({1} bilet)
+UI.Gacha.Tickets,Tickets: {0},,,Bilet: {0}
+UI.Hud.Endless,Night {0} · x{1} · checkpoint in {2},,,Gece {0} · x{1} · kontrol noktasına {2}
+UI.Hud.Gold,Gold: {0},,,Altın: {0}
+UI.Hud.Level,{0} lvl,,,Sv {0}
+UI.Hud.WeaponLevel,Lv {0},,,Sv {0}
+UI.Lobby.PortalCountdown,"{3}
+{0}/{1} players
+{2}s",,,"{3}
+{0}/{1} oyuncu
+{2} sn"
+UI.Lobby.PortalIdle,"{2}
+Step in to start a run
+{0}/{1}",,,"{2}
+Run başlatmak için içeri gir
+{0}/{1}"
+UI.Lobby.PortalTeleporting,Heading to the run...,,,Run'a gidiliyor...
+UI.Lobby.TeleportFailed,Couldn't reach the run server. Please try again.,,,Run sunucusuna ulaşılamadı. Lütfen tekrar dene.
+UI.Notice.AchievementDone,Achievement complete: {0}!,,,Başarım tamamlandı: {0}!
+UI.Notice.DifficultyLocked,{0} is locked: finish {1} first,,,{0} kilitli: önce {1} modunu bitir
+UI.Notice.EndlessCheckpoint,Checkpoint: wave {0} cleared! Reward x{1},,,Kontrol noktası: {0}. dalga geçildi! Ödül x{1}
+UI.Notice.EndlessStart,Endless Night begins! The exit portal is open,,,Sonsuz Gece başladı! Çıkış portalı açık
+UI.Notice.InventoryFull,Inventory full ({0} items): turn some into gold first,,,Envanter dolu ({0} eşya): önce bazılarını altına çevir
+UI.Notice.NotEnoughGold,Not enough gold ({0} needed),,,Yeterli altın yok ({0} gerekli)
+UI.Notice.NotEnoughShards,Not enough {0} shards ({1} needed),,,Yeterli {0} parçası yok ({1} gerekli)
+UI.Notice.NotEnoughTickets,Not enough roll tickets ({0} needed),,,Yeterli çağırma bileti yok ({0} gerekli)
+UI.Notice.PartyDifficultyLocked,Someone in your party hasn't unlocked {0},,,Partindeki biri {0} modunu henüz açmadı
+UI.Notice.ShopOwned,You already own this,,,Buna zaten sahipsin
+UI.Notice.ShopRequires,Buy the previous item first,,,Önce bir önceki ürünü al
+UI.Notice.ShopUnavailable,This item can't be bought right now,,,Bu ürün şu an satın alınamıyor
+UI.Notice.SoulSlotsFull,Your Soul slots are full: unslot one first,,,Soul yuvaların dolu: önce birini çıkar
+UI.Party.Accept,Accept,,,Kabul et
+UI.Party.Decline,Decline,,,Reddet
+UI.Party.FollowLeader,"When the leader enters a portal, you'll go together",,,Lider portala girince birlikte gidersiniz
+UI.Party.Invite,Invite,,,Davet et
+UI.Party.InviteFriends,Invite friends,,,Arkadaşlarını davet et
+UI.Party.InviteReceived,{0} invited you to their party,,,{0} seni partisine davet etti
+UI.Party.Kick,Kick,,,At
+UI.Party.Leader,{0} (leader),,,{0} (lider)
+UI.Party.Leave,Leave,,,Ayrıl
+UI.Party.NoPlayers,No one on this server to invite,,,Bu sunucuda davet edilecek kimse yok
+UI.Party.QuickJoin,Quick join,,,Hızlı katıl
+UI.Party.Solo,You're on your own,,,Tek başınasın
+UI.Party.Title,Party,,,Parti
+UI.Run.Chests,Chests: {0},,,Sandıklar: {0}
+UI.Run.Complete,Training complete!,,,Eğitim tamamlandı!
+UI.Run.Defeat,Your team has fallen,,,Takımın düştü
+UI.Run.Difficulty,Difficulty: {0},,,Zorluk: {0}
+UI.Run.Endless,"Endless Night: wave {0}, reward x{1}",,,"Sonsuz Gece: dalga {0}, ödül x{1}"
+UI.Run.Escaped,You escaped the night!,,,Geceden kaçtın!
+UI.Run.Fallen,The night took you,,,Gece seni aldı
+UI.Run.Gold,Gold: +{0},,,Altın: +{0}
+UI.Run.Kills,Kills: {0},,,Öldürme: {0}
+UI.Run.Level,Level: {0},,,Seviye: {0}
+UI.Run.Returning,Returning to the lobby in {0}s,,,{0} sn içinde lobiye dönülüyor
+UI.Run.Reward,REWARD,,,ÖDÜL
+UI.Run.Time,Time: {0},,,Süre: {0}
+UI.Run.Unlocked,New difficulty unlocked: {0}!,,,Yeni zorluk açıldı: {0}!
+UI.Run.Victory,Victory!,,,Zafer!
+UI.Run.WaitingPlayers,Waiting for the team... {0}/{1},,,Takım bekleniyor... {0}/{1}
+UI.Security.Kicked,Disconnected for sending too many invalid requests.,,,Çok fazla geçersiz istek gönderdiğin için bağlantın kesildi.
+UI.Shop.Buy,Buy,,,Satın al
+UI.Shop.Locked,Locked,,,Kilitli
+UI.Shop.Odds,Odds: {0},,,Oranlar: {0}
+UI.Shop.Open,Shop,,,Mağaza
+UI.Shop.Owned,Owned,,,Sahipsin
+UI.Shop.Pass,Permanent (Game Pass),,,Kalıcı (Game Pass)
+UI.Shop.Price,{0} R$,,,{0} R$
+UI.Shop.Soon,Coming soon,,,Yakında
+UI.Shop.Status,Revive stones: {0},,,Diriltme taşı: {0}
+UI.Shop.Title,Shop,,,Mağaza
+UI.Soul.Empty,You don't have any Souls yet. Summon one from Soul Summon.,,,Henüz hiç Soul'un yok. Soul Çağırma'dan bir tane çağır.
+UI.Soul.Equip,Equip,,,Kuşan
+UI.Soul.Equipped,Equipped,,,Kuşanıldı
+UI.Soul.InSlot,in slot,,,yuvada
+UI.Soul.MaxTier,Max Tier,,,En yüksek kademe
+UI.Soul.Open,Souls,,,Soul'lar
+UI.Soul.Shards,Shards: {0},,,Parça: {0}
+UI.Soul.Slots,Slots: {0}/{1},,,Yuva: {0}/{1}
+UI.Soul.Tier,{0} · Tier {1}/{2},,,{0} · Kademe {1}/{2}
+UI.Soul.Title,Souls,,,Soul'lar
+UI.Soul.Unslot,Unslot,,,Yuvadan çıkar
+UI.Soul.Upgrade,Upgrade ({0} shards),,,Yükselt ({0} parça)
+UI.Spectate.Countdown,Your team has fallen! The run ends in {0}s unless you revive,,,Takımın düştü! Dirilmezsen run {0} sn sonra biter
+UI.Spectate.Dead,You fell! Spectating your team,,,Düştün! Takımını izliyorsun
+UI.Spectate.Next,>,,,>
+UI.Spectate.NoOne,No one left to watch,,,İzlenecek kimse kalmadı
+UI.Spectate.Prev,<,,,<
+UI.Spectate.Revive,Revive ({0} stones),,,Diril ({0} taş)
+UI.Spectate.ReviveBuy,Buy a revive stone,,,Diriltme taşı al
+UI.Spectate.Watching,Watching {0},,,{0} izleniyor
+UI.Test.Chests,+5 of each chest,,,Her sandıktan +5
+UI.Test.Gold,+5000 gold,,,+5000 altın
+UI.Test.ReviveStones,+3 revive stones,,,+3 diriltme taşı
+UI.Test.Shards,+20 shards,,,+20 parça
+UI.Test.Tickets,+10 tickets,,,+10 bilet
+UI.Test.Title,Test,,,Test
+UI.Tree.Cost,{0} gold,,,{0} altın
+UI.Tree.Locked,Locked,,,Kilitli
+UI.Tree.Open,Passive Tree,,,Pasif Ağaç
+UI.Tree.Owned,Unlocked,,,Açık
+UI.Tree.Pick,Pick a node,,,Bir düğüm seç
+UI.Tree.Requires,Requires: {0},,,Gerekli: {0}
+UI.Tree.Slots,Weapon slots: {0} · Soul slots: {1},,,Silah yuvası: {0} · Soul yuvası: {1}
+UI.Tree.SoulSlots,+{0} Soul slot,,,+{0} Soul yuvası
+UI.Tree.Title,Passive Tree,,,Pasif Ağaç
+UI.Tree.Unlock,Unlock ({0} gold),,,Aç ({0} altın)
+UI.Tree.WeaponSlots,+{0} weapon slot,,,+{0} silah yuvası
+UI.Tutorial.Chest.Action,Open inventory,,,Envanteri aç
+UI.Tutorial.Chest.Hint,You earned a chest. Open it in the Inventory!,,,Bir sandık kazandın. Envanterde aç!
+UI.Tutorial.Roll.Action,Free roll,,,Bedava çağır
+UI.Tutorial.Roll.Hint,"Your first Soul roll is free, and at least {0}!",,,İlk Soul çağırman bedava ve en az {0}!
+UI.Tutorial.RollResult,You got {0} ({1})! Equip it in Souls.,,,{0} ({1}) kazandın! Soul'lar ekranından kuşan.
+UI.Tutorial.Run.Action,Take me there,,,Beni oraya götür
+UI.Tutorial.Run.Hint,Step into the Easy portal for a short first run.,,,Kısa bir ilk run için Kolay portalına gir.
+UI.Tutorial.Skip,Skip,,,Geç
+UI.Tutorial.Title,Getting started {0}/4,,,Başlangıç {0}/4
+UI.Tutorial.Weapon.Action,Choose weapon,,,Silah seç
+UI.Tutorial.Weapon.Hint,Pick the weapon you start every run with.,,,Her run'a başlayacağın silahı seç.
+UI.Weapon.Equipped,{0} (equipped),,,{0} (kuşanıldı)
+UI.Weapon.Open,Weapons,,,Silahlar
+UI.Weapon.Title,Starting weapon,,,Başlangıç silahı
+Weapon.Katana.Desc,"Cuts a wide arc in the direction you face, slicing every enemy in front of you.",,,"Baktığın yöne geniş bir yay çizer, önündeki her düşmanı keser."
+Weapon.Katana.Name,Katana,,,Katana
+Weapon.Kunai.Desc,Throws kunai at the nearest enemy.,,,En yakın düşmana kunai fırlatır.
+Weapon.Kunai.Name,Kunai,,,Kunai
+Weapon.KunaiStorm.Desc,Rains kunai in every direction around you.,,,Etrafına her yöne kunai yağdırır.
+Weapon.KunaiStorm.Name,Kunai Storm,,,Kunai Fırtınası
+Weapon.MoonSlash.Desc,"Spins in a full circle, slashing enemies in every direction.",,,"Tam bir tur döner, her yöndeki düşmanları keser."
+Weapon.MoonSlash.Name,Moon Slash,,,Ay Kesiği
+Weapon.Shuriken.Desc,Throws a shuriken that bounces to the nearest enemy it hasn't hit yet.,,,Henüz vurmadığı en yakın düşmana seken bir shuriken fırlatır.
+Weapon.Shuriken.Name,Shuriken,,,Shuriken
+Weapon.ShurikenBarrage.Desc,Shuriken bounce endlessly between enemies for a few seconds.,,,Shuriken'ler birkaç saniye boyunca düşmanlar arasında durmadan seker.
+Weapon.ShurikenBarrage.Name,Shuriken Barrage,,,Shuriken Yağmuru
+Weapon.SpiritPulse.Desc,Releases a wave of spirit energy that hits all nearby enemies.,,,Yakındaki tüm düşmanlara çarpan bir ruh enerjisi dalgası salar.
+Weapon.SpiritPulse.Name,Spirit Pulse,,,Ruh Dalgası
+Weapon.StormCloud.Desc,Summons storm clouds that roam around you and strike enemies below with chaining lightning.,,,Etrafında dolaşan ve altındaki düşmanlara sıçrayan yıldırımlar düşüren fırtına bulutları çağırır.
+Weapon.StormCloud.Name,Storm Cloud,,,Fırtına Bulutu
+Weapon.Thunderbolt.Desc,Calls lightning down on a random enemy that chains to nearby foes.,,,"Rastgele bir düşmana yıldırım düşürür, yıldırım yakındaki düşmanlara sıçrar."
+Weapon.Thunderbolt.Name,Thunderbolt,,,Yıldırım

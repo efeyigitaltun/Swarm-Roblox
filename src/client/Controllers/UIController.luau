@@ -333,6 +333,7 @@ local function bindRunHud(hud: ScreenGui)
 	for _, attribute in { "EndlessWave", "EndlessMultiplier", "EndlessCheckpointIn" } do
 		ReplicatedStorage:GetAttributeChangedSignal(attribute):Connect(updateEndless)
 	end
+	Text.OnChanged(updateEndless)
 	updateEndless()
 
 	-- Silah yuvaları: WeaponSlot_1.. sırayla; boş yuvada ikon ve seviye gizli.
@@ -368,6 +369,7 @@ local function bindRunHud(hud: ScreenGui)
 			end
 		end
 		player:GetAttributeChangedSignal("RunWeapons"):Connect(updateWeapons)
+		Text.OnChanged(updateWeapons)
 		updateWeapons()
 	end
 
@@ -491,7 +493,23 @@ local function describe(option: Types.CardOption): (string, string, string)
 	return Text.Get(weapon.DisplayNameKey), kind, Text.Get(weapon.DescriptionKey)
 end
 
+local currentOffer: { Types.CardOption }? = nil
+
+-- Kart yazıları (dil değişince de yeniden yazılır).
+local function writeCards(offer: { Types.CardOption })
+	for i, button in cardButtons do
+		local option = offer[i]
+		if option then
+			local name, kind, desc = describe(option);
+			(UiBuild.get(button, "NameLabel") :: TextLabel).Text = name;
+			(UiBuild.get(button, "KindLabel") :: TextLabel).Text = kind;
+			(UiBuild.get(button, "DescLabel") :: TextLabel).Text = desc
+		end
+	end
+end
+
 local function showOffer(offer: { Types.CardOption }?)
+	currentOffer = offer
 	if offer == nil or #offer == 0 then
 		offerOpen = false
 		pickGui.Enabled = false
@@ -504,10 +522,6 @@ local function showOffer(offer: { Types.CardOption }?)
 		local option = offer[i]
 		button.Visible = option ~= nil
 		if option then
-			local name, kind, desc = describe(option);
-			(UiBuild.get(button, "NameLabel") :: TextLabel).Text = name;
-			(UiBuild.get(button, "KindLabel") :: TextLabel).Text = kind;
-			(UiBuild.get(button, "DescLabel") :: TextLabel).Text = desc
 			-- İsteğe bağlı: nadirlik rengi. Şablonda "RarityStroke" (UIStroke) varsa boyanır,
 			-- ayrıca kartın "Rarity" niteliği yazılır (tasarım kendi rengini seçebilir).
 			local stroke = button:FindFirstChild("RarityStroke", true)
@@ -533,6 +547,7 @@ local function showOffer(offer: { Types.CardOption }?)
 			end
 		end
 	end
+	writeCards(offer)
 	pickGui.Enabled = true
 	updateWaiting()
 
@@ -552,13 +567,7 @@ local function showNotice(key: any, ...: any)
 		return
 	end
 	-- Metin argümanları da anahtar olabilir ("Rarity.Rare" -> "Nadir"); anahtar değilse kendisi kalır.
-	local args = table.pack(...)
-	for i = 1, args.n do
-		if type(args[i]) == "string" then
-			args[i] = Text.Get(args[i])
-		end
-	end
-	noticeLabel.Text = Text.Format(key, table.unpack(args, 1, args.n))
+	noticeLabel.Text = Text.FormatKeyed(key, ...)
 	noticeLabel.Visible = true
 	noticeToken += 1
 	local token = noticeToken
@@ -609,6 +618,16 @@ function UIController:Init()
 		Players.LocalPlayer:GetAttributeChangedSignal(attribute):Connect(updateGold)
 	end
 	ReplicatedStorage:GetAttributeChangedSignal("ServerRole"):Connect(updateGold)
+	Text.OnChanged(function()
+		updateXp()
+		updateGold()
+		updateRole()
+		updateWaiting()
+		local offer = currentOffer
+		if offer and pickGui.Enabled then
+			writeCards(offer)
+		end
+	end)
 	updateXp()
 	updateRole()
 	updateGold()

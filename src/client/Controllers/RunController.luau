@@ -148,11 +148,8 @@ local function updateRole()
 	end
 end
 
-local function showResult(summary: any)
-	if type(summary) ~= "table" then
-		return
-	end
-	lastSummary = summary
+-- Sonuç ekranının yazıları (dil değişince de yeniden yazılır).
+local function writeResult(summary: any)
 	-- Complete: yeni oyuncu rehberinin kısa ilk run'ı süresinde bitti (başarı sayılır).
 	-- Endless Night: Escaped (portaldan çıktı) ve Fallen (düştü) de zaferden sonra gelir.
 	local victory = summary.Result ~= "Defeat"
@@ -191,6 +188,14 @@ local function showResult(summary: any)
 	if rewardGoldLabel then
 		rewardGoldLabel.Text = `+{tonumber(summary.Gold) or 0}`
 	end
+end
+
+local function showResult(summary: any)
+	if type(summary) ~= "table" then
+		return
+	end
+	lastSummary = summary
+	writeResult(summary)
 	resultFrame.Visible = true
 	bossFrame.Visible = false
 	spectateFrame.Visible = false
@@ -383,6 +388,10 @@ local function bind()
 	end
 	ReplicatedStorage:GetAttributeChangedSignal("DefeatAt"):Connect(updateCountdown)
 	updateCountdown()
+	Text.OnChanged(function()
+		updateRevive()
+		updateCountdown()
+	end)
 	local prevButton = get(gui, "SpectateFrame/PrevButton") :: GuiButton
 	local nextButton = get(gui, "SpectateFrame/NextButton") :: GuiButton
 	prevButton.Activated:Connect(function()
@@ -437,6 +446,15 @@ function RunController:Init()
 		task.defer(updateSpectate)
 	end)
 	Remotes.RunEnded.OnClientEvent:Connect(showResult)
+	Text.OnChanged(function()
+		updateBoss()
+		if isOut() then
+			watch(0)
+		end
+		if lastSummary and resultFrame.Visible then
+			writeResult(lastSummary)
+		end
+	end)
 	updateRole()
 	updateBoss()
 end

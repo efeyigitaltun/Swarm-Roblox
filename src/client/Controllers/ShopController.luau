@@ -40,6 +40,8 @@ type Entry = {
 	Product: Types.ShopProduct?,
 	Pass: Types.ShopGamePass?,
 	Price: number?,
+	NameLabel: TextLabel,
+	DescLabel: TextLabel,
 }
 
 local ShopController = {}
@@ -173,6 +175,24 @@ local function blockedText(entry: Entry): string?
 	return nil
 end
 
+-- Ürün adı ve açıklaması (dil değişince de yeniden yazılır).
+local function writeEntry(entry: Entry)
+	if entry.Product then
+		local product = entry.Product
+		local lines = { Text.Get(product.DescKey) }
+		local odds = oddsText(product)
+		if odds then
+			table.insert(lines, odds)
+		end
+		entry.NameLabel.Text = Text.Get(product.NameKey)
+		entry.DescLabel.Text = table.concat(lines, " ")
+	elseif entry.Pass then
+		local pass = entry.Pass
+		entry.NameLabel.Text = Text.Get(pass.NameKey)
+		entry.DescLabel.Text = `{Text.Get(pass.DescKey)} {Text.Get("UI.Shop.Pass")}`
+	end
+end
+
 local function render()
 	statusLabel.Text = Text.Format("UI.Shop.Status", reviveStones)
 	-- Nitelik gelene kadar kısıtlı say (sunucu da öyle sayar).
@@ -205,7 +225,7 @@ local function fetchPrice(entry: Entry)
 	end
 end
 
-local function addEntry(key: string, nameKey: string, desc: string, order: number): Entry
+local function addEntry(key: string, order: number): Entry
 	local template = entryTemplate
 	local row = if template then template:Clone() else placeholderEntry()
 	row.Name = key
@@ -214,10 +234,8 @@ local function addEntry(key: string, nameKey: string, desc: string, order: numbe
 	local nameLabel = UiBuild.get(row, "NameLabel") :: TextLabel
 	local descLabel = UiBuild.get(row, "DescLabel") :: TextLabel
 	local buy = UiBuild.get(row, "BuyButton") :: TextButton
-	nameLabel.Text = Text.Get(nameKey)
-	descLabel.Text = desc
 	row.Parent = listFrame
-	local entry: Entry = { Key = key, Frame = row, Buy = buy }
+	local entry: Entry = { Key = key, Frame = row, Buy = buy, NameLabel = nameLabel, DescLabel = descLabel }
 	buy.Activated:Connect(function()
 		if blockedText(entry) == nil then
 			Remotes.ShopRequest:FireServer(key)
@@ -229,20 +247,15 @@ end
 
 local function buildEntries()
 	for index, product in Config.Shop.Products do
-		local lines = { Text.Get(product.DescKey) }
-		local odds = oddsText(product)
-		if odds then
-			table.insert(lines, odds)
-		end
-		local entry = addEntry(product.Key, product.NameKey, table.concat(lines, " "), index)
+		local entry = addEntry(product.Key, index)
 		entry.Product = product
 	end
 	for index, pass in Config.Shop.GamePasses do
-		local desc = `{Text.Get(pass.DescKey)} {Text.Get("UI.Shop.Pass")}`
-		local entry = addEntry(pass.Key, pass.NameKey, desc, 100 + index)
+		local entry = addEntry(pass.Key, 100 + index)
 		entry.Pass = pass
 	end
 	for _, entry in entries do
+		writeEntry(entry)
 		task.spawn(fetchPrice, entry)
 	end
 end
@@ -318,6 +331,12 @@ function ShopController:Init()
 	bind()
 	render()
 	Remotes.ShopState.OnClientEvent:Connect(onState)
+	Text.OnChanged(function()
+		for _, entry in entries do
+			writeEntry(entry)
+		end
+		render()
+	end)
 	localPlayer:GetAttributeChangedSignal("PaidRandomItemsRestricted"):Connect(render)
 	ReplicatedStorage:GetAttributeChangedSignal("ServerRole"):Connect(updateRole)
 	updateRole()
