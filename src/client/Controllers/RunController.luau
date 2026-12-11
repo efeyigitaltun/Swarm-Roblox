@@ -309,13 +309,16 @@ local function bind()
 	resultFrame.Visible = false
 	spectateFrame.Visible = false
 	-- Sadece test: Studio ya da oyunun sahibi (sunucu da aynı kontrolü yapar).
-	reviveButton.Visible = RunService:IsStudio()
-		or (game.CreatorType == Enum.CreatorType.User and localPlayer.UserId == game.CreatorId)(
-			get(gui, "SpectateFrame/PrevButton") :: GuiButton
-		).Activated:Connect(function()
-			watch(-1)
-		end);
-	(get(gui, "SpectateFrame/NextButton") :: GuiButton).Activated:Connect(function()
+	-- Not: bir satırı "(" ile başlatmayın; Luau onu önceki ifadenin çağrısı sanar. Bu hata Studio'da
+	-- IsStudio() true olduğu için görünmüyor, yayınlanmış oyunda RunController'ı çökertiyordu.
+	local isOwner = game.CreatorType == Enum.CreatorType.User and localPlayer.UserId == game.CreatorId
+	reviveButton.Visible = RunService:IsStudio() or isOwner
+	local prevButton = get(gui, "SpectateFrame/PrevButton") :: GuiButton
+	local nextButton = get(gui, "SpectateFrame/NextButton") :: GuiButton
+	prevButton.Activated:Connect(function()
+		watch(-1)
+	end)
+	nextButton.Activated:Connect(function()
 		watch(1)
 	end)
 	reviveButton.Activated:Connect(function()
