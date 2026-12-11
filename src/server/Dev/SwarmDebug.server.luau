@@ -21,6 +21,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Types = require(ReplicatedStorage.Shared.Types)
 local ProgressionService = require(ServerScriptService.Server.Services.ProgressionService)
 local Analytics = require(ServerScriptService.Server.Core.Analytics)
+local SecurityService = require(ServerScriptService.Server.Services.SecurityService)
 local DataService = require(ServerScriptService.Server.Services.DataService)
 local PartyService = require(ServerScriptService.Server.Services.PartyService)
 local LobbyService = require(ServerScriptService.Server.Services.LobbyService)
@@ -178,6 +179,16 @@ command.OnInvoke = function(action: string, amount: number?, extra: any?): any
 			data.Gold += amount
 		end
 		return data
+	elseif action == "security" then
+		-- Hile koruması sayaçları; extra = "allowtp" ise ilk oyuncunun ışınlanmasına izin verir
+		-- (test kodu PivotTo'dan önce çağırır).
+		if extra == "allowtp" then
+			local player = game:GetService("Players"):GetPlayers()[1]
+			if player then
+				SecurityService:AllowTeleport(player)
+			end
+		end
+		return SecurityService:GetStats()
 	elseif action == "analytics" then
 		-- Son analitik olayları (Studio'da AnalyticsService kaydetmez; burada görülür). amount = son kaç olay.
 		local recent = Analytics.Recent

@@ -107,6 +107,7 @@ local StatRules = require(script.StatRules) :: Types.StatRules
 local Lobby = require(script.Lobby) :: Types.LobbySettings
 local Account = require(script.Account) :: Types.AccountSettings
 local Difficulty = require(script.Difficulty) :: Types.DifficultySettings
+local Security = require(script.Security) :: Types.SecuritySettings
 
 for _, w in Weapons do
 	validateWeapon(w)
@@ -286,6 +287,14 @@ if Swarm.SpawnRadiusMax < Swarm.SpawnRadiusMin then
 	fail("Swarm", "SpawnRadiusMax, SpawnRadiusMin'den küçük olamaz")
 end
 
+for name, limit in Security.Remotes do
+	if limit.Rate <= 0 or limit.Burst < 1 then
+		fail("Security", `{name}: Rate > 0 ve Burst >= 1 olmalı`)
+	end
+end
+if Security.SpeedCheckInterval <= 0 or Security.SpeedTolerance < 1 or Security.SpeedStrikes < 1 then
+	fail("Security", "SpeedCheckInterval > 0, SpeedTolerance >= 1, SpeedStrikes >= 1 olmalı")
+end
 if #Difficulty.Modes == 0 then
 	fail("Difficulty", "en az bir mod olmalı")
 end
@@ -331,6 +340,7 @@ local Config = {
 	Lobby = Lobby,
 	Account = Account,
 	Difficulty = Difficulty,
+	Security = Security,
 	PlayerStats = PlayerStats,
 }
 

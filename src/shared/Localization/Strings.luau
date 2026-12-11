@@ -41,6 +41,7 @@ local strings: { [string]: string } = {
 	["UI.CardPick.Waiting"] = "Diğer oyuncular seçiyor...",
 	["UI.Lobby.PortalIdle"] = "{2}\nRun'a başlamak için gir\n{0}/{1}",
 	["UI.Lobby.PortalCountdown"] = "{3}\n{0}/{1} oyuncu\n{2} sn",
+	["UI.Security.Kicked"] = "Bağlantı, çok fazla geçersiz istek nedeniyle kesildi.",
 	["UI.Notice.DifficultyLocked"] = "{0} kilitli: önce {1} modunu bitirin",
 	["UI.Notice.PartyDifficultyLocked"] = "Partide {0} modunu açmamış biri var",
 	["UI.Lobby.PortalTeleporting"] = "Run'a gidiliyor...",
