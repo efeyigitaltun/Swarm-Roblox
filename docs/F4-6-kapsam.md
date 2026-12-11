@@ -18,6 +18,7 @@ Tarih: 2026-12-11. Bu belgeden sonra kapalı betaya (Faz 5) kadar **yeni sistem 
 
 | # | İş | Kim | Durum |
 | --- | --- | --- | --- |
+| 0 | Hata kaydı: betada test panelindeki "Hata kaydı" düzenli kontrol edilecek (tüm sunucular, 7 gün) | Kişi 1 | hazır (F5 hazırlığı) |
 | 1 | Mağaza ürünleri ve Game Pass'ler oluşturulup ID'leri `Config/Shop`'a yazılacak (hepsi 0; mağazada "Yakında" görünüyor) | Kişi 1 (Efe) | açık |
 | 2 | Creator Hub > Localization'da Türkçe desteklenen dil olarak eklenecek (isteğe bağlı: `localization/Swarm.csv` yüklenir) | Kişi 1 (Efe) | açık |
 | 3 | Gerçek DataStore ve OrderedDataStore yayınlanmış test place'te denenecek (profil kaydı, haftalık tablo) | Kişi 1 | açık |
