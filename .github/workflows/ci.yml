@@ -12,9 +12,13 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Rokit kur
+        # Kurulum betiği GitHub API'sine gider; kimliksiz istekler sınıra takılıp 403 alabiliyor.
+        # Betik GITHUB_PAT varsa onunla istek atar.
         run: |
           curl -sSf https://raw.githubusercontent.com/rojo-rbx/rokit/main/scripts/install.sh | bash
           echo "$HOME/.rokit/bin" >> "$GITHUB_PATH"
+        env:
+          GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Araçları kur
         run: rokit install --no-trust-check

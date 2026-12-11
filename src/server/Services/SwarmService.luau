@@ -38,6 +38,8 @@ export type XpCallback = (amount: number, collector: Player) -> ()
 export type RunCallback = (running: boolean) -> ()
 export type StatsProvider = (player: Player) -> Types.Stats
 export type WeaponProvider = (player: Player) -> string?
+-- Kuşanılan Soul ve Tier'ı (yoksa nil). Sıcak döngüde çağrılır: sadece tablo okumalı.
+export type SoulProvider = (player: Player) -> (string?, number)
 
 export type Perf = {
 	ActiveMobs: number,
@@ -66,6 +68,10 @@ local xpCallbacks: { XpCallback } = {}
 local runCallbacks: { RunCallback } = {}
 local statsProvider: StatsProvider? = nil
 local startingWeaponProvider: WeaponProvider? = nil
+local soulProvider: SoulProvider? = nil
+local soulCooldowns: { [Player]: number } = {} -- yeteneğin bir sonraki çalışmasına kalan süre
+local soulSources: { [Player]: Types.DamageSource } = {}
+local soulActivations = 0 -- test/ölçüm için toplam yetenek çalışması
 -- Canlı bosslar (en fazla birkaç) ve istemciye son yayınlanan boss can oranı.
 local activeBosses: { Types.Mob } = {}
 -- Zorluk modu çarpanları (MatchService run başında kurar; varsayılan Normal = 1).
@@ -474,6 +480,35 @@ local function tickWeapons(dt: number)
 	end
 end
 
+-- Kuşanılan Soul'un aktif yeteneği: Ability.Cooldown dolunca davranışı çağrılır (Config'te Ability yoksa
+-- Soul sadece stat verir, StatService uygular).
+local function tickSouls(dt: number)
+	local provider = soulProvider
+	if provider == nil then
+		return
+	end
+	for _, player in runPlayers do
+		local soulId, tier = provider(player)
+		local config = soulId and Config.Souls[soulId]
+		local ability = config and config.Ability
+		local definition = soulId and Content.Souls[soulId]
+		if soulId and ability and definition then
+			local remaining = (soulCooldowns[player] or ability.Cooldown) - dt
+			if remaining <= 0 then
+				remaining = ability.Cooldown
+				local source = soulSources[player]
+				if source == nil or source.SourceId ~= soulId then
+					source = { Owner = player, SourceId = soulId }
+					soulSources[player] = source
+				end
+				definition.Activate(player, ability, tier, ctx, source :: Types.DamageSource)
+				soulActivations += 1
+			end
+			soulCooldowns[player] = remaining
+		end
+	end
+end
+
 -- XP orb'ları ------------------------------------------------------------------------------
 local function pickupRange(player: Player): number
 	return getStats(player).PickupRange or 0
@@ -541,6 +576,7 @@ local function tick(dt: number)
 	-- çıkış noktasından başlasın).
 	projectiles:Step(dt, ctx.FindMobsInRadius, onProjectileHit, onProjectileEarlyEnd)
 	tickWeapons(dt)
+	tickSouls(dt)
 	-- XP en son: seviye atlatırsa duraklama bir sonraki tick'ten itibaren geçerli.
 	orbs:Collect(runPlayers, playerPositions, pickupRange, onOrbCollected)
 
@@ -597,6 +633,7 @@ function SwarmService.StopRun(self: typeof(SwarmService))
 	pool:Clear()
 	projectiles:Clear()
 	table.clear(loadouts)
+	table.clear(soulCooldowns)
 	orbs:Clear()
 	orbs:Flush()
 	MobReplicator.OnClear()
@@ -732,6 +769,16 @@ function SwarmService.SetStartingWeaponProvider(_self: typeof(SwarmService), pro
 	startingWeaponProvider = provider
 end
 
+-- Kuşanılan Soul'u veren fonksiyon (SoulService kurar). Yetenek run'da bununla çalışır.
+function SwarmService.SetSoulProvider(_self: typeof(SwarmService), provider: SoulProvider)
+	soulProvider = provider
+end
+
+-- Test için: run başından beri Soul yeteneği kaç kez çalıştı.
+function SwarmService.GetSoulActivations(_self: typeof(SwarmService)): number
+	return soulActivations
+end
+
 -- Oyuncu statlarını veren fonksiyon (StatService kurar). Sıcak döngüde çağrılır: önbellekli olmalı.
 function SwarmService.SetStatsProvider(_self: typeof(SwarmService), provider: StatsProvider)
 	statsProvider = provider
@@ -799,6 +846,8 @@ function SwarmService:Start()
 	Players.PlayerRemoving:Connect(function(player)
 		outOfRun[player] = nil
 		loadouts[player] = nil
+		soulCooldowns[player] = nil
+		soulSources[player] = nil
 		groundY[player] = nil
 		task.defer(refreshGroundFilter)
 	end)
