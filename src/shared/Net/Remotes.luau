@@ -26,6 +26,7 @@ local DEFINITIONS: { [string]: "RemoteEvent" | "UnreliableRemoteEvent" } = {
 	--   | ("Unequip", yuva) | ("AutoSell", nadirlik | "None")
 	EquipmentRequest = "RemoteEvent",
 	EquipmentState = "RemoteEvent", -- sunucu -> istemci: item'lar, kuşanılanlar, chest'ler, son açılış
+	TestGrant = "RemoteEvent", -- istemci -> sunucu: ("Chests" | "Tickets" | "Gold" | "Shards"), sadece test edenler
 }
 
 local folder: Instance
@@ -71,4 +72,5 @@ return {
 	SoulState = get("SoulState") :: RemoteEvent,
 	EquipmentRequest = get("EquipmentRequest") :: RemoteEvent,
 	EquipmentState = get("EquipmentState") :: RemoteEvent,
+	TestGrant = get("TestGrant") :: RemoteEvent,
 }

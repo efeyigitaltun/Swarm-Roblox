@@ -12,6 +12,7 @@ local settings: Types.SecuritySettings = {
 		RollRequest = { Rate = 2, Burst = 4 }, -- Soul roll (çoklu roll tek istek)
 		SoulRequest = { Rate = 4, Burst = 8 }, -- Soul kuşanma / slottan çıkarma / güçlendirme
 		EquipmentRequest = { Rate = 8, Burst = 16 }, -- chest açma, ekipman kuşanma / yükseltme / satma
+		TestGrant = { Rate = 2, Burst = 4 }, -- test paneli (sadece test edenler)
 	},
 	ViolationWindow = 60,
 	KickAfterViolations = 300,
@@ -20,6 +21,10 @@ local settings: Types.SecuritySettings = {
 	SpeedSlack = 4,
 	SpeedStrikes = 3,
 	TeleportDistance = 40,
+	-- Test paneli: oyunun sahibi her zaman açık; ekip üyelerinin UserId'lerini buraya ekleyin.
+	TesterUserIds = {},
+	-- Bir tıkta verilen: her nadirlikten sandık, roll bileti, altın, her nadirlikten Soul parçası
+	TestGrants = { Chests = 5, Tickets = 10, Gold = 5000, Shards = 20 },
 }
 
 return settings

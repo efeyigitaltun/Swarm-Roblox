@@ -250,6 +250,10 @@ export type SecuritySettings = {
 	SpeedSlack: number, -- stud; her kontrolde ek pay
 	SpeedStrikes: number, -- art arda bu kadar aşımda oyuncu son geçerli yerine geri alınır
 	TeleportDistance: number, -- stud; izinden bu kadar fazla tek sıçrama ışınlanmadır, hemen geri alınır
+	-- Test paneli (bedava sandık, bilet, altın, parça): Studio'da herkese, yayınlanmış oyunda sadece
+	-- oyunun sahibine ve bu listedeki UserId'lere açık. Kapalı alfadan önce liste boşaltılır.
+	TesterUserIds: { number },
+	TestGrants: { Chests: number, Tickets: number, Gold: number, Shards: number },
 }
 
 -- Zorluk modu (Config/Difficulty). Çarpanlar Normal'e göre.
