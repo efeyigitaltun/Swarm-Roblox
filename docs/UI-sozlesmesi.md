@@ -131,6 +131,30 @@ Envanter: açılmamış sandıklar, sandık açma, otomatik altına çevirme, 6 
 
 Satırın `Seed` ve `Rarity` nitelikleri tasarımda (ör. nadirlik rengi) kullanılabilir.
 
+### TreeGui (sadece lobide açık)
+
+Pasif ağaç. Düğümler `Config/PassiveTree`'den koddan çizilir (Column/Row konumunda), önkoşullar çizgiyle bağlanır.
+
+| Parça | Sınıf | Kod ne yapar |
+| --- | --- | --- |
+| `OpenButton` | GuiButton | ekranı açar/kapar |
+| `TreeFrame` | GuiObject | ana panel |
+| `TreeFrame/TitleLabel` | TextLabel | başlık |
+| `TreeFrame/SlotsLabel` | TextLabel | "Silah yuvası: 3 · Ruh yuvası: 2" |
+| `TreeFrame/NodesFrame` | GuiObject | düğümlerin konduğu yer (ScrollingFrame önerilir) |
+| `TreeFrame/DetailLabel` | TextLabel | seçili düğümün etkisi ve önkoşulu |
+| `TreeFrame/UnlockButton` | GuiButton | "Aç (500 altın)" / "Açıldı" / "Kilitli" |
+| `TreeFrame/CloseButton` | GuiButton | kapatır |
+
+İsteğe bağlı düğüm şablonu `TreeFrame/NodesFrame/NodeTemplate` (GuiButton; gizlenir, her düğüm için kopyalanır):
+
+| Parça | Sınıf | Kod ne yapar |
+| --- | --- | --- |
+| `NameLabel` | TextLabel | düğüm adı |
+| `CostLabel` | TextLabel | "500 altın" |
+
+Düğümün `State` niteliği `Owned` / `Available` / `Locked`; şablon kullanılınca renkleri tasarım verir (kod sadece yer tutucuyu boyar).
+
 ### RunGui (sadece run'da açık)
 
 | Parça | Sınıf | Kod ne yapar |

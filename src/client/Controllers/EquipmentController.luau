@@ -14,6 +14,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Equipment = require(ReplicatedStorage.Shared.Progression.Equipment)
 local Gacha = require(ReplicatedStorage.Shared.Progression.Gacha)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
+local StatText = require(ReplicatedStorage.Shared.Stats.StatText)
 local Text = require(ReplicatedStorage.Shared.Localization.Text)
 local Types = require(ReplicatedStorage.Shared.Types)
 local UiBuild = require(script.Parent.Parent.Util.UiBuild)
@@ -180,24 +181,6 @@ local function itemName(item: Types.Item): string
 	return Text.Format("UI.Equipment.ItemName", name, item.Level, Text.Get("Rarity." .. item.Rarity))
 end
 
--- "Hasar +%3.2, Can +12"
-function EquipmentController.FormatStats(bonuses: Types.StatBonuses): string
-	local stats = {}
-	for stat in bonuses do
-		table.insert(stats, stat)
-	end
-	table.sort(stats)
-	local parts = {}
-	for _, stat in stats do
-		local value = bonuses[stat]
-		local shown = if Equipment.FLAT_STATS[stat]
-			then string.format("+%g", math.floor(value * 10 + 0.5) / 10)
-			else string.format("+%%%g", math.floor(value * 1000 + 0.5) / 10)
-		table.insert(parts, `{Text.Get("Stat." .. stat)} {shown}`)
-	end
-	return table.concat(parts, ", ")
-end
-
 local function newEntry(): GuiObject
 	local template = entryTemplate
 	local entry = if template then template:Clone() else placeholderEntry()
@@ -297,7 +280,7 @@ local function render()
 		entry.LayoutOrder = i
 		entry.Visible = true
 		setText(UiBuild.get(entry, "NameLabel"), itemName(item))
-		setText(UiBuild.get(entry, "StatsLabel"), EquipmentController.FormatStats(Equipment.Stats(item)))
+		setText(UiBuild.get(entry, "StatsLabel"), StatText.Format(Equipment.Stats(item)))
 		local isEquipped = equipped[item.Seed] == true
 		setText(
 			UiBuild.get(entry, "EquipButton"),

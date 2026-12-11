@@ -9,6 +9,7 @@ local CONTROLLER_ORDER = {
 	"GachaController",
 	"SoulController",
 	"EquipmentController",
+	"PassiveTreeController",
 	"TestController",
 	"RunController",
 	"MobRenderer",

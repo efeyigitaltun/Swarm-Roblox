@@ -67,6 +67,12 @@ local Migrations: { [number]: Step } = {
 			profile.Equipment = {}
 		end
 	end,
+	-- v8 -> v9: pasif ağaç.
+	[8] = function(profile)
+		if type(profile.TreeNodes) ~= "table" then
+			profile.TreeNodes = {}
+		end
+	end,
 }
 
 -- Profili yerinde günceller. steps/target sadece test içindir (varsayılan: gerçek adımlar ve

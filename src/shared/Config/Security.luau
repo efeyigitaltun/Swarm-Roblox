@@ -13,6 +13,7 @@ local settings: Types.SecuritySettings = {
 		SoulRequest = { Rate = 4, Burst = 8 }, -- Soul kuşanma / slottan çıkarma / güçlendirme
 		EquipmentRequest = { Rate = 8, Burst = 16 }, -- chest açma, ekipman kuşanma / yükseltme / satma
 		TestGrant = { Rate = 2, Burst = 4 }, -- test paneli (sadece test edenler)
+		TreeRequest = { Rate = 4, Burst = 8 }, -- pasif ağaçta düğüm açma
 	},
 	ViolationWindow = 60,
 	KickAfterViolations = 300,
