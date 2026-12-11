@@ -40,14 +40,15 @@ Kaynak: Figma UI kiti (esas alınan). Sadece arayüzde kullanılır: kart çerç
 
 | Nadirlik | Hex | `Color3.fromRGB` | Nerede |
 |---|---|---|---|
-| Common | `#9AA0A6` | 154, 160, 166 | silah, Soul |
+| Common | `#9AA0A6` | 154, 160, 166 | hepsi |
 | Uncommon | `#5BC157` | 91, 193, 87 | **sadece Soul** |
-| Rare | `#3A7BE8` | 58, 123, 232 | silah, Soul |
-| Epic | `#B05CF0` | 176, 92, 240 | silah, Soul |
-| Legendary | `#FF8A1F` | 255, 138, 31 | silah, Soul |
-| Mythic | `#FF4FB8` | 255, 79, 184 | silah, Soul |
+| Rare | `#3A7BE8` | 58, 123, 232 | hepsi |
+| Epic | `#B05CF0` | 176, 92, 240 | hepsi |
+| Legendary | `#FF8A1F` | 255, 138, 31 | hepsi |
+| Mythic | `#FF4FB8` | 255, 79, 184 | hepsi |
 
-- Silahlarda 5 nadirlik var (Uncommon yok), Soul'larda 6.
+- **Uncommon sadece Soul'larda var.** Silah, kart, item ve diğer her şeyde 5 nadirlik kullanılır: Common, Rare, Epic, Legendary, Mythic.
+- Kişi 1 için not: koddaki `Types.Rarity` listesinde Uncommon yok; Soul'lar için eklenmesi gerekiyor.
 - Mythic pembe, tehlike kırmızısından (`#D4143C`) ayrışır; Legendary turuncu, Fener Işığı'ndan (`#FFC066`) daha doygundur.
 - **İstisna:** Seri A2 kart çerçevesinde (`art/kartlar/seri-A2/`) Legendary görsel olarak altın tonda bırakıldı; UI'daki şerit ve metin rengi yine `#FF8A1F`.
 - Kart yazıları **Gotham** (Figma'da Montserrat Black). Kart görsellerinin asset ID'leri: `src/shared/Config/CardImages.luau`.
