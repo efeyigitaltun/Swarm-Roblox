@@ -90,6 +90,31 @@ local function pushCardStats(player: Player, state: PlayerState)
 end
 
 -- Kart teklifi ------------------------------------------------------------------------------
+local function cardWeight(option: Types.CardOption): number
+	if option.Kind == "NewWeapon" then
+		return SETTINGS.NewWeaponWeight
+	elseif option.Kind == "UpgradeWeapon" then
+		return SETTINGS.UpgradeWeaponWeight
+	end
+	return 1
+end
+
+-- candidates[first..] arasından ağırlığa göre birini seçer, sırasını döndürür.
+local function rollCandidate(candidates: { Types.CardOption }, first: number): number
+	local total = 0
+	for i = first, #candidates do
+		total += cardWeight(candidates[i])
+	end
+	local roll = random:NextNumber() * total
+	for i = first, #candidates do
+		roll -= cardWeight(candidates[i])
+		if roll <= 0 then
+			return i
+		end
+	end
+	return #candidates
+end
+
 local function buildOffer(player: Player): { Types.CardOption }
 	local state = stateOf(player)
 	local weapons = SwarmService:GetWeapons(player)
@@ -139,7 +164,7 @@ local function buildOffer(player: Player): { Types.CardOption }
 		end
 	end
 
-	-- Önce evrimler, kalan yerlere rastgele kartlar (Fisher-Yates'in ilk adımları).
+	-- Önce evrimler, kalan yerlere ağırlıklı rastgele kartlar (aynı kart iki kez çıkmaz).
 	local offer: { Types.CardOption } = {}
 	for i = 1, math.min(SETTINGS.CardOptions, #evolutions) do
 		offer[i] = evolutions[i]
@@ -148,7 +173,7 @@ local function buildOffer(player: Player): { Types.CardOption }
 	local count = math.min(SETTINGS.CardOptions - base, #candidates)
 	local luck = stats.Luck or 0
 	for i = 1, count do
-		local j = random:NextInteger(i, #candidates)
+		local j = rollCandidate(candidates, i)
 		candidates[i], candidates[j] = candidates[j], candidates[i]
 		local option = candidates[i]
 		if option.Kind == "Passive" then
