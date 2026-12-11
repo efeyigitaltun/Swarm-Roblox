@@ -14,7 +14,7 @@ local TestController = {}
 local localPlayer = Players.LocalPlayer :: Player
 local gui: ScreenGui
 
-local GRANTS = { "Chests", "Tickets", "Gold", "Shards" }
+local GRANTS = { "Chests", "Tickets", "Gold", "Shards", "ReviveStones" }
 
 local function update()
 	gui.Enabled = localPlayer:GetAttribute("Tester") == true and ReplicatedStorage:GetAttribute("ServerRole") ~= "Run"

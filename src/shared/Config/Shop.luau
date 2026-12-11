@@ -12,6 +12,7 @@
 local Types = require(script.Parent.Parent.Types)
 
 local settings: Types.ShopSettings = {
+	ReviveProduct = "revive_stone",
 	Products = {
 		{
 			Key = "tickets_1",
