@@ -11,4 +11,8 @@ return {
 	["Weapon.Katana.Desc"] = "Cuts a wide arc in the direction you face, slicing every enemy in front of you.",
 	["Weapon.MoonSlash.Name"] = "Moon Slash",
 	["Weapon.MoonSlash.Desc"] = "Spins in a full circle, slashing enemies in every direction.",
+	["Weapon.Shuriken.Name"] = "Shuriken",
+	["Weapon.Shuriken.Desc"] = "Throws a shuriken that bounces to the nearest enemy it hasn't hit yet.",
+	["Weapon.ShurikenBarrage.Name"] = "Shuriken Barrage",
+	["Weapon.ShurikenBarrage.Desc"] = "Shuriken bounce endlessly between enemies for a few seconds.",
 } :: { [string]: string }

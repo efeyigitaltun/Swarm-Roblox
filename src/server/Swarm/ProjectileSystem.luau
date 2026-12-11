@@ -26,12 +26,20 @@ export type Projectile = {
 	Source: Types.DamageSource,
 	Hits: { number }, -- vurulan mob Uid'leri (mob tablosu havuzda yeniden kullanıldığı için Uid)
 	HitCount: number,
+	VisualId: string, -- sekmede istemciye yeni parça çizdirmek için
+	BasePierce: number, -- sekince Pierce bu değere döner
+	Bounces: number, -- kalan sekme hakkı (math.huge = süre dolana kadar)
+	BounceRange: number, -- sekme hedefi arama yarıçapı
+	BounceDamageMultiplier: number, -- her sekmede hasar bununla çarpılır (1 = azalmaz)
+	Lifetime: number, -- kalan ömür (sn); math.huge = sadece menzil bitirir
 }
 
 -- Vuruş: mermiyi ve mobu verir. Mermi daha uçabiliyorsa true dönmesi gerekmez; sistem Pierce'ı kendi düşer.
 export type HitFn = (projectile: Projectile, mob: Types.Mob) -> ()
 export type QueryFn = (position: Vector3, radius: number, out: { Types.Mob }) -> number
 export type EndFn = (projectile: Projectile) -> ()
+-- Sekme: mermi yeni bir Id ile yeni yöne döndü; istemcide eski parça biter, yenisi çizilir.
+export type BounceFn = (projectile: Projectile, oldId: number) -> ()
 
 local ProjectileSystem = {}
 ProjectileSystem.__index = ProjectileSystem
@@ -74,6 +82,12 @@ local function blank(): Projectile
 		Source = { Owner = nil, SourceId = "" },
 		Hits = {},
 		HitCount = 0,
+		VisualId = "",
+		BasePierce = 1,
+		Bounces = 0,
+		BounceRange = 0,
+		BounceDamageMultiplier = 1,
+		Lifetime = math.huge,
 	}
 end
 
@@ -125,6 +139,12 @@ function ProjectileSystem.Spawn(
 	p.Source = source
 	table.clear(p.Hits)
 	p.HitCount = 0
+	p.VisualId = spec.VisualId
+	p.BasePierce = p.Pierce
+	p.Bounces = math.max(spec.Bounces or 0, 0)
+	p.BounceRange = math.max(spec.BounceRange or 0, 0)
+	p.BounceDamageMultiplier = math.clamp(spec.BounceDamageMultiplier or 1, 0, 1)
+	p.Lifetime = if spec.Lifetime and spec.Lifetime > 0 then spec.Lifetime else math.huge
 
 	self.ActiveCount += 1
 	p.Index = self.ActiveCount
@@ -157,14 +177,49 @@ local function alreadyHit(p: Projectile, uid: number): boolean
 	return false
 end
 
+-- Sekme hedefi: (x, z) noktasına BounceRange içinde en yakın, bu merminin henüz vurmadığı canlı mob.
+local function findBounceTarget(self: ProjectileSystem, p: Projectile, x: number, z: number, query: QueryFn): Types.Mob?
+	local candidates = self.Candidates
+	local n = query(Vector3.new(x, p.Y, z), p.BounceRange, candidates)
+	local best: Types.Mob? = nil
+	local bestD = math.huge
+	for k = 1, n do
+		local mob = candidates[k]
+		if mob.Alive and not alreadyHit(p, mob.Uid) then
+			local dx, dz = mob.Position.X - x, mob.Position.Z - z
+			local d = dx * dx + dz * dz
+			if d < bestD then
+				best, bestD = mob, d
+			end
+		end
+	end
+	return best
+end
+
 -- Tüm mermileri dt kadar ilerletir. onHit her vuruşta, onEarlyEnd mermi delme hakkı dolup
--- menzilden önce bittiğinde çağrılır (istemciye "bitti" göndermek için).
-function ProjectileSystem.Step(self: ProjectileSystem, dt: number, query: QueryFn, onHit: HitFn, onEarlyEnd: EndFn)
+-- menzilden önce bittiğinde çağrılır (istemciye "bitti" göndermek için). onBounce (isteğe bağlı)
+-- mermi sekip yeni Id ile yön değiştirdiğinde çağrılır.
+function ProjectileSystem.Step(
+	self: ProjectileSystem,
+	dt: number,
+	query: QueryFn,
+	onHit: HitFn,
+	onEarlyEnd: EndFn,
+	onBounce: BounceFn?
+)
 	local candidates, hitMobs, hitT = self.Candidates, self.HitMobs, self.HitT
 	local i = self.ActiveCount
 	while i >= 1 do
 		local p = self.Active[i]
 		i -= 1
+
+		-- Ömrü dolan mermi (ör. süreli sonsuz sekme) olduğu yerde biter.
+		p.Lifetime -= dt
+		if p.Lifetime <= 0 then
+			onEarlyEnd(p)
+			self:Release(p)
+			continue
+		end
 
 		local travel = math.min(p.Speed * dt, p.Remaining)
 		local x0, z0 = p.X, p.Z
@@ -196,6 +251,7 @@ function ProjectileSystem.Step(self: ProjectileSystem, dt: number, query: QueryF
 		end
 
 		local ended = false
+		local bounced = false
 		for k = 1, hits do
 			local mob = hitMobs[k]
 			if mob.Alive then
@@ -206,6 +262,29 @@ function ProjectileSystem.Step(self: ProjectileSystem, dt: number, query: QueryF
 				if p.Pierce <= 0 then
 					travel = hitT[k]
 					ended = true
+					-- Sekme hakkı varsa vurulan noktadan en yakın vurulmamış moba döner.
+					if p.Bounces > 0 and onBounce then
+						local hx, hz = x0 + p.DirX * travel, z0 + p.DirZ * travel
+						local target = findBounceTarget(self, p, hx, hz, query)
+						if target then
+							local dx, dz = target.Position.X - hx, target.Position.Z - hz
+							local length = math.sqrt(dx * dx + dz * dz)
+							if length > 1e-6 then
+								p.DirX, p.DirZ = dx / length, dz / length
+							end
+							p.X, p.Z = hx, hz
+							p.Remaining = p.BounceRange
+							p.Pierce = p.BasePierce
+							p.Bounces -= 1
+							p.Damage *= p.BounceDamageMultiplier
+							local oldId = p.Id
+							self.NextId = (self.NextId + 1) % 65536
+							p.Id = self.NextId
+							ended = false
+							bounced = true
+							onBounce(p, oldId)
+						end
+					end
 					break
 				end
 			end
@@ -214,6 +293,9 @@ function ProjectileSystem.Step(self: ProjectileSystem, dt: number, query: QueryF
 			hitMobs[k] = nil :: any
 		end
 
+		if bounced then
+			continue
+		end
 		p.X += p.DirX * travel
 		p.Z += p.DirZ * travel
 		p.Remaining -= travel
