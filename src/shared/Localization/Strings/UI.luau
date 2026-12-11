@@ -48,6 +48,7 @@ return {
 	["UI.Run.Kills"] = "Öldürülen: {0}",
 	["UI.Run.Level"] = "Seviye: {0}",
 	["UI.Run.Gold"] = "Altın: +{0}",
+	["UI.Run.Chests"] = "Sandık: {0}",
 	["UI.Run.Returning"] = "{0} sn içinde lobiye dönülüyor",
 	["UI.Run.Difficulty"] = "Zorluk: {0}",
 	["UI.Run.Unlocked"] = "Yeni zorluk açıldı: {0}!",

@@ -34,7 +34,8 @@ src/
       Progression.luau     XP eğrisi, kart seçimi, kart nadirliği ve Luck etkisi
       Difficulty.luau      zorluk modları (Easy/Normal/Hard/Insane çarpanları; sırayla açılır)
       Gacha.luau           Soul roll: banner'lar, nadirlik ağırlıkları, pity, roll maliyeti, kopya shard'ı
-    Progression/           CardRarity (Luck'a göre nadirlik çekme, oranlar), Difficulty (mod açılma kuralı), Gacha (Soul roll, pity, gösterilen oranlar)
+      Chests.luau          run sonu chest'leri: kaynak puanları (run sonu, ara/ana boss), chest tipi ağırlıkları
+    Progression/           CardRarity (Luck'a göre nadirlik çekme, oranlar), Difficulty (mod açılma kuralı), Gacha (Soul roll, pity, gösterilen oranlar), Chests (chest tipi çekme, oranlar, sayı)
     Stats/                 StatCalculator (taban + kaynaklar, tavanlarla)
     Localization/          Strings (anahtar -> görünen metin), Text.Get / Text.Format
       PlayerStats.luau     oyuncu taban statları

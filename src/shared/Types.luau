@@ -223,6 +223,7 @@ export type RunSummary = {
 	ReturnIn: number, -- sn; lobiye dönüşe kalan süre
 	Difficulty: string, -- oynanan zorluk modu ID'si
 	Unlocked: string?, -- bu run'la açılan yeni zorluk modu ID'si (varsa)
+	Chests: { [string]: number }, -- bu oyuncunun kazandığı chest'ler (tip ID -> adet), profile yazıldı
 }
 
 -- Swarm motorunun genel ayarları (src/shared/Config/Swarm.luau).
@@ -306,6 +307,17 @@ export type GachaSettings = {
 	Banners: { [string]: GachaBanner },
 	-- Zaten sahip olunan Soul çıkarsa o nadirliğin shard'ından bu kadar verilir.
 	DuplicateShards: { [Rarity]: number },
+}
+
+-- Run sonu chest'leri (Config/Chests).
+export type ChestType = {
+	Id: string, -- "chest_common"; kayıtta bu tutulur, asla değişmez
+	Rarity: Rarity, -- görünen ad Rarity.<nadirlik>; açınca çıkan ekipmanın nadirliği (F3-5)
+	Weight: number, -- çekilme ağırlığı (oransal)
+}
+export type ChestSettings = {
+	Sources: { RunEnd: number, MidBoss: number, MainBoss: number }, -- chest puanı (zorlukla çarpılır)
+	Types: { [string]: ChestType },
 }
 
 export type AccountSettings = {

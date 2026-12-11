@@ -200,6 +200,11 @@ command.OnInvoke = function(action: string, amount: number?, extra: any?): any
 			return data.Shards[extra]
 		end
 		return nil
+	elseif action == "chests" then
+		-- ilk oyuncunun açılmamış chest'leri (tip -> adet)
+		local player = game:GetService("Players"):GetPlayers()[1]
+		local data = player and DataService:GetData(player)
+		return data and data.Chests
 	elseif action == "soulactivations" then
 		return SwarmService:GetSoulActivations()
 	elseif action == "gachasim" then
