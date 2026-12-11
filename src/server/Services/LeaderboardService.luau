@@ -210,6 +210,14 @@ end
 
 -- Yer tutucu pano: Workspace.Lobby.<BoardName> yoksa (sadece lobide, Init'te).
 local function buildBoard()
+	if not SETTINGS.ShowBoard then
+		local existing = workspace:FindFirstChild("Lobby")
+		local board = existing and existing:FindFirstChild(SETTINGS.BoardName, true)
+		if board then
+			board.Parent = nil
+		end
+		return
+	end
 	local lobby = workspace:FindFirstChild("Lobby")
 	if lobby == nil then
 		lobby = Instance.new("Folder")
