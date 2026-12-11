@@ -9,6 +9,8 @@
 --   v3  ClearedDifficulties, v4 OnboardingStep
 --   v5  RollTickets (Soul roll bileti)
 --   v6  SoulSlots (slotlardaki Soul'lar; kuşanılan Soul bunlardan biri)
+--   v7  Chests (açılmamış run chest'leri)
+--   v8  EquippedItems (yuva -> item tohumu), AutoSellBelow (otomatik altına çevirme)
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
@@ -16,7 +18,7 @@ local Types = require(ReplicatedStorage.Shared.Types)
 
 local Schema = {}
 
-Schema.SCHEMA_VERSION = 6
+Schema.SCHEMA_VERSION = 8
 
 -- Item kısa formatı: ID + nadirlik + seviye + stat tohumu (statlar tohumdan yeniden üretilir).
 -- Profilde en fazla Config.Account.MaxItems item tutulur.
@@ -24,7 +26,7 @@ export type Item = {
 	Id: string, -- "item_ring_xxx"
 	Rarity: Types.Rarity,
 	Level: number,
-	Seed: number, -- tam sayı; statlar bundan üretilir, kayda yazılmaz
+	Seed: number, -- tam sayı; statlar bundan üretilir, kayda yazılmaz. Profilde tekil: item'ın kimliği
 }
 
 export type Profile = {
@@ -41,10 +43,14 @@ export type Profile = {
 	-- diğerleri lobide hızlı değiştirmek için bekler.
 	SoulSlots: { string },
 	Equipment: { Item },
+	EquippedItems: { [string]: number }, -- yuva (Config/Equipment Slots) -> kuşanılan item'ın Seed'i
+	-- Chest açarken bu nadirliğin ALTINDAKİ item'lar otomatik altına çevrilir (nil = kapalı).
+	AutoSellBelow: string?,
 	UnlockedSlots: { Weapon: number, Soul: number },
 	ProcessedPurchases: { [string]: boolean }, -- PurchaseId -> true (idempotent)
 	Pity: { [string]: number }, -- "<banner>:<nadirlik>" -> pity sayacı (Progression/Gacha)
 	RollTickets: number, -- Soul roll bileti (Robux ürünleri ve ödüllerle gelir)
+	Chests: { [string]: number }, -- açılmamış chest'ler: tip ID (Config/Chests) -> adet
 	ClearedDifficulties: { string }, -- zaferle bitirilen zorluk modu ID'leri (sıradakini açar)
 	OnboardingStep: number, -- analitik onboarding funnel'ında gönderilen son adım (Core/Analytics)
 }
@@ -62,10 +68,13 @@ function Schema.Default(): Profile
 		EquippedSoul = nil,
 		SoulSlots = {},
 		Equipment = {},
+		EquippedItems = {},
+		AutoSellBelow = nil,
 		UnlockedSlots = { Weapon = 1, Soul = 1 },
 		ProcessedPurchases = {},
 		Pity = {},
 		RollTickets = 0,
+		Chests = {},
 		ClearedDifficulties = {},
 		OnboardingStep = 0,
 	}
