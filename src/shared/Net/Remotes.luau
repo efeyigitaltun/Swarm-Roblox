@@ -36,6 +36,7 @@ local DEFINITIONS: { [string]: "RemoteEvent" | "UnreliableRemoteEvent" } = {
 	DailyState = "RemoteEvent", -- sunucu -> istemci: giriş serisi, bugünün görevleri, sıfırlanma anı
 	AchievementRequest = "RemoteEvent", -- istemci -> sunucu: ("Claim", başarım ID'si)
 	AchievementState = "RemoteEvent", -- sunucu -> istemci: sayaçlar, alınan başarımlar, Soul dex
+	MapSelect = "RemoteEvent", -- istemci -> sunucu: (harita ID'si) lobide run haritasını seç
 	TutorialState = "RemoteEvent", -- sunucu -> istemci: rehber adımı, sahip olunan ve kuşanılan silah
 	TestGrant = "RemoteEvent", -- istemci -> sunucu: ("Chests" | "Tickets" | "Gold" | "Shards" | "ReviveStones"), sadece test edenler
 }
@@ -93,6 +94,7 @@ return {
 	DailyState = get("DailyState") :: RemoteEvent,
 	AchievementRequest = get("AchievementRequest") :: RemoteEvent,
 	AchievementState = get("AchievementState") :: RemoteEvent,
+	MapSelect = get("MapSelect") :: RemoteEvent,
 	TreeRequest = get("TreeRequest") :: RemoteEvent,
 	TreeState = get("TreeState") :: RemoteEvent,
 }

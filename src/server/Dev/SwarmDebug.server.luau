@@ -29,6 +29,7 @@ local LeaderboardService = require(ServerScriptService.Server.Services.Leaderboa
 local AchievementService = require(ServerScriptService.Server.Services.AchievementService)
 local PartyService = require(ServerScriptService.Server.Services.PartyService)
 local LobbyService = require(ServerScriptService.Server.Services.LobbyService)
+local MapService = require(ServerScriptService.Server.Services.MapService)
 local MatchService = require(ServerScriptService.Server.Services.MatchService)
 local StatService = require(ServerScriptService.Server.Services.StatService)
 local SwarmService = require(ServerScriptService.Server.Services.SwarmService)
@@ -385,6 +386,13 @@ command.OnInvoke = function(action: string, amount: number?, extra: any?): any
 			data.TutorialStep = amount or 5
 		end
 		return data ~= nil
+	elseif action == "map" then
+		-- ("map"): etkin harita ve parça sayıları; ("map", 0, "map_x"): oyuncunun lobi seçimi
+		local player = game:GetService("Players"):GetPlayers()[1]
+		if type(extra) == "string" and player then
+			player:SetAttribute("SelectedMap", extra)
+		end
+		return MapService:GetStats()
 	elseif action == "endless" then
 		-- ("endless"): Endless Night'ı hemen başlatır; ("endless", 1): durumunu döndürür
 		if amount == 1 then

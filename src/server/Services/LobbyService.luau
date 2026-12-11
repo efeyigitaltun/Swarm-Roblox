@@ -21,7 +21,9 @@ local TeleportService = game:GetService("TeleportService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Difficulty = require(ReplicatedStorage.Shared.Progression.Difficulty)
+local Maps = require(ReplicatedStorage.Shared.Progression.Maps)
 local DataService = require(ServerScriptService.Server.Services.DataService)
+local MapService = require(ServerScriptService.Server.Services.MapService)
 local MatchService = require(ServerScriptService.Server.Services.MatchService)
 local PartyService = require(ServerScriptService.Server.Services.PartyService)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
@@ -174,14 +176,16 @@ local function release(portal: Portal)
 end
 
 local function teleport(portal: Portal, group: { Player })
+	-- Harita: sıranın ilki (parti lideri ya da ilk giren) seçer.
+	local mapId = if group[1] then MapService:GetSelected(group[1]) else nil
 	if RunService:IsStudio() then
-		print(`[Lobby] Studio: teleport yok, run bu sunucuda başlıyor ({#group} oyuncu, {portal.Id})`)
-		MatchService:BeginLocalRun(group, portal.Difficulty)
+		print(`[Lobby] Studio: teleport yok, run bu sunucuda başlıyor ({#group} oyuncu, {portal.Id}, {mapId})`)
+		MatchService:BeginLocalRun(group, portal.Difficulty, mapId)
 		return
 	end
 	local options = Instance.new("TeleportOptions")
 	options.ReservedServerId = HttpService:GenerateGUID(false)
-	options:SetTeleportData({ Portal = portal.Id, Expected = #group, Difficulty = portal.Difficulty })
+	options:SetTeleportData({ Portal = portal.Id, Expected = #group, Difficulty = portal.Difficulty, Map = mapId })
 	for attempt = 1, SETTINGS.TeleportRetries + 1 do
 		local ok, err = pcall(function()
 			TeleportService:TeleportAsync(game.PlaceId, group, options)
@@ -275,13 +279,15 @@ local function updatePortal(portal: Portal, now: number)
 	end
 	local remaining = portal.Deadline - now
 	if remaining > 0 then
+		local leader = portal.Queue[1]
 		setText(
 			portal,
 			"UI.Lobby.PortalCountdown",
 			count,
 			SETTINGS.MaxPlayers,
 			math.ceil(remaining),
-			portal.DifficultyName
+			portal.DifficultyName,
+			Maps.Resolve(if leader then MapService:GetSelected(leader) else nil).NameKey
 		)
 		return
 	end

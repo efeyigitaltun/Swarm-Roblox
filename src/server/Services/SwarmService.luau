@@ -181,6 +181,52 @@ local function ringPosition(center: Vector3): Vector3
 	return Vector3.new(center.X + math.cos(angle) * radius, center.Y, center.Z + math.sin(angle) * radius)
 end
 
+-- Haritanın mob doğma noktaları (Config/Maps; MapService run başında okur). Boşsa halka kullanılır.
+local mobSpawns: { Vector3 } = {}
+local bossSpawn: Vector3? = nil
+local SPAWN_MAX = Config.Maps.MobSpawnMaxDistance
+local SPAWN_TRIES = 6
+local SPAWN_JITTER = 3
+
+local function distanceXZ(a: Vector3, b: Vector3): number
+	local dx, dz = a.X - b.X, a.Z - b.Z
+	return math.sqrt(dx * dx + dz * dz)
+end
+
+-- Oyuncunun (center) uzağında ama çok uzağında olmayan bir doğma noktası; tablo yaratmaz.
+local function spawnPosition(center: Vector3): Vector3
+	local count = #mobSpawns
+	if count == 0 then
+		return ringPosition(center)
+	end
+	for _ = 1, SPAWN_TRIES do
+		local point = mobSpawns[random:NextInteger(1, count)]
+		local d = distanceXZ(point, center)
+		if d >= SETTINGS.SpawnRadiusMin and d <= SPAWN_MAX then
+			return point
+				+ Vector3.new(
+					random:NextNumber(-SPAWN_JITTER, SPAWN_JITTER),
+					0,
+					random:NextNumber(-SPAWN_JITTER, SPAWN_JITTER)
+				)
+		end
+	end
+	-- Rastgele denemeler tutmadı: oyuncuya en uzak olmayan, yeterince uzak nokta (yoksa en uzak).
+	local best, bestDistance = mobSpawns[1], math.huge
+	local far, farDistance = mobSpawns[1], -1
+	for i = 1, count do
+		local point = mobSpawns[i]
+		local d = distanceXZ(point, center)
+		if d >= SETTINGS.SpawnRadiusMin and d < bestDistance then
+			best, bestDistance = point, d
+		end
+		if d > farDistance then
+			far, farDistance = point, d
+		end
+	end
+	return if bestDistance < math.huge then best else far
+end
+
 local function removeMob(mob: Types.Mob)
 	local wave = waveOf[mob]
 	if wave and director then
@@ -288,7 +334,7 @@ local function spawnFromWave(mobId: string, waveIndex: number): boolean
 	local anchor = runPlayers[random:NextInteger(1, #runPlayers)]
 	local config = Config.Mobs[mobId]
 	local health = config.MaxHealth * SCALING.MobHealth[playerCount()] * difficultyHealth * endlessHealth
-	local mob = pool:Spawn(mobId, ringPosition(playerPositions[anchor]), health, runTime)
+	local mob = pool:Spawn(mobId, spawnPosition(playerPositions[anchor]), health, runTime)
 	if mob == nil then
 		return false
 	end
@@ -314,7 +360,7 @@ local function spawnBoss(bossId: string): boolean
 	local anchor = runPlayers[random:NextInteger(1, #runPlayers)]
 	local config = BOSSES[bossId]
 	local health = config.MaxHealth * SCALING.BossHealth[playerCount()] * difficultyHealth * endlessHealth
-	local boss = pool:Spawn(bossId, ringPosition(playerPositions[anchor]), health, runTime)
+	local boss = pool:Spawn(bossId, bossSpawn or spawnPosition(playerPositions[anchor]), health, runTime)
 	if boss == nil then
 		return false
 	end
@@ -597,7 +643,7 @@ local function tick(dt: number)
 		if target and targetPos then
 			if distance > SETTINGS.DespawnDistance then
 				-- Çok geride kaldı: silmek yerine oyuncunun etrafına geri al.
-				mob.Position = ringPosition(targetPos)
+				mob.Position = spawnPosition(targetPos)
 			elseif distance <= config.HitboxRadius + SETTINGS.ContactRange and runTime >= mob.NextContactTime then
 				mob.NextContactTime = runTime + SETTINGS.ContactDamageInterval
 				ctx.DamagePlayer(target, config.ContactDamage, { Owner = nil, SourceId = mob.TypeId })
@@ -704,6 +750,12 @@ end
 
 -- Run sürerken dalga tablosunu değiştirir (Endless Night): yeni tablonun zamanları şu andan sayılır.
 -- Eski dalgaların canlı mobları kalır ama yeni tablonun sınırlarına sayılmaz.
+-- Haritanın doğma noktaları (MapService). Boş liste: oyuncunun etrafında halka.
+function SwarmService.SetSpawnPoints(_self: typeof(SwarmService), points: { Vector3 }, boss: Vector3?)
+	mobSpawns = table.clone(points)
+	bossSpawn = boss
+end
+
 function SwarmService.StartWaveSet(_self: typeof(SwarmService), waveSetId: string)
 	director = WaveDirector.new(waveSetId)
 	directorStart = runTime

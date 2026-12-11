@@ -307,6 +307,27 @@ Haftalık Endless Night liderlik tablosu. Controller: `LeaderboardController`. �
 | `YouLabel` | TextLabel | oyuncunun bu haftaki en iyi dalgası |
 | `ResetLabel` | TextLabel | haftalık sıfırlamaya kalan süre (Pazartesi 00:00 UTC) |
 
+### MapGui (sadece lobide açık)
+
+Run haritası seçimi. Controller: `MapController`. Düğmeye basınca sıradaki haritaya geçilir (`Config/Maps`); seçilen harita düğmenin `Map` niteliğinde de durur (tasarım haritaya göre görsel seçebilir).
+
+| Parça | Sınıf | Ne yapar |
+| --- | --- | --- |
+| `MapButton` | GuiButton | TextButton ise "Harita: <ad>" yazar; basınca sıradaki harita |
+
+### Harita modelleri (Kişi 3)
+
+Her harita Workspace'in kökünde `Config/Maps` `ModelName` adıyla bir Model'dir (ör. `EndlessKeep`, `MoonlitShrine`). Oyun açılınca haritalar `ServerStorage.Maps`'e alınır; run'da sadece seçilen harita Workspace'e konur. İçinde adla aranan parçalar:
+
+| Parça | Ne yapar |
+| --- | --- |
+| `PlayerSpawn` (BasePart) | oyuncuların run başında ve dirilince konduğu yer |
+| `MobSpawn` (BasePart, birden çok) | mob doğma noktaları; oyuncudan 45..95 stud uzaktakiler seçilir. Görünmez yapın (`Transparency = 1`, `CanCollide = false`). Arena her yönünde birkaç tane olmalı |
+| `BossSpawn` (BasePart) | boss doğma noktası (isteğe bağlı) |
+| `ExitPortal` (BasePart) | Endless Night çıkış portalı (isteğe bağlı) |
+
+Yeni harita modeli gelene kadar 2. harita (`MoonlitShrine`) düz bir yer tutucu arenayla oynanır.
+
 ## Yeni ekran veya parça
 
 Kodun okuduğu her yeni parça hem bu belgeye hem ilgili controller'daki `SPEC` tablosuna eklenir. Bir parçanın adı değişirse iki taraf birlikte değişir. Aksi halde oyun yer tutucuya düşer ve konsolda uyarı görünür.
