@@ -120,6 +120,7 @@ local Onboarding = require(script.Onboarding) :: Types.OnboardingSettings
 local EndlessNight = require(script.EndlessNight) :: Types.EndlessSettings
 local Maps = require(script.Maps) :: Types.MapSettings
 local Leaderboard = require(script.Leaderboard) :: Types.LeaderboardSettings
+local ErrorLog = require(script.ErrorLog) :: Types.ErrorLogSettings
 local Achievements = require(script.Achievements) :: Types.AchievementSettings
 local Daily = require(script.Daily) :: Types.DailySettings
 
@@ -692,6 +693,7 @@ local Config = {
 	EndlessNight = EndlessNight,
 	Maps = Maps,
 	Leaderboard = Leaderboard,
+	ErrorLog = ErrorLog,
 	Achievements = Achievements,
 	Daily = Daily,
 	PlayerStats = PlayerStats,

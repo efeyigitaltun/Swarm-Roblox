@@ -228,6 +228,30 @@ export type WaveSetConfig = {
 }
 
 -- Run sonu özeti (sunucu -> istemci, RunEnded). Altın oyuncuya özel: öldüğü ana kadar kazandığı.
+-- Hata kaydı (Config/ErrorLog): sunucu ve istemci hataları toplanır, sunucular arası özet test panelinde.
+export type ErrorLogSettings = {
+	Enabled: boolean,
+	StoreName: string, -- MemoryStoreSortedMap adı (sürümlü)
+	Expiration: number, -- sn; bir hata bu kadar süre tekrar görülmezse özetten düşer
+	FlushInterval: number, -- sn; sunucu biriktirdiğini bu aralıkla özete yazar
+	MaxUnique: number, -- sunucu başına tutulan farklı hata sayısı (fazlası sayılır ama yazılmaz)
+	MaxMessageLength: number, -- mesaj bu uzunlukta kesilir
+	MaxShown: number, -- panelde gösterilen hata sayısı
+	IncludeWarnings: boolean, -- sunucu warn() çıktıları da toplanır
+	ClientBatch: number, -- istemci bir pakette en fazla bu kadar hata gönderir
+	ClientSendInterval: number, -- sn; istemci en sık bu aralıkla gönderir
+	ClientMaxPerSession: number, -- istemci oturum başına en fazla bu kadar farklı hata gönderir
+	Ignore: { string }, -- bu düz metinleri içeren mesajlar toplanmaz (Roblox'un kendi gürültüsü)
+}
+
+export type ErrorLogEntry = {
+	Kind: string, -- "Server" | "Warning" | "Client"
+	Message: string, -- sayılar "#" ile değiştirilmiş, kesilmiş
+	Source: string, -- script adı / ilk satır
+	Count: number,
+	Last: number, -- os.time()
+}
+
 export type LeaderboardSettings = {
 	StoreName: string,
 	TopCount: number,

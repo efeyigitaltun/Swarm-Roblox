@@ -30,6 +30,7 @@ local AchievementService = require(ServerScriptService.Server.Services.Achieveme
 local PartyService = require(ServerScriptService.Server.Services.PartyService)
 local LobbyService = require(ServerScriptService.Server.Services.LobbyService)
 local MapService = require(ServerScriptService.Server.Services.MapService)
+local ErrorLogService = require(ServerScriptService.Server.Services.ErrorLogService)
 local MatchService = require(ServerScriptService.Server.Services.MatchService)
 local StatService = require(ServerScriptService.Server.Services.StatService)
 local SwarmService = require(ServerScriptService.Server.Services.SwarmService)
@@ -324,6 +325,13 @@ command.OnInvoke = function(action: string, amount: number?, extra: any?): any
 			end
 		end
 		return SecurityService:GetStats()
+	elseif action == "errors" then
+		-- Hata kaydı: extra "local" = bu sunucu, yoksa ortak özet (önce birikenler yazılır).
+		ErrorLogService:Flush()
+		return {
+			Stats = ErrorLogService:GetStats(),
+			List = if extra == "local" then ErrorLogService:GetLocal() else ErrorLogService:GetGlobal(),
+		}
 	elseif action == "analytics" then
 		-- Son analitik olayları (Studio'da AnalyticsService kaydetmez; burada görülür). amount = son kaç olay.
 		local recent = Analytics.Recent

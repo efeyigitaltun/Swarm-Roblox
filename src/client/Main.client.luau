@@ -3,6 +3,7 @@
 local Controllers = script.Parent:WaitForChild("Controllers")
 
 local CONTROLLER_ORDER = {
+	"ErrorReportController", -- en önce: diğer controller'ların hatalarını da yakalasın
 	"LanguageController", -- önce dil: diğer ekranlar ilk yazılarını doğru dilde yazsın
 	"MobSyncController", -- önce ağ: diğerleri mob verisini okur
 	"UIController",
