@@ -34,7 +34,23 @@ Kurallar:
 - **Yerde altın ya da sandık yok.** Fener Işığı tonu para ve ödül anlamını sadece arayüzde taşır.
 - Yeni bir renk eklemek ekip kararıdır. Her ana rengin tablodaki ara tonları serbesttir.
 
-Not (H5 için): Nadirlik renkleri UI kitinde belirlenecek. Mythic'in rengi tehlike kırmızısıyla, Legendary'ninki Fener Işığı ile karışmamalı.
+### Nadirlik renkleri (UI)
+
+Kaynak: Figma UI kiti (esas alınan). Sadece arayüzde kullanılır: kart çerçevesi, nadirlik şeridi, item ve Soul kutuları. Ortamda kullanılmaz.
+
+| Nadirlik | Hex | `Color3.fromRGB` | Nerede |
+|---|---|---|---|
+| Common | `#9AA0A6` | 154, 160, 166 | silah, Soul |
+| Uncommon | `#5BC157` | 91, 193, 87 | **sadece Soul** |
+| Rare | `#3A7BE8` | 58, 123, 232 | silah, Soul |
+| Epic | `#B05CF0` | 176, 92, 240 | silah, Soul |
+| Legendary | `#FF8A1F` | 255, 138, 31 | silah, Soul |
+| Mythic | `#FF4FB8` | 255, 79, 184 | silah, Soul |
+
+- Silahlarda 5 nadirlik var (Uncommon yok), Soul'larda 6.
+- Mythic pembe, tehlike kırmızısından (`#D4143C`) ayrışır; Legendary turuncu, Fener Işığı'ndan (`#FFC066`) daha doygundur.
+- **İstisna:** Seri A2 kart çerçevesinde (`art/kartlar/seri-A2/`) Legendary görsel olarak altın tonda bırakıldı; UI'daki şerit ve metin rengi yine `#FF8A1F`.
+- Kart yazıları **Gotham** (Figma'da Montserrat Black). Kart görsellerinin asset ID'leri: `src/shared/Config/CardImages.luau`.
 
 ## 2. Işık (arenanın şu anki ayarı, kesin değil)
 

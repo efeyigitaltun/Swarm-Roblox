@@ -717,6 +717,312 @@
 				"Hex": "#7E3AA8",
 				"DisplayName": "İblis Moru (elit, büyü, boss faz 2)"
 			}
+		},
+		{
+			"name": "15_RarityCommon",
+			"className": "Part",
+			"properties": {
+				"Anchored": true,
+				"CanCollide": false,
+				"CanQuery": false,
+				"CanTouch": false,
+				"Size": [
+					4,
+					4,
+					1
+				],
+				"Color": [
+					0.6039215686274509,
+					0.6274509803921569,
+					0.6509803921568628
+				],
+				"Material": "SmoothPlastic",
+				"CFrame": {
+					"CFrame": {
+						"position": [
+							70,
+							2,
+							0
+						],
+						"orientation": [
+							[
+								1,
+								0,
+								0
+							],
+							[
+								0,
+								1,
+								0
+							],
+							[
+								0,
+								0,
+								1
+							]
+						]
+					}
+				}
+			},
+			"attributes": {
+				"Hex": "#9AA0A6",
+				"DisplayName": "Nadirlik Common (Sıradan; sadece UI)"
+			}
+		},
+		{
+			"name": "16_RarityUncommon",
+			"className": "Part",
+			"properties": {
+				"Anchored": true,
+				"CanCollide": false,
+				"CanQuery": false,
+				"CanTouch": false,
+				"Size": [
+					4,
+					4,
+					1
+				],
+				"Color": [
+					0.3568627450980392,
+					0.7568627450980392,
+					0.3411764705882353
+				],
+				"Material": "SmoothPlastic",
+				"CFrame": {
+					"CFrame": {
+						"position": [
+							75,
+							2,
+							0
+						],
+						"orientation": [
+							[
+								1,
+								0,
+								0
+							],
+							[
+								0,
+								1,
+								0
+							],
+							[
+								0,
+								0,
+								1
+							]
+						]
+					}
+				}
+			},
+			"attributes": {
+				"Hex": "#5BC157",
+				"DisplayName": "Nadirlik Uncommon (Yaygın, sadece Soul; sadece UI)"
+			}
+		},
+		{
+			"name": "17_RarityRare",
+			"className": "Part",
+			"properties": {
+				"Anchored": true,
+				"CanCollide": false,
+				"CanQuery": false,
+				"CanTouch": false,
+				"Size": [
+					4,
+					4,
+					1
+				],
+				"Color": [
+					0.22745098039215686,
+					0.4823529411764706,
+					0.9098039215686274
+				],
+				"Material": "SmoothPlastic",
+				"CFrame": {
+					"CFrame": {
+						"position": [
+							80,
+							2,
+							0
+						],
+						"orientation": [
+							[
+								1,
+								0,
+								0
+							],
+							[
+								0,
+								1,
+								0
+							],
+							[
+								0,
+								0,
+								1
+							]
+						]
+					}
+				}
+			},
+			"attributes": {
+				"Hex": "#3A7BE8",
+				"DisplayName": "Nadirlik Rare (Nadir; sadece UI)"
+			}
+		},
+		{
+			"name": "18_RarityEpic",
+			"className": "Part",
+			"properties": {
+				"Anchored": true,
+				"CanCollide": false,
+				"CanQuery": false,
+				"CanTouch": false,
+				"Size": [
+					4,
+					4,
+					1
+				],
+				"Color": [
+					0.6901960784313725,
+					0.3607843137254902,
+					0.9411764705882353
+				],
+				"Material": "SmoothPlastic",
+				"CFrame": {
+					"CFrame": {
+						"position": [
+							85,
+							2,
+							0
+						],
+						"orientation": [
+							[
+								1,
+								0,
+								0
+							],
+							[
+								0,
+								1,
+								0
+							],
+							[
+								0,
+								0,
+								1
+							]
+						]
+					}
+				}
+			},
+			"attributes": {
+				"Hex": "#B05CF0",
+				"DisplayName": "Nadirlik Epic (Destansı; sadece UI)"
+			}
+		},
+		{
+			"name": "19_RarityLegendary",
+			"className": "Part",
+			"properties": {
+				"Anchored": true,
+				"CanCollide": false,
+				"CanQuery": false,
+				"CanTouch": false,
+				"Size": [
+					4,
+					4,
+					1
+				],
+				"Color": [
+					1,
+					0.5411764705882353,
+					0.12156862745098039
+				],
+				"Material": "SmoothPlastic",
+				"CFrame": {
+					"CFrame": {
+						"position": [
+							90,
+							2,
+							0
+						],
+						"orientation": [
+							[
+								1,
+								0,
+								0
+							],
+							[
+								0,
+								1,
+								0
+							],
+							[
+								0,
+								0,
+								1
+							]
+						]
+					}
+				}
+			},
+			"attributes": {
+				"Hex": "#FF8A1F",
+				"DisplayName": "Nadirlik Legendary (Efsanevi; sadece UI)"
+			}
+		},
+		{
+			"name": "20_RarityMythic",
+			"className": "Part",
+			"properties": {
+				"Anchored": true,
+				"CanCollide": false,
+				"CanQuery": false,
+				"CanTouch": false,
+				"Size": [
+					4,
+					4,
+					1
+				],
+				"Color": [
+					1,
+					0.30980392156862746,
+					0.7215686274509804
+				],
+				"Material": "SmoothPlastic",
+				"CFrame": {
+					"CFrame": {
+						"position": [
+							95,
+							2,
+							0
+						],
+						"orientation": [
+							[
+								1,
+								0,
+								0
+							],
+							[
+								0,
+								1,
+								0
+							],
+							[
+								0,
+								0,
+								1
+							]
+						]
+					}
+				}
+			},
+			"attributes": {
+				"Hex": "#FF4FB8",
+				"DisplayName": "Nadirlik Mythic (Mitik; sadece UI)"
+			}
 		}
 	]
 }
