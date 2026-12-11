@@ -27,12 +27,15 @@ Kod, ekranları **adla** bulur. Yerleşim, boyut, renk, font, görsel ve animasy
 | `LevelLabel` | TextLabel | "3 lvl" |
 | `WaitingLabel` | TextLabel | kart seçtikten sonra "Diğer oyuncular seçiyor..." (görünürlüğü kodda) |
 | `TeamWaitLabel` | TextLabel | run başında diğer oyuncular beklenirken |
+| `TimerLabel` | TextLabel | run süresi "MM:SS" (kart seçerken durur) |
 
 İsteğe bağlı (varsa kod kullanır):
 
 - `HealthBarFrame/HealthFillFrame` genişliği ve `HealthLabel` ("140 / 200") yerel karakterin canından.
 - `RootFrame > UIScale`: ScreenGui'nin `DesignHeight` niteliği (PC tasarımı 1080) varsa tasarım ekran yüksekliğine ölçeklenir. Ekran `PhoneMaxHeight` (500) ve altındaysa telefon yerleşimi: parçaların `PhonePosition`, `PhoneSize`, `PhoneAnchorPoint`, `PhoneTextSize`, `PhoneVisible` nitelikleri uygulanır ve ölçek `PhoneDesignHeight`a (390) göre hesaplanır.
-- Henüz veri bağlanmayanlar (sadece görsel): `TimerFrame/TimerLabel`, `WeaponSlot_1..6` (`WeaponIcon`, `SlotLevelLabel`), `SoulAbilitiesFrame` (`PassiveFrame`, `UltiButton`, `SkillButton`, `KeyBadge`). Silah slotu içindeki seviye yazısının adı `SlotLevelLabel`; `LevelLabel` adı HUD'da tek olmalı.
+- `WeaponSlotsFrame > WeaponSlot_1..` (`WeaponIcon` ImageLabel, `SlotLevelLabel`): run'daki silahlar sırayla; boş yuvada ikon ve seviye gizli. İkon `Config/CardImages` `WeaponIcons`'tan, yoksa silahın `IconAssetId`'sinden. Silah slotu içindeki seviye yazısının adı `SlotLevelLabel`; `LevelLabel` adı HUD'da tek olmalı.
+- `SoulAbilitiesFrame > SkillButton` (`CooldownLabel` kalan saniye, `CooldownOverlay` yüksekliği kalan süre oranı): kuşanılan Soul'un yeteneği varsa görünür. Yetenek kendiliğinden çalışır, tuşu yoktur: `UltiButton`, `PassiveFrame` ve `KeyBadge`'ler gizlenir.
+- Sadece büyük harf çizen yazı tipleri (`Bangers`) için metin kodda büyük harfe çevrilir (yoksa "i" noktalı "İ" çizilir). Yeni böyle bir yazı tipi kullanılırsa `UiBuild` `CAPS_FONTS`'a eklenir.
 
 ### CardPickGui (seviye atlayınca açılır)
 
@@ -204,6 +207,10 @@ Düğümün `State` niteliği `Owned` / `Available` / `Locked`; şablon kullanı
 | `SpectateFrame/ReviveButton` | GuiButton | diriltme: taş varsa "Diril (2 taş)", yoksa "Diriltme taşı al" (satın alma penceresi; alınan taş hemen kullanılır). TextButton ise yazıyı kod koyar |
 
 İsteğe bağlı: `RewardGoldLabel` (bu run'da kazanılan altın, "+19"), `RewardTitleLabel` ("ÖDÜL"). Ölünce ekran gri olur (kod Lighting'e bir `ColorCorrectionEffect` koyar, şablon gerekmez). Ölçek/telefon yerleşimi HudGui ile aynı (`RootFrame > UIScale`, `Phone*` nitelikleri).
+
+### Lobi yer tutucuları (telefon)
+
+Kişi 3'ün şablonu olmayan lobi ekranlarında (Gacha, Ruhlar, Envanter, Pasif Ağaç, Mağaza, Silahlar, Günlük) açma düğmeleri sağ kenarda sıralanır (`UiBuild.menuSlot`); telefonda (ekran yüksekliği 500 ve altı) iki sütun olur ve zıplama tuşunun üstünde kalır. Ortadaki paneller ekrana sığacak en büyük ölçekte çizilir (`UiBuild.fitPanel`) ve açıkken diğer düğmelerin üstüne çıkar. Şablon gelince bunlar şablonun kendi yerleşimiyle değişir.
 
 ### PartyGui (sadece lobide açık)
 

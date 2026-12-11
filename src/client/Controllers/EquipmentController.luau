@@ -67,11 +67,8 @@ local entries: { GuiObject } = {}
 local state: State = { Items = {}, Equipped = {}, Chests = {}, AutoSell = nil }
 
 local function placeholder(screen: ScreenGui)
-	button("OpenButton", screen, "", {
-		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.new(1, -8, 0.3, 100), -- Ruhlar düğmesinin altında
-		Size = UDim2.fromOffset(130, 30),
-	})
+	local menuButton = button("OpenButton", screen, "", {})
+	UiBuild.menuSlot(menuButton, 3)
 	local panel = make("Frame", {
 		Name = "EquipmentFrame",
 		AnchorPoint = Vector2.new(0.5, 0.5),
@@ -82,7 +79,7 @@ local function placeholder(screen: ScreenGui)
 		Visible = false,
 	}, screen) :: Frame
 	make("UICorner", { CornerRadius = UDim.new(0, 10) }, panel)
-	UiBuild.fitHeight(panel)
+	UiBuild.fitPanel(panel)
 	local small = { TextScaled = false, TextSize = 14, Font = Enum.Font.Gotham }
 	label("TitleLabel", panel, { Position = UDim2.fromOffset(10, 8), Size = UDim2.new(1, -20, 0, 30) })
 	label("ChestsLabel", panel, {

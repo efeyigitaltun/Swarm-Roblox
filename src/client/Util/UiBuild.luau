@@ -126,6 +126,9 @@ function UiBuild.screen(
 		warn(`[UI] assets/UI/{name} bir ScreenGui olmalı ({template.ClassName}). Yer tutucu kullanılıyor.`)
 	end
 	local fromTemplate = gui ~= nil
+	if gui then
+		UiBuild.capsFonts(gui)
+	end
 	if gui == nil then
 		local built = Instance.new("ScreenGui")
 		built.Name = name
@@ -143,6 +146,37 @@ function UiBuild.screen(
 	return screen, fromTemplate
 end
 
+-- Sadece büyük harf çizen yazı tipleri (ör. Bangers) küçük "i"yi noktalı büyük harf (İ) olarak çizer:
+-- "Training" -> "TRAİNİNG". Bu yazı tipindeki metinler önceden büyük harfe çevrilir (string.upper
+-- sadece ASCII'yi çevirir, "i" -> "I"). Sadece metin değişince çalışır.
+local CAPS_FONTS = { "Bangers" }
+
+local function isCapsFont(object: TextLabel | TextButton): boolean
+	local family = object.FontFace.Family
+	for _, name in CAPS_FONTS do
+		if string.find(family, name, 1, true) then
+			return true
+		end
+	end
+	return false
+end
+
+function UiBuild.capsFonts(root: Instance)
+	for _, object in root:GetDescendants() do
+		if (object:IsA("TextLabel") or object:IsA("TextButton")) and isCapsFont(object) then
+			local target = object :: TextLabel
+			local function upper()
+				local text = string.upper(target.Text)
+				if text ~= target.Text then
+					target.Text = text
+				end
+			end
+			target:GetPropertyChangedSignal("Text"):Connect(upper)
+			upper()
+		end
+	end
+end
+
 -- Sabit metinler: yol -> Strings anahtarı. Metin her zaman Strings'ten gelir (şablondaki yazı
 -- sadece tasarım içindir). Parça yoksa ya da metin taşımıyorsa (ImageButton) atlanır.
 function UiBuild.setTexts(root: Instance, texts: { [string]: string })
@@ -152,6 +186,35 @@ function UiBuild.setTexts(root: Instance, texts: { [string]: string })
 			(target :: any).Text = Text.Get(key)
 		end
 	end
+end
+
+-- Ekran boyutu değişince (ve hemen bir kez) çağrılır. Argüman: telefon gibi kısa ekran mı.
+local PHONE_MAX_HEIGHT = 500
+
+function UiBuild.onViewport(callback: (isPhone: boolean, viewport: Vector2) -> ())
+	local camera = workspace.CurrentCamera
+	local function update()
+		local viewport = camera.ViewportSize
+		callback(viewport.Y <= PHONE_MAX_HEIGHT, viewport)
+	end
+	camera:GetPropertyChangedSignal("ViewportSize"):Connect(update)
+	update()
+end
+
+-- Lobi menüsü (yer tutucu düğmeler): sağda sırayla. PC'de tek sütun; telefonda Roblox üst çubuğunun
+-- altından başlayan iki sütun, zıplama tuşunun üstünde kalır. index 0 = altın göstergesi.
+function UiBuild.menuSlot(object: GuiObject, index: number)
+	UiBuild.onViewport(function(isPhone)
+		object.AnchorPoint = Vector2.new(1, 0)
+		if isPhone then
+			local column, row = index % 2, index // 2
+			object.Position = UDim2.new(1, -6 - column * 112, 0, 6 + row * 30)
+			object.Size = UDim2.fromOffset(108, 26)
+		else
+			object.Position = UDim2.new(1, -8, 0.3, index * 34)
+			object.Size = UDim2.fromOffset(130, 30)
+		end
+	end)
 end
 
 -- Yer tutucu çerçeveyi kısa ekranlarda (telefon) küçültür. Kişi 3'ün şablonlarına uygulanmaz;
@@ -168,6 +231,36 @@ function UiBuild.fitHeight(frame: GuiObject)
 	if camera then
 		camera:GetPropertyChangedSignal("ViewportSize"):Connect(update)
 	end
+end
+
+-- Ortadaki büyük panel (yer tutucu): ekrana sığacak en büyük ölçek (en fazla 1, en az MIN_SCALE).
+-- Telefonda yazılar okunur kalsın diye sabit tasarım yüksekliği yerine panelin kendi boyutu
+-- kullanılır. Panel açıkken ekranı diğer lobi düğmelerinin üstüne çıkar.
+local PANEL_MARGIN = 12
+
+function UiBuild.fitPanel(panel: GuiObject)
+	local scale = UiBuild.make("UIScale", { Name = "FitScale" }, panel) :: UIScale
+	local screen = panel:FindFirstAncestorOfClass("ScreenGui") :: ScreenGui
+	-- ScreenGui'nin kullanılabilir alanı (Roblox üst çubuğu düşülmüş).
+	local function update()
+		local area = screen.AbsoluteSize
+		if area.Y <= 0 then
+			return
+		end
+		local width = panel.Size.X.Offset + panel.Size.X.Scale * area.X
+		local height = panel.Size.Y.Offset + panel.Size.Y.Scale * area.Y
+		local fit = math.min(
+			(area.X - PANEL_MARGIN * 2) / math.max(width, 1),
+			(area.Y - PANEL_MARGIN * 2) / math.max(height, 1)
+		)
+		scale.Scale = math.clamp(fit, MIN_SCALE, 1)
+	end
+	screen:GetPropertyChangedSignal("AbsoluteSize"):Connect(update)
+	update()
+	panel:GetPropertyChangedSignal("Visible"):Connect(function()
+		screen.DisplayOrder = if panel.Visible then 2 else 0
+		update()
+	end)
 end
 
 -- İsteğe bağlı ölçek/yerleşim (Kişi 3 şablonu): RootFrame > UIScale tasarımı ekran yüksekliğine

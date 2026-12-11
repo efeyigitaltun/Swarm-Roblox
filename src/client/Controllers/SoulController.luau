@@ -52,11 +52,8 @@ local entries: { GuiObject } = {}
 local state: State = { Souls = {}, Slots = {}, SlotCount = 1, Equipped = nil, Shards = {} }
 
 local function placeholder(screen: ScreenGui)
-	button("OpenButton", screen, "", {
-		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.new(1, -8, 0.3, 66), -- Ruh Çağrısı düğmesinin altında
-		Size = UDim2.fromOffset(130, 30),
-	})
+	local menuButton = button("OpenButton", screen, "", {})
+	UiBuild.menuSlot(menuButton, 2)
 	local panel = make("Frame", {
 		Name = "SoulFrame",
 		AnchorPoint = Vector2.new(0.5, 0.5),
@@ -67,7 +64,7 @@ local function placeholder(screen: ScreenGui)
 		Visible = false,
 	}, screen) :: Frame
 	make("UICorner", { CornerRadius = UDim.new(0, 10) }, panel)
-	UiBuild.fitHeight(panel)
+	UiBuild.fitPanel(panel)
 	label("TitleLabel", panel, { Position = UDim2.fromOffset(10, 8), Size = UDim2.new(1, -20, 0, 32) })
 	label("SlotsLabel", panel, { Position = UDim2.fromOffset(16, 44), Size = UDim2.new(0.5, -16, 0, 22) })
 	label("ShardsLabel", panel, {
