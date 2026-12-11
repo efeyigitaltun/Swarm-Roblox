@@ -10,6 +10,8 @@
 --   Funnel "Run" (her run; oturum = run kimliği): 1 Run Started, 2 Mid Boss, 3 Main Boss, 4 Victory
 --   Custom "RunEnded" (değer = run süresi sn), "PlayerDied" (değer = run süresi sn)
 --   Economy "Gold" Source / Gameplay, sku "RunReward" (run sonu altını, bitiş bakiyesiyle)
+--   Economy "Gold" Sink / Gameplay, sku "SoulRoll" (altınla roll)
+--   Custom "SoulRoll" (değer = roll adedi; alanlar banner, ödeme, en iyi nadirlik)
 -- Alan değerleri "Ad - değer" biçiminde ve az çeşitli tutulur (dakika, dalga, mod, sonuç).
 local AnalyticsService = game:GetService("AnalyticsService")
 
@@ -111,6 +113,26 @@ function Analytics.GoldSource(player: Player, amount: number, endingBalance: num
 		AnalyticsService:LogEconomyEvent(
 			player,
 			Enum.AnalyticsEconomyFlowType.Source,
+			"Gold",
+			amount,
+			endingBalance,
+			Enum.AnalyticsEconomyTransactionType.Gameplay.Name,
+			sku,
+			fields
+		)
+	end)
+end
+
+-- Harcanan altın (amount > 0). endingBalance: işlemden SONRAKİ profil altını.
+function Analytics.GoldSink(player: Player, amount: number, endingBalance: number, sku: string, fields: Fields?)
+	if amount <= 0 then
+		return
+	end
+	record("Economy", player, `Gold -{amount} ({sku}) = {endingBalance}`, amount, fields)
+	call(function()
+		AnalyticsService:LogEconomyEvent(
+			player,
+			Enum.AnalyticsEconomyFlowType.Sink,
 			"Gold",
 			amount,
 			endingBalance,

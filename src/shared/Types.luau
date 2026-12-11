@@ -283,6 +283,29 @@ export type LobbySettings = {
 }
 
 -- Hesap / profil başlangıç değerleri (Config/Account).
+-- Soul roll (gacha) ayarları: Config/Gacha.
+export type GachaPity = {
+	Rarity: Rarity, -- bu nadirlik ya da üstü
+	Every: number, -- en geç bu kadar roll'da bir gelir (ör. 10 roll'da en az bir Epic)
+}
+export type GachaBanner = {
+	Id: string, -- "banner_standard"
+	DisplayNameKey: string,
+	-- Nadirlik ağırlıkları. Soul'u olmayan nadirlik çekilişe girmez; oranlar kalanlara göre yeniden
+	-- hesaplanır ve UI'a o yüzdeler gider (Progression/Gacha.Odds).
+	RarityWeights: { [Rarity]: number },
+	Pity: { GachaPity },
+	TicketCost: number, -- roll başına bilet (biletler Robux ürünleriyle ya da ödülle gelir)
+	GoldCost: number?, -- roll başına altın; nil = altınla roll yok
+	MultiCount: number, -- çoklu roll'da kaç roll (ör. 10)
+}
+export type GachaSettings = {
+	DefaultBanner: string,
+	Banners: { [string]: GachaBanner },
+	-- Zaten sahip olunan Soul çıkarsa o nadirliğin shard'ından bu kadar verilir.
+	DuplicateShards: { [Rarity]: number },
+}
+
 export type AccountSettings = {
 	StartingWeapons: { string }, -- yeni hesabın sahip olduğu silahlar (evrim olmayan)
 	StartingEquippedWeapon: string, -- run'a bununla girilir; StartingWeapons içinde olmalı
