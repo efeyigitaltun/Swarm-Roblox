@@ -273,6 +273,7 @@ export type LeaderboardEntry = {
 
 export type EndlessSettings = {
 	Enabled: boolean,
+	XpScale: number, -- Endless Night'ta moblardan düşen XP çarpanı (0 = XP yok, seviye atlanmaz)
 	WaveSet: string, -- Config/Waves
 	WaveLength: number,
 	CheckpointEvery: number,
@@ -355,6 +356,7 @@ export type SecuritySettings = {
 	-- Test paneli (bedava sandık, bilet, altın, parça): Studio'da herkese, yayınlanmış oyunda sadece
 	-- oyunun sahibine ve bu listedeki UserId'lere açık. Kapalı alfadan önce liste boşaltılır.
 	TesterUserIds: { number },
+	TestPanelForEveryone: boolean, -- true: test paneli herkese açık (sadece kapalı test; yayından önce false)
 	TestGrants: { Chests: number, Tickets: number, Gold: number, Shards: number, ReviveStones: number },
 }
 
@@ -376,6 +378,8 @@ export type DifficultySettings = {
 export type LobbySettings = {
 	Portals: { LobbyPortal },
 	PortalRadius: number, -- portal alanının yarıçapı (stud, XZ)
+	PortalPrompt: boolean, -- true: alana girmek yetmez, etkileşim tuşuna (ProximityPrompt "Katıl") basılır
+	PortalPromptHold: number, -- sn; tuşu basılı tutma süresi (0 = tek basış)
 	MaxPlayers: number, -- bir portaldan aynı run'a giden en fazla oyuncu (1..4)
 	MinPlayers: number, -- geri sayımın başlaması için gereken oyuncu
 	Countdown: number, -- sn; MinPlayers dolunca başlar
@@ -387,6 +391,7 @@ export type LobbySettings = {
 	PartyRequestWindow: number,
 	ResultScreenTime: number, -- run sunucusu: run bitince sonuç ekranı bu kadar sn kalır, sonra lobiye dönülür
 	ReviveShieldTime: number, -- sn; dirilen oyuncu bu süre hasar almaz (ForceField)
+	SpawnShieldTime: number, -- sn; arenaya konan oyuncu bu süre hasar almaz (harita yüklenirken)
 	ReviveWindow: number, -- sn; herkes düşünce yenilgiden önce diriltme için beklenen süre (0 = hemen biter)
 	RunSpawnName: string, -- run başında oyuncuların konduğu haritadaki parça (Kişi 3 ile sözleşme)
 }

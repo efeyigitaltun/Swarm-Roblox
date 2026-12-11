@@ -798,7 +798,7 @@
 										],
 										[
 											0,
-											600
+											760
 										]
 									]
 								}
@@ -859,7 +859,7 @@
 													0
 												],
 												[
-													0.04,
+													0.0316,
 													0
 												]
 											]
@@ -871,7 +871,7 @@
 													0
 												],
 												[
-													0.14,
+													0.1105,
 													0
 												]
 											]
@@ -906,7 +906,7 @@
 													0
 												],
 												[
-													0.195,
+													0.1539,
 													0
 												]
 											]
@@ -944,7 +944,7 @@
 													0
 												],
 												[
-													0.23,
+													0.1816,
 													0
 												]
 											]
@@ -956,7 +956,7 @@
 													0
 												],
 												[
-													0.17,
+													0.1342,
 													0
 												]
 											]
@@ -1123,7 +1123,7 @@
 													0
 												],
 												[
-													0.44,
+													0.3474,
 													0
 												]
 											]
@@ -1135,7 +1135,7 @@
 													0
 												],
 												[
-													0.42,
+													0.4079,
 													0
 												]
 											]
@@ -1146,6 +1146,94 @@
 									"children": [],
 									"attributes": {
 										"PhoneTextSize": 16
+									}
+								},
+								{
+									"name": "ReturnButton",
+									"className": "TextButton",
+									"properties": {
+										"BorderSizePixel": 0,
+										"AutoButtonColor": true,
+										"BackgroundColor3": [
+											0.5019607843137255,
+											0.11764705882352941,
+											0.08627450980392157
+										],
+										"FontFace": {
+											"Font": {
+												"family": "rbxasset://fonts/families/Nunito.json",
+												"weight": "Bold",
+												"style": "Normal"
+											}
+										},
+										"TextColor3": [
+											1,
+											0.8941176470588236,
+											0.6039215686274509
+										],
+										"TextSize": 24,
+										"Text": "",
+										"AnchorPoint": [
+											0.5,
+											0
+										],
+										"Position": {
+											"UDim2": [
+												[
+													0.5,
+													0
+												],
+												[
+													0.7737,
+													0
+												]
+											]
+										},
+										"Size": {
+											"UDim2": [
+												[
+													0.5,
+													0
+												],
+												[
+													0.0658,
+													0
+												]
+											]
+										}
+									},
+									"children": [
+										{
+											"name": "UICorner",
+											"className": "UICorner",
+											"properties": {
+												"CornerRadius": {
+													"UDim": [
+														0,
+														8
+													]
+												}
+											}
+										},
+										{
+											"name": "UIStroke",
+											"className": "UIStroke",
+											"properties": {
+												"Color": {
+													"Color3": [
+														1,
+														0.7529411764705882,
+														0.4
+													]
+												},
+												"Thickness": 2,
+												"Transparency": 0,
+												"ApplyStrokeMode": "Border"
+											}
+										}
+									],
+									"attributes": {
+										"PhoneTextSize": 14
 									}
 								},
 								{
@@ -1175,7 +1263,7 @@
 													0
 												],
 												[
-													0.88,
+													0.8579,
 													0
 												]
 											]
@@ -1187,7 +1275,7 @@
 													0
 												],
 												[
-													0.08,
+													0.0632,
 													0
 												]
 											]

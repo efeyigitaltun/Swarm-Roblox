@@ -80,6 +80,7 @@ local activeBosses: { Types.Mob } = {}
 local difficultyHealth, difficultyDamage = 1, 1
 -- Endless Night çarpanları (MatchService dalga ilerledikçe kurar; normal run'da 1).
 local endlessHealth, endlessDamage, endlessRate = 1, 1, 1
+local xpScale = 1 -- Endless Night: Config/EndlessNight XpScale (0 = XP yok)
 local directorStart = 0 -- etkin dalga tablosunun başladığı run saati (Endless Night'ta > 0)
 local publishedBossHealth = -1
 local frozenRoots: { BasePart } = {}
@@ -241,7 +242,10 @@ local function killMob(mob: Types.Mob, source: Types.DamageSource)
 	for _, callback in killedCallbacks do
 		task.spawn(callback, mob, source)
 	end
-	orbs:Spawn(mob.Position, UNITS[mob.TypeId].XpDrop)
+	local xp = UNITS[mob.TypeId].XpDrop * xpScale
+	if xp > 0 then
+		orbs:Spawn(mob.Position, xp)
+	end
 	-- Altın run sonunda MatchService'te toplanır (OnMobKilled), yerde altın yok.
 	local bossIndex = table.find(activeBosses, mob)
 	if bossIndex then
@@ -592,6 +596,9 @@ local function pickupRange(player: Player): number
 end
 
 local function onOrbCollected(orb: XpOrbs.Orb, player: Player)
+	if xpScale <= 0 then
+		return -- Endless Night başlamadan yerde kalan orb'lar da XP vermez
+	end
 	for _, callback in xpCallbacks do
 		callback(orb.Value, player)
 	end
@@ -641,8 +648,8 @@ local function tick(dt: number)
 
 		local target, targetPos, distance = nearestPlayer(mob.Position)
 		if target and targetPos then
-			if distance > SETTINGS.DespawnDistance then
-				-- Çok geride kaldı: silmek yerine oyuncunun etrafına geri al.
+			if distance > SETTINGS.DespawnDistance and bossConfig == nil then
+				-- Çok geride kaldı: silmek yerine oyuncunun etrafına geri al (boss yerinde kalır, kovalar).
 				mob.Position = spawnPosition(targetPos)
 			elseif distance <= config.HitboxRadius + SETTINGS.ContactRange and runTime >= mob.NextContactTime then
 				mob.NextContactTime = runTime + SETTINGS.ContactDamageInterval
@@ -704,6 +711,7 @@ function SwarmService.StartRun(self: typeof(SwarmService), waveSetId: string?)
 	director = WaveDirector.new(waveSetId or SETTINGS.DefaultWaveSet)
 	directorStart = 0
 	endlessHealth, endlessDamage, endlessRate = 1, 1, 1
+	xpScale = 1
 	wavesStopped = false
 	runTime = 0
 	shownRunTime = 0
@@ -766,6 +774,11 @@ end
 -- Endless Night çarpanları: mob canı (yeni doğanlar), oyuncuya gelen hasar, doğuş hızı.
 function SwarmService.SetEndlessScale(_self: typeof(SwarmService), health: number, damage: number, rate: number)
 	endlessHealth, endlessDamage, endlessRate = health, damage, rate
+end
+
+-- XP çarpanı (moblardan düşen XP); 0 = XP yok. Run başında 1'e döner.
+function SwarmService.SetXpScale(_self: typeof(SwarmService), scale: number)
+	xpScale = math.max(scale, 0)
 end
 
 -- Oyuncuyu ölmeden run'dan çıkarır (Endless Night çıkış portalı): izleyici olur, ölüm sayılmaz.

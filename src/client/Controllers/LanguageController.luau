@@ -34,7 +34,42 @@ local function renderWorldLabel(label: TextLabel)
 	end
 end
 
+-- Lobideki ProximityPrompt'lar (portal "Katıl"): sunucu "ActionKey" / "ObjectKey" yazar.
+local worldPrompts: { [ProximityPrompt]: boolean } = {}
+
+local function renderPrompt(prompt: ProximityPrompt)
+	local action = prompt:GetAttribute("ActionKey")
+	local object = prompt:GetAttribute("ObjectKey")
+	if type(action) == "string" then
+		prompt.ActionText = Text.Get(action)
+	end
+	if type(object) == "string" then
+		prompt.ObjectText = Text.Get(object)
+	end
+end
+
+local function watchPrompt(prompt: ProximityPrompt)
+	if worldPrompts[prompt] then
+		return
+	end
+	worldPrompts[prompt] = true
+	prompt.Destroying:Once(function()
+		worldPrompts[prompt] = nil
+	end)
+	prompt:GetAttributeChangedSignal("ActionKey"):Connect(function()
+		renderPrompt(prompt)
+	end)
+	prompt:GetAttributeChangedSignal("ObjectKey"):Connect(function()
+		renderPrompt(prompt)
+	end)
+	renderPrompt(prompt)
+end
+
 local function watchWorldLabel(object: Instance)
+	if object:IsA("ProximityPrompt") then
+		watchPrompt(object)
+		return
+	end
 	if not object:IsA("TextLabel") or worldLabels[object] then
 		return
 	end
@@ -75,6 +110,9 @@ function LanguageController:Init()
 	Text.OnChanged(function()
 		for label in worldLabels do
 			renderWorldLabel(label)
+		end
+		for prompt in worldPrompts do
+			renderPrompt(prompt)
 		end
 	end)
 	task.spawn(function()
