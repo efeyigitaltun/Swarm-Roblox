@@ -451,6 +451,12 @@ local function onProjectileEarlyEnd(p: ProjectileSystem.Projectile)
 	ProjectileReplicator.OnEnd(p.Id)
 end
 
+-- Sekme: istemcide eski parça biter, sekme noktasından yeni yöne yeni bir parça çizilir.
+local function onProjectileBounce(p: ProjectileSystem.Projectile, oldId: number)
+	ProjectileReplicator.OnEnd(oldId)
+	ProjectileReplicator.OnSpawn(p.Id, p.VisualId, Vector3.new(p.X, p.Y, p.Z), p.DirX, p.DirZ, p.Speed, p.Remaining)
+end
+
 -- Oyuncunun silah listesi; ilk kez istenince kuşandığı silahla (profil, MatchService verir)
 -- başlar. Verilemezse Config.Swarm.DefaultWeapon.
 local function startingWeapon(player: Player): string
@@ -574,7 +580,7 @@ local function tick(dt: number)
 
 	-- Önce uçan mermiler ilerler, sonra silahlar yeni mermi atar (yeni mermi istemcideki gibi
 	-- çıkış noktasından başlasın).
-	projectiles:Step(dt, ctx.FindMobsInRadius, onProjectileHit, onProjectileEarlyEnd)
+	projectiles:Step(dt, ctx.FindMobsInRadius, onProjectileHit, onProjectileEarlyEnd, onProjectileBounce)
 	tickWeapons(dt)
 	tickSouls(dt)
 	-- XP en son: seviye atlatırsa duraklama bir sonraki tick'ten itibaren geçerli.
