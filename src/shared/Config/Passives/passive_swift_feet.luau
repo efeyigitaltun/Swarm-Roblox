@@ -7,7 +7,6 @@ local config: Types.PassiveCardConfig = {
 	DisplayNameKey = "Passive.SwiftFeet.Name",
 	DescriptionKey = "Passive.SwiftFeet.Desc",
 	IconAssetId = "rbxassetid://0",
-	MaxLevel = 5,
 	StatPerLevel = { MoveSpeed = 0.06, AttackSpeed = 0.04 },
 }
 

@@ -77,7 +77,7 @@ export type PassiveCardConfig = {
 	DisplayNameKey: string,
 	DescriptionKey: string,
 	IconAssetId: string,
-	MaxLevel: number,
+	MaxLevel: number?, -- yoksa sınırsız (statların tavanı yine StatRules'tan gelir)
 	-- Seviye başına eklenen bonus. Seviye 3 = 3 x StatPerLevel.
 	StatPerLevel: StatBonuses,
 }
@@ -314,6 +314,7 @@ export type SwarmSettings = {
 	-- Mermiler
 	MaxProjectiles: number, -- sunucuda aynı anda uçan en fazla mermi (havuz boyutu)
 	DefaultWeapon: string, -- profilde kuşanılmış silah yoksa run başında verilen silah
+	MainBossStopsWaves: boolean, -- true: ana boss gelince yeni dalga mobu doğmaz (sahadakiler kalır)
 	PlayerScaling: PlayerScaling,
 }
 
@@ -340,6 +341,9 @@ export type ProgressionSettings = {
 	PickTimeout: number, -- saniye; seçmeyen oyuncuya rastgele kart
 	CardOptions: number, -- seviye başına sunulan kart sayısı
 	MaxWeapons: number, -- run'da aynı anda taşınabilecek silah
+	-- Bir silahın ulaşabileceği en yüksek seviye. Evrimi olan silahta: aslının MaxLevel'i + evriminin MaxLevel'i - 1
+	-- (evrimin 1. seviyesi evrim adımıdır; ör. kunai 1-5, evrim, fırtına 6-10).
+	WeaponMaxLevel: number,
 	MaxPassives: number, -- run'da aynı anda taşınabilecek pasif kart
 	MaxOrbs: number, -- yerdeki en fazla XP orb'u (dolunca değer var olan orb'a eklenir)
 	-- Kart nadirliği: taban ağırlıklar ve nadirliğin pasif kart bonusuna çarpanı

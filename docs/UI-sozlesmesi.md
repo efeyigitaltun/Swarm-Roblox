@@ -52,6 +52,12 @@ Kart sayısı `Config/Progression` `CardOptions` kadardır, şu an 3.
 | --- | --- | --- |
 | `NoticeLabel` | TextLabel | kısa bildirim (ör. "Zor kilitli: önce Normal modunu bitirin"); 3 sn görünür |
 
+### GoldGui (her zaman açık)
+
+| Parça | Sınıf | Kod ne yapar |
+| --- | --- | --- |
+| `GoldLabel` | TextLabel | lobide "Altın: 1460" (profil), run'da "Altın: +24" (bu run'da toplanan, zorluk çarpanıyla) |
+
 ### RunGui (sadece run'da açık)
 
 | Parça | Sınıf | Kod ne yapar |

@@ -36,6 +36,7 @@ local strings: { [string]: string } = {
 	["Card.Passive"] = "Seviye {0}",
 	-- Arayüz
 	["UI.Hud.Level"] = "Seviye {0}",
+	["UI.Hud.Gold"] = "Altın: {0}",
 	["UI.CardPick.Title"] = "Seviye atladınız! Bir kart seçin",
 	["UI.CardPick.Timer"] = "{0} sn",
 	["UI.CardPick.Waiting"] = "Diğer oyuncular seçiyor...",

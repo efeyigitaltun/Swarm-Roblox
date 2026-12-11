@@ -104,12 +104,22 @@ local function onPlayerAdded(player: Player)
 	print(
 		`[Data] {keyOf(player.UserId)} yüklendi (oturum {profile.SessionLoadCount}, şema v{profile.Data.SchemaVersion})`
 	)
+	DataService:PublishGold(player)
 	for _, callback in loadedCallbacks do
 		task.spawn(callback, player, profile.Data)
 	end
 end
 
 -- Herkese açık API -------------------------------------------------------------------------
+
+-- Altın bakiyesini istemciye gösterir (oyuncunun "Gold" niteliği; sadece gösterim, sunucu bunu okumaz).
+-- Gold'u değiştiren servis değişiklikten sonra çağırır.
+function DataService.PublishGold(_self: typeof(DataService), player: Player)
+	local profile = profiles[player]
+	if profile then
+		player:SetAttribute("Gold", profile.Data.Gold)
+	end
+end
 
 -- Yüklenmiş profil verisi; yüklenmediyse nil. Dönen tabloyu değiştirmek kaydedilir.
 -- Para/ödül gibi değişiklikleri yapan servis değeri sunucuda hesaplar (istemciden asla).

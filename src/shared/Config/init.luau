@@ -57,7 +57,7 @@ local function validateSoul(s: Types.SoulConfig)
 end
 
 local function validatePassive(p: Types.PassiveCardConfig)
-	if p.MaxLevel < 1 then
+	if p.MaxLevel and p.MaxLevel < 1 then
 		fail(p.Id, "MaxLevel en az 1 olmalı")
 	end
 	if next(p.StatPerLevel) == nil then
@@ -116,6 +116,18 @@ for _, w in Weapons do
 	end
 	if w.EvolvesInto and Weapons[w.EvolvesInto] and not Weapons[w.EvolvesInto].IsEvolution then
 		fail(w.Id, `EvolvesInto "{w.EvolvesInto}" silahında IsEvolution = true olmalı`)
+	end
+	-- Toplam seviye WeaponMaxLevel'i geçemez. Evrimin 1. seviyesi evrim adımıdır (numara almaz),
+	-- 2. seviyesi aslının MaxLevel'inden sonraki numaradır: kunai 5 + fırtına 6 - 1 = 10.
+	local total = w.MaxLevel
+	if w.EvolvesInto and Weapons[w.EvolvesInto] then
+		total += Weapons[w.EvolvesInto].MaxLevel - 1
+	end
+	if not w.IsEvolution and total > Progression.WeaponMaxLevel then
+		fail(
+			w.Id,
+			`toplam seviye ({total}, evrim dahil) Progression.WeaponMaxLevel'ı ({Progression.WeaponMaxLevel}) geçiyor`
+		)
 	end
 end
 for _, p in Passives do

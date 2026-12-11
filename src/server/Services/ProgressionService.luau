@@ -126,7 +126,7 @@ local function buildOffer(player: Player): { Types.CardOption }
 			continue -- statları tavanda: kart işe yaramaz, havuzdan çıkar
 		end
 		if passive then
-			if passive.Level < config.MaxLevel then
+			if passive.Level < (config.MaxLevel or math.huge) then
 				table.insert(candidates, { Kind = "Passive", Id = id, Level = passive.Level + 1 })
 			end
 		elseif state.PassiveCount < SETTINGS.MaxPassives then
