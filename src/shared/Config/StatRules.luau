@@ -8,11 +8,11 @@ local rules: Types.StatRules = {
 	Caps = {
 		DamageReduction = 0.5, -- en fazla %50 hasar azaltma
 		CritChance = 1, -- %100
-		AttackSpeed = 2, -- +%200
-		MoveSpeed = 1, -- +%100
+		AttackSpeed = 1.5, -- +%150 (plan F1-6)
+		MoveSpeed = 0.8, -- +%80 (plan F1-6)
 		ProjectileCount = 5, -- +5 mermi
 		Area = 2, -- +%200 alan
-		PickupRange = 40, -- stud
+		PickupRange = 32, -- stud: taban 8 + %300 (plan F1-6)
 		Luck = 3,
 	},
 	Floors = {
@@ -26,6 +26,8 @@ local rules: Types.StatRules = {
 		PickupRange = 0,
 		ProjectileCount = 0,
 		Area = -0.9,
+		HealthRegen = 0,
+		XpGain = 0,
 	},
 	BaseWalkSpeed = 16,
 }

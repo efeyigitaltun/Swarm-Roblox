@@ -6,6 +6,7 @@ return {
 	["Difficulty.Hard.Name"] = "Zor",
 	["Difficulty.Insane.Name"] = "Çılgın",
 	["Rarity.Common"] = "Sıradan",
+	["Rarity.Uncommon"] = "Sıra dışı",
 	["Rarity.Rare"] = "Nadir",
 	["Rarity.Epic"] = "Epik",
 	["Rarity.Legendary"] = "Efsanevi",
