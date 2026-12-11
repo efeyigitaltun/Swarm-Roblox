@@ -99,7 +99,7 @@ command.OnInvoke = function(action: string, amount: number?, extra: any?): any
 	elseif action == "perf" then
 		return SwarmService:TakePerf()
 	elseif action == "give" then
-		-- ServerStorage.SwarmDebugCommand:Invoke("give", 1, "weapon_spirit_pulse") -> ilk oyuncuya seviye 1
+		-- ServerStorage.SwarmDebugCommand:Invoke("give", 1, "weapon_shuriken") -> ilk oyuncuya seviye 1
 		local player = game:GetService("Players"):GetPlayers()[1]
 		if player and type(extra) == "string" then
 			SwarmService:GiveWeapon(player, extra, amount)

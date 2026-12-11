@@ -60,6 +60,11 @@ export type WeaponLevel = {
 	WanderRadius: number?, -- bulutların oyuncu çevresinde dolaştığı alanın yarıçapı (stud)
 	CloudSpeed: number?, -- bulutların dolaşma hızı (stud/sn)
 	Angle: number?, -- yay vuruşunun açısı (derece, oyuncunun baktığı yöne ortalı); 360 = her yön
+	Bounces: number?, -- mermi vurduktan sonra kaç kez sekebilir; -1 = Duration dolana kadar sınırsız
+	BounceRange: number?, -- sekme hedefi arama yarıçapı (stud)
+	BounceDamageMultiplier: number?, -- her sekmede hasar bununla çarpılır (yoksa 1 = azalmaz)
+	Duration: number?, -- merminin en uzun ömrü (sn)
+	MaxActive: number?, -- Duration'lı silahlarda aynı anda en fazla kaç atış uçabilir (yoksa 1)
 }
 
 export type WeaponConfig = {
@@ -507,6 +512,10 @@ export type ProjectileSpec = {
 	Damage: number, -- TABAN hasar; Damage statı ve krit vuruşta DealDamage'de uygulanır
 	HitRadius: number, -- merminin yarıçapı; mobun HitboxRadius'una eklenir
 	VisualId: string, -- istemcinin çizeceği görsel (Assets/Projectiles/<VisualId>)
+	Bounces: number?, -- delme hakkı bitince en yakın vurulmamış moba kaç kez seker (math.huge = süre dolana kadar)
+	BounceRange: number?, -- sekme hedefi arama yarıçapı (stud); sekmeden sonraki uçuş menzili de bu
+	BounceDamageMultiplier: number?, -- her sekmede hasar bununla çarpılır (0.85 = sekme başı %15 düşüş; yoksa 1)
+	Lifetime: number?, -- saniye; dolunca mermi biter (yoksa sadece menzil bitirir)
 }
 
 -- Sadece görsel efekt (alan vuruşu, patlama). Oyun mantığı yok.
