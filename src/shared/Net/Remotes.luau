@@ -30,6 +30,9 @@ local DEFINITIONS: { [string]: "RemoteEvent" | "UnreliableRemoteEvent" } = {
 	TreeState = "RemoteEvent", -- sunucu -> istemci: açılmış düğümler, etkin silah ve Soul yuvası
 	ShopRequest = "RemoteEvent", -- istemci -> sunucu: (ürün ya da Game Pass Key'i) satın alma penceresini aç
 	ShopState = "RemoteEvent", -- sunucu -> istemci: alınan ürün sayıları, diriltme taşı, sahip olunan pass'ler
+	WeaponRequest = "RemoteEvent", -- istemci -> sunucu: ("Equip", silah ID'si) lobide başlangıç silahını kuşan
+	TutorialRequest = "RemoteEvent", -- istemci -> sunucu: "FreeRoll" | "GoPortal" | "Skip" (yeni oyuncu rehberi)
+	TutorialState = "RemoteEvent", -- sunucu -> istemci: rehber adımı, sahip olunan ve kuşanılan silah
 	TestGrant = "RemoteEvent", -- istemci -> sunucu: ("Chests" | "Tickets" | "Gold" | "Shards" | "ReviveStones"), sadece test edenler
 }
 
@@ -79,6 +82,9 @@ return {
 	ShopRequest = get("ShopRequest") :: RemoteEvent,
 	ShopState = get("ShopState") :: RemoteEvent,
 	TestGrant = get("TestGrant") :: RemoteEvent,
+	WeaponRequest = get("WeaponRequest") :: RemoteEvent,
+	TutorialRequest = get("TutorialRequest") :: RemoteEvent,
+	TutorialState = get("TutorialState") :: RemoteEvent,
 	TreeRequest = get("TreeRequest") :: RemoteEvent,
 	TreeState = get("TreeState") :: RemoteEvent,
 }

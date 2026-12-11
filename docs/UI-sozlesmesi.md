@@ -228,6 +228,32 @@ Düğümün `State` niteliği `Owned` / `Available` / `Locked`; şablon kullanı
 - `PlayerListFrame` içinde `EntryButton` (TextButton) varsa, her oyuncu için o kopyalanır; yoksa düz düğme çizilir.
 - Düğmelerin eklenmesini istediğiniz yer `EntriesFrame` adlı bir çerçeveyse kod oraya ekler (ör. `ScrollingFrame` içinde `UIListLayout` ile).
 
+### WeaponGui (sadece lobide açık)
+
+Run'a girilen başlangıç silahını seçme. Controller: `OnboardingController`.
+
+| Parça | Sınıf | Ne yapar |
+| --- | --- | --- |
+| `OpenButton` | GuiButton | paneli aç/kapat |
+| `WeaponFrame` | GuiObject | panel |
+| `WeaponFrame/TitleLabel` | TextLabel | başlık |
+| `WeaponFrame/ListFrame` | GuiObject | her silah için bir düğme eklenir (`UIListLayout` önerilir) |
+| `WeaponFrame/CloseButton` | GuiButton | kapat |
+
+İsteğe bağlı: `ListFrame` içinde `WeaponTemplate` (GuiButton, içinde isteğe bağlı `NameLabel`) varsa her silah için kopyalanır. Kuşanılan silahın düğmesi vurgulanır.
+
+### TutorialGui (sadece lobide, rehber bitene kadar)
+
+Yeni oyuncu rehberi: silah kuş, bedava roll, kısa Easy run, chest aç. Controller: `OnboardingController`.
+
+| Parça | Sınıf | Ne yapar |
+| --- | --- | --- |
+| `TutorialFrame` | GuiObject | panel |
+| `TutorialFrame/StepLabel` | TextLabel | "Getting started 2/4" |
+| `TutorialFrame/HintLabel` | TextLabel | adımın açıklaması (bedava roll sonucu da burada) |
+| `TutorialFrame/ActionButton` | GuiButton | adımın düğmesi: silah seç, bedava roll, portala git, envanteri aç |
+| `TutorialFrame/SkipButton` | GuiButton | rehberi geç |
+
 ## Yeni ekran veya parça
 
 Kodun okuduğu her yeni parça hem bu belgeye hem ilgili controller'daki `SPEC` tablosuna eklenir. Bir parçanın adı değişirse iki taraf birlikte değişir. Aksi halde oyun yer tutucuya düşer ve konsolda uyarı görünür.

@@ -152,8 +152,11 @@ local function showResult(summary: any)
 		return
 	end
 	lastSummary = summary
-	local victory = summary.Result == "Victory"
-	resultTitle.Text = Text.Get(if victory then "UI.Run.Victory" else "UI.Run.Defeat")
+	-- Complete: yeni oyuncu rehberinin kısa ilk run'ı süresinde bitti (başarı sayılır).
+	local victory = summary.Result == "Victory" or summary.Result == "Complete"
+	resultTitle.Text = Text.Get(
+		if summary.Result == "Complete" then "UI.Run.Complete" elseif victory then "UI.Run.Victory" else "UI.Run.Defeat"
+	)
 	resultTitle.TextColor3 = if victory then Color3.fromRGB(255, 215, 90) else Color3.fromRGB(230, 90, 90)
 	local lines = {
 		Text.Format("UI.Run.Difficulty", difficultyName(summary.Difficulty)),

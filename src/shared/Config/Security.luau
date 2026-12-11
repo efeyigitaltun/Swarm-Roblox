@@ -15,6 +15,8 @@ local settings: Types.SecuritySettings = {
 		ShopRequest = { Rate = 2, Burst = 4 }, -- satın alma penceresi
 		TestGrant = { Rate = 2, Burst = 4 }, -- test paneli (sadece test edenler)
 		TreeRequest = { Rate = 4, Burst = 8 }, -- pasif ağaçta düğüm açma
+		WeaponRequest = { Rate = 3, Burst = 6 }, -- lobide silah kuşanma
+		TutorialRequest = { Rate = 2, Burst = 4 }, -- rehber düğmeleri (bedava roll, portala git, geç)
 	},
 	ViolationWindow = 60,
 	KickAfterViolations = 300,

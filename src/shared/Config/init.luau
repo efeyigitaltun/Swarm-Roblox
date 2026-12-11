@@ -116,6 +116,7 @@ local Chests = require(script.Chests) :: Types.ChestSettings
 local Equipment = require(script.Equipment) :: Types.EquipmentSettings
 local PassiveTree = require(script.PassiveTree) :: Types.PassiveTreeSettings
 local Shop = require(script.Shop) :: Types.ShopSettings
+local Onboarding = require(script.Onboarding) :: Types.OnboardingSettings
 
 for _, w in Weapons do
 	validateWeapon(w)
@@ -508,6 +509,30 @@ if Lobby.ResultScreenTime < 0 then
 	fail("Lobby", "ResultScreenTime 0 veya büyük olmalı")
 end
 
+-- Yeni oyuncu rehberi.
+if Gacha.Banners[Onboarding.FreeRollBanner] == nil then
+	fail("Onboarding", `FreeRollBanner: bilinmeyen banner "{Onboarding.FreeRollBanner}"`)
+end
+if Chests.Types[Onboarding.FirstRunChest] == nil then
+	fail("Onboarding", `FirstRunChest: bilinmeyen chest "{Onboarding.FirstRunChest}"`)
+end
+if Onboarding.FirstRunTime <= 0 then
+	fail("Onboarding", "FirstRunTime 0'dan büyük olmalı")
+end
+do
+	local found = false
+	for _, mode in Difficulty.Modes do
+		found = found or mode.Id == Onboarding.FirstRunDifficulty
+	end
+	local portal = false
+	for _, entry in Lobby.Portals do
+		portal = portal or entry.Difficulty == Onboarding.FirstRunDifficulty
+	end
+	if not found or not portal then
+		fail("Onboarding", `FirstRunDifficulty "{Onboarding.FirstRunDifficulty}" bir zorluk ve bir portal olmalı`)
+	end
+end
+
 -- Motorun mob ve bossları aynı yoldan işlemesi için ortak tablo (ID'ler öneklerinden dolayı çakışmaz).
 local Units = table.clone(Mobs) :: { [string]: Types.UnitConfig }
 for id, b in Bosses do
@@ -536,6 +561,7 @@ local Config = {
 	Security = Security,
 	Gacha = Gacha,
 	Chests = Chests,
+	Onboarding = Onboarding,
 	PlayerStats = PlayerStats,
 }
 
