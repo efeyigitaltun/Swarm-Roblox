@@ -43,6 +43,15 @@ local Migrations: { [number]: Step } = {
 			profile.Pity = {}
 		end
 	end,
+	-- v5 -> v6: Soul slotları. Kuşanılmış bir Soul varsa ilk slota konur.
+	[5] = function(profile)
+		if type(profile.SoulSlots) ~= "table" then
+			profile.SoulSlots = {}
+			if type(profile.EquippedSoul) == "string" then
+				table.insert(profile.SoulSlots, profile.EquippedSoul)
+			end
+		end
+	end,
 }
 
 -- Profili yerinde günceller. steps/target sadece test içindir (varsayılan: gerçek adımlar ve
