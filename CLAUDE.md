@@ -85,7 +85,7 @@ Her içerik klasöründe bir `_Template.luau` vardır. Yeni içerik bu şablon k
 - **Script uzantıları**: `.server.luau` (Script), `.client.luau` (LocalScript), `.luau` (ModuleScript). `.lua` kullanılmaz.
 - **Model içi Instance adları** (Kişi 3 ile sözleşme): kök Part `Root`, vuruş alanı `Hitbox`, tutma noktası `Handle`, efekt bağlantısı `VfxAttachment`. Model adı Config'teki `ModelName` ile aynıdır. Mob modelleri `assets/Mobs/<ModelName>` altında durur, pivotu ayak hizasındadır; model yoksa istemci yer tutucu top çizer.
 - **UI adları**: ScreenGui `XxxGui` (`HudGui`, `CardPickGui`), çerçeve `XxxFrame`, buton `XxxButton`, metin `XxxLabel`. Kod UI'ya bu adlarla erişir. Kişi 3'ün ekranları `assets/UI/<ScreenGui adı>` altında durur; istemci şablonu kopyalar, sözleşmedeki bir parça eksikse yer tutucuya düşer ve `[UI] ...` uyarısı yazar. Her ekranın parça listesi: `docs/UI-sozlesmesi.md` (koddaki `SPEC` tablolarıyla aynı tutulur).
-- **Lokalizasyon anahtarları**: `Tip.Ad.Alan` (`Weapon.Kunai.Name`). Görünen metin koda gömülmez; `src/shared/Localization/Strings.luau`'ya eklenir, kod `Text.Get(anahtar)` ile okur. Yeni silah/kart eklerken metnini de ekleyin.
+- **Lokalizasyon anahtarları**: `Tip.Ad.Alan` (`Weapon.Kunai.Name`). Görünen metin koda gömülmez; `src/shared/Localization/Strings/` altındaki türüne uygun dosyaya eklenir (Weapons, Passives, Souls, Bosses, Game, UI), kod `Text.Get(anahtar)` ile okur. Yeni silah/kart eklerken metnini de ekleyin.
 
 ## Mimari kurallar (pazarlık yok)
 
