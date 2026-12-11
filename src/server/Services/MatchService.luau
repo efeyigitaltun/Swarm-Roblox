@@ -159,6 +159,27 @@ local function clearDefeatTimer()
 	ReplicatedStorage:SetAttribute("DefeatAt", nil)
 end
 
+-- Run arenasındaki doğma noktası (Config/Lobby RunSpawnName). Sadece run başında ve dirilmede aranır.
+local function findRunSpawn(): BasePart?
+	local spawnPart = workspace:FindFirstChild(SETTINGS.RunSpawnName, true)
+	return if spawnPart and spawnPart:IsA("BasePart") then spawnPart else nil
+end
+
+-- Oyuncuyu arenaya koyar; oyuncular yan yana dizilir. Harita yoksa eski yer (dünya merkezi).
+local function moveToArena(player: Player, index: number)
+	local character = player.Character
+	if character == nil then
+		return
+	end
+	local spawnPart = findRunSpawn()
+	local offset = (index - 1) * 4 - 6
+	local target = if spawnPart
+		then CFrame.new(spawnPart.Position + Vector3.new(offset, spawnPart.Size.Y / 2 + 3, 0))
+		else CFrame.new(offset, 4, 0)
+	SecurityService:AllowTeleport(player)
+	character:PivotTo(target)
+end
+
 local function startRun()
 	waitToken += 1
 	clearDefeatTimer()
@@ -192,10 +213,16 @@ local function startRun()
 		end
 		-- Run'da ölen yeniden doğmaz (izleyici olur); karakteri diriltme yükler.
 		Players.CharacterAutoLoads = false
-		-- Henüz karakteri yüklenmemiş (yeni katılmış) oyuncular otomatik yüklenmeyecek: elle yükle.
-		for _, player in Players:GetPlayers() do
+		-- Herkes arenaya. Henüz karakteri yüklenmemiş (yeni katılmış) oyuncular otomatik
+		-- yüklenmeyecek: elle yükle, sonra arenaya koy.
+		for i, player in Players:GetPlayers() do
 			if player.Character == nil then
-				task.spawn(player.LoadCharacter, player)
+				task.spawn(function()
+					player:LoadCharacter()
+					moveToArena(player, i)
+				end)
+			else
+				moveToArena(player, i)
 			end
 		end
 		SwarmService:StartRun()
@@ -472,17 +499,18 @@ function MatchService.BeginLocalRun(_self: typeof(MatchService), players: { Play
 	requestedDifficulty = difficultyId
 	ServerRole.Set("Run")
 	for i, player in players do
-		local character = player.Character
-		if character then
-			SecurityService:AllowTeleport(player)
-			character:PivotTo(CFrame.new((i - 1) * 4 - 6, 4, 0))
-		end
+		moveToArena(player, i)
 	end
 	startRun()
 end
 
 function MatchService:Init()
 	publish(false)
+	-- Arenadaki doğma noktası lobide oyuncu doğurmasın: run'da oyuncuları kod oraya koyar.
+	local spawnPart = findRunSpawn()
+	if spawnPart and spawnPart:IsA("SpawnLocation") then
+		spawnPart.Enabled = false
+	end
 end
 
 -- Diriltme (iş planı F3-8): oyuncuyu run'a geri alır, yaşayan bir takım arkadaşının yanında doğurur.
@@ -508,6 +536,10 @@ local function revive(player: Player): boolean
 		anchor = if oldRoot and oldRoot:IsA("BasePart")
 			then oldRoot.CFrame * CFrame.new(-4, 0, 0)
 			else CFrame.new(-4, 4, 0)
+		local spawnPart = findRunSpawn()
+		if oldRoot == nil and spawnPart then
+			anchor = CFrame.new(spawnPart.Position + Vector3.new(-4, spawnPart.Size.Y / 2 + 3, 0))
+		end
 	end
 	reviving[player] = true
 	SwarmService:Revive(player)
@@ -619,6 +651,7 @@ function MatchService:Start()
 	Players.PlayerAdded:Connect(function(player)
 		if active and SwarmService.Running and not Players.CharacterAutoLoads then
 			player:LoadCharacter()
+			moveToArena(player, #Players:GetPlayers())
 		end
 	end)
 	RunService.Heartbeat:Connect(function()
