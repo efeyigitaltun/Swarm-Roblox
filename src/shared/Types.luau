@@ -316,8 +316,10 @@ export type ChestType = {
 	Weight: number, -- çekilme ağırlığı (oransal)
 }
 export type ChestSettings = {
-	Sources: { RunEnd: number, MidBoss: number, MainBoss: number }, -- chest puanı (zorlukla çarpılır)
+	RoundLength: number, -- sn; run bu uzunlukta raundlara bölünür
+	Sources: { Round: number, MidBoss: number, MainBoss: number }, -- chest puanı (zorlukla çarpılır)
 	Types: { [string]: ChestType },
+	FirstRoundChest: string, -- ilk raundu tamamlayamayana verilen garanti chest tipi
 }
 
 export type AccountSettings = {

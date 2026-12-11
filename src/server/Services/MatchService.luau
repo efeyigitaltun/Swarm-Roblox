@@ -62,6 +62,8 @@ local requestedDifficulty: string? = nil -- Studio benzetimi (BeginLocalRun)
 local difficulty: Types.DifficultyMode = Difficulty.Get(Difficulty.DEFAULT) :: Types.DifficultyMode
 local recipients: { Player } = {} -- her öldürmede yeniden doldurulur
 local chestRandom = Random.new()
+local roundsDone = 0 -- bu run'da tamamlanan raund (Config.Chests.RoundLength)
+local firstRoundDone: { [Player]: boolean } = {} -- ilk raund chest puanını alan oyuncular
 local runId = "" -- analitik funnel oturumu (her run'da yeni)
 local runFunnelStep: { [Player]: number } = {} -- oyuncunun bu run'da ulaştığı Run funnel adımı
 
@@ -163,6 +165,8 @@ local function startRun()
 		ended = false
 		kills = 0
 		ledger:Clear()
+		roundsDone = 0
+		table.clear(firstRoundDone)
 		for _, player in Players:GetPlayers() do
 			player:SetAttribute("RunGold", 0)
 		end
@@ -220,10 +224,27 @@ local function returnToLobby()
 	end
 end
 
+-- Tamamlanan raundların chest puanını o an run'da olanlara yazar.
+local function creditRounds()
+	local done = math.floor(SwarmService:GetRunTime() / Config.Chests.RoundLength)
+	while roundsDone < done do
+		roundsDone += 1
+		table.clear(recipients)
+		for _, player in Players:GetPlayers() do
+			if SwarmService:IsInRun(player) then
+				table.insert(recipients, player)
+				firstRoundDone[player] = true
+			end
+		end
+		ledger:Credit("Chests", Config.Chests.Sources.Round, recipients)
+	end
+end
+
 local function endRun(result: "Victory" | "Defeat")
 	if ended or not SwarmService.Running then
 		return
 	end
+	creditRounds() -- run tam raund sınırında bittiyse o raund da sayılır
 	ended = true
 	local time = SwarmService:GetRunTime()
 	local runState = ReplicatedStorage:FindFirstChild("RunState")
@@ -232,8 +253,6 @@ local function endRun(result: "Victory" | "Defeat")
 	print(`[Match] Run bitti: {result}, {math.floor(time)} sn, {kills} öldürme`)
 
 	local nextId = if result == "Victory" then Difficulty.NextOf(difficulty.Id) else nil
-	-- Run sonu chest'i herkese (yenilgide ve ölüyken de): ilk run ölümle bitse bile en az 1 chest.
-	ledger:Credit("Chests", Config.Chests.Sources.RunEnd, Players:GetPlayers())
 	for _, player in Players:GetPlayers() do
 		local rewards = ledger:Take(player)
 		local gold = math.floor((rewards.Gold or 0) * difficulty.Gold + 0.5)
@@ -242,6 +261,12 @@ local function endRun(result: "Victory" | "Defeat")
 		for _ = 1, chestCount do
 			local id = Chests.Roll(chestRandom)
 			chests[id] = (chests[id] or 0) + 1
+		end
+		-- İlk raundu tamamlayamayan da en az 1 chest alır (sadece ilk raund için).
+		if not firstRoundDone[player] then
+			local id = Config.Chests.FirstRoundChest
+			chests[id] = (chests[id] or 0) + 1
+			chestCount += 1
 		end
 		local data = DataService:GetData(player)
 		local unlocked: string? = nil
@@ -514,8 +539,14 @@ function MatchService:Start()
 			player:LoadCharacter()
 		end
 	end)
+	RunService.Heartbeat:Connect(function()
+		if SwarmService.Running and not ended then
+			creditRounds()
+		end
+	end)
 	Players.PlayerRemoving:Connect(function(player)
 		ledger:Remove(player)
+		firstRoundDone[player] = nil
 		reviving[player] = nil
 		runFunnelStep[player] = nil
 		task.defer(onPlayersChanged)

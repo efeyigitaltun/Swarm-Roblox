@@ -327,6 +327,12 @@ end
 if chestWeight <= 0 then
 	fail("Chests", "ağırlıkların toplamı 0'dan büyük olmalı")
 end
+if Chests.RoundLength <= 0 then
+	fail("Chests", "RoundLength 0'dan büyük olmalı")
+end
+if Chests.Types[Chests.FirstRoundChest] == nil then
+	fail("Chests", `FirstRoundChest "{Chests.FirstRoundChest}" diye bir chest tipi yok`)
+end
 if Gacha.Banners[Gacha.DefaultBanner] == nil then
 	fail("Gacha", `DefaultBanner "{Gacha.DefaultBanner}" yok`)
 end
