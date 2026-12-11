@@ -12,6 +12,7 @@ local settings: Types.ProgressionSettings = {
 	PickTimeout = 20,
 	CardOptions = 3,
 	MaxWeapons = 6,
+	WeaponMaxLevel = 10,
 	MaxPassives = 6,
 	MaxOrbs = 300,
 
