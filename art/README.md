@@ -40,5 +40,5 @@ Oyunda kullanılacak **boş kart çerçeveleri**: yazı ve silah resmi yok, nadi
 
 Arena gökyüzü, v4 (Kişi 3). 6 yüz, her biri 1024x1024: `Sky_Bk`, `Sky_Dn`, `Sky_Ft`, `Sky_Lf`, `Sky_Rt`, `Sky_Up`. `Preview_CubeCross.png` küp açılımı önizlemesi.
 
-- Oyundaki `Lighting.Sky` bu yüzleri kullanır; ID'ler `maps/README.md`'de, ayarların tamamı `maps/EndlessKeep_Lighting.rbxm`'de.
-- Şimdilik Kişi 3'ün hesabına yüklü; ekibin oyununun sahibi yeniden yüklerse Sky'daki ID'ler değişir.
+- Oyundaki `Lighting.Sky` bu yüzleri kullanır; ID'ler `default.project.json`'da (`Lighting.Sky`) ve `maps/README.md`'de.
+- Efe'nin hesabına yüklü. Grup kurulunca grup adına yeniden yüklenip `default.project.json`'daki ID'ler değiştirilecek.
