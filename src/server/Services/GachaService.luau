@@ -33,6 +33,12 @@ local GachaService = {
 }
 
 local random = Random.new()
+local rolledCallbacks: { (player: Player, count: number) -> () } = {}
+
+-- Roll yapılınca çağrılır (ör. günlük görev "Soul roll").
+function GachaService.OnRolled(_self: typeof(GachaService), callback: (Player, number) -> ())
+	table.insert(rolledCallbacks, callback)
+end
 
 -- Ödemeyi alıp count kadar roll yapar ve profile yazar. Hata varsa (nil, "UI.Notice.*" anahtarı, argüman).
 -- payment "Free": ödeme alınmaz (sunucu içi: onboarding'in bedava roll'u, testler).
@@ -94,6 +100,9 @@ function GachaService.Roll(
 	)
 	DataService:PublishCurrency(player)
 	SoulService:Publish(player)
+	for _, callback in rolledCallbacks do
+		task.spawn(callback, player, #results)
+	end
 	return results, nil, nil
 end
 

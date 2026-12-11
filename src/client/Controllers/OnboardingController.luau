@@ -272,7 +272,9 @@ local function bind()
 		["WeaponFrame/TitleLabel"] = "UI.Weapon.Title",
 		["WeaponFrame/CloseButton"] = "UI.Gacha.Close",
 	})
-	tutorialGui = UiBuild.screen("TutorialGui", TUTORIAL_SPEC, tutorialPlaceholder, { Enabled = false })
+	-- Rehber diğer panellerin (Envanter, Günlük ...) arkasında kalır, onları örtmez.
+	tutorialGui =
+		UiBuild.screen("TutorialGui", TUTORIAL_SPEC, tutorialPlaceholder, { Enabled = false, DisplayOrder = -1 })
 	stepLabel = UiBuild.get(tutorialGui, "TutorialFrame/StepLabel")
 	hintLabel = UiBuild.get(tutorialGui, "TutorialFrame/HintLabel")
 	actionButton = UiBuild.get(tutorialGui, "TutorialFrame/ActionButton")

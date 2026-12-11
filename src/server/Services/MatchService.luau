@@ -181,6 +181,16 @@ local function moveToArena(player: Player, index: number)
 	character:PivotTo(target)
 end
 
+local runEndedCallbacks: { (player: Player, result: string, time: number, kills: number) -> () } = {}
+
+-- Run bitince her oyuncu için çağrılır (ödüller profile yazıldıktan sonra; ör. günlük görevler).
+function MatchService.OnRunEnded(
+	_self: typeof(MatchService),
+	callback: (player: Player, result: string, time: number, kills: number) -> ()
+)
+	table.insert(runEndedCallbacks, callback)
+end
+
 local firstRunLimit: number? = nil -- rehberin kısa ilk run'ı: bu sn'de "Complete" ile biter
 
 local function startRun()
@@ -384,6 +394,9 @@ local function endRun(result: "Victory" | "Defeat" | "Complete")
 			Chests = chests,
 		}
 		Remotes.RunEnded:FireClient(player, summary)
+		for _, callback in runEndedCallbacks do
+			task.spawn(callback, player, result, time, kills)
+		end
 	end
 	task.delay(SETTINGS.ResultScreenTime, returnToLobby)
 end

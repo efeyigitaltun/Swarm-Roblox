@@ -421,6 +421,24 @@ export type ShopSettings = {
 	GamePasses: { ShopGamePass },
 }
 
+export type DailyReward = {
+	Gold: number?,
+	RollTickets: number?,
+	Chests: { [string]: number }?, -- chest ID (Config/Chests) -> adet
+}
+export type DailyQuestKind = "Kills" | "Runs" | "RunMinutes" | "OpenChests" | "SoulRolls"
+export type DailyQuest = {
+	Id: string, -- "quest_..." (profilde tutulur, değişmez)
+	Kind: DailyQuestKind,
+	Target: number,
+	Reward: DailyReward,
+}
+export type DailySettings = {
+	LoginRewards: { DailyReward }, -- giriş serisinin günleri (sonra baştan döner)
+	QuestsPerDay: number,
+	Quests: { DailyQuest },
+}
+
 export type OnboardingSettings = {
 	FreeRollBanner: string, -- bedava ilk roll'un banner'ı (Config/Gacha)
 	FreeRollMinRarity: Rarity, -- bedava ilk roll en az bu nadirlikte

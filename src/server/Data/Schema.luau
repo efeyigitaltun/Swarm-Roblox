@@ -14,6 +14,7 @@
 --   v9  TreeNodes (açılmış pasif ağaç düğümleri)
 --   v10 ReviveStones (diriltme taşı), Purchases (mağaza ürünü -> alınma sayısı)
 --   v11 TutorialStep (yeni oyuncu rehberi adımı, Progression/Onboarding)
+--   v12 Daily (giriş serisi ve günlük görevler, UTC gün numarası)
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
@@ -21,10 +22,20 @@ local Types = require(ReplicatedStorage.Shared.Types)
 
 local Schema = {}
 
-Schema.SCHEMA_VERSION = 11
+Schema.SCHEMA_VERSION = 12
 
 -- Item kısa formatı: ID + nadirlik + seviye + stat tohumu (statlar tohumdan yeniden üretilir).
 -- Profilde en fazla Config.Account.MaxItems item tutulur.
+-- Günlük görev kaydı: görev ID'si (Config/Daily) + ilerleme + ödül alındı mı.
+export type DailyQuestState = { Id: string, Progress: number, Claimed: boolean }
+-- Gün = UTC gün numarası (os.time() // 86400, sunucu saati). 0 = hiç.
+export type DailyState = {
+	LastLoginDay: number, -- giriş ödülünün en son alındığı gün
+	Streak: number, -- art arda giriş günü (son alınan gün dahil)
+	QuestDay: number, -- Quests'in çekildiği gün
+	Quests: { DailyQuestState },
+}
+
 export type Item = {
 	Id: string, -- "item_ring_xxx"
 	Rarity: Types.Rarity,
@@ -61,6 +72,7 @@ export type Profile = {
 	ClearedDifficulties: { string }, -- zaferle bitirilen zorluk modu ID'leri (sıradakini açar)
 	OnboardingStep: number, -- analitik onboarding funnel'ında gönderilen son adım (Core/Analytics)
 	TutorialStep: number, -- yeni oyuncu rehberinin adımı (Progression/Onboarding.Steps; 5 = bitti)
+	Daily: DailyState, -- giriş serisi ve günlük görevler (DailyService)
 }
 
 function Schema.Default(): Profile
@@ -89,6 +101,7 @@ function Schema.Default(): Profile
 		ClearedDifficulties = {},
 		OnboardingStep = 0,
 		TutorialStep = 1,
+		Daily = { LastLoginDay = 0, Streak = 0, QuestDay = 0, Quests = {} },
 	}
 end
 

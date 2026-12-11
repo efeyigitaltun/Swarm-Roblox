@@ -30,6 +30,7 @@ local LobbyService = require(ServerScriptService.Server.Services.LobbyService)
 local MatchService = require(ServerScriptService.Server.Services.MatchService)
 local StatService = require(ServerScriptService.Server.Services.StatService)
 local SwarmService = require(ServerScriptService.Server.Services.SwarmService)
+local DailyService = require(ServerScriptService.Server.Services.DailyService)
 
 local AURA_RADIUS = 10
 local AURA_DAMAGE = 6
@@ -210,6 +211,9 @@ command.OnInvoke = function(action: string, amount: number?, extra: any?): any
 			ShopService:SetPassOwned(player, extra, amount == 1)
 		end
 		return player and player:GetAttributes()
+	elseif action == "dayshift" then
+		-- ("dayshift", n): günlük ödül/görev gününü n gün kaydırır (sadece Studio). Dönüş: toplam kayma.
+		return DailyService:ShiftDay(tonumber(amount) or 1)
 	elseif action == "shopcan" then
 		-- ("shopcan", nil, Key): ürün/pass ID'si olsaydı istenebilir miydi? (nil = evet)
 		local player = game:GetService("Players"):GetPlayers()[1]
