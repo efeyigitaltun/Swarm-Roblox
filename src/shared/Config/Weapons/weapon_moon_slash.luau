@@ -15,12 +15,12 @@ local config: Types.WeaponConfig = {
 	IsEvolution = true,
 	MaxLevel = 6,
 	Levels = {
-		{ Damage = 28, Cooldown = 1.0, Projectiles = 1, Range = 12, Angle = 360 }, -- evrim
-		{ Damage = 32, Cooldown = 0.95, Projectiles = 1, Range = 13, Angle = 360 },
-		{ Damage = 37, Cooldown = 0.9, Projectiles = 1, Range = 14, Angle = 360 },
-		{ Damage = 42, Cooldown = 0.85, Projectiles = 1, Range = 15, Angle = 360 },
-		{ Damage = 48, Cooldown = 0.8, Projectiles = 1, Range = 16, Angle = 360 },
-		{ Damage = 54, Cooldown = 0.75, Projectiles = 1, Range = 17, Angle = 360 }, -- 10
+		{ Damage = 21, Cooldown = 1.1, Projectiles = 1, Range = 11, Angle = 360 }, -- evrim
+		{ Damage = 23, Cooldown = 1.05, Projectiles = 1, Range = 11, Angle = 360 },
+		{ Damage = 22, Cooldown = 1.05, Projectiles = 1, Range = 11.5, Angle = 360 },
+		{ Damage = 25, Cooldown = 1.0, Projectiles = 1, Range = 11.5, Angle = 360 },
+		{ Damage = 22, Cooldown = 1.0, Projectiles = 1, Range = 12, Angle = 360 },
+		{ Damage = 24, Cooldown = 0.95, Projectiles = 1, Range = 12, Angle = 360 }, -- 10
 	},
 }
 
