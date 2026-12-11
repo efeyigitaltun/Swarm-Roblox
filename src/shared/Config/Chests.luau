@@ -22,6 +22,8 @@ local settings: Types.ChestSettings = {
 		chest_rare = { Id = "chest_rare", Rarity = "Rare", Weight = 22 },
 		chest_epic = { Id = "chest_epic", Rarity = "Epic", Weight = 7 },
 		chest_legendary = { Id = "chest_legendary", Rarity = "Legendary", Weight = 1 },
+		-- Run'da düşmez (Weight 0); sadece mağazadan (Config/Shop chest_mythic).
+		chest_mythic = { Id = "chest_mythic", Rarity = "Mythic", Weight = 0 },
 	},
 }
 

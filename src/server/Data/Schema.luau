@@ -11,6 +11,8 @@
 --   v6  SoulSlots (slotlardaki Soul'lar; kuşanılan Soul bunlardan biri)
 --   v7  Chests (açılmamış run chest'leri)
 --   v8  EquippedItems (yuva -> item tohumu), AutoSellBelow (otomatik altına çevirme)
+--   v9  TreeNodes (açılmış pasif ağaç düğümleri)
+--   v10 ReviveStones (diriltme taşı), Purchases (mağaza ürünü -> alınma sayısı)
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
@@ -18,7 +20,7 @@ local Types = require(ReplicatedStorage.Shared.Types)
 
 local Schema = {}
 
-Schema.SCHEMA_VERSION = 8
+Schema.SCHEMA_VERSION = 10
 
 -- Item kısa formatı: ID + nadirlik + seviye + stat tohumu (statlar tohumdan yeniden üretilir).
 -- Profilde en fazla Config.Account.MaxItems item tutulur.
@@ -46,8 +48,12 @@ export type Profile = {
 	EquippedItems: { [string]: number }, -- yuva (Config/Equipment Slots) -> kuşanılan item'ın Seed'i
 	-- Chest açarken bu nadirliğin ALTINDAKİ item'lar otomatik altına çevrilir (nil = kapalı).
 	AutoSellBelow: string?,
+	-- Yuva tabanı: başlangıç + satın alma. Etkin yuva = bu + pasif ağaç (Progression/PassiveTree.Slots).
 	UnlockedSlots: { Weapon: number, Soul: number },
+	TreeNodes: { string }, -- açılmış pasif ağaç düğümleri (Config/PassiveTree)
 	ProcessedPurchases: { [string]: boolean }, -- PurchaseId -> true (idempotent)
+	Purchases: { [string]: number }, -- mağaza ürünü Key (Config/Shop) -> alınma sayısı (Limit için)
+	ReviveStones: number, -- diriltme taşı (mağazadan; run'da ölünce kullanılır, F3-8)
 	Pity: { [string]: number }, -- "<banner>:<nadirlik>" -> pity sayacı (Progression/Gacha)
 	RollTickets: number, -- Soul roll bileti (Robux ürünleri ve ödüllerle gelir)
 	Chests: { [string]: number }, -- açılmamış chest'ler: tip ID (Config/Chests) -> adet
@@ -71,7 +77,10 @@ function Schema.Default(): Profile
 		EquippedItems = {},
 		AutoSellBelow = nil,
 		UnlockedSlots = { Weapon = 1, Soul = 1 },
+		TreeNodes = {},
 		ProcessedPurchases = {},
+		Purchases = {},
+		ReviveStones = 0,
 		Pity = {},
 		RollTickets = 0,
 		Chests = {},
