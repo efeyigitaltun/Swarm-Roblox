@@ -82,6 +82,14 @@ local Migrations: { [number]: Step } = {
 			profile.ReviveStones = 0
 		end
 	end,
+	-- v10 -> v11: yeni oyuncu rehberi. Daha önce run oynamış ya da Soul çekmiş oyuncu rehberi
+	-- görmez (bitti = 5); diğerleri baştan başlar (1).
+	[10] = function(profile)
+		if type(profile.TutorialStep) ~= "number" then
+			local played = (profile.OnboardingStep or 0) >= 2 or next(profile.Souls or {}) ~= nil
+			profile.TutorialStep = if played then 5 else 1
+		end
+	end,
 }
 
 -- Profili yerinde günceller. steps/target sadece test içindir (varsayılan: gerçek adımlar ve

@@ -337,6 +337,32 @@ local function quickJoin(player: Player)
 	end
 end
 
+-- Oyuncuyu (ve partisini) verilen zorluk modunun portalına taşır (ör. yeni oyuncu rehberi).
+-- Hızlı katıl ile aynı kurallar: lobide, sırada değil, lider ya da tek, mod herkese açık ve yer var.
+function LobbyService.SendToPortal(_self: typeof(LobbyService), player: Player, difficultyId: string): boolean
+	if ServerRole.Get() ~= "Lobby" or portalOf[player] or not PartyService:IsLeaderOrSolo(player) then
+		return false
+	end
+	local character = player.Character
+	if character == nil or rootPosition(player) == nil then
+		return false
+	end
+	local group = PartyService:GetGroup(player)
+	for _, portal in portals do
+		if
+			portal.Difficulty == difficultyId
+			and portal.State ~= "Teleporting"
+			and #portal.Queue + #group <= SETTINGS.MaxPlayers
+			and canEnter(portal, group)
+		then
+			SecurityService:AllowTeleport(player)
+			character:PivotTo(CFrame.new(portal.Position + Vector3.new(0, 3, 0)))
+			return true
+		end
+	end
+	return false
+end
+
 -- Test ve hata ayıklama için: portal durumları.
 function LobbyService.GetPortals(_self: typeof(LobbyService)): { { [string]: any } }
 	local list = {}

@@ -235,7 +235,7 @@ export type WaveSetConfig = {
 
 -- Run sonu özeti (sunucu -> istemci, RunEnded). Altın oyuncuya özel: öldüğü ana kadar kazandığı.
 export type RunSummary = {
-	Result: "Victory" | "Defeat",
+	Result: "Victory" | "Defeat" | "Complete", -- Complete: rehberin kısa ilk run'ı süresinde bitti
 	Time: number, -- sn
 	Kills: number, -- takımın öldürdüğü mob + boss
 	Level: number, -- takım seviyesi
@@ -425,6 +425,14 @@ export type ShopSettings = {
 	ReviveProduct: string, -- run'da ölüp taşı olmayana açılan ürün (Grant.ReviveStones vermeli)
 	Products: { ShopProduct },
 	GamePasses: { ShopGamePass },
+}
+
+export type OnboardingSettings = {
+	FreeRollBanner: string, -- bedava ilk roll'un banner'ı (Config/Gacha)
+	FreeRollMinRarity: Rarity, -- bedava ilk roll en az bu nadirlikte
+	FirstRunTime: number, -- sn; herkes rehberdeyse ilk run bu süre sonunda "Complete" ile biter
+	FirstRunDifficulty: string, -- rehberin götürdüğü portalın zorluk modu
+	FirstRunChest: string, -- ilk run'da hiç chest kazanılmadıysa verilen chest (Config/Chests)
 }
 
 export type AccountSettings = {
