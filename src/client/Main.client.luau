@@ -12,6 +12,7 @@ local CONTROLLER_ORDER = {
 	"PassiveTreeController",
 	"ShopController",
 	"DailyController", -- günlük ödül ve görevler (lobi)
+	"LeaderboardController", -- lobideki haftalık Endless Night tablosu
 	"OnboardingController", -- yeni oyuncu rehberi ve silah seçimi (lobi)
 	"TestController",
 	"RunController",

@@ -228,6 +228,24 @@ export type WaveSetConfig = {
 }
 
 -- Run sonu özeti (sunucu -> istemci, RunEnded). Altın oyuncuya özel: öldüğü ana kadar kazandığı.
+export type LeaderboardSettings = {
+	StoreName: string,
+	TopCount: number,
+	RefreshInterval: number,
+	MaxWave: number,
+	BoardName: string,
+	BoardPosition: Vector3,
+	BoardSize: Vector3,
+}
+
+-- Tablodaki bir sıra (istemciye giden).
+export type LeaderboardEntry = {
+	Rank: number,
+	UserId: number,
+	Name: string,
+	Wave: number,
+}
+
 export type EndlessSettings = {
 	Enabled: boolean,
 	WaveSet: string, -- Config/Waves

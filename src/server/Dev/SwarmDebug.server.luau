@@ -25,6 +25,7 @@ local Analytics = require(ServerScriptService.Server.Core.Analytics)
 local SecurityService = require(ServerScriptService.Server.Services.SecurityService)
 local ShopService = require(ServerScriptService.Server.Services.ShopService)
 local DataService = require(ServerScriptService.Server.Services.DataService)
+local LeaderboardService = require(ServerScriptService.Server.Services.LeaderboardService)
 local PartyService = require(ServerScriptService.Server.Services.PartyService)
 local LobbyService = require(ServerScriptService.Server.Services.LobbyService)
 local MatchService = require(ServerScriptService.Server.Services.MatchService)
@@ -357,6 +358,16 @@ command.OnInvoke = function(action: string, amount: number?, extra: any?): any
 			table.insert(members, member.Name)
 		end
 		return { Leader = party and party.Leader.Name, Members = members }
+	elseif action == "lbsubmit" then
+		-- ("lbsubmit", dalga, userId?): tabloya skor yaz (userId yoksa ilk oyuncu) ve tabloyu yenile
+		local player = game:GetService("Players"):GetPlayers()[1]
+		local userId = if type(extra) == "number" then extra elseif player then player.UserId else 0
+		local best = LeaderboardService:Submit(userId, amount or 1)
+		LeaderboardService:Refresh()
+		return best
+	elseif action == "weekshift" then
+		-- ("weekshift", n): haftayı n kaydırır (haftalık sıfırlama testi)
+		return LeaderboardService:ShiftWeek(amount or 1)
 	elseif action == "tutorial" then
 		-- ("tutorial", 5): rehber adımını ayarla (5 = bitti; kısa ilk run'ı kapatmak için)
 		local player = game:GetService("Players"):GetPlayers()[1]
