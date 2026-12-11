@@ -1,42 +1,6 @@
 --!strict
--- Görünen metinler: anahtar -> Türkçe metin. Kod metni gömmez, anahtarla buradan okur.
--- İleride Roblox LocalizationTable'a taşınacak; anahtarlar aynı kalır.
--- Format: Tip.Ad.Alan (Weapon.Kunai.Name). {0}, {1} yer tutucuları Text.Format ile doldurulur.
-local strings: { [string]: string } = {
-	-- Silahlar
-	["Weapon.Kunai.Name"] = "Kunai",
-	["Weapon.Kunai.Desc"] = "En yakın düşmana kunai fırlatır.",
-	["Weapon.KunaiStorm.Name"] = "Kunai Fırtınası",
-	["Weapon.KunaiStorm.Desc"] = "Etrafına her yöne kunai yağdırır.",
-	["Weapon.SpiritPulse.Name"] = "Ruh Dalgası",
-	["Weapon.SpiritPulse.Desc"] = "Etrafındaki tüm düşmanlara ruh enerjisi dalgası.",
-	-- Pasif kartlar
-	["Soul.CrowNinja.Name"] = "Karga Ninja",
-	["Soul.CrowNinja.Desc"] = "Hızlı ve isabetli. Yeteneği: etrafına tüy fırtınası.",
-	["Passive.SwiftFeet.Name"] = "Çevik Adımlar",
-	["Passive.SwiftFeet.Desc"] = "Hareket ve saldırı hızı artar.",
-	["Passive.SharpMind.Name"] = "Keskin Zihin",
-	["Passive.SharpMind.Desc"] = "Tüm hasar artar.",
-	-- Bosslar
-	["Boss.StoneGolem.Name"] = "Taş Golem",
-	["Boss.AncientGolem.Name"] = "Kadim Golem",
-	-- Zorluk modları
-	["Difficulty.Easy.Name"] = "Kolay",
-	["Difficulty.Normal.Name"] = "Normal",
-	["Difficulty.Hard.Name"] = "Zor",
-	["Difficulty.Insane.Name"] = "Çılgın",
-	-- Nadirlik
-	["Rarity.Common"] = "Sıradan",
-	["Rarity.Rare"] = "Nadir",
-	["Rarity.Epic"] = "Epik",
-	["Rarity.Legendary"] = "Efsanevi",
-	["Rarity.Mythic"] = "Mitik",
-	-- Kart türleri
-	["Card.NewWeapon"] = "Yeni silah",
-	["Card.UpgradeWeapon"] = "Seviye {0}",
-	["Card.Evolve"] = "EVRİM",
-	["Card.Passive"] = "Seviye {0}",
-	-- Arayüz
+-- Arayüz metinleri (UI.*) ve banner adları (Gacha.*).
+return {
 	["UI.Hud.Level"] = "Seviye {0}",
 	["UI.Hud.Gold"] = "Altın: {0}",
 	["UI.CardPick.Title"] = "Seviye atladınız! Bir kart seçin",
@@ -75,6 +39,31 @@ local strings: { [string]: string } = {
 	["UI.Soul.Upgrade"] = "Güçlendir ({0} parça)",
 	["UI.Soul.MaxTier"] = "En üst Tier",
 	["UI.Soul.InSlot"] = "slotta",
+	["UI.Notice.InventoryFull"] = "Envanter dolu ({0} item): önce bir kısmını altına çevir",
+	["UI.Equipment.Open"] = "Envanter",
+	["UI.Test.Title"] = "Test",
+	["UI.Test.Chests"] = "+5 her sandıktan",
+	["UI.Test.Tickets"] = "+10 bilet",
+	["UI.Test.Gold"] = "+5000 altın",
+	["UI.Test.Shards"] = "+20 parça",
+	["UI.Equipment.Title"] = "Envanter",
+	["UI.Equipment.Chests"] = "Sandık: {0}",
+	["UI.Equipment.NoChests"] = "Açılmamış sandık yok",
+	["UI.Equipment.OpenOne"] = "1 sandık aç",
+	["UI.Equipment.OpenAll"] = "Hepsini aç",
+	["UI.Equipment.AutoSell"] = "Otomatik sat: {0} altı",
+	["UI.Equipment.AutoSellOff"] = "Otomatik sat: kapalı",
+	["UI.Equipment.Opened"] = "{0} sandık açıldı: {1}",
+	["UI.Equipment.AutoSold"] = "{0} item altına çevrildi (+{1} altın)",
+	["UI.Equipment.SlotEmpty"] = "{0}: boş",
+	["UI.Equipment.SlotItem"] = "{0}: {1}",
+	["UI.Equipment.ItemName"] = "{0} +{1} · {2}",
+	["UI.Equipment.Count"] = "{0} item",
+	["UI.Equipment.Equip"] = "Kuşan",
+	["UI.Equipment.Equipped"] = "Kuşanıldı",
+	["UI.Equipment.Upgrade"] = "Yükselt ({0})",
+	["UI.Equipment.MaxLevel"] = "En üst seviye",
+	["UI.Equipment.Sell"] = "Sat ({0})",
 	["UI.Lobby.PortalTeleporting"] = "Run'a gidiliyor...",
 	["UI.Lobby.TeleportFailed"] = "Run sunucusuna gidilemedi, tekrar deneyin.",
 	["UI.Run.WaitingPlayers"] = "Takım bekleniyor... {0}/{1}",
@@ -84,6 +73,7 @@ local strings: { [string]: string } = {
 	["UI.Run.Kills"] = "Öldürülen: {0}",
 	["UI.Run.Level"] = "Seviye: {0}",
 	["UI.Run.Gold"] = "Altın: +{0}",
+	["UI.Run.Chests"] = "Sandık: {0}",
 	["UI.Run.Returning"] = "{0} sn içinde lobiye dönülüyor",
 	["UI.Run.Difficulty"] = "Zorluk: {0}",
 	["UI.Run.Unlocked"] = "Yeni zorluk açıldı: {0}!",
@@ -109,6 +99,4 @@ local strings: { [string]: string } = {
 	["UI.Data.LoadFailed"] = "Profilin yüklenemedi. Lütfen tekrar katıl.",
 	["UI.Data.SessionEnded"] = "Profilin başka bir sunucuda açıldı.",
 	["UI.Data.NewerVersion"] = "Oyun güncellendi, lütfen tekrar katıl.",
-}
-
-return strings
+} :: { [string]: string }

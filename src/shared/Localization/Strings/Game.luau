@@ -1,0 +1,36 @@
+--!strict
+-- Oyun terimleri: zorluk modları, nadirlik, kart türleri.
+return {
+	["Difficulty.Easy.Name"] = "Kolay",
+	["Difficulty.Normal.Name"] = "Normal",
+	["Difficulty.Hard.Name"] = "Zor",
+	["Difficulty.Insane.Name"] = "Çılgın",
+	["Rarity.Common"] = "Sıradan",
+	["Rarity.Rare"] = "Nadir",
+	["Rarity.Epic"] = "Epik",
+	["Rarity.Legendary"] = "Efsanevi",
+	["Rarity.Mythic"] = "Mitik",
+	["Card.NewWeapon"] = "Yeni silah",
+	["Card.UpgradeWeapon"] = "Seviye {0}",
+	["Card.Evolve"] = "EVRİM",
+	["Card.Passive"] = "Seviye {0}",
+	-- Statlar (ekipman ve kart açıklamaları)
+	["Stat.MaxHealth"] = "Can",
+	["Stat.Damage"] = "Hasar",
+	["Stat.AttackSpeed"] = "Saldırı hızı",
+	["Stat.MoveSpeed"] = "Hareket hızı",
+	["Stat.CritChance"] = "Kritik şansı",
+	["Stat.CritDamage"] = "Kritik hasarı",
+	["Stat.DamageReduction"] = "Hasar azaltma",
+	["Stat.PickupRange"] = "Toplama menzili",
+	["Stat.Luck"] = "Şans",
+	["Stat.ProjectileCount"] = "Mermi",
+	["Stat.Area"] = "Alan",
+	-- Ekipman yuvaları
+	["Slot.Head"] = "Baş",
+	["Slot.Body"] = "Gövde",
+	["Slot.Hands"] = "Eller",
+	["Slot.Feet"] = "Ayaklar",
+	["Slot.Ring"] = "Yüzük",
+	["Slot.Amulet"] = "Tılsım",
+} :: { [string]: string }

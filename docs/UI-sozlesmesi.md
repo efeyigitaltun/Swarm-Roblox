@@ -11,7 +11,7 @@ Kod, ekranları **adla** bulur. Yerleşim, boyut, renk, font, görsel ve animasy
   - **TextLabel**: metni kod yazar.
   - **GuiButton**: `TextButton` ya da `ImageButton` olabilir; metni varsa kod yazar.
   - **GuiObject**: `Frame`, `ImageLabel` gibi herhangi bir görsel parça.
-- Görünen metin `Strings.luau`'dan gelir. Şablondaki yazı sadece tasarım önizlemesidir ve oyunda üzerine yazılır.
+- Görünen metin `Localization/Strings/`'ten gelir. Şablondaki yazı sadece tasarım önizlemesidir ve oyunda üzerine yazılır.
 - **Dolum çubukları** (`XpFillFrame`, `BossFillFrame`): kod sadece `Size.X.Scale`'i 0..1 arası ayarlar. Çubuğun sol kenarı sabit kalacak şekilde tasarlayın; `AnchorPoint.X = 0` olmalı.
 - **Ölçekleme**: tasarım hem telefona (en küçük hedef: Galaxy A06, yatayda 705x338 görüntü alanı) hem PC'ye sığmalı. `UIScale`, `UIAspectRatioConstraint` ve `UITextSizeConstraint` serbesttir.
 - Telefonda sol alt köşede hareket çubuğu, sağ altta zıplama düğmesi vardır. Oralara tıklanabilir parça koymayın.
@@ -100,6 +100,36 @@ Sahip olunan Soul'lar, Tier, parçalar; kuşanma, slottan çıkarma ve güçlend
 | `UpgradeButton` | GuiButton | "Güçlendir (15 parça)" / "En üst Tier" |
 
 Satırın `SoulId` niteliği ve Soul'un nadirliği tasarımda renk için kullanılabilir.
+
+### EquipmentGui (sadece lobide açık)
+
+Envanter: açılmamış sandıklar, sandık açma, otomatik altına çevirme, 6 ekipman yuvası ve item listesi. Satırlar koddan çoğaltılır; en fazla 100 item gösterilir (kuşanılanlar ve en iyiler önce).
+
+| Parça | Sınıf | Kod ne yapar |
+| --- | --- | --- |
+| `OpenButton` | GuiButton | ekranı açar/kapar |
+| `EquipmentFrame` | GuiObject | ana panel |
+| `EquipmentFrame/TitleLabel` | TextLabel | başlık |
+| `EquipmentFrame/ChestsLabel` | TextLabel | "Sandık: 3 Sıradan, 1 Nadir" |
+| `EquipmentFrame/OpenOneButton` | GuiButton | 1 sandık açar |
+| `EquipmentFrame/OpenAllButton` | GuiButton | hepsini açar |
+| `EquipmentFrame/AutoSellButton` | GuiButton | otomatik satışı değiştirir: kapalı → Nadir altı → Epik altı → Efsanevi altı |
+| `EquipmentFrame/SlotsLabel` | TextLabel | 6 yuva ve kuşanılan item'lar |
+| `EquipmentFrame/ResultLabel` | TextLabel | son açılışın sonucu |
+| `EquipmentFrame/ListFrame` | GuiObject | satırların konduğu yer (ScrollingFrame önerilir, içine UIListLayout koyun) |
+| `EquipmentFrame/CloseButton` | GuiButton | kapatır |
+
+İsteğe bağlı satır şablonu `EquipmentFrame/ListFrame/EntryTemplate` (gizlenir, her item için kopyalanır):
+
+| Parça | Sınıf | Kod ne yapar |
+| --- | --- | --- |
+| `NameLabel` | TextLabel | "Kor Eldiven +3 · Epik" |
+| `StatsLabel` | TextLabel | "Hasar +%6.1, Kritik şansı +%2.4" |
+| `EquipButton` | GuiButton | "Kuşan" / "Kuşanıldı" |
+| `UpgradeButton` | GuiButton | "Yükselt (120)" / "En üst seviye" |
+| `SellButton` | GuiButton | "Sat (15)"; kuşanılan item'da gizli |
+
+Satırın `Seed` ve `Rarity` nitelikleri tasarımda (ör. nadirlik rengi) kullanılabilir.
 
 ### RunGui (sadece run'da açık)
 

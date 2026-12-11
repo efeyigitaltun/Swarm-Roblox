@@ -17,6 +17,7 @@ local RunService = game:GetService("RunService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
+local Chests = require(ReplicatedStorage.Shared.Progression.Chests)
 local Difficulty = require(ReplicatedStorage.Shared.Progression.Difficulty)
 local Text = require(ReplicatedStorage.Shared.Localization.Text)
 local UiBuild = require(script.Parent.Parent.Util.UiBuild)
@@ -156,6 +157,16 @@ local function showResult(summary: any)
 		Text.Format("UI.Run.Level", tonumber(summary.Level) or 1),
 		Text.Format("UI.Run.Gold", tonumber(summary.Gold) or 0),
 	}
+	if type(summary.Chests) == "table" then
+		local parts = {}
+		for _, id in Chests.Order() do
+			local count = tonumber(summary.Chests[id])
+			if count and count > 0 then
+				table.insert(parts, `{count} {Text.Get("Rarity." .. Config.Chests.Types[id].Rarity)}`)
+			end
+		end
+		table.insert(lines, Text.Format("UI.Run.Chests", if #parts > 0 then table.concat(parts, ", ") else "0"))
+	end
 	if type(summary.Unlocked) == "string" then
 		table.insert(lines, Text.Format("UI.Run.Unlocked", difficultyName(summary.Unlocked)))
 	end
