@@ -15,10 +15,23 @@ local settings: Types.SwarmSettings = {
 	SeparationIterations = 3,
 	DefaultWaveSet = "waves_test",
 	MaxRenderedMobs = 120,
+	MinRenderedMobs = 40,
+	QualityLowFps = 28,
+	QualityHighFps = 45,
+	QualityStep = 10,
+	QualityCheckInterval = 2,
 	RenderRefreshInterval = 0.2,
 	AnimationDistance = 40,
 	MaxProjectiles = 300,
 	DefaultWeapon = "weapon_kunai",
+	MainBossStopsWaves = true,
+	-- Oyuncu sayısına göre (1, 2, 3, 4 oyuncu). Başlangıç değerleri, dengeyi Kişi 2 ayarlar.
+	PlayerScaling = {
+		MobHealth = { 1, 1.5, 2, 2.5 },
+		BossHealth = { 1, 1.8, 2.6, 3.4 },
+		SpawnRate = { 1, 1.4, 1.8, 2.2 },
+		MaxAlive = { 1, 1.3, 1.6, 1.9 },
+	},
 }
 
 return settings

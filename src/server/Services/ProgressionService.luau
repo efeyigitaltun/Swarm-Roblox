@@ -1,0 +1,388 @@
+--!strict
+-- Run içi ilerleme: takım XP'si, seviye atlama ve kart seçimi.
+--
+--   * XP ortaktır: herhangi bir oyuncunun topladığı orb tüm takımın barını doldurur.
+--   * Seviye atlanınca run herkes için durur (tek duraklama). Her oyuncuya aynı anda kendi kartları
+--     sunulur; herkes seçince ya da PickTimeout dolunca run devam eder. Seçmeyene rastgele kart.
+--   * Birden fazla seviye birden atlanırsa turlar duraklama bitmeden art arda gelir.
+--   * İstemci sadece "kaçıncı kartı seçtim" gönderir; seçenekler, nadirlik ve etkiler sunucuda.
+--   * Pasif kart bonusları StatService'e "Cards" kaynağı olarak verilir (tavanlar orada).
+--   * Tüm statları tavandaki pasif kart artık teklif edilmez.
+--
+-- İstemcinin okuduğu durum ReplicatedStorage.RunState attribute'larında:
+--   Level, Xp, XpToNext, Paused, PickDeadline (workspace:GetServerTimeNow() cinsinden)
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerScriptService = game:GetService("ServerScriptService")
+
+local CardRarity = require(ReplicatedStorage.Shared.Progression.CardRarity)
+local Config = require(ReplicatedStorage.Shared.Config)
+local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
+local Tree = require(ReplicatedStorage.Shared.Progression.PassiveTree)
+local DataService = require(ServerScriptService.Server.Services.DataService)
+local StatCalculator = require(ReplicatedStorage.Shared.Stats.StatCalculator)
+local StatService = require(ServerScriptService.Server.Services.StatService)
+local SwarmService = require(ServerScriptService.Server.Services.SwarmService)
+local SecurityService = require(ServerScriptService.Server.Services.SecurityService)
+local Types = require(ReplicatedStorage.Shared.Types)
+
+local SETTINGS = Config.Progression
+
+type PassiveState = {
+	Level: number,
+	Bonus: Types.StatBonuses, -- bu kartın toplam bonusu (nadirlik çarpanlarıyla)
+}
+
+type PlayerState = {
+	Passives: { [string]: PassiveState },
+	PassiveCount: number,
+	Offer: { Types.CardOption }?,
+	Resolved: boolean,
+}
+
+local ProgressionService = {
+	Name = "ProgressionService",
+}
+
+local runState: Folder
+local states: { [Player]: PlayerState } = {}
+local xp, level, pendingLevelUps = 0, 1, 0
+local roundActive = false
+local roundToken = 0
+local random = Random.new()
+
+-- Durum ---------------------------------------------------------------------------------------
+local function xpToNext(): number
+	local players = math.max(#Players:GetPlayers(), 1)
+	local base = SETTINGS.XpBase + SETTINGS.XpPerLevel * (level - 1)
+	return math.ceil(base * (1 + SETTINGS.XpScalePerExtraPlayer * (players - 1)))
+end
+
+local function publish()
+	runState:SetAttribute("Level", level)
+	runState:SetAttribute("Xp", xp)
+	runState:SetAttribute("XpToNext", xpToNext())
+end
+
+local function stateOf(player: Player): PlayerState
+	local state = states[player]
+	if state == nil then
+		state = {
+			Passives = {},
+			PassiveCount = 0,
+			Offer = nil,
+			Resolved = true,
+		}
+		states[player] = state
+	end
+	return state :: PlayerState
+end
+
+-- Tüm pasif kartların toplam bonusu StatService'e "Cards" kaynağı olarak gider.
+local function pushCardStats(player: Player, state: PlayerState)
+	local total: Types.StatBonuses = {}
+	for _, passive in state.Passives do
+		for stat, value in passive.Bonus do
+			total[stat] = (total[stat] or 0) + value
+		end
+	end
+	StatService:SetSource(player, "Cards", total)
+end
+
+-- Kart teklifi ------------------------------------------------------------------------------
+local function buildOffer(player: Player): { Types.CardOption }
+	local state = stateOf(player)
+	local weapons = SwarmService:GetWeapons(player)
+	local candidates: { Types.CardOption } = {}
+	-- Evrim kartları rastgele çekilişe girmez, teklifin başına her zaman konur.
+	local evolutions: { Types.CardOption } = {}
+
+	-- Sahip olunan silahlar: yükseltme ya da evrim.
+	local owned: { [string]: boolean } = {}
+	for _, weapon in weapons do
+		owned[weapon.Id] = true
+		if weapon:CanEvolve() then
+			table.insert(evolutions, { Kind = "Evolve", Id = weapon.Id, Level = 1 })
+		elseif not weapon:IsMaxLevel() then
+			table.insert(candidates, { Kind = "UpgradeWeapon", Id = weapon.Id, Level = weapon.Level + 1 })
+		end
+	end
+	-- Evrimleşmiş silahın aslı ve evrim silahları yeni silah olarak çıkmaz.
+	for id, config in Config.Weapons do
+		if config.EvolvesInto and owned[config.EvolvesInto] then
+			owned[id] = true
+		end
+	end
+	-- Silah yuvası: profil tabanı + pasif ağaç (en fazla MaxWeapons). Profil yoksa taban 1.
+	local data = DataService:GetData(player)
+	local weaponSlots = if data then Tree.Slots(data.UnlockedSlots, data.TreeNodes) else 1
+	if #weapons < weaponSlots then
+		for id, config in Config.Weapons do
+			if not owned[id] and not config.IsEvolution then
+				table.insert(candidates, { Kind = "NewWeapon", Id = id, Level = 1 })
+			end
+		end
+	end
+
+	local stats = StatService:Get(player)
+	for id, config in Config.Passives do
+		local passive = state.Passives[id]
+		if StatCalculator.AllCapped(stats, config.StatPerLevel) then
+			continue -- statları tavanda: kart işe yaramaz, havuzdan çıkar
+		end
+		if passive then
+			if passive.Level < (config.MaxLevel or math.huge) then
+				table.insert(candidates, { Kind = "Passive", Id = id, Level = passive.Level + 1 })
+			end
+		elseif state.PassiveCount < SETTINGS.MaxPassives then
+			table.insert(candidates, { Kind = "Passive", Id = id, Level = 1 })
+		end
+	end
+
+	-- Önce evrimler, kalan yerlere rastgele kartlar (Fisher-Yates'in ilk adımları).
+	local offer: { Types.CardOption } = {}
+	for i = 1, math.min(SETTINGS.CardOptions, #evolutions) do
+		offer[i] = evolutions[i]
+	end
+	local base = #offer
+	local count = math.min(SETTINGS.CardOptions - base, #candidates)
+	local luck = stats.Luck or 0
+	for i = 1, count do
+		local j = random:NextInteger(i, #candidates)
+		candidates[i], candidates[j] = candidates[j], candidates[i]
+		local option = candidates[i]
+		if option.Kind == "Passive" then
+			option.Rarity = CardRarity.Roll(random, luck)
+		end
+		offer[base + i] = option
+	end
+	return offer
+end
+
+local function apply(player: Player, option: Types.CardOption)
+	if option.Kind == "NewWeapon" or option.Kind == "UpgradeWeapon" then
+		SwarmService:GiveWeapon(player, option.Id, option.Level)
+	elseif option.Kind == "Evolve" then
+		SwarmService:EvolveWeapon(player, option.Id)
+	elseif option.Kind == "Passive" then
+		local state = stateOf(player)
+		local config = Config.Passives[option.Id]
+		local passive = state.Passives[option.Id]
+		if passive == nil then
+			passive = { Level = 0, Bonus = {} }
+			state.Passives[option.Id] = passive
+			state.PassiveCount += 1
+		end
+		local p = passive :: PassiveState
+		local multiplier = CardRarity.BonusMultiplier(option.Rarity or "Common")
+		p.Level = option.Level
+		for stat, value in config.StatPerLevel do
+			p.Bonus[stat] = (p.Bonus[stat] or 0) + value * multiplier
+		end
+		pushCardStats(player, state)
+	end
+end
+
+-- Seviye atlama turları ---------------------------------------------------------------------
+local startRound: () -> ()
+
+local function finishRound()
+	roundActive = false
+	for _, state in states do
+		state.Offer = nil
+		state.Resolved = true
+	end
+	if pendingLevelUps > 0 then
+		startRound()
+	else
+		runState:SetAttribute("Paused", false)
+		runState:SetAttribute("PickDeadline", 0)
+		SwarmService:SetPaused(false)
+	end
+end
+
+-- Herkes seçtiyse turu bitirir.
+local function checkRound()
+	if not roundActive then
+		return
+	end
+	for player, state in states do
+		if state.Offer and not state.Resolved and player.Parent then
+			return
+		end
+	end
+	finishRound()
+end
+
+local function choose(player: Player, index: number)
+	local state = states[player]
+	if state == nil or state.Resolved or state.Offer == nil then
+		return
+	end
+	local option = (state.Offer :: { Types.CardOption })[index]
+	if option == nil then
+		return
+	end
+	state.Resolved = true
+	apply(player, option)
+	Remotes.CardOffer:FireClient(player, nil)
+end
+
+startRound = function()
+	pendingLevelUps -= 1
+	roundActive = true
+	roundToken += 1
+	local token = roundToken
+
+	SwarmService:SetPaused(true)
+	runState:SetAttribute("Paused", true)
+	runState:SetAttribute("PickDeadline", workspace:GetServerTimeNow() + SETTINGS.PickTimeout)
+
+	for _, player in Players:GetPlayers() do
+		local state = stateOf(player)
+		-- Run'da ölen oyuncu kart almaz; tur sadece hayattakileri bekler.
+		local offer = if SwarmService:IsInRun(player) then buildOffer(player) else {}
+		if #offer == 0 then
+			state.Offer = nil
+			state.Resolved = true
+		else
+			state.Offer = offer
+			state.Resolved = false
+			Remotes.CardOffer:FireClient(player, offer, SETTINGS.PickTimeout)
+		end
+	end
+
+	task.delay(SETTINGS.PickTimeout, function()
+		if roundToken ~= token or not roundActive then
+			return
+		end
+		-- Süre doldu: seçmeyenlere rastgele kart. Önce listeyi topla (seçim turu bitirebilir).
+		local late: { Player } = {}
+		for player, state in states do
+			if state.Offer and not state.Resolved then
+				table.insert(late, player)
+			end
+		end
+		for _, player in late do
+			local offer = states[player] and states[player].Offer
+			if offer then
+				choose(player, random:NextInteger(1, #offer))
+			end
+		end
+		checkRound()
+	end)
+
+	checkRound()
+end
+
+local function onXp(amount: number, collector: Player?)
+	if not SwarmService.Running then
+		return
+	end
+	-- XpGain (pasif kart XP Gain): toplayan oyuncunun bonusu takıma gelen XP'yi artırır.
+	local gain = if collector then math.max(StatService:Get(collector).XpGain or 0, 0) else 0
+	xp += amount * (1 + gain)
+	local need = xpToNext()
+	while xp >= need do
+		xp -= need
+		level += 1
+		pendingLevelUps += 1
+		need = xpToNext()
+	end
+	publish()
+	if pendingLevelUps > 0 and not roundActive then
+		startRound()
+	end
+end
+
+local function resetRun()
+	xp, level, pendingLevelUps = 0, 1, 0
+	roundActive = false
+	roundToken += 1
+	for player in states do
+		Remotes.CardOffer:FireClient(player, nil)
+	end
+	table.clear(states)
+	runState:SetAttribute("Paused", false)
+	runState:SetAttribute("PickDeadline", 0)
+	publish()
+end
+
+-- Herkese açık API -------------------------------------------------------------------------
+
+function ProgressionService.GetLevel(_self: typeof(ProgressionService)): number
+	return level
+end
+
+-- Test ve hata ayıklama için: takıma doğrudan XP ver (orb'suz).
+function ProgressionService.AddXp(_self: typeof(ProgressionService), amount: number)
+	onXp(amount, (nil :: any) :: Player)
+end
+
+-- Oyuncunun şu anki (seçilmemiş) kart teklifi; yoksa nil. Test ve hata ayıklama için.
+function ProgressionService.GetOffer(_self: typeof(ProgressionService), player: Player): { Types.CardOption }?
+	local state = states[player]
+	return if state and not state.Resolved then state.Offer else nil
+end
+
+-- Oyuncunun pasif kart seviyeleri (Id -> seviye).
+function ProgressionService.GetPassiveLevels(_self: typeof(ProgressionService), player: Player): { [string]: number }
+	local result: { [string]: number } = {}
+	local state = states[player]
+	if state then
+		for id, passive in state.Passives do
+			result[id] = passive.Level
+		end
+	end
+	return result
+end
+
+function ProgressionService:Init()
+	runState = Instance.new("Folder")
+	runState.Name = "RunState"
+	runState.Parent = ReplicatedStorage
+	resetRun()
+
+	SwarmService:OnXpCollected(onXp)
+	SwarmService:OnRunChanged(function()
+		resetRun()
+	end)
+
+	-- İstemciden gelen TEK değer: seçilen kartın sırası. Tip, tam sayı ve aralık kontrol edilir;
+	-- teklif yoksa ya da zaten seçildiyse yok sayılır (tekrar göndermek bir şey değiştirmez).
+	SecurityService:Guard(Remotes.CardPick, "CardPick", function(player: Player, index: unknown)
+		if type(index) ~= "number" or index ~= index or index % 1 ~= 0 then
+			return
+		end
+		if index < 1 or index > SETTINGS.CardOptions then
+			return
+		end
+		choose(player, index)
+		checkRound()
+	end)
+end
+
+function ProgressionService:Start()
+	Players.PlayerRemoving:Connect(function(player)
+		states[player] = nil
+		task.defer(checkRound)
+		if not roundActive then
+			publish() -- oyuncu sayısı değişti: gereken XP değişir
+		end
+	end)
+	Players.PlayerAdded:Connect(function()
+		publish()
+	end)
+	-- Seçim sırasında ölen oyuncunun teklifi kapanır, tur onu beklemez.
+	SwarmService:OnPlayerOut(function(player)
+		local state = states[player]
+		if state and state.Offer and not state.Resolved then
+			state.Resolved = true
+			state.Offer = nil
+			Remotes.CardOffer:FireClient(player, nil)
+		end
+		checkRound()
+	end)
+end
+
+return ProgressionService

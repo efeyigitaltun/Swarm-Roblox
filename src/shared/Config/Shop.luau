@@ -1,0 +1,87 @@
+--!strict
+-- Mağaza (iş planı F3-7): Developer Product'lar ve Game Pass'ler. Fiyatlar Roblox'ta, ürün ayarında
+-- belirlenir; burada sadece ürünün ID'si ve ne verdiği durur. ID'si 0 olan ürün henüz Roblox'ta
+-- oluşturulmamıştır: mağazada "Yakında" görünür, satın alınamaz.
+--   Key        kayıtta (Purchases) tutulur, asla değişmez
+--   Grant      ne verir: Tickets (roll bileti), Chests (tip -> adet), ReviveStones, SoulSlots
+--   Limit      bir hesabın en fazla kaç kez alabileceği (nil = sınırsız)
+--   Requires   önce alınması gereken ürün (Key)
+--   PaidRandom ücretli rastgele ürün: oranlar gösterilir; PolicyService kısıtlı oyuncuya gösterilmez
+--   BlockedByPass bu Game Pass'e sahip olan alamaz (ve bu ürünü alan o pass'i alamaz: ikisi aynı yuvayı verir)
+-- Game Pass etkileri: GoldBonus (run altınına oran), SoulSlots (ek Soul slotu), AutoRoll (otomatik roll)
+local Types = require(script.Parent.Parent.Types)
+
+local settings: Types.ShopSettings = {
+	ReviveProduct = "revive_stone",
+	Products = {
+		{
+			Key = "tickets_1",
+			ProductId = 0,
+			NameKey = "Shop.Tickets1.Name",
+			DescKey = "Shop.Tickets.Desc",
+			Grant = { Tickets = 1 },
+			PaidRandom = true,
+		},
+		{
+			Key = "tickets_10",
+			ProductId = 0,
+			NameKey = "Shop.Tickets10.Name",
+			DescKey = "Shop.Tickets.Desc",
+			Grant = { Tickets = 10 },
+			PaidRandom = true,
+		},
+		{
+			Key = "chest_mythic",
+			ProductId = 0,
+			NameKey = "Shop.ChestMythic.Name",
+			DescKey = "Shop.ChestMythic.Desc",
+			Grant = { Chests = { chest_mythic = 1 } },
+			PaidRandom = true,
+		},
+		{
+			Key = "revive_stone",
+			ProductId = 0,
+			NameKey = "Shop.ReviveStone.Name",
+			DescKey = "Shop.ReviveStone.Desc",
+			Grant = { ReviveStones = 1 },
+		},
+		{
+			Key = "soul_slot_4",
+			ProductId = 0,
+			NameKey = "Shop.SoulSlot4.Name",
+			DescKey = "Shop.SoulSlot.Desc",
+			Grant = { SoulSlots = 1 },
+			Limit = 1,
+			BlockedByPass = "soul_slots",
+		},
+		{
+			Key = "soul_slot_5",
+			ProductId = 0,
+			NameKey = "Shop.SoulSlot5.Name",
+			DescKey = "Shop.SoulSlot.Desc",
+			Grant = { SoulSlots = 1 },
+			Limit = 1,
+			Requires = "soul_slot_4",
+			BlockedByPass = "soul_slots",
+		},
+	},
+	GamePasses = {
+		{ Key = "vip", GamePassId = 0, NameKey = "Shop.Vip.Name", DescKey = "Shop.Vip.Desc", GoldBonus = 0.2 },
+		{
+			Key = "soul_slots",
+			GamePassId = 0,
+			NameKey = "Shop.SoulSlotPass.Name",
+			DescKey = "Shop.SoulSlotPass.Desc",
+			SoulSlots = 2,
+		},
+		{
+			Key = "auto_roll",
+			GamePassId = 0,
+			NameKey = "Shop.AutoRoll.Name",
+			DescKey = "Shop.AutoRoll.Desc",
+			AutoRoll = true,
+		},
+	},
+}
+
+return settings

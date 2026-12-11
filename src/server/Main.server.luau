@@ -12,9 +12,20 @@ print("[Server] İçerik yüklendi")
 
 local SERVICE_ORDER = {
 	"DataService", -- önce veri: diğer servisler profile ihtiyaç duyar
+	"ComplianceService", -- PolicyService: ücretli rastgele ürün kısıtı (Gacha ve mağaza okur)
 	"ShopService",
 	"GachaService",
 	"SwarmService",
+	"StatService", -- SwarmService'e stat sağlayıcısını kurar
+	"SoulService", -- StatService'ten sonra: kuşanılan Soul'un statı ve run'daki yeteneği
+	"EquipmentService", -- StatService'ten sonra: kuşanılan ekipmanın statları
+	"PassiveTreeService", -- StatService'ten sonra: ağaç statları; yuvalar Soul ve kart seçimine
+	"TestService", -- test paneli (sadece Studio, oyunun sahibi ve TesterUserIds)
+	"ProgressionService", -- SwarmService'ten sonra: XP ve stat bağlantılarını ona kurar
+	"MatchService", -- run sunucusu: run'ı başlatır
+	"PartyService", -- lobi: parti davetleri (LobbyService'ten önce)
+	"LobbyService", -- lobi sunucusu: portallar ve teleport
+	"SecurityService", -- EN SONDA: korumasız kalan remote'ları yakalar (diğerleri Guard'ı önce çağırır)
 }
 
 local loaded = {}

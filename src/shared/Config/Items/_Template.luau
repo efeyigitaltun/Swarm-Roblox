@@ -1,0 +1,17 @@
+--!strict
+-- ŞABLON: yeni ekipman için kopyalayın, adını item'ın ID'si yapın (item_<yuva>_<ad>.luau).
+-- Statlar item'da yazılmaz: chest'ten çıkınca nadirliğe ve tohuma göre StatPool'dan üretilir
+-- (Config/Equipment, Progression/Equipment). Görünen adı Localization/Strings/Items'a ekleyin.
+local Types = require(script.Parent.Parent.Parent.Types)
+
+local config: Types.ItemConfig = {
+	Id = "item_ring_template",
+	Slot = "Ring", -- Config/Equipment Slots'tan biri
+	DisplayNameKey = "Item.Template.Name",
+	IconAssetId = "rbxassetid://0",
+	-- Bu item'da çıkabilecek statlar (her biri Config/Equipment StatRanges'te olmalı).
+	-- Nadirlik kaç tane seçileceğini belirler (StatsPerRarity).
+	StatPool = { "Damage", "CritChance", "Luck" },
+}
+
+return config

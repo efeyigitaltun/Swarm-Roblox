@@ -10,12 +10,21 @@ if not RunService:IsStudio() then
 end
 
 local MobRenderer = require(script.Parent.Parent.Controllers.MobRenderer)
+local OrbRenderer = require(script.Parent.Parent.Controllers.OrbRenderer)
 local MobSyncController = require(script.Parent.Parent.Controllers.MobSyncController)
+local PartyController = require(script.Parent.Parent.Controllers.PartyController)
+local RunController = require(script.Parent.Parent.Controllers.RunController)
+local UIController = require(script.Parent.Parent.Controllers.UIController)
+local GachaController = require(script.Parent.Parent.Controllers.GachaController)
+local SoulController = require(script.Parent.Parent.Controllers.SoulController)
+local EquipmentController = require(script.Parent.Parent.Controllers.EquipmentController)
+local PassiveTreeController = require(script.Parent.Parent.Controllers.PassiveTreeController)
+local ShopController = require(script.Parent.Parent.Controllers.ShopController)
 local ProjectileRenderer = require(script.Parent.Parent.Controllers.ProjectileRenderer)
 
 local command = Instance.new("BindableFunction")
 command.Name = "MobSyncDebugCommand"
-command.OnInvoke = function(action: string): any
+command.OnInvoke = function(action: string, ...: any): any
 	if action == "state" then
 		local positions: { [string]: { number } } = {}
 		for slot, mob in MobSyncController:GetMobs() do
@@ -26,8 +35,66 @@ command.OnInvoke = function(action: string): any
 		return { Alive = MobSyncController:GetAliveCount(), Positions = positions }
 	elseif action == "stats" then
 		return MobSyncController:TakeStats()
+	elseif action == "hud" then
+		return UIController:GetState()
+	elseif action == "gacha" then
+		return GachaController:GetState()
+	elseif action == "souls" then
+		return SoulController:GetState()
+	elseif action == "equipment" then
+		return EquipmentController:GetState()
+	elseif action == "shop" then
+		return ShopController:GetState()
+	elseif action == "autoroll" then
+		-- ("autoroll", true/false): otomatik roll düğmesine basmak gibi (ekranı açar)
+		GachaController:SetAutoRoll(... == true)
+		return GachaController:GetState()
+	elseif action == "tree" then
+		-- ("tree", düğüm ID'si?): düğümü seçer (verilirse), ekranın durumunu döner
+		local id = ...
+		if type(id) == "string" then
+			PassiveTreeController:Select(id)
+		end
+		return PassiveTreeController:GetState()
+	elseif action == "run" then
+		return RunController:GetState()
+	elseif action == "party" then
+		return PartyController:GetState()
+	elseif action == "partyrequest" then
+		-- ("partyrequest", eylem, hedef): istemciden gerçek istek gönderir (doğrulama testi için)
+		local Remotes = require(game:GetService("ReplicatedStorage").Shared.Net.Remotes)
+		Remotes.PartyRequest:FireServer(...)
+		return true
 	elseif action == "render" then
 		return MobRenderer:GetStats()
+	elseif action == "orbs" then
+		return OrbRenderer:GetStats()
+	elseif action == "ui" then
+		-- Ekrandaki kart seçim durumu (test için).
+		local gui = (Players.LocalPlayer :: Player):WaitForChild("PlayerGui")
+		local pick = gui:FindFirstChild("CardPickGui") :: ScreenGui?
+		local hud = gui:FindFirstChild("HudGui")
+		local cards = {}
+		if pick then
+			for _, button in pick:GetDescendants() do
+				if button:IsA("TextButton") and button.Visible then
+					local name = button:FindFirstChild("NameLabel") :: TextLabel
+					local kind = button:FindFirstChild("KindLabel") :: TextLabel
+					table.insert(cards, `{button.Name}: {name.Text} ({kind.Text})`)
+				end
+			end
+		end
+		local level = hud and hud:FindFirstChild("LevelLabel", true) :: TextLabel?
+		local waiting = hud and hud:FindFirstChild("WaitingLabel") :: TextLabel?
+		return {
+			PickOpen = pick and pick.Enabled,
+			Cards = table.concat(cards, " | "),
+			Level = level and level.Text,
+			Waiting = waiting and waiting.Visible,
+		}
+	elseif action == "pick" then
+		require(game:GetService("ReplicatedStorage").Shared.Net.Remotes).CardPick:FireServer(...)
+		return true
 	elseif action == "projectiles" then
 		return ProjectileRenderer:TakeStats()
 	end

@@ -5,6 +5,8 @@
 local Types = require(script.Parent.Types)
 
 local RARITIES = { Common = true, Rare = true, Epic = true, Legendary = true, Mythic = true }
+-- Run kartı nadirlikleri: Soul/Gacha nadirliklerine ek olarak Uncommon (plan F1-5).
+local CARD_RARITIES = { Common = true, Uncommon = true, Rare = true, Epic = true, Legendary = true, Mythic = true }
 
 local function fail(id: string, message: string): never
 	error(`[Config] {id}: {message}`, 0)
@@ -57,7 +59,7 @@ local function validateSoul(s: Types.SoulConfig)
 end
 
 local function validatePassive(p: Types.PassiveCardConfig)
-	if p.MaxLevel < 1 then
+	if p.MaxLevel and p.MaxLevel < 1 then
 		fail(p.Id, "MaxLevel en az 1 olmalı")
 	end
 	if next(p.StatPerLevel) == nil then
@@ -96,23 +98,44 @@ end
 local Weapons = loadFolder(script.Weapons, "weapon_") :: { [string]: Types.WeaponConfig }
 local Passives = loadFolder(script.Passives, "passive_") :: { [string]: Types.PassiveCardConfig }
 local Souls = loadFolder(script.Souls, "soul_") :: { [string]: Types.SoulConfig }
+local Items = loadFolder(script.Items, "item_") :: { [string]: Types.ItemConfig }
 local Mobs = loadFolder(script.Mobs, "mob_") :: { [string]: Types.MobConfig }
 local Bosses = loadFolder(script.Bosses, "boss_") :: { [string]: Types.BossConfig }
 local Waves = loadFolder(script.Waves, "waves_") :: { [string]: Types.WaveSetConfig }
 local Swarm = require(script.Swarm) :: Types.SwarmSettings
 local PlayerStats = require(script.PlayerStats) :: Types.Stats
 local Visuals = require(script.Visuals) :: Types.VisualSettings
+local Progression = require(script.Progression) :: Types.ProgressionSettings
+local StatRules = require(script.StatRules) :: Types.StatRules
+local Lobby = require(script.Lobby) :: Types.LobbySettings
+local Account = require(script.Account) :: Types.AccountSettings
+local Difficulty = require(script.Difficulty) :: Types.DifficultySettings
+local Security = require(script.Security) :: Types.SecuritySettings
+local Gacha = require(script.Gacha) :: Types.GachaSettings
+local Chests = require(script.Chests) :: Types.ChestSettings
+local Equipment = require(script.Equipment) :: Types.EquipmentSettings
+local PassiveTree = require(script.PassiveTree) :: Types.PassiveTreeSettings
+local Shop = require(script.Shop) :: Types.ShopSettings
 
 for _, w in Weapons do
 	validateWeapon(w)
-	if w.EvolvesWith and not Passives[w.EvolvesWith] then
-		fail(w.Id, `EvolvesWith "{w.EvolvesWith}" diye bir pasif kart yok`)
-	end
 	if w.EvolvesInto and not Weapons[w.EvolvesInto] then
 		fail(w.Id, `EvolvesInto "{w.EvolvesInto}" diye bir silah yok`)
 	end
-	if (w.EvolvesWith == nil) ~= (w.EvolvesInto == nil) then
-		fail(w.Id, "EvolvesWith ve EvolvesInto birlikte verilmeli")
+	if w.EvolvesInto and Weapons[w.EvolvesInto] and not Weapons[w.EvolvesInto].IsEvolution then
+		fail(w.Id, `EvolvesInto "{w.EvolvesInto}" silahında IsEvolution = true olmalı`)
+	end
+	-- Toplam seviye WeaponMaxLevel'i geçemez. Evrimin 1. seviyesi evrim adımıdır (numara almaz),
+	-- 2. seviyesi aslının MaxLevel'inden sonraki numaradır: kunai 5 + fırtına 6 - 1 = 10.
+	local total = w.MaxLevel
+	if w.EvolvesInto and Weapons[w.EvolvesInto] then
+		total += Weapons[w.EvolvesInto].MaxLevel - 1
+	end
+	if not w.IsEvolution and total > Progression.WeaponMaxLevel then
+		fail(
+			w.Id,
+			`toplam seviye ({total}, evrim dahil) Progression.WeaponMaxLevel'ı ({Progression.WeaponMaxLevel}) geçiyor`
+		)
 	end
 end
 for _, p in Passives do
@@ -128,6 +151,16 @@ for _, b in Bosses do
 	validateBoss(b)
 end
 for _, waveSet in Waves do
+	local lastTime = -math.huge
+	for i, spawn in waveSet.Bosses or {} do
+		if Bosses[spawn.BossId] == nil then
+			fail(waveSet.Id, `Bosses[{i}] bilinmeyen boss "{spawn.BossId}"`)
+		end
+		if spawn.Time < lastTime or spawn.Time < 0 then
+			fail(waveSet.Id, "Bosses Time'a göre artan sırada ve 0 veya büyük olmalı")
+		end
+		lastTime = spawn.Time
+	end
 	for i, wave in waveSet.Waves do
 		if wave.EndTime <= wave.StartTime then
 			fail(waveSet.Id, `Waves[{i}] EndTime StartTime'dan büyük olmalı`)
@@ -165,6 +198,83 @@ end
 if Swarm.RenderRefreshInterval <= 0 then
 	fail("Swarm", "RenderRefreshInterval 0'dan büyük olmalı")
 end
+for listName, list in { Caps = StatRules.Caps, Floors = StatRules.Floors } do
+	for stat in list do
+		if (PlayerStats :: any)[stat] == nil then
+			fail("StatRules", `{listName}: bilinmeyen stat "{stat}" (PlayerStats'ta yok)`)
+		end
+	end
+end
+for stat, cap in StatRules.Caps do
+	local floor = StatRules.Floors[stat]
+	if floor and floor > cap then
+		fail("StatRules", `{stat}: taban ({floor}) tavandan ({cap}) büyük olamaz`)
+	end
+end
+if StatRules.BaseWalkSpeed <= 0 then
+	fail("StatRules", "BaseWalkSpeed 0'dan büyük olmalı")
+end
+if #Lobby.Portals == 0 then
+	fail("Lobby", "en az bir portal olmalı")
+end
+if Lobby.MaxPlayers < 1 or Lobby.MaxPlayers > 4 or Lobby.MinPlayers < 1 or Lobby.MinPlayers > Lobby.MaxPlayers then
+	fail("Lobby", "1 <= MinPlayers <= MaxPlayers <= 4 olmalı")
+end
+if Lobby.FullCountdown > Lobby.Countdown or Lobby.FullCountdown < 0 then
+	fail("Lobby", "0 <= FullCountdown <= Countdown olmalı")
+end
+for _, weaponId in Account.StartingWeapons do
+	local weapon = Weapons[weaponId]
+	if weapon == nil then
+		fail("Account", `StartingWeapons: bilinmeyen silah "{weaponId}"`)
+	elseif weapon.IsEvolution then
+		fail("Account", `StartingWeapons: evrim silahı başlangıçta verilemez ({weaponId})`)
+	end
+end
+if table.find(Account.StartingWeapons, Account.StartingEquippedWeapon) == nil then
+	fail("Account", "StartingEquippedWeapon, StartingWeapons içinde olmalı")
+end
+if Account.MaxItems < 1 then
+	fail("Account", "MaxItems 1'den küçük olamaz")
+end
+local function validateBonuses(id: string, bonuses: Types.StatBonuses)
+	for stat in bonuses do
+		if (PlayerStats :: any)[stat] == nil then
+			fail(id, `bilinmeyen stat "{stat}"`)
+		end
+	end
+end
+for _, p in Passives do
+	validateBonuses(p.Id, p.StatPerLevel)
+end
+for _, s in Souls do
+	for _, tier in s.Tiers do
+		validateBonuses(s.Id, tier)
+	end
+end
+for rarity in CARD_RARITIES do
+	if
+		(Progression.RarityWeights :: any)[rarity] == nil
+		or (Progression.RarityBonusMultiplier :: any)[rarity] == nil
+	then
+		fail("Progression", `RarityWeights ve RarityBonusMultiplier "{rarity}" içermeli`)
+	end
+	if (Progression.RarityWeights :: any)[rarity] < 0 then
+		fail("Progression", `RarityWeights.{rarity} negatif olamaz`)
+	end
+end
+if Progression.XpBase <= 0 or Progression.XpPerLevel < 0 then
+	fail("Progression", "XpBase 0'dan büyük, XpPerLevel 0 veya büyük olmalı")
+end
+if Progression.CardOptions < 1 or Progression.CardOptions % 1 ~= 0 then
+	fail("Progression", "CardOptions pozitif tam sayı olmalı")
+end
+if Progression.PickTimeout <= 0 then
+	fail("Progression", "PickTimeout 0'dan büyük olmalı")
+end
+if Progression.MaxOrbs < 1 or Progression.MaxOrbs > 65535 or Progression.MaxOrbs % 1 ~= 0 then
+	fail("Progression", "MaxOrbs 1 ile 65535 arasında tam sayı olmalı")
+end
 for listName, list in { Projectiles = Visuals.Projectiles, Effects = Visuals.Effects } do
 	local seen: { [string]: boolean } = {}
 	if #list > 255 then
@@ -183,19 +293,249 @@ end
 if Weapons[Swarm.DefaultWeapon] == nil then
 	fail("Swarm", `DefaultWeapon "{Swarm.DefaultWeapon}" diye bir silah yok`)
 end
+for name, list in Swarm.PlayerScaling :: any do
+	if #list ~= 4 then
+		fail("Swarm", `PlayerScaling.{name} 4 elemanlı olmalı (1-4 oyuncu)`)
+	end
+	for _, value in list do
+		if value <= 0 then
+			fail("Swarm", `PlayerScaling.{name} değerleri 0'dan büyük olmalı`)
+		end
+	end
+end
 if Swarm.SpawnRadiusMax < Swarm.SpawnRadiusMin then
 	fail("Swarm", "SpawnRadiusMax, SpawnRadiusMin'den küçük olamaz")
+end
+
+for name, limit in Security.Remotes do
+	if limit.Rate <= 0 or limit.Burst < 1 then
+		fail("Security", `{name}: Rate > 0 ve Burst >= 1 olmalı`)
+	end
+end
+if Security.SpeedCheckInterval <= 0 or Security.SpeedTolerance < 1 or Security.SpeedStrikes < 1 then
+	fail("Security", "SpeedCheckInterval > 0, SpeedTolerance >= 1, SpeedStrikes >= 1 olmalı")
+end
+for source, points in Chests.Sources do
+	if points < 0 then
+		fail("Chests", `Sources.{source} negatif olamaz`)
+	end
+end
+local chestWeight = 0
+for id, chest in Chests.Types do
+	if chest.Id ~= id or string.sub(id, 1, 6) ~= "chest_" then
+		fail("Chests", `{id}: Id anahtarla aynı olmalı ve "chest_" ile başlamalı`)
+	end
+	if not RARITIES[chest.Rarity] or chest.Weight < 0 then
+		fail("Chests", `{id}: geçersiz nadirlik ya da ağırlık`)
+	end
+	chestWeight += chest.Weight
+end
+if chestWeight <= 0 then
+	fail("Chests", "ağırlıkların toplamı 0'dan büyük olmalı")
+end
+for _, rarity in { "Common", "Rare", "Epic", "Legendary", "Mythic" } do
+	for _, field in { "StatsPerRarity", "RarityPower", "SellGold" } do
+		local value = (Equipment :: any)[field][rarity]
+		if type(value) ~= "number" or value < 0 then
+			fail("Equipment", `{field}.{rarity} eksik ya da negatif`)
+		end
+	end
+	if type(Equipment.UpgradeCost.Rarity[rarity]) ~= "number" then
+		fail("Equipment", `UpgradeCost.Rarity.{rarity} eksik`)
+	end
+end
+if Equipment.MaxLevel < 1 or Equipment.UpgradeCost.Base < 1 or Equipment.UpgradeCost.Growth < 1 then
+	fail("Equipment", "MaxLevel, UpgradeCost.Base ve UpgradeCost.Growth en az 1 olmalı")
+end
+for stat, range in Equipment.StatRanges do
+	if range.Min > range.Max then
+		fail("Equipment", `StatRanges.{stat}: Min > Max`)
+	end
+end
+for _, item in Items do
+	if table.find(Equipment.Slots, item.Slot) == nil then
+		fail(item.Id, `Slot "{item.Slot}" Config/Equipment Slots'ta yok`)
+	end
+	if #item.StatPool == 0 then
+		fail(item.Id, "StatPool boş olamaz")
+	end
+	for _, stat in item.StatPool do
+		if Equipment.StatRanges[stat] == nil then
+			fail(item.Id, `StatPool'daki "{stat}" için Config/Equipment StatRanges'te aralık yok`)
+		end
+	end
+end
+if next(Items) == nil then
+	fail("Equipment", "chest'ten çıkacak en az bir item olmalı (Config/Items)")
+end
+local treeSeen: { [string]: boolean } = {}
+local treeCells: { [string]: string } = {}
+for _, node in PassiveTree.Nodes do
+	if string.sub(node.Id, 1, 5) ~= "node_" or treeSeen[node.Id] then
+		fail(node.Id, `düğüm ID'si "node_" ile başlamalı ve tekil olmalı`)
+	end
+	for _, required in node.Requires do
+		if not treeSeen[required] then
+			fail(node.Id, `Requires "{required}" yok ya da listede bu düğümden sonra yazılmış`)
+		end
+	end
+	if node.Cost < 0 or node.Column < 0 or node.Row < 0 then
+		fail(node.Id, "Cost, Column ve Row negatif olamaz")
+	end
+	local cell = `{node.Column},{node.Row}`
+	if treeCells[cell] then
+		fail(node.Id, `{treeCells[cell]} ile aynı yerde (Column {node.Column}, Row {node.Row})`)
+	end
+	for stat in node.Stats or {} do
+		if (PlayerStats :: any)[stat] == nil then
+			fail(node.Id, `bilinmeyen stat "{stat}"`)
+		end
+	end
+	treeSeen[node.Id] = true
+	treeCells[cell] = node.Id
+end
+local shopKeys: { [string]: boolean } = {}
+local shopIds: { [number]: string } = {}
+for _, product in Shop.Products do
+	if shopKeys[product.Key] then
+		fail("Shop", `tekrarlanan Key "{product.Key}"`)
+	end
+	if product.Requires and not shopKeys[product.Requires] then
+		fail("Shop", `{product.Key}: Requires "{product.Requires}" yok ya da listede bundan sonra`)
+	end
+	for chestId in product.Grant.Chests or {} do
+		if Chests.Types[chestId] == nil then
+			fail("Shop", `{product.Key}: "{chestId}" diye bir chest tipi yok`)
+		end
+	end
+	if product.ProductId ~= 0 then
+		if shopIds[product.ProductId] then
+			fail("Shop", `{product.Key}: ProductId {shopIds[product.ProductId]} ile aynı`)
+		end
+		shopIds[product.ProductId] = product.Key
+	end
+	shopKeys[product.Key] = true
+end
+local reviveProduct = nil
+for _, product in Shop.Products do
+	if product.Key == Shop.ReviveProduct then
+		reviveProduct = product
+	end
+end
+if reviveProduct == nil or (reviveProduct.Grant.ReviveStones or 0) <= 0 then
+	fail("Shop", `ReviveProduct "{Shop.ReviveProduct}" yok ya da ReviveStones vermiyor`)
+end
+local passKeys: { [string]: boolean } = {}
+for _, pass in Shop.GamePasses do
+	if shopKeys[pass.Key] then
+		fail("Shop", `tekrarlanan Key "{pass.Key}"`)
+	end
+	shopKeys[pass.Key] = true
+	passKeys[pass.Key] = true
+end
+for _, product in Shop.Products do
+	if product.BlockedByPass and not passKeys[product.BlockedByPass] then
+		fail("Shop", `{product.Key}: BlockedByPass "{product.BlockedByPass}" diye bir Game Pass yok`)
+	end
+end
+if Chests.RoundLength <= 0 then
+	fail("Chests", "RoundLength 0'dan büyük olmalı")
+end
+if Chests.Types[Chests.FirstRoundChest] == nil then
+	fail("Chests", `FirstRoundChest "{Chests.FirstRoundChest}" diye bir chest tipi yok`)
+end
+if Gacha.Banners[Gacha.DefaultBanner] == nil then
+	fail("Gacha", `DefaultBanner "{Gacha.DefaultBanner}" yok`)
+end
+for id, banner in Gacha.Banners do
+	if banner.Id ~= id then
+		fail("Gacha", `{id}: Id anahtarla aynı olmalı`)
+	end
+	local total = 0
+	for rarity, weight in banner.RarityWeights do
+		if not RARITIES[rarity] or weight < 0 then
+			fail("Gacha", `{id}: geçersiz ağırlık {rarity} = {weight}`)
+		end
+		total += weight
+	end
+	if total <= 0 then
+		fail("Gacha", `{id}: ağırlıkların toplamı 0'dan büyük olmalı`)
+	end
+	local rollable = false
+	for _, soul in Souls do
+		if (banner.RarityWeights[soul.Rarity] or 0) > 0 then
+			rollable = true
+		end
+	end
+	if not rollable then
+		fail("Gacha", `{id}: ağırlığı olan nadirlikte hiç Soul yok`)
+	end
+	for _, pity in banner.Pity do
+		if not RARITIES[pity.Rarity] or pity.Every < 1 then
+			fail("Gacha", `{id}: geçersiz pity {pity.Rarity}/{pity.Every}`)
+		end
+	end
+	if banner.TicketCost < 1 or banner.MultiCount < 1 or (banner.GoldCost and banner.GoldCost < 1) then
+		fail("Gacha", `{id}: TicketCost, MultiCount ve GoldCost en az 1 olmalı`)
+	end
+end
+for rarity in RARITIES do
+	if (Gacha.DuplicateShards :: any)[rarity] == nil then
+		fail("Gacha", `DuplicateShards'ta {rarity} eksik`)
+	end
+end
+if #Difficulty.Modes == 0 then
+	fail("Difficulty", "en az bir mod olmalı")
+end
+local difficultyIds: { [string]: boolean } = {}
+for _, mode in Difficulty.Modes do
+	if difficultyIds[mode.Id] then
+		fail("Difficulty", `tekrarlanan mod "{mode.Id}"`)
+	end
+	difficultyIds[mode.Id] = true
+	for _, field in { "MobHealth", "MobDamage", "Gold", "Chests" } do
+		if (mode :: any)[field] <= 0 then
+			fail("Difficulty", `{mode.Id}.{field} 0'dan büyük olmalı`)
+		end
+	end
+end
+for _, portal in Lobby.Portals do
+	if not difficultyIds[portal.Difficulty] then
+		fail("Lobby", `{portal.Id}: bilinmeyen zorluk "{portal.Difficulty}"`)
+	end
+end
+if Lobby.ResultScreenTime < 0 then
+	fail("Lobby", "ResultScreenTime 0 veya büyük olmalı")
+end
+
+-- Motorun mob ve bossları aynı yoldan işlemesi için ortak tablo (ID'ler öneklerinden dolayı çakışmaz).
+local Units = table.clone(Mobs) :: { [string]: Types.UnitConfig }
+for id, b in Bosses do
+	Units[id] = b
 end
 
 local Config = {
 	Weapons = Weapons,
 	Passives = Passives,
 	Souls = Souls,
+	Items = Items,
+	Equipment = Equipment,
+	PassiveTree = PassiveTree,
+	Shop = Shop,
 	Mobs = Mobs,
 	Bosses = Bosses,
+	Units = Units,
 	Waves = Waves,
 	Swarm = Swarm,
 	Visuals = Visuals,
+	Progression = Progression,
+	StatRules = StatRules,
+	Lobby = Lobby,
+	Account = Account,
+	Difficulty = Difficulty,
+	Security = Security,
+	Gacha = Gacha,
+	Chests = Chests,
 	PlayerStats = PlayerStats,
 }
 

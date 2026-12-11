@@ -5,6 +5,11 @@ local Types = require(script.Parent.Parent.Parent.Types)
 
 local config: Types.WaveSetConfig = {
 	Id = "waves_test",
+	-- Run akışı testi için: 3. dakikada ara boss, 6. dakikada ana boss (ölünce run kazanılır).
+	Bosses = {
+		{ Time = 180, BossId = "boss_stone_golem" },
+		{ Time = 360, BossId = "boss_ancient_golem" },
+	},
 	Waves = {
 		{
 			StartTime = 0,

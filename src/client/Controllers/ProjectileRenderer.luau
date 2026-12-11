@@ -75,6 +75,8 @@ local moveCFrames: { CFrame } = {}
 local lastMoveCount = 0
 local parkQueue: { BasePart } = {}
 local parkCount = 0
+local simTime = 0 -- duraklamada duran görsel saat
+local paused = false
 local stats = { Spawned = 0, Ended = 0, Effects = 0, Bytes = 0 }
 
 -- Havuzlar (sadece Init) -------------------------------------------------------------------
@@ -195,7 +197,7 @@ local handlers: ProjectileProtocol.Handlers = {
 		shotCount += 1
 		s.Id, s.Index, s.Root, s.Pool = id, shotCount, root, pool
 		s.X, s.Y, s.Z, s.DirX, s.DirZ = x, y, z, dirX, dirZ
-		s.Speed, s.Range, s.Start = speed, range, os.clock()
+		s.Speed, s.Range, s.Start = speed, range, simTime
 		s.Rotation = CFrame.lookAlong(Vector3.zero, Vector3.new(dirX, 0, dirZ)) * pool.Offset
 		shots[shotCount] = s
 		shotById[id] = s
@@ -222,7 +224,7 @@ local handlers: ProjectileProtocol.Handlers = {
 		local rec = e :: Effect
 		rec.Index, rec.Root, rec.Pool = effectCount, root, pool
 		rec.Position = Vector3.new(x, y - ROOT_HEIGHT + 0.1, z)
-		rec.Radius, rec.Start = radius, os.clock()
+		rec.Radius, rec.Start = radius, simTime
 		effects[effectCount] = rec
 	end,
 }
@@ -241,8 +243,12 @@ local function releaseEffect(e: Effect)
 end
 
 -- Kare döngüsü --------------------------------------------------------------------------
-local function render()
-	local now = os.clock()
+local function render(frameDt: number)
+	-- Seviye atlama duraklamasında sunucu mermileri de durur; görsel saat de durur.
+	if not paused then
+		simTime += frameDt
+	end
+	local now = simTime
 	local n = 0
 
 	local i = shotCount
@@ -330,7 +336,16 @@ function ProjectileRenderer:Init()
 end
 
 function ProjectileRenderer:Start()
-	RunService.PreRender:Connect(render)
+	local runState = ReplicatedStorage:WaitForChild("RunState")
+	paused = runState:GetAttribute("Paused") == true
+	runState:GetAttributeChangedSignal("Paused"):Connect(function()
+		paused = runState:GetAttribute("Paused") == true
+	end)
+	RunService.PreRender:Connect(function(dt)
+		debug.profilebegin("Swarm.ProjectileRenderer")
+		render(dt)
+		debug.profileend()
+	end)
 end
 
 return ProjectileRenderer

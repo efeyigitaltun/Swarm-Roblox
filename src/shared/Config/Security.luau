@@ -1,0 +1,32 @@
+--!strict
+-- Hile koruması (iş planı F2-11): remote hız sınırları ve oyuncu hız kontrolü.
+-- Sınırlar normal oyunun rahatça altında kalmayacak kadar geniş tutulur; amaç spam ve ışınlanmayı
+-- durdurmak, oyuncuyu cezalandırmak değil.
+local Types = require(script.Parent.Parent.Types)
+
+local settings: Types.SecuritySettings = {
+	Remotes = {
+		CardPick = { Rate = 2, Burst = 4 }, -- kart seçimi: seviye başına 1
+		PartyRequest = { Rate = 3, Burst = 8 }, -- parti düğmeleri (PartyService ayrıca sınırlar)
+		ReviveRequest = { Rate = 1, Burst = 2 }, -- diriltme: taş kullan ya da taş satın alma penceresi
+		RollRequest = { Rate = 2, Burst = 4 }, -- Soul roll (çoklu roll tek istek)
+		SoulRequest = { Rate = 4, Burst = 8 }, -- Soul kuşanma / slottan çıkarma / güçlendirme
+		EquipmentRequest = { Rate = 8, Burst = 16 }, -- chest açma, ekipman kuşanma / yükseltme / satma
+		ShopRequest = { Rate = 2, Burst = 4 }, -- satın alma penceresi
+		TestGrant = { Rate = 2, Burst = 4 }, -- test paneli (sadece test edenler)
+		TreeRequest = { Rate = 4, Burst = 8 }, -- pasif ağaçta düğüm açma
+	},
+	ViolationWindow = 60,
+	KickAfterViolations = 300,
+	SpeedCheckInterval = 0.5,
+	SpeedTolerance = 1.5,
+	SpeedSlack = 4,
+	SpeedStrikes = 3,
+	TeleportDistance = 40,
+	-- Test paneli: oyunun sahibi her zaman açık; ekip üyelerinin UserId'lerini buraya ekleyin.
+	TesterUserIds = {},
+	-- Bir tıkta verilen: her nadirlikten sandık, roll bileti, altın, her nadirlikten Soul parçası, diriltme taşı
+	TestGrants = { Chests = 5, Tickets = 10, Gold = 5000, Shards = 20, ReviveStones = 3 },
+}
+
+return settings

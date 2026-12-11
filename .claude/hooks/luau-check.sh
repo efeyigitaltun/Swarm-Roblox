@@ -28,4 +28,12 @@ if ! out="$(selene --display-style quiet "$file" 2>&1)"; then
 	echo "$out" >&2
 	exit 2
 fi
+
+# "(" ile başlayan satır önceki satırın çağrısı sayılır (yayınlanmış oyunda RunController'ı çökertti).
+if command -v python >/dev/null 2>&1; then
+	if ! out="$(PYTHONIOENCODING=utf-8 python tools/check_ambiguous_calls.py "$(dirname "$file")" 2>&1)"; then
+		echo "$out" >&2
+		exit 2
+	fi
+fi
 exit 0

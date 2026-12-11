@@ -30,10 +30,10 @@ MobProtocol.EVENT_CLEAR = 3
 MobProtocol.SPAWN_SIZE = 15
 MobProtocol.DESPAWN_SIZE = 7
 
--- Mob tipleri ağda sayıyla gider. Sıra ID'lerin alfabetik sırası: sunucu ve istemci aynı Config'i
--- gördüğü için aynı tabloyu üretir.
+-- Mob ve boss tipleri ağda sayıyla gider. Sıra ID'lerin alfabetik sırası: sunucu ve istemci aynı
+-- Config'i gördüğü için aynı tabloyu üretir.
 local typeIds: { string } = {}
-for id in Config.Mobs do
+for id in Config.Units do
 	table.insert(typeIds, id)
 end
 table.sort(typeIds)

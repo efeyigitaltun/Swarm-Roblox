@@ -19,6 +19,16 @@ end
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Types = require(ReplicatedStorage.Shared.Types)
+local Gacha = require(ReplicatedStorage.Shared.Progression.Gacha)
+local ProgressionService = require(ServerScriptService.Server.Services.ProgressionService)
+local Analytics = require(ServerScriptService.Server.Core.Analytics)
+local SecurityService = require(ServerScriptService.Server.Services.SecurityService)
+local ShopService = require(ServerScriptService.Server.Services.ShopService)
+local DataService = require(ServerScriptService.Server.Services.DataService)
+local PartyService = require(ServerScriptService.Server.Services.PartyService)
+local LobbyService = require(ServerScriptService.Server.Services.LobbyService)
+local MatchService = require(ServerScriptService.Server.Services.MatchService)
+local StatService = require(ServerScriptService.Server.Services.StatService)
 local SwarmService = require(ServerScriptService.Server.Services.SwarmService)
 
 local AURA_RADIUS = 10
@@ -66,10 +76,12 @@ command.OnInvoke = function(action: string, amount: number?, extra: any?): any
 	local mobs, count = SwarmService:GetActiveMobs()
 	if action == "stats" then
 		local byType: { [string]: number } = {}
+		local maxHealth: { [string]: number } = {}
 		for i = 1, count do
 			byType[mobs[i].TypeId] = (byType[mobs[i].TypeId] or 0) + 1
+			maxHealth[mobs[i].TypeId] = mobs[i].MaxHealth
 		end
-		return { Active = count, ByType = byType, Running = SwarmService.Running }
+		return { Active = count, ByType = byType, MaxHealth = maxHealth, Running = SwarmService.Running }
 	elseif action == "kill" then
 		local n = math.min(amount or count, count)
 		for _ = 1, n do
@@ -87,7 +99,7 @@ command.OnInvoke = function(action: string, amount: number?, extra: any?): any
 	elseif action == "perf" then
 		return SwarmService:TakePerf()
 	elseif action == "give" then
-		-- ServerStorage.SwarmDebugCommand:Invoke("give", 1, "weapon_spirit_pulse") -> ilk oyuncuya seviye 1
+		-- ServerStorage.SwarmDebugCommand:Invoke("give", 1, "weapon_shuriken") -> ilk oyuncuya seviye 1
 		local player = game:GetService("Players"):GetPlayers()[1]
 		if player and type(extra) == "string" then
 			SwarmService:GiveWeapon(player, extra, amount)
@@ -120,6 +132,309 @@ command.OnInvoke = function(action: string, amount: number?, extra: any?): any
 			}, { Owner = nil, SourceId = "debug_stress" })
 		end
 		return n
+	elseif action == "xp" then
+		-- Takıma doğrudan XP ver (seviye atlatmak için).
+		ProgressionService:AddXp(amount or 10)
+		return ProgressionService:GetLevel()
+	elseif action == "progress" then
+		local player = game:GetService("Players"):GetPlayers()[1]
+		local weapons = {}
+		if player then
+			for _, weapon in SwarmService:GetWeapons(player) do
+				table.insert(weapons, `{weapon.Id}@{weapon.Level}`)
+			end
+		end
+		local rs = game:GetService("ReplicatedStorage"):FindFirstChild("RunState")
+		return {
+			Level = ProgressionService:GetLevel(),
+			Paused = SwarmService.Paused,
+			Weapons = table.concat(weapons, ", "),
+			Passives = player and ProgressionService:GetPassiveLevels(player) or {},
+			Xp = rs and rs:GetAttribute("Xp"),
+			XpToNext = rs and rs:GetAttribute("XpToNext"),
+			Damage = player and SwarmService.Context.GetStats(player).Damage,
+		}
+	elseif action == "weapons" then
+		-- Silah bekleme süreleri ve en yakın mob (silah ateşlemiyorsa nedenini görmek için).
+		local player = game:GetService("Players"):GetPlayers()[1]
+		if player == nil then
+			return nil
+		end
+		local ctx = SwarmService.Context
+		local origin = ctx.GetPlayerPosition(player)
+		local nearest = origin and ctx.FindNearestMob(origin, 40)
+		local list = {}
+		for _, weapon in SwarmService:GetWeapons(player) do
+			table.insert(list, string.format("%s@%d cd %.2f", weapon.Id, weapon.Level, weapon.Cooldown))
+		end
+		return {
+			Weapons = table.concat(list, ", "),
+			Origin = origin and tostring(origin) or "yok",
+			Nearest = nearest and string.format("%.1f", (nearest.Position - (origin :: Vector3)).Magnitude) or "yok",
+			Paused = SwarmService.Paused,
+		}
+	elseif action == "profile" then
+		-- ("profile", n): profil verisi; n verilirse Gold'a n eklenir (kayıt testi için).
+		local player = game:GetService("Players"):GetPlayers()[1]
+		local data = player and DataService:GetData(player)
+		if data and amount then
+			data.Gold += amount
+			DataService:PublishCurrency(player)
+		end
+		return data
+	elseif action == "receipt" then
+		-- ("receipt", makbuz no, ürün Key'i): ilk oyuncu için sahte makbuz işler. Ürünün ProductId'si 0 ise
+		-- test süresince geçici bir ID verilir. Döner: karar adı.
+		local player = game:GetService("Players"):GetPlayers()[1]
+		for index, product in Config.Shop.Products do
+			if product.Key == extra and player then
+				local original = product.ProductId
+				if original == 0 then
+					product.ProductId = 990000 + index
+				end
+				local decision = ShopService:ProcessReceipt({
+					PlayerId = player.UserId,
+					ProductId = product.ProductId,
+					PurchaseId = tostring(amount),
+					CurrencySpent = 0,
+				})
+				product.ProductId = original
+				return decision.Name
+			end
+		end
+		return "bilinmeyen ürün"
+	elseif action == "pass" then
+		-- ("pass", 1/0, pass Key'i): ilk oyuncuya Game Pass sahipliğini test için verir/alır
+		local player = game:GetService("Players"):GetPlayers()[1]
+		if player then
+			ShopService:SetPassOwned(player, extra, amount == 1)
+		end
+		return player and player:GetAttributes()
+	elseif action == "shopcan" then
+		-- ("shopcan", nil, Key): ürün/pass ID'si olsaydı istenebilir miydi? (nil = evet)
+		local player = game:GetService("Players"):GetPlayers()[1]
+		for _, product in Config.Shop.Products do
+			if product.Key == extra then
+				local original = product.ProductId
+				product.ProductId = if original == 0 then 1 else original
+				local notice = ShopService:CanBuy(player, product)
+				product.ProductId = original
+				return notice or "ok"
+			end
+		end
+		for _, pass in Config.Shop.GamePasses do
+			if pass.Key == extra then
+				local original = pass.GamePassId
+				pass.GamePassId = if original == 0 then 1 else original
+				local notice = ShopService:CanBuyPass(player, pass)
+				pass.GamePassId = original
+				return notice or "ok"
+			end
+		end
+		return "bilinmeyen"
+	elseif action == "tickets" then
+		-- ("tickets", n): ilk oyuncuya n roll bileti
+		local player = game:GetService("Players"):GetPlayers()[1]
+		local data = player and DataService:GetData(player)
+		if data then
+			data.RollTickets += amount or 0
+			DataService:PublishCurrency(player)
+			return data.RollTickets
+		end
+		return nil
+	elseif action == "shards" then
+		-- ("shards", n, "Rare"): ilk oyuncuya o nadirlikte n parça
+		local player = game:GetService("Players"):GetPlayers()[1]
+		local data = player and DataService:GetData(player)
+		if data and type(extra) == "string" then
+			data.Shards[extra] = (data.Shards[extra] or 0) + (amount or 0)
+			return data.Shards[extra]
+		end
+		return nil
+	elseif action == "chests" then
+		-- ("chests", n?, tip?): ilk oyuncunun açılmamış chest'leri (tip -> adet); n verilirse o tipten n ekler
+		local player = game:GetService("Players"):GetPlayers()[1]
+		local data = player and DataService:GetData(player)
+		if data and amount and amount > 0 then
+			local id = if type(extra) == "string" then extra else "chest_common"
+			data.Chests[id] = (data.Chests[id] or 0) + amount
+			DataService:PublishCurrency(player)
+		end
+		return data and data.Chests
+	elseif action == "soulactivations" then
+		return SwarmService:GetSoulActivations()
+	elseif action == "gachasim" then
+		-- ("gachasim", n, "full"?): n roll'u yeni bir pity ile simüle eder (profile dokunmaz).
+		-- "full": her nadirlikte sahte bir Soul olan havuz (gerçek havuzda henüz her nadirlik yok).
+		-- "nopity": pity kapalı (oranlar tabloyla karşılaştırmak için). Birlikte: "full,nopity".
+		local n = amount or 10000
+		local pool: Gacha.Pool? = nil
+		local text = if type(extra) == "string" then extra else ""
+		local noPity = string.find(text, "nopity") ~= nil
+		if string.find(text, "full") then
+			pool = { Common = { "c" }, Rare = { "r" }, Epic = { "e" }, Legendary = { "l" }, Mythic = { "m" } }
+		end
+		local bannerId = Config.Gacha.DefaultBanner
+		local pity: Gacha.PityState = {}
+		local counts: { [string]: number } = {}
+		local since: { [string]: number } = {}
+		local maxGap: { [string]: number } = {}
+		local rng = Random.new(12345)
+		for _ = 1, n do
+			if noPity then
+				table.clear(pity)
+			end
+			local _, rarity = Gacha.Roll(rng, bannerId, pity, pool)
+			if rarity then
+				counts[rarity] = (counts[rarity] or 0) + 1
+				for _, rule in Config.Gacha.Banners[bannerId].Pity do
+					local key = rule.Rarity
+					since[key] = (since[key] or 0) + 1
+					if Gacha.Rank(rarity) >= Gacha.Rank(rule.Rarity) then
+						maxGap[key] = math.max(maxGap[key] or 0, since[key])
+						since[key] = 0
+					end
+				end
+			end
+		end
+		local odds = Gacha.Odds(bannerId, pool)
+		local rows = {}
+		for _, rarity in Gacha.ORDER do
+			local got = (counts[rarity] or 0) / n * 100
+			table.insert(rows, string.format("%s %.2f%% (tablo %.2f%%)", rarity, got, odds[rarity] or 0))
+		end
+		for key, gap in maxGap do
+			table.insert(rows, `{key}+ en uzun aralık {gap}`)
+		end
+		return table.concat(rows, "\n")
+	elseif action == "security" then
+		-- Hile koruması sayaçları; extra = "allowtp" ise ilk oyuncunun ışınlanmasına izin verir
+		-- (test kodu PivotTo'dan önce çağırır).
+		if extra == "allowtp" then
+			local player = game:GetService("Players"):GetPlayers()[1]
+			if player then
+				SecurityService:AllowTeleport(player)
+			end
+		end
+		return SecurityService:GetStats()
+	elseif action == "analytics" then
+		-- Son analitik olayları (Studio'da AnalyticsService kaydetmez; burada görülür). amount = son kaç olay.
+		local recent = Analytics.Recent
+		local shown = math.min(amount or #recent, #recent)
+		local out = {}
+		for i = #recent - shown + 1, #recent do
+			local e = recent[i]
+			local fields = {}
+			for _, value in e.Fields or {} do
+				table.insert(fields, value)
+			end
+			table.sort(fields)
+			table.insert(out, `{e.Kind} {e.Name} v={e.Value} [{table.concat(fields, ", ")}]`)
+		end
+		return table.concat(out, "\n")
+	elseif action == "cleared" then
+		-- ("cleared", nil, "Easy,Normal"): ilk oyuncunun bitirdiği zorluk modlarını ayarlar ("" = hiçbiri).
+		local player = game:GetService("Players"):GetPlayers()[1]
+		local data = player and DataService:GetData(player)
+		if data and type(extra) == "string" then
+			data.ClearedDifficulties = if extra == "" then {} else string.split(extra, ",")
+		end
+		return data and data.ClearedDifficulties
+	elseif action == "party" then
+		-- ("party", 0, { From = userId, Action = "Invite", Target = userId }): isteği o oyuncudan gelmiş gibi işler.
+		-- Studio'da tek gerçek oyuncu varken test için kullanılır (sahte oyuncu yaratılamaz).
+		local from = game:GetService("Players"):GetPlayerByUserId(extra.From)
+		if from then
+			PartyService:HandleRequest(from, extra.Action, extra.Target)
+		end
+		local party = from and PartyService:GetParty(from)
+		local members = {}
+		for _, member in if party then party.Members else {} do
+			table.insert(members, member.Name)
+		end
+		return { Leader = party and party.Leader.Name, Members = members }
+	elseif action == "runtime" then
+		-- ("runtime", 175): run saatini ileri alır (boss zamanına atlamak için)
+		SwarmService:SetRunTime(amount)
+		return SwarmService:GetRunTime()
+	elseif action == "bosses" then
+		-- ("bosses", hasar?): canlı bosslar; hasar verilirse ilk bossa taban hasar uygulanır
+		local bosses = SwarmService:GetBosses()
+		if amount and amount > 0 and bosses[1] then
+			SwarmService.Context.DealDamage(bosses[1], amount, { Owner = nil, SourceId = "debug" })
+		end
+		local list = {}
+		for _, boss in bosses do
+			local phase = boss.State.Pending and boss.State.Pending.Id or "-"
+			table.insert(list, `{boss.TypeId} {math.floor(boss.Health)}/{boss.MaxHealth} saldırı:{phase}`)
+		end
+		return table.concat(list, "; ")
+	elseif action == "reviverequest" then
+		-- ilk oyuncu ReviveRequest göndermiş gibi: "Revived" | "Prompted" | "Unavailable" | "NotDead" | "Failed"
+		local player = game:GetService("Players"):GetPlayers()[1]
+		return player and MatchService:RequestRevive(player)
+	elseif action == "revive" then
+		-- ("revive", 0, userId?): oyuncuyu dirilt (yetki kontrolü yok)
+		local player = if extra
+			then game:GetService("Players"):GetPlayerByUserId(extra)
+			else game:GetService("Players"):GetPlayers()[1]
+		if player then
+			MatchService:Revive(player)
+		end
+		return player and player:GetAttribute("OutOfRun")
+	elseif action == "rungold" then
+		-- Oyuncunun bu run'da şu ana kadar kazandığı altın
+		local player = game:GetService("Players"):GetPlayers()[1]
+		return player and MatchService:GetRunGold(player)
+	elseif action == "endrun" then
+		-- ("endrun", 0, "Victory" | "Defeat")
+		MatchService:EndRun(if extra == "Defeat" then "Defeat" else "Victory")
+		return true
+	elseif action == "lobby" then
+		-- Portal durumları ve sunucu rolü.
+		return {
+			Role = game:GetService("ReplicatedStorage"):GetAttribute("ServerRole"),
+			Running = SwarmService.Running,
+			Portals = LobbyService:GetPortals(),
+		}
+	elseif action == "playerstats" then
+		-- Oyuncunun hesaplanmış statları ve kaynakları; karakterdeki WalkSpeed / MaxHealth.
+		local player = game:GetService("Players"):GetPlayers()[1]
+		if player == nil then
+			return nil
+		end
+		local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+		return {
+			Stats = StatService:Get(player),
+			Cards = StatService:GetSource(player, "Cards"),
+			Equipment = StatService:GetSource(player, "Equipment"),
+			Soul = StatService:GetSource(player, "Soul"),
+			Tree = StatService:GetSource(player, "Tree"),
+			WalkSpeed = humanoid and humanoid.WalkSpeed,
+			MaxHealth = humanoid and humanoid.MaxHealth,
+		}
+	elseif action == "soul" then
+		-- ("soul", tier, "soul_crow_ninja") ; tier 0 = Soul'u çıkar
+		local player = game:GetService("Players"):GetPlayers()[1]
+		if player then
+			StatService:SetSoul(player, if (amount or 0) > 0 then extra else nil, amount)
+		end
+		return true
+	elseif action == "equip" then
+		-- ("equip", 0, { MoveSpeed = 1 }) : test için Equipment kaynağına doğrudan bonus yaz
+		local player = game:GetService("Players"):GetPlayers()[1]
+		if player then
+			StatService:SetSource(player, "Equipment", extra)
+		end
+		return true
+	elseif action == "offer" then
+		local player = game:GetService("Players"):GetPlayers()[1]
+		local offer = player and ProgressionService:GetOffer(player)
+		local list = {}
+		for _, option in offer or {} do
+			table.insert(list, `{option.Kind}:{option.Id}`)
+		end
+		return table.concat(list, ", ")
 	elseif action == "crittest" then
 		-- Bir moba sahibi oyuncu olan n vuruş (taban 10) uygular, dağılımı döner; mobun canı geri yüklenir.
 		local player = game:GetService("Players"):GetPlayers()[1]
@@ -155,7 +470,7 @@ RunService.Heartbeat:Connect(function(dt)
 	if showView then
 		for i = 1, count do
 			local mob = mobs[i]
-			local config = Config.Mobs[mob.TypeId]
+			local config = Config.Units[mob.TypeId]
 			local size = config.HitboxRadius * 2
 			local part = parts[i]
 			if part.Size.X ~= size then

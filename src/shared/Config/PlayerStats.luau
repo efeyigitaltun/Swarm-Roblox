@@ -14,6 +14,8 @@ local base: Types.Stats = {
 	Luck = 0,
 	ProjectileCount = 0,
 	Area = 0,
+	HealthRegen = 0, -- can/sn
+	XpGain = 0, -- 0.06 = +%6 XP
 }
 
 return table.freeze(base)

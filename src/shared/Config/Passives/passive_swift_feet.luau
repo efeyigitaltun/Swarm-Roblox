@@ -1,5 +1,5 @@
 --!strict
--- ÖRNEK pasif kart: hareket ve saldırı hızı. weapon_kunai'nin evrim kartı.
+-- Kombo pasif kart (Ekin'in eklemesi): hareket hızı ve saldırı hızını birlikte artırır.
 local Types = require(script.Parent.Parent.Parent.Types)
 
 local config: Types.PassiveCardConfig = {
@@ -7,7 +7,6 @@ local config: Types.PassiveCardConfig = {
 	DisplayNameKey = "Passive.SwiftFeet.Name",
 	DescriptionKey = "Passive.SwiftFeet.Desc",
 	IconAssetId = "rbxassetid://0",
-	MaxLevel = 5,
 	StatPerLevel = { MoveSpeed = 0.06, AttackSpeed = 0.04 },
 }
 

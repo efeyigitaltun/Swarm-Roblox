@@ -1,0 +1,37 @@
+--!strict
+-- Oyun terimleri: zorluk modları, nadirlik, kart türleri.
+return {
+	["Difficulty.Easy.Name"] = "Easy",
+	["Difficulty.Normal.Name"] = "Normal",
+	["Difficulty.Hard.Name"] = "Hard",
+	["Difficulty.Insane.Name"] = "Insane",
+	["Rarity.Common"] = "Common",
+	["Rarity.Uncommon"] = "Uncommon",
+	["Rarity.Rare"] = "Rare",
+	["Rarity.Epic"] = "Epic",
+	["Rarity.Legendary"] = "Legendary",
+	["Rarity.Mythic"] = "Mythic",
+	["Card.NewWeapon"] = "New weapon",
+	["Card.UpgradeWeapon"] = "Level {0}",
+	["Card.Evolve"] = "EVOLUTION",
+	["Card.Passive"] = "Level {0}",
+	-- Statlar (ekipman ve kart açıklamaları)
+	["Stat.MaxHealth"] = "Health",
+	["Stat.Damage"] = "Damage",
+	["Stat.AttackSpeed"] = "Attack speed",
+	["Stat.MoveSpeed"] = "Move speed",
+	["Stat.CritChance"] = "Crit chance",
+	["Stat.CritDamage"] = "Crit damage",
+	["Stat.DamageReduction"] = "Damage reduction",
+	["Stat.PickupRange"] = "Pickup range",
+	["Stat.Luck"] = "Luck",
+	["Stat.ProjectileCount"] = "Projectiles",
+	["Stat.Area"] = "Area",
+	-- Ekipman yuvaları
+	["Slot.Head"] = "Head",
+	["Slot.Body"] = "Body",
+	["Slot.Hands"] = "Hands",
+	["Slot.Feet"] = "Feet",
+	["Slot.Ring"] = "Ring",
+	["Slot.Amulet"] = "Amulet",
+} :: { [string]: string }

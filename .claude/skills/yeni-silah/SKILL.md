@@ -13,7 +13,7 @@ Kullanıcıdan şunları al, eksik olanlar için makul varsayılan koy ve sonund
 - Görünen ad ve kısa davranış tarifi (ör. "en yakın moba 3 kunai fırlatır")
 - ID: `weapon_<snake_case>` (ör. `weapon_kunai`). `src/shared/Config/Weapons/` altında aynı ID yoksa kullan.
 - Maksimum seviye ve seviye başına Damage / Cooldown / Projectiles / Range
-- Evrim: hangi pasif kartla (`EvolvesWith`) ve hangi silaha (`EvolvesInto`) evrilir, varsa
+- Evrim: hangi silaha (`EvolvesInto`) evrilir, varsa
 - Model adı (Kişi 3'ün `assets/` içindeki modeli; yoksa geçici ad yaz ve not düş)
 
 ## Adımlar
@@ -25,8 +25,8 @@ Kullanıcıdan şunları al, eksik olanlar için makul varsayılan koy ve sonund
    - kaynak olarak `weapon.Source` ver;
    - Instance yaratma, döngüde tablo yaratma (`FindMobsInRadius` için modül seviyesinde tek bir `out` tablosu tut);
    - ateş ettiysen `true`, hedef yoksa `false` döndür (false bekleme süresini başlatmaz).
-3. **Evrim**: `EvolvesWith` ve `EvolvesInto` birlikte verilir. Evrim silahının da Config'i (`IsEvolution = true`) ve davranışı olmalı; `EvolvesWith`'teki kart `src/shared/Config/Passives/` altında olmalı. Örnek: `weapon_kunai` -> `weapon_kunai_storm`, kart `passive_swift_feet`. Config yükleyicisi eksik bağlantıda açılışta hata verir.
-4. **Lokalizasyon**: `DisplayNameKey` = `Weapon.<PascalAd>.Name`. Metni koda gömme.
+3. **Evrim**: şartsızdır. Silah son seviyesine (`MaxLevel`, normalde 5) gelince bir sonraki seviye atlamada evrim kartı her zaman teklif edilir. Sadece `EvolvesInto` verilir. Evrim silahının da Config'i (`IsEvolution = true`) ve davranışı olmalı. Örnek: `weapon_kunai` -> `weapon_kunai_storm`. Config yükleyicisi eksik bağlantıda açılışta hata verir.
+4. **Lokalizasyon**: `DisplayNameKey` = `Weapon.<PascalAd>.Name`, `DescriptionKey` = `Weapon.<PascalAd>.Desc`. Metinleri `src/shared/Localization/Strings/Weapons.luau`'ya ekle (kart seçim ekranı oradan okur). Metni koda gömme.
 5. **Kontrol**: `stylua src` ve `selene src` çalıştır, hata kalmasın. `rojo build -o Swarm.rbxl` hatasız olmalı.
 6. **Test**: Studio MCP bağlıysa (`rojo serve` açık) Play başlat, konsolda `[Server] İçerik yüklendi` satırını ve `[Config]`/`[Content]` hatası olmadığını gör. Sonra `execute_luau` (Server) ile sahte bir `ctx` kurup `WeaponBase.new("<id>", oyuncu, 1)` ile birkaç saniyelik `:Tick` döngüsü çalıştır; mermi sayısını ve hasarı Config'le karşılaştır.
 

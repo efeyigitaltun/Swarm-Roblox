@@ -10,6 +10,27 @@ local DEFINITIONS: { [string]: "RemoteEvent" | "UnreliableRemoteEvent" } = {
 	MobSnapshot = "UnreliableRemoteEvent", -- toplu mob konumları (kaybolabilir)
 	MobEvents = "RemoteEvent", -- doğum / ölüm / temizleme (kaybolmaz)
 	ProjectileEvents = "RemoteEvent", -- mermi doğumu / erken bitişi / alan efekti (sadece görsel)
+	OrbEvents = "RemoteEvent", -- XP orb'u doğumu / toplanması (sadece görsel)
+	CardOffer = "RemoteEvent", -- sunucu -> istemci: seçilecek kartlar (nil = ekranı kapat)
+	CardPick = "RemoteEvent", -- istemci -> sunucu: seçilen kartın sırası (1..CardOptions), başka değer yok
+	PartyRequest = "RemoteEvent", -- istemci -> sunucu: (eylem adı, hedef UserId?) parti isteği
+	PartyState = "RemoteEvent", -- sunucu -> istemci: parti üyeleri, lider, bekleyen davetler
+	RunEnded = "RemoteEvent", -- sunucu -> istemci: run sonu özeti (Types.RunSummary)
+	ReviveRequest = "RemoteEvent", -- istemci -> sunucu: diril (argüman yok): taş varsa kullanır, yoksa satın alma penceresi
+	Notice = "RemoteEvent", -- sunucu -> istemci: kısa bildirim ("UI.Notice.*" anahtarı, argümanlar)
+	RollRequest = "RemoteEvent", -- istemci -> sunucu: (banner ID, adet: 1 ya da MultiCount, "Ticket" | "Gold")
+	RollResult = "RemoteEvent", -- sunucu -> istemci: roll sonuçları (GachaService.RollResult listesi)
+	SoulRequest = "RemoteEvent", -- istemci -> sunucu: ("Equip" | "Unslot" | "Upgrade", Soul ID)
+	SoulState = "RemoteEvent", -- sunucu -> istemci: sahip olunan Soul'lar, slotlar, kuşanılan, shard'lar
+	-- istemci -> sunucu: ("OpenOne" | "OpenAll") | ("Equip" | "Upgrade" | "Sell", Seed)
+	--   | ("Unequip", yuva) | ("AutoSell", nadirlik | "None")
+	EquipmentRequest = "RemoteEvent",
+	EquipmentState = "RemoteEvent", -- sunucu -> istemci: item'lar, kuşanılanlar, chest'ler, son açılış
+	TreeRequest = "RemoteEvent", -- istemci -> sunucu: (düğüm ID'si) pasif ağaçta aç
+	TreeState = "RemoteEvent", -- sunucu -> istemci: açılmış düğümler, etkin silah ve Soul yuvası
+	ShopRequest = "RemoteEvent", -- istemci -> sunucu: (ürün ya da Game Pass Key'i) satın alma penceresini aç
+	ShopState = "RemoteEvent", -- sunucu -> istemci: alınan ürün sayıları, diriltme taşı, sahip olunan pass'ler
+	TestGrant = "RemoteEvent", -- istemci -> sunucu: ("Chests" | "Tickets" | "Gold" | "Shards" | "ReviveStones"), sadece test edenler
 }
 
 local folder: Instance
@@ -41,4 +62,23 @@ return {
 	MobSnapshot = get("MobSnapshot") :: UnreliableRemoteEvent,
 	MobEvents = get("MobEvents") :: RemoteEvent,
 	ProjectileEvents = get("ProjectileEvents") :: RemoteEvent,
+	OrbEvents = get("OrbEvents") :: RemoteEvent,
+	CardOffer = get("CardOffer") :: RemoteEvent,
+	CardPick = get("CardPick") :: RemoteEvent,
+	PartyRequest = get("PartyRequest") :: RemoteEvent,
+	PartyState = get("PartyState") :: RemoteEvent,
+	RunEnded = get("RunEnded") :: RemoteEvent,
+	ReviveRequest = get("ReviveRequest") :: RemoteEvent,
+	Notice = get("Notice") :: RemoteEvent,
+	RollRequest = get("RollRequest") :: RemoteEvent,
+	RollResult = get("RollResult") :: RemoteEvent,
+	SoulRequest = get("SoulRequest") :: RemoteEvent,
+	SoulState = get("SoulState") :: RemoteEvent,
+	EquipmentRequest = get("EquipmentRequest") :: RemoteEvent,
+	EquipmentState = get("EquipmentState") :: RemoteEvent,
+	ShopRequest = get("ShopRequest") :: RemoteEvent,
+	ShopState = get("ShopState") :: RemoteEvent,
+	TestGrant = get("TestGrant") :: RemoteEvent,
+	TreeRequest = get("TreeRequest") :: RemoteEvent,
+	TreeState = get("TreeState") :: RemoteEvent,
 }

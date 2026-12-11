@@ -1,11 +1,405 @@
 --!strict
--- Kişi 3'ün UI'larını veriye bağlar. Sunucuya sadece istek gönderir, değer göndermez.
+-- HUD (takım XP barı), kart seçim ekranı ve kısa bildirimler. Kişi 3'ün tasarımı
+-- assets/UI/<ScreenGui adı> altındaysa o kullanılır, yoksa yer tutucu (Util/UiBuild). Sözleşme:
+--   HudGui > XpBarFrame > XpFillFrame, LevelLabel, WaitingLabel, TeamWaitLabel
+--   HudGui sadece run sunucusunda görünür (ReplicatedStorage "ServerRole" niteliği).
+--   CardPickGui > CardPickFrame, TitleLabel, TimerLabel, Card1Button.. (NameLabel, KindLabel, DescLabel)
+--   NoticeGui > NoticeLabel (Remotes.Notice ile gelen "UI.Notice.*" metni birkaç saniye görünür)
+--   GoldGui > GoldLabel (lobide profildeki altın, run'da bu run'da toplanan altın; sağ üst)
+-- Sunucuya sadece istek gider: "kaçıncı kartı seçtim". Değer göndermez.
+-- UI bir kez kurulur; sadece değer değişince güncellenir (her kare yeniden oluşturma yok).
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Config = require(ReplicatedStorage.Shared.Config)
+local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
+local Text = require(ReplicatedStorage.Shared.Localization.Text)
+local Types = require(ReplicatedStorage.Shared.Types)
+local UiBuild = require(script.Parent.Parent.Util.UiBuild)
+
+-- Görsel sabitler (Kişi 3 değiştirecek).
+local RARITY_COLORS: { [string]: Color3 } = {
+	Common = Color3.fromRGB(200, 200, 200),
+	Uncommon = Color3.fromRGB(90, 200, 90),
+	Rare = Color3.fromRGB(80, 160, 255),
+	Epic = Color3.fromRGB(180, 90, 255),
+	Legendary = Color3.fromRGB(255, 170, 40),
+	Mythic = Color3.fromRGB(255, 70, 90),
+}
+local PANEL = Color3.fromRGB(25, 25, 35)
+local CARD = Color3.fromRGB(45, 45, 60)
+
 local UIController = {
 	Name = "UIController",
 }
 
-function UIController:Init() end
+local runState: Instance
+local xpFill: GuiObject
+local levelLabel: TextLabel
+local waitingLabel: TextLabel
+local teamWaitLabel: TextLabel
+local hudGui: ScreenGui
+local pickGui: ScreenGui
+local timerLabel: TextLabel
+local cardButtons: { GuiButton } = {}
+local noticeGui: ScreenGui
+local noticeLabel: TextLabel
+local goldLabel: TextLabel
+local noticeToken = 0
+local offerOpen = false
+local picked = false
 
-function UIController:Start() end
+local make, label = UiBuild.make, UiBuild.label
+
+-- Sözleşmeler (docs/UI-sozlesmesi.md). Kişi 3'ün şablonu bunlara uymalı.
+local HUD_SPEC: UiBuild.Spec = {
+	XpBarFrame = "GuiObject",
+	["XpBarFrame/XpFillFrame"] = "GuiObject", -- genişliği (Size.X.Scale) 0..1 XP oranı
+	LevelLabel = "TextLabel",
+	WaitingLabel = "TextLabel",
+	TeamWaitLabel = "TextLabel",
+}
+local CARD_SPEC: UiBuild.Spec = {
+	CardPickFrame = "GuiObject",
+	TitleLabel = "TextLabel",
+	TimerLabel = "TextLabel",
+}
+for i = 1, Config.Progression.CardOptions do
+	CARD_SPEC[`Card{i}Button`] = "GuiButton"
+	CARD_SPEC[`Card{i}Button/NameLabel`] = "TextLabel"
+	CARD_SPEC[`Card{i}Button/KindLabel`] = "TextLabel"
+	CARD_SPEC[`Card{i}Button/DescLabel`] = "TextLabel"
+end
+local NOTICE_SPEC: UiBuild.Spec = { NoticeLabel = "TextLabel" }
+local GOLD_SPEC: UiBuild.Spec = { GoldLabel = "TextLabel" }
+local NOTICE_TIME = 3 -- sn; bildirim yazısının ekranda kalma süresi (görsel)
+
+-- Yer tutucular --------------------------------------------------------------------------
+local function placeholderHud(hud: ScreenGui)
+	local bar = make("Frame", {
+		Name = "XpBarFrame",
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.new(0.5, 0, 0, 6),
+		Size = UDim2.new(0.6, 0, 0, 22),
+		BackgroundColor3 = PANEL,
+		BorderSizePixel = 0,
+	}, hud) :: Frame
+	make("UICorner", { CornerRadius = UDim.new(0, 6) }, bar)
+	local fill = make("Frame", {
+		Name = "XpFillFrame",
+		Size = UDim2.fromScale(0, 1),
+		BackgroundColor3 = Color3.fromRGB(80, 180, 255),
+		BorderSizePixel = 0,
+	}, bar)
+	make("UICorner", { CornerRadius = UDim.new(0, 6) }, fill)
+	label("LevelLabel", bar, { Size = UDim2.fromScale(1, 1), ZIndex = 2 })
+	label("WaitingLabel", hud, {
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.3),
+		Size = UDim2.new(0.5, 0, 0, 36),
+		Visible = false,
+	})
+	label("TeamWaitLabel", hud, {
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.2),
+		Size = UDim2.new(0.5, 0, 0, 36),
+		Visible = false,
+	})
+end
+
+local function placeholderCardPick(gui: ScreenGui)
+	local frame = make("Frame", {
+		Name = "CardPickFrame",
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.fromScale(0.9, 0.7),
+		BackgroundColor3 = PANEL,
+		BackgroundTransparency = 0.15,
+		BorderSizePixel = 0,
+	}, gui) :: Frame
+	make("UICorner", { CornerRadius = UDim.new(0, 12) }, frame)
+	make("UISizeConstraint", { MaxSize = Vector2.new(760, 340) }, frame)
+	label("TitleLabel", frame, {
+		Position = UDim2.fromScale(0.05, 0.03),
+		Size = UDim2.fromScale(0.7, 0.12),
+		TextXAlignment = Enum.TextXAlignment.Left,
+	})
+	label("TimerLabel", frame, {
+		Position = UDim2.fromScale(0.75, 0.03),
+		Size = UDim2.fromScale(0.2, 0.12),
+		TextXAlignment = Enum.TextXAlignment.Right,
+	})
+	local cards = make("Frame", {
+		Name = "CardsFrame",
+		Position = UDim2.fromScale(0.03, 0.2),
+		Size = UDim2.fromScale(0.94, 0.75),
+		BackgroundTransparency = 1,
+	}, frame)
+	make("UIListLayout", {
+		FillDirection = Enum.FillDirection.Horizontal,
+		HorizontalAlignment = Enum.HorizontalAlignment.Center,
+		Padding = UDim.new(0.02, 0),
+	}, cards)
+
+	local width = 1 / Config.Progression.CardOptions - 0.02
+	for i = 1, Config.Progression.CardOptions do
+		local button = make("TextButton", {
+			Name = `Card{i}Button`,
+			Size = UDim2.fromScale(width, 1),
+			BackgroundColor3 = CARD,
+			BorderSizePixel = 0,
+			Text = "",
+			AutoButtonColor = true,
+			LayoutOrder = i,
+		}, cards) :: TextButton
+		make("UICorner", { CornerRadius = UDim.new(0, 10) }, button)
+		make("UIStroke", { Name = "RarityStroke", Thickness = 3, Color = RARITY_COLORS.Common }, button)
+		label("NameLabel", button, { Position = UDim2.fromScale(0.05, 0.06), Size = UDim2.fromScale(0.9, 0.2) })
+		label("KindLabel", button, {
+			Position = UDim2.fromScale(0.05, 0.3),
+			Size = UDim2.fromScale(0.9, 0.13),
+			Font = Enum.Font.Gotham,
+		})
+		-- Telefonda taşmasın: kutuya sığacak kadar küçülür, PC'de en fazla 16.
+		local desc = label("DescLabel", button, {
+			Position = UDim2.fromScale(0.05, 0.5),
+			Size = UDim2.fromScale(0.9, 0.46),
+			Font = Enum.Font.Gotham,
+			TextWrapped = true,
+			TextYAlignment = Enum.TextYAlignment.Top,
+		})
+		make("UITextSizeConstraint", { MaxTextSize = 16 }, desc)
+	end
+end
+
+local function placeholderNotice(gui: ScreenGui)
+	label("NoticeLabel", gui, {
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.fromScale(0.5, 0.12),
+		Size = UDim2.new(0.7, 0, 0, 30),
+		BackgroundColor3 = PANEL,
+		BackgroundTransparency = 0.25,
+		Visible = false,
+	})
+end
+
+local function placeholderGold(gui: ScreenGui)
+	label("GoldLabel", gui, {
+		-- Sağ üst köşe Roblox'un oyuncu listesinde; onun altında, ekranın sağ kenarında.
+		AnchorPoint = Vector2.new(1, 0),
+		Position = UDim2.new(1, -8, 0.3, 0),
+		Size = UDim2.fromOffset(130, 26),
+		BackgroundColor3 = PANEL,
+		BackgroundTransparency = 0.25,
+		TextColor3 = Color3.fromRGB(255, 210, 80),
+	})
+end
+
+-- Bağlama --------------------------------------------------------------------------------
+local function bind()
+	hudGui = UiBuild.screen("HudGui", HUD_SPEC, placeholderHud)
+	xpFill = UiBuild.get(hudGui, "XpBarFrame/XpFillFrame")
+	levelLabel = UiBuild.get(hudGui, "LevelLabel")
+	waitingLabel = UiBuild.get(hudGui, "WaitingLabel")
+	teamWaitLabel = UiBuild.get(hudGui, "TeamWaitLabel")
+	UiBuild.setTexts(hudGui, { WaitingLabel = "UI.CardPick.Waiting" })
+
+	pickGui = UiBuild.screen("CardPickGui", CARD_SPEC, placeholderCardPick, { Enabled = false })
+	timerLabel = UiBuild.get(pickGui, "TimerLabel")
+	UiBuild.setTexts(pickGui, { TitleLabel = "UI.CardPick.Title" })
+	for i = 1, Config.Progression.CardOptions do
+		local button = UiBuild.get(pickGui, `Card{i}Button`) :: GuiButton
+		button.Activated:Connect(function()
+			if offerOpen and not picked then
+				picked = true
+				Remotes.CardPick:FireServer(i)
+			end
+		end)
+		cardButtons[i] = button
+	end
+
+	noticeGui = UiBuild.screen("NoticeGui", NOTICE_SPEC, placeholderNotice, { DisplayOrder = 10 })
+	noticeLabel = UiBuild.get(noticeGui, "NoticeLabel")
+
+	local goldGui = UiBuild.screen("GoldGui", GOLD_SPEC, placeholderGold)
+	goldLabel = UiBuild.get(goldGui, "GoldLabel")
+end
+
+-- Altın: sunucunun yazdığı oyuncu nitelikleri (sadece gösterim).
+local function updateGold()
+	local player = Players.LocalPlayer
+	if ReplicatedStorage:GetAttribute("ServerRole") == "Run" then
+		goldLabel.Text = Text.Format("UI.Run.Gold", player:GetAttribute("RunGold") or 0)
+	else
+		goldLabel.Text = Text.Format("UI.Hud.Gold", player:GetAttribute("Gold") or 0)
+	end
+end
+
+local function updateRole()
+	hudGui.Enabled = ReplicatedStorage:GetAttribute("ServerRole") == "Run"
+	local waiting = ReplicatedStorage:GetAttribute("RunWaiting") == true
+	teamWaitLabel.Visible = waiting
+	if waiting then
+		teamWaitLabel.Text = Text.Format(
+			"UI.Run.WaitingPlayers",
+			#Players:GetPlayers(),
+			ReplicatedStorage:GetAttribute("RunExpected") or 1
+		)
+	end
+end
+
+-- Güncelleme ---------------------------------------------------------------------------------
+local function updateXp()
+	local xp = runState:GetAttribute("Xp") or 0
+	local need = math.max(runState:GetAttribute("XpToNext") or 1, 1)
+	xpFill.Size = UDim2.fromScale(math.clamp(xp / need, 0, 1), 1)
+	levelLabel.Text = Text.Format("UI.Hud.Level", runState:GetAttribute("Level") or 1)
+end
+
+local function updateWaiting()
+	waitingLabel.Visible = runState:GetAttribute("Paused") == true and (not offerOpen or picked)
+end
+
+-- Evrim silahının seviyesi kartta aslının devamı olarak yazılır: evrimin 1. seviyesi evrim adımıdır,
+-- 2. seviyesi "Seviye 6" (kunai 5 + 2 - 1).
+local function shownLevel(weaponId: string, level: number): number
+	if Config.Weapons[weaponId].IsEvolution then
+		for _, base in Config.Weapons do
+			if base.EvolvesInto == weaponId then
+				return base.MaxLevel + level - 1
+			end
+		end
+	end
+	return level
+end
+
+local function describe(option: Types.CardOption): (string, string, string)
+	if option.Kind == "Passive" then
+		local config = Config.Passives[option.Id]
+		local rarity = option.Rarity or "Common"
+		return Text.Get(config.DisplayNameKey),
+			`{Text.Format("Card.Passive", option.Level)} · {Text.Get("Rarity." .. rarity)}`,
+			Text.Get(config.DescriptionKey)
+	end
+	local weapon = Config.Weapons[option.Id]
+	if option.Kind == "Evolve" and weapon.EvolvesInto then
+		local evolved = Config.Weapons[weapon.EvolvesInto]
+		return Text.Get(evolved.DisplayNameKey), Text.Get("Card.Evolve"), Text.Get(evolved.DescriptionKey)
+	end
+	local kind = if option.Kind == "NewWeapon"
+		then Text.Get("Card.NewWeapon")
+		else Text.Format("Card.UpgradeWeapon", shownLevel(option.Id, option.Level))
+	return Text.Get(weapon.DisplayNameKey), kind, Text.Get(weapon.DescriptionKey)
+end
+
+local function showOffer(offer: { Types.CardOption }?)
+	if offer == nil or #offer == 0 then
+		offerOpen = false
+		pickGui.Enabled = false
+		updateWaiting()
+		return
+	end
+	offerOpen, picked = true, false
+	for i, button in cardButtons do
+		local option = offer[i]
+		button.Visible = option ~= nil
+		if option then
+			local name, kind, desc = describe(option);
+			(UiBuild.get(button, "NameLabel") :: TextLabel).Text = name;
+			(UiBuild.get(button, "KindLabel") :: TextLabel).Text = kind;
+			(UiBuild.get(button, "DescLabel") :: TextLabel).Text = desc
+			-- İsteğe bağlı: nadirlik rengi. Şablonda "RarityStroke" (UIStroke) varsa boyanır,
+			-- ayrıca kartın "Rarity" niteliği yazılır (tasarım kendi rengini seçebilir).
+			local stroke = button:FindFirstChild("RarityStroke", true)
+			if stroke and stroke:IsA("UIStroke") then
+				stroke.Color = RARITY_COLORS[option.Rarity or "Common"]
+			end
+			button:SetAttribute("Rarity", option.Rarity or "Common")
+		end
+	end
+	pickGui.Enabled = true
+	updateWaiting()
+
+	-- Geri sayım: saniyede bir güncelle (her kare değil).
+	task.spawn(function()
+		while pickGui.Enabled do
+			local remaining = (runState:GetAttribute("PickDeadline") or 0) - workspace:GetServerTimeNow()
+			timerLabel.Text = Text.Format("UI.CardPick.Timer", math.max(math.ceil(remaining), 0))
+			task.wait(0.25)
+		end
+	end)
+end
+
+-- Sunucudan gelen kısa bildirim (ör. kilitli portal). Sadece Strings anahtarı ve argümanlar gelir.
+local function showNotice(key: any, ...: any)
+	if type(key) ~= "string" or string.sub(key, 1, 10) ~= "UI.Notice." then
+		return
+	end
+	-- Metin argümanları da anahtar olabilir ("Rarity.Rare" -> "Nadir"); anahtar değilse kendisi kalır.
+	local args = table.pack(...)
+	for i = 1, args.n do
+		if type(args[i]) == "string" then
+			args[i] = Text.Get(args[i])
+		end
+	end
+	noticeLabel.Text = Text.Format(key, table.unpack(args, 1, args.n))
+	noticeLabel.Visible = true
+	noticeToken += 1
+	local token = noticeToken
+	task.delay(NOTICE_TIME, function()
+		if token == noticeToken then
+			noticeLabel.Visible = false
+		end
+	end)
+end
+
+-- Test için: HUD ve bildirimin görünen hali.
+function UIController.GetState(_self: typeof(UIController)): { [string]: any }
+	return {
+		HudEnabled = hudGui.Enabled,
+		Level = levelLabel.Text,
+		XpFill = xpFill.Size.X.Scale,
+		PickEnabled = pickGui.Enabled,
+		NoticeVisible = noticeLabel.Visible,
+		Gold = goldLabel.Text,
+		Notice = noticeLabel.Text,
+	}
+end
+
+function UIController:Init()
+	runState = ReplicatedStorage:WaitForChild("RunState")
+	bind()
+	Remotes.Notice.OnClientEvent:Connect(showNotice)
+
+	for _, attribute in { "Xp", "XpToNext", "Level" } do
+		runState:GetAttributeChangedSignal(attribute):Connect(updateXp)
+	end
+	runState:GetAttributeChangedSignal("Paused"):Connect(updateWaiting)
+	Remotes.CardOffer.OnClientEvent:Connect(function(offer: any)
+		if offer ~= nil and type(offer) ~= "table" then
+			return
+		end
+		showOffer(offer)
+	end)
+	for _, attribute in { "ServerRole", "RunWaiting", "RunExpected" } do
+		ReplicatedStorage:GetAttributeChangedSignal(attribute):Connect(updateRole)
+	end
+	Players.PlayerAdded:Connect(updateRole)
+	Players.PlayerRemoving:Connect(updateRole)
+	for _, attribute in { "Gold", "RunGold" } do
+		Players.LocalPlayer:GetAttributeChangedSignal(attribute):Connect(updateGold)
+	end
+	ReplicatedStorage:GetAttributeChangedSignal("ServerRole"):Connect(updateGold)
+	updateXp()
+	updateRole()
+	updateGold()
+end
+
+function UIController:Start()
+	-- Seçimden sonra (picked) bekleme yazısı gözüksün.
+	for _, button in cardButtons do
+		button.Activated:Connect(updateWaiting)
+	end
+end
 
 return UIController

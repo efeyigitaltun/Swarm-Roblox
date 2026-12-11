@@ -1,18 +1,99 @@
 --!strict
 -- Profil migration'ları. Migrations[n], n sürümündeki profili n+1 sürümüne taşır.
 -- Eski adımlar ASLA silinmez veya değiştirilmez; sadece yenisi eklenir.
+-- Her adım idempotent olmalı (iki kez çalışsa da bozmamalı).
 local Schema = require(script.Parent.Schema)
 
-local Migrations: { [number]: (profile: any) -> () } = {
-	-- [1] = function(profile)
-	--     profile.YeniAlan = 0
-	-- end,
+type Step = (profile: any) -> ()
+
+local Migrations: { [number]: Step } = {
+	-- v1 -> v2: kuşanılı silah ve başlangıç silahları. Değerler bu sürümün değerleridir ve
+	-- Config değişse de burada değişmez (eski adım hep aynı sonucu vermeli).
+	[1] = function(profile)
+		profile.OwnedWeapons = profile.OwnedWeapons or {}
+		for _, weaponId in { "weapon_kunai", "weapon_spirit_pulse" } do
+			if table.find(profile.OwnedWeapons, weaponId) == nil then
+				table.insert(profile.OwnedWeapons, weaponId)
+			end
+		end
+		if type(profile.EquippedWeapon) ~= "string" then
+			profile.EquippedWeapon = "weapon_kunai"
+		end
+	end,
+	-- v2 -> v3: zorluk modu ilerlemesi (bitirilen modlar). Eski hesaplar hiçbir modu bitirmemiş sayılır.
+	[2] = function(profile)
+		if type(profile.ClearedDifficulties) ~= "table" then
+			profile.ClearedDifficulties = {}
+		end
+	end,
+	-- v3 -> v4: analitik onboarding adımı. Eski hesaplar 0'dan başlar (AnalyticsService zaten
+	-- daha önce kaydedilmiş adımları yok sayar).
+	[3] = function(profile)
+		if type(profile.OnboardingStep) ~= "number" then
+			profile.OnboardingStep = 0
+		end
+	end,
+	-- v4 -> v5: Soul roll bileti. Pity anahtarları "<banner>:<nadirlik>" biçimine geçti; eski şemada
+	-- Pity hiç yazılmadığı için taşınacak sayaç yok.
+	[4] = function(profile)
+		if type(profile.RollTickets) ~= "number" then
+			profile.RollTickets = 0
+		end
+		if type(profile.Pity) ~= "table" then
+			profile.Pity = {}
+		end
+	end,
+	-- v5 -> v6: Soul slotları. Kuşanılmış bir Soul varsa ilk slota konur.
+	[5] = function(profile)
+		if type(profile.SoulSlots) ~= "table" then
+			profile.SoulSlots = {}
+			if type(profile.EquippedSoul) == "string" then
+				table.insert(profile.SoulSlots, profile.EquippedSoul)
+			end
+		end
+	end,
+	-- v6 -> v7: açılmamış chest'ler.
+	[6] = function(profile)
+		if type(profile.Chests) ~= "table" then
+			profile.Chests = {}
+		end
+	end,
+	-- v7 -> v8: kuşanılan ekipman (yuva -> Seed). AutoSellBelow nil (kapalı) kalır.
+	[7] = function(profile)
+		if type(profile.EquippedItems) ~= "table" then
+			profile.EquippedItems = {}
+		end
+		if type(profile.Equipment) ~= "table" then
+			profile.Equipment = {}
+		end
+	end,
+	-- v8 -> v9: pasif ağaç.
+	[8] = function(profile)
+		if type(profile.TreeNodes) ~= "table" then
+			profile.TreeNodes = {}
+		end
+	end,
+	-- v9 -> v10: diriltme taşı ve mağaza alım sayıları.
+	[9] = function(profile)
+		if type(profile.Purchases) ~= "table" then
+			profile.Purchases = {}
+		end
+		if type(profile.ReviveStones) ~= "number" then
+			profile.ReviveStones = 0
+		end
+	end,
 }
 
-local function migrate(profile: any): Schema.Profile
+-- Profili yerinde günceller. steps/target sadece test içindir (varsayılan: gerçek adımlar ve
+-- Schema.SCHEMA_VERSION). Profil hedeften yeniyse (daha yeni bir sunucu sürümü yazmış) hata verir:
+-- eski kod yeni veriyi bozmasın.
+local function migrate(profile: any, steps: { [number]: Step }?, target: number?): Schema.Profile
+	local list = steps or Migrations
+	local goal = target or Schema.SCHEMA_VERSION
 	local version = profile.SchemaVersion or 1
-	while version < Schema.SCHEMA_VERSION do
-		local step = Migrations[version]
+	assert(version <= goal, `Profil sürümü ({version}) bu sunucudan ({goal}) yeni`)
+	while version < goal do
+		local step = list[version]
 		assert(step, `Eksik migration: {version} -> {version + 1}`)
 		step(profile)
 		version += 1

@@ -1,0 +1,31 @@
+--!strict
+-- Lobi: portallar ve run sunucusuna geçiş. Portala giren oyuncular (1..MaxPlayers) geri sayım
+-- bitince tek bir TeleportAsync ile aynı ayrılmış (reserved) sunucuya gider.
+-- Değerler başlangıç değeridir.
+local Types = require(script.Parent.Parent.Types)
+
+local settings: Types.LobbySettings = {
+	-- Her zorluk modu için bir portal. Oyuncu (ve partisinin hepsi) modu açmış olmalı.
+	Portals = {
+		{ Id = "portal_1", Position = Vector3.new(-30, 0, -30), Difficulty = "Easy" },
+		{ Id = "portal_2", Position = Vector3.new(-10, 0, -30), Difficulty = "Normal" },
+		{ Id = "portal_3", Position = Vector3.new(10, 0, -30), Difficulty = "Hard" },
+		{ Id = "portal_4", Position = Vector3.new(30, 0, -30), Difficulty = "Insane" },
+	},
+	PortalRadius = 7,
+	MaxPlayers = 4,
+	MinPlayers = 1,
+	Countdown = 10,
+	FullCountdown = 3,
+	TeleportRetries = 3,
+	RunWaitTime = 20,
+	InviteTimeout = 30,
+	PartyRequestLimit = 6,
+	PartyRequestWindow = 3,
+	ResultScreenTime = 10,
+	ReviveShieldTime = 3,
+	-- Herkes düşünce run hemen bitmez: bu kadar sn içinde biri dirilirse devam eder (tek kişilik run'da da).
+	ReviveWindow = 8,
+}
+
+return settings

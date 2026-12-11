@@ -27,7 +27,7 @@ Dosyalar: `src/server/Data/Schema.luau` (tip + `Default()` + `SCHEMA_VERSION`), 
 3. **Kullanım**: alanı okuyan/yazan kodu `DataService` üzerinden güncelle. Başka servis DataStore'a doğrudan erişmez.
 4. **Para ile ilgiliyse**: satın alma kaydı `ProcessedPurchases[PurchaseId] = true` ile idempotent kalmalı; profil kaydedilmeden `PurchaseGranted` dönülmez.
 5. **Yeni DataStore / OrderedDataStore** (ör. liderlik tablosu): adını sürümlü koy (`Leaderboard_Endless_v1`), istek bütçesine (`DataStoreService:GetRequestBudgetForRequestType`) dikkat et, çağrıları `pcall` + geri çekilmeli yeniden deneme ile sar.
-6. **Test**: Studio'da (API Services açık, Test place) eski sürümde bir profil oluştur, yeni kodla yükle, alanların doğru taşındığını `execute_luau` veya konsolla kontrol et. Hem yeni hesap hem eski hesap senaryosunu dene.
+6. **Test**: `Migrations` fonksiyonu test için `migrate(profil, adımlar, hedefSürüm)` alır; sahte adımlarla zinciri `execute_luau`'da deneyebilirsin. Studio'da DataService varsayılan olarak mock DataStore kullanır. Gerçek kayıtla denemek için (API Services açık, Test place, Workspace `SwarmUseRealData = true`) eski sürümde bir profil oluştur, yeni kodla yükle, alanların doğru taşındığını `execute_luau` veya konsolla kontrol et. Hem yeni hesap hem eski hesap senaryosunu dene.
 7. **Kontrol**: `stylua src`, `selene src`, `rojo build -o Swarm.rbxl` temiz.
 
 ## Bitirirken

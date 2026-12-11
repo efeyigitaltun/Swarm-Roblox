@@ -2,16 +2,33 @@
 -- Oyuncu profil şeması. Bu dosyayı değiştiren HER değişiklikte:
 -- 1) SCHEMA_VERSION'ı 1 artırın, 2) Migrations.luau'ya bir adım ekleyin,
 -- 3) Default'u güncelleyin. Ayrıntı: .claude/skills/veri-semasi
+--
+-- Sürümler:
+--   v1  ilk şema
+--   v2  EquippedWeapon eklendi; yeni hesap başlangıç silahlarına sahip (Config/Account)
+--   v3  ClearedDifficulties, v4 OnboardingStep
+--   v5  RollTickets (Soul roll bileti)
+--   v6  SoulSlots (slotlardaki Soul'lar; kuşanılan Soul bunlardan biri)
+--   v7  Chests (açılmamış run chest'leri)
+--   v8  EquippedItems (yuva -> item tohumu), AutoSellBelow (otomatik altına çevirme)
+--   v9  TreeNodes (açılmış pasif ağaç düğümleri)
+--   v10 ReviveStones (diriltme taşı), Purchases (mağaza ürünü -> alınma sayısı)
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Config = require(ReplicatedStorage.Shared.Config)
+local Types = require(ReplicatedStorage.Shared.Types)
+
 local Schema = {}
 
-Schema.SCHEMA_VERSION = 1
+Schema.SCHEMA_VERSION = 10
 
 -- Item kısa formatı: ID + nadirlik + seviye + stat tohumu (statlar tohumdan yeniden üretilir).
+-- Profilde en fazla Config.Account.MaxItems item tutulur.
 export type Item = {
-	Id: string,
-	Rarity: string,
+	Id: string, -- "item_ring_xxx"
+	Rarity: Types.Rarity,
 	Level: number,
-	Seed: number,
+	Seed: number, -- tam sayı; statlar bundan üretilir, kayda yazılmaz. Profilde tekil: item'ın kimliği
 }
 
 export type Profile = {
@@ -19,14 +36,29 @@ export type Profile = {
 	Gold: number,
 	AccountLevel: number,
 	AccountXp: number,
-	OwnedWeapons: { string },
-	Souls: { [string]: { Tier: number } },
+	OwnedWeapons: { string }, -- silah ID'leri
+	EquippedWeapon: string, -- run'a bununla girilir; OwnedWeapons içinde
+	Souls: { [string]: { Tier: number } }, -- Soul ID -> Tier
 	Shards: { [string]: number }, -- nadirlik -> adet
-	EquippedSoul: string?,
+	EquippedSoul: string?, -- aktif tek Soul (stat + yetenek); SoulSlots içinde
+	-- Slotlardaki Soul'lar (en fazla UnlockedSlots.Soul). Slotlar güç vermez: sadece kuşanılan çalışır,
+	-- diğerleri lobide hızlı değiştirmek için bekler.
+	SoulSlots: { string },
 	Equipment: { Item },
+	EquippedItems: { [string]: number }, -- yuva (Config/Equipment Slots) -> kuşanılan item'ın Seed'i
+	-- Chest açarken bu nadirliğin ALTINDAKİ item'lar otomatik altına çevrilir (nil = kapalı).
+	AutoSellBelow: string?,
+	-- Yuva tabanı: başlangıç + satın alma. Etkin yuva = bu + pasif ağaç (Progression/PassiveTree.Slots).
 	UnlockedSlots: { Weapon: number, Soul: number },
+	TreeNodes: { string }, -- açılmış pasif ağaç düğümleri (Config/PassiveTree)
 	ProcessedPurchases: { [string]: boolean }, -- PurchaseId -> true (idempotent)
-	Pity: { [string]: number },
+	Purchases: { [string]: number }, -- mağaza ürünü Key (Config/Shop) -> alınma sayısı (Limit için)
+	ReviveStones: number, -- diriltme taşı (mağazadan; run'da ölünce kullanılır, F3-8)
+	Pity: { [string]: number }, -- "<banner>:<nadirlik>" -> pity sayacı (Progression/Gacha)
+	RollTickets: number, -- Soul roll bileti (Robux ürünleri ve ödüllerle gelir)
+	Chests: { [string]: number }, -- açılmamış chest'ler: tip ID (Config/Chests) -> adet
+	ClearedDifficulties: { string }, -- zaferle bitirilen zorluk modu ID'leri (sıradakini açar)
+	OnboardingStep: number, -- analitik onboarding funnel'ında gönderilen son adım (Core/Analytics)
 }
 
 function Schema.Default(): Profile
@@ -35,14 +67,25 @@ function Schema.Default(): Profile
 		Gold = 0,
 		AccountLevel = 1,
 		AccountXp = 0,
-		OwnedWeapons = {},
+		OwnedWeapons = table.clone(Config.Account.StartingWeapons),
+		EquippedWeapon = Config.Account.StartingEquippedWeapon,
 		Souls = {},
 		Shards = {},
 		EquippedSoul = nil,
+		SoulSlots = {},
 		Equipment = {},
+		EquippedItems = {},
+		AutoSellBelow = nil,
 		UnlockedSlots = { Weapon = 1, Soul = 1 },
+		TreeNodes = {},
 		ProcessedPurchases = {},
+		Purchases = {},
+		ReviveStones = 0,
 		Pity = {},
+		RollTickets = 0,
+		Chests = {},
+		ClearedDifficulties = {},
+		OnboardingStep = 0,
 	}
 end
 

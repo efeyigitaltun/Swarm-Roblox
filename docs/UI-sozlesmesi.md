@@ -1,0 +1,222 @@
+# UI sözleşmesi (Kişi 3 ↔ kod)
+
+Kod, ekranları **adla** bulur. Yerleşim, boyut, renk, font, görsel ve animasyon tamamen tasarımcınındır; kod sadece aşağıdaki parçaların metnini, görünürlüğünü ve dolum çubuklarının genişliğini değiştirir.
+
+## Şablonu nereye koymalı
+
+- Her ekran bir `ScreenGui`'dir ve `assets/UI/<ScreenGui adı>.rbxm` olarak kaydedilir (Studio'da `ReplicatedStorage.Assets.UI.<ad>`).
+- Oyun açılınca istemci şablonu kopyalar. Şablon yoksa ya da aşağıdaki listeden bir parça eksikse ya da yanlış sınıftaysa, kodla kurulan yer tutucu ekran kullanılır. Konsola da hangi parçanın eksik olduğunu söyleyen bir uyarı düşer: `[UI] RunGui: şablonda eksik ...`.
+- Parçalar ekranın herhangi bir derinliğinde olabilir: ara çerçeveler, `UIListLayout` ve dekor serbesttir. `A/B` "A'nın altında bir yerde B" demektir.
+- Sınıflar:
+  - **TextLabel**: metni kod yazar.
+  - **GuiButton**: `TextButton` ya da `ImageButton` olabilir; metni varsa kod yazar.
+  - **GuiObject**: `Frame`, `ImageLabel` gibi herhangi bir görsel parça.
+- Görünen metin `Localization/Strings/`'ten gelir. Şablondaki yazı sadece tasarım önizlemesidir ve oyunda üzerine yazılır.
+- **Dolum çubukları** (`XpFillFrame`, `BossFillFrame`): kod sadece `Size.X.Scale`'i 0..1 arası ayarlar. Çubuğun sol kenarı sabit kalacak şekilde tasarlayın; `AnchorPoint.X = 0` olmalı.
+- **Ölçekleme**: tasarım hem telefona (en küçük hedef: Galaxy A06, yatayda 705x338 görüntü alanı) hem PC'ye sığmalı. `UIScale`, `UIAspectRatioConstraint` ve `UITextSizeConstraint` serbesttir.
+- Telefonda sol alt köşede hareket çubuğu, sağ altta zıplama düğmesi vardır. Oralara tıklanabilir parça koymayın.
+
+## Ekranlar
+
+### HudGui (sadece run'da açık)
+
+| Parça | Sınıf | Kod ne yapar |
+| --- | --- | --- |
+| `XpBarFrame` | GuiObject | çerçeve |
+| `XpBarFrame/XpFillFrame` | GuiObject | genişlik = takım XP oranı |
+| `LevelLabel` | TextLabel | "Seviye 3" |
+| `WaitingLabel` | TextLabel | kart seçtikten sonra "Diğer oyuncular seçiyor..." (görünürlüğü kodda) |
+| `TeamWaitLabel` | TextLabel | run başında diğer oyuncular beklenirken |
+
+### CardPickGui (seviye atlayınca açılır)
+
+| Parça | Sınıf | Kod ne yapar |
+| --- | --- | --- |
+| `CardPickFrame` | GuiObject | çerçeve |
+| `TitleLabel` | TextLabel | başlık |
+| `TimerLabel` | TextLabel | kalan saniye |
+| `Card1Button` … `Card3Button` | GuiButton | tıklanınca kart seçilir; teklif azsa fazlası gizlenir |
+| `CardNButton/NameLabel` | TextLabel | kart adı |
+| `CardNButton/KindLabel` | TextLabel | "Seviye 2 · Nadir" gibi |
+| `CardNButton/DescLabel` | TextLabel | açıklama (uzun olabilir: `TextScaled` + `UITextSizeConstraint` önerilir) |
+
+Kart sayısı `Config/Progression` `CardOptions` kadardır, şu an 3.
+
+İsteğe bağlı nadirlik gösterimi:
+- Kartta `RarityStroke` adlı bir `UIStroke` varsa, kod onu nadirlik rengine boyar.
+- Kod ayrıca karta `Rarity` niteliğini yazar (`Common`, `Rare`, `Epic`, `Legendary`, `Mythic`). Kendi renk veya çerçevenizi bu niteliğe göre seçebilirsiniz.
+
+### NoticeGui (her zaman açık)
+
+| Parça | Sınıf | Kod ne yapar |
+| --- | --- | --- |
+| `NoticeLabel` | TextLabel | kısa bildirim (ör. "Zor kilitli: önce Normal modunu bitirin"); 3 sn görünür |
+
+### GoldGui (her zaman açık)
+
+| Parça | Sınıf | Kod ne yapar |
+| --- | --- | --- |
+| `GoldLabel` | TextLabel | sağ kenarda (sağ üst köşe Roblox'un oyuncu listesi); lobide "Altın: 1460" (profil), run'da "Altın: +24" (bu run'da toplanan, zorluk çarpanıyla) |
+
+### GachaGui (sadece lobide açık)
+
+Soul roll ekranı. Oranlar Config'ten hesaplanıp `OddsLabel`'a yazılır (Roblox kuralı: her rastgele ürünün yüzdeleri görünmeli). Oyuncunun bölgesinde ücretli rastgele ürünler yasaksa biletle roll düğmeleri gizlenir.
+
+| Parça | Sınıf | Kod ne yapar |
+| --- | --- | --- |
+| `OpenButton` | GuiButton | ekranı açar/kapar |
+| `GachaFrame` | GuiObject | ana panel |
+| `GachaFrame/TitleLabel` | TextLabel | banner adı |
+| `GachaFrame/OddsLabel` | TextLabel | nadirlik ve Soul yüzdeleri, garanti kuralları (çok satırlı) |
+| `GachaFrame/TicketsLabel` | TextLabel | bilet sayısı (ya da kısıt yazısı) |
+| `GachaFrame/RollTicketButton` | GuiButton | 1 roll, bilet (kısıtlı oyuncuda gizli) |
+| `GachaFrame/RollTicketMultiButton` | GuiButton | 10 roll, bilet (kısıtlı oyuncuda gizli) |
+| `GachaFrame/RollGoldButton` | GuiButton | 1 roll, altın |
+| `GachaFrame/ResultLabel` | TextLabel | son roll'un sonucu |
+| `GachaFrame/CloseButton` | GuiButton | kapatır |
+| `GachaFrame/AutoRollButton` | GuiButton | otomatik roll aç/kapat; sadece "Otomatik Roll" Game Pass'i olana görünür |
+
+### SoulGui (sadece lobide açık)
+
+Sahip olunan Soul'lar, Tier, parçalar; kuşanma, slottan çıkarma ve güçlendirme. Satırlar koddan çoğaltılır.
+
+| Parça | Sınıf | Kod ne yapar |
+| --- | --- | --- |
+| `OpenButton` | GuiButton | ekranı açar/kapar |
+| `SoulFrame` | GuiObject | ana panel |
+| `SoulFrame/TitleLabel` | TextLabel | başlık |
+| `SoulFrame/SlotsLabel` | TextLabel | "Slot: 1/1" |
+| `SoulFrame/ShardsLabel` | TextLabel | nadirliğe göre parçalar |
+| `SoulFrame/ListFrame` | GuiObject | satırların konduğu yer (ScrollingFrame önerilir, içine UIListLayout koyun) |
+| `SoulFrame/CloseButton` | GuiButton | kapatır |
+
+İsteğe bağlı satır şablonu `SoulFrame/ListFrame/EntryTemplate` (gizlenir, her Soul için kopyalanır):
+
+| Parça | Sınıf | Kod ne yapar |
+| --- | --- | --- |
+| `NameLabel` | TextLabel | Soul adı (slottaysa "(slotta)") |
+| `TierLabel` | TextLabel | "Nadir · Tier 2/3" |
+| `EquipButton` | GuiButton | "Kuşan" / "Kuşanıldı" |
+| `UnslotButton` | GuiButton | slottaysa görünür |
+| `UpgradeButton` | GuiButton | "Güçlendir (15 parça)" / "En üst Tier" |
+
+Satırın `SoulId` niteliği ve Soul'un nadirliği tasarımda renk için kullanılabilir.
+
+### EquipmentGui (sadece lobide açık)
+
+Envanter: açılmamış sandıklar, sandık açma, otomatik altına çevirme, 6 ekipman yuvası ve item listesi. Satırlar koddan çoğaltılır; en fazla 100 item gösterilir (kuşanılanlar ve en iyiler önce).
+
+| Parça | Sınıf | Kod ne yapar |
+| --- | --- | --- |
+| `OpenButton` | GuiButton | ekranı açar/kapar |
+| `EquipmentFrame` | GuiObject | ana panel |
+| `EquipmentFrame/TitleLabel` | TextLabel | başlık |
+| `EquipmentFrame/ChestsLabel` | TextLabel | "Sandık: 3 Sıradan, 1 Nadir" |
+| `EquipmentFrame/OpenOneButton` | GuiButton | 1 sandık açar |
+| `EquipmentFrame/OpenAllButton` | GuiButton | hepsini açar |
+| `EquipmentFrame/AutoSellButton` | GuiButton | otomatik satışı değiştirir: kapalı → Nadir altı → Epik altı → Efsanevi altı |
+| `EquipmentFrame/SlotsLabel` | TextLabel | 6 yuva ve kuşanılan item'lar |
+| `EquipmentFrame/ResultLabel` | TextLabel | son açılışın sonucu |
+| `EquipmentFrame/ListFrame` | GuiObject | satırların konduğu yer (ScrollingFrame önerilir, içine UIListLayout koyun) |
+| `EquipmentFrame/CloseButton` | GuiButton | kapatır |
+
+İsteğe bağlı satır şablonu `EquipmentFrame/ListFrame/EntryTemplate` (gizlenir, her item için kopyalanır):
+
+| Parça | Sınıf | Kod ne yapar |
+| --- | --- | --- |
+| `NameLabel` | TextLabel | "Kor Eldiven +3 · Epik" |
+| `StatsLabel` | TextLabel | "Hasar +%6.1, Kritik şansı +%2.4" |
+| `EquipButton` | GuiButton | "Kuşan" / "Kuşanıldı" |
+| `UpgradeButton` | GuiButton | "Yükselt (120)" / "En üst seviye" |
+| `SellButton` | GuiButton | "Sat (15)"; kuşanılan item'da gizli |
+
+Satırın `Seed` ve `Rarity` nitelikleri tasarımda (ör. nadirlik rengi) kullanılabilir.
+
+### ShopGui (sadece lobide açık)
+
+Mağaza. Satırlar `Config/Shop`'tan koddan çizilir (önce ürünler, sonra Game Pass'ler); fiyat Roblox'tan okunur. Ücretli rastgele ürünlerin (roll bileti, Mitik sandık, otomatik roll) satırı PolicyService kısıtlı oyuncuda gizlenir.
+
+| Parça | Sınıf | Kod ne yapar |
+| --- | --- | --- |
+| `OpenButton` | GuiButton | ekranı açar/kapar |
+| `ShopFrame` | GuiObject | ana panel |
+| `ShopFrame/TitleLabel` | TextLabel | başlık |
+| `ShopFrame/StatusLabel` | TextLabel | "Diriltme taşı: 1" |
+| `ShopFrame/ListFrame` | GuiObject | satırların konduğu yer (ScrollingFrame + UIListLayout önerilir; satırlar LayoutOrder alır) |
+| `ShopFrame/CloseButton` | GuiButton | kapatır |
+
+İsteğe bağlı satır şablonu `ShopFrame/ListFrame/EntryTemplate` (GuiObject; gizlenir, her ürün için kopyalanır):
+
+| Parça | Sınıf | Kod ne yapar |
+| --- | --- | --- |
+| `NameLabel` | TextLabel | ürün adı |
+| `DescLabel` | TextLabel | açıklama; ücretli rastgele üründe oranlar da burada |
+| `BuyButton` | TextButton | "49 R$" / "Sahipsin" / "Kilitli" / "Yakında"; `Blocked` niteliği alınamıyorsa true |
+
+### TreeGui (sadece lobide açık)
+
+Pasif ağaç. Düğümler `Config/PassiveTree`'den koddan çizilir (Column/Row konumunda), önkoşullar çizgiyle bağlanır.
+
+| Parça | Sınıf | Kod ne yapar |
+| --- | --- | --- |
+| `OpenButton` | GuiButton | ekranı açar/kapar |
+| `TreeFrame` | GuiObject | ana panel |
+| `TreeFrame/TitleLabel` | TextLabel | başlık |
+| `TreeFrame/SlotsLabel` | TextLabel | "Silah yuvası: 3 · Ruh yuvası: 2" |
+| `TreeFrame/NodesFrame` | GuiObject | düğümlerin konduğu yer (ScrollingFrame önerilir) |
+| `TreeFrame/DetailLabel` | TextLabel | seçili düğümün etkisi ve önkoşulu |
+| `TreeFrame/UnlockButton` | GuiButton | "Aç (500 altın)" / "Açıldı" / "Kilitli" |
+| `TreeFrame/CloseButton` | GuiButton | kapatır |
+
+İsteğe bağlı düğüm şablonu `TreeFrame/NodesFrame/NodeTemplate` (GuiButton; gizlenir, her düğüm için kopyalanır):
+
+| Parça | Sınıf | Kod ne yapar |
+| --- | --- | --- |
+| `NameLabel` | TextLabel | düğüm adı |
+| `CostLabel` | TextLabel | "500 altın" |
+
+Düğümün `State` niteliği `Owned` / `Available` / `Locked`; şablon kullanılınca renkleri tasarım verir (kod sadece yer tutucuyu boyar).
+
+### RunGui (sadece run'da açık)
+
+| Parça | Sınıf | Kod ne yapar |
+| --- | --- | --- |
+| `BossFrame` | GuiObject | boss varken görünür |
+| `BossFrame/BossNameLabel` | TextLabel | boss adı |
+| `BossFrame/BossFillFrame` | GuiObject | genişlik = boss canı |
+| `ResultFrame` | GuiObject | run bitince görünür |
+| `ResultFrame/ResultTitleLabel` | TextLabel | "Zafer!" / "Takım düştü"; rengini kod verir |
+| `ResultFrame/ResultStatsLabel` | TextLabel | zorluk, süre, öldürme, seviye, altın, açılan mod (6 satıra kadar) |
+| `ResultFrame/ReturnLabel` | TextLabel | lobiye dönüş geri sayımı |
+| `SpectateFrame` | GuiObject | ölünce görünür |
+| `SpectateFrame/DeadLabel` | TextLabel | "Düştün! Takımını izliyorsun" |
+| `SpectateFrame/WatchingLabel` | TextLabel | izlenen oyuncu |
+| `SpectateFrame/PrevButton`, `NextButton` | GuiButton | izlenen oyuncuyu değiştirir |
+| `SpectateFrame/ReviveButton` | GuiButton | diriltme: taş varsa "Diril (2 taş)", yoksa "Diriltme taşı al" (satın alma penceresi; alınan taş hemen kullanılır). TextButton ise yazıyı kod koyar |
+
+### PartyGui (sadece lobide açık)
+
+| Parça | Sınıf | Kod ne yapar |
+| --- | --- | --- |
+| `PartyFrame` | GuiObject | panel |
+| `PartyFrame/TitleLabel` | TextLabel | "Parti" |
+| `Member1Frame` … `Member4Frame` | GuiObject | üye satırları; boşsa gizli |
+| `MemberNFrame/NameLabel` | TextLabel | üye adı (lider işaretli) |
+| `MemberNFrame/KickButton` | GuiButton | sadece lidere görünür |
+| `PartyFrame/InviteButton` | GuiButton | oyuncu listesini açar |
+| `PartyFrame/InviteFriendsButton` | GuiButton | Roblox arkadaş davet penceresi |
+| `PartyFrame/QuickJoinButton` | GuiButton | hızlı katıl |
+| `PartyFrame/LeaveButton` | GuiButton | partiden ayrıl |
+| `PartyFrame/HintLabel` | TextLabel | üyeyken görünen ipucu |
+| `PlayerListFrame` | GuiObject | açılınca içine oyuncu düğmeleri eklenir |
+| `InvitePopupFrame` | GuiObject | davet gelince görünür |
+| `InvitePopupFrame/InviteLabel` | TextLabel | davet eden |
+| `InvitePopupFrame/AcceptButton`, `DeclineButton` | GuiButton | kabul / ret |
+
+İsteğe bağlı oyuncu listesi şablonu:
+- `PlayerListFrame` içinde `EntryButton` (TextButton) varsa, her oyuncu için o kopyalanır; yoksa düz düğme çizilir.
+- Düğmelerin eklenmesini istediğiniz yer `EntriesFrame` adlı bir çerçeveyse kod oraya ekler (ör. `ScrollingFrame` içinde `UIListLayout` ile).
+
+## Yeni ekran veya parça
+
+Kodun okuduğu her yeni parça hem bu belgeye hem ilgili controller'daki `SPEC` tablosuna eklenir. Bir parçanın adı değişirse iki taraf birlikte değişir. Aksi halde oyun yer tutucuya düşer ve konsolda uyarı görünür.
