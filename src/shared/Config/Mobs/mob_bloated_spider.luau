@@ -1,0 +1,25 @@
+--!strict
+-- F1-7 Bloated Spider: kovalar; oyuncuya TriggerRange kadar yaklaşınca durur, FuseTime saniye görünür uyarı
+-- verir (şişme halkası), sonra ExplosionRadius içindeki oyunculara hasar verip patlar. Patlayınca ödül
+-- (XP/altın) vermez; patlamadan önce öldürülürse normal ödül verir.
+-- Davranış: src/server/Mobs/mob_bloated_spider.luau. Değerler başlangıç değeridir, dengeyi Kişi 2 ayarlar.
+local Types = require(script.Parent.Parent.Parent.Types)
+
+local config: Types.MobConfig = {
+	Id = "mob_bloated_spider",
+	ModelName = "BloatedSpider",
+	MaxHealth = 25,
+	MoveSpeed = 10,
+	ContactDamage = 0, -- hasarını patlamayla verir
+	HitboxRadius = 1.8,
+	XpDrop = 3,
+	GoldDrop = 1,
+	Params = {
+		TriggerRange = 5, -- oyuncuya bu kadar yaklaşınca fitil başlar (stud, mob merkezinden)
+		FuseTime = 1, -- uyarı süresi (sn)
+		ExplosionRadius = 7, -- patlama alanı (stud)
+		ExplosionDamage = 25,
+	},
+}
+
+return config

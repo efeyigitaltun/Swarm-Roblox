@@ -96,6 +96,26 @@ command.OnInvoke = function(action: string, amount: number?, extra: any?): any
 			positions[tostring(mob.Slot)] = { mob.Uid, mob.Position.X, mob.Position.Y, mob.Position.Z }
 		end
 		return positions
+	elseif action == "waves" then
+		-- ("waves", 0): dalga doğuşunu durdur; ("waves", 1): sürdür
+		SwarmService:SetWavesStopped(amount == 0)
+		return amount ~= 0
+	elseif action == "clearweapons" then
+		-- İlk oyuncunun silahlarını run içinde kaldırır (mob davranışını oyuncu öldürmeden izlemek için)
+		local player = game:GetService("Players"):GetPlayers()[1]
+		if player then
+			table.clear(SwarmService:GetWeapons(player))
+		end
+		return true
+	elseif action == "spawn" then
+		-- ("spawn", 5, "mob_tiny_spider"): ilk oyuncunun çevresinde 5 mob doğur; doğanların sayısını döner
+		local n = 0
+		for _ = 1, amount or 1 do
+			if SwarmService:SpawnTestMob(extra) then
+				n += 1
+			end
+		end
+		return n
 	elseif action == "perf" then
 		return SwarmService:TakePerf()
 	elseif action == "give" then

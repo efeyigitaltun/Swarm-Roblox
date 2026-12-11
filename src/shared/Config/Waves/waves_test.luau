@@ -15,7 +15,7 @@ local config: Types.WaveSetConfig = {
 			StartTime = 0,
 			EndTime = 3600,
 			SpawnsPerSecond = 12,
-			MaxAlive = 120,
+			MaxAlive = 90, -- F1-7 mobları eklenince toplam 150 (Config.Swarm.MaxMobs) kalsın diye 120 -> 90
 			Mobs = { { MobId = "mob_slime", Weight = 1 } },
 		},
 		{
@@ -24,6 +24,25 @@ local config: Types.WaveSetConfig = {
 			SpawnsPerSecond = 3,
 			MaxAlive = 30,
 			Mobs = { { MobId = "mob_dasher", Weight = 1 } },
+		},
+		-- F1-7 mobları (test için; gerçek dağılım F1-8 dalga tablosunda).
+		{
+			StartTime = 5,
+			EndTime = 3600,
+			SpawnsPerSecond = 6,
+			MaxAlive = 20,
+			Mobs = { { MobId = "mob_tiny_spider", Weight = 1 } },
+		},
+		{
+			StartTime = 15,
+			EndTime = 3600,
+			SpawnsPerSecond = 1,
+			MaxAlive = 10,
+			Mobs = {
+				{ MobId = "mob_giant_demon", Weight = 1 },
+				{ MobId = "mob_cannon_demon", Weight = 2 },
+				{ MobId = "mob_bloated_spider", Weight = 2 },
+			},
 		},
 	},
 }
