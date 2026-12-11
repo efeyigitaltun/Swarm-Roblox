@@ -9,14 +9,14 @@ local config: Types.MobConfig = {
 	Id = "mob_bloated_spider",
 	ModelName = "BloatedSpider",
 	MaxHealth = 25,
-	MoveSpeed = 10,
+	MoveSpeed = 13,
 	ContactDamage = 0, -- hasarını patlamayla verir
 	HitboxRadius = 1.8,
 	XpDrop = 3,
 	GoldDrop = 1,
 	Params = {
 		TriggerRange = 5, -- oyuncuya bu kadar yaklaşınca fitil başlar (stud, mob merkezinden)
-		FuseTime = 1, -- uyarı süresi (sn)
+		FuseTime = 0.6, -- uyarı süresi (sn)
 		ExplosionRadius = 7, -- patlama alanı (stud)
 		ExplosionDamage = 25,
 	},
