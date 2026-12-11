@@ -23,7 +23,7 @@ local settings: Types.MapSettings = {
 			Id = "map_endless_keep",
 			NameKey = "Map.EndlessKeep.Name",
 			ModelName = "EndlessKeep",
-			WaveSet = "waves_test",
+			WaveSet = "waves_endless_keep",
 		},
 		{
 			Id = "map_moonlit_shrine",

@@ -11,7 +11,8 @@ local settings: Types.LeaderboardSettings = {
 	RefreshInterval = 60, -- lobi tabloyu kaç sn'de bir yeniler
 	MaxWave = 100000, -- bundan büyük dalga yazılmaz (hatalı değere karşı)
 	-- Lobideki tablo: Workspace.Lobby.<BoardName> (Kişi 3'ün parçası; ön yüzüne tablo çizilir).
-	-- Yoksa BoardPosition'a yer tutucu bir pano konur.
+	-- Yoksa BoardPosition'a yer tutucu bir pano konur. ShowBoard = false: pano hiç çizilmez (kesme sırası).
+	ShowBoard = true,
 	BoardName = "EndlessBoard",
 	BoardPosition = Vector3.new(0, 7, -48),
 	BoardSize = Vector3.new(16, 12, 1),

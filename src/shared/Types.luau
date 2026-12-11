@@ -233,6 +233,7 @@ export type LeaderboardSettings = {
 	TopCount: number,
 	RefreshInterval: number,
 	MaxWave: number,
+	ShowBoard: boolean, -- false: lobide pano çizilmez (skorlar yine yazılır)
 	BoardName: string,
 	BoardPosition: Vector3,
 	BoardSize: Vector3,

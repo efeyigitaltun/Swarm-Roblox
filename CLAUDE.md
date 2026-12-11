@@ -164,6 +164,7 @@ Analitik olayları sadece `server/Core/Analytics` üzerinden gönderilir (olay a
 
 ## Claude için notlar
 
+- **Kapsam dondu (F4-6, 2026-12-11):** kapalı betaya kadar yeni sistem eklenmez; sadece hata düzeltme, içerik (Config verisi, model, UI şablonu) ve denge. Yeni sistem istenirse önce `docs/F4-6-kapsam.md`'ye yazılır ve ekip onaylar. Açık işler ve kesme sırası da orada.
 - İçerik eklerken skill'leri kullanın: `yeni-silah`, `yeni-soul`, `yeni-mob`, `veri-semasi` (`.claude/skills/`).
 - Roblox Studio MCP bağlıysa değişiklikleri Studio'da `rojo serve` açıkken test edin; Studio'da elle script düzenlemeyin, kaynak her zaman `src/`.
 - Belirsiz bir denge değeri gerekiyorsa uydurmayın: Config'e makul bir başlangıç değeri koyun ve PR açıklamasında Kişi 2'ye not düşün.
