@@ -93,6 +93,7 @@ local function grant(player: Player, data: any, reward: Types.DailyReward, sku: 
 	end
 	if reward.RollTickets then
 		data.RollTickets += reward.RollTickets
+		Analytics.Source(player, "RollTickets", reward.RollTickets, data.RollTickets, "Gameplay", sku)
 	end
 	if reward.Chests then
 		for chestId, count in reward.Chests do

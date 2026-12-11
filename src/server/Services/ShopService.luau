@@ -219,6 +219,9 @@ function ShopService.ProcessReceipt(
 		-- Ürün ve makbuz kimliği aynı anda yazılır: biri kaydedilip diğeri kaydedilmemiş olamaz.
 		grant(data, product)
 		data.ProcessedPurchases[purchaseId] = true
+		local reward = product.Grant
+		Analytics.Source(player, "RollTickets", reward.Tickets or 0, data.RollTickets, "IAP", product.Key)
+		Analytics.Source(player, "ReviveStones", reward.ReviveStones or 0, data.ReviveStones, "IAP", product.Key)
 		print(`[Shop] {player.Name}: {product.Key} verildi (makbuz {purchaseId})`)
 		Analytics.Custom(
 			player,
