@@ -15,6 +15,7 @@ local MobSyncController = require(script.Parent.Parent.Controllers.MobSyncContro
 local PartyController = require(script.Parent.Parent.Controllers.PartyController)
 local RunController = require(script.Parent.Parent.Controllers.RunController)
 local UIController = require(script.Parent.Parent.Controllers.UIController)
+local AchievementController = require(script.Parent.Parent.Controllers.AchievementController)
 local GachaController = require(script.Parent.Parent.Controllers.GachaController)
 local SoulController = require(script.Parent.Parent.Controllers.SoulController)
 local EquipmentController = require(script.Parent.Parent.Controllers.EquipmentController)
@@ -51,6 +52,9 @@ command.OnInvoke = function(action: string, ...: any): any
 		return OnboardingController:GetState()
 	elseif action == "daily" then
 		return DailyController:GetState()
+	elseif action == "achievements" then
+		-- ("achievements", "Achievements" | "Dex"): ekranın görünen hali (sekmeyi de değiştirir)
+		return AchievementController:GetState(...)
 	elseif action == "autoroll" then
 		-- ("autoroll", true/false): otomatik roll düğmesine basmak gibi (ekranı açar)
 		GachaController:SetAutoRoll(... == true)

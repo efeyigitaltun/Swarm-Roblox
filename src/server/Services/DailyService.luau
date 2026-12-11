@@ -86,7 +86,14 @@ function DailyService.Publish(_self: typeof(DailyService), player: Player)
 	})
 end
 
-local function grant(player: Player, data: any, reward: Types.DailyReward, sku: string)
+-- Ödülü profile yazar (altın, roll bileti, chest) ve analitiğe gönderir. Başarımlar da kullanır.
+function DailyService.Grant(
+	_self: typeof(DailyService),
+	player: Player,
+	data: any,
+	reward: Types.DailyReward,
+	sku: string
+)
 	if reward.Gold and reward.Gold > 0 then
 		data.Gold += reward.Gold
 		Analytics.GoldSource(player, reward.Gold, data.Gold, sku)
@@ -138,7 +145,7 @@ local function claimLogin(player: Player, data: any)
 	daily.Streak = if daily.LastLoginDay == day - 1 then daily.Streak + 1 else 1
 	daily.LastLoginDay = day
 	local rewards = Config.Daily.LoginRewards
-	grant(player, data, rewards[(daily.Streak - 1) % #rewards + 1], "DailyLogin")
+	DailyService:Grant(player, data, rewards[(daily.Streak - 1) % #rewards + 1], "DailyLogin")
 	Analytics.Custom(player, "DailyLogin", daily.Streak)
 end
 
@@ -149,7 +156,7 @@ local function claimQuest(player: Player, data: any, index: number)
 		return
 	end
 	state.Claimed = true
-	grant(player, data, quest.Reward, "DailyQuest")
+	DailyService:Grant(player, data, quest.Reward, "DailyQuest")
 	Analytics.Custom(player, "DailyQuest", 1, Analytics.Fields(`Quest - {quest.Id}`))
 end
 

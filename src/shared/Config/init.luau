@@ -119,6 +119,7 @@ local Shop = require(script.Shop) :: Types.ShopSettings
 local Onboarding = require(script.Onboarding) :: Types.OnboardingSettings
 local EndlessNight = require(script.EndlessNight) :: Types.EndlessSettings
 local Leaderboard = require(script.Leaderboard) :: Types.LeaderboardSettings
+local Achievements = require(script.Achievements) :: Types.AchievementSettings
 local Daily = require(script.Daily) :: Types.DailySettings
 
 for _, w in Weapons do
@@ -525,6 +526,43 @@ for _, field in { "MultiplierPerCheckpoint", "HealthPerWave", "DamagePerWave", "
 	end
 end
 
+-- Başarımlar.
+do
+	local kinds = {
+		Kills = true,
+		Runs = true,
+		RunMinutes = true,
+		OpenChests = true,
+		SoulRolls = true,
+		Victories = true,
+		EndlessWave = true,
+		SoulsOwned = true,
+		DifficultiesCleared = true,
+	}
+	local seen = {}
+	for _, achievement in Achievements.Achievements do
+		local id = achievement.Id
+		if string.sub(id, 1, 4) ~= "ach_" then
+			fail(id, `başarım ID'si "ach_" ile başlamalı`)
+		end
+		if seen[id] then
+			fail(id, "başarım ID'si iki kez var")
+		end
+		seen[id] = true
+		if not kinds[achievement.Kind] then
+			fail(id, `bilinmeyen başarım türü "{achievement.Kind}"`)
+		end
+		if achievement.Target <= 0 then
+			fail(id, "Target 0'dan büyük olmalı")
+		end
+		for chestId in achievement.Reward.Chests or {} do
+			if Chests.Types[chestId] == nil then
+				fail(id, `bilinmeyen chest "{chestId}"`)
+			end
+		end
+	end
+end
+
 -- Liderlik tablosu.
 if Leaderboard.TopCount < 1 or Leaderboard.TopCount > 100 or Leaderboard.RefreshInterval < 10 then
 	fail("Leaderboard", "TopCount 1..100, RefreshInterval >= 10 olmalı")
@@ -620,6 +658,7 @@ local Config = {
 	Onboarding = Onboarding,
 	EndlessNight = EndlessNight,
 	Leaderboard = Leaderboard,
+	Achievements = Achievements,
 	Daily = Daily,
 	PlayerStats = PlayerStats,
 }

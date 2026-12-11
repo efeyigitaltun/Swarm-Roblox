@@ -11,7 +11,9 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Config = require(ReplicatedStorage.Shared.Config)
 local Text = require(ReplicatedStorage.Shared.Localization.Text)
+local Types = require(ReplicatedStorage.Shared.Types)
 
 -- Parça yolu -> sınıf (IsA ile). Yol "/" ile ayrılır: "Member1Frame/NameLabel" = Member1Frame'in
 -- altındaki NameLabel. Her adım altındaki tüm derinlikte aranır, ara çerçeveler serbesttir.
@@ -26,6 +28,23 @@ UiBuild.ACCENT = Color3.fromRGB(110, 80, 230)
 -- Yer tutucu ekranlar bu yükseklik (piksel) için tasarlandı; daha kısa ekranda (telefon) küçülür.
 local DESIGN_HEIGHT = 720
 local MIN_SCALE = 0.5
+
+-- "100 gold, 1 Rare chest"
+function UiBuild.rewardText(reward: Types.DailyReward): string
+	local parts = {}
+	if reward.Gold then
+		table.insert(parts, Text.Format("UI.Daily.Reward.Gold", reward.Gold))
+	end
+	if reward.RollTickets then
+		table.insert(parts, Text.Format("UI.Daily.Reward.Tickets", reward.RollTickets))
+	end
+	for chestId, count in reward.Chests or {} do
+		local chest = Config.Chests.Types[chestId]
+		local rarity = if chest then Text.Get(`Rarity.{chest.Rarity}`) else chestId
+		table.insert(parts, Text.Format("UI.Daily.Reward.Chest", count, rarity))
+	end
+	return table.concat(parts, ", ")
+end
 
 function UiBuild.make<T>(className: string, props: { [string]: any }, parent: Instance?): T
 	local instance = Instance.new(className :: any)

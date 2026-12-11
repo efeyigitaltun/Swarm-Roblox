@@ -17,6 +17,7 @@ local settings: Types.SecuritySettings = {
 		TreeRequest = { Rate = 4, Burst = 8 }, -- pasif ağaçta düğüm açma
 		WeaponRequest = { Rate = 3, Burst = 6 }, -- lobide silah kuşanma
 		DailyRequest = { Rate = 2, Burst = 5 }, -- günlük ödül ve görev ödülü alma
+		AchievementRequest = { Rate = 3, Burst = 8 }, -- başarım ödülü alma
 		TutorialRequest = { Rate = 2, Burst = 4 }, -- rehber düğmeleri (bedava roll, portala git, geç)
 	},
 	ViolationWindow = 60,
