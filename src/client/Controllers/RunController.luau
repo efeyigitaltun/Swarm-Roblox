@@ -20,6 +20,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local Chests = require(ReplicatedStorage.Shared.Progression.Chests)
 local Difficulty = require(ReplicatedStorage.Shared.Progression.Difficulty)
+local Maps = require(ReplicatedStorage.Shared.Progression.Maps)
 local Text = require(ReplicatedStorage.Shared.Localization.Text)
 local UiBuild = require(script.Parent.Parent.Util.UiBuild)
 
@@ -47,8 +48,9 @@ local watched: Player? = nil
 local watchConnection: RBXScriptConnection? = nil
 
 -- İzleme ---------------------------------------------------------------------------------
+-- Ölüp izleyici olan (Endless Night portalından çıkan izlemez: sonuç ekranındadır).
 local function isOut(): boolean
-	return localPlayer:GetAttribute("OutOfRun") == true
+	return localPlayer:GetAttribute("OutOfRun") == true and localPlayer:GetAttribute("Escaped") ~= true
 end
 
 -- İzlenebilecekler: run'da olan (OutOfRun değil) ve karakteri canlı diğer oyuncular.
@@ -147,24 +149,30 @@ local function updateRole()
 	end
 end
 
-local function showResult(summary: any)
-	if type(summary) ~= "table" then
-		return
-	end
-	lastSummary = summary
+-- Sonuç ekranının yazıları (dil değişince de yeniden yazılır).
+local function writeResult(summary: any)
 	-- Complete: yeni oyuncu rehberinin kısa ilk run'ı süresinde bitti (başarı sayılır).
-	local victory = summary.Result == "Victory" or summary.Result == "Complete"
-	resultTitle.Text = Text.Get(
-		if summary.Result == "Complete" then "UI.Run.Complete" elseif victory then "UI.Run.Victory" else "UI.Run.Defeat"
-	)
+	-- Endless Night: Escaped (portaldan çıktı) ve Fallen (düştü) de zaferden sonra gelir.
+	local victory = summary.Result ~= "Defeat"
+	local titles: { [string]: string } = {
+		Complete = "UI.Run.Complete",
+		Victory = "UI.Run.Victory",
+		Escaped = "UI.Run.Escaped",
+		Fallen = "UI.Run.Fallen",
+	}
+	resultTitle.Text = Text.Get(titles[summary.Result] or "UI.Run.Defeat")
 	resultTitle.TextColor3 = if victory then Color3.fromRGB(255, 215, 90) else Color3.fromRGB(230, 90, 90)
 	local lines = {
 		Text.Format("UI.Run.Difficulty", difficultyName(summary.Difficulty)),
+		Text.Format("UI.Run.Map", Text.Get(Maps.Resolve(summary.Map).NameKey)),
 		Text.Format("UI.Run.Time", formatTime(tonumber(summary.Time) or 0)),
 		Text.Format("UI.Run.Kills", tonumber(summary.Kills) or 0),
 		Text.Format("UI.Run.Level", tonumber(summary.Level) or 1),
 		Text.Format("UI.Run.Gold", tonumber(summary.Gold) or 0),
 	}
+	if type(summary.EndlessWave) == "number" then
+		table.insert(lines, 2, Text.Format("UI.Run.Endless", summary.EndlessWave, tonumber(summary.Multiplier) or 1))
+	end
 	if type(summary.Chests) == "table" then
 		local parts = {}
 		for _, id in Chests.Order() do
@@ -182,6 +190,14 @@ local function showResult(summary: any)
 	if rewardGoldLabel then
 		rewardGoldLabel.Text = `+{tonumber(summary.Gold) or 0}`
 	end
+end
+
+local function showResult(summary: any)
+	if type(summary) ~= "table" then
+		return
+	end
+	lastSummary = summary
+	writeResult(summary)
 	resultFrame.Visible = true
 	bossFrame.Visible = false
 	spectateFrame.Visible = false
@@ -374,6 +390,10 @@ local function bind()
 	end
 	ReplicatedStorage:GetAttributeChangedSignal("DefeatAt"):Connect(updateCountdown)
 	updateCountdown()
+	Text.OnChanged(function()
+		updateRevive()
+		updateCountdown()
+	end)
 	local prevButton = get(gui, "SpectateFrame/PrevButton") :: GuiButton
 	local nextButton = get(gui, "SpectateFrame/NextButton") :: GuiButton
 	prevButton.Activated:Connect(function()
@@ -422,11 +442,21 @@ function RunController:Init()
 		updateSpectate()
 	end)
 	localPlayer:GetAttributeChangedSignal("OutOfRun"):Connect(updateSpectate)
+	localPlayer:GetAttributeChangedSignal("Escaped"):Connect(updateSpectate)
 	-- Yeni karakter (diriltme) gelince kamera kendisine döner.
 	localPlayer.CharacterAdded:Connect(function()
 		task.defer(updateSpectate)
 	end)
 	Remotes.RunEnded.OnClientEvent:Connect(showResult)
+	Text.OnChanged(function()
+		updateBoss()
+		if isOut() then
+			watch(0)
+		end
+		if lastSummary and resultFrame.Visible then
+			writeResult(lastSummary)
+		end
+	end)
 	updateRole()
 	updateBoss()
 end

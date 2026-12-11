@@ -1,7 +1,9 @@
 --!strict
 -- HUD (takım XP barı), kart seçim ekranı ve kısa bildirimler. Kişi 3'ün tasarımı
 -- assets/UI/<ScreenGui adı> altındaysa o kullanılır, yoksa yer tutucu (Util/UiBuild). Sözleşme:
---   HudGui > XpBarFrame > XpFillFrame, LevelLabel, WaitingLabel, TeamWaitLabel
+--   HudGui > XpBarFrame > XpFillFrame, LevelLabel, WaitingLabel, TeamWaitLabel, TimerLabel (run süresi)
+--     isteğe bağlı: HealthBarFrame/HealthFillFrame + HealthLabel, WeaponSlotsFrame > WeaponSlot_1..
+--     (WeaponIcon, SlotLevelLabel), SoulAbilitiesFrame > SkillButton (CooldownLabel, CooldownOverlay)
 --   HudGui sadece run sunucusunda görünür (ReplicatedStorage "ServerRole" niteliği).
 --   CardPickGui > CardPickFrame, TitleLabel, TimerLabel, Card1Button.. (NameLabel, KindLabel, DescLabel)
 --   NoticeGui > NoticeLabel (Remotes.Notice ile gelen "UI.Notice.*" metni birkaç saniye görünür)
@@ -60,6 +62,7 @@ local HUD_SPEC: UiBuild.Spec = {
 	LevelLabel = "TextLabel",
 	WaitingLabel = "TextLabel",
 	TeamWaitLabel = "TextLabel",
+	TimerLabel = "TextLabel", -- run süresi "MM:SS" (ReplicatedStorage "RunTime")
 }
 local CARD_SPEC: UiBuild.Spec = {
 	CardPickFrame = "GuiObject",
@@ -95,6 +98,12 @@ local function placeholderHud(hud: ScreenGui)
 	}, bar)
 	make("UICorner", { CornerRadius = UDim.new(0, 6) }, fill)
 	label("LevelLabel", bar, { Size = UDim2.fromScale(1, 1), ZIndex = 2 })
+	label("TimerLabel", hud, {
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.new(0.5, 0, 0, 32),
+		Size = UDim2.fromOffset(110, 28),
+		Text = "00:00",
+	})
 	label("WaitingLabel", hud, {
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.3),
@@ -186,15 +195,13 @@ local function placeholderNotice(gui: ScreenGui)
 end
 
 local function placeholderGold(gui: ScreenGui)
-	label("GoldLabel", gui, {
-		-- Sağ üst köşe Roblox'un oyuncu listesinde; onun altında, ekranın sağ kenarında.
-		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.new(1, -8, 0.3, 0),
-		Size = UDim2.fromOffset(130, 26),
+	-- Lobi menüsünün ilk yeri (sağ kenar; UiBuild.menuSlot).
+	local gold = label("GoldLabel", gui, {
 		BackgroundColor3 = PANEL,
 		BackgroundTransparency = 0.25,
 		TextColor3 = Color3.fromRGB(255, 210, 80),
 	})
+	UiBuild.menuSlot(gold, 0)
 end
 
 -- Bağlama --------------------------------------------------------------------------------
@@ -242,10 +249,163 @@ local function fadeCards(chosen: number?)
 	end
 end
 
+-- Evrim silahının seviyesi kartta aslının devamı olarak yazılır: evrimin 1. seviyesi evrim adımıdır,
+-- 2. seviyesi "Seviye 6" (kunai 5 + 2 - 1).
+local function shownLevel(weaponId: string, level: number): number
+	if Config.Weapons[weaponId].IsEvolution then
+		for _, base in Config.Weapons do
+			if base.EvolvesInto == weaponId then
+				return base.MaxLevel + level - 1
+			end
+		end
+	end
+	return level
+end
+
+-- Run süresi, silah yuvaları ve Soul yeteneği (sunucunun yazdığı nitelikler; sadece değişince).
+local function weaponIcon(weaponId: string): string
+	local icon = CardImages.WeaponIcons[weaponId]
+	if icon and icon ~= "" then
+		return icon
+	end
+	local config = Config.Weapons[weaponId]
+	if config and config.IconAssetId ~= "rbxassetid://0" then
+		return config.IconAssetId
+	end
+	return ""
+end
+
+-- Soul yeteneği kendiliğinden çalışır (bekleme dolunca); tuş ve ulti yok, o parçalar gizlenir.
+-- bindLayout'tan önce çağrılır ki PC/telefon geçişinde geri açılmasın.
+local function hideUnused(hud: ScreenGui)
+	local abilities = UiBuild.find(hud, "SoulAbilitiesFrame")
+	if abilities == nil then
+		return
+	end
+	for _, object in abilities:GetDescendants() do
+		local name = object.Name
+		if object:IsA("GuiObject") and (name == "UltiButton" or name == "PassiveFrame" or name == "KeyBadge") then
+			object.Visible = false
+			object:SetAttribute("PhoneVisible", nil)
+		end
+	end
+end
+
+local function bindRunHud(hud: ScreenGui)
+	local player = Players.LocalPlayer
+	local timer = UiBuild.get(hud, "TimerLabel") :: TextLabel
+	local function updateTimer()
+		local seconds = ReplicatedStorage:GetAttribute("RunTime") or 0
+		timer.Text = string.format("%02d:%02d", seconds // 60, seconds % 60)
+	end
+	ReplicatedStorage:GetAttributeChangedSignal("RunTime"):Connect(updateTimer)
+	updateTimer()
+
+	-- Endless Night: dalga, ödül çarpanı, checkpoint'e kalan dalga. Şablonda EndlessLabel yoksa
+	-- süre yazısının altına bir tane eklenir.
+	local endlessPart = UiBuild.find(hud, "EndlessLabel")
+	local endlessLabel: TextLabel
+	if endlessPart and endlessPart:IsA("TextLabel") then
+		endlessLabel = endlessPart
+	else
+		local anchor = timer.Parent :: GuiObject
+		local holder = if anchor:IsA("GuiObject") and anchor.Name ~= hud.Name then anchor else timer
+		endlessLabel = label("EndlessLabel", holder, {
+			AnchorPoint = Vector2.new(0.5, 0),
+			Position = UDim2.new(0.5, 0, 1, 4),
+			Size = UDim2.fromScale(4, 0.6),
+			TextColor3 = Color3.fromRGB(190, 150, 255),
+			TextStrokeTransparency = 0.4,
+		})
+	end
+	local function updateEndless()
+		local wave = ReplicatedStorage:GetAttribute("EndlessWave")
+		endlessLabel.Visible = typeof(wave) == "number"
+		if typeof(wave) == "number" then
+			endlessLabel.Text = Text.Format(
+				"UI.Hud.Endless",
+				wave,
+				ReplicatedStorage:GetAttribute("EndlessMultiplier") or 1,
+				ReplicatedStorage:GetAttribute("EndlessCheckpointIn") or 0
+			)
+		end
+	end
+	for _, attribute in { "EndlessWave", "EndlessMultiplier", "EndlessCheckpointIn" } do
+		ReplicatedStorage:GetAttributeChangedSignal(attribute):Connect(updateEndless)
+	end
+	Text.OnChanged(updateEndless)
+	updateEndless()
+
+	-- Silah yuvaları: WeaponSlot_1.. sırayla; boş yuvada ikon ve seviye gizli.
+	local slotsFrame = UiBuild.find(hud, "WeaponSlotsFrame")
+	if slotsFrame then
+		local slots = {}
+		for i = 1, 12 do
+			local slot = slotsFrame:FindFirstChild(`WeaponSlot_{i}`, true)
+			if slot == nil then
+				break
+			end
+			local icon = slot:FindFirstChild("WeaponIcon", true)
+			local level = slot:FindFirstChild("SlotLevelLabel", true)
+			table.insert(slots, {
+				Icon = if icon and icon:IsA("ImageLabel") then icon else nil,
+				Level = if level and level:IsA("TextLabel") then level else nil,
+			})
+		end
+		local function updateWeapons()
+			local list = string.split(player:GetAttribute("RunWeapons") or "", ",")
+			for i, slot in slots do
+				local id, level = string.match(list[i] or "", "^([%w_]+):(%d+)$")
+				if slot.Icon then
+					slot.Icon.Image = if id then weaponIcon(id) else ""
+					slot.Icon.Visible = id ~= nil
+				end
+				if slot.Level then
+					slot.Level.Text = if id and level
+						then Text.Format("UI.Hud.WeaponLevel", shownLevel(id, tonumber(level) :: number))
+						else ""
+					slot.Level.Visible = id ~= nil
+				end
+			end
+		end
+		player:GetAttributeChangedSignal("RunWeapons"):Connect(updateWeapons)
+		Text.OnChanged(updateWeapons)
+		updateWeapons()
+	end
+
+	-- Soul yeteneği (kalan bekleme süresi).
+	local abilities = UiBuild.find(hud, "SoulAbilitiesFrame")
+	if abilities and abilities:IsA("GuiObject") then
+		local cooldownLabel = UiBuild.find(abilities, "SkillButton/CooldownLabel")
+		local overlay = UiBuild.find(abilities, "SkillButton/CooldownOverlay")
+		local function updateAbility()
+			local remaining = player:GetAttribute("SoulCooldown")
+			local max = player:GetAttribute("SoulCooldownMax") or 1
+			abilities.Visible = player:GetAttribute("SoulAbility") ~= nil
+			if typeof(remaining) ~= "number" then
+				return
+			end
+			if cooldownLabel and cooldownLabel:IsA("TextLabel") then
+				cooldownLabel.Text = tostring(remaining)
+			end
+			if overlay and overlay:IsA("GuiObject") then
+				local ratio = math.clamp(remaining / math.max(max, 1), 0, 1)
+				overlay.Size = UDim2.new(overlay.Size.X.Scale, overlay.Size.X.Offset, ratio, 0)
+			end
+		end
+		for _, attribute in { "SoulAbility", "SoulCooldown", "SoulCooldownMax" } do
+			player:GetAttributeChangedSignal(attribute):Connect(updateAbility)
+		end
+		updateAbility()
+	end
+end
+
 local function bind()
 	hudGui = UiBuild.screen("HudGui", HUD_SPEC, placeholderHud)
+	hideUnused(hudGui)
 	UiBuild.bindLayout(hudGui)
 	bindHealth(hudGui)
+	bindRunHud(hudGui)
 	xpFill = UiBuild.get(hudGui, "XpBarFrame/XpFillFrame")
 	levelLabel = UiBuild.get(hudGui, "LevelLabel")
 	waitingLabel = UiBuild.get(hudGui, "WaitingLabel")
@@ -314,19 +474,6 @@ local function updateWaiting()
 	end
 end
 
--- Evrim silahının seviyesi kartta aslının devamı olarak yazılır: evrimin 1. seviyesi evrim adımıdır,
--- 2. seviyesi "Seviye 6" (kunai 5 + 2 - 1).
-local function shownLevel(weaponId: string, level: number): number
-	if Config.Weapons[weaponId].IsEvolution then
-		for _, base in Config.Weapons do
-			if base.EvolvesInto == weaponId then
-				return base.MaxLevel + level - 1
-			end
-		end
-	end
-	return level
-end
-
 local function describe(option: Types.CardOption): (string, string, string)
 	if option.Kind == "Passive" then
 		local config = Config.Passives[option.Id]
@@ -346,7 +493,23 @@ local function describe(option: Types.CardOption): (string, string, string)
 	return Text.Get(weapon.DisplayNameKey), kind, Text.Get(weapon.DescriptionKey)
 end
 
+local currentOffer: { Types.CardOption }? = nil
+
+-- Kart yazıları (dil değişince de yeniden yazılır).
+local function writeCards(offer: { Types.CardOption })
+	for i, button in cardButtons do
+		local option = offer[i]
+		if option then
+			local name, kind, desc = describe(option);
+			(UiBuild.get(button, "NameLabel") :: TextLabel).Text = name;
+			(UiBuild.get(button, "KindLabel") :: TextLabel).Text = kind;
+			(UiBuild.get(button, "DescLabel") :: TextLabel).Text = desc
+		end
+	end
+end
+
 local function showOffer(offer: { Types.CardOption }?)
+	currentOffer = offer
 	if offer == nil or #offer == 0 then
 		offerOpen = false
 		pickGui.Enabled = false
@@ -359,10 +522,6 @@ local function showOffer(offer: { Types.CardOption }?)
 		local option = offer[i]
 		button.Visible = option ~= nil
 		if option then
-			local name, kind, desc = describe(option);
-			(UiBuild.get(button, "NameLabel") :: TextLabel).Text = name;
-			(UiBuild.get(button, "KindLabel") :: TextLabel).Text = kind;
-			(UiBuild.get(button, "DescLabel") :: TextLabel).Text = desc
 			-- İsteğe bağlı: nadirlik rengi. Şablonda "RarityStroke" (UIStroke) varsa boyanır,
 			-- ayrıca kartın "Rarity" niteliği yazılır (tasarım kendi rengini seçebilir).
 			local stroke = button:FindFirstChild("RarityStroke", true)
@@ -388,6 +547,7 @@ local function showOffer(offer: { Types.CardOption }?)
 			end
 		end
 	end
+	writeCards(offer)
 	pickGui.Enabled = true
 	updateWaiting()
 
@@ -407,13 +567,7 @@ local function showNotice(key: any, ...: any)
 		return
 	end
 	-- Metin argümanları da anahtar olabilir ("Rarity.Rare" -> "Nadir"); anahtar değilse kendisi kalır.
-	local args = table.pack(...)
-	for i = 1, args.n do
-		if type(args[i]) == "string" then
-			args[i] = Text.Get(args[i])
-		end
-	end
-	noticeLabel.Text = Text.Format(key, table.unpack(args, 1, args.n))
+	noticeLabel.Text = Text.FormatKeyed(key, ...)
 	noticeLabel.Visible = true
 	noticeToken += 1
 	local token = noticeToken
@@ -429,6 +583,9 @@ function UIController.GetState(_self: typeof(UIController)): { [string]: any }
 	return {
 		HudEnabled = hudGui.Enabled,
 		Level = levelLabel.Text,
+		Timer = (UiBuild.get(hudGui, "TimerLabel") :: TextLabel).Text,
+		Weapons = Players.LocalPlayer:GetAttribute("RunWeapons"),
+		SoulCooldown = Players.LocalPlayer:GetAttribute("SoulCooldown"),
 		XpFill = xpFill.Size.X.Scale,
 		PickEnabled = pickGui.Enabled,
 		NoticeVisible = noticeLabel.Visible,
@@ -461,6 +618,16 @@ function UIController:Init()
 		Players.LocalPlayer:GetAttributeChangedSignal(attribute):Connect(updateGold)
 	end
 	ReplicatedStorage:GetAttributeChangedSignal("ServerRole"):Connect(updateGold)
+	Text.OnChanged(function()
+		updateXp()
+		updateGold()
+		updateRole()
+		updateWaiting()
+		local offer = currentOffer
+		if offer and pickGui.Enabled then
+			writeCards(offer)
+		end
+	end)
 	updateXp()
 	updateRole()
 	updateGold()

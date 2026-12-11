@@ -336,6 +336,7 @@ function PartyController:Init()
 		render()
 	end)
 	ReplicatedStorage:GetAttributeChangedSignal("ServerRole"):Connect(updateRole)
+	Text.OnChanged(render)
 	updateRole()
 	render()
 end

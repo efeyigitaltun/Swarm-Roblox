@@ -13,6 +13,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local Tree = require(ReplicatedStorage.Shared.Progression.PassiveTree)
+local Analytics = require(ServerScriptService.Server.Core.Analytics)
 local ServerRole = require(ServerScriptService.Server.Core.ServerRole)
 local DataService = require(ServerScriptService.Server.Services.DataService)
 local SecurityService = require(ServerScriptService.Server.Services.SecurityService)
@@ -119,6 +120,15 @@ function SoulService.Upgrade(
 		return false, "UI.Notice.NotEnoughShards", config.Rarity, cost
 	end
 	data.Shards[config.Rarity] = have - cost
+	Analytics.Sink(
+		player,
+		"Shards",
+		cost,
+		Analytics.ShardTotal(data.Shards),
+		"Gameplay",
+		"SoulUpgrade",
+		Analytics.Fields(`Rarity - {config.Rarity}`)
+	)
 	owned.Tier = nextTier
 	if data.EquippedSoul == soulId then
 		refreshStats(player)

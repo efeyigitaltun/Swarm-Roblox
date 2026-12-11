@@ -73,12 +73,17 @@ local statsProvider: StatsProvider? = nil
 local startingWeaponProvider: WeaponProvider? = nil
 local soulProvider: SoulProvider? = nil
 local soulCooldowns: { [Player]: number } = {} -- yeteneğin bir sonraki çalışmasına kalan süre
+local shownCooldowns: { [Player]: number } = {} -- istemciye yazılan son tam saniye (HUD)
+local shownRunTime = -1 -- istemciye yazılan son run saniyesi (HUD)
 local soulSources: { [Player]: Types.DamageSource } = {}
 local soulActivations = 0 -- test/ölçüm için toplam yetenek çalışması
 -- Canlı bosslar (en fazla birkaç) ve istemciye son yayınlanan boss can oranı.
 local activeBosses: { Types.Mob } = {}
 -- Zorluk modu çarpanları (MatchService run başında kurar; varsayılan Normal = 1).
 local difficultyHealth, difficultyDamage = 1, 1
+-- Endless Night çarpanları (MatchService dalga ilerledikçe kurar; normal run'da 1).
+local endlessHealth, endlessDamage, endlessRate = 1, 1, 1
+local directorStart = 0 -- etkin dalga tablosunun başladığı run saati (Endless Night'ta > 0)
 local publishedBossHealth = -1
 local frozenRoots: { BasePart } = {}
 -- Bu run'da ölen oyuncular: izleyicidir (silah ateşlemez, mob hedeflemez, kart almaz, yeniden
@@ -179,6 +184,52 @@ local function ringPosition(center: Vector3): Vector3
 	return Vector3.new(center.X + math.cos(angle) * radius, center.Y, center.Z + math.sin(angle) * radius)
 end
 
+-- Haritanın mob doğma noktaları (Config/Maps; MapService run başında okur). Boşsa halka kullanılır.
+local mobSpawns: { Vector3 } = {}
+local bossSpawn: Vector3? = nil
+local SPAWN_MAX = Config.Maps.MobSpawnMaxDistance
+local SPAWN_TRIES = 6
+local SPAWN_JITTER = 3
+
+local function distanceXZ(a: Vector3, b: Vector3): number
+	local dx, dz = a.X - b.X, a.Z - b.Z
+	return math.sqrt(dx * dx + dz * dz)
+end
+
+-- Oyuncunun (center) uzağında ama çok uzağında olmayan bir doğma noktası; tablo yaratmaz.
+local function spawnPosition(center: Vector3): Vector3
+	local count = #mobSpawns
+	if count == 0 then
+		return ringPosition(center)
+	end
+	for _ = 1, SPAWN_TRIES do
+		local point = mobSpawns[random:NextInteger(1, count)]
+		local d = distanceXZ(point, center)
+		if d >= SETTINGS.SpawnRadiusMin and d <= SPAWN_MAX then
+			return point
+				+ Vector3.new(
+					random:NextNumber(-SPAWN_JITTER, SPAWN_JITTER),
+					0,
+					random:NextNumber(-SPAWN_JITTER, SPAWN_JITTER)
+				)
+		end
+	end
+	-- Rastgele denemeler tutmadı: oyuncuya en uzak olmayan, yeterince uzak nokta (yoksa en uzak).
+	local best, bestDistance = mobSpawns[1], math.huge
+	local far, farDistance = mobSpawns[1], -1
+	for i = 1, count do
+		local point = mobSpawns[i]
+		local d = distanceXZ(point, center)
+		if d >= SETTINGS.SpawnRadiusMin and d < bestDistance then
+			best, bestDistance = point, d
+		end
+		if d > farDistance then
+			far, farDistance = point, d
+		end
+	end
+	return if bestDistance < math.huge then best else far
+end
+
 local function removeMob(mob: Types.Mob)
 	local wave = waveOf[mob]
 	if wave and director then
@@ -261,7 +312,7 @@ local ctx: Types.Context = {
 		local reduction = math.max(getStats(player).DamageReduction or 0, 0)
 		-- Mob kaynaklı hasar dakikaya göre artar (temas, mob mermisi, patlama); boss hasarı artmaz.
 		local timeScale = if Config.Mobs[source.SourceId] then timeDamageScale() else 1
-		humanoid:TakeDamage(baseDamage * difficultyDamage * timeScale * (1 - reduction))
+		humanoid:TakeDamage(baseDamage * difficultyDamage * endlessDamage * timeScale * (1 - reduction))
 	end,
 	SpawnProjectile = function(spec, source)
 		local p = projectiles:Spawn(spec, source)
@@ -319,14 +370,14 @@ end
 local PACK_JITTER = 3 -- sürünün doğuş noktası çevresine dağılma yarıçapı (stud)
 local packs: { [string]: { Center: Vector3, Left: number } } = {}
 
-local function spawnPosition(config: Types.MobConfig, anchorPos: Vector3): Vector3
+local function mobSpawnPosition(config: Types.MobConfig, anchorPos: Vector3): Vector3
 	local size = config.PackSize
 	if size == nil or size <= 1 then
-		return ringPosition(anchorPos)
+		return spawnPosition(anchorPos)
 	end
 	local pack = packs[config.Id]
 	if pack == nil or pack.Left <= 0 then
-		pack = { Center = ringPosition(anchorPos), Left = size }
+		pack = { Center = spawnPosition(anchorPos), Left = size }
 		packs[config.Id] = pack
 	end
 	local p = pack :: { Center: Vector3, Left: number }
@@ -336,14 +387,18 @@ local function spawnPosition(config: Types.MobConfig, anchorPos: Vector3): Vecto
 	return p.Center + Vector3.new(math.cos(angle) * r, 0, math.sin(angle) * r)
 end
 
+-- Doğuştaki can: oyuncu sayısı × zorluk × Endless Night dalgası × dakika.
+local function mobMaxHealth(config: Types.MobConfig): number
+	return config.MaxHealth * SCALING.MobHealth[playerCount()] * difficultyHealth * endlessHealth * timeHealthScale()
+end
+
 local function spawnFromWave(mobId: string, waveIndex: number): boolean
 	if pool:IsFull() or #runPlayers == 0 then
 		return false
 	end
 	local anchor = runPlayers[random:NextInteger(1, #runPlayers)]
 	local config = Config.Mobs[mobId]
-	local health = config.MaxHealth * SCALING.MobHealth[playerCount()] * difficultyHealth * timeHealthScale()
-	local mob = pool:Spawn(mobId, spawnPosition(config, playerPositions[anchor]), health, runTime)
+	local mob = pool:Spawn(mobId, mobSpawnPosition(config, playerPositions[anchor]), mobMaxHealth(config), runTime)
 	if mob == nil then
 		return false
 	end
@@ -368,8 +423,8 @@ local function spawnBoss(bossId: string): boolean
 	end
 	local anchor = runPlayers[random:NextInteger(1, #runPlayers)]
 	local config = BOSSES[bossId]
-	local health = config.MaxHealth * SCALING.BossHealth[playerCount()] * difficultyHealth
-	local boss = pool:Spawn(bossId, ringPosition(playerPositions[anchor]), health, runTime)
+	local health = config.MaxHealth * SCALING.BossHealth[playerCount()] * difficultyHealth * endlessHealth
+	local boss = pool:Spawn(bossId, bossSpawn or spawnPosition(playerPositions[anchor]), health, runTime)
 	if boss == nil then
 		return false
 	end
@@ -542,11 +597,21 @@ local function startingWeapon(player: Player): string
 	return SETTINGS.DefaultWeapon
 end
 
+-- HUD silah yuvaları: oyuncu niteliği "RunWeapons" = "id:seviye,id:seviye" (sadece değişince yazılır).
+local function publishWeapons(player: Player)
+	local parts = {}
+	for _, weapon in loadouts[player] or {} do
+		table.insert(parts, `{weapon.Id}:{weapon.Level}`)
+	end
+	player:SetAttribute("RunWeapons", table.concat(parts, ","))
+end
+
 local function loadoutOf(player: Player): { WeaponBase.Weapon }
 	local weapons = loadouts[player]
 	if weapons == nil then
 		weapons = { WeaponBase.new(startingWeapon(player), player, 1) }
 		loadouts[player] = weapons
+		publishWeapons(player)
 	end
 	return weapons :: { WeaponBase.Weapon }
 end
@@ -584,6 +649,16 @@ local function tickSouls(dt: number)
 				soulActivations += 1
 			end
 			soulCooldowns[player] = remaining
+			-- HUD: yetenek ve kalan süre (tam saniye değişince yazılır).
+			local shown = math.ceil(remaining)
+			if shownCooldowns[player] ~= shown then
+				if shownCooldowns[player] == nil then
+					player:SetAttribute("SoulAbility", soulId)
+					player:SetAttribute("SoulCooldownMax", ability.Cooldown)
+				end
+				shownCooldowns[player] = shown
+				player:SetAttribute("SoulCooldown", shown)
+			end
 		end
 	end
 end
@@ -601,6 +676,11 @@ end
 
 local function tick(dt: number)
 	runTime += dt
+	local shownTime = math.floor(runTime)
+	if shownTime ~= shownRunTime then
+		shownRunTime = shownTime
+		ReplicatedStorage:SetAttribute("RunTime", shownTime) -- HUD süresi (duraklamada durur)
+	end
 	refreshPlayers()
 	if #runPlayers == 0 then
 		return
@@ -609,7 +689,14 @@ local function tick(dt: number)
 	local activeDirector = director
 	if activeDirector and not wavesStopped then
 		local n = playerCount()
-		activeDirector:Step(runTime, dt, spawnFromWave, spawnBoss, SCALING.SpawnRate[n], SCALING.MaxAlive[n])
+		activeDirector:Step(
+			runTime - directorStart,
+			dt,
+			spawnFromWave,
+			spawnBoss,
+			SCALING.SpawnRate[n] * endlessRate,
+			SCALING.MaxAlive[n]
+		)
 	end
 
 	local active = pool.Active
@@ -637,7 +724,7 @@ local function tick(dt: number)
 		if target and targetPos then
 			if distance > SETTINGS.DespawnDistance then
 				-- Çok geride kaldı: silmek yerine oyuncunun etrafına geri al.
-				mob.Position = ringPosition(targetPos)
+				mob.Position = spawnPosition(targetPos)
 			elseif distance <= config.HitboxRadius + SETTINGS.ContactRange and runTime >= mob.NextContactTime then
 				mob.NextContactTime = runTime + SETTINGS.ContactDamageInterval
 				ctx.DamagePlayer(target, config.ContactDamage, { Owner = nil, SourceId = mob.TypeId })
@@ -697,8 +784,12 @@ function SwarmService.StartRun(self: typeof(SwarmService), waveSetId: string?)
 	self:StopRun()
 	clearOut()
 	director = WaveDirector.new(waveSetId or SETTINGS.DefaultWaveSet)
+	directorStart = 0
+	endlessHealth, endlessDamage, endlessRate = 1, 1, 1
 	wavesStopped = false
 	runTime = 0
+	shownRunTime = 0
+	ReplicatedStorage:SetAttribute("RunTime", 0)
 	accumulator = 0
 	self.Running = true
 	for _, callback in runCallbacks do
@@ -720,6 +811,12 @@ function SwarmService.StopRun(self: typeof(SwarmService))
 	table.clear(packs)
 	table.clear(loadouts)
 	table.clear(soulCooldowns)
+	table.clear(shownCooldowns)
+	for _, player in Players:GetPlayers() do
+		player:SetAttribute("RunWeapons", nil)
+		player:SetAttribute("SoulAbility", nil)
+		player:SetAttribute("SoulCooldown", nil)
+	end
 	orbs:Clear()
 	orbs:Flush()
 	MobReplicator.OnClear()
@@ -733,6 +830,32 @@ function SwarmService.StopRun(self: typeof(SwarmService))
 		task.spawn(callback, false)
 	end
 	print("[Swarm] Run durdu")
+end
+
+-- Run sürerken dalga tablosunu değiştirir (Endless Night): yeni tablonun zamanları şu andan sayılır.
+-- Eski dalgaların canlı mobları kalır ama yeni tablonun sınırlarına sayılmaz.
+-- Haritanın doğma noktaları (MapService). Boş liste: oyuncunun etrafında halka.
+function SwarmService.SetSpawnPoints(_self: typeof(SwarmService), points: { Vector3 }, boss: Vector3?)
+	mobSpawns = table.clone(points)
+	bossSpawn = boss
+end
+
+function SwarmService.StartWaveSet(_self: typeof(SwarmService), waveSetId: string)
+	director = WaveDirector.new(waveSetId)
+	directorStart = runTime
+	wavesStopped = false
+	table.clear(waveOf)
+end
+
+-- Endless Night çarpanları: mob canı (yeni doğanlar), oyuncuya gelen hasar, doğuş hızı.
+function SwarmService.SetEndlessScale(_self: typeof(SwarmService), health: number, damage: number, rate: number)
+	endlessHealth, endlessDamage, endlessRate = health, damage, rate
+end
+
+-- Oyuncuyu ölmeden run'dan çıkarır (Endless Night çıkış portalı): izleyici olur, ölüm sayılmaz.
+function SwarmService.Withdraw(_self: typeof(SwarmService), player: Player)
+	outOfRun[player] = true
+	player:SetAttribute("OutOfRun", true)
 end
 
 -- Zorluk modu: mob/boss canı ve oyuncuya gelen hasar çarpanları. Run başlamadan çağrılır.
@@ -771,8 +894,7 @@ function SwarmService.SpawnTestMob(_self: typeof(SwarmService), mobId: string, p
 	if anchor == nil then
 		return nil
 	end
-	local health = config.MaxHealth * SCALING.MobHealth[playerCount()] * difficultyHealth * timeHealthScale()
-	local mob = pool:Spawn(mobId, position or spawnPosition(config, anchor), health, runTime)
+	local mob = pool:Spawn(mobId, position or mobSpawnPosition(config, anchor), mobMaxHealth(config), runTime)
 	if mob then
 		MobReplicator.OnSpawn(mob)
 	end
@@ -790,11 +912,13 @@ function SwarmService.GiveWeapon(_self: typeof(SwarmService), player: Player, we
 	for _, weapon in weapons do
 		if weapon.Id == weaponId then
 			weapon.Level = math.clamp(level or weapon.Level, 1, Config.Weapons[weaponId].MaxLevel)
+			publishWeapons(player)
 			return
 		end
 	end
 	local maxLevel = Config.Weapons[weaponId].MaxLevel
 	table.insert(weapons, WeaponBase.new(weaponId, player, math.clamp(level or 1, 1, maxLevel)))
+	publishWeapons(player)
 end
 
 function SwarmService.GetWeapons(_self: typeof(SwarmService), player: Player): { WeaponBase.Weapon }
@@ -806,6 +930,7 @@ function SwarmService.EvolveWeapon(_self: typeof(SwarmService), player: Player, 
 	for _, weapon in loadoutOf(player) do
 		if weapon.Id == weaponId then
 			weapon:Evolve()
+			publishWeapons(player)
 			return
 		end
 	end
@@ -956,6 +1081,7 @@ function SwarmService:Start()
 		outOfRun[player] = nil
 		loadouts[player] = nil
 		soulCooldowns[player] = nil
+		shownCooldowns[player] = nil
 		soulSources[player] = nil
 		groundY[player] = nil
 		task.defer(refreshGroundFilter)

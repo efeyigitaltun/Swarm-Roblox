@@ -11,7 +11,7 @@ Kod, ekranları **adla** bulur. Yerleşim, boyut, renk, font, görsel ve animasy
   - **TextLabel**: metni kod yazar.
   - **GuiButton**: `TextButton` ya da `ImageButton` olabilir; metni varsa kod yazar.
   - **GuiObject**: `Frame`, `ImageLabel` gibi herhangi bir görsel parça.
-- Görünen metin `Localization/Strings/`'ten gelir. Şablondaki yazı sadece tasarım önizlemesidir ve oyunda üzerine yazılır.
+- Görünen metin `Localization/Strings/`'ten (İngilizce) ya da `Localization/Translations/tr/`'den (Türkçe) gelir. Şablondaki yazı sadece tasarım önizlemesidir ve oyunda oyuncunun dilinde üzerine yazılır. Türkçe metinler İngilizceden %20-30 uzun olabilir: yazı alanlarında `TextScaled` ya da yeterli genişlik bırakın. Büyük harf yazı tipinde (Bangers) Türkçe "i" -> "İ" olarak çevrilir.
 - **Dolum çubukları** (`XpFillFrame`, `BossFillFrame`): kod sadece `Size.X.Scale`'i 0..1 arası ayarlar. Çubuğun sol kenarı sabit kalacak şekilde tasarlayın; `AnchorPoint.X = 0` olmalı.
 - **Ölçekleme**: tasarım hem telefona (en küçük hedef: Galaxy A06, yatayda 705x338 görüntü alanı) hem PC'ye sığmalı. `UIScale`, `UIAspectRatioConstraint` ve `UITextSizeConstraint` serbesttir.
 - Telefonda sol alt köşede hareket çubuğu, sağ altta zıplama düğmesi vardır. Oralara tıklanabilir parça koymayın.
@@ -27,12 +27,15 @@ Kod, ekranları **adla** bulur. Yerleşim, boyut, renk, font, görsel ve animasy
 | `LevelLabel` | TextLabel | "3 lvl" |
 | `WaitingLabel` | TextLabel | kart seçtikten sonra "Diğer oyuncular seçiyor..." (görünürlüğü kodda) |
 | `TeamWaitLabel` | TextLabel | run başında diğer oyuncular beklenirken |
+| `TimerLabel` | TextLabel | run süresi "MM:SS" (kart seçerken durur) |
 
 İsteğe bağlı (varsa kod kullanır):
 
 - `HealthBarFrame/HealthFillFrame` genişliği ve `HealthLabel` ("140 / 200") yerel karakterin canından.
 - `RootFrame > UIScale`: ScreenGui'nin `DesignHeight` niteliği (PC tasarımı 1080) varsa tasarım ekran yüksekliğine ölçeklenir. Ekran `PhoneMaxHeight` (500) ve altındaysa telefon yerleşimi: parçaların `PhonePosition`, `PhoneSize`, `PhoneAnchorPoint`, `PhoneTextSize`, `PhoneVisible` nitelikleri uygulanır ve ölçek `PhoneDesignHeight`a (390) göre hesaplanır.
-- Henüz veri bağlanmayanlar (sadece görsel): `TimerFrame/TimerLabel`, `WeaponSlot_1..6` (`WeaponIcon`, `SlotLevelLabel`), `SoulAbilitiesFrame` (`PassiveFrame`, `UltiButton`, `SkillButton`, `KeyBadge`). Silah slotu içindeki seviye yazısının adı `SlotLevelLabel`; `LevelLabel` adı HUD'da tek olmalı.
+- `WeaponSlotsFrame > WeaponSlot_1..` (`WeaponIcon` ImageLabel, `SlotLevelLabel`): run'daki silahlar sırayla; boş yuvada ikon ve seviye gizli. İkon `Config/CardImages` `WeaponIcons`'tan, yoksa silahın `IconAssetId`'sinden. Silah slotu içindeki seviye yazısının adı `SlotLevelLabel`; `LevelLabel` adı HUD'da tek olmalı.
+- `SoulAbilitiesFrame > SkillButton` (`CooldownLabel` kalan saniye, `CooldownOverlay` yüksekliği kalan süre oranı): kuşanılan Soul'un yeteneği varsa görünür. Yetenek kendiliğinden çalışır, tuşu yoktur: `UltiButton`, `PassiveFrame` ve `KeyBadge`'ler gizlenir.
+- Sadece büyük harf çizen yazı tipleri (`Bangers`) için metin kodda büyük harfe çevrilir (yoksa "i" noktalı "İ" çizilir). Yeni böyle bir yazı tipi kullanılırsa `UiBuild` `CAPS_FONTS`'a eklenir.
 
 ### CardPickGui (seviye atlayınca açılır)
 
@@ -205,6 +208,10 @@ Düğümün `State` niteliği `Owned` / `Available` / `Locked`; şablon kullanı
 
 İsteğe bağlı: `RewardGoldLabel` (bu run'da kazanılan altın, "+19"), `RewardTitleLabel` ("ÖDÜL"). Ölünce ekran gri olur (kod Lighting'e bir `ColorCorrectionEffect` koyar, şablon gerekmez). Ölçek/telefon yerleşimi HudGui ile aynı (`RootFrame > UIScale`, `Phone*` nitelikleri).
 
+### Lobi yer tutucuları (telefon)
+
+Kişi 3'ün şablonu olmayan lobi ekranlarında (Gacha, Ruhlar, Envanter, Pasif Ağaç, Mağaza, Silahlar, Günlük) açma düğmeleri sağ kenarda sıralanır (`UiBuild.menuSlot`); telefonda (ekran yüksekliği 500 ve altı) iki sütun olur ve zıplama tuşunun üstünde kalır. Ortadaki paneller ekrana sığacak en büyük ölçekte çizilir (`UiBuild.fitPanel`) ve açıkken diğer düğmelerin üstüne çıkar. Şablon gelince bunlar şablonun kendi yerleşimiyle değişir.
+
 ### PartyGui (sadece lobide açık)
 
 | Parça | Sınıf | Kod ne yapar |
@@ -253,6 +260,73 @@ Yeni oyuncu rehberi: silah kuş, bedava roll, kısa Easy run, chest aç. Control
 | `TutorialFrame/HintLabel` | TextLabel | adımın açıklaması (bedava roll sonucu da burada) |
 | `TutorialFrame/ActionButton` | GuiButton | adımın düğmesi: silah seç, bedava roll, portala git, envanteri aç |
 | `TutorialFrame/SkipButton` | GuiButton | rehberi geç |
+
+### DailyGui (sadece lobide açık)
+
+Günlük giriş ödülü ve 3 günlük görev. Controller: `DailyController`.
+
+| Parça | Sınıf | Ne yapar |
+| --- | --- | --- |
+| `OpenButton` | GuiButton | paneli aç/kapat; alınacak ödül varsa yazısı "Daily (!)" olur |
+| `DailyFrame` | GuiObject | panel |
+| `DailyFrame/TitleLabel` | TextLabel | başlık |
+| `DailyFrame/StreakLabel` | TextLabel | giriş serisi ve bugünkü ödül |
+| `DailyFrame/ClaimButton` | GuiButton | giriş ödülünü al (alındıysa soluk) |
+| `DailyFrame/QuestsFrame` | GuiObject | her görev için bir satır eklenir (`UIListLayout` önerilir) |
+| `DailyFrame/ResetLabel` | TextLabel | yeni görevlere kalan süre (00:00 UTC) |
+| `DailyFrame/CloseButton` | GuiButton | kapat |
+
+İsteğe bağlı: `QuestsFrame` içinde `QuestTemplate` (GuiObject; içinde `NameLabel`, `ProgressLabel` TextLabel ve `ClaimButton` GuiButton) varsa her görev için kopyalanır.
+
+### AchievementsGui (sadece lobide açık)
+
+Başarımlar ve Soul dex. Controller: `AchievementController`.
+
+| Parça | Sınıf | Ne yapar |
+| --- | --- | --- |
+| `OpenButton` | GuiButton | paneli aç/kapat; alınacak ödül varsa yazısı "Achievements (!)" olur |
+| `AchievementsFrame` | GuiObject | panel |
+| `AchievementsFrame/TitleLabel` | TextLabel | başlık |
+| `AchievementsFrame/AchievementsTab` | GuiButton | başarımlar sekmesi (seçili sekme vurgulu renk alır) |
+| `AchievementsFrame/DexTab` | GuiButton | Soul dex sekmesi |
+| `AchievementsFrame/CountLabel` | TextLabel | "2/12 claimed" ya da "1 owned · 0 seen · 1 total" |
+| `AchievementsFrame/ListFrame` | GuiObject | her başarım ya da Soul için bir satır eklenir (`ScrollingFrame` + `UIListLayout` önerilir) |
+| `AchievementsFrame/CloseButton` | GuiButton | kapat |
+
+İsteğe bağlı: `ListFrame` içinde `RowTemplate` (GuiObject; içinde `NameLabel`, `ProgressLabel` TextLabel ve `ClaimButton` GuiButton) varsa her satır için kopyalanır. Soul dex satırlarında `ClaimButton` gizlenir.
+
+### EndlessBoardGui (SurfaceGui, lobideki pano)
+
+Haftalık Endless Night liderlik tablosu. Controller: `LeaderboardController`. Şablon `assets/UI/EndlessBoardGui` bir **SurfaceGui**'dir (ScreenGui değil); pano parçası `Workspace.Lobby.EndlessBoard` (`Config/Leaderboard` `BoardName`), tablo parçanın ön yüzüne (Front) çizilir. Pano yoksa yer tutucu konur.
+
+| Parça | Sınıf | Ne yapar |
+| --- | --- | --- |
+| `TitleLabel` | TextLabel | başlık |
+| `RowsFrame` | GuiObject | içinde `Row_1` .. `Row_10` (GuiObject; her birinde `RankLabel`, `NameLabel`, `WaveLabel` TextLabel). Boş sıralar gizlenir |
+| `EmptyLabel` | TextLabel | bu hafta kimse yoksa görünür |
+| `YouLabel` | TextLabel | oyuncunun bu haftaki en iyi dalgası |
+| `ResetLabel` | TextLabel | haftalık sıfırlamaya kalan süre (Pazartesi 00:00 UTC) |
+
+### MapGui (sadece lobide açık)
+
+Run haritası seçimi. Controller: `MapController`. Düğmeye basınca sıradaki haritaya geçilir (`Config/Maps`); seçilen harita düğmenin `Map` niteliğinde de durur (tasarım haritaya göre görsel seçebilir).
+
+| Parça | Sınıf | Ne yapar |
+| --- | --- | --- |
+| `MapButton` | GuiButton | TextButton ise "Harita: <ad>" yazar; basınca sıradaki harita |
+
+### Harita modelleri (Kişi 3)
+
+Her harita Workspace'in kökünde `Config/Maps` `ModelName` adıyla bir Model'dir (ör. `EndlessKeep`, `MoonlitShrine`). Oyun açılınca haritalar `ServerStorage.Maps`'e alınır; run'da sadece seçilen harita Workspace'e konur. İçinde adla aranan parçalar:
+
+| Parça | Ne yapar |
+| --- | --- |
+| `PlayerSpawn` (BasePart) | oyuncuların run başında ve dirilince konduğu yer |
+| `MobSpawn` (BasePart, birden çok) | mob doğma noktaları; oyuncudan 45..95 stud uzaktakiler seçilir. Görünmez yapın (`Transparency = 1`, `CanCollide = false`). Arena her yönünde birkaç tane olmalı |
+| `BossSpawn` (BasePart) | boss doğma noktası (isteğe bağlı) |
+| `ExitPortal` (BasePart) | Endless Night çıkış portalı (isteğe bağlı) |
+
+Yeni harita modeli gelene kadar 2. harita (`MoonlitShrine`) düz bir yer tutucu arenayla oynanır.
 
 ## Yeni ekran veya parça
 

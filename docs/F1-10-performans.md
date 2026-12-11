@@ -57,3 +57,19 @@ Amaç: orta seviye Android'de 4 oyunculu run'da sabit 30 FPS ve oyunun anlaşıl
 ## 4. Sonuçlar
 
 Kapı testi yapılınca bu bölüm doldurulacak.
+
+## 5. Harita başına ölçüm (F4-5)
+
+Run sunucusunda sadece seçilen haritanın modeli Workspace'te durur (`MapService`); lobide hiçbir harita yüklü değil. Harita durumu: `SwarmDebugCommand:Invoke("map")` (parça sayısı, doğma noktaları).
+
+Studio (PC, 1 oyuncu, Easy, ~55-75 mob), 2026-12-11:
+
+| Harita | Workspace'teki Instance | Harita parçası (Part / MeshPart) | Mob doğma noktası | Sunucu tick (ort / en kötü) | İstemci FPS (en kötü kare) |
+| --- | --- | --- | --- | --- | --- |
+| `map_endless_keep` (EndlessKeep) | 14.672 | 12.017 / 0 | yok (halka) | 0.58 / 0.77 ms | 60 (20 ms) |
+| `map_moonlit_shrine` (yer tutucu arena) | 1.629 | 23 / 0 | 16 + boss | 0.50 / 0.92 ms | 60 (18 ms) |
+
+Notlar:
+- Sunucu tick'i haritadan bağımsız (moblar fizik kullanmaz); fark istemcinin çizim ve bellek yükünde.
+- EndlessKeep 12 bin parça: mobilde en büyük risk. Kişi 3: uzaktaki dekoru (Environment) birleştirip MeshPart'a çevirmek ya da `Model.LevelOfDetail` / StreamingEnabled ile hafifletmek önerilir. Arena duvarlı ise `MobSpawn` noktaları eklenmeli (yoksa moblar oyuncunun etrafındaki halkada, duvar dışında da doğabilir).
+- 2. haritanın gerçek modeli gelince ve kapı testinde (4 oyuncu, orta seviye Android) tablo yeniden doldurulur.

@@ -55,7 +55,7 @@ local function violation(player: Player, reason: string)
 	if limit > 0 and #times >= limit and player.Parent == Players then
 		stats.Kicks += 1
 		warn(`[Security] {player.Name} atıldı: {#times} ihlal / {SETTINGS.ViolationWindow} sn ({reason})`)
-		player:Kick(Text.Get("UI.Security.Kicked"))
+		player:Kick(Text.GetFor(player, "UI.Security.Kicked"))
 	end
 end
 

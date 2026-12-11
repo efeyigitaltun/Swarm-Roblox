@@ -117,6 +117,12 @@ local Equipment = require(script.Equipment) :: Types.EquipmentSettings
 local PassiveTree = require(script.PassiveTree) :: Types.PassiveTreeSettings
 local Shop = require(script.Shop) :: Types.ShopSettings
 local Onboarding = require(script.Onboarding) :: Types.OnboardingSettings
+local EndlessNight = require(script.EndlessNight) :: Types.EndlessSettings
+local Maps = require(script.Maps) :: Types.MapSettings
+local Leaderboard = require(script.Leaderboard) :: Types.LeaderboardSettings
+local ErrorLog = require(script.ErrorLog) :: Types.ErrorLogSettings
+local Achievements = require(script.Achievements) :: Types.AchievementSettings
+local Daily = require(script.Daily) :: Types.DailySettings
 
 for _, w in Weapons do
 	validateWeapon(w)
@@ -509,6 +515,128 @@ if Lobby.ResultScreenTime < 0 then
 	fail("Lobby", "ResultScreenTime 0 veya büyük olmalı")
 end
 
+-- Endless Night.
+if EndlessNight.Enabled and Waves[EndlessNight.WaveSet] == nil then
+	fail("EndlessNight", `bilinmeyen dalga tablosu "{EndlessNight.WaveSet}"`)
+end
+if EndlessNight.WaveLength <= 0 or EndlessNight.CheckpointEvery < 1 or EndlessNight.PortalRadius <= 0 then
+	fail("EndlessNight", "WaveLength ve PortalRadius > 0, CheckpointEvery >= 1 olmalı")
+end
+for _, field in { "MultiplierPerCheckpoint", "HealthPerWave", "DamagePerWave", "SpawnRatePerWave" } do
+	if (EndlessNight :: any)[field] < 0 then
+		fail("EndlessNight", `{field} negatif olamaz`)
+	end
+end
+
+-- Haritalar.
+do
+	local seen: { [string]: boolean } = {}
+	for _, map in Maps.Maps do
+		if string.sub(map.Id, 1, 4) ~= "map_" then
+			fail(map.Id, `harita ID'si "map_" ile başlamalı`)
+		end
+		if seen[map.Id] then
+			fail(map.Id, "aynı harita ID'si iki kez")
+		end
+		seen[map.Id] = true
+		if Waves[map.WaveSet] == nil then
+			fail(map.Id, `bilinmeyen dalga tablosu "{map.WaveSet}"`)
+		end
+		if map.EndlessWaveSet and Waves[map.EndlessWaveSet] == nil then
+			fail(map.Id, `bilinmeyen Endless dalga tablosu "{map.EndlessWaveSet}"`)
+		end
+		if map.Placeholder and map.Placeholder.Size < 2 * Swarm.SpawnRadiusMin then
+			fail(map.Id, "Placeholder.Size en az 2 x Swarm.SpawnRadiusMin olmalı")
+		end
+	end
+	if not seen[Maps.Default] then
+		fail("Maps", `Default "{Maps.Default}" listede yok`)
+	end
+	if Maps.MobSpawnMaxDistance <= Swarm.SpawnRadiusMin or Maps.MobSpawnMaxDistance >= Swarm.DespawnDistance then
+		fail(
+			"Maps",
+			"MobSpawnMaxDistance, Swarm.SpawnRadiusMin'den büyük ve Swarm.DespawnDistance'tan küçük olmalı"
+		)
+	end
+end
+
+-- Başarımlar.
+do
+	local kinds = {
+		Kills = true,
+		Runs = true,
+		RunMinutes = true,
+		OpenChests = true,
+		SoulRolls = true,
+		Victories = true,
+		EndlessWave = true,
+		SoulsOwned = true,
+		DifficultiesCleared = true,
+	}
+	local seen = {}
+	for _, achievement in Achievements.Achievements do
+		local id = achievement.Id
+		if string.sub(id, 1, 4) ~= "ach_" then
+			fail(id, `başarım ID'si "ach_" ile başlamalı`)
+		end
+		if seen[id] then
+			fail(id, "başarım ID'si iki kez var")
+		end
+		seen[id] = true
+		if not kinds[achievement.Kind] then
+			fail(id, `bilinmeyen başarım türü "{achievement.Kind}"`)
+		end
+		if achievement.Target <= 0 then
+			fail(id, "Target 0'dan büyük olmalı")
+		end
+		for chestId in achievement.Reward.Chests or {} do
+			if Chests.Types[chestId] == nil then
+				fail(id, `bilinmeyen chest "{chestId}"`)
+			end
+		end
+	end
+end
+
+-- Liderlik tablosu.
+if Leaderboard.TopCount < 1 or Leaderboard.TopCount > 100 or Leaderboard.RefreshInterval < 10 then
+	fail("Leaderboard", "TopCount 1..100, RefreshInterval >= 10 olmalı")
+end
+
+-- Günlük ödül ve görevler.
+local function validateReward(owner: string, reward: Types.DailyReward)
+	for _, field in { "Gold", "RollTickets" } do
+		local value = (reward :: any)[field]
+		if value ~= nil and (value < 0 or value % 1 ~= 0) then
+			fail("Daily", `{owner}: {field} 0 veya pozitif tam sayı olmalı`)
+		end
+	end
+	for chestId, count in reward.Chests or {} do
+		if Chests.Types[chestId] == nil or count < 1 then
+			fail("Daily", `{owner}: bilinmeyen chest "{chestId}" ya da adet < 1`)
+		end
+	end
+end
+if #Daily.LoginRewards == 0 then
+	fail("Daily", "LoginRewards boş olamaz")
+end
+for day, reward in Daily.LoginRewards do
+	validateReward(`LoginRewards[{day}]`, reward)
+end
+local questIds: { [string]: boolean } = {}
+for _, quest in Daily.Quests do
+	if string.sub(quest.Id, 1, 6) ~= "quest_" or questIds[quest.Id] then
+		fail("Daily", `{quest.Id}: ID "quest_" ile başlamalı ve tekil olmalı`)
+	end
+	questIds[quest.Id] = true
+	if quest.Target < 1 then
+		fail("Daily", `{quest.Id}: Target 1'den küçük olamaz`)
+	end
+	validateReward(quest.Id, quest.Reward)
+end
+if Daily.QuestsPerDay < 0 or Daily.QuestsPerDay > #Daily.Quests then
+	fail("Daily", "QuestsPerDay 0..görev sayısı arasında olmalı")
+end
+
 -- Yeni oyuncu rehberi.
 if Gacha.Banners[Onboarding.FreeRollBanner] == nil then
 	fail("Onboarding", `FreeRollBanner: bilinmeyen banner "{Onboarding.FreeRollBanner}"`)
@@ -562,6 +690,12 @@ local Config = {
 	Gacha = Gacha,
 	Chests = Chests,
 	Onboarding = Onboarding,
+	EndlessNight = EndlessNight,
+	Maps = Maps,
+	Leaderboard = Leaderboard,
+	ErrorLog = ErrorLog,
+	Achievements = Achievements,
+	Daily = Daily,
 	PlayerStats = PlayerStats,
 }
 

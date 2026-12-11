@@ -90,6 +90,25 @@ local Migrations: { [number]: Step } = {
 			profile.TutorialStep = if played then 5 else 1
 		end
 	end,
+	-- v11 -> v12: günlük ödül ve görevler. Herkes seriye sıfırdan başlar; görevler ilk girişte çekilir.
+	[11] = function(profile)
+		if type(profile.Daily) ~= "table" then
+			profile.Daily = { LastLoginDay = 0, Streak = 0, QuestDay = 0, Quests = {} }
+		end
+	end,
+	-- v12 -> v13: başarımlar ve Soul dex. Sayaçlar 0'dan başlar (geçmiş run'lar kayıtlı değil);
+	-- sahip olunan Soul'lar ve bitirilen modlar kayıttan sayıldığı için o başarımlar hemen ilerler.
+	[12] = function(profile)
+		if type(profile.Stats) ~= "table" then
+			profile.Stats = {}
+		end
+		if type(profile.Achievements) ~= "table" then
+			profile.Achievements = {}
+		end
+		if type(profile.SeenSouls) ~= "table" then
+			profile.SeenSouls = {}
+		end
+	end,
 }
 
 -- Profili yerinde günceller. steps/target sadece test içindir (varsayılan: gerçek adımlar ve

@@ -3,6 +3,8 @@
 local Controllers = script.Parent:WaitForChild("Controllers")
 
 local CONTROLLER_ORDER = {
+	"ErrorReportController", -- en önce: diğer controller'ların hatalarını da yakalasın
+	"LanguageController", -- önce dil: diğer ekranlar ilk yazılarını doğru dilde yazsın
 	"MobSyncController", -- önce ağ: diğerleri mob verisini okur
 	"UIController",
 	"PartyController",
@@ -11,6 +13,10 @@ local CONTROLLER_ORDER = {
 	"EquipmentController",
 	"PassiveTreeController",
 	"ShopController",
+	"DailyController", -- günlük ödül ve görevler (lobi)
+	"AchievementController", -- başarımlar ve Soul dex ekranı (lobi)
+	"LeaderboardController", -- lobideki haftalık Endless Night tablosu
+	"MapController", -- lobide run haritası seçimi
 	"OnboardingController", -- yeni oyuncu rehberi ve silah seçimi (lobi)
 	"TestController",
 	"RunController",

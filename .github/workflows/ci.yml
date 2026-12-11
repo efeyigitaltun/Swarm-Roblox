@@ -53,6 +53,9 @@ jobs:
       - name: Belirsiz çağrı kontrolü ("(" ile başlayan satır)
         run: python3 tools/check_ambiguous_calls.py src
 
+      - name: Lokalizasyon kontrolü (eksik çeviri, yer tutucu, tanımsız anahtar)
+        run: python3 tools/check_localization.py src
+
       - name: Rojo build
         run: |
           wally install

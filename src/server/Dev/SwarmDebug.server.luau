@@ -25,11 +25,16 @@ local Analytics = require(ServerScriptService.Server.Core.Analytics)
 local SecurityService = require(ServerScriptService.Server.Services.SecurityService)
 local ShopService = require(ServerScriptService.Server.Services.ShopService)
 local DataService = require(ServerScriptService.Server.Services.DataService)
+local LeaderboardService = require(ServerScriptService.Server.Services.LeaderboardService)
+local AchievementService = require(ServerScriptService.Server.Services.AchievementService)
 local PartyService = require(ServerScriptService.Server.Services.PartyService)
 local LobbyService = require(ServerScriptService.Server.Services.LobbyService)
+local MapService = require(ServerScriptService.Server.Services.MapService)
+local ErrorLogService = require(ServerScriptService.Server.Services.ErrorLogService)
 local MatchService = require(ServerScriptService.Server.Services.MatchService)
 local StatService = require(ServerScriptService.Server.Services.StatService)
 local SwarmService = require(ServerScriptService.Server.Services.SwarmService)
+local DailyService = require(ServerScriptService.Server.Services.DailyService)
 
 local AURA_RADIUS = 10
 local AURA_DAMAGE = 6
@@ -230,6 +235,9 @@ command.OnInvoke = function(action: string, amount: number?, extra: any?): any
 			ShopService:SetPassOwned(player, extra, amount == 1)
 		end
 		return player and player:GetAttributes()
+	elseif action == "dayshift" then
+		-- ("dayshift", n): günlük ödül/görev gününü n gün kaydırır (sadece Studio). Dönüş: toplam kayma.
+		return DailyService:ShiftDay(tonumber(amount) or 1)
 	elseif action == "shopcan" then
 		-- ("shopcan", nil, Key): ürün/pass ID'si olsaydı istenebilir miydi? (nil = evet)
 		local player = game:GetService("Players"):GetPlayers()[1]
@@ -337,6 +345,13 @@ command.OnInvoke = function(action: string, amount: number?, extra: any?): any
 			end
 		end
 		return SecurityService:GetStats()
+	elseif action == "errors" then
+		-- Hata kaydı: extra "local" = bu sunucu, yoksa ortak özet (önce birikenler yazılır).
+		ErrorLogService:Flush()
+		return {
+			Stats = ErrorLogService:GetStats(),
+			List = if extra == "local" then ErrorLogService:GetLocal() else ErrorLogService:GetGlobal(),
+		}
 	elseif action == "analytics" then
 		-- Son analitik olayları (Studio'da AnalyticsService kaydetmez; burada görülür). amount = son kaç olay.
 		local recent = Analytics.Recent
@@ -373,6 +388,45 @@ command.OnInvoke = function(action: string, amount: number?, extra: any?): any
 			table.insert(members, member.Name)
 		end
 		return { Leader = party and party.Leader.Name, Members = members }
+	elseif action == "stat" then
+		-- ("stat", miktar, "Kills"): başarım sayacına ekler (EndlessWave: en yüksek)
+		local player = game:GetService("Players"):GetPlayers()[1]
+		if player and type(extra) == "string" then
+			AchievementService:AddStat(player, extra :: any, amount or 1)
+		end
+		local data = player and DataService:GetData(player)
+		return data and data.Stats
+	elseif action == "lbsubmit" then
+		-- ("lbsubmit", dalga, userId?): tabloya skor yaz (userId yoksa ilk oyuncu) ve tabloyu yenile
+		local player = game:GetService("Players"):GetPlayers()[1]
+		local userId = if type(extra) == "number" then extra elseif player then player.UserId else 0
+		local best = LeaderboardService:Submit(userId, amount or 1)
+		LeaderboardService:Refresh()
+		return best
+	elseif action == "weekshift" then
+		-- ("weekshift", n): haftayı n kaydırır (haftalık sıfırlama testi)
+		return LeaderboardService:ShiftWeek(amount or 1)
+	elseif action == "tutorial" then
+		-- ("tutorial", 5): rehber adımını ayarla (5 = bitti; kısa ilk run'ı kapatmak için)
+		local player = game:GetService("Players"):GetPlayers()[1]
+		local data = player and DataService:GetData(player)
+		if data then
+			data.TutorialStep = amount or 5
+		end
+		return data ~= nil
+	elseif action == "map" then
+		-- ("map"): etkin harita ve parça sayıları; ("map", 0, "map_x"): oyuncunun lobi seçimi
+		local player = game:GetService("Players"):GetPlayers()[1]
+		if type(extra) == "string" and player then
+			player:SetAttribute("SelectedMap", extra)
+		end
+		return MapService:GetStats()
+	elseif action == "endless" then
+		-- ("endless"): Endless Night'ı hemen başlatır; ("endless", 1): durumunu döndürür
+		if amount == 1 then
+			return MatchService:GetEndless()
+		end
+		return MatchService:StartEndless()
 	elseif action == "runtime" then
 		-- ("runtime", 175): run saatini ileri alır (boss zamanına atlamak için)
 		SwarmService:SetRunTime(amount)
@@ -438,6 +492,14 @@ command.OnInvoke = function(action: string, amount: number?, extra: any?): any
 		local player = game:GetService("Players"):GetPlayers()[1]
 		if player then
 			StatService:SetSoul(player, if (amount or 0) > 0 then extra else nil, amount)
+			-- Profilde de kuşan (aktif yetenek SoulService'in kuşanılan Soul'undan okunur).
+			local data = DataService:GetData(player)
+			if data and type(extra) == "string" and (amount or 0) > 0 then
+				data.Souls[extra] = data.Souls[extra] or { Tier = amount }
+				data.EquippedSoul = extra
+			elseif data then
+				data.EquippedSoul = nil
+			end
 		end
 		return true
 	elseif action == "equip" then

@@ -238,14 +238,102 @@ export type WaveSetConfig = {
 }
 
 -- Run sonu özeti (sunucu -> istemci, RunEnded). Altın oyuncuya özel: öldüğü ana kadar kazandığı.
+-- Hata kaydı (Config/ErrorLog): sunucu ve istemci hataları toplanır, sunucular arası özet test panelinde.
+export type ErrorLogSettings = {
+	Enabled: boolean,
+	StoreName: string, -- MemoryStoreSortedMap adı (sürümlü)
+	Expiration: number, -- sn; bir hata bu kadar süre tekrar görülmezse özetten düşer
+	FlushInterval: number, -- sn; sunucu biriktirdiğini bu aralıkla özete yazar
+	MaxUnique: number, -- sunucu başına tutulan farklı hata sayısı (fazlası sayılır ama yazılmaz)
+	MaxMessageLength: number, -- mesaj bu uzunlukta kesilir
+	MaxShown: number, -- panelde gösterilen hata sayısı
+	IncludeWarnings: boolean, -- sunucu warn() çıktıları da toplanır
+	ClientBatch: number, -- istemci bir pakette en fazla bu kadar hata gönderir
+	ClientSendInterval: number, -- sn; istemci en sık bu aralıkla gönderir
+	ClientMaxPerSession: number, -- istemci oturum başına en fazla bu kadar farklı hata gönderir
+	Ignore: { string }, -- bu düz metinleri içeren mesajlar toplanmaz (Roblox'un kendi gürültüsü)
+}
+
+export type ErrorLogEntry = {
+	Kind: string, -- "Server" | "Warning" | "Client"
+	Message: string, -- sayılar "#" ile değiştirilmiş, kesilmiş
+	Source: string, -- script adı / ilk satır
+	Count: number,
+	Last: number, -- os.time()
+}
+
+export type LeaderboardSettings = {
+	StoreName: string,
+	TopCount: number,
+	RefreshInterval: number,
+	MaxWave: number,
+	ShowBoard: boolean, -- false: lobide pano çizilmez (skorlar yine yazılır)
+	BoardName: string,
+	BoardPosition: Vector3,
+	BoardSize: Vector3,
+}
+
+-- Tablodaki bir sıra (istemciye giden).
+export type LeaderboardEntry = {
+	Rank: number,
+	UserId: number,
+	Name: string,
+	Wave: number,
+}
+
+export type EndlessSettings = {
+	Enabled: boolean,
+	WaveSet: string, -- Config/Waves
+	WaveLength: number,
+	CheckpointEvery: number,
+	MultiplierPerCheckpoint: number,
+	HealthPerWave: number,
+	DamagePerWave: number,
+	SpawnRatePerWave: number,
+	PortalName: string,
+	PortalOffset: Vector3,
+	PortalRadius: number,
+}
+
+-- Run haritaları (Config/Maps). Harita modeli (Kişi 3) Workspace'te ya da ServerStorage.Maps'te
+-- `ModelName` adıyla durur; içinde oyuncu doğma parçası (Lobby.RunSpawnName), mob doğma noktaları
+-- (MobSpawnName) ve boss doğma noktası (BossSpawnName) aranır.
+export type MapPlaceholder = {
+	Origin: Vector3, -- yer tutucu arenanın merkezi (zemin hizası)
+	Size: number, -- kare zeminin kenarı (stud)
+}
+
+export type MapConfig = {
+	Id: string, -- "map_endless_keep"; kayıtlarda / TeleportData'da tutulur, değişmez
+	NameKey: string, -- Localization anahtarı
+	ModelName: string,
+	WaveSet: string, -- Config/Waves: bu haritanın dalgaları ve bossları
+	EndlessWaveSet: string?, -- Endless Night dalgaları; yoksa Config/EndlessNight.WaveSet
+	Placeholder: MapPlaceholder?, -- model yoksa kurulacak düz arena (yoksa kurulmaz)
+}
+
+export type MapSettings = {
+	Default: string, -- seçim yapılmamışsa
+	StorageName: string, -- kullanılmayan harita modellerinin durduğu ServerStorage klasörü
+	MobSpawnName: string, -- haritadaki mob doğma noktası parçalarının adı
+	BossSpawnName: string, -- boss doğma noktası parçasının adı
+	MobSpawnMaxDistance: number, -- doğma noktası oyuncudan en fazla bu kadar uzakta seçilir (stud)
+	Maps: { MapConfig },
+}
+
 export type RunSummary = {
-	Result: "Victory" | "Defeat" | "Complete", -- Complete: rehberin kısa ilk run'ı süresinde bitti
+	-- Complete: rehberin kısa ilk run'ı süresinde bitti. Escaped: Endless Night'tan portalla çıktı.
+	-- Fallen: Endless Night'ta düştü (son checkpoint ödülü).
+	Result: "Victory" | "Defeat" | "Complete" | "Escaped" | "Fallen",
+	EndlessWave: number?, -- Endless Night'ta ulaşılan dalga (Escaped / Fallen)
+	Multiplier: number?, -- uygulanan ödül çarpanı (Escaped / Fallen)
 	Time: number, -- sn
 	Kills: number, -- takımın öldürdüğü mob + boss
 	Level: number, -- takım seviyesi
 	Gold: number, -- bu oyuncunun kazandığı, profile yazılan
 	ReturnIn: number, -- sn; lobiye dönüşe kalan süre
 	Difficulty: string, -- oynanan zorluk modu ID'si
+	Map: string?, -- oynanan harita ID'si
 	Unlocked: string?, -- bu run'la açılan yeni zorluk modu ID'si (varsa)
 	Chests: { [string]: number }, -- bu oyuncunun kazandığı chest'ler (tip ID -> adet), profile yazıldı
 }
@@ -429,6 +517,45 @@ export type ShopSettings = {
 	ReviveProduct: string, -- run'da ölüp taşı olmayana açılan ürün (Grant.ReviveStones vermeli)
 	Products: { ShopProduct },
 	GamePasses: { ShopGamePass },
+}
+
+export type DailyReward = {
+	Gold: number?,
+	RollTickets: number?,
+	Chests: { [string]: number }?, -- chest ID (Config/Chests) -> adet
+}
+export type DailyQuestKind = "Kills" | "Runs" | "RunMinutes" | "OpenChests" | "SoulRolls"
+export type DailyQuest = {
+	Id: string, -- "quest_..." (profilde tutulur, değişmez)
+	Kind: DailyQuestKind,
+	Target: number,
+	Reward: DailyReward,
+}
+export type DailySettings = {
+	LoginRewards: { DailyReward }, -- giriş serisinin günleri (sonra baştan döner)
+	QuestsPerDay: number,
+	Quests: { DailyQuest },
+}
+
+export type AchievementKind =
+	"Kills"
+	| "Runs"
+	| "RunMinutes"
+	| "OpenChests"
+	| "SoulRolls"
+	| "Victories"
+	| "EndlessWave"
+	| "SoulsOwned"
+	| "DifficultiesCleared"
+export type AchievementConfig = {
+	Id: string, -- "ach_..." (profilde tutulur, değişmez)
+	NameKey: string,
+	Kind: AchievementKind,
+	Target: number,
+	Reward: DailyReward,
+}
+export type AchievementSettings = {
+	Achievements: { AchievementConfig },
 }
 
 export type OnboardingSettings = {

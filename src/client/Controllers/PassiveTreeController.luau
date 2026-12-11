@@ -56,11 +56,8 @@ local weaponSlots, soulSlots = 1, 1
 local selected: string? = nil
 
 local function placeholder(screen: ScreenGui)
-	button("OpenButton", screen, "", {
-		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.new(1, -8, 0.3, 134), -- Envanter düğmesinin altında
-		Size = UDim2.fromOffset(130, 30),
-	})
+	local menuButton = button("OpenButton", screen, "", {})
+	UiBuild.menuSlot(menuButton, 4)
 	local panel = make("Frame", {
 		Name = "TreeFrame",
 		AnchorPoint = Vector2.new(0.5, 0.5),
@@ -71,7 +68,7 @@ local function placeholder(screen: ScreenGui)
 		Visible = false,
 	}, screen) :: Frame
 	make("UICorner", { CornerRadius = UDim.new(0, 10) }, panel)
-	UiBuild.fitHeight(panel)
+	UiBuild.fitPanel(panel)
 	label("TitleLabel", panel, { Position = UDim2.fromOffset(10, 8), Size = UDim2.new(1, -20, 0, 30) })
 	label("SlotsLabel", panel, {
 		Position = UDim2.fromOffset(16, 42),
@@ -199,6 +196,11 @@ end
 local function render()
 	slotsLabel.Text = Text.Format("UI.Tree.Slots", weaponSlots, soulSlots)
 	for id, nodeButton in nodeButtons do
+		local node = Tree.Node(id)
+		if node then
+			(UiBuild.get(nodeButton, "NameLabel") :: TextLabel).Text = Text.Get(node.NameKey);
+			(UiBuild.get(nodeButton, "CostLabel") :: TextLabel).Text = Text.Format("UI.Tree.Cost", node.Cost)
+		end
 		local state = stateOf(id)
 		nodeButton:SetAttribute("State", state)
 		if nodeTemplate == nil then
@@ -325,6 +327,7 @@ function PassiveTreeController:Init()
 	bind()
 	render()
 	Remotes.TreeState.OnClientEvent:Connect(onState)
+	Text.OnChanged(render)
 	ReplicatedStorage:GetAttributeChangedSignal("ServerRole"):Connect(updateRole)
 	updateRole()
 end

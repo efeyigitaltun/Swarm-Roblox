@@ -33,6 +33,12 @@ local GachaService = {
 }
 
 local random = Random.new()
+local rolledCallbacks: { (player: Player, count: number) -> () } = {}
+
+-- Roll yapılınca çağrılır (ör. günlük görev "Soul roll").
+function GachaService.OnRolled(_self: typeof(GachaService), callback: (Player, number) -> ())
+	table.insert(rolledCallbacks, callback)
+end
 
 -- Ödemeyi alıp count kadar roll yapar ve profile yazar. Hata varsa (nil, "UI.Notice.*" anahtarı, argüman).
 -- payment "Free": ödeme alınmaz (sunucu içi: onboarding'in bedava roll'u, testler).
@@ -56,6 +62,7 @@ function GachaService.Roll(
 			return nil, "UI.Notice.NotEnoughTickets", cost
 		end
 		data.RollTickets -= cost
+		Analytics.Sink(player, "RollTickets", cost, data.RollTickets, "Gameplay", "SoulRoll")
 	elseif payment == "Gold" then
 		if banner.GoldCost == nil then
 			return nil, nil, nil
@@ -86,6 +93,19 @@ function GachaService.Roll(
 		best = math.max(best, Gacha.Rank(rarity))
 		table.insert(results, result)
 	end
+	local shardsGained = 0
+	for _, result in results do
+		shardsGained += result.Shards
+	end
+	Analytics.Source(
+		player,
+		"Shards",
+		shardsGained,
+		Analytics.ShardTotal(data.Shards),
+		"Gameplay",
+		"DuplicateSoul",
+		Analytics.Fields(`Banner - {bannerId}`)
+	)
 	Analytics.Custom(
 		player,
 		"SoulRoll",
@@ -94,6 +114,9 @@ function GachaService.Roll(
 	)
 	DataService:PublishCurrency(player)
 	SoulService:Publish(player)
+	for _, callback in rolledCallbacks do
+		task.spawn(callback, player, #results)
+	end
 	return results, nil, nil
 end
 

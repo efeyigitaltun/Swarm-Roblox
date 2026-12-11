@@ -53,12 +53,10 @@ local hintLabel: TextLabel
 local actionButton: GuiButton
 
 local function weaponPlaceholder(screen: ScreenGui)
-	button("OpenButton", screen, "", {
-		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.new(1, -8, 0.3, 202), -- Mağaza düğmesinin altında
-		Size = UDim2.fromOffset(130, 30),
+	local menuButton = button("OpenButton", screen, "", {
 		BackgroundColor3 = UiBuild.ACCENT,
 	})
+	UiBuild.menuSlot(menuButton, 6)
 	local panel = make("Frame", {
 		Name = "WeaponFrame",
 		AnchorPoint = Vector2.new(0.5, 0.5),
@@ -69,7 +67,7 @@ local function weaponPlaceholder(screen: ScreenGui)
 		Visible = false,
 	}, screen) :: Frame
 	make("UICorner", { CornerRadius = UDim.new(0, 10) }, panel)
-	UiBuild.fitHeight(panel)
+	UiBuild.fitPanel(panel)
 	label("TitleLabel", panel, { Position = UDim2.fromOffset(10, 8), Size = UDim2.new(1, -20, 0, 32) })
 	local list = make("Frame", {
 		Name = "ListFrame",
@@ -272,7 +270,9 @@ local function bind()
 		["WeaponFrame/TitleLabel"] = "UI.Weapon.Title",
 		["WeaponFrame/CloseButton"] = "UI.Gacha.Close",
 	})
-	tutorialGui = UiBuild.screen("TutorialGui", TUTORIAL_SPEC, tutorialPlaceholder, { Enabled = false })
+	-- Rehber diğer panellerin (Envanter, Günlük ...) arkasında kalır, onları örtmez.
+	tutorialGui =
+		UiBuild.screen("TutorialGui", TUTORIAL_SPEC, tutorialPlaceholder, { Enabled = false, DisplayOrder = -1 })
 	stepLabel = UiBuild.get(tutorialGui, "TutorialFrame/StepLabel")
 	hintLabel = UiBuild.get(tutorialGui, "TutorialFrame/HintLabel")
 	actionButton = UiBuild.get(tutorialGui, "TutorialFrame/ActionButton")
@@ -318,6 +318,10 @@ function OnboardingController:Init()
 	bind()
 	Remotes.TutorialState.OnClientEvent:Connect(onState)
 	Remotes.RollResult.OnClientEvent:Connect(onRollResult)
+	Text.OnChanged(function()
+		renderWeapons()
+		renderTutorial()
+	end)
 	ReplicatedStorage:GetAttributeChangedSignal("ServerRole"):Connect(updateRole)
 	updateRole()
 end
