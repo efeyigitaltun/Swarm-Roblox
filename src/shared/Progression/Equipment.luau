@@ -12,9 +12,6 @@ local Equipment = {}
 
 local SETTINGS = Config.Equipment
 
--- Düz sayı olarak gösterilen statlar (diğerleri oran: 0.03 = %3).
-Equipment.FLAT_STATS = table.freeze({ MaxHealth = true, PickupRange = true, ProjectileCount = true })
-
 local function round(value: number): number
 	return math.floor(value * 1000 + 0.5) / 1000
 end

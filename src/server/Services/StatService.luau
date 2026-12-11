@@ -5,8 +5,9 @@
 --     yazılır. Sıcak döngü (silah, hasar, orb) sadece önbelleği okur.
 --   * Kaynakları kim verir:
 --       Cards     -> ProgressionService (run içindeki pasif kartlar; run bitince sıfırlanır)
---       Equipment -> ekipman sistemi (F3; o gelene kadar boş)
+--       Equipment -> EquipmentService (kuşanılan item'lar)
 --       Soul      -> profil: EquippedSoul ve Tier'ı (DataService yükleyince); SetSoul ile de değişir
+--       Tree      -> PassiveTreeService (açılmış pasif ağaç düğümleri)
 --   * Karaktere uygulanan statlar: MaxHealth -> Humanoid.MaxHealth (can oranı korunur),
 --     MoveSpeed -> Humanoid.WalkSpeed = BaseWalkSpeed * (1 + MoveSpeed).
 local Players = game:GetService("Players")
