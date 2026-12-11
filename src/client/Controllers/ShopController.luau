@@ -56,12 +56,10 @@ local passes: { [string]: boolean } = {}
 local reviveStones = 0
 
 local function placeholder(screen: ScreenGui)
-	button("OpenButton", screen, "", {
-		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.new(1, -8, 0.3, 168), -- Pasif Ağaç düğmesinin altında
-		Size = UDim2.fromOffset(130, 30),
+	local menuButton = button("OpenButton", screen, "", {
 		BackgroundColor3 = Color3.fromRGB(150, 110, 30),
 	})
+	UiBuild.menuSlot(menuButton, 5)
 	local panel = make("Frame", {
 		Name = "ShopFrame",
 		AnchorPoint = Vector2.new(0.5, 0.5),
@@ -72,7 +70,7 @@ local function placeholder(screen: ScreenGui)
 		Visible = false,
 	}, screen) :: Frame
 	make("UICorner", { CornerRadius = UDim.new(0, 10) }, panel)
-	UiBuild.fitHeight(panel)
+	UiBuild.fitPanel(panel)
 	label("TitleLabel", panel, { Position = UDim2.fromOffset(10, 8), Size = UDim2.new(1, -20, 0, 30) })
 	label("StatusLabel", panel, {
 		Position = UDim2.fromOffset(16, 42),

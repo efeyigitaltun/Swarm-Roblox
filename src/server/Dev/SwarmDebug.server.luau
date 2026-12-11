@@ -422,6 +422,14 @@ command.OnInvoke = function(action: string, amount: number?, extra: any?): any
 		local player = game:GetService("Players"):GetPlayers()[1]
 		if player then
 			StatService:SetSoul(player, if (amount or 0) > 0 then extra else nil, amount)
+			-- Profilde de kuşan (aktif yetenek SoulService'in kuşanılan Soul'undan okunur).
+			local data = DataService:GetData(player)
+			if data and type(extra) == "string" and (amount or 0) > 0 then
+				data.Souls[extra] = data.Souls[extra] or { Tier = amount }
+				data.EquippedSoul = extra
+			elseif data then
+				data.EquippedSoul = nil
+			end
 		end
 		return true
 	elseif action == "equip" then

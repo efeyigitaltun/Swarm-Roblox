@@ -2,6 +2,7 @@
 -- Arayüz metinleri (UI.*) ve banner adları (Gacha.*).
 return {
 	["UI.Hud.Level"] = "{0} lvl",
+	["UI.Hud.WeaponLevel"] = "Lv {0}",
 	["UI.Hud.Gold"] = "Gold: {0}",
 	["UI.CardPick.Title"] = "Level up! Choose a card",
 	["UI.CardPick.Timer"] = "{0}s",

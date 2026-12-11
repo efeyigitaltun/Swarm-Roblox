@@ -55,12 +55,10 @@ for _, quest in Config.Daily.Quests do
 end
 
 local function placeholder(screen: ScreenGui)
-	button("OpenButton", screen, "", {
-		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.new(1, -8, 0.3, 236), -- Silahlar düğmesinin altında
-		Size = UDim2.fromOffset(130, 30),
+	local menuButton = button("OpenButton", screen, "", {
 		BackgroundColor3 = Color3.fromRGB(40, 140, 90),
 	})
+	UiBuild.menuSlot(menuButton, 7)
 	local panel = make("Frame", {
 		Name = "DailyFrame",
 		AnchorPoint = Vector2.new(0.5, 0.5),
@@ -71,7 +69,7 @@ local function placeholder(screen: ScreenGui)
 		Visible = false,
 	}, screen) :: Frame
 	make("UICorner", { CornerRadius = UDim.new(0, 10) }, panel)
-	UiBuild.fitHeight(panel)
+	UiBuild.fitPanel(panel)
 	label("TitleLabel", panel, { Position = UDim2.fromOffset(10, 8), Size = UDim2.new(1, -20, 0, 32) })
 	label("StreakLabel", panel, {
 		Position = UDim2.fromOffset(16, 48),

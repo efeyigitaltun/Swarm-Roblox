@@ -53,12 +53,10 @@ local hintLabel: TextLabel
 local actionButton: GuiButton
 
 local function weaponPlaceholder(screen: ScreenGui)
-	button("OpenButton", screen, "", {
-		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.new(1, -8, 0.3, 202), -- Mağaza düğmesinin altında
-		Size = UDim2.fromOffset(130, 30),
+	local menuButton = button("OpenButton", screen, "", {
 		BackgroundColor3 = UiBuild.ACCENT,
 	})
+	UiBuild.menuSlot(menuButton, 6)
 	local panel = make("Frame", {
 		Name = "WeaponFrame",
 		AnchorPoint = Vector2.new(0.5, 0.5),
@@ -69,7 +67,7 @@ local function weaponPlaceholder(screen: ScreenGui)
 		Visible = false,
 	}, screen) :: Frame
 	make("UICorner", { CornerRadius = UDim.new(0, 10) }, panel)
-	UiBuild.fitHeight(panel)
+	UiBuild.fitPanel(panel)
 	label("TitleLabel", panel, { Position = UDim2.fromOffset(10, 8), Size = UDim2.new(1, -20, 0, 32) })
 	local list = make("Frame", {
 		Name = "ListFrame",

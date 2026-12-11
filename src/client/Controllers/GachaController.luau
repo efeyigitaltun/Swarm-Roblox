@@ -50,12 +50,10 @@ local autoButton: GuiButton
 local autoRolling = false
 
 local function placeholder(screen: ScreenGui)
-	button("OpenButton", screen, "", {
-		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.new(1, -8, 0.3, 32), -- altın göstergesinin (GoldGui) altında
-		Size = UDim2.fromOffset(130, 30),
+	local menuButton = button("OpenButton", screen, "", {
 		BackgroundColor3 = UiBuild.ACCENT,
 	})
+	UiBuild.menuSlot(menuButton, 1)
 	local panel = make("Frame", {
 		Name = "GachaFrame",
 		AnchorPoint = Vector2.new(0.5, 0.5),
@@ -66,7 +64,7 @@ local function placeholder(screen: ScreenGui)
 		Visible = false,
 	}, screen) :: Frame
 	make("UICorner", { CornerRadius = UDim.new(0, 10) }, panel)
-	UiBuild.fitHeight(panel)
+	UiBuild.fitPanel(panel)
 	label("TitleLabel", panel, { Position = UDim2.fromOffset(10, 8), Size = UDim2.new(1, -20, 0, 32) })
 	label("OddsLabel", panel, {
 		Position = UDim2.fromOffset(16, 46),

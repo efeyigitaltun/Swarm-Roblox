@@ -70,6 +70,8 @@ local statsProvider: StatsProvider? = nil
 local startingWeaponProvider: WeaponProvider? = nil
 local soulProvider: SoulProvider? = nil
 local soulCooldowns: { [Player]: number } = {} -- yeteneğin bir sonraki çalışmasına kalan süre
+local shownCooldowns: { [Player]: number } = {} -- istemciye yazılan son tam saniye (HUD)
+local shownRunTime = -1 -- istemciye yazılan son run saniyesi (HUD)
 local soulSources: { [Player]: Types.DamageSource } = {}
 local soulActivations = 0 -- test/ölçüm için toplam yetenek çalışması
 -- Canlı bosslar (en fazla birkaç) ve istemciye son yayınlanan boss can oranı.
@@ -469,11 +471,21 @@ local function startingWeapon(player: Player): string
 	return SETTINGS.DefaultWeapon
 end
 
+-- HUD silah yuvaları: oyuncu niteliği "RunWeapons" = "id:seviye,id:seviye" (sadece değişince yazılır).
+local function publishWeapons(player: Player)
+	local parts = {}
+	for _, weapon in loadouts[player] or {} do
+		table.insert(parts, `{weapon.Id}:{weapon.Level}`)
+	end
+	player:SetAttribute("RunWeapons", table.concat(parts, ","))
+end
+
 local function loadoutOf(player: Player): { WeaponBase.Weapon }
 	local weapons = loadouts[player]
 	if weapons == nil then
 		weapons = { WeaponBase.new(startingWeapon(player), player, 1) }
 		loadouts[player] = weapons
+		publishWeapons(player)
 	end
 	return weapons :: { WeaponBase.Weapon }
 end
@@ -511,6 +523,16 @@ local function tickSouls(dt: number)
 				soulActivations += 1
 			end
 			soulCooldowns[player] = remaining
+			-- HUD: yetenek ve kalan süre (tam saniye değişince yazılır).
+			local shown = math.ceil(remaining)
+			if shownCooldowns[player] ~= shown then
+				if shownCooldowns[player] == nil then
+					player:SetAttribute("SoulAbility", soulId)
+					player:SetAttribute("SoulCooldownMax", ability.Cooldown)
+				end
+				shownCooldowns[player] = shown
+				player:SetAttribute("SoulCooldown", shown)
+			end
 		end
 	end
 end
@@ -528,6 +550,11 @@ end
 
 local function tick(dt: number)
 	runTime += dt
+	local shownTime = math.floor(runTime)
+	if shownTime ~= shownRunTime then
+		shownRunTime = shownTime
+		ReplicatedStorage:SetAttribute("RunTime", shownTime) -- HUD süresi (duraklamada durur)
+	end
 	refreshPlayers()
 	if #runPlayers == 0 then
 		return
@@ -621,6 +648,8 @@ function SwarmService.StartRun(self: typeof(SwarmService), waveSetId: string?)
 	director = WaveDirector.new(waveSetId or SETTINGS.DefaultWaveSet)
 	wavesStopped = false
 	runTime = 0
+	shownRunTime = 0
+	ReplicatedStorage:SetAttribute("RunTime", 0)
 	accumulator = 0
 	self.Running = true
 	for _, callback in runCallbacks do
@@ -640,6 +669,12 @@ function SwarmService.StopRun(self: typeof(SwarmService))
 	projectiles:Clear()
 	table.clear(loadouts)
 	table.clear(soulCooldowns)
+	table.clear(shownCooldowns)
+	for _, player in Players:GetPlayers() do
+		player:SetAttribute("RunWeapons", nil)
+		player:SetAttribute("SoulAbility", nil)
+		player:SetAttribute("SoulCooldown", nil)
+	end
 	orbs:Clear()
 	orbs:Flush()
 	MobReplicator.OnClear()
@@ -687,11 +722,13 @@ function SwarmService.GiveWeapon(_self: typeof(SwarmService), player: Player, we
 	for _, weapon in weapons do
 		if weapon.Id == weaponId then
 			weapon.Level = math.clamp(level or weapon.Level, 1, Config.Weapons[weaponId].MaxLevel)
+			publishWeapons(player)
 			return
 		end
 	end
 	local maxLevel = Config.Weapons[weaponId].MaxLevel
 	table.insert(weapons, WeaponBase.new(weaponId, player, math.clamp(level or 1, 1, maxLevel)))
+	publishWeapons(player)
 end
 
 function SwarmService.GetWeapons(_self: typeof(SwarmService), player: Player): { WeaponBase.Weapon }
@@ -703,6 +740,7 @@ function SwarmService.EvolveWeapon(_self: typeof(SwarmService), player: Player, 
 	for _, weapon in loadoutOf(player) do
 		if weapon.Id == weaponId then
 			weapon:Evolve()
+			publishWeapons(player)
 			return
 		end
 	end
@@ -853,6 +891,7 @@ function SwarmService:Start()
 		outOfRun[player] = nil
 		loadouts[player] = nil
 		soulCooldowns[player] = nil
+		shownCooldowns[player] = nil
 		soulSources[player] = nil
 		groundY[player] = nil
 		task.defer(refreshGroundFilter)
