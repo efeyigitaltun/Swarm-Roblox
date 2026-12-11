@@ -3,7 +3,9 @@
 -- gösterilir (toplam %100; CLAUDE.md kural 7). Oyuncu PaidRandomItemsRestricted ise biletle
 -- roll düğmeleri gizlenir (sunucu da kabul etmez). Sözleşme (docs/UI-sozlesmesi.md):
 --   GachaGui > OpenButton, GachaFrame > TitleLabel, OddsLabel, TicketsLabel, RollTicketButton,
---   RollTicketMultiButton, RollGoldButton, ResultLabel, CloseButton
+--   RollTicketMultiButton, RollGoldButton, ResultLabel, CloseButton, AutoRollButton
+-- AutoRollButton sadece "Otomatik Roll" Game Pass'i olanda görünür (oyuncunun PassAutoRoll niteliği):
+-- biletler bitene, ekran kapanana ya da tekrar basılana kadar biletle roll ister.
 -- Sunucuya sadece istek gider: (banner, adet, ödeme). Sonuç RollResult ile gelir.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -27,7 +29,9 @@ local SPEC: UiBuild.Spec = {
 	["GachaFrame/RollGoldButton"] = "GuiButton",
 	["GachaFrame/ResultLabel"] = "TextLabel",
 	["GachaFrame/CloseButton"] = "GuiButton",
+	["GachaFrame/AutoRollButton"] = "GuiButton",
 }
+local AUTO_ROLL_INTERVAL = 1.2 -- sn; sunucunun RollRequest hız sınırının altında
 
 local GachaController = {}
 
@@ -42,6 +46,8 @@ local resultLabel: TextLabel
 local ticketButton: GuiButton
 local ticketMultiButton: GuiButton
 local goldButton: GuiButton
+local autoButton: GuiButton
+local autoRolling = false
 
 local function placeholder(screen: ScreenGui)
 	button("OpenButton", screen, "", {
@@ -95,6 +101,12 @@ local function placeholder(screen: ScreenGui)
 		Font = Enum.Font.Gotham,
 		TextColor3 = Color3.fromRGB(255, 220, 120),
 	})
+	button("AutoRollButton", panel, "", {
+		AnchorPoint = Vector2.new(0, 1),
+		Position = UDim2.new(0, 16, 1, -10),
+		Size = UDim2.fromOffset(130, 34),
+		BackgroundColor3 = UiBuild.ACCENT,
+	})
 	button("CloseButton", panel, "", {
 		AnchorPoint = Vector2.new(0.5, 1),
 		Position = UDim2.new(0.5, 0, 1, -10),
@@ -127,11 +139,43 @@ local function renderOdds()
 	oddsLabel.Text = table.concat(lines, "\n")
 end
 
+local function setText(target: GuiButton, text: string)
+	if target:IsA("TextButton") then
+		target.Text = text
+	end
+end
+
+local function tickets(): number
+	return tonumber(localPlayer:GetAttribute("RollTickets")) or 0
+end
+
+local function setAutoRoll(on: boolean)
+	autoRolling = on
+	setText(autoButton, Text.Get(if on then "UI.Gacha.AutoRollStop" else "UI.Gacha.AutoRoll"))
+	if not on then
+		return
+	end
+	task.spawn(function()
+		while autoRolling and frame.Visible and autoButton.Visible and tickets() >= banner.TicketCost do
+			local count = if tickets() >= banner.TicketCost * banner.MultiCount then banner.MultiCount else 1
+			Remotes.RollRequest:FireServer(bannerId, count, "Ticket")
+			task.wait(AUTO_ROLL_INTERVAL)
+		end
+		if autoRolling then
+			setAutoRoll(false)
+		end
+	end)
+end
+
 local function updatePolicy()
 	-- Nitelik gelene kadar kısıtlı say (sunucu da öyle sayar).
 	local restricted = localPlayer:GetAttribute("PaidRandomItemsRestricted") ~= false
 	ticketButton.Visible = not restricted
 	ticketMultiButton.Visible = not restricted
+	autoButton.Visible = not restricted and localPlayer:GetAttribute("PassAutoRoll") == true
+	if not autoButton.Visible and autoRolling then
+		setAutoRoll(false)
+	end
 	ticketsLabel.Text = if restricted
 		then Text.Get("UI.Gacha.Restricted")
 		else Text.Format("UI.Gacha.Tickets", localPlayer:GetAttribute("RollTickets") or 0)
@@ -188,16 +232,14 @@ local function bind()
 	ticketButton = UiBuild.get(gui, "GachaFrame/RollTicketButton")
 	ticketMultiButton = UiBuild.get(gui, "GachaFrame/RollTicketMultiButton")
 	goldButton = UiBuild.get(gui, "GachaFrame/RollGoldButton")
+	autoButton = UiBuild.get(gui, "GachaFrame/AutoRollButton")
 	UiBuild.setTexts(gui, {
 		OpenButton = "UI.Gacha.Open",
 		["GachaFrame/TitleLabel"] = banner.DisplayNameKey,
 		["GachaFrame/CloseButton"] = "UI.Gacha.Close",
 	})
-	local function setButton(target: GuiButton, text: string)
-		if target:IsA("TextButton") then
-			target.Text = text
-		end
-	end
+	local setButton = setText
+	setButton(autoButton, Text.Get("UI.Gacha.AutoRoll"))
 	setButton(ticketButton, Text.Format("UI.Gacha.RollTicket", banner.TicketCost))
 	setButton(
 		ticketMultiButton,
@@ -224,6 +266,17 @@ local function bind()
 	goldButton.Activated:Connect(function()
 		Remotes.RollRequest:FireServer(bannerId, 1, "Gold")
 	end)
+	autoButton.Activated:Connect(function()
+		setAutoRoll(not autoRolling)
+	end)
+end
+
+-- Test için: otomatik roll düğmesine basmak gibi (ekranı açar; düğme gizliyse bir şey yapmaz).
+function GachaController.SetAutoRoll(_self: typeof(GachaController), on: boolean)
+	if autoButton.Visible then
+		frame.Visible = true
+		setAutoRoll(on)
+	end
 end
 
 -- Test için: ekranın görünen hali.
@@ -235,6 +288,7 @@ function GachaController.GetState(_self: typeof(GachaController)): { [string]: a
 		Tickets = ticketsLabel.Text,
 		TicketButtons = ticketButton.Visible and ticketMultiButton.Visible,
 		GoldButton = goldButton.Visible,
+		AutoRoll = if autoButton.Visible then (if autoRolling then "on" else "off") else "-",
 		Result = resultLabel.Text,
 	}
 end
@@ -243,7 +297,7 @@ function GachaController:Init()
 	bind()
 	renderOdds()
 	Remotes.RollResult.OnClientEvent:Connect(showResults)
-	for _, attribute in { "PaidRandomItemsRestricted", "RollTickets" } do
+	for _, attribute in { "PaidRandomItemsRestricted", "RollTickets", "PassAutoRoll" } do
 		localPlayer:GetAttributeChangedSignal(attribute):Connect(updatePolicy)
 	end
 	ReplicatedStorage:GetAttributeChangedSignal("ServerRole"):Connect(updateRole)
