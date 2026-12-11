@@ -32,6 +32,7 @@ local HttpService = game:GetService("HttpService")
 local TeleportService = game:GetService("TeleportService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local Chests = require(ReplicatedStorage.Shared.Progression.Chests)
 local Difficulty = require(ReplicatedStorage.Shared.Progression.Difficulty)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local Types = require(ReplicatedStorage.Shared.Types)
@@ -60,6 +61,9 @@ local starting = false
 local requestedDifficulty: string? = nil -- Studio benzetimi (BeginLocalRun)
 local difficulty: Types.DifficultyMode = Difficulty.Get(Difficulty.DEFAULT) :: Types.DifficultyMode
 local recipients: { Player } = {} -- her öldürmede yeniden doldurulur
+local chestRandom = Random.new()
+local roundsDone = 0 -- bu run'da tamamlanan raund (Config.Chests.RoundLength)
+local firstRoundDone: { [Player]: boolean } = {} -- ilk raund chest puanını alan oyuncular
 local runId = "" -- analitik funnel oturumu (her run'da yeni)
 local runFunnelStep: { [Player]: number } = {} -- oyuncunun bu run'da ulaştığı Run funnel adımı
 
@@ -161,6 +165,8 @@ local function startRun()
 		ended = false
 		kills = 0
 		ledger:Clear()
+		roundsDone = 0
+		table.clear(firstRoundDone)
 		for _, player in Players:GetPlayers() do
 			player:SetAttribute("RunGold", 0)
 		end
@@ -218,10 +224,27 @@ local function returnToLobby()
 	end
 end
 
+-- Tamamlanan raundların chest puanını o an run'da olanlara yazar.
+local function creditRounds()
+	local done = math.floor(SwarmService:GetRunTime() / Config.Chests.RoundLength)
+	while roundsDone < done do
+		roundsDone += 1
+		table.clear(recipients)
+		for _, player in Players:GetPlayers() do
+			if SwarmService:IsInRun(player) then
+				table.insert(recipients, player)
+				firstRoundDone[player] = true
+			end
+		end
+		ledger:Credit("Chests", Config.Chests.Sources.Round, recipients)
+	end
+end
+
 local function endRun(result: "Victory" | "Defeat")
 	if ended or not SwarmService.Running then
 		return
 	end
+	creditRounds() -- run tam raund sınırında bittiyse o raund da sayılır
 	ended = true
 	local time = SwarmService:GetRunTime()
 	local runState = ReplicatedStorage:FindFirstChild("RunState")
@@ -231,7 +254,20 @@ local function endRun(result: "Victory" | "Defeat")
 
 	local nextId = if result == "Victory" then Difficulty.NextOf(difficulty.Id) else nil
 	for _, player in Players:GetPlayers() do
-		local gold = math.floor((ledger:Take(player).Gold or 0) * difficulty.Gold + 0.5)
+		local rewards = ledger:Take(player)
+		local gold = math.floor((rewards.Gold or 0) * difficulty.Gold + 0.5)
+		local chestCount = Chests.Count(rewards.Chests or 0, difficulty.Chests)
+		local chests: { [string]: number } = {}
+		for _ = 1, chestCount do
+			local id = Chests.Roll(chestRandom)
+			chests[id] = (chests[id] or 0) + 1
+		end
+		-- İlk raundu tamamlayamayan da en az 1 chest alır (sadece ilk raund için).
+		if not firstRoundDone[player] then
+			local id = Config.Chests.FirstRoundChest
+			chests[id] = (chests[id] or 0) + 1
+			chestCount += 1
+		end
 		local data = DataService:GetData(player)
 		local unlocked: string? = nil
 		if result == "Victory" then
@@ -245,6 +281,9 @@ local function endRun(result: "Victory" | "Defeat")
 		)
 		if data then
 			data.Gold += gold
+			for id, count in chests do
+				data.Chests[id] = (data.Chests[id] or 0) + count
+			end
 			DataService:PublishCurrency(player)
 			Analytics.GoldSource(
 				player,
@@ -254,6 +293,12 @@ local function endRun(result: "Victory" | "Defeat")
 				Analytics.Fields(`Result - {result}`, `Difficulty - {difficulty.Id}`)
 			)
 			Analytics.OnboardingStep(player, data, Analytics.Onboarding.FirstRunEnded)
+			Analytics.Custom(
+				player,
+				"ChestsEarned",
+				chestCount,
+				Analytics.Fields(`Result - {result}`, `Difficulty - {difficulty.Id}`)
+			)
 			if result == "Victory" and not table.find(data.ClearedDifficulties, difficulty.Id) then
 				table.insert(data.ClearedDifficulties, difficulty.Id)
 				-- Sıradaki mod bu zaferle yeni açıldıysa sonuç ekranında söylenir.
@@ -262,7 +307,7 @@ local function endRun(result: "Victory" | "Defeat")
 				end
 			end
 		else
-			warn(`[Match] {player.Name} profili yüklü değil, {gold} altın yazılamadı`)
+			warn(`[Match] {player.Name} profili yüklü değil, {gold} altın ve {chestCount} chest yazılamadı`)
 		end
 		local summary: Types.RunSummary = {
 			Result = result,
@@ -273,6 +318,7 @@ local function endRun(result: "Victory" | "Defeat")
 			ReturnIn = SETTINGS.ResultScreenTime,
 			Difficulty = difficulty.Id,
 			Unlocked = unlocked,
+			Chests = chests,
 		}
 		Remotes.RunEnded:FireClient(player, summary)
 	end
@@ -298,6 +344,10 @@ local function onMobKilled(mob: Types.Mob)
 		end
 	end
 	local boss = Config.Bosses[mob.TypeId]
+	if boss then
+		local sources = Config.Chests.Sources
+		ledger:Credit("Chests", if boss.Kind == "MainBoss" then sources.MainBoss else sources.MidBoss, recipients)
+	end
 	if boss and boss.Kind == "MainBoss" then
 		endRun("Victory")
 	end
@@ -489,8 +539,14 @@ function MatchService:Start()
 			player:LoadCharacter()
 		end
 	end)
+	RunService.Heartbeat:Connect(function()
+		if SwarmService.Running and not ended then
+			creditRounds()
+		end
+	end)
 	Players.PlayerRemoving:Connect(function(player)
 		ledger:Remove(player)
+		firstRoundDone[player] = nil
 		reviving[player] = nil
 		runFunnelStep[player] = nil
 		task.defer(onPlayersChanged)

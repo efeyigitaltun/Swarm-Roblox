@@ -1,0 +1,28 @@
+--!strict
+-- Run sonu chest'leri (iş planı F3-4). Sayılar başlangıç değeridir, dengeyi Kişi 2 ayarlar.
+-- Run, RoundLength saniyelik raundlara bölünür. Bir run'da kazanılan chest = (kazanılan puanların
+-- toplamı) x zorluk çarpanı (Config/Difficulty Chests), en yakın tam sayıya yuvarlanır. Her chest'in
+-- tipi Types ağırlıklarından ayrı ayrı çekilir.
+-- İlk raundu tamamlayamayan (o sırada ölen ya da run'ı ilk raundda biten) oyuncu yine de
+-- FirstRoundChest'ten 1 tane alır (çarpansız, çekilmez). Bu sadece ilk raund için geçerlidir.
+-- Chest'ler profile yazılır ve lobide açılır (açma: F3-5).
+local Types = require(script.Parent.Parent.Types)
+
+local settings: Types.ChestSettings = {
+	RoundLength = 90, -- sn (1.5 dk) (run saati; kart seçimi duraklaması sayılmaz)
+	Sources = {
+		Round = 1, -- her raund tamamlanınca o an run'da (hayatta) olan herkese
+		MidBoss = 2, -- ara boss ölünce o an run'da (hayatta) olan herkese
+		MainBoss = 3, -- ana boss ölünce o an run'da (hayatta) olan herkese
+	},
+	FirstRoundChest = "chest_common",
+	-- Weight'ler oransaldır; gösterilen yüzde Progression/Chests.Odds ile hesaplanır.
+	Types = {
+		chest_common = { Id = "chest_common", Rarity = "Common", Weight = 70 },
+		chest_rare = { Id = "chest_rare", Rarity = "Rare", Weight = 22 },
+		chest_epic = { Id = "chest_epic", Rarity = "Epic", Weight = 7 },
+		chest_legendary = { Id = "chest_legendary", Rarity = "Legendary", Weight = 1 },
+	},
+}
+
+return settings

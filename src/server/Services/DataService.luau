@@ -112,13 +112,18 @@ end
 
 -- Herkese açık API -------------------------------------------------------------------------
 
--- Para birimlerini istemciye gösterir: oyuncunun "Gold" ve "RollTickets" nitelikleri (sadece gösterim,
+-- Para birimlerini istemciye gösterir: oyuncunun "Gold", "RollTickets" ve "Chests" (toplam açılmamış) nitelikleri (sadece gösterim,
 -- sunucu bunları okumaz). Gold'u veya RollTickets'ı değiştiren servis değişiklikten sonra çağırır.
 function DataService.PublishCurrency(_self: typeof(DataService), player: Player)
 	local profile = profiles[player]
 	if profile then
 		player:SetAttribute("Gold", profile.Data.Gold)
 		player:SetAttribute("RollTickets", profile.Data.RollTickets)
+		local chests = 0
+		for _, count in profile.Data.Chests do
+			chests += count
+		end
+		player:SetAttribute("Chests", chests)
 	end
 end
 

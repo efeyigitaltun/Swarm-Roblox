@@ -98,6 +98,7 @@ end
 local Weapons = loadFolder(script.Weapons, "weapon_") :: { [string]: Types.WeaponConfig }
 local Passives = loadFolder(script.Passives, "passive_") :: { [string]: Types.PassiveCardConfig }
 local Souls = loadFolder(script.Souls, "soul_") :: { [string]: Types.SoulConfig }
+local Items = loadFolder(script.Items, "item_") :: { [string]: Types.ItemConfig }
 local Mobs = loadFolder(script.Mobs, "mob_") :: { [string]: Types.MobConfig }
 local Bosses = loadFolder(script.Bosses, "boss_") :: { [string]: Types.BossConfig }
 local Waves = loadFolder(script.Waves, "waves_") :: { [string]: Types.WaveSetConfig }
@@ -111,6 +112,8 @@ local Account = require(script.Account) :: Types.AccountSettings
 local Difficulty = require(script.Difficulty) :: Types.DifficultySettings
 local Security = require(script.Security) :: Types.SecuritySettings
 local Gacha = require(script.Gacha) :: Types.GachaSettings
+local Chests = require(script.Chests) :: Types.ChestSettings
+local Equipment = require(script.Equipment) :: Types.EquipmentSettings
 
 for _, w in Weapons do
 	validateWeapon(w)
@@ -310,6 +313,65 @@ end
 if Security.SpeedCheckInterval <= 0 or Security.SpeedTolerance < 1 or Security.SpeedStrikes < 1 then
 	fail("Security", "SpeedCheckInterval > 0, SpeedTolerance >= 1, SpeedStrikes >= 1 olmalı")
 end
+for source, points in Chests.Sources do
+	if points < 0 then
+		fail("Chests", `Sources.{source} negatif olamaz`)
+	end
+end
+local chestWeight = 0
+for id, chest in Chests.Types do
+	if chest.Id ~= id or string.sub(id, 1, 6) ~= "chest_" then
+		fail("Chests", `{id}: Id anahtarla aynı olmalı ve "chest_" ile başlamalı`)
+	end
+	if not RARITIES[chest.Rarity] or chest.Weight < 0 then
+		fail("Chests", `{id}: geçersiz nadirlik ya da ağırlık`)
+	end
+	chestWeight += chest.Weight
+end
+if chestWeight <= 0 then
+	fail("Chests", "ağırlıkların toplamı 0'dan büyük olmalı")
+end
+for _, rarity in { "Common", "Rare", "Epic", "Legendary", "Mythic" } do
+	for _, field in { "StatsPerRarity", "RarityPower", "SellGold" } do
+		local value = (Equipment :: any)[field][rarity]
+		if type(value) ~= "number" or value < 0 then
+			fail("Equipment", `{field}.{rarity} eksik ya da negatif`)
+		end
+	end
+	if type(Equipment.UpgradeCost.Rarity[rarity]) ~= "number" then
+		fail("Equipment", `UpgradeCost.Rarity.{rarity} eksik`)
+	end
+end
+if Equipment.MaxLevel < 1 or Equipment.UpgradeCost.Base < 1 or Equipment.UpgradeCost.Growth < 1 then
+	fail("Equipment", "MaxLevel, UpgradeCost.Base ve UpgradeCost.Growth en az 1 olmalı")
+end
+for stat, range in Equipment.StatRanges do
+	if range.Min > range.Max then
+		fail("Equipment", `StatRanges.{stat}: Min > Max`)
+	end
+end
+for _, item in Items do
+	if table.find(Equipment.Slots, item.Slot) == nil then
+		fail(item.Id, `Slot "{item.Slot}" Config/Equipment Slots'ta yok`)
+	end
+	if #item.StatPool == 0 then
+		fail(item.Id, "StatPool boş olamaz")
+	end
+	for _, stat in item.StatPool do
+		if Equipment.StatRanges[stat] == nil then
+			fail(item.Id, `StatPool'daki "{stat}" için Config/Equipment StatRanges'te aralık yok`)
+		end
+	end
+end
+if next(Items) == nil then
+	fail("Equipment", "chest'ten çıkacak en az bir item olmalı (Config/Items)")
+end
+if Chests.RoundLength <= 0 then
+	fail("Chests", "RoundLength 0'dan büyük olmalı")
+end
+if Chests.Types[Chests.FirstRoundChest] == nil then
+	fail("Chests", `FirstRoundChest "{Chests.FirstRoundChest}" diye bir chest tipi yok`)
+end
 if Gacha.Banners[Gacha.DefaultBanner] == nil then
 	fail("Gacha", `DefaultBanner "{Gacha.DefaultBanner}" yok`)
 end
@@ -384,6 +446,8 @@ local Config = {
 	Weapons = Weapons,
 	Passives = Passives,
 	Souls = Souls,
+	Items = Items,
+	Equipment = Equipment,
 	Mobs = Mobs,
 	Bosses = Bosses,
 	Units = Units,
@@ -397,6 +461,7 @@ local Config = {
 	Difficulty = Difficulty,
 	Security = Security,
 	Gacha = Gacha,
+	Chests = Chests,
 	PlayerStats = PlayerStats,
 }
 

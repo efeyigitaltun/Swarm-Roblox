@@ -52,6 +52,21 @@ local Migrations: { [number]: Step } = {
 			end
 		end
 	end,
+	-- v6 -> v7: açılmamış chest'ler.
+	[6] = function(profile)
+		if type(profile.Chests) ~= "table" then
+			profile.Chests = {}
+		end
+	end,
+	-- v7 -> v8: kuşanılan ekipman (yuva -> Seed). AutoSellBelow nil (kapalı) kalır.
+	[7] = function(profile)
+		if type(profile.EquippedItems) ~= "table" then
+			profile.EquippedItems = {}
+		end
+		if type(profile.Equipment) ~= "table" then
+			profile.Equipment = {}
+		end
+	end,
 }
 
 -- Profili yerinde günceller. steps/target sadece test içindir (varsayılan: gerçek adımlar ve
