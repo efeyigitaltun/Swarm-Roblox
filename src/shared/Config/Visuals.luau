@@ -13,6 +13,8 @@ local visuals: Types.VisualSettings = {
 	Effects = {
 		"SpiritPulse",
 		"BossTelegraph", -- boss saldırısından önce uyarı halkası (Radius = saldırı menzili)
+		"ArcSlash",
+		"MoonSlash",
 		"Lightning", -- yıldırım vuruşu (Position = vurulan mob)
 		"StormCloud", -- dolaşan fırtına bulutu (Position = bulut, Radius = altındaki yıldırım alanı)
 	},

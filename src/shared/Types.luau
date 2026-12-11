@@ -59,6 +59,7 @@ export type WeaponLevel = {
 	StrikeInterval: number?, -- bulut silahlarında her bulutun iki yıldırımı arası (sn)
 	WanderRadius: number?, -- bulutların oyuncu çevresinde dolaştığı alanın yarıçapı (stud)
 	CloudSpeed: number?, -- bulutların dolaşma hızı (stud/sn)
+	Angle: number?, -- yay vuruşunun açısı (derece, oyuncunun baktığı yöne ortalı); 360 = her yön
 }
 
 export type WeaponConfig = {
@@ -536,6 +537,8 @@ export type Context = {
 	GetStats: (player: Player) -> Stats,
 	-- Oyuncu karakterinin kök konumu; karakter yoksa nil.
 	GetPlayerPosition: (player: Player) -> Vector3?,
+	-- Oyuncunun baktığı yön (XZ düzleminde birim vektör); karakter yoksa nil.
+	GetPlayerFacing: (player: Player) -> Vector3?,
 	-- Bu run'daki canlı oyuncular.
 	GetPlayers: () -> { Player },
 	-- Run'ın başından beri geçen süre (saniye).

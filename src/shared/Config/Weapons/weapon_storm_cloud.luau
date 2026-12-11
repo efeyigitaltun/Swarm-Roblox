@@ -19,7 +19,7 @@ local config: Types.WeaponConfig = {
 	MaxLevel = 6,
 	Levels = {
 		{
-			Damage = 55,
+			Damage = 29,
 			Cooldown = 0.1, -- bulut güncelleme aralığı; asıl saldırı hızı StrikeInterval
 			Projectiles = 1, -- bulut sayısı
 			Range = 9, -- bulut hedefin bu kadar yakınına gelince çakar
@@ -31,11 +31,11 @@ local config: Types.WeaponConfig = {
 			CloudSpeed = 22,
 		},
 		{
-			Damage = 55,
+			Damage = 32,
 			Cooldown = 0.1, -- bulut güncelleme aralığı; asıl saldırı hızı StrikeInterval
 			Projectiles = 2, -- bulut sayısı
 			Range = 9, -- bulut hedefin bu kadar yakınına gelince çakar
-			StrikeInterval = 1.2,
+			StrikeInterval = 1.12,
 			Chains = 4,
 			ChainRange = 11,
 			ChainDamageMultiplier = 0.92,
@@ -43,11 +43,11 @@ local config: Types.WeaponConfig = {
 			CloudSpeed = 22,
 		},
 		{
-			Damage = 56,
+			Damage = 32,
 			Cooldown = 0.1, -- bulut güncelleme aralığı; asıl saldırı hızı StrikeInterval
 			Projectiles = 3, -- bulut sayısı
 			Range = 9, -- bulut hedefin bu kadar yakınına gelince çakar
-			StrikeInterval = 1.7,
+			StrikeInterval = 1.92,
 			Chains = 5,
 			ChainRange = 12,
 			ChainDamageMultiplier = 0.92,
@@ -55,11 +55,11 @@ local config: Types.WeaponConfig = {
 			CloudSpeed = 22,
 		},
 		{
-			Damage = 57,
+			Damage = 33,
 			Cooldown = 0.1, -- bulut güncelleme aralığı; asıl saldırı hızı StrikeInterval
 			Projectiles = 4, -- bulut sayısı
 			Range = 9, -- bulut hedefin bu kadar yakınına gelince çakar
-			StrikeInterval = 2.0,
+			StrikeInterval = 2.11,
 			Chains = 5,
 			ChainRange = 12,
 			ChainDamageMultiplier = 0.92,
@@ -67,11 +67,11 @@ local config: Types.WeaponConfig = {
 			CloudSpeed = 22,
 		},
 		{
-			Damage = 58,
+			Damage = 34,
 			Cooldown = 0.1, -- bulut güncelleme aralığı; asıl saldırı hızı StrikeInterval
 			Projectiles = 5, -- bulut sayısı
 			Range = 9, -- bulut hedefin bu kadar yakınına gelince çakar
-			StrikeInterval = 2.2,
+			StrikeInterval = 2.65,
 			Chains = 5,
 			ChainRange = 12,
 			ChainDamageMultiplier = 0.92,
@@ -79,11 +79,11 @@ local config: Types.WeaponConfig = {
 			CloudSpeed = 22,
 		},
 		{
-			Damage = 60,
+			Damage = 35,
 			Cooldown = 0.1, -- bulut güncelleme aralığı; asıl saldırı hızı StrikeInterval
 			Projectiles = 6, -- bulut sayısı
 			Range = 9, -- bulut hedefin bu kadar yakınına gelince çakar
-			StrikeInterval = 2.3,
+			StrikeInterval = 2.85,
 			Chains = 5,
 			ChainRange = 12,
 			ChainDamageMultiplier = 0.92,
