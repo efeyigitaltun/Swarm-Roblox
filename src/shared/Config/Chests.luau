@@ -9,7 +9,7 @@
 local Types = require(script.Parent.Parent.Types)
 
 local settings: Types.ChestSettings = {
-	RoundLength = 120, -- sn (run saati; kart seçimi duraklaması sayılmaz)
+	RoundLength = 90, -- sn (1.5 dk) (run saati; kart seçimi duraklaması sayılmaz)
 	Sources = {
 		Round = 1, -- her raund tamamlanınca o an run'da (hayatta) olan herkese
 		MidBoss = 2, -- ara boss ölünce o an run'da (hayatta) olan herkese
