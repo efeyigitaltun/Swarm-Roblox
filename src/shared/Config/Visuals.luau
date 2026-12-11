@@ -10,6 +10,7 @@ local visuals: Types.VisualSettings = {
 	Projectiles = {
 		"Kunai",
 		"Shuriken",
+		"CannonBall", -- Cannon Demon'un topu (mob mermisi)
 	},
 	Effects = {
 		"SpiritPulse", -- silah kaldırıldı; sıra kaymasın diye ad listede kalıyor
@@ -18,6 +19,8 @@ local visuals: Types.VisualSettings = {
 		"MoonSlash",
 		"Lightning", -- yıldırım vuruşu (Position = vurulan mob)
 		"StormCloud", -- dolaşan fırtına bulutu (Position = bulut, Radius = altındaki yıldırım alanı)
+		"BloatWarning", -- Bloated Spider patlamadan önce uyarı halkası (Radius = patlama alanı)
+		"BloatExplosion", -- Bloated Spider patlaması (Radius = patlama alanı)
 	},
 }
 
