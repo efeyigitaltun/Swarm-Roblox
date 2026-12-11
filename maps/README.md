@@ -6,7 +6,8 @@ Haritalar (Kişi 3). Bu klasör Rojo ağacında **değil**: binlerce part Replic
 
 Ana arena, Infinity Castle. **Bitmemiş ön çalışma**, test geri bildirimi için.
 
-- Yaklaşık 13.000 part, 20 ışık kaynağı (mobil bütçe: en fazla 20 PointLight).
+- 12.017 part, 38 ışık kaynağı (mobil bütçe: en fazla 20 PointLight; ışıklar henüz azaltılmadı).
+- Arenadan görünmeyen 1.023 parça çıkarıldı (2026-12-11, arena içinden ve kamera yüksekliğinden ışın atışıyla). Ana place'te bu parçalar silinmedi: `ServerStorage["CullMoved_2026-12-11"]` klasöründe duruyor, `RevertCull` ile geri konur; tam yedek `MapBackup_PreCull_2026-12-11`.
 - Kaynak: Studio'daki ana place, `Workspace.Map.InfinityCastle`.
 - Skybox asset'leri Kişi 3'ün kişisel hesabından yüklü; grup kurulunca yeniden yüklenecek.
 - Renk ve ışık ayarları: `docs/art-style.md`.
