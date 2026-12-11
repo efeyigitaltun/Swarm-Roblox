@@ -31,6 +31,8 @@ local settings: Types.SecuritySettings = {
 	SpeedSlack = 4,
 	SpeedStrikes = 3,
 	TeleportDistance = 40,
+	TeleportGrace = 2,
+	TeleportRetries = 3,
 	-- Test paneli: oyunun sahibi her zaman açık; ekip üyelerinin UserId'lerini buraya ekleyin.
 	TesterUserIds = {},
 	-- GEÇİCİ (kapalı test): test paneli ve hata kaydı herkese açık; herkes bedava sandık/altın alabilir.
