@@ -1,0 +1,1166 @@
+{
+	"className": "ScreenGui",
+	"properties": {
+		"ResetOnSpawn": false,
+		"IgnoreGuiInset": true,
+		"ZIndexBehavior": "Sibling",
+		"ScreenInsets": "None",
+		"DisplayOrder": 10
+	},
+	"attributes": {
+		"Source": "Figma Seri A2 (node 30-261), Kişi 3"
+	},
+	"children": [
+		{
+			"name": "DimFrame",
+			"className": "Frame",
+			"properties": {
+				"BackgroundColor3": [
+					0,
+					0,
+					0
+				],
+				"BackgroundTransparency": 0.45,
+				"BorderSizePixel": 0,
+				"Size": {
+					"UDim2": [
+						[
+							1,
+							0
+						],
+						[
+							1,
+							0
+						]
+					]
+				},
+				"ZIndex": 0
+			}
+		},
+		{
+			"name": "CardPickFrame",
+			"className": "Frame",
+			"properties": {
+				"AnchorPoint": [
+					0.5,
+					0.5
+				],
+				"Position": {
+					"UDim2": [
+						[
+							0.5,
+							0
+						],
+						[
+							0.5,
+							0
+						]
+					]
+				},
+				"Size": {
+					"UDim2": [
+						[
+							0.9,
+							0
+						],
+						[
+							0.8,
+							0
+						]
+					]
+				},
+				"BackgroundColor3": [
+					0.0784313725490196,
+					0.047058823529411764,
+					0.03137254901960784
+				],
+				"BackgroundTransparency": 0.35,
+				"BorderSizePixel": 0
+			},
+			"children": [
+				{
+					"name": "UICorner",
+					"className": "UICorner",
+					"properties": {
+						"CornerRadius": {
+							"UDim": [
+								0,
+								16
+							]
+						}
+					}
+				},
+				{
+					"name": "UISizeConstraint",
+					"className": "UISizeConstraint",
+					"properties": {
+						"MaxSize": [
+							1100,
+							620
+						]
+					}
+				},
+				{
+					"name": "TitleLabel",
+					"className": "TextLabel",
+					"properties": {
+						"BackgroundTransparency": 1,
+						"FontFace": {
+							"Font": {
+								"family": "rbxasset://fonts/families/GothamSSm.json",
+								"weight": "Heavy",
+								"style": "Normal"
+							}
+						},
+						"TextScaled": true,
+						"TextWrapped": true,
+						"TextColor3": [
+							1,
+							0.8941176470588236,
+							0.6039215686274509
+						],
+						"Text": "",
+						"Position": {
+							"UDim2": [
+								[
+									0.04,
+									0
+								],
+								[
+									0.02,
+									0
+								]
+							]
+						},
+						"Size": {
+							"UDim2": [
+								[
+									0.7,
+									0
+								],
+								[
+									0.09,
+									0
+								]
+							]
+						},
+						"TextXAlignment": "Left"
+					},
+					"children": [
+						{
+							"name": "UITextSizeConstraint",
+							"className": "UITextSizeConstraint",
+							"properties": {
+								"MinTextSize": 8,
+								"MaxTextSize": 34
+							}
+						}
+					]
+				},
+				{
+					"name": "TimerLabel",
+					"className": "TextLabel",
+					"properties": {
+						"BackgroundTransparency": 1,
+						"FontFace": {
+							"Font": {
+								"family": "rbxasset://fonts/families/GothamSSm.json",
+								"weight": "Heavy",
+								"style": "Normal"
+							}
+						},
+						"TextScaled": true,
+						"TextWrapped": true,
+						"TextColor3": [
+							1,
+							0.8941176470588236,
+							0.6039215686274509
+						],
+						"Text": "",
+						"Position": {
+							"UDim2": [
+								[
+									0.76,
+									0
+								],
+								[
+									0.02,
+									0
+								]
+							]
+						},
+						"Size": {
+							"UDim2": [
+								[
+									0.2,
+									0
+								],
+								[
+									0.09,
+									0
+								]
+							]
+						},
+						"TextXAlignment": "Right"
+					},
+					"children": [
+						{
+							"name": "UITextSizeConstraint",
+							"className": "UITextSizeConstraint",
+							"properties": {
+								"MinTextSize": 8,
+								"MaxTextSize": 34
+							}
+						}
+					]
+				},
+				{
+					"name": "CardsFrame",
+					"className": "Frame",
+					"properties": {
+						"BackgroundTransparency": 1,
+						"Position": {
+							"UDim2": [
+								[
+									0.02,
+									0
+								],
+								[
+									0.13,
+									0
+								]
+							]
+						},
+						"Size": {
+							"UDim2": [
+								[
+									0.96,
+									0
+								],
+								[
+									0.76,
+									0
+								]
+							]
+						}
+					},
+					"children": [
+						{
+							"name": "UIListLayout",
+							"className": "UIListLayout",
+							"properties": {
+								"FillDirection": "Horizontal",
+								"HorizontalAlignment": "Center",
+								"VerticalAlignment": "Center",
+								"SortOrder": "LayoutOrder",
+								"Padding": {
+									"UDim": [
+										0.03,
+										0
+									]
+								}
+							}
+						},
+						{
+							"name": "Card1Button",
+							"className": "ImageButton",
+							"properties": {
+								"BackgroundTransparency": 1,
+								"Image": "",
+								"LayoutOrder": 1,
+								"Size": {
+									"UDim2": [
+										[
+											0.3,
+											0
+										],
+										[
+											1,
+											0
+										]
+									]
+								},
+								"AutoButtonColor": true
+							},
+							"children": [
+								{
+									"name": "UIAspectRatioConstraint",
+									"className": "UIAspectRatioConstraint",
+									"properties": {
+										"AspectRatio": 0.6776978417266187
+									}
+								},
+								{
+									"name": "FrameImage",
+									"className": "ImageLabel",
+									"properties": {
+										"BackgroundTransparency": 1,
+										"Size": {
+											"UDim2": [
+												[
+													1,
+													0
+												],
+												[
+													1,
+													0
+												]
+											]
+										},
+										"Image": "rbxassetid://81860678170233",
+										"ScaleType": "Stretch",
+										"ZIndex": 1
+									}
+								},
+								{
+									"name": "IconImage",
+									"className": "ImageLabel",
+									"properties": {
+										"BackgroundTransparency": 1,
+										"AnchorPoint": [
+											0.5,
+											0.5
+										],
+										"Position": {
+											"UDim2": [
+												[
+													0.5,
+													0
+												],
+												[
+													0.47,
+													0
+												]
+											]
+										},
+										"Size": {
+											"UDim2": [
+												[
+													0.78,
+													0
+												],
+												[
+													0.4,
+													0
+												]
+											]
+										},
+										"ScaleType": "Fit",
+										"Image": "",
+										"ZIndex": 2
+									}
+								},
+								{
+									"name": "NameLabel",
+									"className": "TextLabel",
+									"properties": {
+										"BackgroundTransparency": 1,
+										"FontFace": {
+											"Font": {
+												"family": "rbxasset://fonts/families/GothamSSm.json",
+												"weight": "Heavy",
+												"style": "Normal"
+											}
+										},
+										"TextScaled": true,
+										"TextWrapped": true,
+										"TextColor3": [
+											0.16470588235294117,
+											0.09803921568627451,
+											0.06274509803921569
+										],
+										"Text": "",
+										"AnchorPoint": [
+											0.5,
+											0.5
+										],
+										"Position": {
+											"UDim2": [
+												[
+													0.5,
+													0
+												],
+												[
+													0.098,
+													0
+												]
+											]
+										},
+										"Size": {
+											"UDim2": [
+												[
+													0.5,
+													0
+												],
+												[
+													0.07,
+													0
+												]
+											]
+										},
+										"ZIndex": 3
+									},
+									"children": [
+										{
+											"name": "UITextSizeConstraint",
+											"className": "UITextSizeConstraint",
+											"properties": {
+												"MinTextSize": 8,
+												"MaxTextSize": 44
+											}
+										}
+									]
+								},
+								{
+									"name": "KindLabel",
+									"className": "TextLabel",
+									"properties": {
+										"BackgroundTransparency": 1,
+										"FontFace": {
+											"Font": {
+												"family": "rbxasset://fonts/families/GothamSSm.json",
+												"weight": "Heavy",
+												"style": "Normal"
+											}
+										},
+										"TextScaled": true,
+										"TextWrapped": true,
+										"TextColor3": [
+											1,
+											0.8941176470588236,
+											0.6039215686274509
+										],
+										"Text": "",
+										"AnchorPoint": [
+											0.5,
+											0.5
+										],
+										"Position": {
+											"UDim2": [
+												[
+													0.5,
+													0
+												],
+												[
+													0.71,
+													0
+												]
+											]
+										},
+										"Size": {
+											"UDim2": [
+												[
+													0.84,
+													0
+												],
+												[
+													0.065,
+													0
+												]
+											]
+										},
+										"TextStrokeTransparency": 0,
+										"TextStrokeColor3": [
+											0.16470588235294117,
+											0.09803921568627451,
+											0.06274509803921569
+										],
+										"ZIndex": 3
+									},
+									"children": [
+										{
+											"name": "UITextSizeConstraint",
+											"className": "UITextSizeConstraint",
+											"properties": {
+												"MinTextSize": 8,
+												"MaxTextSize": 32
+											}
+										}
+									]
+								},
+								{
+									"name": "DescLabel",
+									"className": "TextLabel",
+									"properties": {
+										"BackgroundTransparency": 1,
+										"FontFace": {
+											"Font": {
+												"family": "rbxasset://fonts/families/GothamSSm.json",
+												"weight": "Bold",
+												"style": "Normal"
+											}
+										},
+										"TextScaled": true,
+										"TextWrapped": true,
+										"TextColor3": [
+											0.16470588235294117,
+											0.09803921568627451,
+											0.06274509803921569
+										],
+										"Text": "",
+										"AnchorPoint": [
+											0.5,
+											0.5
+										],
+										"Position": {
+											"UDim2": [
+												[
+													0.5,
+													0
+												],
+												[
+													0.868,
+													0
+												]
+											]
+										},
+										"Size": {
+											"UDim2": [
+												[
+													0.8,
+													0
+												],
+												[
+													0.14,
+													0
+												]
+											]
+										},
+										"ZIndex": 3
+									},
+									"children": [
+										{
+											"name": "UITextSizeConstraint",
+											"className": "UITextSizeConstraint",
+											"properties": {
+												"MinTextSize": 8,
+												"MaxTextSize": 20
+											}
+										}
+									]
+								}
+							]
+						},
+						{
+							"name": "Card2Button",
+							"className": "ImageButton",
+							"properties": {
+								"BackgroundTransparency": 1,
+								"Image": "",
+								"LayoutOrder": 2,
+								"Size": {
+									"UDim2": [
+										[
+											0.3,
+											0
+										],
+										[
+											1,
+											0
+										]
+									]
+								},
+								"AutoButtonColor": true
+							},
+							"children": [
+								{
+									"name": "UIAspectRatioConstraint",
+									"className": "UIAspectRatioConstraint",
+									"properties": {
+										"AspectRatio": 0.6776978417266187
+									}
+								},
+								{
+									"name": "FrameImage",
+									"className": "ImageLabel",
+									"properties": {
+										"BackgroundTransparency": 1,
+										"Size": {
+											"UDim2": [
+												[
+													1,
+													0
+												],
+												[
+													1,
+													0
+												]
+											]
+										},
+										"Image": "rbxassetid://81860678170233",
+										"ScaleType": "Stretch",
+										"ZIndex": 1
+									}
+								},
+								{
+									"name": "IconImage",
+									"className": "ImageLabel",
+									"properties": {
+										"BackgroundTransparency": 1,
+										"AnchorPoint": [
+											0.5,
+											0.5
+										],
+										"Position": {
+											"UDim2": [
+												[
+													0.5,
+													0
+												],
+												[
+													0.47,
+													0
+												]
+											]
+										},
+										"Size": {
+											"UDim2": [
+												[
+													0.78,
+													0
+												],
+												[
+													0.4,
+													0
+												]
+											]
+										},
+										"ScaleType": "Fit",
+										"Image": "",
+										"ZIndex": 2
+									}
+								},
+								{
+									"name": "NameLabel",
+									"className": "TextLabel",
+									"properties": {
+										"BackgroundTransparency": 1,
+										"FontFace": {
+											"Font": {
+												"family": "rbxasset://fonts/families/GothamSSm.json",
+												"weight": "Heavy",
+												"style": "Normal"
+											}
+										},
+										"TextScaled": true,
+										"TextWrapped": true,
+										"TextColor3": [
+											0.16470588235294117,
+											0.09803921568627451,
+											0.06274509803921569
+										],
+										"Text": "",
+										"AnchorPoint": [
+											0.5,
+											0.5
+										],
+										"Position": {
+											"UDim2": [
+												[
+													0.5,
+													0
+												],
+												[
+													0.098,
+													0
+												]
+											]
+										},
+										"Size": {
+											"UDim2": [
+												[
+													0.5,
+													0
+												],
+												[
+													0.07,
+													0
+												]
+											]
+										},
+										"ZIndex": 3
+									},
+									"children": [
+										{
+											"name": "UITextSizeConstraint",
+											"className": "UITextSizeConstraint",
+											"properties": {
+												"MinTextSize": 8,
+												"MaxTextSize": 44
+											}
+										}
+									]
+								},
+								{
+									"name": "KindLabel",
+									"className": "TextLabel",
+									"properties": {
+										"BackgroundTransparency": 1,
+										"FontFace": {
+											"Font": {
+												"family": "rbxasset://fonts/families/GothamSSm.json",
+												"weight": "Heavy",
+												"style": "Normal"
+											}
+										},
+										"TextScaled": true,
+										"TextWrapped": true,
+										"TextColor3": [
+											1,
+											0.8941176470588236,
+											0.6039215686274509
+										],
+										"Text": "",
+										"AnchorPoint": [
+											0.5,
+											0.5
+										],
+										"Position": {
+											"UDim2": [
+												[
+													0.5,
+													0
+												],
+												[
+													0.71,
+													0
+												]
+											]
+										},
+										"Size": {
+											"UDim2": [
+												[
+													0.84,
+													0
+												],
+												[
+													0.065,
+													0
+												]
+											]
+										},
+										"TextStrokeTransparency": 0,
+										"TextStrokeColor3": [
+											0.16470588235294117,
+											0.09803921568627451,
+											0.06274509803921569
+										],
+										"ZIndex": 3
+									},
+									"children": [
+										{
+											"name": "UITextSizeConstraint",
+											"className": "UITextSizeConstraint",
+											"properties": {
+												"MinTextSize": 8,
+												"MaxTextSize": 32
+											}
+										}
+									]
+								},
+								{
+									"name": "DescLabel",
+									"className": "TextLabel",
+									"properties": {
+										"BackgroundTransparency": 1,
+										"FontFace": {
+											"Font": {
+												"family": "rbxasset://fonts/families/GothamSSm.json",
+												"weight": "Bold",
+												"style": "Normal"
+											}
+										},
+										"TextScaled": true,
+										"TextWrapped": true,
+										"TextColor3": [
+											0.16470588235294117,
+											0.09803921568627451,
+											0.06274509803921569
+										],
+										"Text": "",
+										"AnchorPoint": [
+											0.5,
+											0.5
+										],
+										"Position": {
+											"UDim2": [
+												[
+													0.5,
+													0
+												],
+												[
+													0.868,
+													0
+												]
+											]
+										},
+										"Size": {
+											"UDim2": [
+												[
+													0.8,
+													0
+												],
+												[
+													0.14,
+													0
+												]
+											]
+										},
+										"ZIndex": 3
+									},
+									"children": [
+										{
+											"name": "UITextSizeConstraint",
+											"className": "UITextSizeConstraint",
+											"properties": {
+												"MinTextSize": 8,
+												"MaxTextSize": 20
+											}
+										}
+									]
+								}
+							]
+						},
+						{
+							"name": "Card3Button",
+							"className": "ImageButton",
+							"properties": {
+								"BackgroundTransparency": 1,
+								"Image": "",
+								"LayoutOrder": 3,
+								"Size": {
+									"UDim2": [
+										[
+											0.3,
+											0
+										],
+										[
+											1,
+											0
+										]
+									]
+								},
+								"AutoButtonColor": true
+							},
+							"children": [
+								{
+									"name": "UIAspectRatioConstraint",
+									"className": "UIAspectRatioConstraint",
+									"properties": {
+										"AspectRatio": 0.6776978417266187
+									}
+								},
+								{
+									"name": "FrameImage",
+									"className": "ImageLabel",
+									"properties": {
+										"BackgroundTransparency": 1,
+										"Size": {
+											"UDim2": [
+												[
+													1,
+													0
+												],
+												[
+													1,
+													0
+												]
+											]
+										},
+										"Image": "rbxassetid://81860678170233",
+										"ScaleType": "Stretch",
+										"ZIndex": 1
+									}
+								},
+								{
+									"name": "IconImage",
+									"className": "ImageLabel",
+									"properties": {
+										"BackgroundTransparency": 1,
+										"AnchorPoint": [
+											0.5,
+											0.5
+										],
+										"Position": {
+											"UDim2": [
+												[
+													0.5,
+													0
+												],
+												[
+													0.47,
+													0
+												]
+											]
+										},
+										"Size": {
+											"UDim2": [
+												[
+													0.78,
+													0
+												],
+												[
+													0.4,
+													0
+												]
+											]
+										},
+										"ScaleType": "Fit",
+										"Image": "",
+										"ZIndex": 2
+									}
+								},
+								{
+									"name": "NameLabel",
+									"className": "TextLabel",
+									"properties": {
+										"BackgroundTransparency": 1,
+										"FontFace": {
+											"Font": {
+												"family": "rbxasset://fonts/families/GothamSSm.json",
+												"weight": "Heavy",
+												"style": "Normal"
+											}
+										},
+										"TextScaled": true,
+										"TextWrapped": true,
+										"TextColor3": [
+											0.16470588235294117,
+											0.09803921568627451,
+											0.06274509803921569
+										],
+										"Text": "",
+										"AnchorPoint": [
+											0.5,
+											0.5
+										],
+										"Position": {
+											"UDim2": [
+												[
+													0.5,
+													0
+												],
+												[
+													0.098,
+													0
+												]
+											]
+										},
+										"Size": {
+											"UDim2": [
+												[
+													0.5,
+													0
+												],
+												[
+													0.07,
+													0
+												]
+											]
+										},
+										"ZIndex": 3
+									},
+									"children": [
+										{
+											"name": "UITextSizeConstraint",
+											"className": "UITextSizeConstraint",
+											"properties": {
+												"MinTextSize": 8,
+												"MaxTextSize": 44
+											}
+										}
+									]
+								},
+								{
+									"name": "KindLabel",
+									"className": "TextLabel",
+									"properties": {
+										"BackgroundTransparency": 1,
+										"FontFace": {
+											"Font": {
+												"family": "rbxasset://fonts/families/GothamSSm.json",
+												"weight": "Heavy",
+												"style": "Normal"
+											}
+										},
+										"TextScaled": true,
+										"TextWrapped": true,
+										"TextColor3": [
+											1,
+											0.8941176470588236,
+											0.6039215686274509
+										],
+										"Text": "",
+										"AnchorPoint": [
+											0.5,
+											0.5
+										],
+										"Position": {
+											"UDim2": [
+												[
+													0.5,
+													0
+												],
+												[
+													0.71,
+													0
+												]
+											]
+										},
+										"Size": {
+											"UDim2": [
+												[
+													0.84,
+													0
+												],
+												[
+													0.065,
+													0
+												]
+											]
+										},
+										"TextStrokeTransparency": 0,
+										"TextStrokeColor3": [
+											0.16470588235294117,
+											0.09803921568627451,
+											0.06274509803921569
+										],
+										"ZIndex": 3
+									},
+									"children": [
+										{
+											"name": "UITextSizeConstraint",
+											"className": "UITextSizeConstraint",
+											"properties": {
+												"MinTextSize": 8,
+												"MaxTextSize": 32
+											}
+										}
+									]
+								},
+								{
+									"name": "DescLabel",
+									"className": "TextLabel",
+									"properties": {
+										"BackgroundTransparency": 1,
+										"FontFace": {
+											"Font": {
+												"family": "rbxasset://fonts/families/GothamSSm.json",
+												"weight": "Bold",
+												"style": "Normal"
+											}
+										},
+										"TextScaled": true,
+										"TextWrapped": true,
+										"TextColor3": [
+											0.16470588235294117,
+											0.09803921568627451,
+											0.06274509803921569
+										],
+										"Text": "",
+										"AnchorPoint": [
+											0.5,
+											0.5
+										],
+										"Position": {
+											"UDim2": [
+												[
+													0.5,
+													0
+												],
+												[
+													0.868,
+													0
+												]
+											]
+										},
+										"Size": {
+											"UDim2": [
+												[
+													0.8,
+													0
+												],
+												[
+													0.14,
+													0
+												]
+											]
+										},
+										"ZIndex": 3
+									},
+									"children": [
+										{
+											"name": "UITextSizeConstraint",
+											"className": "UITextSizeConstraint",
+											"properties": {
+												"MinTextSize": 8,
+												"MaxTextSize": 20
+											}
+										}
+									]
+								}
+							]
+						}
+					]
+				},
+				{
+					"name": "PickWaitingLabel",
+					"className": "TextLabel",
+					"properties": {
+						"BackgroundTransparency": 1,
+						"FontFace": {
+							"Font": {
+								"family": "rbxasset://fonts/families/GothamSSm.json",
+								"weight": "Heavy",
+								"style": "Normal"
+							}
+						},
+						"TextScaled": true,
+						"TextWrapped": true,
+						"TextColor3": [
+							1,
+							0.8941176470588236,
+							0.6039215686274509
+						],
+						"Text": "",
+						"Position": {
+							"UDim2": [
+								[
+									0.1,
+									0
+								],
+								[
+									0.9,
+									0
+								]
+							]
+						},
+						"Size": {
+							"UDim2": [
+								[
+									0.8,
+									0
+								],
+								[
+									0.07,
+									0
+								]
+							]
+						},
+						"Visible": false
+					},
+					"children": [
+						{
+							"name": "UITextSizeConstraint",
+							"className": "UITextSizeConstraint",
+							"properties": {
+								"MinTextSize": 8,
+								"MaxTextSize": 28
+							}
+						}
+					]
+				}
+			]
+		}
+	]
+}

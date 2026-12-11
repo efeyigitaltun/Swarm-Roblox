@@ -24,9 +24,15 @@ Kod, ekranları **adla** bulur. Yerleşim, boyut, renk, font, görsel ve animasy
 | --- | --- | --- |
 | `XpBarFrame` | GuiObject | çerçeve |
 | `XpBarFrame/XpFillFrame` | GuiObject | genişlik = takım XP oranı |
-| `LevelLabel` | TextLabel | "Seviye 3" |
+| `LevelLabel` | TextLabel | "3 lvl" |
 | `WaitingLabel` | TextLabel | kart seçtikten sonra "Diğer oyuncular seçiyor..." (görünürlüğü kodda) |
 | `TeamWaitLabel` | TextLabel | run başında diğer oyuncular beklenirken |
+
+İsteğe bağlı (varsa kod kullanır):
+
+- `HealthBarFrame/HealthFillFrame` genişliği ve `HealthLabel` ("140 / 200") yerel karakterin canından.
+- `RootFrame > UIScale`: ScreenGui'nin `DesignHeight` niteliği (PC tasarımı 1080) varsa tasarım ekran yüksekliğine ölçeklenir. Ekran `PhoneMaxHeight` (500) ve altındaysa telefon yerleşimi: parçaların `PhonePosition`, `PhoneSize`, `PhoneAnchorPoint`, `PhoneTextSize`, `PhoneVisible` nitelikleri uygulanır ve ölçek `PhoneDesignHeight`a (390) göre hesaplanır.
+- Henüz veri bağlanmayanlar (sadece görsel): `TimerFrame/TimerLabel`, `WeaponSlot_1..6` (`WeaponIcon`, `SlotLevelLabel`), `SoulAbilitiesFrame` (`PassiveFrame`, `UltiButton`, `SkillButton`, `KeyBadge`). Silah slotu içindeki seviye yazısının adı `SlotLevelLabel`; `LevelLabel` adı HUD'da tek olmalı.
 
 ### CardPickGui (seviye atlayınca açılır)
 
@@ -45,6 +51,9 @@ Kart sayısı `Config/Progression` `CardOptions` kadardır, şu an 3.
 İsteğe bağlı nadirlik gösterimi:
 - Kartta `RarityStroke` adlı bir `UIStroke` varsa, kod onu nadirlik rengine boyar.
 - Kod ayrıca karta `Rarity` niteliğini yazar (`Common`, `Rare`, `Epic`, `Legendary`, `Mythic`). Kendi renk veya çerçevenizi bu niteliğe göre seçebilirsiniz.
+- Kartta `FrameImage` adlı bir `ImageLabel` varsa, kod ona nadirliğe göre kart çerçevesini koyar (`Config/CardImages` `Frames`).
+- Ekranda `PickWaitingLabel` varsa, kart seçildikten sonra "Diğer oyuncular seçiyor..." yazısıyla görünür; seçilmeyen kartların `FrameImage`/`IconImage` görselleri soluklaşır.
+- Kartta `IconImage` adlı bir `ImageLabel` varsa, silah kartlarında silahın ikonunu koyar (`Config/CardImages` `WeaponIcons`); ikon yoksa ya da pasif kartsa gizler.
 
 ### NoticeGui (her zaman açık)
 
@@ -193,6 +202,8 @@ Düğümün `State` niteliği `Owned` / `Available` / `Locked`; şablon kullanı
 | `SpectateFrame/WatchingLabel` | TextLabel | izlenen oyuncu |
 | `SpectateFrame/PrevButton`, `NextButton` | GuiButton | izlenen oyuncuyu değiştirir |
 | `SpectateFrame/ReviveButton` | GuiButton | diriltme: taş varsa "Diril (2 taş)", yoksa "Diriltme taşı al" (satın alma penceresi; alınan taş hemen kullanılır). TextButton ise yazıyı kod koyar |
+
+İsteğe bağlı: `RewardGoldLabel` (bu run'da kazanılan altın, "+19"), `RewardTitleLabel` ("ÖDÜL"). Ölünce ekran gri olur (kod Lighting'e bir `ColorCorrectionEffect` koyar, şablon gerekmez). Ölçek/telefon yerleşimi HudGui ile aynı (`RootFrame > UIScale`, `Phone*` nitelikleri).
 
 ### PartyGui (sadece lobide açık)
 
