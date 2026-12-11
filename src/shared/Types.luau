@@ -231,6 +231,10 @@ export type WaveSetConfig = {
 	Id: string, -- "waves_test"
 	Waves: { Wave },
 	Bosses: { BossSpawn }?, -- Time'a göre artan sırada; yoksa run boss'suz (sonsuz) sürer
+	-- Dakikaya göre mob güçlenmesi (bosslar hariç). Can: doğuşta ×(1 + HealthPerMinute × dakika), sonra sabit.
+	-- Hasar: vuruş anında ×(1 + DamagePerMinute × dakika). Zorluk ve oyuncu sayısı çarpanlarına eklenir (çarpılır).
+	HealthPerMinute: number?,
+	DamagePerMinute: number?,
 }
 
 -- Run sonu özeti (sunucu -> istemci, RunEnded). Altın oyuncuya özel: öldüğü ana kadar kazandığı.

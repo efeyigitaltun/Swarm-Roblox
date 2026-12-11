@@ -10,6 +10,9 @@ local Types = require(script.Parent.Parent.Parent.Types)
 
 local config: Types.WaveSetConfig = {
 	Id = "waves_test",
+	-- Dakikaya göre mob güçlenmesi: 10. dakikada can ×2, hasar ×1.5 (bosslar hariç).
+	HealthPerMinute = 0.10,
+	DamagePerMinute = 0.05,
 	Bosses = {
 		{ Time = 300, BossId = "boss_stone_golem" }, -- ara boss
 		{ Time = 600, BossId = "boss_ancient_golem" }, -- ana boss (ölünce run kazanılır)
