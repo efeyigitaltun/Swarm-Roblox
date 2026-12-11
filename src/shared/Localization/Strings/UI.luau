@@ -1,43 +1,6 @@
 --!strict
--- Görünen metinler: anahtar -> İngilizce metin (oyunun dili İngilizce). Kod metni gömmez, anahtarla buradan okur.
--- İleride Roblox LocalizationTable'a taşınacak; anahtarlar aynı kalır.
--- Format: Tip.Ad.Alan (Weapon.Kunai.Name). {0}, {1} yer tutucuları Text.Format ile doldurulur.
-local strings: { [string]: string } = {
-	-- Silahlar
-	["Weapon.Kunai.Name"] = "Kunai",
-	["Weapon.Kunai.Desc"] = "Throws kunai at the nearest enemy.",
-	["Weapon.KunaiStorm.Name"] = "Kunai Storm",
-	["Weapon.KunaiStorm.Desc"] = "Rains kunai in every direction around you.",
-	["Weapon.SpiritPulse.Name"] = "Spirit Pulse",
-	["Weapon.SpiritPulse.Desc"] = "Releases a wave of spirit energy that hits all nearby enemies.",
-	-- Soul'lar
-	["Soul.CrowNinja.Name"] = "Crow Ninja",
-	["Soul.CrowNinja.Desc"] = "Fast and precise. Ability: a storm of feathers around you.",
-	-- Pasif kartlar
-	["Passive.SwiftFeet.Name"] = "Swift Feet",
-	["Passive.SwiftFeet.Desc"] = "Increases movement and attack speed.",
-	["Passive.SharpMind.Name"] = "Sharp Mind",
-	["Passive.SharpMind.Desc"] = "Increases all damage.",
-	-- Bosslar
-	["Boss.StoneGolem.Name"] = "Stone Golem",
-	["Boss.AncientGolem.Name"] = "Ancient Golem",
-	-- Zorluk modları
-	["Difficulty.Easy.Name"] = "Easy",
-	["Difficulty.Normal.Name"] = "Normal",
-	["Difficulty.Hard.Name"] = "Hard",
-	["Difficulty.Insane.Name"] = "Insane",
-	-- Nadirlik
-	["Rarity.Common"] = "Common",
-	["Rarity.Rare"] = "Rare",
-	["Rarity.Epic"] = "Epic",
-	["Rarity.Legendary"] = "Legendary",
-	["Rarity.Mythic"] = "Mythic",
-	-- Kart türleri
-	["Card.NewWeapon"] = "New weapon",
-	["Card.UpgradeWeapon"] = "Level {0}",
-	["Card.Evolve"] = "EVOLUTION",
-	["Card.Passive"] = "Level {0}",
-	-- Arayüz
+-- Arayüz metinleri (UI.*) ve banner adları (Gacha.*).
+return {
 	["UI.Hud.Level"] = "Level {0}",
 	["UI.Hud.Gold"] = "Gold: {0}",
 	["UI.CardPick.Title"] = "Level up! Choose a card",
@@ -110,6 +73,4 @@ local strings: { [string]: string } = {
 	["UI.Data.LoadFailed"] = "Your profile couldn't be loaded. Please rejoin.",
 	["UI.Data.SessionEnded"] = "Your profile was opened on another server.",
 	["UI.Data.NewerVersion"] = "The game was updated. Please rejoin.",
-}
-
-return strings
+} :: { [string]: string }
