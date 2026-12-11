@@ -295,7 +295,9 @@ export type GachaBanner = {
 	-- hesaplanır ve UI'a o yüzdeler gider (Progression/Gacha.Odds).
 	RarityWeights: { [Rarity]: number },
 	Pity: { GachaPity },
-	TicketCost: number, -- roll başına bilet (biletler Robux ürünleriyle ya da ödülle gelir)
+	-- Roll başına bilet. Biletler Robux ile satıldığı için biletle roll "ücretli rastgele ürün"dür:
+	-- PolicyService kısıtlı oyuncuda kapalıdır (ComplianceService).
+	TicketCost: number,
 	GoldCost: number?, -- roll başına altın; nil = altınla roll yok
 	MultiCount: number, -- çoklu roll'da kaç roll (ör. 10)
 }

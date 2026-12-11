@@ -184,8 +184,9 @@ end
 
 local function placeholderGold(gui: ScreenGui)
 	label("GoldLabel", gui, {
+		-- Sağ üst köşe Roblox'un oyuncu listesinde; onun altında, ekranın sağ kenarında.
 		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.new(1, -8, 0, 6),
+		Position = UDim2.new(1, -8, 0.3, 0),
 		Size = UDim2.fromOffset(130, 26),
 		BackgroundColor3 = PANEL,
 		BackgroundTransparency = 0.25,
