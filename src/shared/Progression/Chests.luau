@@ -24,6 +24,20 @@ function Chests.Order(): { string }
 	return ids
 end
 
+-- Chest'ten çıkan item'ın oranları (nadirlik chest'in nadirliğidir; item eşit şansla, Equipment.NewItem).
+function Chests.ItemOdds(): Odds
+	local ids = {}
+	for id in Config.Items do
+		table.insert(ids, id)
+	end
+	table.sort(ids)
+	local list = {}
+	for _, id in ids do
+		table.insert(list, { Id = id, Percent = 100 / #ids })
+	end
+	return list
+end
+
 -- Her chest tipinin yüzdesi (toplam 100).
 function Chests.Odds(): Odds
 	local total = 0
@@ -32,7 +46,10 @@ function Chests.Odds(): Odds
 	end
 	local list = {}
 	for _, id in Chests.Order() do
-		table.insert(list, { Id = id, Percent = Config.Chests.Types[id].Weight / total * 100 })
+		local weight = Config.Chests.Types[id].Weight
+		if weight > 0 then
+			table.insert(list, { Id = id, Percent = weight / total * 100 })
+		end
 	end
 	return list
 end

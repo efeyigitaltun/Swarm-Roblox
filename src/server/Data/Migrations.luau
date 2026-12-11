@@ -67,6 +67,21 @@ local Migrations: { [number]: Step } = {
 			profile.Equipment = {}
 		end
 	end,
+	-- v8 -> v9: pasif ağaç.
+	[8] = function(profile)
+		if type(profile.TreeNodes) ~= "table" then
+			profile.TreeNodes = {}
+		end
+	end,
+	-- v9 -> v10: diriltme taşı ve mağaza alım sayıları.
+	[9] = function(profile)
+		if type(profile.Purchases) ~= "table" then
+			profile.Purchases = {}
+		end
+		if type(profile.ReviveStones) ~= "number" then
+			profile.ReviveStones = 0
+		end
+	end,
 }
 
 -- Profili yerinde günceller. steps/target sadece test içindir (varsayılan: gerçek adımlar ve

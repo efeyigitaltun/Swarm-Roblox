@@ -23,6 +23,7 @@ local Gacha = require(ReplicatedStorage.Shared.Progression.Gacha)
 local ProgressionService = require(ServerScriptService.Server.Services.ProgressionService)
 local Analytics = require(ServerScriptService.Server.Core.Analytics)
 local SecurityService = require(ServerScriptService.Server.Services.SecurityService)
+local ShopService = require(ServerScriptService.Server.Services.ShopService)
 local DataService = require(ServerScriptService.Server.Services.DataService)
 local PartyService = require(ServerScriptService.Server.Services.PartyService)
 local LobbyService = require(ServerScriptService.Server.Services.LobbyService)
@@ -181,6 +182,56 @@ command.OnInvoke = function(action: string, amount: number?, extra: any?): any
 			DataService:PublishCurrency(player)
 		end
 		return data
+	elseif action == "receipt" then
+		-- ("receipt", makbuz no, ürün Key'i): ilk oyuncu için sahte makbuz işler. Ürünün ProductId'si 0 ise
+		-- test süresince geçici bir ID verilir. Döner: karar adı.
+		local player = game:GetService("Players"):GetPlayers()[1]
+		for index, product in Config.Shop.Products do
+			if product.Key == extra and player then
+				local original = product.ProductId
+				if original == 0 then
+					product.ProductId = 990000 + index
+				end
+				local decision = ShopService:ProcessReceipt({
+					PlayerId = player.UserId,
+					ProductId = product.ProductId,
+					PurchaseId = tostring(amount),
+					CurrencySpent = 0,
+				})
+				product.ProductId = original
+				return decision.Name
+			end
+		end
+		return "bilinmeyen ürün"
+	elseif action == "pass" then
+		-- ("pass", 1/0, pass Key'i): ilk oyuncuya Game Pass sahipliğini test için verir/alır
+		local player = game:GetService("Players"):GetPlayers()[1]
+		if player then
+			ShopService:SetPassOwned(player, extra, amount == 1)
+		end
+		return player and player:GetAttributes()
+	elseif action == "shopcan" then
+		-- ("shopcan", nil, Key): ürün/pass ID'si olsaydı istenebilir miydi? (nil = evet)
+		local player = game:GetService("Players"):GetPlayers()[1]
+		for _, product in Config.Shop.Products do
+			if product.Key == extra then
+				local original = product.ProductId
+				product.ProductId = if original == 0 then 1 else original
+				local notice = ShopService:CanBuy(player, product)
+				product.ProductId = original
+				return notice or "ok"
+			end
+		end
+		for _, pass in Config.Shop.GamePasses do
+			if pass.Key == extra then
+				local original = pass.GamePassId
+				pass.GamePassId = if original == 0 then 1 else original
+				local notice = ShopService:CanBuyPass(player, pass)
+				pass.GamePassId = original
+				return notice or "ok"
+			end
+		end
+		return "bilinmeyen"
 	elseif action == "tickets" then
 		-- ("tickets", n): ilk oyuncuya n roll bileti
 		local player = game:GetService("Players"):GetPlayers()[1]
@@ -354,6 +405,7 @@ command.OnInvoke = function(action: string, amount: number?, extra: any?): any
 			Cards = StatService:GetSource(player, "Cards"),
 			Equipment = StatService:GetSource(player, "Equipment"),
 			Soul = StatService:GetSource(player, "Soul"),
+			Tree = StatService:GetSource(player, "Tree"),
 			WalkSpeed = humanoid and humanoid.WalkSpeed,
 			MaxHealth = humanoid and humanoid.MaxHealth,
 		}
