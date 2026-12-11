@@ -322,6 +322,35 @@ export type ChestSettings = {
 	FirstRoundChest: string, -- ilk raundu tamamlayamayana verilen garanti chest tipi
 }
 
+-- Ekipman (Config/Items, Config/Equipment).
+export type EquipmentSlot = "Head" | "Body" | "Hands" | "Feet" | "Ring" | "Amulet"
+export type ItemConfig = {
+	Id: string, -- "item_ring_fox_ring"; kayıtta bu tutulur, asla değişmez
+	Slot: EquipmentSlot,
+	DisplayNameKey: string,
+	IconAssetId: string,
+	StatPool: { StatName }, -- çıkabilecek statlar; nadirlik kaç tanesinin seçileceğini belirler
+}
+export type StatRange = { Min: number, Max: number }
+export type EquipmentSettings = {
+	Slots: { EquipmentSlot },
+	StatsPerRarity: { [Rarity]: number },
+	RarityPower: { [Rarity]: number },
+	StatRanges: { [StatName]: StatRange }, -- Sıradan, Seviye 1 aralığı
+	LevelPower: number, -- seviye başına taban değere eklenen oran
+	MaxLevel: number,
+	UpgradeCost: { Base: number, Growth: number, Rarity: { [Rarity]: number } },
+	SellGold: { [Rarity]: number },
+	SellRefund: number, -- yükseltmeye harcanan altının satışta geri dönen oranı
+}
+-- Profildeki item (kısa format). Seed hem statların tohumu hem item'ın kimliğidir (profilde tekil).
+export type Item = {
+	Id: string,
+	Rarity: Rarity,
+	Level: number,
+	Seed: number,
+}
+
 export type AccountSettings = {
 	StartingWeapons: { string }, -- yeni hesabın sahip olduğu silahlar (evrim olmayan)
 	StartingEquippedWeapon: string, -- run'a bununla girilir; StartingWeapons içinde olmalı

@@ -8,6 +8,7 @@ local CONTROLLER_ORDER = {
 	"PartyController",
 	"GachaController",
 	"SoulController",
+	"EquipmentController",
 	"RunController",
 	"MobRenderer",
 	"ProjectileRenderer",

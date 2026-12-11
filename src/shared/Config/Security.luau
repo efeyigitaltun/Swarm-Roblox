@@ -11,6 +11,7 @@ local settings: Types.SecuritySettings = {
 		ReviveRequest = { Rate = 1, Burst = 2 }, -- diriltme (şimdilik test düğmesi)
 		RollRequest = { Rate = 2, Burst = 4 }, -- Soul roll (çoklu roll tek istek)
 		SoulRequest = { Rate = 4, Burst = 8 }, -- Soul kuşanma / slottan çıkarma / güçlendirme
+		EquipmentRequest = { Rate = 8, Burst = 16 }, -- chest açma, ekipman kuşanma / yükseltme / satma
 	},
 	ViolationWindow = 60,
 	KickAfterViolations = 300,

@@ -18,6 +18,7 @@ local SERVICE_ORDER = {
 	"SwarmService",
 	"StatService", -- SwarmService'e stat sağlayıcısını kurar
 	"SoulService", -- StatService'ten sonra: kuşanılan Soul'un statı ve run'daki yeteneği
+	"EquipmentService", -- StatService'ten sonra: kuşanılan ekipmanın statları
 	"ProgressionService", -- SwarmService'ten sonra: XP ve stat bağlantılarını ona kurar
 	"MatchService", -- run sunucusu: run'ı başlatır
 	"PartyService", -- lobi: parti davetleri (LobbyService'ten önce)
