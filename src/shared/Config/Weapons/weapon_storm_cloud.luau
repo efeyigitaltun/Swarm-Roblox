@@ -1,6 +1,7 @@
 --!strict
 -- F1-4 evrimi Storm Cloud: weapon_thunderbolt 5. seviyeye gelince buna dönüşür (Ekin'in tarifi).
--- Seviye kadar bulut çıkarır (L1: 1, her seviye +1, L5: 5). Bulutlar oyuncunun çevresinde dolaşır ve
+-- Sıra (Efe'nin #31 modeli): thunderbolt 5 -> evrim -> 6 ... 10. Levels[1] evrim anı (1 bulut), Levels[2..6]
+-- = seviye 6-10. Her seviye bir bulut daha ekler: evrim anı 1 bulut, 10. seviyede 6 bulut. Bulutlar oyuncunun çevresinde dolaşır ve
 -- altlarındaki rastgele düşmanlara Thunderbolt'un zincirleme yıldırımını düşürür.
 -- Evrimden sonra 5 seviye daha alır. IsEvolution = true olduğu için kart havuzunda çıkmaz.
 -- Değerler başlangıç değeridir, dengeyi Kişi 2 ayarlar.
@@ -14,7 +15,7 @@ local config: Types.WeaponConfig = {
 	IconAssetId = "rbxassetid://0",
 	IsStarter = false,
 	IsEvolution = true,
-	MaxLevel = 5,
+	MaxLevel = 6,
 	Levels = {
 		{
 			Damage = 14,
@@ -70,6 +71,18 @@ local config: Types.WeaponConfig = {
 			Projectiles = 5, -- bulut sayısı
 			Range = 9, -- bulutun altındaki yıldırım alanı
 			StrikeInterval = 2.0,
+			Chains = 5,
+			ChainRange = 12,
+			ChainDamageMultiplier = 0.92,
+			WanderRadius = 25,
+			CloudSpeed = 8,
+		},
+		{
+			Damage = 16,
+			Cooldown = 0.1, -- bulut güncelleme aralığı; asıl saldırı hızı StrikeInterval
+			Projectiles = 6, -- bulut sayısı
+			Range = 9, -- bulutun altındaki yıldırım alanı
+			StrikeInterval = 2.2,
 			Chains = 5,
 			ChainRange = 12,
 			ChainDamageMultiplier = 0.92,
