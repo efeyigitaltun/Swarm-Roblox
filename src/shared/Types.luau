@@ -644,7 +644,6 @@ export type ProgressionSettings = {
 	-- Bir silahın ulaşabileceği en yüksek seviye. Evrimin 1. seviyesi numara almaz; evrimler tek seviyelidir
 	-- (MaxLevel = 1), yani evrimden sonra seviye yoktur.
 	WeaponMaxLevel: number,
-	MaxPassives: number, -- run'da aynı anda taşınabilecek pasif kart
 	MaxOrbs: number, -- yerdeki en fazla XP orb'u (dolunca değer var olan orb'a eklenir)
 	-- Kart nadirliği: taban ağırlıklar ve nadirliğin pasif kart bonusuna çarpanı
 	RarityWeights: { [Rarity]: number },
