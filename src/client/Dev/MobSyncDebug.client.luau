@@ -16,6 +16,7 @@ local PartyController = require(script.Parent.Parent.Controllers.PartyController
 local RunController = require(script.Parent.Parent.Controllers.RunController)
 local UIController = require(script.Parent.Parent.Controllers.UIController)
 local GachaController = require(script.Parent.Parent.Controllers.GachaController)
+local SoulController = require(script.Parent.Parent.Controllers.SoulController)
 local ProjectileRenderer = require(script.Parent.Parent.Controllers.ProjectileRenderer)
 
 local command = Instance.new("BindableFunction")
@@ -35,6 +36,8 @@ command.OnInvoke = function(action: string, ...: any): any
 		return UIController:GetState()
 	elseif action == "gacha" then
 		return GachaController:GetState()
+	elseif action == "souls" then
+		return SoulController:GetState()
 	elseif action == "run" then
 		return RunController:GetState()
 	elseif action == "party" then

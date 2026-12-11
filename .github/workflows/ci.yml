@@ -11,8 +11,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # Kurulum GitHub'dan indirir; kimliksiz istekler ara sıra reddediliyor (hız sınırı / geçici ağ hatası).
-      # Bu yüzden token veriyoruz ve 3 kez deniyoruz (aralarda bekleyerek).
+      # Kurulum betiği GitHub API'sine gider; kimliksiz istekler sınıra takılıp 403 alabiliyor.
+      # Betik GITHUB_PAT varsa onunla istek atar. Geçici ağ hatalarına karşı 3 kez denenir.
       - name: Rokit kur
         run: |
           for attempt in 1 2 3; do
@@ -27,7 +27,7 @@ jobs:
           done
           echo "$HOME/.rokit/bin" >> "$GITHUB_PATH"
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Araçları kur
         run: |
