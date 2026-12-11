@@ -3,7 +3,7 @@
 -- Shuriken'ler Duration saniye boyunca sınırsız seker (Bounces = -1); yine de aynı mobu iki kez vurmaz.
 -- MaxActive = slot sayısı: her shuriken bir slotu Duration boyunca doldurur, slot boşalmadan o slottan
 -- yenisi atılmaz; ekranda en fazla MaxActive Barrage shuriken'i olur. Cooldown = Duration / MaxActive
--- olduğu için slotlar kaydırmalı atılır (3 slotta 1 sn arayla). Saldırı hızı statı bu sınırı delemez
+-- olduğu için slotlar kaydırmalı atılır (2 slotta 1.5 sn arayla). Saldırı hızı statı bu sınırı delemez
 -- (bkz. _ShurikenFire).
 -- Sıra (Efe'nin #31 modeli): shuriken 5 -> evrim -> 6 ... 10. Levels[1] evrim anı, Levels[2..6] = seviye 6-10.
 -- Evrimden sonra 5 seviye daha alır. IsEvolution = true olduğu için kart havuzunda çıkmaz.
