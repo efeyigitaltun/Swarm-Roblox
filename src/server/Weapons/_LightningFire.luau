@@ -7,21 +7,35 @@
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local WeaponBase = require(ServerScriptService.Server.Core.WeaponBase)
+local Types = require(game:GetService("ReplicatedStorage").Shared.Types)
 
-local STRIKE_EFFECT_RADIUS = 2 -- görsel boyut (denge değeri değil)
+local STRIKE_EFFECT_RADIUS = 3 -- görsel boyut (denge değeri değil)
 
 local rng = Random.new()
 local found = {} -- FindMobsInRadius sonuç tablosu (tekrar kullanılır)
 local hitUids = {} -- bu yıldırımın vurduğu mob Uid'leri (tekrar kullanılır)
 
-local function strike(weapon: WeaponBase.Weapon, ctx, level, origin: Vector3, radius: number): boolean
-	local count = ctx.FindMobsInRadius(origin, radius, found)
-	if count == 0 then
-		return false
-	end
-	local mob = found[rng:NextInteger(1, count)]
-	for k = 1, count do
-		found[k] = nil :: any
+-- first verilirse (canlıysa) yıldırım önce ona düşer; yoksa origin çevresindeki radius içinde rastgele moba.
+local function strike(
+	weapon: WeaponBase.Weapon,
+	ctx,
+	level,
+	origin: Vector3,
+	radius: number,
+	first: Types.Mob?
+): boolean
+	local mob: Types.Mob
+	if first and first.Alive then
+		mob = first
+	else
+		local count = ctx.FindMobsInRadius(origin, radius, found)
+		if count == 0 then
+			return false
+		end
+		mob = found[rng:NextInteger(1, count)]
+		for k = 1, count do
+			found[k] = nil :: any
+		end
 	end
 
 	table.clear(hitUids)
