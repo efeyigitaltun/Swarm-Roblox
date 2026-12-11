@@ -200,6 +200,7 @@ Düğümün `State` niteliği `Owned` / `Available` / `Locked`; şablon kullanı
 | `ResultFrame/ResultTitleLabel` | TextLabel | "Zafer!" / "Takım düştü"; rengini kod verir |
 | `ResultFrame/ResultStatsLabel` | TextLabel | zorluk, süre, öldürme, seviye, altın, açılan mod (6 satıra kadar) |
 | `ResultFrame/ReturnLabel` | TextLabel | lobiye dönüş geri sayımı |
+| `ResultFrame/ReturnButton` | GuiButton | "Lobiye dön": beklemeden döner (basılmazsa geri sayım bitince otomatik) |
 | `SpectateFrame` | GuiObject | ölünce görünür |
 | `SpectateFrame/DeadLabel` | TextLabel | "Düştün! Takımını izliyorsun" |
 | `SpectateFrame/WatchingLabel` | TextLabel | izlenen oyuncu |

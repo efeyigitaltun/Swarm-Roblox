@@ -13,6 +13,7 @@ local Types = require(script.Parent.Parent.Types)
 local settings: Types.EndlessSettings = {
 	Enabled = true,
 	WaveSet = "waves_endless", -- Config/Waves: Endless Night'ın mob tablosu (zamanlar Endless başından)
+	XpScale = 0, -- Endless Night'ta XP çarpanı: 0 = XP yok (seviye atlanmaz, kart çıkmaz)
 	WaveLength = 30, -- sn
 	CheckpointEvery = 10, -- dalga
 	MultiplierPerCheckpoint = 0.25, -- checkpoint başına ödül çarpanı artışı (1 -> 1.25 -> 1.5 ...)

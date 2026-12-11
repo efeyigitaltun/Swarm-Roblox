@@ -199,7 +199,7 @@ local function focusPosition(): Vector3?
 	return camera and camera.Focus.Position
 end
 
--- En yakın renderCap mobu seçer, gerisini bırakır.
+-- En yakın renderCap mobu seçer (bosslar her zaman), gerisini bırakır.
 local function refreshSelection(focus: Vector3)
 	local n = 0
 	for _, mob in MobSyncController:GetMobs() do
@@ -208,7 +208,8 @@ local function refreshSelection(focus: Vector3)
 			candidates[n] = mob
 			local p = mob.Position
 			local dx, dz = p.X - focus.X, p.Z - focus.Z
-			distanceOf[mob] = dx * dx + dz * dz
+			-- Bosslar uzakta da her zaman çizilir (sıranın başına).
+			distanceOf[mob] = if Config.Bosses[mob.TypeId] then -1 else dx * dx + dz * dz
 		end
 	end
 	for i = n + 1, #candidates do
