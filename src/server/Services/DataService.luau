@@ -160,6 +160,29 @@ function DataService.Save(_self: typeof(DataService), player: Player)
 	end
 end
 
+-- Profili hemen kaydettirir ve isSaved(LastSavedData) true olana kadar bekler (satın alma onayı).
+-- Oturum biterse false döner. ProfileStore belgelerindeki Developer Product deseni.
+function DataService.SaveConfirmed(_self: typeof(DataService), player: Player, isSaved: (any) -> boolean): boolean
+	local profile = profiles[player]
+	while profile and profile:IsActive() do
+		if isSaved(profile.LastSavedData) then
+			return true
+		end
+		local lastSaved = profile.LastSavedData
+		profile:Save()
+		if profile.LastSavedData == lastSaved then
+			profile.OnAfterSave:Wait()
+		end
+		if isSaved(profile.LastSavedData) then
+			return true
+		end
+		if profile:IsActive() then
+			task.wait(10)
+		end
+	end
+	return false
+end
+
 -- Profil son başarılı kayıttaki hali (satın alma onayı için: PurchaseGranted ancak bu
 -- tabloda görünce dönülür).
 function DataService.GetLastSavedData(_self: typeof(DataService), player: Player): Schema.Profile?

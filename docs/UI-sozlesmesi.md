@@ -74,6 +74,7 @@ Soul roll ekranı. Oranlar Config'ten hesaplanıp `OddsLabel`'a yazılır (Roblo
 | `GachaFrame/RollGoldButton` | GuiButton | 1 roll, altın |
 | `GachaFrame/ResultLabel` | TextLabel | son roll'un sonucu |
 | `GachaFrame/CloseButton` | GuiButton | kapatır |
+| `GachaFrame/AutoRollButton` | GuiButton | otomatik roll aç/kapat; sadece "Otomatik Roll" Game Pass'i olana görünür |
 
 ### SoulGui (sadece lobide açık)
 
@@ -130,6 +131,51 @@ Envanter: açılmamış sandıklar, sandık açma, otomatik altına çevirme, 6 
 | `SellButton` | GuiButton | "Sat (15)"; kuşanılan item'da gizli |
 
 Satırın `Seed` ve `Rarity` nitelikleri tasarımda (ör. nadirlik rengi) kullanılabilir.
+
+### ShopGui (sadece lobide açık)
+
+Mağaza. Satırlar `Config/Shop`'tan koddan çizilir (önce ürünler, sonra Game Pass'ler); fiyat Roblox'tan okunur. Ücretli rastgele ürünlerin (roll bileti, Mitik sandık, otomatik roll) satırı PolicyService kısıtlı oyuncuda gizlenir.
+
+| Parça | Sınıf | Kod ne yapar |
+| --- | --- | --- |
+| `OpenButton` | GuiButton | ekranı açar/kapar |
+| `ShopFrame` | GuiObject | ana panel |
+| `ShopFrame/TitleLabel` | TextLabel | başlık |
+| `ShopFrame/StatusLabel` | TextLabel | "Diriltme taşı: 1" |
+| `ShopFrame/ListFrame` | GuiObject | satırların konduğu yer (ScrollingFrame + UIListLayout önerilir; satırlar LayoutOrder alır) |
+| `ShopFrame/CloseButton` | GuiButton | kapatır |
+
+İsteğe bağlı satır şablonu `ShopFrame/ListFrame/EntryTemplate` (GuiObject; gizlenir, her ürün için kopyalanır):
+
+| Parça | Sınıf | Kod ne yapar |
+| --- | --- | --- |
+| `NameLabel` | TextLabel | ürün adı |
+| `DescLabel` | TextLabel | açıklama; ücretli rastgele üründe oranlar da burada |
+| `BuyButton` | TextButton | "49 R$" / "Sahipsin" / "Kilitli" / "Yakında"; `Blocked` niteliği alınamıyorsa true |
+
+### TreeGui (sadece lobide açık)
+
+Pasif ağaç. Düğümler `Config/PassiveTree`'den koddan çizilir (Column/Row konumunda), önkoşullar çizgiyle bağlanır.
+
+| Parça | Sınıf | Kod ne yapar |
+| --- | --- | --- |
+| `OpenButton` | GuiButton | ekranı açar/kapar |
+| `TreeFrame` | GuiObject | ana panel |
+| `TreeFrame/TitleLabel` | TextLabel | başlık |
+| `TreeFrame/SlotsLabel` | TextLabel | "Silah yuvası: 3 · Ruh yuvası: 2" |
+| `TreeFrame/NodesFrame` | GuiObject | düğümlerin konduğu yer (ScrollingFrame önerilir) |
+| `TreeFrame/DetailLabel` | TextLabel | seçili düğümün etkisi ve önkoşulu |
+| `TreeFrame/UnlockButton` | GuiButton | "Aç (500 altın)" / "Açıldı" / "Kilitli" |
+| `TreeFrame/CloseButton` | GuiButton | kapatır |
+
+İsteğe bağlı düğüm şablonu `TreeFrame/NodesFrame/NodeTemplate` (GuiButton; gizlenir, her düğüm için kopyalanır):
+
+| Parça | Sınıf | Kod ne yapar |
+| --- | --- | --- |
+| `NameLabel` | TextLabel | düğüm adı |
+| `CostLabel` | TextLabel | "500 altın" |
+
+Düğümün `State` niteliği `Owned` / `Available` / `Locked`; şablon kullanılınca renkleri tasarım verir (kod sadece yer tutucuyu boyar).
 
 ### RunGui (sadece run'da açık)
 
