@@ -20,6 +20,19 @@ local Migrations: { [number]: Step } = {
 			profile.EquippedWeapon = "weapon_kunai"
 		end
 	end,
+	-- v2 -> v3: zorluk modu ilerlemesi (bitirilen modlar). Eski hesaplar hiçbir modu bitirmemiş sayılır.
+	[2] = function(profile)
+		if type(profile.ClearedDifficulties) ~= "table" then
+			profile.ClearedDifficulties = {}
+		end
+	end,
+	-- v3 -> v4: analitik onboarding adımı. Eski hesaplar 0'dan başlar (AnalyticsService zaten
+	-- daha önce kaydedilmiş adımları yok sayar).
+	[3] = function(profile)
+		if type(profile.OnboardingStep) ~= "number" then
+			profile.OnboardingStep = 0
+		end
+	end,
 }
 
 -- Profili yerinde günceller. steps/target sadece test içindir (varsayılan: gerçek adımlar ve

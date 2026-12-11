@@ -14,6 +14,7 @@ local OrbRenderer = require(script.Parent.Parent.Controllers.OrbRenderer)
 local MobSyncController = require(script.Parent.Parent.Controllers.MobSyncController)
 local PartyController = require(script.Parent.Parent.Controllers.PartyController)
 local RunController = require(script.Parent.Parent.Controllers.RunController)
+local UIController = require(script.Parent.Parent.Controllers.UIController)
 local ProjectileRenderer = require(script.Parent.Parent.Controllers.ProjectileRenderer)
 
 local command = Instance.new("BindableFunction")
@@ -29,6 +30,8 @@ command.OnInvoke = function(action: string, ...: any): any
 		return { Alive = MobSyncController:GetAliveCount(), Positions = positions }
 	elseif action == "stats" then
 		return MobSyncController:TakeStats()
+	elseif action == "hud" then
+		return UIController:GetState()
 	elseif action == "run" then
 		return RunController:GetState()
 	elseif action == "party" then

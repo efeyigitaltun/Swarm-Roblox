@@ -13,7 +13,7 @@ local Types = require(ReplicatedStorage.Shared.Types)
 
 local Schema = {}
 
-Schema.SCHEMA_VERSION = 2
+Schema.SCHEMA_VERSION = 4
 
 -- Item kısa formatı: ID + nadirlik + seviye + stat tohumu (statlar tohumdan yeniden üretilir).
 -- Profilde en fazla Config.Account.MaxItems item tutulur.
@@ -38,6 +38,8 @@ export type Profile = {
 	UnlockedSlots: { Weapon: number, Soul: number },
 	ProcessedPurchases: { [string]: boolean }, -- PurchaseId -> true (idempotent)
 	Pity: { [string]: number }, -- banner ID -> pity sayacı
+	ClearedDifficulties: { string }, -- zaferle bitirilen zorluk modu ID'leri (sıradakini açar)
+	OnboardingStep: number, -- analitik onboarding funnel'ında gönderilen son adım (Core/Analytics)
 }
 
 function Schema.Default(): Profile
@@ -55,6 +57,8 @@ function Schema.Default(): Profile
 		UnlockedSlots = { Weapon = 1, Soul = 1 },
 		ProcessedPurchases = {},
 		Pity = {},
+		ClearedDifficulties = {},
+		OnboardingStep = 0,
 	}
 end
 

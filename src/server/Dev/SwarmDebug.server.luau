@@ -20,6 +20,8 @@ end
 local Config = require(ReplicatedStorage.Shared.Config)
 local Types = require(ReplicatedStorage.Shared.Types)
 local ProgressionService = require(ServerScriptService.Server.Services.ProgressionService)
+local Analytics = require(ServerScriptService.Server.Core.Analytics)
+local SecurityService = require(ServerScriptService.Server.Services.SecurityService)
 local DataService = require(ServerScriptService.Server.Services.DataService)
 local PartyService = require(ServerScriptService.Server.Services.PartyService)
 local LobbyService = require(ServerScriptService.Server.Services.LobbyService)
@@ -177,6 +179,39 @@ command.OnInvoke = function(action: string, amount: number?, extra: any?): any
 			data.Gold += amount
 		end
 		return data
+	elseif action == "security" then
+		-- Hile koruması sayaçları; extra = "allowtp" ise ilk oyuncunun ışınlanmasına izin verir
+		-- (test kodu PivotTo'dan önce çağırır).
+		if extra == "allowtp" then
+			local player = game:GetService("Players"):GetPlayers()[1]
+			if player then
+				SecurityService:AllowTeleport(player)
+			end
+		end
+		return SecurityService:GetStats()
+	elseif action == "analytics" then
+		-- Son analitik olayları (Studio'da AnalyticsService kaydetmez; burada görülür). amount = son kaç olay.
+		local recent = Analytics.Recent
+		local shown = math.min(amount or #recent, #recent)
+		local out = {}
+		for i = #recent - shown + 1, #recent do
+			local e = recent[i]
+			local fields = {}
+			for _, value in e.Fields or {} do
+				table.insert(fields, value)
+			end
+			table.sort(fields)
+			table.insert(out, `{e.Kind} {e.Name} v={e.Value} [{table.concat(fields, ", ")}]`)
+		end
+		return table.concat(out, "\n")
+	elseif action == "cleared" then
+		-- ("cleared", nil, "Easy,Normal"): ilk oyuncunun bitirdiği zorluk modlarını ayarlar ("" = hiçbiri).
+		local player = game:GetService("Players"):GetPlayers()[1]
+		local data = player and DataService:GetData(player)
+		if data and type(extra) == "string" then
+			data.ClearedDifficulties = if extra == "" then {} else string.split(extra, ",")
+		end
+		return data and data.ClearedDifficulties
 	elseif action == "party" then
 		-- ("party", 0, { From = userId, Action = "Invite", Target = userId }): isteği o oyuncudan gelmiş gibi işler.
 		-- Studio'da tek gerçek oyuncu varken test için kullanılır (sahte oyuncu yaratılamaz).
@@ -206,6 +241,19 @@ command.OnInvoke = function(action: string, amount: number?, extra: any?): any
 			table.insert(list, `{boss.TypeId} {math.floor(boss.Health)}/{boss.MaxHealth} saldırı:{phase}`)
 		end
 		return table.concat(list, "; ")
+	elseif action == "revive" then
+		-- ("revive", 0, userId?): oyuncuyu dirilt (yetki kontrolü yok)
+		local player = if extra
+			then game:GetService("Players"):GetPlayerByUserId(extra)
+			else game:GetService("Players"):GetPlayers()[1]
+		if player then
+			MatchService:Revive(player)
+		end
+		return player and player:GetAttribute("OutOfRun")
+	elseif action == "rungold" then
+		-- Oyuncunun bu run'da şu ana kadar kazandığı altın
+		local player = game:GetService("Players"):GetPlayers()[1]
+		return player and MatchService:GetRunGold(player)
 	elseif action == "endrun" then
 		-- ("endrun", 0, "Victory" | "Defeat")
 		MatchService:EndRun(if extra == "Defeat" then "Defeat" else "Victory")

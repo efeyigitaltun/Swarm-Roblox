@@ -68,12 +68,16 @@ local statsProvider: StatsProvider? = nil
 local startingWeaponProvider: WeaponProvider? = nil
 -- Canlı bosslar (en fazla birkaç) ve istemciye son yayınlanan boss can oranı.
 local activeBosses: { Types.Mob } = {}
+-- Zorluk modu çarpanları (MatchService run başında kurar; varsayılan Normal = 1).
+local difficultyHealth, difficultyDamage = 1, 1
 local publishedBossHealth = -1
 local frozenRoots: { BasePart } = {}
--- Bu run'da ölen oyuncular: yeniden doğsalar bile run'dan çıkmışlardır (silah ateşlemez, mob
--- hedeflemez, kart almaz). Diriltme (F2-6) Revive ile geri alır. Run başlayınca/bitince sıfırlanır.
+-- Bu run'da ölen oyuncular: izleyicidir (silah ateşlemez, mob hedeflemez, kart almaz, yeniden
+-- doğmaz). Diriltme Revive ile geri alır. Run başlayınca/bitince sıfırlanır.
+-- İstemci için oyuncunun "OutOfRun" niteliği de yazılır (izleyici ekranı).
 local outOfRun: { [Player]: boolean } = {}
 local outCallbacks: { (player: Player) -> () } = {}
+local bossCallbacks: { (bossId: string) -> () } = {}
 local director: WaveDirector.WaveDirector? = nil
 local waveOf: { [Types.Mob]: number } = {}
 local runTime = 0
@@ -92,6 +96,13 @@ local groundY: { [Player]: number } = {}
 local perfTotal, perfMax, perfTicks = 0, 0, 0
 
 -- Yardımcılar --------------------------------------------------------------------------
+local function clearOut()
+	for player in outOfRun do
+		player:SetAttribute("OutOfRun", nil)
+	end
+	table.clear(outOfRun)
+end
+
 local function refreshPlayers()
 	table.clear(runPlayers)
 	table.clear(playerPositions)
@@ -198,7 +209,7 @@ local ctx: Types.Context = {
 		end
 		-- Tavan Config.StatRules'ta (StatService kırpar).
 		local reduction = math.max(getStats(player).DamageReduction or 0, 0)
-		humanoid:TakeDamage(baseDamage * (1 - reduction))
+		humanoid:TakeDamage(baseDamage * difficultyDamage * (1 - reduction))
 	end,
 	SpawnProjectile = function(spec, source)
 		local p = projectiles:Spawn(spec, source)
@@ -234,7 +245,7 @@ local function spawnFromWave(mobId: string, waveIndex: number): boolean
 	end
 	local anchor = runPlayers[random:NextInteger(1, #runPlayers)]
 	local config = Config.Mobs[mobId]
-	local health = config.MaxHealth * SCALING.MobHealth[playerCount()]
+	local health = config.MaxHealth * SCALING.MobHealth[playerCount()] * difficultyHealth
 	local mob = pool:Spawn(mobId, ringPosition(playerPositions[anchor]), health, runTime)
 	if mob == nil then
 		return false
@@ -260,7 +271,7 @@ local function spawnBoss(bossId: string): boolean
 	end
 	local anchor = runPlayers[random:NextInteger(1, #runPlayers)]
 	local config = BOSSES[bossId]
-	local health = config.MaxHealth * SCALING.BossHealth[playerCount()]
+	local health = config.MaxHealth * SCALING.BossHealth[playerCount()] * difficultyHealth
 	local boss = pool:Spawn(bossId, ringPosition(playerPositions[anchor]), health, runTime)
 	if boss == nil then
 		return false
@@ -268,6 +279,9 @@ local function spawnBoss(bossId: string): boolean
 	table.insert(activeBosses, boss)
 	MobReplicator.OnSpawn(boss)
 	print(`[Swarm] Boss geldi: {bossId} ({config.Kind})`)
+	for _, callback in bossCallbacks do
+		task.spawn(callback, bossId)
+	end
 	return true
 end
 
@@ -527,7 +541,7 @@ SwarmService.Context = ctx
 
 function SwarmService.StartRun(self: typeof(SwarmService), waveSetId: string?)
 	self:StopRun()
-	table.clear(outOfRun)
+	clearOut()
 	director = WaveDirector.new(waveSetId or SETTINGS.DefaultWaveSet)
 	runTime = 0
 	accumulator = 0
@@ -553,7 +567,7 @@ function SwarmService.StopRun(self: typeof(SwarmService))
 	MobReplicator.OnClear()
 	MobReplicator.Flush(pool.Active, 0)
 	table.clear(waveOf)
-	table.clear(outOfRun)
+	clearOut()
 	table.clear(activeBosses)
 	publishBoss()
 	director = nil
@@ -561,6 +575,11 @@ function SwarmService.StopRun(self: typeof(SwarmService))
 		task.spawn(callback, false)
 	end
 	print("[Swarm] Run durdu")
+end
+
+-- Zorluk modu: mob/boss canı ve oyuncuya gelen hasar çarpanları. Run başlamadan çağrılır.
+function SwarmService.SetDifficulty(_self: typeof(SwarmService), mode: Types.DifficultyMode)
+	difficultyHealth, difficultyDamage = mode.MobHealth, mode.MobDamage
 end
 
 -- Run'ın başından beri geçen süre (sn; duraklamada durur).
@@ -658,9 +677,15 @@ function SwarmService.OnPlayerOut(_self: typeof(SwarmService), callback: (player
 	table.insert(outCallbacks, callback)
 end
 
--- Ölen oyuncuyu run'a geri alır (diriltme, F2-6).
+-- Boss doğunca çağrılır (analitik için).
+function SwarmService.OnBossSpawned(_self: typeof(SwarmService), callback: (bossId: string) -> ())
+	table.insert(bossCallbacks, callback)
+end
+
+-- Ölen oyuncuyu run'a geri alır (diriltme). Karakteri çağıran yeniden yükler.
 function SwarmService.Revive(_self: typeof(SwarmService), player: Player)
 	outOfRun[player] = nil
+	player:SetAttribute("OutOfRun", nil)
 end
 
 function SwarmService.OnRunChanged(_self: typeof(SwarmService), callback: RunCallback)
@@ -715,6 +740,7 @@ function SwarmService:Start()
 			humanoid.Died:Connect(function()
 				if self.Running and not outOfRun[player] then
 					outOfRun[player] = true
+					player:SetAttribute("OutOfRun", true)
 					for _, callback in outCallbacks do
 						task.spawn(callback, player)
 					end

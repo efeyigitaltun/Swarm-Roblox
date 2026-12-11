@@ -32,7 +32,8 @@ src/
       Swarm.luau           motor ayarları (TickRate, MaxMobs, doğuş yarıçapı ...)
       Visuals.luau         istemcinin çizebildiği mermi/efekt görsel adları (Kişi 3 ile sözleşme)
       Progression.luau     XP eğrisi, kart seçimi, kart nadirliği ve Luck etkisi
-    Progression/           CardRarity (Luck'a göre nadirlik çekme, oranlar)
+      Difficulty.luau      zorluk modları (Easy/Normal/Hard/Insane çarpanları; sırayla açılır)
+    Progression/           CardRarity (Luck'a göre nadirlik çekme, oranlar), Difficulty (mod açılma kuralı)
     Stats/                 StatCalculator (taban + kaynaklar, tavanlarla)
     Localization/          Strings (anahtar -> görünen metin), Text.Get / Text.Format
       PlayerStats.luau     oyuncu taban statları
@@ -43,7 +44,7 @@ src/
     Main.server.luau       tek giriş noktası, servisleri sırayla Init + Start eder
     Core/                  içerik altyapısı: WeaponBase, Behaviors (mob/boss/Soul tanım tipleri), Content (kayıt defteri), ServerRole (lobi mi run mı)
     Swarm/                 motor parçaları: MobPool (havuz), WaveDirector (dalga doğuşu), SpatialGrid (uzamsal ızgara), ProjectileSystem (sunucu mermileri), XpOrbs (XP orb'ları), BossRunner (boss fazları ve uyarılı saldırıları)
-    Services/              SwarmService (15 Hz mob döngüsü + Context), StatService (oyuncu statları: taban + kart + ekipman + Soul), ProgressionService (takım XP'si, seviye atlama, kart seçimi), MatchService (run yaşam döngüsü: başlangıç, zafer/yenilgi, ödül, lobiye dönüş), LobbyService (portallar + TeleportAsync), PartyService (lobide parti: davet, lider, Roblox Party), DataService, GachaService, ShopService ...
+    Services/              SecurityService (remote hız sınırı, oyuncu hız kontrolü), SwarmService (15 Hz mob döngüsü + Context), StatService (oyuncu statları: taban + kart + ekipman + Soul), ProgressionService (takım XP'si, seviye atlama, kart seçimi), MatchService (run yaşam döngüsü: başlangıç, zafer/yenilgi, ödül, lobiye dönüş), LobbyService (portallar + TeleportAsync), PartyService (lobide parti: davet, lider, Roblox Party), DataService, GachaService, ShopService ...
     Net/                   MobReplicator (mob doğum/ölüm + toplu konum), ProjectileReplicator (mermi/efekt görseli)
     Dev/                   sadece Studio'da çalışan hata ayıklama araçları (gerçek oyunda çalışmaz)
     Weapons/  Mobs/  Bosses/  Souls/  içerik davranış modülleri (ID ile adlandırılır)
@@ -51,7 +52,7 @@ src/
   client/                  -> StarterPlayerScripts.Client
     Main.client.luau       tek giriş noktası, controller'ları sırayla başlatır
     Controllers/           MobSyncController (mob verisini alır), MobRenderer, ProjectileRenderer, OrbRenderer, UIController (HUD + kart seçimi), PartyController (lobi parti paneli), RunController (boss can çubuğu, run sonu ekranı)
-    Util/                  ModelTemplate (havuz için model hazırlama), UiBuild (kodla kurulan yer tutucu UI)
+    Util/                  ModelTemplate (havuz için model hazırlama), UiBuild (UI bağlama: Kişi 3'ün şablonu ya da yer tutucu)
     Dev/                   sadece Studio'da çalışan istemci hata ayıklama araçları
 assets/                    -> ReplicatedStorage.Assets (Kişi 3'ün .rbxm modelleri)
 Packages/, ServerPackages/ Wally çıktısı, git'e girmez
@@ -82,12 +83,12 @@ Her içerik klasöründe bir `_Template.luau` vardır. Yeni içerik bu şablon k
 - **Değişken ve fonksiyon**: camelCase yerel, PascalCase modül üyeleri ve metotlar (`Weapon.new`, `:Tick`, `:Upgrade`). Sabitler `UPPER_SNAKE`.
 - **Script uzantıları**: `.server.luau` (Script), `.client.luau` (LocalScript), `.luau` (ModuleScript). `.lua` kullanılmaz.
 - **Model içi Instance adları** (Kişi 3 ile sözleşme): kök Part `Root`, vuruş alanı `Hitbox`, tutma noktası `Handle`, efekt bağlantısı `VfxAttachment`. Model adı Config'teki `ModelName` ile aynıdır. Mob modelleri `assets/Mobs/<ModelName>` altında durur, pivotu ayak hizasındadır; model yoksa istemci yer tutucu top çizer.
-- **UI adları**: ScreenGui `XxxGui` (`HudGui`, `CardPickGui`), çerçeve `XxxFrame`, buton `XxxButton`, metin `XxxLabel`. Kod UI'ya bu adlarla erişir.
+- **UI adları**: ScreenGui `XxxGui` (`HudGui`, `CardPickGui`), çerçeve `XxxFrame`, buton `XxxButton`, metin `XxxLabel`. Kod UI'ya bu adlarla erişir. Kişi 3'ün ekranları `assets/UI/<ScreenGui adı>` altında durur; istemci şablonu kopyalar, sözleşmedeki bir parça eksikse yer tutucuya düşer ve `[UI] ...` uyarısı yazar. Her ekranın parça listesi: `docs/UI-sozlesmesi.md` (koddaki `SPEC` tablolarıyla aynı tutulur).
 - **Lokalizasyon anahtarları**: `Tip.Ad.Alan` (`Weapon.Kunai.Name`). Görünen metin koda gömülmez; `src/shared/Localization/Strings.luau`'ya eklenir, kod `Text.Get(anahtar)` ile okur. Yeni silah/kart eklerken metnini de ekleyin.
 
 ## Mimari kurallar (pazarlık yok)
 
-1. **Sunucu yetkilidir.** İstemci sadece istek gönderir ("şu kartı seçtim", "roll istiyorum"). Hasar, krit, XP, altın, drop, roll sonucu, stat ve satın alma her zaman sunucuda hesaplanır. Bir RemoteEvent'ten gelen sayı asla doğrudan kullanılmaz: tipi kontrol edilir, sınırları kontrol edilir, hız sınırı uygulanır.
+1. **Sunucu yetkilidir.** İstemci sadece istek gönderir ("şu kartı seçtim", "roll istiyorum"). Hasar, krit, XP, altın, drop, roll sonucu, stat ve satın alma her zaman sunucuda hesaplanır. Bir RemoteEvent'ten gelen sayı asla doğrudan kullanılmaz: tipi kontrol edilir, sınırları kontrol edilir, hız sınırı uygulanır. İstemciden gelen her remote `SecurityService:Guard(remote, ad, işleyici)` ile bağlanır (sınırı `Config/Security` `Remotes`'a eklenir); doğrudan `OnServerEvent` kullanılmaz. Sunucu oyuncuyu ışınlarsa önce `SecurityService:AllowTeleport(player)` çağrılır, yoksa hız kontrolü geri alır.
 2. **Moblarda Humanoid yok.** Mob sunucuda düz bir tablodur (`Types.Mob`); istemci modeli havuzdan çizer. Oyuncular ve bosslar Humanoid kullanabilir.
 3. **Oyun sırasında Instance yaratma/silme yok.** Mermi, mob modeli, XP orb'u ve VFX havuzdan alınıp geri verilir.
 4. **Denge sayıları Config'te.** Kodda sabit hasar, can, süre, oran olmaz. Kişi 2 her değeri koda dokunmadan değiştirebilmeli.
@@ -100,7 +101,7 @@ Her içerik klasöründe bir `_Template.luau` vardır. Yeni içerik bu şablon k
 
 ### Lobi ve run sunucusu
 
-Tek place var. Genel sunucu **lobi**dir: portala giren 1–4 oyuncu geri sayım bitince tek `TeleportAsync` ile aynı place'in yeni bir ayrılmış (reserved) sunucusuna gider; o sunucu **run** sunucusudur (`server/Core/ServerRole`). Studio'da teleport olmadığı için geri sayım bitince run aynı sunucuda başlar. Studio'da doğrudan run ile test için Workspace'e `SwarmServerRole = "Run"` niteliği verin. Portal modeli: `Workspace.Lobby.Portals.<portal Id>` (Model ise kökü `Root`), durum yazısı `StatusLabel`; yoksa yer tutucu disk çizilir. Run'da dalgalar sürerken dalga tablosundaki `Bosses` zamanlarında bosslar gelir; `Kind = "MainBoss"` olan boss ölünce zafer, hayatta kimse kalmayınca yenilgi. Sonuç ekranından `ResultScreenTime` sn sonra herkes lobiye döner; kazanılan altın profile yazılır. Bosslar da havuzdaki düz moblardır (`Config.Units` = Mobs + Bosses), modelleri `assets/Bosses/<ModelName>`. Parti lideri portala girince tüm parti onunla sıraya girer; üyeler tek başına portala giremez. "Hızlı katıl" oyuncuyu (partisiyle) yer olan en kalabalık portala taşır.
+Tek place var. Genel sunucu **lobi**dir: portala giren 1–4 oyuncu geri sayım bitince tek `TeleportAsync` ile aynı place'in yeni bir ayrılmış (reserved) sunucusuna gider; o sunucu **run** sunucusudur (`server/Core/ServerRole`). Studio'da teleport olmadığı için geri sayım bitince run aynı sunucuda başlar. Studio'da doğrudan run ile test için Workspace'e `SwarmServerRole = "Run"` niteliği verin. Portal modeli: `Workspace.Lobby.Portals.<portal Id>` (Model ise kökü `Root`), durum yazısı `StatusLabel`; yoksa yer tutucu disk çizilir. Run'da dalgalar sürerken dalga tablosundaki `Bosses` zamanlarında bosslar gelir; `Kind = "MainBoss"` olan boss ölünce zafer, hayatta kimse kalmayınca yenilgi. Sonuç ekranından `ResultScreenTime` sn sonra herkes lobiye döner; kazanılan altın profile yazılır. Her portal bir zorluk moduna bağlıdır (`Config/Lobby` `Portals[i].Difficulty`); portala sadece grubun herkesi o modu açmışsa girilir. Ana boss yenilince mod profilde bitirilmiş sayılır (`ClearedDifficulties`) ve sıradaki açılır. Studio'da run zorluğu için Workspace'e `SwarmDifficulty = "Hard"` verilebilir (açık değilse daha kolay moda düşer). Bosslar da havuzdaki düz moblardır (`Config.Units` = Mobs + Bosses), modelleri `assets/Bosses/<ModelName>`. Parti lideri portala girince tüm parti onunla sıraya girer; üyeler tek başına portala giremez. "Hızlı katıl" oyuncuyu (partisiyle) yer olan en kalabalık portala taşır.
 
 ## Mobil performans bütçesi
 
@@ -145,6 +146,8 @@ Profil şeması `src/server/Data/Schema.luau`, migration'lar `src/server/Data/Mi
 - Profil şeması değiştiyse `SCHEMA_VERSION` arttı ve migration yazıldı.
 - Gerekiyorsa analitik olayı eklendi.
 - Kişi 2 veya 3'ü etkiliyorsa ortak kanala 2 satırlık not düşüldü.
+
+Analitik olayları sadece `server/Core/Analytics` üzerinden gönderilir (olay adları, funnel adımları ve alan biçimi orada; limitler: 10 para birimi, 10 funnel, 100 özel olay adı). Studio'da kaydedilmez; son olaylar `SwarmDebugCommand:Invoke("analytics")` ile görülür.
 
 ## Claude için notlar
 

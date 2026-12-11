@@ -16,6 +16,8 @@ local DEFINITIONS: { [string]: "RemoteEvent" | "UnreliableRemoteEvent" } = {
 	PartyRequest = "RemoteEvent", -- istemci -> sunucu: (eylem adı, hedef UserId?) parti isteği
 	PartyState = "RemoteEvent", -- sunucu -> istemci: parti üyeleri, lider, bekleyen davetler
 	RunEnded = "RemoteEvent", -- sunucu -> istemci: run sonu özeti (Types.RunSummary)
+	ReviveRequest = "RemoteEvent", -- istemci -> sunucu: diril (argüman yok; şimdilik sadece test)
+	Notice = "RemoteEvent", -- sunucu -> istemci: kısa bildirim ("UI.Notice.*" anahtarı, argümanlar)
 }
 
 local folder: Instance
@@ -53,4 +55,6 @@ return {
 	PartyRequest = get("PartyRequest") :: RemoteEvent,
 	PartyState = get("PartyState") :: RemoteEvent,
 	RunEnded = get("RunEnded") :: RemoteEvent,
+	ReviveRequest = get("ReviveRequest") :: RemoteEvent,
+	Notice = get("Notice") :: RemoteEvent,
 }

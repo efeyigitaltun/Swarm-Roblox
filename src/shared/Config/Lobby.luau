@@ -5,9 +5,12 @@
 local Types = require(script.Parent.Parent.Types)
 
 local settings: Types.LobbySettings = {
+	-- Her zorluk modu için bir portal. Oyuncu (ve partisinin hepsi) modu açmış olmalı.
 	Portals = {
-		{ Id = "portal_1", Position = Vector3.new(-14, 0, -30) },
-		{ Id = "portal_2", Position = Vector3.new(14, 0, -30) },
+		{ Id = "portal_1", Position = Vector3.new(-30, 0, -30), Difficulty = "Easy" },
+		{ Id = "portal_2", Position = Vector3.new(-10, 0, -30), Difficulty = "Normal" },
+		{ Id = "portal_3", Position = Vector3.new(10, 0, -30), Difficulty = "Hard" },
+		{ Id = "portal_4", Position = Vector3.new(30, 0, -30), Difficulty = "Insane" },
 	},
 	PortalRadius = 7,
 	MaxPlayers = 4,
@@ -20,6 +23,7 @@ local settings: Types.LobbySettings = {
 	PartyRequestLimit = 6,
 	PartyRequestWindow = 3,
 	ResultScreenTime = 10,
+	ReviveShieldTime = 3,
 }
 
 return settings
