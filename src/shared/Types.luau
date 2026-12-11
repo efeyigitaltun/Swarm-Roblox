@@ -250,6 +250,10 @@ export type SecuritySettings = {
 	SpeedSlack: number, -- stud; her kontrolde ek pay
 	SpeedStrikes: number, -- art arda bu kadar aşımda oyuncu son geçerli yerine geri alınır
 	TeleportDistance: number, -- stud; izinden bu kadar fazla tek sıçrama ışınlanmadır, hemen geri alınır
+	-- Test paneli (bedava sandık, bilet, altın, parça): Studio'da herkese, yayınlanmış oyunda sadece
+	-- oyunun sahibine ve bu listedeki UserId'lere açık. Kapalı alfadan önce liste boşaltılır.
+	TesterUserIds: { number },
+	TestGrants: { Chests: number, Tickets: number, Gold: number, Shards: number },
 }
 
 -- Zorluk modu (Config/Difficulty). Çarpanlar Normal'e göre.
@@ -320,6 +324,35 @@ export type ChestSettings = {
 	Sources: { Round: number, MidBoss: number, MainBoss: number }, -- chest puanı (zorlukla çarpılır)
 	Types: { [string]: ChestType },
 	FirstRoundChest: string, -- ilk raundu tamamlayamayana verilen garanti chest tipi
+}
+
+-- Ekipman (Config/Items, Config/Equipment).
+export type EquipmentSlot = "Head" | "Body" | "Hands" | "Feet" | "Ring" | "Amulet"
+export type ItemConfig = {
+	Id: string, -- "item_ring_fox_ring"; kayıtta bu tutulur, asla değişmez
+	Slot: EquipmentSlot,
+	DisplayNameKey: string,
+	IconAssetId: string,
+	StatPool: { StatName }, -- çıkabilecek statlar; nadirlik kaç tanesinin seçileceğini belirler
+}
+export type StatRange = { Min: number, Max: number }
+export type EquipmentSettings = {
+	Slots: { EquipmentSlot },
+	StatsPerRarity: { [Rarity]: number },
+	RarityPower: { [Rarity]: number },
+	StatRanges: { [StatName]: StatRange }, -- Sıradan, Seviye 1 aralığı
+	LevelPower: number, -- seviye başına taban değere eklenen oran
+	MaxLevel: number,
+	UpgradeCost: { Base: number, Growth: number, Rarity: { [Rarity]: number } },
+	SellGold: { [Rarity]: number },
+	SellRefund: number, -- yükseltmeye harcanan altının satışta geri dönen oranı
+}
+-- Profildeki item (kısa format). Seed hem statların tohumu hem item'ın kimliğidir (profilde tekil).
+export type Item = {
+	Id: string,
+	Rarity: Rarity,
+	Level: number,
+	Seed: number,
 }
 
 export type AccountSettings = {

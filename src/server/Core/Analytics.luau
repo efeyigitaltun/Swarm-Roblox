@@ -13,6 +13,9 @@
 --   Economy "Gold" Sink / Gameplay, sku "SoulRoll" (altınla roll)
 --   Custom "SoulRoll" (değer = roll adedi; alanlar banner, ödeme, en iyi nadirlik)
 --   Custom "ChestsEarned" (değer = run sonu kazanılan chest; alanlar sonuç, mod)
+--   Custom "ChestsOpened" (değer = açılan chest; alan otomatik satılan adet)
+--   Economy "Gold" Source / Gameplay, sku "ItemSold" (elle ya da otomatik altına çevirme)
+--   Economy "Gold" Sink / Gameplay, sku "EquipmentUpgrade"
 -- Alan değerleri "Ad - değer" biçiminde ve az çeşitli tutulur (dakika, dalga, mod, sonuç).
 local AnalyticsService = game:GetService("AnalyticsService")
 

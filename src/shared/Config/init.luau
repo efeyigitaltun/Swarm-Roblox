@@ -96,6 +96,7 @@ end
 local Weapons = loadFolder(script.Weapons, "weapon_") :: { [string]: Types.WeaponConfig }
 local Passives = loadFolder(script.Passives, "passive_") :: { [string]: Types.PassiveCardConfig }
 local Souls = loadFolder(script.Souls, "soul_") :: { [string]: Types.SoulConfig }
+local Items = loadFolder(script.Items, "item_") :: { [string]: Types.ItemConfig }
 local Mobs = loadFolder(script.Mobs, "mob_") :: { [string]: Types.MobConfig }
 local Bosses = loadFolder(script.Bosses, "boss_") :: { [string]: Types.BossConfig }
 local Waves = loadFolder(script.Waves, "waves_") :: { [string]: Types.WaveSetConfig }
@@ -110,6 +111,7 @@ local Difficulty = require(script.Difficulty) :: Types.DifficultySettings
 local Security = require(script.Security) :: Types.SecuritySettings
 local Gacha = require(script.Gacha) :: Types.GachaSettings
 local Chests = require(script.Chests) :: Types.ChestSettings
+local Equipment = require(script.Equipment) :: Types.EquipmentSettings
 
 for _, w in Weapons do
 	validateWeapon(w)
@@ -327,6 +329,41 @@ end
 if chestWeight <= 0 then
 	fail("Chests", "ağırlıkların toplamı 0'dan büyük olmalı")
 end
+for _, rarity in { "Common", "Rare", "Epic", "Legendary", "Mythic" } do
+	for _, field in { "StatsPerRarity", "RarityPower", "SellGold" } do
+		local value = (Equipment :: any)[field][rarity]
+		if type(value) ~= "number" or value < 0 then
+			fail("Equipment", `{field}.{rarity} eksik ya da negatif`)
+		end
+	end
+	if type(Equipment.UpgradeCost.Rarity[rarity]) ~= "number" then
+		fail("Equipment", `UpgradeCost.Rarity.{rarity} eksik`)
+	end
+end
+if Equipment.MaxLevel < 1 or Equipment.UpgradeCost.Base < 1 or Equipment.UpgradeCost.Growth < 1 then
+	fail("Equipment", "MaxLevel, UpgradeCost.Base ve UpgradeCost.Growth en az 1 olmalı")
+end
+for stat, range in Equipment.StatRanges do
+	if range.Min > range.Max then
+		fail("Equipment", `StatRanges.{stat}: Min > Max`)
+	end
+end
+for _, item in Items do
+	if table.find(Equipment.Slots, item.Slot) == nil then
+		fail(item.Id, `Slot "{item.Slot}" Config/Equipment Slots'ta yok`)
+	end
+	if #item.StatPool == 0 then
+		fail(item.Id, "StatPool boş olamaz")
+	end
+	for _, stat in item.StatPool do
+		if Equipment.StatRanges[stat] == nil then
+			fail(item.Id, `StatPool'daki "{stat}" için Config/Equipment StatRanges'te aralık yok`)
+		end
+	end
+end
+if next(Items) == nil then
+	fail("Equipment", "chest'ten çıkacak en az bir item olmalı (Config/Items)")
+end
 if Chests.RoundLength <= 0 then
 	fail("Chests", "RoundLength 0'dan büyük olmalı")
 end
@@ -407,6 +444,8 @@ local Config = {
 	Weapons = Weapons,
 	Passives = Passives,
 	Souls = Souls,
+	Items = Items,
+	Equipment = Equipment,
 	Mobs = Mobs,
 	Bosses = Bosses,
 	Units = Units,
