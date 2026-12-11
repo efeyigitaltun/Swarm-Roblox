@@ -233,6 +233,12 @@ end
 local runEndedCallbacks: { (player: Player, result: string, time: number, kills: number) -> () } = {}
 
 -- Run bitince her oyuncu için çağrılır (ödüller profile yazıldıktan sonra; ör. günlük görevler).
+-- Oyuncunun Endless Night'ı bitince (portaldan çıktı ya da düştü): ulaştığı dalga.
+local endlessEndedCallbacks: { (player: Player, wave: number) -> () } = {}
+function MatchService.OnEndlessEnded(_self: typeof(MatchService), callback: (player: Player, wave: number) -> ())
+	table.insert(endlessEndedCallbacks, callback)
+end
+
 function MatchService.OnRunEnded(
 	_self: typeof(MatchService),
 	callback: (player: Player, result: string, time: number, kills: number) -> ()
@@ -396,6 +402,9 @@ local function grantRewards(
 		Analytics.Fields(`Result - {result}`, `Difficulty - {difficulty.Id}`, `Players - {#Players:GetPlayers()}`)
 	)
 	if wave then
+		for _, callback in endlessEndedCallbacks do
+			task.spawn(callback, player, wave)
+		end
 		Analytics.Custom(
 			player,
 			"EndlessEnded",

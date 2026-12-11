@@ -118,6 +118,7 @@ local PassiveTree = require(script.PassiveTree) :: Types.PassiveTreeSettings
 local Shop = require(script.Shop) :: Types.ShopSettings
 local Onboarding = require(script.Onboarding) :: Types.OnboardingSettings
 local EndlessNight = require(script.EndlessNight) :: Types.EndlessSettings
+local Leaderboard = require(script.Leaderboard) :: Types.LeaderboardSettings
 local Daily = require(script.Daily) :: Types.DailySettings
 
 for _, w in Weapons do
@@ -524,6 +525,11 @@ for _, field in { "MultiplierPerCheckpoint", "HealthPerWave", "DamagePerWave", "
 	end
 end
 
+-- Liderlik tablosu.
+if Leaderboard.TopCount < 1 or Leaderboard.TopCount > 100 or Leaderboard.RefreshInterval < 10 then
+	fail("Leaderboard", "TopCount 1..100, RefreshInterval >= 10 olmalı")
+end
+
 -- Günlük ödül ve görevler.
 local function validateReward(owner: string, reward: Types.DailyReward)
 	for _, field in { "Gold", "RollTickets" } do
@@ -613,6 +619,7 @@ local Config = {
 	Chests = Chests,
 	Onboarding = Onboarding,
 	EndlessNight = EndlessNight,
+	Leaderboard = Leaderboard,
 	Daily = Daily,
 	PlayerStats = PlayerStats,
 }

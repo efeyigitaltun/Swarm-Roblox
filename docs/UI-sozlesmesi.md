@@ -278,6 +278,18 @@ Günlük giriş ödülü ve 3 günlük görev. Controller: `DailyController`.
 
 İsteğe bağlı: `QuestsFrame` içinde `QuestTemplate` (GuiObject; içinde `NameLabel`, `ProgressLabel` TextLabel ve `ClaimButton` GuiButton) varsa her görev için kopyalanır.
 
+### EndlessBoardGui (SurfaceGui, lobideki pano)
+
+Haftalık Endless Night liderlik tablosu. Controller: `LeaderboardController`. Şablon `assets/UI/EndlessBoardGui` bir **SurfaceGui**'dir (ScreenGui değil); pano parçası `Workspace.Lobby.EndlessBoard` (`Config/Leaderboard` `BoardName`), tablo parçanın ön yüzüne (Front) çizilir. Pano yoksa yer tutucu konur.
+
+| Parça | Sınıf | Ne yapar |
+| --- | --- | --- |
+| `TitleLabel` | TextLabel | başlık |
+| `RowsFrame` | GuiObject | içinde `Row_1` .. `Row_10` (GuiObject; her birinde `RankLabel`, `NameLabel`, `WaveLabel` TextLabel). Boş sıralar gizlenir |
+| `EmptyLabel` | TextLabel | bu hafta kimse yoksa görünür |
+| `YouLabel` | TextLabel | oyuncunun bu haftaki en iyi dalgası |
+| `ResetLabel` | TextLabel | haftalık sıfırlamaya kalan süre (Pazartesi 00:00 UTC) |
+
 ## Yeni ekran veya parça
 
 Kodun okuduğu her yeni parça hem bu belgeye hem ilgili controller'daki `SPEC` tablosuna eklenir. Bir parçanın adı değişirse iki taraf birlikte değişir. Aksi halde oyun yer tutucuya düşer ve konsolda uyarı görünür.
