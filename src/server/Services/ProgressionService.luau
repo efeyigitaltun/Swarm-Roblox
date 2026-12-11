@@ -275,11 +275,13 @@ startRound = function()
 	checkRound()
 end
 
-local function onXp(amount: number, _collector: Player)
+local function onXp(amount: number, collector: Player?)
 	if not SwarmService.Running then
 		return
 	end
-	xp += amount
+	-- XpGain (pasif kart XP Gain): toplayan oyuncunun bonusu takıma gelen XP'yi artırır.
+	local gain = if collector then math.max(StatService:Get(collector).XpGain or 0, 0) else 0
+	xp += amount * (1 + gain)
 	local need = xpToNext()
 	while xp >= need do
 		xp -= need

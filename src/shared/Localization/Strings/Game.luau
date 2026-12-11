@@ -6,6 +6,7 @@ return {
 	["Difficulty.Hard.Name"] = "Hard",
 	["Difficulty.Insane.Name"] = "Insane",
 	["Rarity.Common"] = "Common",
+	["Rarity.Uncommon"] = "Uncommon",
 	["Rarity.Rare"] = "Rare",
 	["Rarity.Epic"] = "Epic",
 	["Rarity.Legendary"] = "Legendary",

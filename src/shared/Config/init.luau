@@ -5,6 +5,8 @@
 local Types = require(script.Parent.Types)
 
 local RARITIES = { Common = true, Rare = true, Epic = true, Legendary = true, Mythic = true }
+-- Run kartı nadirlikleri: Soul/Gacha nadirliklerine ek olarak Uncommon (plan F1-5).
+local CARD_RARITIES = { Common = true, Uncommon = true, Rare = true, Epic = true, Legendary = true, Mythic = true }
 
 local function fail(id: string, message: string): never
 	error(`[Config] {id}: {message}`, 0)
@@ -250,7 +252,7 @@ for _, s in Souls do
 		validateBonuses(s.Id, tier)
 	end
 end
-for rarity in RARITIES do
+for rarity in CARD_RARITIES do
 	if
 		(Progression.RarityWeights :: any)[rarity] == nil
 		or (Progression.RarityBonusMultiplier :: any)[rarity] == nil

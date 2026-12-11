@@ -17,8 +17,9 @@ local settings: Types.ProgressionSettings = {
 	MaxOrbs = 300,
 
 	-- Toplamın 100 olması gerekmez; oranlar istemciye yüzde olarak gösterilebilir (CardRarity.Odds).
-	RarityWeights = { Common = 60, Rare = 25, Epic = 10, Legendary = 4, Mythic = 1 },
-	RarityBonusMultiplier = { Common = 1, Rare = 1.25, Epic = 1.5, Legendary = 2, Mythic = 3 },
+	-- Kart nadirlikleri plan F1-5'e göre Common..Legendary; Mythic kartı şimdilik çıkmaz (ağırlık 0).
+	RarityWeights = { Common = 50, Uncommon = 25, Rare = 15, Epic = 7, Legendary = 3, Mythic = 0 },
+	RarityBonusMultiplier = { Common = 1, Uncommon = 1.3, Rare = 1.6, Epic = 2.0, Legendary = 2.5, Mythic = 3 },
 	LuckRarityScaling = 1,
 }
 

@@ -1,8 +1,26 @@
 --!strict
 -- Pasif kart adları ve açıklamaları (Kişi 2). Anahtar: Passive.<Ad>.Name / .Desc
 return {
+	["Passive.Damage.Name"] = "Damage",
+	["Passive.Damage.Desc"] = "Increases all damage.",
+	["Passive.AttackSpeed.Name"] = "Attack Speed",
+	["Passive.AttackSpeed.Desc"] = "Weapons attack faster.",
+	["Passive.MoveSpeed.Name"] = "Move Speed",
+	["Passive.MoveSpeed.Desc"] = "Increases movement speed.",
+	["Passive.MaxHp.Name"] = "Max HP",
+	["Passive.MaxHp.Desc"] = "Increases maximum health.",
+	["Passive.Regen.Name"] = "Regen",
+	["Passive.Regen.Desc"] = "Regenerates health every second.",
+	["Passive.Armor.Name"] = "Armor",
+	["Passive.Armor.Desc"] = "Reduces damage taken.",
+	["Passive.CritChance.Name"] = "Crit Chance",
+	["Passive.CritChance.Desc"] = "Increases critical hit chance.",
+	["Passive.CritDamage.Name"] = "Crit Damage",
+	["Passive.CritDamage.Desc"] = "Critical hits deal more damage.",
+	["Passive.PickupRange.Name"] = "Pickup Range",
+	["Passive.PickupRange.Desc"] = "Collect XP orbs from farther away.",
+	["Passive.XpGain.Name"] = "XP Gain",
+	["Passive.XpGain.Desc"] = "Gain more experience from orbs.",
 	["Passive.SwiftFeet.Name"] = "Swift Feet",
 	["Passive.SwiftFeet.Desc"] = "Increases movement and attack speed.",
-	["Passive.SharpMind.Name"] = "Sharp Mind",
-	["Passive.SharpMind.Desc"] = "Increases all damage.",
 } :: { [string]: string }

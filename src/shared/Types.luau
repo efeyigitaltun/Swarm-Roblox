@@ -6,7 +6,7 @@
 --   *Config  -> src/shared/Config/<Tip>/<id>.luau   (sadece veri, Kişi 2 düzenler)
 --   davranış -> src/server/<Tip>/<id>.luau          (kod; motorla sadece Context üzerinden konuşur)
 
-export type Rarity = "Common" | "Rare" | "Epic" | "Legendary" | "Mythic"
+export type Rarity = "Common" | "Uncommon" | "Rare" | "Epic" | "Legendary" | "Mythic"
 
 -- Oyuncu statlarının adları. Kart, ekipman ve Soul bonusları bu adlarla yazılır.
 export type StatName =
@@ -21,6 +21,8 @@ export type StatName =
 	| "Luck"
 	| "ProjectileCount"
 	| "Area"
+	| "HealthRegen" -- saniyede yenilenen can
+	| "XpGain" -- toplanan XP çarpanı bonusu: 0.06 = +%6
 
 -- Stat bonusu tablosu: { Damage = 0.1 } = +%10 hasar. Bonuslar toplanır.
 export type StatBonuses = { [StatName]: number }

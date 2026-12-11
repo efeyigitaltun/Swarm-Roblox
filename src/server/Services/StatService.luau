@@ -11,6 +11,7 @@
 --   * Karaktere uygulanan statlar: MaxHealth -> Humanoid.MaxHealth (can oranı korunur),
 --     MoveSpeed -> Humanoid.WalkSpeed = BaseWalkSpeed * (1 + MoveSpeed).
 local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
@@ -137,6 +138,28 @@ function StatService:Start()
 	for _, player in Players:GetPlayers() do
 		watch(player)
 	end
+
+	-- HealthRegen (pasif kart Regen): run sürerken saniyede bu kadar can yeniler; ölü karakter yenilenmez.
+	local regenElapsed = 0
+	RunService.Heartbeat:Connect(function(dt)
+		regenElapsed += dt
+		if regenElapsed < 0.25 then
+			return
+		end
+		local step = regenElapsed
+		regenElapsed = 0
+		if not SwarmService.Running or SwarmService.Paused then
+			return
+		end
+		for player, entry in players do
+			local regen = entry.Stats.HealthRegen or 0
+			local character = player.Character
+			local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+			if regen > 0 and humanoid and humanoid.Health > 0 and humanoid.Health < humanoid.MaxHealth then
+				humanoid.Health = math.min(humanoid.Health + regen * step, humanoid.MaxHealth)
+			end
+		end
+	end)
 	Players.PlayerRemoving:Connect(function(player)
 		players[player] = nil
 	end)
