@@ -4,7 +4,7 @@ Durum: taslak · Ekip onayı: Pazar demosu bekleniyor · Kaynak: Kişi 3 iş pla
 
 **Tek cümleyle:** Sonsuz bir iblis kalesi. Koyu ahşap, lake kırmızısı ve yanan kağıt pencereler kızıl bir sisin içinde duruyor. Oyuncu tarafı camgöbeği, tehlike parlak kırmızı.
 
-Kale renkleri tahmin değil, Studio'daki Infinity Castle arenasından ölçüldü (`Workspace.Map.InfinityCastle`, yaklaşık 16.000 Part, alana göre ağırlıklı, 2026-12-10). **Harita henüz bitmedi:** Bu değerler başlangıç noktasıdır. F1-1, F2-1 ve F2-2 sırası gelince harita revize edilirken palet ve ışık da birlikte gözden geçirilir.
+Kale renkleri tahmin değil, Studio'daki Endless Keep arenasından (eski adı Infinity Castle) ölçüldü (`Workspace.Map.EndlessKeep`, yaklaşık 16.000 Part, alana göre ağırlıklı, 2026-12-10). **Harita henüz bitmedi:** Bu değerler başlangıç noktasıdır. F1-1, F2-1 ve F2-2 sırası gelince harita revize edilirken palet ve ışık da birlikte gözden geçirilir.
 
 ## 1. Renk paleti (8 ana renk)
 
@@ -66,7 +66,7 @@ Arena şu an gece değil, kızıl sisli sıcak bir öğleden sonra ışığında
 | `ExposureCompensation` | 1.5 |
 | `Atmosphere` | Color (190, 86, 52), Decay (92, 34, 30), Density 0.1 |
 | `Bloom` | Intensity 0.8, Size 28, Threshold 0.95 |
-| `ColorCorrection` (InfinityCastleGrade) | Tint (255, 236, 220), Contrast 0.15, Saturation 0.08 |
+| `ColorCorrection` (EndlessKeepGrade) | Tint (255, 236, 220), Contrast 0.15, Saturation 0.08 |
 | Işık kaynakları | Fener Işığı tonunda (255, 192, 102) yaklaşık 34 PointLight ve 22 SurfaceLight |
 
 - **Bütçe:** Planda haritada en fazla 20 PointLight var; arenada şu an 34 tane var. F2-2'de harita revize edilirken bu sınır göz önünde tutulur.
@@ -86,7 +86,7 @@ Arena şu an gece değil, kızıl sisli sıcak bir öğleden sonra ışığında
 
 - **Lake ve ahşap asla Neon olmaz.** Neon'da parlak turuncu-kırmızıya döner ve tehlike kırmızısına benzer.
 - **Fener Işığı Neon'da sarıya kayar.** Neon'da turuncu isteniyorsa daha koyu bir ton seçilir.
-- Doku (Decal/Texture) kullanılmaz, detay renk bloklarıyla verilir. İstisnalar: UI, Soul portreleri, shoji kağıdı desenleri ve Infinity Castle arka plan görselleri.
+- Doku (Decal/Texture) kullanılmaz, detay renk bloklarıyla verilir. İstisnalar: UI, Soul portreleri, shoji kağıdı desenleri ve Endless Keep arka plan görselleri.
 
 ## 4. Low-poly kuralları
 
