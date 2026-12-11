@@ -29,6 +29,8 @@ local activeModel: Instance? = nil
 local runSpawn: BasePart? = nil
 local mobSpawns: { Vector3 } = {}
 local bossSpawn: Vector3? = nil
+local mobArea: Types.MapArea? = nil
+local PLACEHOLDER_MARGIN = 6 -- yer tutucu arenada mob alanı duvarlardan bu kadar içeride
 
 -- Modeli Workspace'in kökünde ya da depoda bulur.
 local function findModel(map: Types.MapConfig): Instance?
@@ -110,13 +112,21 @@ local function buildPlaceholder(map: Types.MapConfig, placeholder: Types.MapPlac
 	return model
 end
 
-local function readSpawns(model: Instance)
+local function readSpawns(model: Instance, map: Types.MapConfig)
 	runSpawn = nil
 	table.clear(mobSpawns)
 	bossSpawn = nil
+	mobArea = map.MobArea
+	local placeholder = map.Placeholder
+	if model:GetAttribute("SwarmPlaceholder") and placeholder then
+		local inner = placeholder.Size - PLACEHOLDER_MARGIN * 2
+		mobArea = { Center = placeholder.Origin, Size = Vector3.new(inner, 0, inner) }
+	end
 	for _, object in model:GetDescendants() do
 		if object:IsA("BasePart") then
-			if object.Name == Config.Lobby.RunSpawnName and runSpawn == nil then
+			if object.Name == SETTINGS.MobAreaName then
+				mobArea = { Center = object.Position, Size = object.Size }
+			elseif object.Name == Config.Lobby.RunSpawnName and runSpawn == nil then
 				runSpawn = object
 			elseif object.Name == SETTINGS.MobSpawnName then
 				table.insert(mobSpawns, object.Position + Vector3.new(0, object.Size.Y / 2, 0))
@@ -146,13 +156,15 @@ function MapService.Activate(_self: typeof(MapService), mapId: string?): Types.M
 	active, activeModel = map, model
 	if model then
 		model.Parent = workspace
-		readSpawns(model)
+		readSpawns(model, map)
 	else
-		runSpawn, bossSpawn = nil, nil
+		runSpawn, bossSpawn, mobArea = nil, nil, nil
 		table.clear(mobSpawns)
 	end
 	ReplicatedStorage:SetAttribute("Map", map.Id)
-	print(`[Map] {map.Id} etkin: {#mobSpawns} mob doğma noktası, boss noktası {bossSpawn ~= nil}`)
+	print(
+		`[Map] {map.Id} etkin: {#mobSpawns} mob doğma noktası, boss noktası {bossSpawn ~= nil}, mob alanı {mobArea ~= nil}`
+	)
 	return map
 end
 
@@ -170,6 +182,11 @@ end
 
 function MapService.GetBossSpawn(_self: typeof(MapService)): Vector3?
 	return bossSpawn
+end
+
+-- Mobların kalması gereken alan (yoksa nil: sınırsız).
+function MapService.GetMobArea(_self: typeof(MapService)): Types.MapArea?
+	return mobArea
 end
 
 -- Oyuncunun lobide seçtiği harita (seçmediyse varsayılan).

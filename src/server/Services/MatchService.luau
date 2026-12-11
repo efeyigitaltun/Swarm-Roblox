@@ -181,6 +181,7 @@ local function activateMap()
 	map = MapService:Activate(resolveMap())
 	WAVES = Config.Waves[map.WaveSet].Waves
 	SwarmService:SetSpawnPoints(MapService:GetMobSpawns(), MapService:GetBossSpawn())
+	SwarmService:SetMobArea(MapService:GetMobArea())
 end
 
 -- Bu run'ın zorluğu: istenen mod, herkesin profilinde açık değilse açık olan en yakın kolay mod.

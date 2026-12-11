@@ -179,10 +179,39 @@ local function nearestPlayer(position: Vector3): (Player?, Vector3?, number)
 	return best, bestPos, bestDistance
 end
 
+-- Haritanın mob alanı (MapService / Config/Maps MobArea): moblar dışında doğmaz, dışına çıkamaz.
+local hasArea = false
+local areaMinX, areaMaxX, areaMinZ, areaMaxZ = 0, 0, 0, 0
+local RING_TRIES = 8
+
+local function inArea(x: number, z: number): boolean
+	return not hasArea or (x >= areaMinX and x <= areaMaxX and z >= areaMinZ and z <= areaMaxZ)
+end
+
+-- Alanın içine kırpar (alan yoksa aynısı); tablo yaratmaz, gerekmedikçe Vector3 de yaratmaz.
+local function confine(position: Vector3): Vector3
+	if inArea(position.X, position.Z) then
+		return position
+	end
+	return Vector3.new(
+		math.clamp(position.X, areaMinX, areaMaxX),
+		position.Y,
+		math.clamp(position.Z, areaMinZ, areaMaxZ)
+	)
+end
+
 local function ringPosition(center: Vector3): Vector3
-	local angle = random:NextNumber() * math.pi * 2
-	local radius = random:NextNumber(SETTINGS.SpawnRadiusMin, SETTINGS.SpawnRadiusMax)
-	return Vector3.new(center.X + math.cos(angle) * radius, center.Y, center.Z + math.sin(angle) * radius)
+	local x, z = center.X, center.Z
+	for _ = 1, RING_TRIES do
+		local angle = random:NextNumber() * math.pi * 2
+		local radius = random:NextNumber(SETTINGS.SpawnRadiusMin, SETTINGS.SpawnRadiusMax)
+		x, z = center.X + math.cos(angle) * radius, center.Z + math.sin(angle) * radius
+		if inArea(x, z) then
+			break
+		end
+	end
+	-- Alanın içinde halkadan yer bulunamadı (oyuncu köşede): son denemeyi alana kırp.
+	return confine(Vector3.new(x, center.Y, z))
 end
 
 -- Haritanın mob doğma noktaları (Config/Maps; MapService run başında okur). Boşsa halka kullanılır.
@@ -198,7 +227,7 @@ local function distanceXZ(a: Vector3, b: Vector3): number
 end
 
 -- Oyuncunun (center) uzağında ama çok uzağında olmayan bir doğma noktası; tablo yaratmaz.
-local function spawnPosition(center: Vector3): Vector3
+local function spawnPoint(center: Vector3): Vector3
 	local count = #mobSpawns
 	if count == 0 then
 		return ringPosition(center)
@@ -229,6 +258,10 @@ local function spawnPosition(center: Vector3): Vector3
 		end
 	end
 	return if bestDistance < math.huge then best else far
+end
+
+local function spawnPosition(center: Vector3): Vector3
+	return confine(spawnPoint(center))
 end
 
 local function removeMob(mob: Types.Mob)
@@ -388,7 +421,7 @@ local function mobSpawnPosition(config: Types.MobConfig, anchorPos: Vector3): Ve
 	p.Left -= 1
 	local angle = random:NextNumber() * math.pi * 2
 	local r = random:NextNumber() * PACK_JITTER
-	return p.Center + Vector3.new(math.cos(angle) * r, 0, math.sin(angle) * r)
+	return confine(p.Center + Vector3.new(math.cos(angle) * r, 0, math.sin(angle) * r))
 end
 
 -- Doğuştaki can: oyuncu sayısı × zorluk × Endless Night dalgası × dakika.
@@ -748,6 +781,17 @@ local function tick(dt: number)
 	grid:Rebuild(pool.Active, pool.ActiveCount)
 	separate()
 	pushOutOfPlayers()
+	-- Mob alanının dışına çıkan (atılma, itişme) alana geri alınır.
+	if hasArea then
+		local mobs = pool.Active
+		for k = 1, pool.ActiveCount do
+			local mob = mobs[k]
+			local position = mob.Position
+			if not inArea(position.X, position.Z) then
+				mob.Position = confine(position)
+			end
+		end
+	end
 
 	-- Önce uçan mermiler ilerler, sonra silahlar yeni mermi atar (yeni mermi istemcideki gibi
 	-- çıkış noktasından başlasın).
@@ -846,6 +890,18 @@ end
 function SwarmService.SetSpawnPoints(_self: typeof(SwarmService), points: { Vector3 }, boss: Vector3?)
 	mobSpawns = table.clone(points)
 	bossSpawn = boss
+end
+
+-- Mob alanı (XZ kutusu); nil = sınırsız. Run başında, harita etkinleşince.
+function SwarmService.SetMobArea(_self: typeof(SwarmService), area: Types.MapArea?)
+	if area == nil then
+		hasArea = false
+		return
+	end
+	hasArea = true
+	local half = area.Size / 2
+	areaMinX, areaMaxX = area.Center.X - half.X, area.Center.X + half.X
+	areaMinZ, areaMaxZ = area.Center.Z - half.Z, area.Center.Z + half.Z
 end
 
 function SwarmService.StartWaveSet(_self: typeof(SwarmService), waveSetId: string)
