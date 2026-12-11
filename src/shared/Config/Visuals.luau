@@ -14,6 +14,8 @@ local visuals: Types.VisualSettings = {
 	Effects = {
 		"SpiritPulse", -- silah kaldırıldı; sıra kaymasın diye ad listede kalıyor
 		"BossTelegraph", -- boss saldırısından önce uyarı halkası (Radius = saldırı menzili)
+		"ArcSlash",
+		"MoonSlash",
 	},
 }
 
