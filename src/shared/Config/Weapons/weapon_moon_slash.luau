@@ -17,10 +17,10 @@ local config: Types.WeaponConfig = {
 	Levels = {
 		{ Damage = 21, Cooldown = 1.1, Projectiles = 1, Range = 11, Angle = 360 }, -- evrim
 		{ Damage = 23, Cooldown = 1.05, Projectiles = 1, Range = 11, Angle = 360 },
-		{ Damage = 22, Cooldown = 1.05, Projectiles = 1, Range = 11.5, Angle = 360 },
-		{ Damage = 25, Cooldown = 1.0, Projectiles = 1, Range = 11.5, Angle = 360 },
-		{ Damage = 22, Cooldown = 1.0, Projectiles = 1, Range = 12, Angle = 360 },
-		{ Damage = 24, Cooldown = 0.95, Projectiles = 1, Range = 12, Angle = 360 }, -- 10
+		{ Damage = 26, Cooldown = 1.05, Projectiles = 1, Range = 11, Angle = 360 },
+		{ Damage = 29, Cooldown = 1.0, Projectiles = 1, Range = 11, Angle = 360 },
+		{ Damage = 33, Cooldown = 1.0, Projectiles = 1, Range = 11, Angle = 360 },
+		{ Damage = 38, Cooldown = 0.95, Projectiles = 1, Range = 11, Angle = 360 }, -- 10
 	},
 }
 
