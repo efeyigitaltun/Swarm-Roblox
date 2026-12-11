@@ -260,7 +260,7 @@ local function moveToArena(player: Player, index: number)
 	end
 	shield(current, SETTINGS.SpawnShieldTime)
 	current:SetAttribute("SwarmPlaced", true)
-	SecurityService:AllowTeleport(player)
+	SecurityService:AllowTeleport(player, target.Position)
 	current:PivotTo(target)
 end
 
@@ -1017,8 +1017,9 @@ local function revive(player: Player): boolean
 	player:LoadCharacter()
 	local character = player.Character
 	if character then
-		SecurityService:AllowTeleport(player)
-		character:PivotTo(anchor * CFrame.new(4, 0, 0))
+		local spot = anchor * CFrame.new(4, 0, 0)
+		SecurityService:AllowTeleport(player, spot.Position)
+		character:PivotTo(spot)
 		shield(character, SETTINGS.ReviveShieldTime)
 		character:SetAttribute("SwarmPlaced", true)
 	end
