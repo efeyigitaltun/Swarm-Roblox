@@ -299,6 +299,12 @@ export type EndlessSettings = {
 -- Run haritaları (Config/Maps). Harita modeli (Kişi 3) Workspace'te ya da ServerStorage.Maps'te
 -- `ModelName` adıyla durur; içinde oyuncu doğma parçası (Lobby.RunSpawnName), mob doğma noktaları
 -- (MobSpawnName) ve boss doğma noktası (BossSpawnName) aranır.
+-- Mobların bulunabileceği alan (XZ kutusu, eksenlere hizalı). Moblar bunun dışında doğmaz ve dışına çıkamaz.
+export type MapArea = {
+	Center: Vector3, -- kutunun merkezi (Y kullanılmaz)
+	Size: Vector3, -- X ve Z kenarları (stud; Y kullanılmaz)
+}
+
 export type MapPlaceholder = {
 	Origin: Vector3, -- yer tutucu arenanın merkezi (zemin hizası)
 	Size: number, -- kare zeminin kenarı (stud)
@@ -311,6 +317,9 @@ export type MapConfig = {
 	WaveSet: string, -- Config/Waves: bu haritanın dalgaları ve bossları
 	EndlessWaveSet: string?, -- Endless Night dalgaları; yoksa Config/EndlessNight.WaveSet
 	Placeholder: MapPlaceholder?, -- model yoksa kurulacak düz arena (yoksa kurulmaz)
+	-- Mob alanı. Haritada MobAreaName adlı bir parça varsa o kullanılır; yoksa bu; yer tutucu
+	-- arenada zemin. Hiçbiri yoksa moblar sınırsız (oyuncunun etrafındaki halka).
+	MobArea: MapArea?,
 }
 
 export type MapSettings = {
@@ -318,6 +327,7 @@ export type MapSettings = {
 	StorageName: string, -- kullanılmayan harita modellerinin durduğu ServerStorage klasörü
 	MobSpawnName: string, -- haritadaki mob doğma noktası parçalarının adı
 	BossSpawnName: string, -- boss doğma noktası parçasının adı
+	MobAreaName: string, -- haritadaki mob alanı parçasının adı (görünmez kutu; Kişi 3)
 	MobSpawnMaxDistance: number, -- doğma noktası oyuncudan en fazla bu kadar uzakta seçilir (stud)
 	Maps: { MapConfig },
 }
