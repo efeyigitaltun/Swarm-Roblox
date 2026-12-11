@@ -117,6 +117,7 @@ local Equipment = require(script.Equipment) :: Types.EquipmentSettings
 local PassiveTree = require(script.PassiveTree) :: Types.PassiveTreeSettings
 local Shop = require(script.Shop) :: Types.ShopSettings
 local Onboarding = require(script.Onboarding) :: Types.OnboardingSettings
+local Daily = require(script.Daily) :: Types.DailySettings
 
 for _, w in Weapons do
 	validateWeapon(w)
@@ -509,6 +510,41 @@ if Lobby.ResultScreenTime < 0 then
 	fail("Lobby", "ResultScreenTime 0 veya büyük olmalı")
 end
 
+-- Günlük ödül ve görevler.
+local function validateReward(owner: string, reward: Types.DailyReward)
+	for _, field in { "Gold", "RollTickets" } do
+		local value = (reward :: any)[field]
+		if value ~= nil and (value < 0 or value % 1 ~= 0) then
+			fail("Daily", `{owner}: {field} 0 veya pozitif tam sayı olmalı`)
+		end
+	end
+	for chestId, count in reward.Chests or {} do
+		if Chests.Types[chestId] == nil or count < 1 then
+			fail("Daily", `{owner}: bilinmeyen chest "{chestId}" ya da adet < 1`)
+		end
+	end
+end
+if #Daily.LoginRewards == 0 then
+	fail("Daily", "LoginRewards boş olamaz")
+end
+for day, reward in Daily.LoginRewards do
+	validateReward(`LoginRewards[{day}]`, reward)
+end
+local questIds: { [string]: boolean } = {}
+for _, quest in Daily.Quests do
+	if string.sub(quest.Id, 1, 6) ~= "quest_" or questIds[quest.Id] then
+		fail("Daily", `{quest.Id}: ID "quest_" ile başlamalı ve tekil olmalı`)
+	end
+	questIds[quest.Id] = true
+	if quest.Target < 1 then
+		fail("Daily", `{quest.Id}: Target 1'den küçük olamaz`)
+	end
+	validateReward(quest.Id, quest.Reward)
+end
+if Daily.QuestsPerDay < 0 or Daily.QuestsPerDay > #Daily.Quests then
+	fail("Daily", "QuestsPerDay 0..görev sayısı arasında olmalı")
+end
+
 -- Yeni oyuncu rehberi.
 if Gacha.Banners[Onboarding.FreeRollBanner] == nil then
 	fail("Onboarding", `FreeRollBanner: bilinmeyen banner "{Onboarding.FreeRollBanner}"`)
@@ -562,6 +598,7 @@ local Config = {
 	Gacha = Gacha,
 	Chests = Chests,
 	Onboarding = Onboarding,
+	Daily = Daily,
 	PlayerStats = PlayerStats,
 }
 

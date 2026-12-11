@@ -16,6 +16,8 @@
 --   Custom "ChestsOpened" (değer = açılan chest; alan otomatik satılan adet)
 --   Economy "Gold" Source / Gameplay, sku "ItemSold" (elle ya da otomatik altına çevirme)
 --   Economy "Gold" Sink / Gameplay, sku "EquipmentUpgrade"
+--   Economy "Gold" Source / Gameplay, sku "DailyLogin" ve "DailyQuest"; Custom "DailyLogin" (değer = seri),
+--   Custom "DailyQuest" (alan "Quest - <id>")
 --   Custom "TutorialStep" (değer = ulaşılan rehber adımı 2..5; alan "Step - <ad>", geçildiyse "Skipped")
 -- Alan değerleri "Ad - değer" biçiminde ve az çeşitli tutulur (dakika, dalga, mod, sonuç).
 local AnalyticsService = game:GetService("AnalyticsService")

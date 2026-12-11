@@ -254,6 +254,23 @@ Yeni oyuncu rehberi: silah kuş, bedava roll, kısa Easy run, chest aç. Control
 | `TutorialFrame/ActionButton` | GuiButton | adımın düğmesi: silah seç, bedava roll, portala git, envanteri aç |
 | `TutorialFrame/SkipButton` | GuiButton | rehberi geç |
 
+### DailyGui (sadece lobide açık)
+
+Günlük giriş ödülü ve 3 günlük görev. Controller: `DailyController`.
+
+| Parça | Sınıf | Ne yapar |
+| --- | --- | --- |
+| `OpenButton` | GuiButton | paneli aç/kapat; alınacak ödül varsa yazısı "Daily (!)" olur |
+| `DailyFrame` | GuiObject | panel |
+| `DailyFrame/TitleLabel` | TextLabel | başlık |
+| `DailyFrame/StreakLabel` | TextLabel | giriş serisi ve bugünkü ödül |
+| `DailyFrame/ClaimButton` | GuiButton | giriş ödülünü al (alındıysa soluk) |
+| `DailyFrame/QuestsFrame` | GuiObject | her görev için bir satır eklenir (`UIListLayout` önerilir) |
+| `DailyFrame/ResetLabel` | TextLabel | yeni görevlere kalan süre (00:00 UTC) |
+| `DailyFrame/CloseButton` | GuiButton | kapat |
+
+İsteğe bağlı: `QuestsFrame` içinde `QuestTemplate` (GuiObject; içinde `NameLabel`, `ProgressLabel` TextLabel ve `ClaimButton` GuiButton) varsa her görev için kopyalanır.
+
 ## Yeni ekran veya parça
 
 Kodun okuduğu her yeni parça hem bu belgeye hem ilgili controller'daki `SPEC` tablosuna eklenir. Bir parçanın adı değişirse iki taraf birlikte değişir. Aksi halde oyun yer tutucuya düşer ve konsolda uyarı görünür.

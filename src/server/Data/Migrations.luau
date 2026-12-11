@@ -90,6 +90,12 @@ local Migrations: { [number]: Step } = {
 			profile.TutorialStep = if played then 5 else 1
 		end
 	end,
+	-- v11 -> v12: günlük ödül ve görevler. Herkes seriye sıfırdan başlar; görevler ilk girişte çekilir.
+	[11] = function(profile)
+		if type(profile.Daily) ~= "table" then
+			profile.Daily = { LastLoginDay = 0, Streak = 0, QuestDay = 0, Quests = {} }
+		end
+	end,
 }
 
 -- Profili yerinde günceller. steps/target sadece test içindir (varsayılan: gerçek adımlar ve
