@@ -140,22 +140,7 @@ local function placeholderRow(): GuiObject
 	return row
 end
 
--- "100 gold, 1 Rare chest"
-local function rewardText(reward: Types.DailyReward): string
-	local parts = {}
-	if reward.Gold then
-		table.insert(parts, Text.Format("UI.Daily.Reward.Gold", reward.Gold))
-	end
-	if reward.RollTickets then
-		table.insert(parts, Text.Format("UI.Daily.Reward.Tickets", reward.RollTickets))
-	end
-	for chestId, count in reward.Chests or {} do
-		local chest = Config.Chests.Types[chestId]
-		local rarity = if chest then Text.Get(`Rarity.{chest.Rarity}`) else chestId
-		table.insert(parts, Text.Format("UI.Daily.Reward.Chest", count, rarity))
-	end
-	return table.concat(parts, ", ")
-end
+local rewardText = UiBuild.rewardText
 
 local function setButton(target: GuiButton, key: string, enabled: boolean)
 	if target:IsA("TextButton") then

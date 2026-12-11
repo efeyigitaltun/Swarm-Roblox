@@ -278,6 +278,23 @@ Günlük giriş ödülü ve 3 günlük görev. Controller: `DailyController`.
 
 İsteğe bağlı: `QuestsFrame` içinde `QuestTemplate` (GuiObject; içinde `NameLabel`, `ProgressLabel` TextLabel ve `ClaimButton` GuiButton) varsa her görev için kopyalanır.
 
+### AchievementsGui (sadece lobide açık)
+
+Başarımlar ve Soul dex. Controller: `AchievementController`.
+
+| Parça | Sınıf | Ne yapar |
+| --- | --- | --- |
+| `OpenButton` | GuiButton | paneli aç/kapat; alınacak ödül varsa yazısı "Achievements (!)" olur |
+| `AchievementsFrame` | GuiObject | panel |
+| `AchievementsFrame/TitleLabel` | TextLabel | başlık |
+| `AchievementsFrame/AchievementsTab` | GuiButton | başarımlar sekmesi (seçili sekme vurgulu renk alır) |
+| `AchievementsFrame/DexTab` | GuiButton | Soul dex sekmesi |
+| `AchievementsFrame/CountLabel` | TextLabel | "2/12 claimed" ya da "1 owned · 0 seen · 1 total" |
+| `AchievementsFrame/ListFrame` | GuiObject | her başarım ya da Soul için bir satır eklenir (`ScrollingFrame` + `UIListLayout` önerilir) |
+| `AchievementsFrame/CloseButton` | GuiButton | kapat |
+
+İsteğe bağlı: `ListFrame` içinde `RowTemplate` (GuiObject; içinde `NameLabel`, `ProgressLabel` TextLabel ve `ClaimButton` GuiButton) varsa her satır için kopyalanır. Soul dex satırlarında `ClaimButton` gizlenir.
+
 ### EndlessBoardGui (SurfaceGui, lobideki pano)
 
 Haftalık Endless Night liderlik tablosu. Controller: `LeaderboardController`. Şablon `assets/UI/EndlessBoardGui` bir **SurfaceGui**'dir (ScreenGui değil); pano parçası `Workspace.Lobby.EndlessBoard` (`Config/Leaderboard` `BoardName`), tablo parçanın ön yüzüne (Front) çizilir. Pano yoksa yer tutucu konur.

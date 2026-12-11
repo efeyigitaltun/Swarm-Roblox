@@ -34,6 +34,8 @@ local DEFINITIONS: { [string]: "RemoteEvent" | "UnreliableRemoteEvent" } = {
 	TutorialRequest = "RemoteEvent", -- istemci -> sunucu: "FreeRoll" | "GoPortal" | "Skip" (yeni oyuncu rehberi)
 	DailyRequest = "RemoteEvent", -- istemci -> sunucu: "ClaimLogin" | "ClaimQuest" (görev sırası)
 	DailyState = "RemoteEvent", -- sunucu -> istemci: giriş serisi, bugünün görevleri, sıfırlanma anı
+	AchievementRequest = "RemoteEvent", -- istemci -> sunucu: ("Claim", başarım ID'si)
+	AchievementState = "RemoteEvent", -- sunucu -> istemci: sayaçlar, alınan başarımlar, Soul dex
 	TutorialState = "RemoteEvent", -- sunucu -> istemci: rehber adımı, sahip olunan ve kuşanılan silah
 	TestGrant = "RemoteEvent", -- istemci -> sunucu: ("Chests" | "Tickets" | "Gold" | "Shards" | "ReviveStones"), sadece test edenler
 }
@@ -89,6 +91,8 @@ return {
 	TutorialState = get("TutorialState") :: RemoteEvent,
 	DailyRequest = get("DailyRequest") :: RemoteEvent,
 	DailyState = get("DailyState") :: RemoteEvent,
+	AchievementRequest = get("AchievementRequest") :: RemoteEvent,
+	AchievementState = get("AchievementState") :: RemoteEvent,
 	TreeRequest = get("TreeRequest") :: RemoteEvent,
 	TreeState = get("TreeState") :: RemoteEvent,
 }

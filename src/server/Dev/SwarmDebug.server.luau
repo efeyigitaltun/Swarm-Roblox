@@ -26,6 +26,7 @@ local SecurityService = require(ServerScriptService.Server.Services.SecurityServ
 local ShopService = require(ServerScriptService.Server.Services.ShopService)
 local DataService = require(ServerScriptService.Server.Services.DataService)
 local LeaderboardService = require(ServerScriptService.Server.Services.LeaderboardService)
+local AchievementService = require(ServerScriptService.Server.Services.AchievementService)
 local PartyService = require(ServerScriptService.Server.Services.PartyService)
 local LobbyService = require(ServerScriptService.Server.Services.LobbyService)
 local MatchService = require(ServerScriptService.Server.Services.MatchService)
@@ -358,6 +359,14 @@ command.OnInvoke = function(action: string, amount: number?, extra: any?): any
 			table.insert(members, member.Name)
 		end
 		return { Leader = party and party.Leader.Name, Members = members }
+	elseif action == "stat" then
+		-- ("stat", miktar, "Kills"): başarım sayacına ekler (EndlessWave: en yüksek)
+		local player = game:GetService("Players"):GetPlayers()[1]
+		if player and type(extra) == "string" then
+			AchievementService:AddStat(player, extra :: any, amount or 1)
+		end
+		local data = player and DataService:GetData(player)
+		return data and data.Stats
 	elseif action == "lbsubmit" then
 		-- ("lbsubmit", dalga, userId?): tabloya skor yaz (userId yoksa ilk oyuncu) ve tabloyu yenile
 		local player = game:GetService("Players"):GetPlayers()[1]

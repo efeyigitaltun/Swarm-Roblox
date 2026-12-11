@@ -475,6 +475,27 @@ export type DailySettings = {
 	Quests: { DailyQuest },
 }
 
+export type AchievementKind =
+	"Kills"
+	| "Runs"
+	| "RunMinutes"
+	| "OpenChests"
+	| "SoulRolls"
+	| "Victories"
+	| "EndlessWave"
+	| "SoulsOwned"
+	| "DifficultiesCleared"
+export type AchievementConfig = {
+	Id: string, -- "ach_..." (profilde tutulur, değişmez)
+	NameKey: string,
+	Kind: AchievementKind,
+	Target: number,
+	Reward: DailyReward,
+}
+export type AchievementSettings = {
+	Achievements: { AchievementConfig },
+}
+
 export type OnboardingSettings = {
 	FreeRollBanner: string, -- bedava ilk roll'un banner'ı (Config/Gacha)
 	FreeRollMinRarity: Rarity, -- bedava ilk roll en az bu nadirlikte

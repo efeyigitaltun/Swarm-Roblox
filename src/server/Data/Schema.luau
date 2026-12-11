@@ -15,6 +15,7 @@
 --   v10 ReviveStones (diriltme taşı), Purchases (mağaza ürünü -> alınma sayısı)
 --   v11 TutorialStep (yeni oyuncu rehberi adımı, Progression/Onboarding)
 --   v12 Daily (giriş serisi ve günlük görevler, UTC gün numarası)
+--   v13 Stats (hesap ömrü sayaçları), Achievements (ödülü alınan başarımlar), SeenSouls (Soul dex)
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
@@ -22,7 +23,7 @@ local Types = require(ReplicatedStorage.Shared.Types)
 
 local Schema = {}
 
-Schema.SCHEMA_VERSION = 12
+Schema.SCHEMA_VERSION = 13
 
 -- Item kısa formatı: ID + nadirlik + seviye + stat tohumu (statlar tohumdan yeniden üretilir).
 -- Profilde en fazla Config.Account.MaxItems item tutulur.
@@ -73,6 +74,12 @@ export type Profile = {
 	OnboardingStep: number, -- analitik onboarding funnel'ında gönderilen son adım (Core/Analytics)
 	TutorialStep: number, -- yeni oyuncu rehberinin adımı (Progression/Onboarding.Steps; 5 = bitti)
 	Daily: DailyState, -- giriş serisi ve günlük görevler (DailyService)
+	-- Hesap ömrü sayaçları (başarımlar): tür (Types.AchievementKind) -> değer. EndlessWave en yüksek
+	-- değerdir, diğerleri toplam. SoulsOwned ve DifficultiesCleared kayıttan türetilir, burada tutulmaz.
+	Stats: { [string]: number },
+	Achievements: { string }, -- ödülü alınmış başarım ID'leri (Config/Achievements)
+	-- Soul dex: run'da takım arkadaşında görülen ama sahip olunmayan Soul ID'leri (sahip olunanlar Souls'ta)
+	SeenSouls: { string },
 }
 
 function Schema.Default(): Profile
@@ -102,6 +109,9 @@ function Schema.Default(): Profile
 		OnboardingStep = 0,
 		TutorialStep = 1,
 		Daily = { LastLoginDay = 0, Streak = 0, QuestDay = 0, Quests = {} },
+		Stats = {},
+		Achievements = {},
+		SeenSouls = {},
 	}
 end
 
