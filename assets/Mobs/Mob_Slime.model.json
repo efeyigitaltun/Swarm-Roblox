@@ -1,0 +1,320 @@
+{
+	"className": "Model",
+	"attributes": {
+		"Placeholder": true,
+		"Source": "F1-5 placeholder (Kişi 3)",
+		"About": "Small swarm mob, squat ink blob"
+	},
+	"children": [
+		{
+			"name": "Root",
+			"className": "Part",
+			"properties": {
+				"Anchored": true,
+				"CanCollide": false,
+				"CanQuery": false,
+				"CanTouch": false,
+				"CastShadow": false,
+				"Size": [
+					2.8,
+					1.6,
+					2.8
+				],
+				"Color": [
+					0.16862745098039217,
+					0.18823529411764706,
+					0.2196078431372549
+				],
+				"Material": "SmoothPlastic",
+				"TopSurface": "Smooth",
+				"BottomSurface": "Smooth",
+				"CFrame": {
+					"CFrame": {
+						"position": [
+							0,
+							0.8,
+							0
+						],
+						"orientation": [
+							[
+								1,
+								0,
+								0
+							],
+							[
+								0,
+								1,
+								0
+							],
+							[
+								0,
+								0,
+								1
+							]
+						]
+					}
+				},
+				"PivotOffset": {
+					"CFrame": {
+						"position": [
+							0,
+							-0.8,
+							0
+						],
+						"orientation": [
+							[
+								1,
+								0,
+								0
+							],
+							[
+								0,
+								1,
+								0
+							],
+							[
+								0,
+								0,
+								1
+							]
+						]
+					}
+				}
+			},
+			"children": [
+				{
+					"name": "VfxAttachment",
+					"className": "Attachment",
+					"properties": {
+						"CFrame": {
+							"CFrame": {
+								"position": [
+									0,
+									0.6,
+									0
+								],
+								"orientation": [
+									[
+										1,
+										0,
+										0
+									],
+									[
+										0,
+										1,
+										0
+									],
+									[
+										0,
+										0,
+										1
+									]
+								]
+							}
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Top",
+			"className": "Part",
+			"properties": {
+				"Anchored": true,
+				"CanCollide": false,
+				"CanQuery": false,
+				"CanTouch": false,
+				"CastShadow": false,
+				"Size": [
+					2,
+					0.9,
+					2
+				],
+				"Color": [
+					0.16862745098039217,
+					0.18823529411764706,
+					0.2196078431372549
+				],
+				"Material": "SmoothPlastic",
+				"TopSurface": "Smooth",
+				"BottomSurface": "Smooth",
+				"CFrame": {
+					"CFrame": {
+						"position": [
+							0,
+							2.05,
+							0
+						],
+						"orientation": [
+							[
+								1,
+								0,
+								0
+							],
+							[
+								0,
+								1,
+								0
+							],
+							[
+								0,
+								0,
+								1
+							]
+						]
+					}
+				}
+			}
+		},
+		{
+			"name": "Crown",
+			"className": "Part",
+			"properties": {
+				"Anchored": true,
+				"CanCollide": false,
+				"CanQuery": false,
+				"CanTouch": false,
+				"CastShadow": false,
+				"Size": [
+					1,
+					0.5,
+					1
+				],
+				"Color": [
+					0.4235294117647059,
+					0.10196078431372549,
+					0.07450980392156863
+				],
+				"Material": "SmoothPlastic",
+				"TopSurface": "Smooth",
+				"BottomSurface": "Smooth",
+				"CFrame": {
+					"CFrame": {
+						"position": [
+							0,
+							2.75,
+							0
+						],
+						"orientation": [
+							[
+								0.7071,
+								0,
+								0.7071
+							],
+							[
+								0,
+								1,
+								0
+							],
+							[
+								-0.7071,
+								0,
+								0.7071
+							]
+						]
+					}
+				}
+			}
+		},
+		{
+			"name": "EyeL",
+			"className": "Part",
+			"properties": {
+				"Anchored": true,
+				"CanCollide": false,
+				"CanQuery": false,
+				"CanTouch": false,
+				"CastShadow": false,
+				"Size": [
+					0.4,
+					0.3,
+					0.15
+				],
+				"Color": [
+					0.8313725490196079,
+					0.0784313725490196,
+					0.23529411764705882
+				],
+				"Material": "Neon",
+				"TopSurface": "Smooth",
+				"BottomSurface": "Smooth",
+				"CFrame": {
+					"CFrame": {
+						"position": [
+							-0.45,
+							2,
+							-1.03
+						],
+						"orientation": [
+							[
+								1,
+								0,
+								0
+							],
+							[
+								0,
+								1,
+								0
+							],
+							[
+								0,
+								0,
+								1
+							]
+						]
+					}
+				}
+			}
+		},
+		{
+			"name": "EyeR",
+			"className": "Part",
+			"properties": {
+				"Anchored": true,
+				"CanCollide": false,
+				"CanQuery": false,
+				"CanTouch": false,
+				"CastShadow": false,
+				"Size": [
+					0.4,
+					0.3,
+					0.15
+				],
+				"Color": [
+					0.8313725490196079,
+					0.0784313725490196,
+					0.23529411764705882
+				],
+				"Material": "Neon",
+				"TopSurface": "Smooth",
+				"BottomSurface": "Smooth",
+				"CFrame": {
+					"CFrame": {
+						"position": [
+							0.45,
+							2,
+							-1.03
+						],
+						"orientation": [
+							[
+								1,
+								0,
+								0
+							],
+							[
+								0,
+								1,
+								0
+							],
+							[
+								0,
+								0,
+								1
+							]
+						]
+					}
+				}
+			}
+		}
+	]
+}

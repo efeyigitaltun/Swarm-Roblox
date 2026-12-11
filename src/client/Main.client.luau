@@ -15,6 +15,7 @@ local CONTROLLER_ORDER = {
 	"TestController",
 	"RunController",
 	"MobRenderer",
+	"HitVfxRenderer", -- ProjectileRenderer'dan önce: HIT kayıtlarını o iletir
 	"ProjectileRenderer",
 	"OrbRenderer",
 }

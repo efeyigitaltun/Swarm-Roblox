@@ -1,0 +1,670 @@
+{
+	"className": "Model",
+	"attributes": {
+		"Placeholder": true,
+		"Source": "F1-5 placeholder (Kişi 3)",
+		"About": "Main boss, larger golem with lacquer horns and bone shoulder plates"
+	},
+	"children": [
+		{
+			"name": "Root",
+			"className": "Part",
+			"properties": {
+				"Anchored": true,
+				"CanCollide": false,
+				"CanQuery": false,
+				"CanTouch": false,
+				"CastShadow": false,
+				"Size": [
+					7.2,
+					6,
+					4.8
+				],
+				"Color": [
+					0.16862745098039217,
+					0.18823529411764706,
+					0.2196078431372549
+				],
+				"Material": "SmoothPlastic",
+				"TopSurface": "Smooth",
+				"BottomSurface": "Smooth",
+				"CFrame": {
+					"CFrame": {
+						"position": [
+							0,
+							7.8,
+							0
+						],
+						"orientation": [
+							[
+								1,
+								0,
+								0
+							],
+							[
+								0,
+								1,
+								0
+							],
+							[
+								0,
+								0,
+								1
+							]
+						]
+					}
+				},
+				"PivotOffset": {
+					"CFrame": {
+						"position": [
+							0,
+							-7.8,
+							0
+						],
+						"orientation": [
+							[
+								1,
+								0,
+								0
+							],
+							[
+								0,
+								1,
+								0
+							],
+							[
+								0,
+								0,
+								1
+							]
+						]
+					}
+				}
+			},
+			"children": [
+				{
+					"name": "VfxAttachment",
+					"className": "Attachment",
+					"properties": {
+						"CFrame": {
+							"CFrame": {
+								"position": [
+									0,
+									0,
+									-2.4
+								],
+								"orientation": [
+									[
+										1,
+										0,
+										0
+									],
+									[
+										0,
+										1,
+										0
+									],
+									[
+										0,
+										0,
+										1
+									]
+								]
+							}
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Legs",
+			"className": "Part",
+			"properties": {
+				"Anchored": true,
+				"CanCollide": false,
+				"CanQuery": false,
+				"CanTouch": false,
+				"CastShadow": false,
+				"Size": [
+					6,
+					4.8,
+					3.6
+				],
+				"Color": [
+					0.11764705882352941,
+					0.11764705882352941,
+					0.13333333333333333
+				],
+				"Material": "SmoothPlastic",
+				"TopSurface": "Smooth",
+				"BottomSurface": "Smooth",
+				"CFrame": {
+					"CFrame": {
+						"position": [
+							0,
+							2.4,
+							0
+						],
+						"orientation": [
+							[
+								1,
+								0,
+								0
+							],
+							[
+								0,
+								1,
+								0
+							],
+							[
+								0,
+								0,
+								1
+							]
+						]
+					}
+				}
+			}
+		},
+		{
+			"name": "ArmL",
+			"className": "Part",
+			"properties": {
+				"Anchored": true,
+				"CanCollide": false,
+				"CanQuery": false,
+				"CanTouch": false,
+				"CastShadow": false,
+				"Size": [
+					3.12,
+					7.2,
+					3.12
+				],
+				"Color": [
+					0.11764705882352941,
+					0.11764705882352941,
+					0.13333333333333333
+				],
+				"Material": "SmoothPlastic",
+				"TopSurface": "Smooth",
+				"BottomSurface": "Smooth",
+				"CFrame": {
+					"CFrame": {
+						"position": [
+							-5.28,
+							6.24,
+							0
+						],
+						"orientation": [
+							[
+								1,
+								0,
+								0
+							],
+							[
+								0,
+								1,
+								0
+							],
+							[
+								0,
+								0,
+								1
+							]
+						]
+					}
+				}
+			}
+		},
+		{
+			"name": "ArmR",
+			"className": "Part",
+			"properties": {
+				"Anchored": true,
+				"CanCollide": false,
+				"CanQuery": false,
+				"CanTouch": false,
+				"CastShadow": false,
+				"Size": [
+					3.12,
+					7.2,
+					3.12
+				],
+				"Color": [
+					0.11764705882352941,
+					0.11764705882352941,
+					0.13333333333333333
+				],
+				"Material": "SmoothPlastic",
+				"TopSurface": "Smooth",
+				"BottomSurface": "Smooth",
+				"CFrame": {
+					"CFrame": {
+						"position": [
+							5.28,
+							6.24,
+							0
+						],
+						"orientation": [
+							[
+								1,
+								0,
+								0
+							],
+							[
+								0,
+								1,
+								0
+							],
+							[
+								0,
+								0,
+								1
+							]
+						]
+					}
+				}
+			}
+		},
+		{
+			"name": "Head",
+			"className": "Part",
+			"properties": {
+				"Anchored": true,
+				"CanCollide": false,
+				"CanQuery": false,
+				"CanTouch": false,
+				"CastShadow": false,
+				"Size": [
+					3.12,
+					2.4,
+					2.88
+				],
+				"Color": [
+					0.16862745098039217,
+					0.18823529411764706,
+					0.2196078431372549
+				],
+				"Material": "SmoothPlastic",
+				"TopSurface": "Smooth",
+				"BottomSurface": "Smooth",
+				"CFrame": {
+					"CFrame": {
+						"position": [
+							0,
+							12,
+							-0.36
+						],
+						"orientation": [
+							[
+								1,
+								0,
+								0
+							],
+							[
+								0,
+								1,
+								0
+							],
+							[
+								0,
+								0,
+								1
+							]
+						]
+					}
+				}
+			}
+		},
+		{
+			"name": "Plate",
+			"className": "Part",
+			"properties": {
+				"Anchored": true,
+				"CanCollide": false,
+				"CanQuery": false,
+				"CanTouch": false,
+				"CastShadow": false,
+				"Size": [
+					4.8,
+					1.2,
+					0.48
+				],
+				"Color": [
+					0.6980392156862745,
+					0.6039215686274509,
+					0.49411764705882355
+				],
+				"Material": "SmoothPlastic",
+				"TopSurface": "Smooth",
+				"BottomSurface": "Smooth",
+				"CFrame": {
+					"CFrame": {
+						"position": [
+							0,
+							9.48,
+							-2.52
+						],
+						"orientation": [
+							[
+								1,
+								0,
+								0
+							],
+							[
+								0,
+								1,
+								0
+							],
+							[
+								0,
+								0,
+								1
+							]
+						]
+					}
+				}
+			}
+		},
+		{
+			"name": "Core",
+			"className": "Part",
+			"properties": {
+				"Anchored": true,
+				"CanCollide": false,
+				"CanQuery": false,
+				"CanTouch": false,
+				"CastShadow": false,
+				"Size": [
+					1.44,
+					1.44,
+					0.36
+				],
+				"Color": [
+					0.8313725490196079,
+					0.0784313725490196,
+					0.23529411764705882
+				],
+				"Material": "Neon",
+				"TopSurface": "Smooth",
+				"BottomSurface": "Smooth",
+				"CFrame": {
+					"CFrame": {
+						"position": [
+							0,
+							7.2,
+							-2.52
+						],
+						"orientation": [
+							[
+								0.7071,
+								-0.7071,
+								0
+							],
+							[
+								0.7071,
+								0.7071,
+								0
+							],
+							[
+								0,
+								0,
+								1
+							]
+						]
+					}
+				}
+			}
+		},
+		{
+			"name": "Eyes",
+			"className": "Part",
+			"properties": {
+				"Anchored": true,
+				"CanCollide": false,
+				"CanQuery": false,
+				"CanTouch": false,
+				"CastShadow": false,
+				"Size": [
+					1.92,
+					0.36,
+					0.18
+				],
+				"Color": [
+					0.8313725490196079,
+					0.0784313725490196,
+					0.23529411764705882
+				],
+				"Material": "Neon",
+				"TopSurface": "Smooth",
+				"BottomSurface": "Smooth",
+				"CFrame": {
+					"CFrame": {
+						"position": [
+							0,
+							12.24,
+							-1.86
+						],
+						"orientation": [
+							[
+								1,
+								0,
+								0
+							],
+							[
+								0,
+								1,
+								0
+							],
+							[
+								0,
+								0,
+								1
+							]
+						]
+					}
+				}
+			}
+		},
+		{
+			"name": "HornL",
+			"className": "Part",
+			"properties": {
+				"Anchored": true,
+				"CanCollide": false,
+				"CanQuery": false,
+				"CanTouch": false,
+				"CastShadow": false,
+				"Size": [
+					0.72,
+					2.64,
+					0.72
+				],
+				"Color": [
+					0.4235294117647059,
+					0.10196078431372549,
+					0.07450980392156863
+				],
+				"Material": "SmoothPlastic",
+				"TopSurface": "Smooth",
+				"BottomSurface": "Smooth",
+				"CFrame": {
+					"CFrame": {
+						"position": [
+							-1.32,
+							14.16,
+							-0.36
+						],
+						"orientation": [
+							[
+								1,
+								0,
+								0
+							],
+							[
+								0,
+								1,
+								0
+							],
+							[
+								0,
+								0,
+								1
+							]
+						]
+					}
+				}
+			}
+		},
+		{
+			"name": "HornR",
+			"className": "Part",
+			"properties": {
+				"Anchored": true,
+				"CanCollide": false,
+				"CanQuery": false,
+				"CanTouch": false,
+				"CastShadow": false,
+				"Size": [
+					0.72,
+					2.64,
+					0.72
+				],
+				"Color": [
+					0.4235294117647059,
+					0.10196078431372549,
+					0.07450980392156863
+				],
+				"Material": "SmoothPlastic",
+				"TopSurface": "Smooth",
+				"BottomSurface": "Smooth",
+				"CFrame": {
+					"CFrame": {
+						"position": [
+							1.32,
+							14.16,
+							-0.36
+						],
+						"orientation": [
+							[
+								1,
+								0,
+								0
+							],
+							[
+								0,
+								1,
+								0
+							],
+							[
+								0,
+								0,
+								1
+							]
+						]
+					}
+				}
+			}
+		},
+		{
+			"name": "ShoulderL",
+			"className": "Part",
+			"properties": {
+				"Anchored": true,
+				"CanCollide": false,
+				"CanQuery": false,
+				"CanTouch": false,
+				"CastShadow": false,
+				"Size": [
+					3.84,
+					0.96,
+					3.84
+				],
+				"Color": [
+					0.8392156862745098,
+					0.7686274509803922,
+					0.6509803921568628
+				],
+				"Material": "SmoothPlastic",
+				"TopSurface": "Smooth",
+				"BottomSurface": "Smooth",
+				"CFrame": {
+					"CFrame": {
+						"position": [
+							-5.28,
+							10.32,
+							0
+						],
+						"orientation": [
+							[
+								1,
+								0,
+								0
+							],
+							[
+								0,
+								1,
+								0
+							],
+							[
+								0,
+								0,
+								1
+							]
+						]
+					}
+				}
+			}
+		},
+		{
+			"name": "ShoulderR",
+			"className": "Part",
+			"properties": {
+				"Anchored": true,
+				"CanCollide": false,
+				"CanQuery": false,
+				"CanTouch": false,
+				"CastShadow": false,
+				"Size": [
+					3.84,
+					0.96,
+					3.84
+				],
+				"Color": [
+					0.8392156862745098,
+					0.7686274509803922,
+					0.6509803921568628
+				],
+				"Material": "SmoothPlastic",
+				"TopSurface": "Smooth",
+				"BottomSurface": "Smooth",
+				"CFrame": {
+					"CFrame": {
+						"position": [
+							5.28,
+							10.32,
+							0
+						],
+						"orientation": [
+							[
+								1,
+								0,
+								0
+							],
+							[
+								0,
+								1,
+								0
+							],
+							[
+								0,
+								0,
+								1
+							]
+						]
+					}
+				}
+			}
+		}
+	]
+}

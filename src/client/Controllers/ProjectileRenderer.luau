@@ -12,6 +12,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local ProjectileProtocol = require(ReplicatedStorage.Shared.Net.ProjectileProtocol)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local ModelTemplate = require(script.Parent.Parent.Util.ModelTemplate)
+local HitVfxRenderer = require(script.Parent.HitVfxRenderer)
 
 type Pool = {
 	Free: { BasePart },
@@ -227,6 +228,7 @@ local handlers: ProjectileProtocol.Handlers = {
 		rec.Radius, rec.Start = radius, simTime
 		effects[effectCount] = rec
 	end,
+	Hit = HitVfxRenderer.Hit, -- isabet VFX'i (F1-6)
 }
 
 local function releaseEffect(e: Effect)

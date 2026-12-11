@@ -4,7 +4,7 @@ local Types = require(script.Parent.Parent.Parent.Types)
 
 local config: Types.MobConfig = {
 	Id = "mob_dasher",
-	ModelName = "Dasher",
+	ModelName = "Mob_Dasher",
 	MaxHealth = 25,
 	MoveSpeed = 8,
 	ContactDamage = 6,

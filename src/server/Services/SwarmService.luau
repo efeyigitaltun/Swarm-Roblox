@@ -222,15 +222,22 @@ local ctx: Types.Context = {
 		local damage = math.max(baseDamage, 0)
 		-- Oyuncu kaynaklı hasar: Damage statı ve krit SADECE burada uygulanır.
 		local owner = source.Owner
+		local crit = false
 		if owner then
 			local stats = getStats(owner)
 			damage *= math.max(1 + (stats.Damage or 0), 0)
 			if random:NextNumber() < (stats.CritChance or 0) then
 				damage *= math.max(stats.CritDamage or 1, 1)
+				crit = true
 			end
 		end
 		mob.Health -= damage
-		if mob.Health <= 0 then
+		local killed = mob.Health <= 0
+		if damage > 0 then
+			-- İsabet VFX'i (F1-6): sadece görsel, istemci kıvılcım / ölüm patlaması çizer.
+			ProjectileReplicator.OnHit(mob.Position, UNITS[mob.TypeId].HitboxRadius, crit, killed)
+		end
+		if killed then
 			killMob(mob, source)
 		end
 		return damage

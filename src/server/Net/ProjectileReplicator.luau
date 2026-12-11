@@ -7,6 +7,10 @@ local ProjectileProtocol = require(ReplicatedStorage.Shared.Net.ProjectileProtoc
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 
 local CAPACITY = 4096 -- bayt; ~220 mermi doğumu
+-- İsabet VFX kayıtları (F1-6) tick başına sınırlı: ağ bütçesi (oyuncu başına < 50 KB/sn) aşılmasın.
+-- 15 Hz'de en kötü durum ~(32 + 32) * 9 B * 15 = ~8.6 KB/sn. Sadece görsel; sınırı aşan vuruş çizilmez.
+local MAX_HITS_PER_TICK = 32
+local MAX_KILLS_PER_TICK = 32
 
 local ProjectileReplicator = {}
 
@@ -14,6 +18,8 @@ local work = buffer.create(CAPACITY)
 local offset = 0
 local bytesSent = 0
 local warned: { [string]: boolean } = {}
+local hitsThisTick = 0
+local killsThisTick = 0
 
 local function send()
 	if offset == 0 then
@@ -72,8 +78,29 @@ function ProjectileReplicator.OnEffect(effectId: string, position: Vector3, radi
 	offset = ProjectileProtocol.WriteEffect(work, offset, effect, position.X, position.Y, position.Z, radius)
 end
 
+-- Mob vuruldu (isabet VFX'i). crit/killed bayrakları; konum mobun sunucudaki konumu.
+function ProjectileReplicator.OnHit(position: Vector3, radius: number, crit: boolean, killed: boolean)
+	if killed then
+		if killsThisTick >= MAX_KILLS_PER_TICK then
+			return
+		end
+		killsThisTick += 1
+	else
+		if hitsThisTick >= MAX_HITS_PER_TICK then
+			return
+		end
+		hitsThisTick += 1
+	end
+	local flags = (if crit then ProjectileProtocol.HIT_CRIT else 0)
+		+ (if killed then ProjectileProtocol.HIT_KILL else 0)
+	reserve(ProjectileProtocol.HIT_SIZE)
+	offset = ProjectileProtocol.WriteHit(work, offset, flags, position.X, position.Y, position.Z, radius)
+end
+
 function ProjectileReplicator.Flush()
 	send()
+	hitsThisTick = 0
+	killsThisTick = 0
 end
 
 -- Son çağrıdan beri bir oyuncuya gönderilen ham bayt.
