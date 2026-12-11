@@ -10,6 +10,8 @@ local strings: { [string]: string } = {
 	["Weapon.KunaiStorm.Desc"] = "Etrafına her yöne kunai yağdırır.",
 	["Weapon.SpiritPulse.Name"] = "Ruh Dalgası",
 	["Weapon.SpiritPulse.Desc"] = "Etrafındaki tüm düşmanlara ruh enerjisi dalgası.",
+	["Weapon.Thunderbolt.Name"] = "Thunderbolt",
+	["Weapon.Thunderbolt.Desc"] = "Calls lightning down on a random enemy that chains to nearby foes.",
 	-- Pasif kartlar
 	["Passive.SwiftFeet.Name"] = "Çevik Adımlar",
 	["Passive.SwiftFeet.Desc"] = "Hareket ve saldırı hızı artar.",

@@ -1,0 +1,81 @@
+--!strict
+-- Thunderbolt'un (ve ileride evrimi Storm Cloud'un) ortak atışı ("_" ile başladığı için Content bunu silah saymaz).
+-- Oyuncunun çevresinde (Range) rastgele bir moba yıldırım düşer, sonra her atlamada ChainRange içindeki
+-- en yakın vurulmamış moba zincirlenir (en fazla Chains atlama). Her atlamada hasar
+-- ChainDamageMultiplier ile çarpılır. Aynı yıldırım bir mobu iki kez vurmaz.
+-- Mermi yok, vuruş anlıktır; istemciye her vuruş noktası için "Lightning" efekti gider.
+local ServerScriptService = game:GetService("ServerScriptService")
+
+local WeaponBase = require(ServerScriptService.Server.Core.WeaponBase)
+
+local STRIKE_EFFECT_RADIUS = 2 -- görsel boyut (denge değeri değil)
+
+local rng = Random.new()
+local found = {} -- FindMobsInRadius sonuç tablosu (tekrar kullanılır)
+local hitUids = {} -- bu yıldırımın vurduğu mob Uid'leri (tekrar kullanılır)
+
+local function strike(weapon: WeaponBase.Weapon, ctx, level, origin: Vector3, radius: number): boolean
+	local count = ctx.FindMobsInRadius(origin, radius, found)
+	if count == 0 then
+		return false
+	end
+	local mob = found[rng:NextInteger(1, count)]
+	for k = 1, count do
+		found[k] = nil :: any
+	end
+
+	table.clear(hitUids)
+	local damage = level.Damage -- taban hasar; Damage statı ve krit DealDamage'de
+	local chainRange = level.ChainRange or 10
+	local multiplier = math.clamp(level.ChainDamageMultiplier or 1, 0, 1)
+	local jumps = level.Chains or 0
+	while true do
+		-- Mob ölünce havuza döner; konumu hasardan önce alınır.
+		local position = mob.Position
+		hitUids[mob.Uid] = true
+		ctx.SpawnEffect({ EffectId = "Lightning", Position = position, Radius = STRIKE_EFFECT_RADIUS })
+		ctx.DealDamage(mob, damage, weapon.Source)
+		if jumps <= 0 then
+			break
+		end
+
+		local n = ctx.FindMobsInRadius(position, chainRange, found)
+		local best, bestD = nil, math.huge
+		for k = 1, n do
+			local candidate = found[k]
+			if candidate.Alive and not hitUids[candidate.Uid] then
+				local dx, dz = candidate.Position.X - position.X, candidate.Position.Z - position.Z
+				local d = dx * dx + dz * dz
+				if d < bestD then
+					best, bestD = candidate, d
+				end
+			end
+			found[k] = nil :: any
+		end
+		if best == nil then
+			break
+		end
+		mob = best
+		jumps -= 1
+		damage *= multiplier
+	end
+	return true
+end
+
+local function fire(weapon: WeaponBase.Weapon, ctx, level, stats): boolean
+	local origin = ctx.GetPlayerPosition(weapon.Owner)
+	if origin == nil then
+		return false
+	end
+	local radius = level.Range * (1 + (stats.Area or 0))
+	local strikes = level.Projectiles + (stats.ProjectileCount or 0)
+	local fired = false
+	for _ = 1, strikes do
+		if strike(weapon, ctx, level, origin, radius) then
+			fired = true
+		end
+	end
+	return fired
+end
+
+return fire

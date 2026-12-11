@@ -53,6 +53,9 @@ export type WeaponLevel = {
 	Pierce: number?, -- mermi kaç moba çarpınca biter (yoksa 1)
 	ProjectileSpeed: number?, -- stud/sn (yoksa anlık vuruş)
 	Area: number?, -- alan hasarı yarıçapı (stud)
+	Chains: number?, -- zincirleme vuruşta ilk hedeften sonra kaç kez atlar
+	ChainRange: number?, -- zincirin bir sonraki hedefi arama yarıçapı (stud)
+	ChainDamageMultiplier: number?, -- her zincir atlamasında hasar bununla çarpılır (yoksa 1)
 }
 
 export type WeaponConfig = {
