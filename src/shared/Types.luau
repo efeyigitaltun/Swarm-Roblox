@@ -111,6 +111,11 @@ export type MobConfig = {
 	GoldDrop: number,
 	-- Davranış modülünün denge parametreleri (src/server/Mobs/<id>.luau varsa). Ör. { DashInterval = 4 }
 	Params: { [string]: number }?,
+	-- true: diğer moblar bunu itemez (kalabalıkta yerinden oynamaz, itişmede diğerleri kenara çekilir).
+	-- İleride geri itme (knockback) eklenirse bu mob ondan da etkilenmez.
+	Unpushable: boolean?,
+	-- Sürü halinde doğuş: dalga bu mobu seçince ardışık PackSize tanesi aynı noktanın çevresinde doğar.
+	PackSize: number?,
 }
 
 -- Motorun mob ve boss için ortak kullandığı alanlar (Config.Units = Mobs + Bosses).
@@ -123,6 +128,7 @@ export type UnitConfig = {
 	HitboxRadius: number,
 	XpDrop: number,
 	GoldDrop: number,
+	Unpushable: boolean?, -- bkz. MobConfig.Unpushable
 }
 
 export type BossAttack = {
@@ -225,6 +231,10 @@ export type WaveSetConfig = {
 	Id: string, -- "waves_test"
 	Waves: { Wave },
 	Bosses: { BossSpawn }?, -- Time'a göre artan sırada; yoksa run boss'suz (sonsuz) sürer
+	-- Dakikaya göre mob güçlenmesi (bosslar hariç). Can: doğuşta ×(1 + HealthPerMinute × dakika), sonra sabit.
+	-- Hasar: vuruş anında ×(1 + DamagePerMinute × dakika). Zorluk ve oyuncu sayısı çarpanlarına eklenir (çarpılır).
+	HealthPerMinute: number?,
+	DamagePerMinute: number?,
 }
 
 -- Run sonu özeti (sunucu -> istemci, RunEnded). Altın oyuncuya özel: öldüğü ana kadar kazandığı.
@@ -663,6 +673,17 @@ export type ProjectileSpec = {
 	Lifetime: number?, -- saniye; dolunca mermi biter (yoksa sadece menzil bitirir)
 }
 
+-- Mobun oyuncuya attığı mermi (EnemyProjectiles). Yarıçapı içine giren ilk oyuncuya hasar verip biter.
+export type EnemyProjectileSpec = {
+	Origin: Vector3,
+	Direction: Vector3, -- XZ düzleminde yön (normalize edilir)
+	Speed: number, -- stud/sn
+	Range: number, -- bu kadar yol alınca biter
+	Damage: number, -- taban hasar; zorluk çarpanı ve oyuncunun DamageReduction'ı DamagePlayer'da
+	HitRadius: number, -- merminin yarıçapı (stud); oyuncu gövdesine eklenir
+	VisualId: string, -- istemcinin çizeceği görsel (Config.Visuals.Projectiles'ta olmalı)
+}
+
 -- Sadece görsel efekt (alan vuruşu, patlama). Oyun mantığı yok.
 export type EffectSpec = {
 	EffectId: string, -- istemcinin çizeceği efekt (Assets/Effects/<EffectId>)
@@ -687,6 +708,10 @@ export type Context = {
 	SpawnProjectile: (spec: ProjectileSpec, source: DamageSource) -> (),
 	-- Sadece görsel efekt (alan hasarını göstermek için). Hasar vermez.
 	SpawnEffect: (spec: EffectSpec) -> (),
+	-- Mobun oyuncuya attığı mermi (sunucuda simüle edilir, istemciye sadece görsel gider).
+	SpawnEnemyProjectile: (spec: EnemyProjectileSpec, source: DamageSource) -> (),
+	-- Mobu ödülsüz kaldırır (XP, altın, öldürme sayısı yok). Kendini patlatan moblar için.
+	DespawnMob: (mob: Mob) -> (),
 	-- Oyuncunun hesaplanmış statları (Damage, AttackSpeed, ProjectileCount ...).
 	GetStats: (player: Player) -> Stats,
 	-- Oyuncu karakterinin kök konumu; karakter yoksa nil.

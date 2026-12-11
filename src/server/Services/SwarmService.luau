@@ -20,6 +20,7 @@ local BossRunner = require(ServerScriptService.Server.Swarm.BossRunner)
 local MobPool = require(ServerScriptService.Server.Swarm.MobPool)
 local MobReplicator = require(ServerScriptService.Server.Net.MobReplicator)
 local ProjectileReplicator = require(ServerScriptService.Server.Net.ProjectileReplicator)
+local EnemyProjectiles = require(ServerScriptService.Server.Swarm.EnemyProjectiles)
 local ProjectileSystem = require(ServerScriptService.Server.Swarm.ProjectileSystem)
 local SpatialGrid = require(ServerScriptService.Server.Swarm.SpatialGrid)
 local WaveDirector = require(ServerScriptService.Server.Swarm.WaveDirector)
@@ -62,6 +63,8 @@ local SwarmService = {
 local pool = MobPool.new(SETTINGS.MaxMobs)
 local grid = SpatialGrid.new(SETTINGS.GridCellSize)
 local projectiles = ProjectileSystem.new(SETTINGS.MaxProjectiles)
+local ENEMY_PROJECTILE_CAPACITY = 64 -- aynı anda uçan mob mermisi üst sınırı
+local enemyShots = EnemyProjectiles.new(ENEMY_PROJECTILE_CAPACITY)
 local loadouts: { [Player]: { WeaponBase.Weapon } } = {}
 local orbs = XpOrbs.new(Config.Progression.MaxOrbs)
 local xpCallbacks: { XpCallback } = {}
@@ -254,6 +257,19 @@ local function killMob(mob: Types.Mob, source: Types.DamageSource)
 	removeMob(mob)
 end
 
+-- Dakikaya göre mob çarpanları (WaveSetConfig.HealthPerMinute / DamagePerMinute; bosslar hariç).
+local function timeHealthScale(): number
+	local d = director
+	local perMinute = d and d.WaveSet.HealthPerMinute or 0
+	return 1 + perMinute * runTime / 60
+end
+
+local function timeDamageScale(): number
+	local d = director
+	local perMinute = d and d.WaveSet.DamagePerMinute or 0
+	return 1 + perMinute * runTime / 60
+end
+
 -- Context: içerik modüllerinin motora tek erişim yolu -----------------------------------
 local function getStats(player: Player): Types.Stats
 	local provider = statsProvider
@@ -290,7 +306,7 @@ local ctx: Types.Context = {
 		end
 		return damage
 	end,
-	DamagePlayer = function(player, baseDamage, _source)
+	DamagePlayer = function(player, baseDamage, source)
 		local character = player.Character
 		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 		if humanoid == nil or humanoid.Health <= 0 then
@@ -298,7 +314,9 @@ local ctx: Types.Context = {
 		end
 		-- Tavan Config.StatRules'ta (StatService kırpar).
 		local reduction = math.max(getStats(player).DamageReduction or 0, 0)
-		humanoid:TakeDamage(baseDamage * difficultyDamage * endlessDamage * (1 - reduction))
+		-- Mob kaynaklı hasar dakikaya göre artar (temas, mob mermisi, patlama); boss hasarı artmaz.
+		local timeScale = if Config.Mobs[source.SourceId] then timeDamageScale() else 1
+		humanoid:TakeDamage(baseDamage * difficultyDamage * endlessDamage * timeScale * (1 - reduction))
 	end,
 	SpawnProjectile = function(spec, source)
 		local p = projectiles:Spawn(spec, source)
@@ -308,6 +326,27 @@ local ctx: Types.Context = {
 	end,
 	SpawnEffect = function(spec)
 		ProjectileReplicator.OnEffect(spec.EffectId, spec.Position, spec.Radius)
+	end,
+	SpawnEnemyProjectile = function(spec, source)
+		-- Kimlik oyuncu mermileriyle aynı sayaçtan: istemcide iki mermi aynı kimliği almasın.
+		projectiles.NextId = (projectiles.NextId + 1) % 65536
+		local shot = enemyShots:Spawn(projectiles.NextId, spec, source)
+		if shot then
+			ProjectileReplicator.OnSpawn(
+				shot.Id,
+				spec.VisualId,
+				spec.Origin,
+				shot.DirX,
+				shot.DirZ,
+				shot.Speed,
+				spec.Range
+			)
+		end
+	end,
+	DespawnMob = function(mob)
+		if mob.Alive and BOSSES[mob.TypeId] == nil then
+			removeMob(mob)
+		end
 	end,
 	GetStats = getStats,
 	GetPlayerPosition = function(player)
@@ -331,14 +370,39 @@ local function playerCount(): number
 	return math.clamp(#Players:GetPlayers(), 1, 4)
 end
 
+-- Sürü doğuşu (MobConfig.PackSize): aynı tipin ardışık doğuşları aynı noktanın çevresine düşer.
+local PACK_JITTER = 3 -- sürünün doğuş noktası çevresine dağılma yarıçapı (stud)
+local packs: { [string]: { Center: Vector3, Left: number } } = {}
+
+local function mobSpawnPosition(config: Types.MobConfig, anchorPos: Vector3): Vector3
+	local size = config.PackSize
+	if size == nil or size <= 1 then
+		return spawnPosition(anchorPos)
+	end
+	local pack = packs[config.Id]
+	if pack == nil or pack.Left <= 0 then
+		pack = { Center = spawnPosition(anchorPos), Left = size }
+		packs[config.Id] = pack
+	end
+	local p = pack :: { Center: Vector3, Left: number }
+	p.Left -= 1
+	local angle = random:NextNumber() * math.pi * 2
+	local r = random:NextNumber() * PACK_JITTER
+	return p.Center + Vector3.new(math.cos(angle) * r, 0, math.sin(angle) * r)
+end
+
+-- Doğuştaki can: oyuncu sayısı × zorluk × Endless Night dalgası × dakika.
+local function mobMaxHealth(config: Types.MobConfig): number
+	return config.MaxHealth * SCALING.MobHealth[playerCount()] * difficultyHealth * endlessHealth * timeHealthScale()
+end
+
 local function spawnFromWave(mobId: string, waveIndex: number): boolean
 	if pool:IsFull() or #runPlayers == 0 then
 		return false
 	end
 	local anchor = runPlayers[random:NextInteger(1, #runPlayers)]
 	local config = Config.Mobs[mobId]
-	local health = config.MaxHealth * SCALING.MobHealth[playerCount()] * difficultyHealth * endlessHealth
-	local mob = pool:Spawn(mobId, spawnPosition(playerPositions[anchor]), health, runTime)
+	local mob = pool:Spawn(mobId, mobSpawnPosition(config, playerPositions[anchor]), mobMaxHealth(config), runTime)
 	if mob == nil then
 		return false
 	end
@@ -412,6 +476,7 @@ end
 -- SeparationStrength kadarıyla iki yana iter. Sadece komşu 3x3 kareye bakar.
 -- SeparationIterations kez tekrarlanır: kalabalıkta arkadakilerin baskısını öndekilere yayar.
 local radiusOf: { [Types.Mob]: number } = {}
+local unpushable: { [Types.Mob]: boolean } = {} -- MobConfig.Unpushable: itişmede yerinden oynamaz
 
 local function separatePass(strength: number)
 	local active = pool.Active
@@ -442,8 +507,15 @@ local function separatePass(strength: number)
 									nx, nz = ox / dist, oz / dist
 								end
 								local push = (minDistance - dist) * strength
-								mob.Position = Vector3.new(a.X - nx * push, a.Y, a.Z - nz * push)
-								other.Position = Vector3.new(b.X + nx * push, b.Y, b.Z + nz * push)
+								local fixedA, fixedB = unpushable[mob], unpushable[other]
+								if fixedA and not fixedB then
+									other.Position = Vector3.new(b.X + nx * push * 2, b.Y, b.Z + nz * push * 2)
+								elseif fixedB and not fixedA then
+									mob.Position = Vector3.new(a.X - nx * push * 2, a.Y, a.Z - nz * push * 2)
+								else
+									mob.Position = Vector3.new(a.X - nx * push, a.Y, a.Z - nz * push)
+									other.Position = Vector3.new(b.X + nx * push, b.Y, b.Z + nz * push)
+								end
 							end
 						end
 					end
@@ -487,9 +559,14 @@ end
 local function separate()
 	local active = pool.Active
 	table.clear(radiusOf)
+	table.clear(unpushable)
 	for i = 1, pool.ActiveCount do
 		local mob = active[i]
-		radiusOf[mob] = UNITS[mob.TypeId].HitboxRadius
+		local unit = UNITS[mob.TypeId]
+		radiusOf[mob] = unit.HitboxRadius
+		if unit.Unpushable then
+			unpushable[mob] = true
+		end
 	end
 	local strength = SETTINGS.SeparationStrength * 0.5 -- çakışma iki moba paylaştırılır
 	for _ = 1, SETTINGS.SeparationIterations do
@@ -646,7 +723,11 @@ local function tick(dt: number)
 			end
 		end
 
-		local target, targetPos, distance = nearestPlayer(mob.Position)
+		-- Davranış mobu kaldırmış olabilir (kendini patlatan mob): ölü mob temas hasarı vermez.
+		local target, targetPos, distance = nil, nil, 0
+		if mob.Alive then
+			target, targetPos, distance = nearestPlayer(mob.Position)
+		end
 		if target and targetPos then
 			if distance > SETTINGS.DespawnDistance and bossConfig == nil then
 				-- Çok geride kaldı: silmek yerine oyuncunun etrafına geri al (boss yerinde kalır, kovalar).
@@ -671,6 +752,7 @@ local function tick(dt: number)
 	-- Önce uçan mermiler ilerler, sonra silahlar yeni mermi atar (yeni mermi istemcideki gibi
 	-- çıkış noktasından başlasın).
 	projectiles:Step(dt, ctx.FindMobsInRadius, onProjectileHit, onProjectileEarlyEnd, onProjectileBounce)
+	enemyShots:Step(dt, runPlayers, playerPositions, PLAYER_RADIUS, ctx.DamagePlayer, ProjectileReplicator.OnEnd)
 	tickWeapons(dt)
 	tickSouls(dt)
 	-- XP en son: seviye atlatırsa duraklama bir sonraki tick'ten itibaren geçerli.
@@ -733,6 +815,8 @@ function SwarmService.StopRun(self: typeof(SwarmService))
 	-- pool:Clear tek tek Despawn çağırmaz (Replicator'ı atlar); istemciye tek "temizle" yeter.
 	pool:Clear()
 	projectiles:Clear()
+	enemyShots:Clear()
+	table.clear(packs)
 	table.clear(loadouts)
 	table.clear(soulCooldowns)
 	table.clear(shownCooldowns)
@@ -808,6 +892,28 @@ function SwarmService.GetBosses(_self: typeof(SwarmService)): { Types.Mob }
 end
 
 -- Canlı moblar: dizi ve geçerli uzunluk. Dizi tick'ler arasında değişir, saklamayın.
+-- Test için: dalga doğuşunu durdurur/sürdürür (tek tip mobu ayrı denemek için).
+function SwarmService.SetWavesStopped(_self: typeof(SwarmService), stopped: boolean)
+	wavesStopped = stopped
+end
+
+-- Test için: dalgadan bağımsız mob doğurur (dalga sayacına girmez). position yoksa oyuncunun çevresinde doğar.
+function SwarmService.SpawnTestMob(_self: typeof(SwarmService), mobId: string, position: Vector3?): Types.Mob?
+	local config = Config.Mobs[mobId]
+	if config == nil or pool:IsFull() or #runPlayers == 0 then
+		return nil
+	end
+	local anchor = playerPositions[runPlayers[1]]
+	if anchor == nil then
+		return nil
+	end
+	local mob = pool:Spawn(mobId, position or mobSpawnPosition(config, anchor), mobMaxHealth(config), runTime)
+	if mob then
+		MobReplicator.OnSpawn(mob)
+	end
+	return mob
+end
+
 function SwarmService.GetActiveMobs(_self: typeof(SwarmService)): ({ Types.Mob }, number)
 	return pool.Active, pool.ActiveCount
 end
