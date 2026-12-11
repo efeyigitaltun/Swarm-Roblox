@@ -37,6 +37,8 @@ Item.MoonCharm.Name,Moon Charm,,,Ay Tılsımı
 Item.ScoutHood.Name,Scout Hood,,,İzci Başlığı
 Item.WandererCoat.Name,Wanderer Coat,,,Gezgin Paltosu
 Item.WindBoots.Name,Wind Boots,,,Rüzgâr Çizmeleri
+Map.EndlessKeep.Name,Endless Keep,,,Sonsuz Kale
+Map.MoonlitShrine.Name,Moonlit Shrine,,,Ay Işığı Tapınağı
 Passive.Armor.Desc,Reduces damage taken.,,,Alınan hasarı azaltır.
 Passive.Armor.Name,Armor,,,Zırh
 Passive.AttackSpeed.Desc,Weapons attack faster.,,,Silahlar daha hızlı saldırır.
@@ -187,9 +189,9 @@ UI.Hud.Endless,Night {0} · x{1} · checkpoint in {2},,,Gece {0} · x{1} · kont
 UI.Hud.Gold,Gold: {0},,,Altın: {0}
 UI.Hud.Level,{0} lvl,,,Sv {0}
 UI.Hud.WeaponLevel,Lv {0},,,Sv {0}
-UI.Lobby.PortalCountdown,"{3}
+UI.Lobby.PortalCountdown,"{3} · {4}
 {0}/{1} players
-{2}s",,,"{3}
+{2}s",,,"{3} · {4}
 {0}/{1} oyuncu
 {2} sn"
 UI.Lobby.PortalIdle,"{2}
@@ -199,6 +201,7 @@ Run başlatmak için içeri gir
 {0}/{1}"
 UI.Lobby.PortalTeleporting,Heading to the run...,,,Run'a gidiliyor...
 UI.Lobby.TeleportFailed,Couldn't reach the run server. Please try again.,,,Run sunucusuna ulaşılamadı. Lütfen tekrar dene.
+UI.Map.Button,Map: {0},,,Harita: {0}
 UI.Notice.AchievementDone,Achievement complete: {0}!,,,Başarım tamamlandı: {0}!
 UI.Notice.DifficultyLocked,{0} is locked: finish {1} first,,,{0} kilitli: önce {1} modunu bitir
 UI.Notice.EndlessCheckpoint,Checkpoint: wave {0} cleared! Reward x{1},,,Kontrol noktası: {0}. dalga geçildi! Ödül x{1}
@@ -235,6 +238,7 @@ UI.Run.Fallen,The night took you,,,Gece seni aldı
 UI.Run.Gold,Gold: +{0},,,Altın: +{0}
 UI.Run.Kills,Kills: {0},,,Öldürme: {0}
 UI.Run.Level,Level: {0},,,Seviye: {0}
+UI.Run.Map,Map: {0},,,Harita: {0}
 UI.Run.Returning,Returning to the lobby in {0}s,,,{0} sn içinde lobiye dönülüyor
 UI.Run.Reward,REWARD,,,ÖDÜL
 UI.Run.Time,Time: {0},,,Süre: {0}

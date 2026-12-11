@@ -118,6 +118,7 @@ local PassiveTree = require(script.PassiveTree) :: Types.PassiveTreeSettings
 local Shop = require(script.Shop) :: Types.ShopSettings
 local Onboarding = require(script.Onboarding) :: Types.OnboardingSettings
 local EndlessNight = require(script.EndlessNight) :: Types.EndlessSettings
+local Maps = require(script.Maps) :: Types.MapSettings
 local Leaderboard = require(script.Leaderboard) :: Types.LeaderboardSettings
 local Achievements = require(script.Achievements) :: Types.AchievementSettings
 local Daily = require(script.Daily) :: Types.DailySettings
@@ -526,6 +527,38 @@ for _, field in { "MultiplierPerCheckpoint", "HealthPerWave", "DamagePerWave", "
 	end
 end
 
+-- Haritalar.
+do
+	local seen: { [string]: boolean } = {}
+	for _, map in Maps.Maps do
+		if string.sub(map.Id, 1, 4) ~= "map_" then
+			fail(map.Id, `harita ID'si "map_" ile başlamalı`)
+		end
+		if seen[map.Id] then
+			fail(map.Id, "aynı harita ID'si iki kez")
+		end
+		seen[map.Id] = true
+		if Waves[map.WaveSet] == nil then
+			fail(map.Id, `bilinmeyen dalga tablosu "{map.WaveSet}"`)
+		end
+		if map.EndlessWaveSet and Waves[map.EndlessWaveSet] == nil then
+			fail(map.Id, `bilinmeyen Endless dalga tablosu "{map.EndlessWaveSet}"`)
+		end
+		if map.Placeholder and map.Placeholder.Size < 2 * Swarm.SpawnRadiusMin then
+			fail(map.Id, "Placeholder.Size en az 2 x Swarm.SpawnRadiusMin olmalı")
+		end
+	end
+	if not seen[Maps.Default] then
+		fail("Maps", `Default "{Maps.Default}" listede yok`)
+	end
+	if Maps.MobSpawnMaxDistance <= Swarm.SpawnRadiusMin or Maps.MobSpawnMaxDistance >= Swarm.DespawnDistance then
+		fail(
+			"Maps",
+			"MobSpawnMaxDistance, Swarm.SpawnRadiusMin'den büyük ve Swarm.DespawnDistance'tan küçük olmalı"
+		)
+	end
+end
+
 -- Başarımlar.
 do
 	local kinds = {
@@ -657,6 +690,7 @@ local Config = {
 	Chests = Chests,
 	Onboarding = Onboarding,
 	EndlessNight = EndlessNight,
+	Maps = Maps,
 	Leaderboard = Leaderboard,
 	Achievements = Achievements,
 	Daily = Daily,

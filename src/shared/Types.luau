@@ -260,6 +260,32 @@ export type EndlessSettings = {
 	PortalRadius: number,
 }
 
+-- Run haritaları (Config/Maps). Harita modeli (Kişi 3) Workspace'te ya da ServerStorage.Maps'te
+-- `ModelName` adıyla durur; içinde oyuncu doğma parçası (Lobby.RunSpawnName), mob doğma noktaları
+-- (MobSpawnName) ve boss doğma noktası (BossSpawnName) aranır.
+export type MapPlaceholder = {
+	Origin: Vector3, -- yer tutucu arenanın merkezi (zemin hizası)
+	Size: number, -- kare zeminin kenarı (stud)
+}
+
+export type MapConfig = {
+	Id: string, -- "map_endless_keep"; kayıtlarda / TeleportData'da tutulur, değişmez
+	NameKey: string, -- Localization anahtarı
+	ModelName: string,
+	WaveSet: string, -- Config/Waves: bu haritanın dalgaları ve bossları
+	EndlessWaveSet: string?, -- Endless Night dalgaları; yoksa Config/EndlessNight.WaveSet
+	Placeholder: MapPlaceholder?, -- model yoksa kurulacak düz arena (yoksa kurulmaz)
+}
+
+export type MapSettings = {
+	Default: string, -- seçim yapılmamışsa
+	StorageName: string, -- kullanılmayan harita modellerinin durduğu ServerStorage klasörü
+	MobSpawnName: string, -- haritadaki mob doğma noktası parçalarının adı
+	BossSpawnName: string, -- boss doğma noktası parçasının adı
+	MobSpawnMaxDistance: number, -- doğma noktası oyuncudan en fazla bu kadar uzakta seçilir (stud)
+	Maps: { MapConfig },
+}
+
 export type RunSummary = {
 	-- Complete: rehberin kısa ilk run'ı süresinde bitti. Escaped: Endless Night'tan portalla çıktı.
 	-- Fallen: Endless Night'ta düştü (son checkpoint ödülü).
@@ -272,6 +298,7 @@ export type RunSummary = {
 	Gold: number, -- bu oyuncunun kazandığı, profile yazılan
 	ReturnIn: number, -- sn; lobiye dönüşe kalan süre
 	Difficulty: string, -- oynanan zorluk modu ID'si
+	Map: string?, -- oynanan harita ID'si
 	Unlocked: string?, -- bu run'la açılan yeni zorluk modu ID'si (varsa)
 	Chests: { [string]: number }, -- bu oyuncunun kazandığı chest'ler (tip ID -> adet), profile yazıldı
 }

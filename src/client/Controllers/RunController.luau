@@ -20,6 +20,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local Chests = require(ReplicatedStorage.Shared.Progression.Chests)
 local Difficulty = require(ReplicatedStorage.Shared.Progression.Difficulty)
+local Maps = require(ReplicatedStorage.Shared.Progression.Maps)
 local Text = require(ReplicatedStorage.Shared.Localization.Text)
 local UiBuild = require(script.Parent.Parent.Util.UiBuild)
 
@@ -163,6 +164,7 @@ local function writeResult(summary: any)
 	resultTitle.TextColor3 = if victory then Color3.fromRGB(255, 215, 90) else Color3.fromRGB(230, 90, 90)
 	local lines = {
 		Text.Format("UI.Run.Difficulty", difficultyName(summary.Difficulty)),
+		Text.Format("UI.Run.Map", Text.Get(Maps.Resolve(summary.Map).NameKey)),
 		Text.Format("UI.Run.Time", formatTime(tonumber(summary.Time) or 0)),
 		Text.Format("UI.Run.Kills", tonumber(summary.Kills) or 0),
 		Text.Format("UI.Run.Level", tonumber(summary.Level) or 1),

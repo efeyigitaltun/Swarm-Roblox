@@ -37,6 +37,7 @@ local TeleportService = game:GetService("TeleportService")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Chests = require(ReplicatedStorage.Shared.Progression.Chests)
 local Difficulty = require(ReplicatedStorage.Shared.Progression.Difficulty)
+local Maps = require(ReplicatedStorage.Shared.Progression.Maps)
 local Onboarding = require(ReplicatedStorage.Shared.Progression.Onboarding)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local Types = require(ReplicatedStorage.Shared.Types)
@@ -44,6 +45,7 @@ local Analytics = require(ServerScriptService.Server.Core.Analytics)
 local RewardLedger = require(ServerScriptService.Server.Core.RewardLedger)
 local ServerRole = require(ServerScriptService.Server.Core.ServerRole)
 local DataService = require(ServerScriptService.Server.Services.DataService)
+local MapService = require(ServerScriptService.Server.Services.MapService)
 local SwarmService = require(ServerScriptService.Server.Services.SwarmService)
 local SecurityService = require(ServerScriptService.Server.Services.SecurityService)
 local ShopService = require(ServerScriptService.Server.Services.ShopService)
@@ -64,6 +66,7 @@ local kills = 0
 local ledger = RewardLedger.new()
 local starting = false
 local requestedDifficulty: string? = nil -- Studio benzetimi (BeginLocalRun)
+local requestedMap: string? = nil -- Studio benzetimi (BeginLocalRun)
 local difficulty: Types.DifficultyMode = Difficulty.Get(Difficulty.DEFAULT) :: Types.DifficultyMode
 local recipients: { Player } = {} -- her öldürmede yeniden doldurulur
 local chestRandom = Random.new()
@@ -72,7 +75,8 @@ local firstRoundDone: { [Player]: boolean } = {} -- ilk raund chest puanını al
 local runId = "" -- analitik funnel oturumu (her run'da yeni)
 local runFunnelStep: { [Player]: number } = {} -- oyuncunun bu run'da ulaştığı Run funnel adımı
 
-local WAVES = Config.Waves[Config.Swarm.DefaultWaveSet].Waves
+local map: Types.MapConfig = Maps.Resolve(nil)
+local WAVES = Config.Waves[map.WaveSet].Waves
 local ENDLESS = Config.EndlessNight
 
 -- Endless Night durumu (run başında sıfırlanır).
@@ -105,7 +109,7 @@ local function waveAt(time: number): number
 end
 
 local function runFields(): { [string]: string }
-	return Analytics.Fields(`Difficulty - {difficulty.Id}`, `Players - {#Players:GetPlayers()}`)
+	return Analytics.Fields(`Difficulty - {difficulty.Id}`, `Players - {#Players:GetPlayers()}`, `Map - {map.Id}`)
 end
 
 local function runStep(player: Player, step: number)
@@ -148,6 +152,35 @@ local function difficultyFrom(player: Player): string?
 	return if type(id) == "string" and Difficulty.Get(id) then id else nil
 end
 
+local function mapFrom(player: Player): string?
+	local ok, joinData = pcall(function()
+		return player:GetJoinData()
+	end)
+	local data = ok and type(joinData) == "table" and (joinData :: any).TeleportData
+	local id = type(data) == "table" and (data :: any).Map
+	return if Maps.Get(id) then id else nil
+end
+
+-- Bu run'ın haritası: lobinin seçtiği (TeleportData.Map), Studio'da BeginLocalRun ya da "SwarmMap".
+local function resolveMap(): string?
+	local requested = requestedMap
+	if requested == nil and RunService:IsStudio() then
+		local override = workspace:GetAttribute("SwarmMap")
+		requested = if Maps.Get(override) then override else nil
+	end
+	for _, player in Players:GetPlayers() do
+		requested = requested or mapFrom(player)
+	end
+	return requested
+end
+
+-- Haritayı Workspace'e koyar, doğma noktalarını motora verir.
+local function activateMap()
+	map = MapService:Activate(resolveMap())
+	WAVES = Config.Waves[map.WaveSet].Waves
+	SwarmService:SetSpawnPoints(MapService:GetMobSpawns(), MapService:GetBossSpawn())
+end
+
 -- Bu run'ın zorluğu: istenen mod, herkesin profilinde açık değilse açık olan en yakın kolay mod.
 local function resolveDifficulty(): Types.DifficultyMode
 	local requested = requestedDifficulty
@@ -184,6 +217,10 @@ end
 
 -- Run arenasındaki doğma noktası (Config/Lobby RunSpawnName). Sadece run başında ve dirilmede aranır.
 local function findRunSpawn(): BasePart?
+	local fromMap = MapService:GetRunSpawn()
+	if fromMap and fromMap.Parent then
+		return fromMap
+	end
 	local spawnPart = workspace:FindFirstChild(SETTINGS.RunSpawnName, true)
 	return if spawnPart and spawnPart:IsA("BasePart") then spawnPart else nil
 end
@@ -261,7 +298,8 @@ local function startRun()
 		end
 		SwarmService:SetDifficulty(difficulty)
 		ReplicatedStorage:SetAttribute("Difficulty", difficulty.Id)
-		print(`[Match] Zorluk: {difficulty.Id}`)
+		activateMap()
+		print(`[Match] Zorluk: {difficulty.Id}, harita: {map.Id}`)
 		ended = false
 		kills = 0
 		ledger:Clear()
@@ -302,7 +340,7 @@ local function startRun()
 				firstRunLimit = nil
 			end
 		end
-		SwarmService:StartRun()
+		SwarmService:StartRun(map.WaveSet)
 	end
 end
 
@@ -455,6 +493,7 @@ local function grantRewards(
 		Gold = gold,
 		ReturnIn = SETTINGS.ResultScreenTime,
 		Difficulty = difficulty.Id,
+		Map = map.Id,
 		Unlocked = unlocked,
 		Chests = chests,
 		EndlessWave = wave,
@@ -596,7 +635,7 @@ local function startEndless()
 		end
 		snapshot(player) -- checkpoint 0: ana boss anındaki ödül
 	end
-	SwarmService:StartWaveSet(ENDLESS.WaveSet)
+	SwarmService:StartWaveSet(map.EndlessWaveSet or ENDLESS.WaveSet)
 	applyEndlessWave()
 	openPortal()
 	notifyAll("UI.Notice.EndlessStart")
@@ -817,10 +856,17 @@ local function activate()
 end
 
 -- Studio'daki teleport benzetimi: lobi sunucusu bu oyuncularla run'a dönüşür.
-function MatchService.BeginLocalRun(_self: typeof(MatchService), players: { Player }, difficultyId: string?)
+function MatchService.BeginLocalRun(
+	_self: typeof(MatchService),
+	players: { Player },
+	difficultyId: string?,
+	mapId: string?
+)
 	expected = #players
 	requestedDifficulty = difficultyId
+	requestedMap = mapId
 	ServerRole.Set("Run")
+	activateMap()
 	for i, player in players do
 		moveToArena(player, i)
 	end
