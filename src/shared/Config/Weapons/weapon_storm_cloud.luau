@@ -19,11 +19,11 @@ local config: Types.WeaponConfig = {
 	MaxLevel = 6,
 	Levels = {
 		{
-			Damage = 14,
+			Damage = 55,
 			Cooldown = 0.1, -- bulut güncelleme aralığı; asıl saldırı hızı StrikeInterval
 			Projectiles = 1, -- bulut sayısı
 			Range = 9, -- bulut hedefin bu kadar yakınına gelince çakar
-			StrikeInterval = 1.0,
+			StrikeInterval = 0.5,
 			Chains = 4,
 			ChainRange = 11,
 			ChainDamageMultiplier = 0.92,
@@ -31,11 +31,11 @@ local config: Types.WeaponConfig = {
 			CloudSpeed = 22,
 		},
 		{
-			Damage = 14,
+			Damage = 55,
 			Cooldown = 0.1, -- bulut güncelleme aralığı; asıl saldırı hızı StrikeInterval
 			Projectiles = 2, -- bulut sayısı
 			Range = 9, -- bulut hedefin bu kadar yakınına gelince çakar
-			StrikeInterval = 1.6,
+			StrikeInterval = 1.2,
 			Chains = 4,
 			ChainRange = 11,
 			ChainDamageMultiplier = 0.92,
@@ -43,11 +43,11 @@ local config: Types.WeaponConfig = {
 			CloudSpeed = 22,
 		},
 		{
-			Damage = 15,
+			Damage = 56,
 			Cooldown = 0.1, -- bulut güncelleme aralığı; asıl saldırı hızı StrikeInterval
 			Projectiles = 3, -- bulut sayısı
 			Range = 9, -- bulut hedefin bu kadar yakınına gelince çakar
-			StrikeInterval = 1.8,
+			StrikeInterval = 1.7,
 			Chains = 5,
 			ChainRange = 12,
 			ChainDamageMultiplier = 0.92,
@@ -55,21 +55,9 @@ local config: Types.WeaponConfig = {
 			CloudSpeed = 22,
 		},
 		{
-			Damage = 15,
+			Damage = 57,
 			Cooldown = 0.1, -- bulut güncelleme aralığı; asıl saldırı hızı StrikeInterval
 			Projectiles = 4, -- bulut sayısı
-			Range = 9, -- bulut hedefin bu kadar yakınına gelince çakar
-			StrikeInterval = 1.9,
-			Chains = 5,
-			ChainRange = 12,
-			ChainDamageMultiplier = 0.92,
-			WanderRadius = 25,
-			CloudSpeed = 22,
-		},
-		{
-			Damage = 16,
-			Cooldown = 0.1, -- bulut güncelleme aralığı; asıl saldırı hızı StrikeInterval
-			Projectiles = 5, -- bulut sayısı
 			Range = 9, -- bulut hedefin bu kadar yakınına gelince çakar
 			StrikeInterval = 2.0,
 			Chains = 5,
@@ -79,11 +67,23 @@ local config: Types.WeaponConfig = {
 			CloudSpeed = 22,
 		},
 		{
-			Damage = 16,
+			Damage = 58,
+			Cooldown = 0.1, -- bulut güncelleme aralığı; asıl saldırı hızı StrikeInterval
+			Projectiles = 5, -- bulut sayısı
+			Range = 9, -- bulut hedefin bu kadar yakınına gelince çakar
+			StrikeInterval = 2.2,
+			Chains = 5,
+			ChainRange = 12,
+			ChainDamageMultiplier = 0.92,
+			WanderRadius = 25,
+			CloudSpeed = 22,
+		},
+		{
+			Damage = 60,
 			Cooldown = 0.1, -- bulut güncelleme aralığı; asıl saldırı hızı StrikeInterval
 			Projectiles = 6, -- bulut sayısı
 			Range = 9, -- bulut hedefin bu kadar yakınına gelince çakar
-			StrikeInterval = 2.2,
+			StrikeInterval = 2.3,
 			Chains = 5,
 			ChainRange = 12,
 			ChainDamageMultiplier = 0.92,

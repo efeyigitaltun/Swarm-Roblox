@@ -17,7 +17,7 @@ local config: Types.WeaponConfig = {
 	-- Projectiles = bir atıştaki yıldırım sayısı.
 	Levels = {
 		{
-			Damage = 5,
+			Damage = 13,
 			Cooldown = 1.5,
 			Projectiles = 1,
 			Range = 30,
@@ -26,7 +26,7 @@ local config: Types.WeaponConfig = {
 			ChainDamageMultiplier = 0.92,
 		},
 		{
-			Damage = 6,
+			Damage = 15,
 			Cooldown = 1.45,
 			Projectiles = 1,
 			Range = 30,
@@ -35,7 +35,7 @@ local config: Types.WeaponConfig = {
 			ChainDamageMultiplier = 0.92,
 		},
 		{
-			Damage = 7,
+			Damage = 18,
 			Cooldown = 1.4,
 			Projectiles = 1,
 			Range = 32,
@@ -44,7 +44,7 @@ local config: Types.WeaponConfig = {
 			ChainDamageMultiplier = 0.92,
 		},
 		{
-			Damage = 8,
+			Damage = 20,
 			Cooldown = 1.3,
 			Projectiles = 1,
 			Range = 32,
@@ -53,7 +53,7 @@ local config: Types.WeaponConfig = {
 			ChainDamageMultiplier = 0.92,
 		},
 		{
-			Damage = 10,
+			Damage = 25,
 			Cooldown = 1.1,
 			Projectiles = 1,
 			Range = 35,
