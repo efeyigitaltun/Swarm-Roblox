@@ -12,7 +12,7 @@ local config: Types.MobConfig = {
 	HitboxRadius = 0.9,
 	XpDrop = 1,
 	GoldDrop = 0,
-	PackSize = 6,
+	PackSize = 8,
 }
 
 return config
