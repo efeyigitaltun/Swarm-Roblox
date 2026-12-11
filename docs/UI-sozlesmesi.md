@@ -192,7 +192,7 @@ Düğümün `State` niteliği `Owned` / `Available` / `Locked`; şablon kullanı
 | `SpectateFrame/DeadLabel` | TextLabel | "Düştün! Takımını izliyorsun" |
 | `SpectateFrame/WatchingLabel` | TextLabel | izlenen oyuncu |
 | `SpectateFrame/PrevButton`, `NextButton` | GuiButton | izlenen oyuncuyu değiştirir |
-| `SpectateFrame/ReviveButton` | GuiButton | şimdilik sadece test (Studio ve oyunun sahibi). Faz 3'te diriltme taşı satın alma düğmesi olacak. |
+| `SpectateFrame/ReviveButton` | GuiButton | diriltme: taş varsa "Diril (2 taş)", yoksa "Diriltme taşı al" (satın alma penceresi; alınan taş hemen kullanılır). TextButton ise yazıyı kod koyar |
 
 ### PartyGui (sadece lobide açık)
 

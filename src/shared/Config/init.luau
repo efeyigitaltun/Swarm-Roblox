@@ -416,6 +416,15 @@ for _, product in Shop.Products do
 	end
 	shopKeys[product.Key] = true
 end
+local reviveProduct = nil
+for _, product in Shop.Products do
+	if product.Key == Shop.ReviveProduct then
+		reviveProduct = product
+	end
+end
+if reviveProduct == nil or (reviveProduct.Grant.ReviveStones or 0) <= 0 then
+	fail("Shop", `ReviveProduct "{Shop.ReviveProduct}" yok ya da ReviveStones vermiyor`)
+end
 local passKeys: { [string]: boolean } = {}
 for _, pass in Shop.GamePasses do
 	if shopKeys[pass.Key] then
