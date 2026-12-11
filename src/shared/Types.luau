@@ -254,7 +254,7 @@ export type SecuritySettings = {
 	-- Test paneli (bedava sandık, bilet, altın, parça): Studio'da herkese, yayınlanmış oyunda sadece
 	-- oyunun sahibine ve bu listedeki UserId'lere açık. Kapalı alfadan önce liste boşaltılır.
 	TesterUserIds: { number },
-	TestGrants: { Chests: number, Tickets: number, Gold: number, Shards: number },
+	TestGrants: { Chests: number, Tickets: number, Gold: number, Shards: number, ReviveStones: number },
 }
 
 -- Zorluk modu (Config/Difficulty). Çarpanlar Normal'e göre.
@@ -286,6 +286,7 @@ export type LobbySettings = {
 	PartyRequestWindow: number,
 	ResultScreenTime: number, -- run sunucusu: run bitince sonuç ekranı bu kadar sn kalır, sonra lobiye dönülür
 	ReviveShieldTime: number, -- sn; dirilen oyuncu bu süre hasar almaz (ForceField)
+	ReviveWindow: number, -- sn; herkes düşünce yenilgiden önce diriltme için beklenen süre (0 = hemen biter)
 }
 
 -- Hesap / profil başlangıç değerleri (Config/Account).
@@ -401,6 +402,7 @@ export type ShopGamePass = {
 	AutoRoll: boolean?,
 }
 export type ShopSettings = {
+	ReviveProduct: string, -- run'da ölüp taşı olmayana açılan ürün (Grant.ReviveStones vermeli)
 	Products: { ShopProduct },
 	GamePasses: { ShopGamePass },
 }
