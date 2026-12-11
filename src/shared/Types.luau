@@ -645,10 +645,9 @@ export type ProgressionSettings = {
 	NewWeaponWeight: number, -- yeni silah kartının çekiliş ağırlığı (pasif kart = 1)
 	UpgradeWeaponWeight: number, -- silah yükseltme kartının çekiliş ağırlığı (pasif kart = 1)
 	MaxWeapons: number, -- run'da aynı anda taşınabilecek silah
-	-- Bir silahın ulaşabileceği en yüksek seviye. Evrimi olan silahta: aslının MaxLevel'i + evriminin MaxLevel'i - 1
-	-- (evrimin 1. seviyesi evrim adımıdır; ör. kunai 1-5, evrim, fırtına 6-10).
+	-- Bir silahın ulaşabileceği en yüksek seviye. Evrimin 1. seviyesi numara almaz; evrimler tek seviyelidir
+	-- (MaxLevel = 1), yani evrimden sonra seviye yoktur.
 	WeaponMaxLevel: number,
-	MaxPassives: number, -- run'da aynı anda taşınabilecek pasif kart
 	MaxOrbs: number, -- yerdeki en fazla XP orb'u (dolunca değer var olan orb'a eklenir)
 	-- Kart nadirliği: taban ağırlıklar ve nadirliğin pasif kart bonusuna çarpanı
 	RarityWeights: { [Rarity]: number },

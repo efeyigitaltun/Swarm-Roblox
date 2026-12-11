@@ -5,21 +5,21 @@ local Types = require(script.Parent.Parent.Types)
 
 local settings: Types.ProgressionSettings = {
 	-- Gereken XP = (XpBase + XpPerLevel * (seviye - 1)) * (1 + XpScalePerExtraPlayer * (oyuncu - 1))
-	-- Hedef: 10 dk'lık run'da ~50 kart. Bir silah evo + Lv10 = 11 kart; 3 full silah + 3 evo'suz silah +
-	-- pasifler ya da az pasifle 6 evo buna sığar. Evo sayısı sınırsızdır.
+	-- Hedef: 10 dk'lık run'da ~48 kart. Bir silahı evrimleştirmek 6 kart (alma, 4 yükseltme, evrim), evrim
+	-- sonrası seviye yok; 6 evo = 35 kart (ilk silah hazır gelir). Evo sayısı sınırsızdır, 6 evo yapan az pasif alır.
 	XpBase = 5,
-	XpPerLevel = 5.5,
+	XpPerLevel = 7.5,
 	XpScalePerExtraPlayer = 0.5,
 
 	PickTimeout = 20,
 	CardOptions = 3,
-	-- Kart çekiliş ağırlıkları: pasif kart 1'dir, 2 = iki kat sık çıkar. Garanti değildir.
+	-- Kart çekiliş ağırlıkları: pasif kart 1'dir, 1.7 = %70 daha sık çıkar. Garanti değildir.
 	-- Evrim kartı ağırlıktan bağımsızdır (hazır olunca her zaman teklif edilir).
-	NewWeaponWeight = 2,
-	UpgradeWeaponWeight = 2,
+	NewWeaponWeight = 1.7,
+	UpgradeWeaponWeight = 1.7,
 	MaxWeapons = 6,
-	WeaponMaxLevel = 10,
-	MaxPassives = 6,
+	-- Pasif çeşidi sınırı yoktur; kart, kendi MaxLevel'ına ya da stat tavanına gelince havuzdan çıkar.
+	WeaponMaxLevel = 5, -- evrim seviye almaz (tek seviye)
 	MaxOrbs = 300,
 
 	-- Toplamın 100 olması gerekmez; oranlar istemciye yüzde olarak gösterilebilir (CardRarity.Odds).

@@ -35,7 +35,6 @@ type PassiveState = {
 
 type PlayerState = {
 	Passives: { [string]: PassiveState },
-	PassiveCount: number,
 	Offer: { Types.CardOption }?,
 	Resolved: boolean,
 }
@@ -69,7 +68,6 @@ local function stateOf(player: Player): PlayerState
 	if state == nil then
 		state = {
 			Passives = {},
-			PassiveCount = 0,
 			Offer = nil,
 			Resolved = true,
 		}
@@ -159,7 +157,7 @@ local function buildOffer(player: Player): { Types.CardOption }
 			if passive.Level < (config.MaxLevel or math.huge) then
 				table.insert(candidates, { Kind = "Passive", Id = id, Level = passive.Level + 1 })
 			end
-		elseif state.PassiveCount < SETTINGS.MaxPassives then
+		else
 			table.insert(candidates, { Kind = "Passive", Id = id, Level = 1 })
 		end
 	end
@@ -196,7 +194,6 @@ local function apply(player: Player, option: Types.CardOption)
 		if passive == nil then
 			passive = { Level = 0, Bonus = {} }
 			state.Passives[option.Id] = passive
-			state.PassiveCount += 1
 		end
 		local p = passive :: PassiveState
 		local multiplier = CardRarity.BonusMultiplier(option.Rarity or "Common")

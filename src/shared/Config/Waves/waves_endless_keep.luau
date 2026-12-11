@@ -4,8 +4,9 @@
 -- (ana boss gelince dalgalar durur: Config.Swarm.MainBossStopsWaves; sonrası Endless Night, waves_endless).
 -- Ana dalgalar (W) ekrandaki mob sayısını kademeli artırır; kısa ek dalgalar (S) yoğun anlar yaratır;
 -- 2:51-3:00 ve 5:51-6:00 arası doğuş yoktur (boss öncesi nefes). Aynı anda açık dalgaların MaxAlive
--- toplamı 150'yi (Config.Swarm.MaxMobs) aşmaz. Değerler 1 oyuncu içindir; oyuncu sayısı çarpanları
--- Config.Swarm.PlayerScaling'de.
+-- toplamı 150'yi (Config.Swarm.MaxMobs) aşmaz. Cannon Demon'lar ayrı dalgalardadır (C): uzakta durup
+-- uzun yaşadıkları için ortak MaxAlive'ı doldurup örümceklerin doğuşunu kesiyorlardı.
+-- Değerler 1 oyuncu içindir; oyuncu sayısı çarpanları Config.Swarm.PlayerScaling'de.
 --
 -- 10 DAKİKAYA DÖNÜŞ (asıl hedef süre): bütün zamanları (StartTime, EndTime, Bosses.Time) 10/6 ile çarpın,
 -- HealthPerMinute = 0.10, DamagePerMinute = 0.05 yapın. Doğuş hızları, MaxAlive ve ağırlıklar aynı kalır.
@@ -22,24 +23,29 @@ local config: Types.WaveSetConfig = {
 		{ Time = 360, BossId = "boss_ancient_golem" }, -- ana boss (ölünce run kazanılır)
 	},
 	Waves = {
-		-- W1 0:00-0:27 ısınma: sadece örümcek sürüleri (~25 ekranda). İlk seviye (5 XP) 10-15 sn'de.
+		-- W1 0:00-0:27 ısınma: sadece örümcek sürüleri (~35 ekranda).
 		{
 			StartTime = 0,
 			EndTime = 27,
-			SpawnsPerSecond = 3,
-			MaxAlive = 25,
+			SpawnsPerSecond = 5,
+			MaxAlive = 35,
 			Mobs = { { MobId = "mob_tiny_spider", Weight = 1 } },
 		},
-		-- W2 0:27-1:12: az Cannon Demon başlar (~45).
+		-- W2 0:27-1:12 (~45).
 		{
 			StartTime = 27,
 			EndTime = 72,
-			SpawnsPerSecond = 4,
+			SpawnsPerSecond = 6,
 			MaxAlive = 45,
-			Mobs = {
-				{ MobId = "mob_tiny_spider", Weight = 85 },
-				{ MobId = "mob_cannon_demon", Weight = 15 },
-			},
+			Mobs = { { MobId = "mob_tiny_spider", Weight = 1 } },
+		},
+		-- C1 0:27-2:06: az Cannon Demon başlar (en fazla 4).
+		{
+			StartTime = 27,
+			EndTime = 126,
+			SpawnsPerSecond = 0.3,
+			MaxAlive = 4,
+			Mobs = { { MobId = "mob_cannon_demon", Weight = 1 } },
 		},
 		-- S1 0:54-1:06: örümcek sürüsü baskını (+30).
 		{
@@ -53,12 +59,11 @@ local config: Types.WaveSetConfig = {
 		{
 			StartTime = 72,
 			EndTime = 126,
-			SpawnsPerSecond = 5,
+			SpawnsPerSecond = 7,
 			MaxAlive = 70,
 			Mobs = {
-				{ MobId = "mob_tiny_spider", Weight = 60 },
-				{ MobId = "mob_bloated_spider", Weight = 25 },
-				{ MobId = "mob_cannon_demon", Weight = 15 },
+				{ MobId = "mob_tiny_spider", Weight = 78 },
+				{ MobId = "mob_bloated_spider", Weight = 22 },
 			},
 		},
 		-- S2 1:48-1:54: Bloated hücumu (+15).
@@ -69,49 +74,70 @@ local config: Types.WaveSetConfig = {
 			MaxAlive = 15,
 			Mobs = { { MobId = "mob_bloated_spider", Weight = 1 } },
 		},
-		-- W4 2:06-2:51 (~90).
+		-- W4 2:06-2:51 (~85).
 		{
 			StartTime = 126,
 			EndTime = 171,
-			SpawnsPerSecond = 6,
-			MaxAlive = 90,
+			SpawnsPerSecond = 8,
+			MaxAlive = 85,
 			Mobs = {
-				{ MobId = "mob_tiny_spider", Weight = 50 },
-				{ MobId = "mob_bloated_spider", Weight = 30 },
-				{ MobId = "mob_cannon_demon", Weight = 20 },
+				{ MobId = "mob_tiny_spider", Weight = 76 },
+				{ MobId = "mob_bloated_spider", Weight = 24 },
 			},
 		},
-		-- S3 2:33-2:39: top yağmuru (+8 Cannon).
+		-- C2 2:06-2:51 (en fazla 5).
+		{
+			StartTime = 126,
+			EndTime = 171,
+			SpawnsPerSecond = 0.4,
+			MaxAlive = 5,
+			Mobs = { { MobId = "mob_cannon_demon", Weight = 1 } },
+		},
+		-- S3 2:33-2:39: top yağmuru (+4 Cannon).
 		{
 			StartTime = 153,
 			EndTime = 159,
 			SpawnsPerSecond = 1,
-			MaxAlive = 8,
+			MaxAlive = 4,
 			Mobs = { { MobId = "mob_cannon_demon", Weight = 1 } },
 		},
 		-- 2:51-3:00 doğuş yok. W5 3:00-3:36 ara boss sırasında hafif kalabalık (~60).
 		{
 			StartTime = 180,
 			EndTime = 216,
-			SpawnsPerSecond = 4,
+			SpawnsPerSecond = 5.5,
 			MaxAlive = 60,
 			Mobs = {
-				{ MobId = "mob_tiny_spider", Weight = 70 },
+				{ MobId = "mob_tiny_spider", Weight = 85 },
 				{ MobId = "mob_bloated_spider", Weight = 15 },
-				{ MobId = "mob_cannon_demon", Weight = 15 },
 			},
 		},
-		-- W6 3:36-4:30: Giant Demon girer (~110).
+		-- C3 3:00-3:36 (en fazla 6).
+		{
+			StartTime = 180,
+			EndTime = 216,
+			SpawnsPerSecond = 0.5,
+			MaxAlive = 6,
+			Mobs = { { MobId = "mob_cannon_demon", Weight = 1 } },
+		},
+		-- C4 3:36-4:30: geç oyunda Cannon artar (en fazla 10).
 		{
 			StartTime = 216,
 			EndTime = 270,
-			SpawnsPerSecond = 7,
-			MaxAlive = 110,
+			SpawnsPerSecond = 0.8,
+			MaxAlive = 10,
+			Mobs = { { MobId = "mob_cannon_demon", Weight = 1 } },
+		},
+		-- W6 3:36-4:30: Giant Demon girer (~105).
+		{
+			StartTime = 216,
+			EndTime = 270,
+			SpawnsPerSecond = 9,
+			MaxAlive = 105,
 			Mobs = {
-				{ MobId = "mob_tiny_spider", Weight = 45 },
-				{ MobId = "mob_bloated_spider", Weight = 25 },
-				{ MobId = "mob_cannon_demon", Weight = 20 },
-				{ MobId = "mob_giant_demon", Weight = 10 },
+				{ MobId = "mob_tiny_spider", Weight = 70 },
+				{ MobId = "mob_bloated_spider", Weight = 22 },
+				{ MobId = "mob_giant_demon", Weight = 8 },
 			},
 		},
 		-- S4 4:12-4:21: 4 Giant + örümcek sürüsü.
@@ -129,43 +155,48 @@ local config: Types.WaveSetConfig = {
 			MaxAlive = 30,
 			Mobs = { { MobId = "mob_tiny_spider", Weight = 1 } },
 		},
-		-- W7 4:30-5:24 (~120).
+		-- W7 4:30-5:24 (~105).
 		{
 			StartTime = 270,
 			EndTime = 324,
-			SpawnsPerSecond = 8,
-			MaxAlive = 120,
+			SpawnsPerSecond = 10,
+			MaxAlive = 105,
 			Mobs = {
-				{ MobId = "mob_tiny_spider", Weight = 40 },
-				{ MobId = "mob_bloated_spider", Weight = 25 },
-				{ MobId = "mob_cannon_demon", Weight = 20 },
-				{ MobId = "mob_giant_demon", Weight = 15 },
+				{ MobId = "mob_tiny_spider", Weight = 68 },
+				{ MobId = "mob_bloated_spider", Weight = 20 },
+				{ MobId = "mob_giant_demon", Weight = 12 },
 			},
 		},
-		-- S5 5:06-5:18: herkes birden gelir (+30, toplam 150).
+		-- C5 4:30-5:51 (en fazla 15).
+		{
+			StartTime = 270,
+			EndTime = 351,
+			SpawnsPerSecond = 1.2,
+			MaxAlive = 15,
+			Mobs = { { MobId = "mob_cannon_demon", Weight = 1 } },
+		},
+		-- S5 5:06-5:18: yoğun an (+30, toplam 150).
 		{
 			StartTime = 306,
 			EndTime = 318,
 			SpawnsPerSecond = 10,
 			MaxAlive = 30,
 			Mobs = {
-				{ MobId = "mob_tiny_spider", Weight = 40 },
-				{ MobId = "mob_bloated_spider", Weight = 25 },
-				{ MobId = "mob_cannon_demon", Weight = 20 },
-				{ MobId = "mob_giant_demon", Weight = 15 },
+				{ MobId = "mob_tiny_spider", Weight = 66 },
+				{ MobId = "mob_bloated_spider", Weight = 21 },
+				{ MobId = "mob_giant_demon", Weight = 13 },
 			},
 		},
-		-- W8 5:24-5:51 zirve: tavan 150. 5:51-6:00 doğuş yok, sonra ana boss.
+		-- W8 5:24-5:51 zirve: toplam 150. 5:51-6:00 doğuş yok, sonra ana boss.
 		{
 			StartTime = 324,
 			EndTime = 351,
-			SpawnsPerSecond = 10,
-			MaxAlive = 150,
+			SpawnsPerSecond = 12,
+			MaxAlive = 135,
 			Mobs = {
-				{ MobId = "mob_tiny_spider", Weight = 40 },
-				{ MobId = "mob_bloated_spider", Weight = 25 },
-				{ MobId = "mob_cannon_demon", Weight = 20 },
-				{ MobId = "mob_giant_demon", Weight = 15 },
+				{ MobId = "mob_tiny_spider", Weight = 68 },
+				{ MobId = "mob_bloated_spider", Weight = 20 },
+				{ MobId = "mob_giant_demon", Weight = 12 },
 			},
 		},
 	},

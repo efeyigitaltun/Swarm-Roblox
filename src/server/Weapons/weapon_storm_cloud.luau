@@ -1,5 +1,5 @@
 --!strict
--- F1-4 evrimi Storm Cloud: seviye kadar bulut çıkarır (evrim anı 1 bulut, her seviye +1; Projectiles = bulut sayısı).
+-- F1-4 evrimi Storm Cloud: Config'teki Projectiles kadar bulut çıkarır.
 -- Her bulut oyuncunun çevresindeki (WanderRadius) rastgele bir düşmanı hedef seçer, CloudSpeed ile onun üstüne
 -- uçar ve üstüne gelince (Range içinde) Thunderbolt'un zincirleme yıldırımını o düşmana düşürür; sonra yeni hedef
 -- seçer. Her bulut en fazla StrikeInterval saniyede bir çakar. Yakında düşman yoksa oyuncunun çevresinde dolaşır.
@@ -70,7 +70,7 @@ return WeaponBase.define({
 		local dt = math.clamp(now - state.LastUpdate, 0, 1)
 		state.LastUpdate = now
 
-		-- Bulut sayısı seviyeyle (ve ProjectileCount statıyla) artar; yeni bulut oyuncunun yanında doğar.
+		-- Bulut sayısı ProjectileCount statıyla artar; yeni bulut oyuncunun yanında doğar.
 		local count = level.Projectiles + (stats.ProjectileCount or 0)
 		local interval = (level.StrikeInterval or 1) / math.max(1 + (stats.AttackSpeed or 0), 0.1)
 		local clouds = state.Clouds
