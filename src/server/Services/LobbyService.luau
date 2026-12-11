@@ -1,7 +1,8 @@
 --!strict
 -- Lobi sunucusu: portallar ve run sunucusuna teleport.
 --
---   * Her portal bir alandır (Config.Lobby.PortalRadius, XZ). Alana giren oyuncular sıraya girer,
+--   * Her portal bir alandır (Config.Lobby.PortalRadius, XZ). Alana girip "Katıl"a (ProximityPrompt,
+--     Config.Lobby.PortalPrompt) basan oyuncular sıraya girer; alandan çıkan sıradan düşer,
 --     en fazla MaxPlayers. MinPlayers dolunca geri sayım başlar; portal dolunca FullCountdown'a kısalır;
 --     alan boşalınca sıfırlanır.
 --   * Geri sayım bitince portaldaki herkes TEK bir TeleportAsync çağrısıyla, yeni bir GUID'li
@@ -57,6 +58,7 @@ local LobbyService = {
 local portals: { Portal } = {}
 local portalOf: { [Player]: Portal } = {} -- teleport bekleyen oyuncular dahil
 local warnedAt: { [Player]: Portal } = {} -- kilitli portal uyarısı bu portal için gönderildi
+local armed: { [Player]: Portal } = {} -- bu portalda "Katıl"a bastı (alandan çıkınca düşer)
 local accumulator = 0
 
 -- Portal yazısı her oyuncunun dilinde istemcide çizilir: etikete anahtar ("TextKey") ve argümanlar
@@ -77,8 +79,28 @@ local function setText(portal: Portal, key: string, ...: any)
 	end
 end
 
+-- Portalın "Katıl" istemi. Yazısını istemci kendi dilinde yazar (LanguageController: ActionKey/ObjectKey).
+local function buildPrompt(root: BasePart, config: Types.LobbyPortal): ProximityPrompt
+	local prompt = root:FindFirstChildOfClass("ProximityPrompt")
+	if prompt == nil then
+		prompt = Instance.new("ProximityPrompt")
+		prompt.Name = "JoinPrompt"
+		prompt.Parent = root
+	end
+	local p = prompt :: ProximityPrompt
+	p.RequiresLineOfSight = false
+	p.MaxActivationDistance = SETTINGS.PortalRadius + 4
+	p.HoldDuration = SETTINGS.PortalPromptHold
+	p.ActionText = Text.GetIn("en", "UI.Lobby.PortalJoin")
+	local difficultyKey = (Difficulty.Get(config.Difficulty) :: Types.DifficultyMode).NameKey
+	p.ObjectText = Text.GetIn("en", difficultyKey)
+	p:SetAttribute("ActionKey", "UI.Lobby.PortalJoin")
+	p:SetAttribute("ObjectKey", difficultyKey)
+	return p
+end
+
 -- Yer tutucu portal: düz bir disk + üstünde yazı. Sadece Init'te (oyun başlamadan) yaratılır.
-local function buildPortal(parent: Instance, config: Types.LobbyPortal): TextLabel
+local function buildPortal(parent: Instance, config: Types.LobbyPortal): (TextLabel, BasePart)
 	local existing = parent:FindFirstChild(config.Id)
 	local root: BasePart
 	if existing and existing:IsA("Model") and existing:FindFirstChild("Root") then
@@ -102,7 +124,7 @@ local function buildPortal(parent: Instance, config: Types.LobbyPortal): TextLab
 	end
 	local label = root:FindFirstChild("StatusLabel", true)
 	if label and label:IsA("TextLabel") then
-		return label
+		return label, root
 	end
 	local billboard = Instance.new("BillboardGui")
 	billboard.Name = "StatusGui"
@@ -120,7 +142,7 @@ local function buildPortal(parent: Instance, config: Types.LobbyPortal): TextLab
 	text.TextColor3 = Color3.new(1, 1, 1)
 	text.TextStrokeTransparency = 0.3
 	text.Parent = billboard
-	return text
+	return text, root
 end
 
 local function rootPosition(player: Player): Vector3?
@@ -242,8 +264,12 @@ local function updatePortal(portal: Portal, now: number)
 			local position = rootPosition(player)
 			local group = PartyService:GetGroup(player)
 			local here = position ~= nil and inside(portal, position :: Vector3)
-			local allowed = here and canEnter(portal, group)
-			if here and not allowed then
+			if not here and armed[player] == portal then
+				armed[player] = nil
+			end
+			local pressed = not SETTINGS.PortalPrompt or armed[player] == portal
+			local allowed = here and pressed and canEnter(portal, group)
+			if here and pressed and not allowed then
 				warnLocked(portal, player, group)
 			elseif not here and warnedAt[player] == portal then
 				warnedAt[player] = nil
@@ -339,6 +365,7 @@ local function quickJoin(player: Player)
 	if best then
 		local angle = math.random() * math.pi * 2
 		local offset = Vector3.new(math.cos(angle), 0, math.sin(angle)) * SETTINGS.PortalRadius * 0.4
+		armed[player] = best -- hızlı katıl zaten bir seçim: ayrıca "Katıl"a basmak gerekmez
 		SecurityService:AllowTeleport(player)
 		character:PivotTo(CFrame.new(best.Position + offset + Vector3.new(0, 3, 0)))
 	end
@@ -362,6 +389,7 @@ function LobbyService.SendToPortal(_self: typeof(LobbyService), player: Player, 
 			and #portal.Queue + #group <= SETTINGS.MaxPlayers
 			and canEnter(portal, group)
 		then
+			armed[player] = portal
 			SecurityService:AllowTeleport(player)
 			character:PivotTo(CFrame.new(portal.Position + Vector3.new(0, 3, 0)))
 			return true
@@ -406,17 +434,28 @@ function LobbyService:Init()
 		folder.Parent = lobby
 	end
 	for _, config in SETTINGS.Portals do
-		table.insert(portals, {
+		local label, root = buildPortal(folder :: Instance, config)
+		local portal: Portal = {
 			Id = config.Id,
 			Position = config.Position,
 			Difficulty = config.Difficulty,
 			DifficultyName = (Difficulty.Get(config.Difficulty) :: Types.DifficultyMode).NameKey, -- anahtar: istemci çevirir
-			Label = buildPortal(folder :: Instance, config),
+			Label = label,
 			Queue = {},
 			State = "Idle",
 			Deadline = 0,
 			LastText = "",
-		})
+		}
+		table.insert(portals, portal)
+		if SETTINGS.PortalPrompt then
+			-- ProximityPrompt.Triggered sunucuda gelir (RemoteEvent değil); yine de alan kontrol edilir.
+			buildPrompt(root, config).Triggered:Connect(function(player: Player)
+				local position = rootPosition(player)
+				if ServerRole.Get() == "Lobby" and position and inside(portal, position) then
+					armed[player] = portal
+				end
+			end)
+		end
 	end
 end
 
@@ -429,6 +468,7 @@ function LobbyService:Start()
 	Players.PlayerRemoving:Connect(function(player)
 		local portal = portalOf[player]
 		warnedAt[player] = nil
+		armed[player] = nil
 		portalOf[player] = nil
 		if portal then
 			local index = table.find(portal.Queue, player)

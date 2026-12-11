@@ -87,6 +87,7 @@ local endlessWave = 0
 local checkpoints = 0
 local snapshots: { [Player]: Snapshot } = {} -- son checkpoint'teki ödül (düşerse bu verilir)
 local finished: { [Player]: boolean } = {} -- portaldan çıktı, ödülünü aldı
+local leaving: { [Player]: boolean } = {} -- lobiye teleportu başladı (tekrar teleport edilmez)
 local unlockedFor: { [Player]: string } = {} -- ana boss yenilince açılan mod (sonuç ekranı için)
 local portal: BasePart? = nil
 local portalTransparency = 0 -- haritadaki portalın asıl görünürlüğü
@@ -225,7 +226,18 @@ local function findRunSpawn(): BasePart?
 	return if spawnPart and spawnPart:IsA("BasePart") then spawnPart else nil
 end
 
+local function shield(character: Model, duration: number)
+	local field = Instance.new("ForceField")
+	field.Visible = true
+	field.Parent = character
+	task.delay(duration, function()
+		field:Destroy()
+	end)
+end
+
 -- Oyuncuyu arenaya koyar; oyuncular yan yana dizilir. Harita yoksa eski yer (dünya merkezi).
+-- StreamingEnabled: önce hedefin çevresi oyuncuya yüklenir (yoksa telefonda zemin gelmeden
+-- karakter yerinde donar), oyuncu da kısa süre hasar almaz.
 local function moveToArena(player: Player, index: number)
 	local character = player.Character
 	if character == nil then
@@ -236,6 +248,13 @@ local function moveToArena(player: Player, index: number)
 	local target = if spawnPart
 		then CFrame.new(spawnPart.Position + Vector3.new(offset, spawnPart.Size.Y / 2 + 3, 0))
 		else CFrame.new(offset, 4, 0)
+	shield(character, SETTINGS.SpawnShieldTime)
+	pcall(function()
+		player:RequestStreamAroundAsync(target.Position, SETTINGS.SpawnShieldTime)
+	end)
+	if player.Character ~= character or character.Parent == nil then
+		return
+	end
 	SecurityService:AllowTeleport(player)
 	character:PivotTo(target)
 end
@@ -329,7 +348,7 @@ local function startRun()
 					moveToArena(player, i)
 				end)
 			else
-				moveToArena(player, i)
+				task.spawn(moveToArena, player, i)
 			end
 		end
 		-- Grubun hepsi rehberin ilk run'ındaysa run kısa tutulur (Config/Onboarding FirstRunTime).
@@ -344,9 +363,21 @@ local function startRun()
 	end
 end
 
--- Lobiye dönüş: tüm oyuncular tek TeleportAsync ile aynı genel lobi sunucusuna gider.
+-- Henüz lobiye gitmeyen oyuncular ("Lobiye dön"e basan ya da portaldan çıkan zaten gidiyor;
+-- onları yeniden istemek tüm isteği "already in progress" ile düşürür).
+local function stayingPlayers(): { Player }
+	local list = {}
+	for _, player in Players:GetPlayers() do
+		if not leaving[player] then
+			table.insert(list, player)
+		end
+	end
+	return list
+end
+
+-- Lobiye dönüş: kalan oyuncular tek TeleportAsync ile aynı genel lobi sunucusuna gider.
 local function returnToLobby()
-	local players = Players:GetPlayers()
+	local players = stayingPlayers()
 	if #players == 0 then
 		return
 	end
@@ -361,6 +392,9 @@ local function returnToLobby()
 		end
 		return
 	end
+	for _, player in players do
+		leaving[player] = true
+	end
 	for attempt = 1, SETTINGS.TeleportRetries + 1 do
 		local ok, err = pcall(function()
 			TeleportService:TeleportAsync(game.PlaceId, players)
@@ -370,11 +404,47 @@ local function returnToLobby()
 		end
 		warn(`[Match] Lobiye dönüş başarısız (deneme {attempt}): {err}`)
 		task.wait(2 ^ attempt)
-		players = Players:GetPlayers()
+		-- Hâlâ sunucuda olanlarla tekrar dene.
+		local still = {}
+		for _, player in players do
+			if player.Parent == Players then
+				table.insert(still, player)
+			end
+		end
+		players = still
 		if #players == 0 then
 			return
 		end
 	end
+end
+
+-- Tek oyuncuyu lobiye gönderir ("Lobiye dön" ya da Endless Night portalı). Studio'da teleport yok:
+-- herkes istediyse sunucu lobiye döner.
+local function sendHome(player: Player)
+	if leaving[player] or player.Parent ~= Players then
+		return
+	end
+	leaving[player] = true
+	if RunService:IsStudio() then
+		if #stayingPlayers() == 0 then
+			table.clear(leaving) -- Studio dönüşü herkesi kapsar
+			returnToLobby()
+		end
+		return
+	end
+	task.spawn(function()
+		for attempt = 1, SETTINGS.TeleportRetries + 1 do
+			local ok, err = pcall(function()
+				TeleportService:TeleportAsync(game.PlaceId, { player })
+			end)
+			if ok or player.Parent ~= Players then
+				return
+			end
+			warn(`[Match] {player.Name} lobiye gönderilemedi (deneme {attempt}): {err}`)
+			task.wait(2 ^ attempt)
+		end
+		leaving[player] = nil -- olmadı: toplu dönüşe kalsın
+	end)
 end
 
 -- Tamamlanan raundların chest puanını o an run'da olanlara yazar.
@@ -545,7 +615,11 @@ local function endRun(result: "Victory" | "Defeat" | "Complete")
 		end
 	end
 	hidePortal()
-	task.delay(SETTINGS.ResultScreenTime, returnToLobby)
+	task.delay(SETTINGS.ResultScreenTime, function()
+		if ServerRole.Get() == "Run" then -- Studio'da herkes "Lobiye dön"e bastıysa zaten döndü
+			returnToLobby()
+		end
+	end)
 end
 
 -- Endless Night ---------------------------------------------------------------------------
@@ -636,6 +710,7 @@ local function startEndless()
 		snapshot(player) -- checkpoint 0: ana boss anındaki ödül
 	end
 	SwarmService:StartWaveSet(map.EndlessWaveSet or ENDLESS.WaveSet)
+	SwarmService:SetXpScale(ENDLESS.XpScale)
 	applyEndlessWave()
 	openPortal()
 	notifyAll("UI.Notice.EndlessStart")
@@ -665,15 +740,9 @@ local function escape(player: Player)
 		currentLevel(),
 		endlessWave
 	)
-	-- Takım sürerken çıkan oyuncu tek başına lobiye döner (Studio'da teleport yok).
+	-- Takım sürerken çıkan oyuncu tek başına lobiye döner (ya da "Lobiye dön"e basınca hemen).
 	if not RunService:IsStudio() then
-		task.delay(SETTINGS.ResultScreenTime, function()
-			if player.Parent then
-				pcall(function()
-					TeleportService:TeleportAsync(game.PlaceId, { player })
-				end)
-			end
-		end)
+		task.delay(SETTINGS.ResultScreenTime, sendHome, player)
 	end
 	task.defer(checkDefeat)
 end
@@ -868,7 +937,7 @@ function MatchService.BeginLocalRun(
 	ServerRole.Set("Run")
 	activateMap()
 	for i, player in players do
-		moveToArena(player, i)
+		task.spawn(moveToArena, player, i)
 	end
 	startRun()
 end
@@ -923,12 +992,7 @@ local function revive(player: Player): boolean
 	if character then
 		SecurityService:AllowTeleport(player)
 		character:PivotTo(anchor * CFrame.new(4, 0, 0))
-		local shield = Instance.new("ForceField")
-		shield.Visible = true
-		shield.Parent = character
-		task.delay(SETTINGS.ReviveShieldTime, function()
-			shield:Destroy()
-		end)
+		shield(character, SETTINGS.ReviveShieldTime)
 	end
 	reviving[player] = nil
 	print(`[Match] {player.Name} dirildi`)
@@ -1013,6 +1077,13 @@ function MatchService.RequestRevive(_self: typeof(MatchService), player: Player)
 end
 
 function MatchService:Start()
+	-- Run sonu ekranındaki "Lobiye dön": sadece sonucunu almış oyuncu (run bitti ya da portaldan çıktı).
+	SecurityService:Guard(Remotes.ReturnToLobby, "ReturnToLobby", function(player)
+		if ServerRole.Get() ~= "Run" or not (ended or finished[player]) then
+			return
+		end
+		sendHome(player)
+	end)
 	SecurityService:Guard(Remotes.ReviveRequest, "ReviveRequest", function(player)
 		MatchService:RequestRevive(player)
 	end)
@@ -1074,6 +1145,7 @@ function MatchService:Start()
 		firstRoundDone[player] = nil
 		snapshots[player] = nil
 		finished[player] = nil
+		leaving[player] = nil
 		unlockedFor[player] = nil
 		reviving[player] = nil
 		runFunnelStep[player] = nil

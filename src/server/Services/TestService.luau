@@ -22,7 +22,7 @@ local TestService = {
 local RARITIES = { "Common", "Rare", "Epic", "Legendary", "Mythic" }
 
 function TestService.IsTester(_self: typeof(TestService), player: Player): boolean
-	if RunService:IsStudio() then
+	if RunService:IsStudio() or Config.Security.TestPanelForEveryone then
 		return true
 	end
 	if game.CreatorType == Enum.CreatorType.User and player.UserId == game.CreatorId then

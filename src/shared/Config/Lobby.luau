@@ -13,6 +13,8 @@ local settings: Types.LobbySettings = {
 		{ Id = "portal_4", Position = Vector3.new(30, 0, -30), Difficulty = "Insane" },
 	},
 	PortalRadius = 7,
+	PortalPrompt = true, -- portala girmek için etkileşim tuşu (PC: E, telefon: dokun); false = alana girmek yeter
+	PortalPromptHold = 0,
 	MaxPlayers = 4,
 	MinPlayers = 1,
 	Countdown = 10,
@@ -24,6 +26,7 @@ local settings: Types.LobbySettings = {
 	PartyRequestWindow = 3,
 	ResultScreenTime = 10,
 	ReviveShieldTime = 3,
+	SpawnShieldTime = 6, -- run başında arenaya konan oyuncu (telefonda harita yüklenirken takılıp ölmesin)
 	-- Herkes düşünce run hemen bitmez: bu kadar sn içinde biri dirilirse devam eder (tek kişilik run'da da).
 	ReviveWindow = 8,
 	-- Run arenası: haritadaki bu adlı parça (ör. Workspace.Map.EndlessKeep.Spawns.PlayerSpawn). Run başında
