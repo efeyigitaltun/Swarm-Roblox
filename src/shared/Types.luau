@@ -253,7 +253,7 @@ export type SecuritySettings = {
 	-- Test paneli (bedava sandık, bilet, altın, parça): Studio'da herkese, yayınlanmış oyunda sadece
 	-- oyunun sahibine ve bu listedeki UserId'lere açık. Kapalı alfadan önce liste boşaltılır.
 	TesterUserIds: { number },
-	TestGrants: { Chests: number, Tickets: number, Gold: number, Shards: number },
+	TestGrants: { Chests: number, Tickets: number, Gold: number, Shards: number, ReviveStones: number },
 }
 
 -- Zorluk modu (Config/Difficulty). Çarpanlar Normal'e göre.
@@ -400,6 +400,7 @@ export type ShopGamePass = {
 	AutoRoll: boolean?,
 }
 export type ShopSettings = {
+	ReviveProduct: string, -- run'da ölüp taşı olmayana açılan ürün (Grant.ReviveStones vermeli)
 	Products: { ShopProduct },
 	GamePasses: { ShopGamePass },
 }

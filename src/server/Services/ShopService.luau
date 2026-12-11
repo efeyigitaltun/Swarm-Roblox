@@ -32,6 +32,9 @@ local ShopService = {
 }
 
 local ownedPasses: { [Player]: { [string]: boolean } } = {}
+-- Ürün verilince çağrılır (ör. MatchService: run'da ölüyken alınan diriltme taşını hemen kullanır).
+-- Döngüsel require olmasın diye o servis kendini buraya bağlar.
+local grantedCallbacks: { (Player, Types.ShopProduct) -> () } = {}
 
 local function productByKey(key: string): Types.ShopProduct?
 	for _, product in Config.Shop.Products do
@@ -98,6 +101,10 @@ function ShopService.Publish(_self: typeof(ShopService), player: Player)
 	})
 end
 
+function ShopService.OnGranted(_self: typeof(ShopService), callback: (Player, Types.ShopProduct) -> ())
+	table.insert(grantedCallbacks, callback)
+end
+
 function ShopService.HasPass(_self: typeof(ShopService), player: Player, key: string): boolean
 	local owned = ownedPasses[player]
 	return owned ~= nil and owned[key] == true
@@ -155,18 +162,27 @@ function ShopService.CanBuyPass(self: typeof(ShopService), player: Player, pass:
 	return nil
 end
 
+-- Ürünün satın alma penceresini açar (kurallar uygunsa; değilse oyuncuya bildirim). Açıldıysa true.
+function ShopService.PromptProduct(self: typeof(ShopService), player: Player, key: string): boolean
+	local product = productByKey(key)
+	if product == nil then
+		return false
+	end
+	local notice = self:CanBuy(player, product)
+	if notice then
+		Remotes.Notice:FireClient(player, notice)
+		return false
+	end
+	MarketplaceService:PromptProductPurchase(player, product.ProductId)
+	return true
+end
+
 local function request(player: Player, key: unknown)
 	if type(key) ~= "string" then
 		return
 	end
-	local product = productByKey(key)
-	if product then
-		local notice = ShopService:CanBuy(player, product)
-		if notice then
-			Remotes.Notice:FireClient(player, notice)
-			return
-		end
-		MarketplaceService:PromptProductPurchase(player, product.ProductId)
+	if productByKey(key) then
+		ShopService:PromptProduct(player, key)
 		return
 	end
 	local pass = passByKey(key)
@@ -218,6 +234,9 @@ function ShopService.ProcessReceipt(
 		end
 		if product.Grant.Chests then
 			EquipmentService:Publish(player)
+		end
+		for _, callback in grantedCallbacks do
+			task.spawn(callback, player, product)
 		end
 	end
 	-- Ancak kayıt DataStore'a yazılınca onaylanır; olmazsa Roblox makbuzu sonra tekrar gönderir.

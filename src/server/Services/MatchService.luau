@@ -42,6 +42,7 @@ local ServerRole = require(ServerScriptService.Server.Core.ServerRole)
 local DataService = require(ServerScriptService.Server.Services.DataService)
 local SwarmService = require(ServerScriptService.Server.Services.SwarmService)
 local SecurityService = require(ServerScriptService.Server.Services.SecurityService)
+local ShopService = require(ServerScriptService.Server.Services.ShopService)
 
 local SETTINGS = Config.Lobby
 
@@ -365,6 +366,10 @@ local function checkDefeat()
 			return
 		end
 	end
+	-- Studio: tek kişiyle diriltmeyi denemek için yenilgi kapatılabilir.
+	if RunService:IsStudio() and workspace:GetAttribute("SwarmNoDefeat") == true then
+		return
+	end
 	if #Players:GetPlayers() > 0 then
 		endRun("Defeat")
 	end
@@ -443,17 +448,14 @@ function MatchService:Init()
 	publish(false)
 end
 
--- Diriltme: oyuncuyu run'a geri alır, yaşayan bir takım arkadaşının yanında doğurur.
--- Test düğmesi: sadece Studio'da veya oyunun sahibine (Robux'lu diriltme mağaza işinde gelecek).
-local function canUseTestRevive(player: Player): boolean
-	return RunService:IsStudio() or (game.CreatorType == Enum.CreatorType.User and player.UserId == game.CreatorId)
-end
-
+-- Diriltme (iş planı F3-8): oyuncuyu run'a geri alır, yaşayan bir takım arkadaşının yanında doğurur.
+-- Ölen oyuncu ReviveRequest gönderir: diriltme taşı varsa biri harcanır, yoksa taşın satın alma
+-- penceresi açılır (Config/Shop ReviveProduct). Taş ölüyken alınırsa makbuz işlenir işlenmez kullanılır.
 local reviving: { [Player]: boolean } = {}
 
-local function revive(player: Player)
+local function revive(player: Player): boolean
 	if ended or not SwarmService.Running or reviving[player] or player:GetAttribute("OutOfRun") ~= true then
-		return
+		return false
 	end
 	local anchor: CFrame? = nil
 	for _, other in Players:GetPlayers() do
@@ -464,7 +466,11 @@ local function revive(player: Player)
 		end
 	end
 	if anchor == nil then
-		return -- hayatta kimse yoksa run zaten bitiyor
+		-- Hayatta kimse yoksa run zaten bitiyor (Studio'da SwarmNoDefeat ile başlangıç noktası).
+		if not (RunService:IsStudio() and workspace:GetAttribute("SwarmNoDefeat") == true) then
+			return false
+		end
+		anchor = CFrame.new(-4, 4, 0)
 	end
 	reviving[player] = true
 	SwarmService:Revive(player)
@@ -482,6 +488,23 @@ local function revive(player: Player)
 	end
 	reviving[player] = nil
 	print(`[Match] {player.Name} dirildi`)
+	return true
+end
+
+-- Ölü oyuncu için bir diriltme taşı harcayıp diriltir. Taş yoksa ya da diriltilemezse false.
+local function useReviveStone(player: Player, source: string): boolean
+	local data = DataService:GetData(player)
+	if data == nil or data.ReviveStones <= 0 then
+		return false
+	end
+	if not revive(player) then
+		return false
+	end
+	data.ReviveStones -= 1
+	DataService:PublishCurrency(player)
+	ShopService:Publish(player)
+	Analytics.Custom(player, "Revived", data.ReviveStones, Analytics.Fields(`Source - {source}`))
+	return true
 end
 
 -- Run'ı hemen bitirir (test ve ileride teslim olma için).
@@ -494,15 +517,34 @@ function MatchService.GetRunGold(_self: typeof(MatchService), player: Player): n
 	return ledger:Get(player, "Gold")
 end
 
--- Test: oyuncuyu doğrudan dirilt (yetki kontrolü yok, SwarmDebug kullanır).
+-- Test: oyuncuyu doğrudan dirilt (taş harcamaz, yetki kontrolü yok, SwarmDebug kullanır).
 function MatchService.Revive(_self: typeof(MatchService), player: Player)
 	revive(player)
 end
 
+-- ReviveRequest ile aynı: taş varsa kullanır, yoksa satın alma penceresi (test de kullanır).
+function MatchService.RequestRevive(_self: typeof(MatchService), player: Player): string
+	if ended or not SwarmService.Running or player:GetAttribute("OutOfRun") ~= true then
+		return "NotDead"
+	end
+	if useReviveStone(player, "Stone") then
+		return "Revived"
+	end
+	local data = DataService:GetData(player)
+	if data and data.ReviveStones > 0 then
+		return "Failed"
+	end
+	return if ShopService:PromptProduct(player, Config.Shop.ReviveProduct) then "Prompted" else "Unavailable"
+end
+
 function MatchService:Start()
 	SecurityService:Guard(Remotes.ReviveRequest, "ReviveRequest", function(player)
-		if canUseTestRevive(player) then
-			revive(player)
+		MatchService:RequestRevive(player)
+	end)
+	-- Ölüyken satın alınan taş hemen kullanılır (satın alımdan sonra 2 sn içinde dirilme).
+	ShopService:OnGranted(function(player, product)
+		if (product.Grant.ReviveStones or 0) > 0 then
+			useReviveStone(player, "Purchase")
 		end
 	end)
 	SwarmService:SetStartingWeaponProvider(equippedWeapon)
