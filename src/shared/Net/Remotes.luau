@@ -20,6 +20,8 @@ local DEFINITIONS: { [string]: "RemoteEvent" | "UnreliableRemoteEvent" } = {
 	Notice = "RemoteEvent", -- sunucu -> istemci: kısa bildirim ("UI.Notice.*" anahtarı, argümanlar)
 	RollRequest = "RemoteEvent", -- istemci -> sunucu: (banner ID, adet: 1 ya da MultiCount, "Ticket" | "Gold")
 	RollResult = "RemoteEvent", -- sunucu -> istemci: roll sonuçları (GachaService.RollResult listesi)
+	SoulRequest = "RemoteEvent", -- istemci -> sunucu: ("Equip" | "Unslot" | "Upgrade", Soul ID)
+	SoulState = "RemoteEvent", -- sunucu -> istemci: sahip olunan Soul'lar, slotlar, kuşanılan, shard'lar
 }
 
 local folder: Instance
@@ -61,4 +63,6 @@ return {
 	Notice = get("Notice") :: RemoteEvent,
 	RollRequest = get("RollRequest") :: RemoteEvent,
 	RollResult = get("RollResult") :: RemoteEvent,
+	SoulRequest = get("SoulRequest") :: RemoteEvent,
+	SoulState = get("SoulState") :: RemoteEvent,
 }

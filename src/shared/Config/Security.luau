@@ -10,6 +10,7 @@ local settings: Types.SecuritySettings = {
 		PartyRequest = { Rate = 3, Burst = 8 }, -- parti düğmeleri (PartyService ayrıca sınırlar)
 		ReviveRequest = { Rate = 1, Burst = 2 }, -- diriltme (şimdilik test düğmesi)
 		RollRequest = { Rate = 2, Burst = 4 }, -- Soul roll (çoklu roll tek istek)
+		SoulRequest = { Rate = 4, Burst = 8 }, -- Soul kuşanma / slottan çıkarma / güçlendirme
 	},
 	ViolationWindow = 60,
 	KickAfterViolations = 300,
