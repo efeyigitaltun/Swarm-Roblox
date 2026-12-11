@@ -8,7 +8,7 @@ local settings: Types.ProgressionSettings = {
 	-- Hedef: 10 dk'lık run'da ~50 kart. Bir silah evo + Lv10 = 11 kart; 3 full silah + 3 evo'suz silah +
 	-- pasifler ya da az pasifle 6 evo buna sığar. Evo sayısı sınırsızdır.
 	XpBase = 5,
-	XpPerLevel = 5,
+	XpPerLevel = 5.5,
 	XpScalePerExtraPlayer = 0.5,
 
 	PickTimeout = 20,

@@ -11,7 +11,7 @@ local config: Types.MobConfig = {
 	MoveSpeed = 5,
 	ContactDamage = 15,
 	HitboxRadius = 2.5, -- izgara hücresi (5) en fazla 2.5 yarıçapa izin veriyor
-	XpDrop = 8,
+	XpDrop = 12,
 	GoldDrop = 2,
 	Unpushable = true,
 }
