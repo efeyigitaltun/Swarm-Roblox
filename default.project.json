@@ -2,12 +2,130 @@
 	"name": "Swarm",
 	"tree": {
 		"$className": "DataModel",
+		"Workspace": {
+			"Map": {
+				"$className": "Folder",
+				"EndlessKeep": {
+					"$path": "maps/EndlessKeep.rbxm"
+				}
+			}
+		},
+		"Lighting": {
+			"$ignoreUnknownInstances": false,
+			"$properties": {
+				"ClockTime": 14,
+				"Brightness": 0.4,
+				"Ambient": {
+					"Color3": [
+						0.4078,
+						0.3294,
+						0.3059
+					]
+				},
+				"OutdoorAmbient": {
+					"Color3": [
+						0.6275,
+						0.502,
+						0.4392
+					]
+				},
+				"ColorShift_Top": {
+					"Color3": [
+						0.9412,
+						0.5098,
+						0.3529
+					]
+				},
+				"ExposureCompensation": 1.5
+			},
+			"Sky": {
+				"$className": "Sky",
+				"$properties": {
+					"SkyboxFt": "rbxassetid://77714173722504",
+					"SkyboxBk": "rbxassetid://137036711561903",
+					"SkyboxLf": "rbxassetid://110484877325577",
+					"SkyboxRt": "rbxassetid://111632483530469",
+					"SkyboxUp": "rbxassetid://111722738669913",
+					"SkyboxDn": "rbxassetid://99248380515116",
+					"StarCount": 0,
+					"CelestialBodiesShown": false
+				}
+			},
+			"Atmosphere": {
+				"$className": "Atmosphere",
+				"$properties": {
+					"Density": 0.1,
+					"Offset": 0,
+					"Color": {
+						"Color3": [
+							0.7451,
+							0.3373,
+							0.2039
+						]
+					},
+					"Decay": {
+						"Color3": [
+							0.3608,
+							0.1333,
+							0.1176
+						]
+					},
+					"Glare": 0,
+					"Haze": 0
+				}
+			},
+			"Bloom": {
+				"$className": "BloomEffect",
+				"$properties": {
+					"Enabled": true,
+					"Intensity": 0.8,
+					"Size": 28,
+					"Threshold": 0.95
+				}
+			},
+			"SunRays": {
+				"$className": "SunRaysEffect",
+				"$properties": {
+					"Enabled": true,
+					"Intensity": 0.04,
+					"Spread": 0.1
+				}
+			},
+			"DepthOfField": {
+				"$className": "DepthOfFieldEffect",
+				"$properties": {
+					"Enabled": false,
+					"FarIntensity": 0.1,
+					"FocusDistance": 0.05,
+					"InFocusRadius": 30,
+					"NearIntensity": 0.75
+				}
+			},
+			"EndlessKeepGrade": {
+				"$className": "ColorCorrectionEffect",
+				"$properties": {
+					"Enabled": true,
+					"Brightness": -0.02,
+					"Contrast": 0.15,
+					"Saturation": 0.08,
+					"TintColor": {
+						"Color3": [
+							1.0,
+							0.9255,
+							0.8627
+						]
+					}
+				}
+			}
+		},
 		"ReplicatedStorage": {
 			"Shared": {
 				"$path": "src/shared"
 			},
 			"Packages": {
-				"$path": { "optional": "Packages" }
+				"$path": {
+					"optional": "Packages"
+				}
 			},
 			"Assets": {
 				"$path": "assets"
@@ -18,7 +136,9 @@
 				"$path": "src/server"
 			},
 			"ServerPackages": {
-				"$path": { "optional": "ServerPackages" }
+				"$path": {
+					"optional": "ServerPackages"
+				}
 			}
 		},
 		"StarterPlayer": {

@@ -1,6 +1,6 @@
 # maps/
 
-Haritalar (Kişi 3). Bu klasör Rojo ağacında **değil**: binlerce part ReplicatedStorage'a kopyalanmasın diye haritalar elle içe aktarılır.
+Haritalar (Kişi 3). `rojo serve` / `rojo build` haritayı kendisi `Workspace.Map.EndlessKeep` olarak yerleştirir (`default.project.json`); elle içe aktarmak gerekmez. ReplicatedStorage'a değil Workspace'e gider.
 
 ## EndlessKeep.rbxm
 
@@ -14,16 +14,20 @@ Ana arena, Endless Keep (eski çalışma adı Infinity Castle; 2026-12-11'de yen
 
 ### Nasıl denenir
 
-1. Kendi **boş test place**'ini aç (ana place'e veya başka bir oyuna değil).
-2. Explorer'da **Workspace**'e sağ tıkla, **Insert from File...** seç ve `maps/EndlessKeep.rbxm`'yi seç (ya da dosyayı viewport'a sürükle).
-3. Kod için her zamanki gibi `rojo serve` ve Rojo eklentisinden Connect.
+1. Studio'da boş bir **Baseplate** place aç (ana place'e veya başka bir oyuna değil).
+2. `rojo serve`, sonra Rojo eklentisinden **Connect**. Harita, ışık ve gökyüzü kodla birlikte gelir.
+3. Baseplate'in kendi `Baseplate` parçası ve `SpawnLocation`'ı haritayla çakışırsa silin.
 
-Haritayı güncellerken: Studio'da modele sağ tıkla, **Save to File...** ile bu dosyanın üstüne kaydet ve commit et.
+Haritayı güncellerken: Studio'da modele sağ tıkla, **Save to File...** ile bu dosyanın üstüne kaydet ve commit et. Rojo bağlıyken Studio'da haritaya yapılan değişiklik dosyaya kendiliğinden yazılmaz.
 
-## EndlessKeep_Lighting.rbxm
+### Haritadaki görseller
 
-Arenanın ışık ayarları, `Lighting` altındaki 6 nesne: `Sky` (v4 gökyüzü), `Atmosphere`, `Bloom`, `SunRays`, `DepthOfField` ve renk ayarı `EndlessKeepGrade` (ColorCorrection).
+- 213 Decal aynı görseli kullanır: `rbxassetid://73100645818828` (shoji kağıdı deseni). Kişi 3'ün hesabından yüklü, kaynak PNG repoda yok. Oyunun sahibi kendi hesabından (ya da grup) yeniden yükleyince bu ID değişmeli.
 
-- Kaynak: ana place'in `Lighting`'i (2026-12-11).
-- Sky ID'leri oyunun sahibinin (Efe) hesabında (2026-12-11): Ft 77714173722504, Bk 137036711561903, Lf 110484877325577, Rt 111632483530469, Up 111722738669913, Dn 99248380515116. PNG'ler: `art/sky/`. Dosyadaki Sky hâlâ Kişi 3'ün hesabındaki eski ID'leri taşır (bu oyunda açılmaz); içe aktardıktan sonra Sky'ın 6 yüzünü bu ID'lerle değiştirin.
-- Denemek için: Explorer'da **Lighting**'e sağ tıkla, **Insert from File...** ile bu dosyayı seç. Lighting'te aynı türden eski efekt varsa (ör. ikinci bir Sky) önce onu kaldır.
+## Işık ve gökyüzü
+
+Arenanın ışık ayarları artık dosya değil, doğrudan `default.project.json`'daki `Lighting` bölümünde: `Lighting` servisinin ayarları (ClockTime, Ambient ...) ve altındaki 6 nesne, `Sky` (v4 gökyüzü), `Atmosphere`, `Bloom`, `SunRays`, `DepthOfField` ve renk ayarı `EndlessKeepGrade` (ColorCorrection). Rojo bağlanınca Lighting'teki eski Sky/efektlerin yerine bunlar gelir.
+
+- Kaynak: ana place'in `Lighting`'i (2026-12-11, eski `EndlessKeep_Lighting.rbxm`, git geçmişinde). Lighting servisinin kendi ayarları `docs/art-style.md`'deki tablodan.
+- Sky ID'leri oyunun sahibinin (Efe) hesabında: Ft 77714173722504, Bk 137036711561903, Lf 110484877325577, Rt 111632483530469, Up 111722738669913, Dn 99248380515116. PNG'ler: `art/sky/`.
+- Işığı Studio'da ayarladıysanız değerleri `default.project.json`'a yazın; Rojo bağlıyken Studio'daki değişiklik dosyaya geri yazılmaz.
