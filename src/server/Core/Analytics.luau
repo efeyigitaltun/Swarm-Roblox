@@ -18,6 +18,10 @@
 --   Economy "Gold" Sink / Gameplay, sku "EquipmentUpgrade"
 --   Economy "Gold" Source / Gameplay, sku "DailyLogin" ve "DailyQuest"; Custom "DailyLogin" (değer = seri),
 --   Custom "DailyQuest" (alan "Quest - <id>")
+--   Economy "RollTickets": Source Gameplay "DailyLogin"/"DailyQuest", Source IAP "<ürün Key>",
+--     Sink Gameplay "SoulRoll"
+--   Economy "Shards" (bakiye = tüm nadirliklerin toplamı): Source "DuplicateSoul", Sink "SoulUpgrade"
+--   Economy "ReviveStones": Source IAP "<ürün Key>", Sink Gameplay "Revive"
 --   Custom "TutorialStep" (değer = ulaşılan rehber adımı 2..5; alan "Step - <ad>", geçildiyse "Skipped")
 -- Alan değerleri "Ad - değer" biçiminde ve az çeşitli tutulur (dakika, dalga, mod, sonuç).
 local AnalyticsService = game:GetService("AnalyticsService")
@@ -110,44 +114,81 @@ function Analytics.Custom(player: Player, name: string, value: number?, fields: 
 	end)
 end
 
--- Kazanılan altın (amount > 0). endingBalance: işlemden SONRAKİ profil altını.
-function Analytics.GoldSource(player: Player, amount: number, endingBalance: number, sku: string, fields: Fields?)
+-- Ekonomi olayı (para birimleri: Gold, RollTickets, Shards, ReviveStones; Roblox sınırı 10).
+-- amount > 0; endingBalance: işlemden SONRAKİ profil bakiyesi (Shards: tüm nadirliklerin toplamı).
+-- transaction: Gameplay (oyun içi) ya da IAP (Robux ile alınan).
+export type Currency = "Gold" | "RollTickets" | "Shards" | "ReviveStones"
+export type Transaction = "Gameplay" | "IAP"
+
+local function economy(
+	flow: Enum.AnalyticsEconomyFlowType,
+	player: Player,
+	currency: Currency,
+	amount: number,
+	endingBalance: number,
+	transaction: Transaction,
+	sku: string,
+	fields: Fields?
+)
 	if amount <= 0 then
 		return
 	end
-	record("Economy", player, `Gold +{amount} ({sku}) = {endingBalance}`, amount, fields)
+	local sign = if flow == Enum.AnalyticsEconomyFlowType.Source then "+" else "-"
+	record("Economy", player, `{currency} {sign}{amount} ({sku}) = {endingBalance}`, amount, fields)
 	call(function()
 		AnalyticsService:LogEconomyEvent(
 			player,
-			Enum.AnalyticsEconomyFlowType.Source,
-			"Gold",
+			flow,
+			currency,
 			amount,
 			endingBalance,
-			Enum.AnalyticsEconomyTransactionType.Gameplay.Name,
+			(Enum.AnalyticsEconomyTransactionType :: any)[transaction].Name,
 			sku,
 			fields
 		)
 	end)
 end
 
--- Harcanan altın (amount > 0). endingBalance: işlemden SONRAKİ profil altını.
+function Analytics.Source(
+	player: Player,
+	currency: Currency,
+	amount: number,
+	endingBalance: number,
+	transaction: Transaction,
+	sku: string,
+	fields: Fields?
+)
+	economy(Enum.AnalyticsEconomyFlowType.Source, player, currency, amount, endingBalance, transaction, sku, fields)
+end
+
+function Analytics.Sink(
+	player: Player,
+	currency: Currency,
+	amount: number,
+	endingBalance: number,
+	transaction: Transaction,
+	sku: string,
+	fields: Fields?
+)
+	economy(Enum.AnalyticsEconomyFlowType.Sink, player, currency, amount, endingBalance, transaction, sku, fields)
+end
+
+-- Kazanılan / harcanan altın (oyun içi).
+function Analytics.GoldSource(player: Player, amount: number, endingBalance: number, sku: string, fields: Fields?)
+	Analytics.Source(player, "Gold", amount, endingBalance, "Gameplay", sku, fields)
+end
+
 function Analytics.GoldSink(player: Player, amount: number, endingBalance: number, sku: string, fields: Fields?)
-	if amount <= 0 then
-		return
+	Analytics.Sink(player, "Gold", amount, endingBalance, "Gameplay", sku, fields)
+end
+
+-- Soul parçalarının toplamı (Shards bakiyesi).
+function Analytics.ShardTotal(shards: { [string]: number }): number
+	local total = 0
+	for _, count in shards do
+		total += count
 	end
-	record("Economy", player, `Gold -{amount} ({sku}) = {endingBalance}`, amount, fields)
-	call(function()
-		AnalyticsService:LogEconomyEvent(
-			player,
-			Enum.AnalyticsEconomyFlowType.Sink,
-			"Gold",
-			amount,
-			endingBalance,
-			Enum.AnalyticsEconomyTransactionType.Gameplay.Name,
-			sku,
-			fields
-		)
-	end)
+	return total
 end
 
 return Analytics

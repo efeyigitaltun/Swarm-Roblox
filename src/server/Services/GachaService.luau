@@ -62,6 +62,7 @@ function GachaService.Roll(
 			return nil, "UI.Notice.NotEnoughTickets", cost
 		end
 		data.RollTickets -= cost
+		Analytics.Sink(player, "RollTickets", cost, data.RollTickets, "Gameplay", "SoulRoll")
 	elseif payment == "Gold" then
 		if banner.GoldCost == nil then
 			return nil, nil, nil
@@ -92,6 +93,19 @@ function GachaService.Roll(
 		best = math.max(best, Gacha.Rank(rarity))
 		table.insert(results, result)
 	end
+	local shardsGained = 0
+	for _, result in results do
+		shardsGained += result.Shards
+	end
+	Analytics.Source(
+		player,
+		"Shards",
+		shardsGained,
+		Analytics.ShardTotal(data.Shards),
+		"Gameplay",
+		"DuplicateSoul",
+		Analytics.Fields(`Banner - {bannerId}`)
+	)
 	Analytics.Custom(
 		player,
 		"SoulRoll",

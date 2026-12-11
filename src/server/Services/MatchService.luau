@@ -606,6 +606,7 @@ local function useReviveStone(player: Player, source: string): boolean
 		return false
 	end
 	data.ReviveStones -= 1
+	Analytics.Sink(player, "ReviveStones", 1, data.ReviveStones, "Gameplay", "Revive")
 	DataService:PublishCurrency(player)
 	ShopService:Publish(player)
 	Analytics.Custom(player, "Revived", data.ReviveStones, Analytics.Fields(`Source - {source}`))
