@@ -8,12 +8,12 @@
 --            Remotes.RunEnded ile gelen özet (Types.RunSummary); lobiye dönüşe geri sayar.
 --   RunGui > SpectateFrame > DeadLabel, WatchingLabel, PrevButton, NextButton, ReviveButton
 --            Oyuncunun "OutOfRun" niteliği true iken: kamera yaşayan bir takım arkadaşını izler.
---            ReviveButton şimdilik test içindir (Studio ya da oyunun sahibi; sunucu da kontrol eder).
+--            ReviveButton: diriltme taşı varsa "Diril (N taş)", yoksa "Diriltme taşı al" (satın alma
+--            penceresini sunucu açar; alınan taş hemen kullanılır).
 --
 -- Değerler sadece gösterilir; hepsi sunucuda hesaplanır.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local RunService = game:GetService("RunService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
@@ -314,16 +314,42 @@ local function bind()
 		["SpectateFrame/DeadLabel"] = "UI.Spectate.Dead",
 		["SpectateFrame/PrevButton"] = "UI.Spectate.Prev",
 		["SpectateFrame/NextButton"] = "UI.Spectate.Next",
-		["SpectateFrame/ReviveButton"] = "UI.Spectate.Revive",
 	})
 	bossFrame.Visible = false
 	resultFrame.Visible = false
 	spectateFrame.Visible = false
-	-- Sadece test: Studio ya da oyunun sahibi (sunucu da aynı kontrolü yapar).
-	-- Not: bir satırı "(" ile başlatmayın; Luau onu önceki ifadenin çağrısı sanar. Bu hata Studio'da
-	-- IsStudio() true olduğu için görünmüyor, yayınlanmış oyunda RunController'ı çökertiyordu.
-	local isOwner = game.CreatorType == Enum.CreatorType.User and localPlayer.UserId == game.CreatorId
-	reviveButton.Visible = RunService:IsStudio() or isOwner
+	local function updateRevive()
+		local stones = tonumber(localPlayer:GetAttribute("ReviveStones")) or 0
+		if reviveButton:IsA("TextButton") then
+			reviveButton.Text = if stones > 0
+				then Text.Format("UI.Spectate.Revive", stones)
+				else Text.Get("UI.Spectate.ReviveBuy")
+		end
+	end
+	localPlayer:GetAttributeChangedSignal("ReviveStones"):Connect(updateRevive)
+	updateRevive()
+
+	-- Herkes düşünce: "Takım düştü! 8 sn içinde dirilmezsen run biter" geri sayımı (sunucu "DefeatAt").
+	local deadLabel = get(gui, "SpectateFrame/DeadLabel") :: TextLabel
+	local countdownToken = 0
+	local function updateCountdown()
+		countdownToken += 1
+		local token = countdownToken
+		local defeatAt = ReplicatedStorage:GetAttribute("DefeatAt")
+		if type(defeatAt) ~= "number" then
+			deadLabel.Text = Text.Get("UI.Spectate.Dead")
+			return
+		end
+		task.spawn(function()
+			while token == countdownToken do
+				local left = math.max(0, math.ceil(defeatAt - workspace:GetServerTimeNow()))
+				deadLabel.Text = Text.Format("UI.Spectate.Countdown", left)
+				task.wait(0.25)
+			end
+		end)
+	end
+	ReplicatedStorage:GetAttributeChangedSignal("DefeatAt"):Connect(updateCountdown)
+	updateCountdown()
 	local prevButton = get(gui, "SpectateFrame/PrevButton") :: GuiButton
 	local nextButton = get(gui, "SpectateFrame/NextButton") :: GuiButton
 	prevButton.Activated:Connect(function()
@@ -350,6 +376,8 @@ function RunController.GetState(_self: typeof(RunController)): { [string]: any }
 		SpectateVisible = spectateFrame.Visible,
 		Watching = watchingLabel.Text,
 		ReviveVisible = reviveButton.Visible,
+		ReviveText = if reviveButton:IsA("TextButton") then reviveButton.Text else "",
+		DeadText = (spectateFrame:FindFirstChild("DeadLabel") :: TextLabel).Text,
 		CameraSubject = (function()
 			local subject = workspace.CurrentCamera.CameraSubject
 			local model = subject and subject.Parent
