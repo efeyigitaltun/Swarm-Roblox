@@ -14,8 +14,8 @@ local config: Types.WeaponConfig = {
 	IsEvolution = true,
 	MaxLevel = 6,
 	Levels = {
-		{ Damage = 16, Cooldown = 1.0, Projectiles = 8, Range = 50, Pierce = 2, ProjectileSpeed = 110 }, -- evrim
-		{ Damage = 17, Cooldown = 0.95, Projectiles = 8, Range = 52, Pierce = 2, ProjectileSpeed = 110 }, -- 6
+		{ Damage = 18, Cooldown = 1.0, Projectiles = 8, Range = 50, Pierce = 2, ProjectileSpeed = 110 }, -- evrim
+		{ Damage = 19, Cooldown = 0.95, Projectiles = 8, Range = 52, Pierce = 2, ProjectileSpeed = 110 }, -- 6
 		{ Damage = 19, Cooldown = 0.9, Projectiles = 9, Range = 54, Pierce = 2, ProjectileSpeed = 115 }, -- 7
 		{ Damage = 20, Cooldown = 0.9, Projectiles = 9, Range = 56, Pierce = 2, ProjectileSpeed = 115 }, -- 8
 		{ Damage = 22, Cooldown = 0.85, Projectiles = 10, Range = 58, Pierce = 2, ProjectileSpeed = 120 }, -- 9
