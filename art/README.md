@@ -35,3 +35,10 @@ Oyunda kullanılacak **boş kart çerçeveleri**: yazı ve silah resmi yok, nadi
 - 5 nadirlik: `frame_<nadirlik>.png` (`common`, `rare`, `epic`, `legendary`, `mythic`), 528x756, şeffaf, kenarlarda gölge payı. `onizleme.png` beşi yan yana.
 - Silah ikonu ayrı: `art/silahlar/weapon_kunai.png` (512x512).
 - **Efe yükleyecek**: ekibin oyununun sahibi hesabıyla Roblox'a yükleyip ID'leri `src/shared/Config/CardImages.luau`'da `Frames` (nadirliğe göre) ve `WeaponIcons.weapon_kunai` alanlarına yazar. Şu anki ID'ler Alt1 taslaklarına ait ve değişmeli.
+
+## sky/
+
+Arena gökyüzü, v4 (Kişi 3). 6 yüz, her biri 1024x1024: `Sky_Bk`, `Sky_Dn`, `Sky_Ft`, `Sky_Lf`, `Sky_Rt`, `Sky_Up`. `Preview_CubeCross.png` küp açılımı önizlemesi.
+
+- Oyundaki `Lighting.Sky` bu yüzleri kullanır; ID'ler `maps/README.md`'de, ayarların tamamı `maps/EndlessKeep_Lighting.rbxm`'de.
+- Şimdilik Kişi 3'ün hesabına yüklü; ekibin oyununun sahibi yeniden yüklerse Sky'daki ID'ler değişir.

@@ -19,3 +19,11 @@ Ana arena, Endless Keep (eski çalışma adı Infinity Castle; 2026-12-11'de yen
 3. Kod için her zamanki gibi `rojo serve` ve Rojo eklentisinden Connect.
 
 Haritayı güncellerken: Studio'da modele sağ tıkla, **Save to File...** ile bu dosyanın üstüne kaydet ve commit et.
+
+## EndlessKeep_Lighting.rbxm
+
+Arenanın ışık ayarları, `Lighting` altındaki 6 nesne: `Sky` (v4 gökyüzü), `Atmosphere`, `Bloom`, `SunRays`, `DepthOfField` ve renk ayarı `EndlessKeepGrade` (ColorCorrection).
+
+- Kaynak: ana place'in `Lighting`'i (2026-12-11).
+- Sky ID'leri (Kişi 3'ün hesabında): Ft 113586641553467, Bk 87214159370930, Lf 124197657085436, Rt 135616256589599, Up 120734863057762, Dn 72091072285281. PNG'ler: `art/sky/`.
+- Denemek için: Explorer'da **Lighting**'e sağ tıkla, **Insert from File...** ile bu dosyayı seç. Lighting'te aynı türden eski efekt varsa (ör. ikinci bir Sky) önce onu kaldır.
