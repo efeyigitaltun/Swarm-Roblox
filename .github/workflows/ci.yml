@@ -11,13 +11,36 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Kurulum GitHub'dan indirir; kimliksiz istekler ara sıra reddediliyor (hız sınırı / geçici ağ hatası).
+      # Bu yüzden token veriyoruz ve 3 kez deniyoruz (aralarda bekleyerek).
       - name: Rokit kur
         run: |
-          curl -sSf https://raw.githubusercontent.com/rojo-rbx/rokit/main/scripts/install.sh | bash
+          for attempt in 1 2 3; do
+            if curl -sSf --retry 3 --retry-delay 5 https://raw.githubusercontent.com/rojo-rbx/rokit/main/scripts/install.sh | bash; then
+              break
+            fi
+            if [ "$attempt" = 3 ]; then
+              exit 1
+            fi
+            echo "Rokit kurulumu başarısız, tekrar deneniyor ($attempt/3)"
+            sleep $((attempt * 10))
+          done
           echo "$HOME/.rokit/bin" >> "$GITHUB_PATH"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Araçları kur
-        run: rokit install --no-trust-check
+        run: |
+          for attempt in 1 2 3; do
+            if rokit install --no-trust-check; then
+              break
+            fi
+            if [ "$attempt" = 3 ]; then
+              exit 1
+            fi
+            echo "Araç kurulumu başarısız, tekrar deneniyor ($attempt/3)"
+            sleep $((attempt * 10))
+          done
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
