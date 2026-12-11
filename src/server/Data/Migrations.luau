@@ -52,6 +52,12 @@ local Migrations: { [number]: Step } = {
 			end
 		end
 	end,
+	-- v6 -> v7: açılmamış chest'ler.
+	[6] = function(profile)
+		if type(profile.Chests) ~= "table" then
+			profile.Chests = {}
+		end
+	end,
 }
 
 -- Profili yerinde günceller. steps/target sadece test içindir (varsayılan: gerçek adımlar ve

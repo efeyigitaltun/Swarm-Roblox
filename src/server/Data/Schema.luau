@@ -9,6 +9,7 @@
 --   v3  ClearedDifficulties, v4 OnboardingStep
 --   v5  RollTickets (Soul roll bileti)
 --   v6  SoulSlots (slotlardaki Soul'lar; kuşanılan Soul bunlardan biri)
+--   v7  Chests (açılmamış run chest'leri)
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
@@ -16,7 +17,7 @@ local Types = require(ReplicatedStorage.Shared.Types)
 
 local Schema = {}
 
-Schema.SCHEMA_VERSION = 6
+Schema.SCHEMA_VERSION = 7
 
 -- Item kısa formatı: ID + nadirlik + seviye + stat tohumu (statlar tohumdan yeniden üretilir).
 -- Profilde en fazla Config.Account.MaxItems item tutulur.
@@ -45,6 +46,7 @@ export type Profile = {
 	ProcessedPurchases: { [string]: boolean }, -- PurchaseId -> true (idempotent)
 	Pity: { [string]: number }, -- "<banner>:<nadirlik>" -> pity sayacı (Progression/Gacha)
 	RollTickets: number, -- Soul roll bileti (Robux ürünleri ve ödüllerle gelir)
+	Chests: { [string]: number }, -- açılmamış chest'ler: tip ID (Config/Chests) -> adet
 	ClearedDifficulties: { string }, -- zaferle bitirilen zorluk modu ID'leri (sıradakini açar)
 	OnboardingStep: number, -- analitik onboarding funnel'ında gönderilen son adım (Core/Analytics)
 }
@@ -66,6 +68,7 @@ function Schema.Default(): Profile
 		ProcessedPurchases = {},
 		Pity = {},
 		RollTickets = 0,
+		Chests = {},
 		ClearedDifficulties = {},
 		OnboardingStep = 0,
 	}

@@ -109,6 +109,7 @@ local Account = require(script.Account) :: Types.AccountSettings
 local Difficulty = require(script.Difficulty) :: Types.DifficultySettings
 local Security = require(script.Security) :: Types.SecuritySettings
 local Gacha = require(script.Gacha) :: Types.GachaSettings
+local Chests = require(script.Chests) :: Types.ChestSettings
 
 for _, w in Weapons do
 	validateWeapon(w)
@@ -308,6 +309,30 @@ end
 if Security.SpeedCheckInterval <= 0 or Security.SpeedTolerance < 1 or Security.SpeedStrikes < 1 then
 	fail("Security", "SpeedCheckInterval > 0, SpeedTolerance >= 1, SpeedStrikes >= 1 olmalı")
 end
+for source, points in Chests.Sources do
+	if points < 0 then
+		fail("Chests", `Sources.{source} negatif olamaz`)
+	end
+end
+local chestWeight = 0
+for id, chest in Chests.Types do
+	if chest.Id ~= id or string.sub(id, 1, 6) ~= "chest_" then
+		fail("Chests", `{id}: Id anahtarla aynı olmalı ve "chest_" ile başlamalı`)
+	end
+	if not RARITIES[chest.Rarity] or chest.Weight < 0 then
+		fail("Chests", `{id}: geçersiz nadirlik ya da ağırlık`)
+	end
+	chestWeight += chest.Weight
+end
+if chestWeight <= 0 then
+	fail("Chests", "ağırlıkların toplamı 0'dan büyük olmalı")
+end
+if Chests.RoundLength <= 0 then
+	fail("Chests", "RoundLength 0'dan büyük olmalı")
+end
+if Chests.Types[Chests.FirstRoundChest] == nil then
+	fail("Chests", `FirstRoundChest "{Chests.FirstRoundChest}" diye bir chest tipi yok`)
+end
 if Gacha.Banners[Gacha.DefaultBanner] == nil then
 	fail("Gacha", `DefaultBanner "{Gacha.DefaultBanner}" yok`)
 end
@@ -395,6 +420,7 @@ local Config = {
 	Difficulty = Difficulty,
 	Security = Security,
 	Gacha = Gacha,
+	Chests = Chests,
 	PlayerStats = PlayerStats,
 }
 
