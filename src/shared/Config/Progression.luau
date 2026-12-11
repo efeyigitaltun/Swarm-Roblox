@@ -13,6 +13,10 @@ local settings: Types.ProgressionSettings = {
 
 	PickTimeout = 20,
 	CardOptions = 3,
+	-- Kart çekiliş ağırlıkları: pasif kart 1'dir, 2 = iki kat sık çıkar. Garanti değildir.
+	-- Evrim kartı ağırlıktan bağımsızdır (hazır olunca her zaman teklif edilir).
+	NewWeaponWeight = 2,
+	UpgradeWeaponWeight = 2,
 	MaxWeapons = 6,
 	WeaponMaxLevel = 10,
 	MaxPassives = 6,

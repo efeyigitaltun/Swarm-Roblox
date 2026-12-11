@@ -276,6 +276,9 @@ end
 if Progression.CardOptions < 1 or Progression.CardOptions % 1 ~= 0 then
 	fail("Progression", "CardOptions pozitif tam sayı olmalı")
 end
+if Progression.NewWeaponWeight <= 0 or Progression.UpgradeWeaponWeight <= 0 then
+	fail("Progression", "NewWeaponWeight ve UpgradeWeaponWeight 0'dan büyük olmalı")
+end
 if Progression.PickTimeout <= 0 then
 	fail("Progression", "PickTimeout 0'dan büyük olmalı")
 end

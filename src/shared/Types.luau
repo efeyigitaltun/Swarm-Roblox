@@ -628,6 +628,8 @@ export type ProgressionSettings = {
 	XpScalePerExtraPlayer: number, -- 1'den fazla her oyuncu için gereken XP çarpanına eklenir (0.5 = +%50)
 	PickTimeout: number, -- saniye; seçmeyen oyuncuya rastgele kart
 	CardOptions: number, -- seviye başına sunulan kart sayısı
+	NewWeaponWeight: number, -- yeni silah kartının çekiliş ağırlığı (pasif kart = 1)
+	UpgradeWeaponWeight: number, -- silah yükseltme kartının çekiliş ağırlığı (pasif kart = 1)
 	MaxWeapons: number, -- run'da aynı anda taşınabilecek silah
 	-- Bir silahın ulaşabileceği en yüksek seviye. Evrimi olan silahta: aslının MaxLevel'i + evriminin MaxLevel'i - 1
 	-- (evrimin 1. seviyesi evrim adımıdır; ör. kunai 1-5, evrim, fırtına 6-10).
