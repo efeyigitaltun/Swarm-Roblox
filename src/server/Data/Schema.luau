@@ -23,7 +23,7 @@ local Types = require(ReplicatedStorage.Shared.Types)
 
 local Schema = {}
 
-Schema.SCHEMA_VERSION = 13
+Schema.SCHEMA_VERSION = 14
 
 -- Item kısa formatı: ID + nadirlik + seviye + stat tohumu (statlar tohumdan yeniden üretilir).
 -- Profilde en fazla Config.Account.MaxItems item tutulur.
@@ -97,7 +97,7 @@ function Schema.Default(): Profile
 		Equipment = {},
 		EquippedItems = {},
 		AutoSellBelow = nil,
-		UnlockedSlots = { Weapon = 1, Soul = 1 },
+		UnlockedSlots = { Weapon = 2, Soul = 1 }, -- 2 silah yuvası açık (biri lobide seçilen ilk silah)
 		TreeNodes = {},
 		ProcessedPurchases = {},
 		Purchases = {},

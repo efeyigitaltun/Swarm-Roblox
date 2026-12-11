@@ -109,6 +109,21 @@ local Migrations: { [number]: Step } = {
 			profile.SeenSouls = {}
 		end
 	end,
+	-- v13 -> v14: oyuncu 2 silah yuvasıyla başlar (biri lobide seçilen ilk silah); ağaç 3..6'yı verir.
+	-- "node_weapon_slot_2" ağaçtan kalktı: açan oyuncunun düğümü silinir, ödediği 500 altın geri verilir
+	-- (toplam yuva aynı kalır: taban 2 + kalan düğümler).
+	[13] = function(profile)
+		if type(profile.UnlockedSlots) == "table" then
+			profile.UnlockedSlots.Weapon = math.max(tonumber(profile.UnlockedSlots.Weapon) or 1, 2)
+		end
+		if type(profile.TreeNodes) == "table" then
+			local index = table.find(profile.TreeNodes, "node_weapon_slot_2")
+			if index then
+				table.remove(profile.TreeNodes, index)
+				profile.Gold = (tonumber(profile.Gold) or 0) + 500
+			end
+		end
+	end,
 }
 
 -- Profili yerinde günceller. steps/target sadece test içindir (varsayılan: gerçek adımlar ve
