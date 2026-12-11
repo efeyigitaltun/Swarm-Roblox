@@ -1,11 +1,31 @@
 --!strict
--- Kodla kurulan basit UI için küçük yardımcılar (Kişi 3'ün ekranları gelene kadar yer tutucu UI).
--- Sadece kurulumda çağrılır; her karede UI yaratılmaz.
+-- UI kurma ve bağlama yardımcıları. Sadece kurulumda çağrılır; her karede UI yaratılmaz.
+--
+-- Bağlama (F2-9): her ekranın bir adı (ScreenGui adı, ör. "HudGui") ve bir sözleşmesi (Spec) vardır:
+-- kodun okuduğu/yazdığı parçaların adı -> sınıfı. Kişi 3'ün tasarımı `assets/UI/<ScreenGui adı>`
+-- (ReplicatedStorage.Assets.UI) altında durur. Ekran kurulurken:
+--   * şablon varsa ve sözleşmedeki her parça içindeyse şablonun kopyası kullanılır;
+--   * yoksa (ya da bir parça eksikse, konsola "[UI] ..." uyarısı düşer) kodla kurulan yer tutucu.
+-- Kod parçaları sadece adla bulur; yerleşim, boyut, renk, görsel tamamen tasarımcınındır.
+-- Sözleşme listesi ve kurallar: docs/UI-sozlesmesi.md
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Text = require(ReplicatedStorage.Shared.Localization.Text)
+
+-- Parça yolu -> sınıf (IsA ile). Yol "/" ile ayrılır: "Member1Frame/NameLabel" = Member1Frame'in
+-- altındaki NameLabel. Her adım altındaki tüm derinlikte aranır, ara çerçeveler serbesttir.
+export type Spec = { [string]: string }
+
 local UiBuild = {}
 
 UiBuild.PANEL = Color3.fromRGB(25, 25, 35)
 UiBuild.BUTTON = Color3.fromRGB(60, 60, 85)
 UiBuild.ACCENT = Color3.fromRGB(110, 80, 230)
+
+-- Yer tutucu ekranlar bu yükseklik (piksel) için tasarlandı; daha kısa ekranda (telefon) küçülür.
+local DESIGN_HEIGHT = 720
+local MIN_SCALE = 0.5
 
 function UiBuild.make<T>(className: string, props: { [string]: any }, parent: Instance?): T
 	local instance = Instance.new(className :: any)
@@ -49,6 +69,105 @@ function UiBuild.button(name: string, parent: Instance, text: string, props: { [
 	local button = UiBuild.make("TextButton", base, parent) :: TextButton
 	UiBuild.make("UICorner", { CornerRadius = UDim.new(0, 6) }, button)
 	return button
+end
+
+-- Yola göre parçayı bulur (yoksa nil).
+function UiBuild.find(root: Instance, path: string): Instance?
+	local current: Instance? = root
+	for _, name in string.split(path, "/") do
+		current = (current :: Instance):FindFirstChild(name, true)
+		if current == nil then
+			return nil
+		end
+	end
+	return current
+end
+
+-- Sözleşmeye göre bulunan parça (screen doğruladığı için vardır).
+function UiBuild.get<T>(root: Instance, path: string): T
+	return (UiBuild.find(root, path) :: any) :: T
+end
+
+-- Sözleşmede olup root'ta bulunmayan ya da yanlış sınıftaki parçalar.
+function UiBuild.missing(root: Instance, spec: Spec): { string }
+	local list = {}
+	for path, className in spec do
+		local found = UiBuild.find(root, path)
+		if found == nil or not found:IsA(className) then
+			table.insert(list, `{path} ({className})`)
+		end
+	end
+	table.sort(list)
+	return list
+end
+
+-- Ekranı kurup PlayerGui'ye koyar. İkinci dönüş: Kişi 3'ün şablonu mu kullanıldı.
+function UiBuild.screen(
+	name: string,
+	spec: Spec,
+	placeholder: (gui: ScreenGui) -> (),
+	props: { [string]: any }?
+): (ScreenGui, boolean)
+	local playerGui = (Players.LocalPlayer :: Player):WaitForChild("PlayerGui")
+	local assets = ReplicatedStorage:FindFirstChild("Assets")
+	local folder = assets and assets:FindFirstChild("UI")
+	local template = folder and folder:FindFirstChild(name)
+	local gui: ScreenGui? = nil
+	if template and template:IsA("ScreenGui") then
+		local missing = UiBuild.missing(template, spec)
+		if #missing == 0 then
+			gui = template:Clone()
+		else
+			warn(
+				`[UI] {name}: şablonda eksik ya da yanlış sınıfta: {table.concat(missing, ", ")}. Yer tutucu kullanılıyor.`
+			)
+		end
+	elseif template then
+		warn(`[UI] assets/UI/{name} bir ScreenGui olmalı ({template.ClassName}). Yer tutucu kullanılıyor.`)
+	end
+	local fromTemplate = gui ~= nil
+	if gui == nil then
+		local built = Instance.new("ScreenGui")
+		built.Name = name
+		placeholder(built)
+		local missing = UiBuild.missing(built, spec)
+		assert(#missing == 0, `[UI] {name} yer tutucusu sözleşmeye uymuyor: {table.concat(missing, ", ")}`)
+		gui = built
+	end
+	local screen = gui :: ScreenGui
+	screen.ResetOnSpawn = false
+	for key, value in props or {} do
+		(screen :: any)[key] = value
+	end
+	screen.Parent = playerGui
+	return screen, fromTemplate
+end
+
+-- Sabit metinler: yol -> Strings anahtarı. Metin her zaman Strings'ten gelir (şablondaki yazı
+-- sadece tasarım içindir). Parça yoksa ya da metin taşımıyorsa (ImageButton) atlanır.
+function UiBuild.setTexts(root: Instance, texts: { [string]: string })
+	for path, key in texts do
+		local target = UiBuild.find(root, path)
+		if target and (target:IsA("TextLabel") or target:IsA("TextButton")) then
+			(target :: any).Text = Text.Get(key)
+		end
+	end
+end
+
+-- Yer tutucu çerçeveyi kısa ekranlarda (telefon) küçültür. Kişi 3'ün şablonlarına uygulanmaz;
+-- onların ölçeklemesi tasarımın kendisindedir.
+function UiBuild.fitHeight(frame: GuiObject)
+	local scale = UiBuild.make("UIScale", { Name = "FitScale" }, frame) :: UIScale
+	local function update()
+		local camera = workspace.CurrentCamera
+		local height = if camera then camera.ViewportSize.Y else DESIGN_HEIGHT
+		scale.Scale = math.clamp(height / DESIGN_HEIGHT, MIN_SCALE, 1)
+	end
+	update()
+	local camera = workspace.CurrentCamera
+	if camera then
+		camera:GetPropertyChangedSignal("ViewportSize"):Connect(update)
+	end
 end
 
 return UiBuild

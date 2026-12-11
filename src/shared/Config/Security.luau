@@ -1,0 +1,23 @@
+--!strict
+-- Hile koruması (iş planı F2-11): remote hız sınırları ve oyuncu hız kontrolü.
+-- Sınırlar normal oyunun rahatça altında kalmayacak kadar geniş tutulur; amaç spam ve ışınlanmayı
+-- durdurmak, oyuncuyu cezalandırmak değil.
+local Types = require(script.Parent.Parent.Types)
+
+local settings: Types.SecuritySettings = {
+	Remotes = {
+		CardPick = { Rate = 2, Burst = 4 }, -- kart seçimi: seviye başına 1
+		PartyRequest = { Rate = 3, Burst = 8 }, -- parti düğmeleri (PartyService ayrıca sınırlar)
+		ReviveRequest = { Rate = 1, Burst = 2 }, -- diriltme (şimdilik test düğmesi)
+		RollRequest = { Rate = 2, Burst = 4 }, -- Soul roll (çoklu roll tek istek)
+	},
+	ViolationWindow = 60,
+	KickAfterViolations = 300,
+	SpeedCheckInterval = 0.5,
+	SpeedTolerance = 1.5,
+	SpeedSlack = 4,
+	SpeedStrikes = 3,
+	TeleportDistance = 40,
+}
+
+return settings

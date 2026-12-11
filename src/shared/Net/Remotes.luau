@@ -15,6 +15,11 @@ local DEFINITIONS: { [string]: "RemoteEvent" | "UnreliableRemoteEvent" } = {
 	CardPick = "RemoteEvent", -- istemci -> sunucu: seçilen kartın sırası (1..CardOptions), başka değer yok
 	PartyRequest = "RemoteEvent", -- istemci -> sunucu: (eylem adı, hedef UserId?) parti isteği
 	PartyState = "RemoteEvent", -- sunucu -> istemci: parti üyeleri, lider, bekleyen davetler
+	RunEnded = "RemoteEvent", -- sunucu -> istemci: run sonu özeti (Types.RunSummary)
+	ReviveRequest = "RemoteEvent", -- istemci -> sunucu: diril (argüman yok; şimdilik sadece test)
+	Notice = "RemoteEvent", -- sunucu -> istemci: kısa bildirim ("UI.Notice.*" anahtarı, argümanlar)
+	RollRequest = "RemoteEvent", -- istemci -> sunucu: (banner ID, adet: 1 ya da MultiCount, "Ticket" | "Gold")
+	RollResult = "RemoteEvent", -- sunucu -> istemci: roll sonuçları (GachaService.RollResult listesi)
 }
 
 local folder: Instance
@@ -51,4 +56,9 @@ return {
 	CardPick = get("CardPick") :: RemoteEvent,
 	PartyRequest = get("PartyRequest") :: RemoteEvent,
 	PartyState = get("PartyState") :: RemoteEvent,
+	RunEnded = get("RunEnded") :: RemoteEvent,
+	ReviveRequest = get("ReviveRequest") :: RemoteEvent,
+	Notice = get("Notice") :: RemoteEvent,
+	RollRequest = get("RollRequest") :: RemoteEvent,
+	RollResult = get("RollResult") :: RemoteEvent,
 }

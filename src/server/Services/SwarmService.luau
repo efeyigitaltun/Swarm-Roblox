@@ -5,9 +5,8 @@
 -- Hasar (stat çarpanı + krit) ve mermiler (F1-6) de burada: silahlar her tick ateşler,
 -- mermiler sunucuda simüle edilir, istemciye sadece görsel gider.
 --
--- Bilinçli olarak basit tutulanlar:
---   * Her oyuncu run başında Config.Swarm.DefaultWeapon ile başlar -> F1-9 (lobi/profil).
---   * Run, ilk oyuncu gelince otomatik başlar -> F1-9 / F2-4 run akışı.
+-- Bosslar da havuzdaki düz moblardır (Config.Units); yapay zekâları Swarm/BossRunner'da.
+-- Run'ın ne zaman başlayıp bittiğine MatchService karar verir.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -17,6 +16,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Types = require(ReplicatedStorage.Shared.Types)
 local Content = require(ServerScriptService.Server.Core.Content)
 local WeaponBase = require(ServerScriptService.Server.Core.WeaponBase)
+local BossRunner = require(ServerScriptService.Server.Swarm.BossRunner)
 local MobPool = require(ServerScriptService.Server.Swarm.MobPool)
 local MobReplicator = require(ServerScriptService.Server.Net.MobReplicator)
 local ProjectileReplicator = require(ServerScriptService.Server.Net.ProjectileReplicator)
@@ -26,6 +26,9 @@ local WaveDirector = require(ServerScriptService.Server.Swarm.WaveDirector)
 local XpOrbs = require(ServerScriptService.Server.Swarm.XpOrbs)
 
 local SETTINGS = Config.Swarm
+local UNITS = Config.Units
+local BOSSES = Config.Bosses
+local SCALING = SETTINGS.PlayerScaling
 local STEP = 1 / SETTINGS.TickRate
 local PLAYER_RADIUS = 1 -- karakter gövdesinin yaklaşık yarıçapı (stud)
 local MAX_STEPS_PER_FRAME = 3 -- sunucu takılırsa bir karede en fazla bu kadar tick yetiştir
@@ -34,6 +37,7 @@ export type KilledCallback = (mob: Types.Mob, source: Types.DamageSource) -> ()
 export type XpCallback = (amount: number, collector: Player) -> ()
 export type RunCallback = (running: boolean) -> ()
 export type StatsProvider = (player: Player) -> Types.Stats
+export type WeaponProvider = (player: Player) -> string?
 
 export type Perf = {
 	ActiveMobs: number,
@@ -61,12 +65,21 @@ local orbs = XpOrbs.new(Config.Progression.MaxOrbs)
 local xpCallbacks: { XpCallback } = {}
 local runCallbacks: { RunCallback } = {}
 local statsProvider: StatsProvider? = nil
+local startingWeaponProvider: WeaponProvider? = nil
+-- Canlı bosslar (en fazla birkaç) ve istemciye son yayınlanan boss can oranı.
+local activeBosses: { Types.Mob } = {}
+-- Zorluk modu çarpanları (MatchService run başında kurar; varsayılan Normal = 1).
+local difficultyHealth, difficultyDamage = 1, 1
+local publishedBossHealth = -1
 local frozenRoots: { BasePart } = {}
--- Bu run'da ölen oyuncular: yeniden doğsalar bile run'dan çıkmışlardır (silah ateşlemez, mob
--- hedeflemez, kart almaz). Diriltme (F2-6) Revive ile geri alır. Run başlayınca/bitince sıfırlanır.
+-- Bu run'da ölen oyuncular: izleyicidir (silah ateşlemez, mob hedeflemez, kart almaz, yeniden
+-- doğmaz). Diriltme Revive ile geri alır. Run başlayınca/bitince sıfırlanır.
+-- İstemci için oyuncunun "OutOfRun" niteliği de yazılır (izleyici ekranı).
 local outOfRun: { [Player]: boolean } = {}
 local outCallbacks: { (player: Player) -> () } = {}
+local bossCallbacks: { (bossId: string) -> () } = {}
 local director: WaveDirector.WaveDirector? = nil
+local wavesStopped = false -- ana boss geldi (MainBossStopsWaves): yeni dalga mobu doğmaz
 local waveOf: { [Types.Mob]: number } = {}
 local runTime = 0
 local accumulator = 0
@@ -76,14 +89,36 @@ local killedCallbacks: { KilledCallback } = {}
 -- Her tick yeniden doldurulan, tekrar kullanılan tablolar (döngüde tablo yaratmamak için).
 local runPlayers: { Player } = {}
 local playerPositions: { [Player]: Vector3 } = {}
--- Oyuncunun son yere bastığı yükseklik. Zıplarken moblar havaya kalkmasın diye mob hedefi ve
--- doğuşu bu yüksekliği kullanır (moblar yerde yürür).
+-- Oyuncunun altındaki zeminin "ayakta duran kök" yüksekliği. Zıplarken moblar havaya kalkmasın diye
+-- mob hedefi ve doğuşu bu yüksekliği kullanır (moblar yerde yürür). Zemin sunucuda aşağı ışın
+-- atılarak bulunur: Humanoid.FloorMaterial sunucuda istemcinin karakteri için gecikmeli geliyor,
+-- yayınlanmış oyunda zıplamanın başı "yerde" sayılıp moblar zıplıyordu.
 local groundY: { [Player]: number } = {}
+local GROUND_RAY = Vector3.new(0, -60, 0)
+local groundParams = RaycastParams.new()
+groundParams.FilterType = Enum.RaycastFilterType.Exclude
+groundParams.IgnoreWater = true
+local function refreshGroundFilter()
+	local characters: { Instance } = {}
+	for _, player in Players:GetPlayers() do
+		if player.Character then
+			table.insert(characters, player.Character)
+		end
+	end
+	groundParams.FilterDescendantsInstances = characters
+end
 
 -- Performans ölçümü (son pencere)
 local perfTotal, perfMax, perfTicks = 0, 0, 0
 
 -- Yardımcılar --------------------------------------------------------------------------
+local function clearOut()
+	for player in outOfRun do
+		player:SetAttribute("OutOfRun", nil)
+	end
+	table.clear(outOfRun)
+end
+
 local function refreshPlayers()
 	table.clear(runPlayers)
 	table.clear(playerPositions)
@@ -94,7 +129,11 @@ local function refreshPlayers()
 		if root and root:IsA("BasePart") and humanoid and humanoid.Health > 0 and not outOfRun[player] then
 			table.insert(runPlayers, player)
 			local p = root.Position
-			if humanoid.FloorMaterial ~= Enum.Material.Air or groundY[player] == nil then
+			local hit = workspace:Raycast(p, GROUND_RAY, groundParams)
+			if hit then
+				-- Ayakta dururken kökün zeminden yüksekliği: HipHeight + kökün yarı boyu (R15).
+				groundY[player] = hit.Position.Y + humanoid.HipHeight + root.Size.Y / 2
+			elseif groundY[player] == nil then
 				groundY[player] = p.Y
 			end
 			playerPositions[player] = Vector3.new(p.X, groundY[player], p.Z)
@@ -137,8 +176,12 @@ local function killMob(mob: Types.Mob, source: Types.DamageSource)
 	for _, callback in killedCallbacks do
 		task.spawn(callback, mob, source)
 	end
-	orbs:Spawn(mob.Position, Config.Mobs[mob.TypeId].XpDrop)
-	-- TODO (F2): altın düşürme.
+	orbs:Spawn(mob.Position, UNITS[mob.TypeId].XpDrop)
+	-- Altın run sonunda MatchService'te toplanır (OnMobKilled), yerde altın yok.
+	local bossIndex = table.find(activeBosses, mob)
+	if bossIndex then
+		table.remove(activeBosses, bossIndex)
+	end
 	removeMob(mob)
 end
 
@@ -186,7 +229,7 @@ local ctx: Types.Context = {
 		end
 		-- Tavan Config.StatRules'ta (StatService kırpar).
 		local reduction = math.max(getStats(player).DamageReduction or 0, 0)
-		humanoid:TakeDamage(baseDamage * (1 - reduction))
+		humanoid:TakeDamage(baseDamage * difficultyDamage * (1 - reduction))
 	end,
 	SpawnProjectile = function(spec, source)
 		local p = projectiles:Spawn(spec, source)
@@ -210,13 +253,20 @@ local ctx: Types.Context = {
 }
 
 -- Doğuş --------------------------------------------------------------------------------
+-- Ölçekleme için oyuncu sayısı: run sunucusundaki oyuncular (ölüler dahil, run'ı onlarla
+-- başlattık), 1..4. Studio'da lobiden run'a dönüşen sunucuda da aynı.
+local function playerCount(): number
+	return math.clamp(#Players:GetPlayers(), 1, 4)
+end
+
 local function spawnFromWave(mobId: string, waveIndex: number): boolean
 	if pool:IsFull() or #runPlayers == 0 then
 		return false
 	end
 	local anchor = runPlayers[random:NextInteger(1, #runPlayers)]
 	local config = Config.Mobs[mobId]
-	local mob = pool:Spawn(mobId, ringPosition(playerPositions[anchor]), config.MaxHealth, runTime)
+	local health = config.MaxHealth * SCALING.MobHealth[playerCount()] * difficultyHealth
+	local mob = pool:Spawn(mobId, ringPosition(playerPositions[anchor]), health, runTime)
 	if mob == nil then
 		return false
 	end
@@ -225,17 +275,62 @@ local function spawnFromWave(mobId: string, waveIndex: number): boolean
 	return true
 end
 
+-- Boss havuz doluysa bile doğar: yer açmak için bir dalga mobu kaldırılır.
+local function spawnBoss(bossId: string): boolean
+	if #runPlayers == 0 then
+		return false
+	end
+	if pool:IsFull() then
+		local active = pool.Active
+		for i = pool.ActiveCount, 1, -1 do
+			if BOSSES[active[i].TypeId] == nil then
+				removeMob(active[i])
+				break
+			end
+		end
+	end
+	local anchor = runPlayers[random:NextInteger(1, #runPlayers)]
+	local config = BOSSES[bossId]
+	local health = config.MaxHealth * SCALING.BossHealth[playerCount()] * difficultyHealth
+	local boss = pool:Spawn(bossId, ringPosition(playerPositions[anchor]), health, runTime)
+	if boss == nil then
+		return false
+	end
+	table.insert(activeBosses, boss)
+	MobReplicator.OnSpawn(boss)
+	if config.Kind == "MainBoss" and SETTINGS.MainBossStopsWaves then
+		wavesStopped = true
+	end
+	print(`[Swarm] Boss geldi: {bossId} ({config.Kind})`)
+	for _, callback in bossCallbacks do
+		task.spawn(callback, bossId)
+	end
+	return true
+end
+
+-- İstemcideki boss can çubuğu: ReplicatedStorage "BossId" / "BossHealth" (0..1). Değişince yazılır.
+local function publishBoss()
+	local boss = activeBosses[1]
+	local health = if boss then math.floor(boss.Health / boss.MaxHealth * 1000 + 0.5) / 1000 else -1
+	if health == publishedBossHealth then
+		return
+	end
+	publishedBossHealth = health
+	ReplicatedStorage:SetAttribute("BossId", if boss then boss.TypeId else "")
+	ReplicatedStorage:SetAttribute("BossHealth", math.max(health, 0))
+end
+
 -- Tick ---------------------------------------------------------------------------------
-local function chase(mob: Types.Mob, config: Types.MobConfig, dt: number)
+local function chase(mob: Types.Mob, moveSpeed: number, dt: number)
 	local target, targetPos, distance = nearestPlayer(mob.Position)
 	if target == nil or targetPos == nil then
 		return
 	end
 	mob.TargetUserId = target.UserId
 	-- Oyuncunun içine girmesin: Hitbox kenarı oyuncuya değince durur. (Mobların birbirini itmesi F1-3.)
-	local remaining = distance - config.HitboxRadius - PLAYER_RADIUS
+	local remaining = distance - UNITS[mob.TypeId].HitboxRadius - PLAYER_RADIUS
 	if remaining > 1e-3 then
-		local step = math.min(config.MoveSpeed * dt, remaining) / distance
+		local step = math.min(moveSpeed * dt, remaining) / distance
 		local p = mob.Position
 		mob.Position = Vector3.new(p.X + (targetPos.X - p.X) * step, targetPos.Y, p.Z + (targetPos.Z - p.Z) * step)
 	end
@@ -290,7 +385,7 @@ end
 -- dışarı, oyuncudan uzağa iter. En fazla 4 oyuncu, ızgarayla sadece yakındaki moblar.
 local nearPlayer: { Types.Mob } = {}
 local MAX_HITBOX = 0
-for _, mobConfig in Config.Mobs do
+for _, mobConfig in UNITS do
 	MAX_HITBOX = math.max(MAX_HITBOX, mobConfig.HitboxRadius)
 end
 
@@ -322,7 +417,7 @@ local function separate()
 	table.clear(radiusOf)
 	for i = 1, pool.ActiveCount do
 		local mob = active[i]
-		radiusOf[mob] = Config.Mobs[mob.TypeId].HitboxRadius
+		radiusOf[mob] = UNITS[mob.TypeId].HitboxRadius
 	end
 	local strength = SETTINGS.SeparationStrength * 0.5 -- çakışma iki moba paylaştırılır
 	for _ = 1, SETTINGS.SeparationIterations do
@@ -339,11 +434,22 @@ local function onProjectileEarlyEnd(p: ProjectileSystem.Projectile)
 	ProjectileReplicator.OnEnd(p.Id)
 end
 
--- Oyuncunun silah listesi; ilk kez istenince Config.Swarm.DefaultWeapon ile başlar (F1-9'a kadar).
+-- Oyuncunun silah listesi; ilk kez istenince kuşandığı silahla (profil, MatchService verir)
+-- başlar. Verilemezse Config.Swarm.DefaultWeapon.
+local function startingWeapon(player: Player): string
+	local provider = startingWeaponProvider
+	local id = provider and provider(player)
+	local config = id and Config.Weapons[id]
+	if config and not config.IsEvolution then
+		return id :: string
+	end
+	return SETTINGS.DefaultWeapon
+end
+
 local function loadoutOf(player: Player): { WeaponBase.Weapon }
 	local weapons = loadouts[player]
 	if weapons == nil then
-		weapons = { WeaponBase.new(SETTINGS.DefaultWeapon, player, 1) }
+		weapons = { WeaponBase.new(startingWeapon(player), player, 1) }
 		loadouts[player] = weapons
 	end
 	return weapons :: { WeaponBase.Weapon }
@@ -376,20 +482,26 @@ local function tick(dt: number)
 	end
 
 	local activeDirector = director
-	if activeDirector then
-		activeDirector:Step(runTime, dt, spawnFromWave)
+	if activeDirector and not wavesStopped then
+		local n = playerCount()
+		activeDirector:Step(runTime, dt, spawnFromWave, spawnBoss, SCALING.SpawnRate[n], SCALING.MaxAlive[n])
 	end
 
 	local active = pool.Active
 	local i = pool.ActiveCount
 	while i >= 1 do
 		local mob = active[i]
-		local config = Config.Mobs[mob.TypeId]
-		local behavior = Content.Mobs[mob.TypeId]
-		if behavior then
-			behavior.Tick(mob, mob.State, config, ctx, dt)
+		local config = UNITS[mob.TypeId]
+		local bossConfig = BOSSES[mob.TypeId]
+		if bossConfig then
+			BossRunner.Tick(mob, bossConfig, Content.Bosses[mob.TypeId], ctx, dt, chase)
 		else
-			chase(mob, config, dt)
+			local behavior = Content.Mobs[mob.TypeId]
+			if behavior then
+				behavior.Tick(mob, mob.State, config :: Types.MobConfig, ctx, dt)
+			else
+				chase(mob, config.MoveSpeed, dt)
+			end
 		end
 
 		local target, targetPos, distance = nearestPlayer(mob.Position)
@@ -424,6 +536,7 @@ local function tick(dt: number)
 	MobReplicator.Flush(pool.Active, pool.ActiveCount)
 	ProjectileReplicator.Flush()
 	orbs:Flush()
+	publishBoss()
 end
 
 local function onSimulation(frameDt: number)
@@ -451,8 +564,9 @@ SwarmService.Context = ctx
 
 function SwarmService.StartRun(self: typeof(SwarmService), waveSetId: string?)
 	self:StopRun()
-	table.clear(outOfRun)
+	clearOut()
 	director = WaveDirector.new(waveSetId or SETTINGS.DefaultWaveSet)
+	wavesStopped = false
 	runTime = 0
 	accumulator = 0
 	self.Running = true
@@ -477,12 +591,34 @@ function SwarmService.StopRun(self: typeof(SwarmService))
 	MobReplicator.OnClear()
 	MobReplicator.Flush(pool.Active, 0)
 	table.clear(waveOf)
-	table.clear(outOfRun)
+	clearOut()
+	table.clear(activeBosses)
+	publishBoss()
 	director = nil
 	for _, callback in runCallbacks do
 		task.spawn(callback, false)
 	end
 	print("[Swarm] Run durdu")
+end
+
+-- Zorluk modu: mob/boss canı ve oyuncuya gelen hasar çarpanları. Run başlamadan çağrılır.
+function SwarmService.SetDifficulty(_self: typeof(SwarmService), mode: Types.DifficultyMode)
+	difficultyHealth, difficultyDamage = mode.MobHealth, mode.MobDamage
+end
+
+-- Run'ın başından beri geçen süre (sn; duraklamada durur).
+function SwarmService.GetRunTime(_self: typeof(SwarmService)): number
+	return runTime
+end
+
+-- Sadece test: run saatini ileri alır (ör. boss zamanına atlamak için).
+function SwarmService.SetRunTime(_self: typeof(SwarmService), time: number)
+	runTime = math.max(time, 0)
+end
+
+-- Canlı bosslar (tick'ler arasında değişir, saklamayın).
+function SwarmService.GetBosses(_self: typeof(SwarmService)): { Types.Mob }
+	return activeBosses
 end
 
 -- Canlı moblar: dizi ve geçerli uzunluk. Dizi tick'ler arasında değişir, saklamayın.
@@ -565,13 +701,24 @@ function SwarmService.OnPlayerOut(_self: typeof(SwarmService), callback: (player
 	table.insert(outCallbacks, callback)
 end
 
--- Ölen oyuncuyu run'a geri alır (diriltme, F2-6).
+-- Boss doğunca çağrılır (analitik için).
+function SwarmService.OnBossSpawned(_self: typeof(SwarmService), callback: (bossId: string) -> ())
+	table.insert(bossCallbacks, callback)
+end
+
+-- Ölen oyuncuyu run'a geri alır (diriltme). Karakteri çağıran yeniden yükler.
 function SwarmService.Revive(_self: typeof(SwarmService), player: Player)
 	outOfRun[player] = nil
+	player:SetAttribute("OutOfRun", nil)
 end
 
 function SwarmService.OnRunChanged(_self: typeof(SwarmService), callback: RunCallback)
 	table.insert(runCallbacks, callback)
+end
+
+-- Oyuncunun run'a başladığı silahı veren fonksiyon (MatchService kurar, profildeki EquippedWeapon).
+function SwarmService.SetStartingWeaponProvider(_self: typeof(SwarmService), provider: WeaponProvider)
+	startingWeaponProvider = provider
 end
 
 -- Oyuncu statlarını veren fonksiyon (StatService kurar). Sıcak döngüde çağrılır: önbellekli olmalı.
@@ -617,6 +764,7 @@ function SwarmService:Start()
 			humanoid.Died:Connect(function()
 				if self.Running and not outOfRun[player] then
 					outOfRun[player] = true
+					player:SetAttribute("OutOfRun", true)
 					for _, callback in outCallbacks do
 						task.spawn(callback, player)
 					end
@@ -626,6 +774,7 @@ function SwarmService:Start()
 	end
 	local function watchPlayer(player: Player)
 		player.CharacterAdded:Connect(function(character)
+			refreshGroundFilter()
 			watchCharacter(player, character)
 		end)
 		if player.Character then
@@ -640,7 +789,9 @@ function SwarmService:Start()
 		outOfRun[player] = nil
 		loadouts[player] = nil
 		groundY[player] = nil
+		task.defer(refreshGroundFilter)
 	end)
+	refreshGroundFilter()
 end
 
 return SwarmService

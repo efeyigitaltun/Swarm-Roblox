@@ -20,9 +20,13 @@ local ServerScriptService = game:GetService("ServerScriptService")
 local TeleportService = game:GetService("TeleportService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local Difficulty = require(ReplicatedStorage.Shared.Progression.Difficulty)
+local DataService = require(ServerScriptService.Server.Services.DataService)
 local MatchService = require(ServerScriptService.Server.Services.MatchService)
 local PartyService = require(ServerScriptService.Server.Services.PartyService)
+local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local ServerRole = require(ServerScriptService.Server.Core.ServerRole)
+local SecurityService = require(ServerScriptService.Server.Services.SecurityService)
 local Text = require(ReplicatedStorage.Shared.Localization.Text)
 local Types = require(ReplicatedStorage.Shared.Types)
 
@@ -35,6 +39,8 @@ type PortalState = "Idle" | "Countdown" | "Teleporting"
 type Portal = {
 	Id: string,
 	Position: Vector3,
+	Difficulty: string,
+	DifficultyName: string,
 	Label: TextLabel?,
 	Queue: { Player }, -- giriş sırasına göre
 	State: PortalState,
@@ -48,6 +54,7 @@ local LobbyService = {
 
 local portals: { Portal } = {}
 local portalOf: { [Player]: Portal } = {} -- teleport bekleyen oyuncular dahil
+local warnedAt: { [Player]: Portal } = {} -- kilitli portal uyarısı bu portal için gönderildi
 local accumulator = 0
 
 local function setText(portal: Portal, text: string)
@@ -121,6 +128,38 @@ local function inside(portal: Portal, position: Vector3): boolean
 	return dx * dx + dz * dz <= SETTINGS.PortalRadius * SETTINGS.PortalRadius
 end
 
+-- Grubun herkesi bu portalın zorluk modunu açmış mı (profil yüklenmemişse hayır).
+local function canEnter(portal: Portal, group: { Player }): boolean
+	for _, member in group do
+		local data = DataService:GetData(member)
+		if data == nil or not Difficulty.IsUnlocked(data.ClearedDifficulties, portal.Difficulty) then
+			return false
+		end
+	end
+	return true
+end
+
+-- Kilitli portala giren lider/tek oyuncuya bir kez (alandan çıkıp girene kadar) bildirim.
+local function warnLocked(portal: Portal, player: Player, group: { Player })
+	if warnedAt[player] == portal then
+		return
+	end
+	warnedAt[player] = portal
+	local data = DataService:GetData(player)
+	if data and not Difficulty.IsUnlocked(data.ClearedDifficulties, portal.Difficulty) then
+		local index = Difficulty.IndexOf(portal.Difficulty) or 1
+		local previous = Config.Difficulty.Modes[math.max(index - 1, 1)]
+		Remotes.Notice:FireClient(
+			player,
+			"UI.Notice.DifficultyLocked",
+			portal.DifficultyName,
+			Text.Get(previous.NameKey)
+		)
+	elseif #group > 1 then
+		Remotes.Notice:FireClient(player, "UI.Notice.PartyDifficultyLocked", portal.DifficultyName)
+	end
+end
+
 local function release(portal: Portal)
 	for _, player in portal.Queue do
 		if portalOf[player] == portal then
@@ -134,12 +173,12 @@ end
 local function teleport(portal: Portal, group: { Player })
 	if RunService:IsStudio() then
 		print(`[Lobby] Studio: teleport yok, run bu sunucuda başlıyor ({#group} oyuncu, {portal.Id})`)
-		MatchService:BeginLocalRun(group)
+		MatchService:BeginLocalRun(group, portal.Difficulty)
 		return
 	end
 	local options = Instance.new("TeleportOptions")
 	options.ReservedServerId = HttpService:GenerateGUID(false)
-	options:SetTeleportData({ Portal = portal.Id, Expected = #group })
+	options:SetTeleportData({ Portal = portal.Id, Expected = #group, Difficulty = portal.Difficulty })
 	for attempt = 1, SETTINGS.TeleportRetries + 1 do
 		local ok, err = pcall(function()
 			TeleportService:TeleportAsync(game.PlaceId, group, options)
@@ -195,7 +234,14 @@ local function updatePortal(portal: Portal, now: number)
 		if portalOf[player] == nil and PartyService:IsLeaderOrSolo(player) then
 			local position = rootPosition(player)
 			local group = PartyService:GetGroup(player)
-			if position and inside(portal, position) and #queue + #group <= SETTINGS.MaxPlayers then
+			local here = position ~= nil and inside(portal, position :: Vector3)
+			local allowed = here and canEnter(portal, group)
+			if here and not allowed then
+				warnLocked(portal, player, group)
+			elseif not here and warnedAt[player] == portal then
+				warnedAt[player] = nil
+			end
+			if allowed and #queue + #group <= SETTINGS.MaxPlayers then
 				for _, member in group do
 					local previous = portalOf[member]
 					if previous and previous ~= portal then
@@ -214,7 +260,7 @@ local function updatePortal(portal: Portal, now: number)
 	local count = #portal.Queue
 	if count < SETTINGS.MinPlayers then
 		portal.State = "Idle"
-		setText(portal, Text.Format("UI.Lobby.PortalIdle", count, SETTINGS.MaxPlayers))
+		setText(portal, Text.Format("UI.Lobby.PortalIdle", count, SETTINGS.MaxPlayers, portal.DifficultyName))
 		return
 	end
 	if portal.State == "Idle" then
@@ -226,7 +272,16 @@ local function updatePortal(portal: Portal, now: number)
 	end
 	local remaining = portal.Deadline - now
 	if remaining > 0 then
-		setText(portal, Text.Format("UI.Lobby.PortalCountdown", count, SETTINGS.MaxPlayers, math.ceil(remaining)))
+		setText(
+			portal,
+			Text.Format(
+				"UI.Lobby.PortalCountdown",
+				count,
+				SETTINGS.MaxPlayers,
+				math.ceil(remaining),
+				portal.DifficultyName
+			)
+		)
 		return
 	end
 	portal.State = "Teleporting"
@@ -259,11 +314,17 @@ local function quickJoin(player: Player)
 	if character == nil or rootPosition(player) == nil then
 		return
 	end
-	local size = #PartyService:GetGroup(player)
+	local group = PartyService:GetGroup(player)
+	local size = #group
 	local best: Portal? = nil
 	for _, portal in portals do
-		if portal.State ~= "Teleporting" and #portal.Queue + size <= SETTINGS.MaxPlayers then
-			if best == nil or #portal.Queue > #(best :: Portal).Queue then
+		if
+			portal.State ~= "Teleporting"
+			and #portal.Queue + size <= SETTINGS.MaxPlayers
+			and canEnter(portal, group)
+		then
+			-- Eşitlikte sonraki (daha zor) portal: açılmış en zor mod öne çıkar.
+			if best == nil or #portal.Queue >= #(best :: Portal).Queue then
 				best = portal
 			end
 		end
@@ -271,6 +332,7 @@ local function quickJoin(player: Player)
 	if best then
 		local angle = math.random() * math.pi * 2
 		local offset = Vector3.new(math.cos(angle), 0, math.sin(angle)) * SETTINGS.PortalRadius * 0.4
+		SecurityService:AllowTeleport(player)
 		character:PivotTo(CFrame.new(best.Position + offset + Vector3.new(0, 3, 0)))
 	end
 end
@@ -283,7 +345,13 @@ function LobbyService.GetPortals(_self: typeof(LobbyService)): { { [string]: any
 		for _, player in portal.Queue do
 			table.insert(names, player.Name)
 		end
-		table.insert(list, { Id = portal.Id, State = portal.State, Count = #portal.Queue, Players = names })
+		table.insert(list, {
+			Id = portal.Id,
+			Difficulty = portal.Difficulty,
+			State = portal.State,
+			Count = #portal.Queue,
+			Players = names,
+		})
 	end
 	return list
 end
@@ -308,6 +376,8 @@ function LobbyService:Init()
 		table.insert(portals, {
 			Id = config.Id,
 			Position = config.Position,
+			Difficulty = config.Difficulty,
+			DifficultyName = Text.Get((Difficulty.Get(config.Difficulty) :: Types.DifficultyMode).NameKey),
 			Label = buildPortal(folder :: Instance, config),
 			Queue = {},
 			State = "Idle",
@@ -325,6 +395,7 @@ function LobbyService:Start()
 	PartyService:SetQuickJoinHandler(quickJoin)
 	Players.PlayerRemoving:Connect(function(player)
 		local portal = portalOf[player]
+		warnedAt[player] = nil
 		portalOf[player] = nil
 		if portal then
 			local index = table.find(portal.Queue, player)
@@ -345,12 +416,21 @@ function LobbyService:Start()
 			setText(portal, Text.Get("UI.Lobby.TeleportFailed"))
 		end
 	end)
-	-- Studio benzetiminde lobi run'a dönüşünce portallar gizlenir.
+	-- Studio benzetiminde lobi run'a dönüşünce portallar gizlenir; run bitip lobiye
+	-- dönülünce geri gelir ve sıralar boşalır.
+	local hiddenLobby: Instance? = nil
 	ServerRole.Changed:Connect(function(role)
 		if role == "Run" then
 			local lobby = workspace:FindFirstChild("Lobby")
 			if lobby then
+				hiddenLobby = lobby
 				lobby.Parent = nil
+			end
+		elseif hiddenLobby then
+			hiddenLobby.Parent = workspace
+			hiddenLobby = nil
+			for _, portal in portals do
+				release(portal)
 			end
 		end
 	end)

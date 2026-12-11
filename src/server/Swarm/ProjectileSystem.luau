@@ -36,9 +36,9 @@ export type EndFn = (projectile: Projectile) -> ()
 local ProjectileSystem = {}
 ProjectileSystem.__index = ProjectileSystem
 
--- En büyük mob yarıçapı: sorgu çemberini bununla genişletiriz.
+-- En büyük mob/boss yarıçapı: sorgu çemberini bununla genişletiriz.
 local MAX_MOB_RADIUS = 0
-for _, mob in Config.Mobs do
+for _, mob in Config.Units do
 	MAX_MOB_RADIUS = math.max(MAX_MOB_RADIUS, mob.HitboxRadius)
 end
 
@@ -180,7 +180,7 @@ function ProjectileSystem.Step(self: ProjectileSystem, dt: number, query: QueryF
 				local mx, mz = mob.Position.X - x0, mob.Position.Z - z0
 				local t = math.clamp(mx * p.DirX + mz * p.DirZ, 0, travel)
 				local cx, cz = mx - p.DirX * t, mz - p.DirZ * t
-				local limit = p.HitRadius + Config.Mobs[mob.TypeId].HitboxRadius
+				local limit = p.HitRadius + Config.Units[mob.TypeId].HitboxRadius
 				if cx * cx + cz * cz <= limit * limit then
 					hits += 1
 					local j = hits

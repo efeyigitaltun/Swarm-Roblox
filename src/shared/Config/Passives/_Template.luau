@@ -8,7 +8,7 @@ local config: Types.PassiveCardConfig = {
 	DisplayNameKey = "Passive.Template.Name",
 	DescriptionKey = "Passive.Template.Desc",
 	IconAssetId = "rbxassetid://0",
-	MaxLevel = 5,
+	-- MaxLevel = 5, -- isteğe bağlı; yazılmazsa seviye sınırı yok (statların tavanı StatRules'ta)
 	StatPerLevel = { Damage = 0.1 },
 }
 
