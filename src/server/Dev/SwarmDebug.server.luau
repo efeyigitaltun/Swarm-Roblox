@@ -191,6 +191,17 @@ command.OnInvoke = function(action: string, amount: number?, extra: any?): any
 			return data.RollTickets
 		end
 		return nil
+	elseif action == "shards" then
+		-- ("shards", n, "Rare"): ilk oyuncuya o nadirlikte n parça
+		local player = game:GetService("Players"):GetPlayers()[1]
+		local data = player and DataService:GetData(player)
+		if data and type(extra) == "string" then
+			data.Shards[extra] = (data.Shards[extra] or 0) + (amount or 0)
+			return data.Shards[extra]
+		end
+		return nil
+	elseif action == "soulactivations" then
+		return SwarmService:GetSoulActivations()
 	elseif action == "gachasim" then
 		-- ("gachasim", n, "full"?): n roll'u yeni bir pity ile simüle eder (profile dokunmaz).
 		-- "full": her nadirlikte sahte bir Soul olan havuz (gerçek havuzda henüz her nadirlik yok).

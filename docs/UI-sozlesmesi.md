@@ -75,6 +75,32 @@ Soul roll ekranı. Oranlar Config'ten hesaplanıp `OddsLabel`'a yazılır (Roblo
 | `GachaFrame/ResultLabel` | TextLabel | son roll'un sonucu |
 | `GachaFrame/CloseButton` | GuiButton | kapatır |
 
+### SoulGui (sadece lobide açık)
+
+Sahip olunan Soul'lar, Tier, parçalar; kuşanma, slottan çıkarma ve güçlendirme. Satırlar koddan çoğaltılır.
+
+| Parça | Sınıf | Kod ne yapar |
+| --- | --- | --- |
+| `OpenButton` | GuiButton | ekranı açar/kapar |
+| `SoulFrame` | GuiObject | ana panel |
+| `SoulFrame/TitleLabel` | TextLabel | başlık |
+| `SoulFrame/SlotsLabel` | TextLabel | "Slot: 1/1" |
+| `SoulFrame/ShardsLabel` | TextLabel | nadirliğe göre parçalar |
+| `SoulFrame/ListFrame` | GuiObject | satırların konduğu yer (ScrollingFrame önerilir, içine UIListLayout koyun) |
+| `SoulFrame/CloseButton` | GuiButton | kapatır |
+
+İsteğe bağlı satır şablonu `SoulFrame/ListFrame/EntryTemplate` (gizlenir, her Soul için kopyalanır):
+
+| Parça | Sınıf | Kod ne yapar |
+| --- | --- | --- |
+| `NameLabel` | TextLabel | Soul adı (slottaysa "(slotta)") |
+| `TierLabel` | TextLabel | "Nadir · Tier 2/3" |
+| `EquipButton` | GuiButton | "Kuşan" / "Kuşanıldı" |
+| `UnslotButton` | GuiButton | slottaysa görünür |
+| `UpgradeButton` | GuiButton | "Güçlendir (15 parça)" / "En üst Tier" |
+
+Satırın `SoulId` niteliği ve Soul'un nadirliği tasarımda renk için kullanılabilir.
+
 ### RunGui (sadece run'da açık)
 
 | Parça | Sınıf | Kod ne yapar |

@@ -8,6 +8,7 @@
 --   v2  EquippedWeapon eklendi; yeni hesap başlangıç silahlarına sahip (Config/Account)
 --   v3  ClearedDifficulties, v4 OnboardingStep
 --   v5  RollTickets (Soul roll bileti)
+--   v6  SoulSlots (slotlardaki Soul'lar; kuşanılan Soul bunlardan biri)
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
@@ -15,7 +16,7 @@ local Types = require(ReplicatedStorage.Shared.Types)
 
 local Schema = {}
 
-Schema.SCHEMA_VERSION = 5
+Schema.SCHEMA_VERSION = 6
 
 -- Item kısa formatı: ID + nadirlik + seviye + stat tohumu (statlar tohumdan yeniden üretilir).
 -- Profilde en fazla Config.Account.MaxItems item tutulur.
@@ -35,7 +36,10 @@ export type Profile = {
 	EquippedWeapon: string, -- run'a bununla girilir; OwnedWeapons içinde
 	Souls: { [string]: { Tier: number } }, -- Soul ID -> Tier
 	Shards: { [string]: number }, -- nadirlik -> adet
-	EquippedSoul: string?,
+	EquippedSoul: string?, -- aktif tek Soul (stat + yetenek); SoulSlots içinde
+	-- Slotlardaki Soul'lar (en fazla UnlockedSlots.Soul). Slotlar güç vermez: sadece kuşanılan çalışır,
+	-- diğerleri lobide hızlı değiştirmek için bekler.
+	SoulSlots: { string },
 	Equipment: { Item },
 	UnlockedSlots: { Weapon: number, Soul: number },
 	ProcessedPurchases: { [string]: boolean }, -- PurchaseId -> true (idempotent)
@@ -56,6 +60,7 @@ function Schema.Default(): Profile
 		Souls = {},
 		Shards = {},
 		EquippedSoul = nil,
+		SoulSlots = {},
 		Equipment = {},
 		UnlockedSlots = { Weapon = 1, Soul = 1 },
 		ProcessedPurchases = {},

@@ -18,6 +18,7 @@ local ServerRole = require(ServerScriptService.Server.Core.ServerRole)
 local ComplianceService = require(ServerScriptService.Server.Services.ComplianceService)
 local DataService = require(ServerScriptService.Server.Services.DataService)
 local SecurityService = require(ServerScriptService.Server.Services.SecurityService)
+local SoulService = require(ServerScriptService.Server.Services.SoulService)
 
 export type Payment = "Ticket" | "Gold" | "Free"
 export type RollResult = {
@@ -90,6 +91,7 @@ function GachaService.Roll(
 		Analytics.Fields(`Banner - {bannerId}`, `Payment - {payment}`, `Best - {Gacha.ORDER[best]}`)
 	)
 	DataService:PublishCurrency(player)
+	SoulService:Publish(player)
 	return results, nil, nil
 end
 
