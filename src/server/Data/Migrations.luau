@@ -33,6 +33,16 @@ local Migrations: { [number]: Step } = {
 			profile.OnboardingStep = 0
 		end
 	end,
+	-- v4 -> v5: Soul roll bileti. Pity anahtarları "<banner>:<nadirlik>" biçimine geçti; eski şemada
+	-- Pity hiç yazılmadığı için taşınacak sayaç yok.
+	[4] = function(profile)
+		if type(profile.RollTickets) ~= "number" then
+			profile.RollTickets = 0
+		end
+		if type(profile.Pity) ~= "table" then
+			profile.Pity = {}
+		end
+	end,
 }
 
 -- Profili yerinde günceller. steps/target sadece test içindir (varsayılan: gerçek adımlar ve

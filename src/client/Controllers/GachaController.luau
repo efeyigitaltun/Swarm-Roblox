@@ -1,0 +1,256 @@
+--!strict
+-- Soul roll ekranı (lobide). Oranlar Config/Gacha'dan, Progression/Gacha.Odds ile hesaplanıp
+-- gösterilir (toplam %100; CLAUDE.md kural 7). Oyuncu PaidRandomItemsRestricted ise biletle
+-- roll düğmeleri gizlenir (sunucu da kabul etmez). Sözleşme (docs/UI-sozlesmesi.md):
+--   GachaGui > OpenButton, GachaFrame > TitleLabel, OddsLabel, TicketsLabel, RollTicketButton,
+--   RollTicketMultiButton, RollGoldButton, ResultLabel, CloseButton
+-- Sunucuya sadece istek gider: (banner, adet, ödeme). Sonuç RollResult ile gelir.
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Config = require(ReplicatedStorage.Shared.Config)
+local Gacha = require(ReplicatedStorage.Shared.Progression.Gacha)
+local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
+local Text = require(ReplicatedStorage.Shared.Localization.Text)
+local UiBuild = require(script.Parent.Parent.Util.UiBuild)
+
+local make, label, button = UiBuild.make, UiBuild.label, UiBuild.button
+
+local SPEC: UiBuild.Spec = {
+	OpenButton = "GuiButton",
+	GachaFrame = "GuiObject",
+	["GachaFrame/TitleLabel"] = "TextLabel",
+	["GachaFrame/OddsLabel"] = "TextLabel",
+	["GachaFrame/TicketsLabel"] = "TextLabel",
+	["GachaFrame/RollTicketButton"] = "GuiButton",
+	["GachaFrame/RollTicketMultiButton"] = "GuiButton",
+	["GachaFrame/RollGoldButton"] = "GuiButton",
+	["GachaFrame/ResultLabel"] = "TextLabel",
+	["GachaFrame/CloseButton"] = "GuiButton",
+}
+
+local GachaController = {}
+
+local localPlayer = Players.LocalPlayer :: Player
+local bannerId = Config.Gacha.DefaultBanner
+local banner = Config.Gacha.Banners[bannerId]
+local gui: ScreenGui
+local frame: GuiObject
+local oddsLabel: TextLabel
+local ticketsLabel: TextLabel
+local resultLabel: TextLabel
+local ticketButton: GuiButton
+local ticketMultiButton: GuiButton
+local goldButton: GuiButton
+
+local function placeholder(screen: ScreenGui)
+	button("OpenButton", screen, "", {
+		AnchorPoint = Vector2.new(1, 0),
+		Position = UDim2.new(1, -8, 0.3, 32), -- altın göstergesinin (GoldGui) altında
+		Size = UDim2.fromOffset(130, 30),
+		BackgroundColor3 = UiBuild.ACCENT,
+	})
+	local panel = make("Frame", {
+		Name = "GachaFrame",
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.fromOffset(440, 470),
+		BackgroundColor3 = UiBuild.PANEL,
+		BackgroundTransparency = 0.1,
+		Visible = false,
+	}, screen) :: Frame
+	make("UICorner", { CornerRadius = UDim.new(0, 10) }, panel)
+	UiBuild.fitHeight(panel)
+	label("TitleLabel", panel, { Position = UDim2.fromOffset(10, 8), Size = UDim2.new(1, -20, 0, 32) })
+	label("OddsLabel", panel, {
+		Position = UDim2.fromOffset(16, 46),
+		Size = UDim2.new(1, -32, 0, 170),
+		TextScaled = false,
+		TextSize = 15,
+		TextWrapped = true,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		TextYAlignment = Enum.TextYAlignment.Top,
+		Font = Enum.Font.Gotham,
+	})
+	label("TicketsLabel", panel, { Position = UDim2.fromOffset(10, 222), Size = UDim2.new(1, -20, 0, 24) })
+	button("RollTicketButton", panel, "", { Position = UDim2.fromOffset(16, 252), Size = UDim2.fromOffset(196, 40) })
+	button("RollTicketMultiButton", panel, "", {
+		Position = UDim2.new(1, -212, 0, 252),
+		Size = UDim2.fromOffset(196, 40),
+		BackgroundColor3 = UiBuild.ACCENT,
+	})
+	button("RollGoldButton", panel, "", {
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.new(0.5, 0, 0, 300),
+		Size = UDim2.fromOffset(240, 40),
+		BackgroundColor3 = Color3.fromRGB(150, 110, 30),
+	})
+	label("ResultLabel", panel, {
+		Position = UDim2.fromOffset(16, 348),
+		Size = UDim2.new(1, -32, 0, 70),
+		TextScaled = false,
+		TextSize = 15,
+		TextWrapped = true,
+		TextYAlignment = Enum.TextYAlignment.Top,
+		Font = Enum.Font.Gotham,
+		TextColor3 = Color3.fromRGB(255, 220, 120),
+	})
+	button("CloseButton", panel, "", {
+		AnchorPoint = Vector2.new(0.5, 1),
+		Position = UDim2.new(0.5, 0, 1, -10),
+		Size = UDim2.fromOffset(140, 34),
+	})
+end
+
+local function rarityName(rarity: string): string
+	return Text.Get(`Rarity.{rarity}`)
+end
+
+-- Oran listesi: nadirlik yüzdesi, altında o nadirlikteki her Soul'un yüzdesi, sonra pity kuralları.
+local function renderOdds()
+	local rarities, perSoul = Gacha.Odds(bannerId)
+	local pool = Gacha.Pool()
+	local lines = { Text.Get("UI.Gacha.OddsTitle") }
+	for _, rarity in Gacha.ORDER do
+		local percent = rarities[rarity]
+		if percent then
+			table.insert(lines, string.format("%s  %%%.2f", rarityName(rarity), percent))
+			for _, soulId in pool[rarity] or {} do
+				local soul = Config.Souls[soulId]
+				table.insert(lines, string.format("    %s  %%%.2f", Text.Get(soul.DisplayNameKey), perSoul[soulId]))
+			end
+		end
+	end
+	for _, rule in banner.Pity do
+		table.insert(lines, Text.Format("UI.Gacha.Pity", rule.Every, rarityName(rule.Rarity)))
+	end
+	oddsLabel.Text = table.concat(lines, "\n")
+end
+
+local function updatePolicy()
+	-- Nitelik gelene kadar kısıtlı say (sunucu da öyle sayar).
+	local restricted = localPlayer:GetAttribute("PaidRandomItemsRestricted") ~= false
+	ticketButton.Visible = not restricted
+	ticketMultiButton.Visible = not restricted
+	ticketsLabel.Text = if restricted
+		then Text.Get("UI.Gacha.Restricted")
+		else Text.Format("UI.Gacha.Tickets", localPlayer:GetAttribute("RollTickets") or 0)
+end
+
+local function updateRole()
+	local lobby = ReplicatedStorage:GetAttribute("ServerRole") ~= "Run"
+	gui.Enabled = lobby
+	if not lobby then
+		frame.Visible = false
+	end
+end
+
+local function showResults(payload: any)
+	if type(payload) ~= "table" or type(payload.Results) ~= "table" then
+		return
+	end
+	-- Aynı Soul'ları birleştir: "Karga Ninja (Nadir) +18 parça".
+	local order: { string } = {}
+	local summary: { [string]: { New: boolean, Shards: number, Rarity: string } } = {}
+	for _, result in payload.Results do
+		local soulId = result.SoulId
+		if type(soulId) == "string" and Config.Souls[soulId] then
+			local entry = summary[soulId]
+			if entry == nil then
+				entry = { New = false, Shards = 0, Rarity = Config.Souls[soulId].Rarity }
+				summary[soulId] = entry
+				table.insert(order, soulId)
+			end
+			entry.New = entry.New or result.New == true
+			entry.Shards += tonumber(result.Shards) or 0
+		end
+	end
+	local lines = {}
+	for _, soulId in order do
+		local entry = summary[soulId]
+		local name = Text.Get(Config.Souls[soulId].DisplayNameKey)
+		if entry.New then
+			table.insert(lines, Text.Format("UI.Gacha.ResultNew", name, rarityName(entry.Rarity)))
+		end
+		if entry.Shards > 0 then
+			table.insert(lines, Text.Format("UI.Gacha.ResultDuplicate", name, rarityName(entry.Rarity), entry.Shards))
+		end
+	end
+	resultLabel.Text = table.concat(lines, "\n")
+end
+
+local function bind()
+	gui = UiBuild.screen("GachaGui", SPEC, placeholder)
+	frame = UiBuild.get(gui, "GachaFrame")
+	oddsLabel = UiBuild.get(gui, "GachaFrame/OddsLabel")
+	ticketsLabel = UiBuild.get(gui, "GachaFrame/TicketsLabel")
+	resultLabel = UiBuild.get(gui, "GachaFrame/ResultLabel")
+	ticketButton = UiBuild.get(gui, "GachaFrame/RollTicketButton")
+	ticketMultiButton = UiBuild.get(gui, "GachaFrame/RollTicketMultiButton")
+	goldButton = UiBuild.get(gui, "GachaFrame/RollGoldButton")
+	UiBuild.setTexts(gui, {
+		OpenButton = "UI.Gacha.Open",
+		["GachaFrame/TitleLabel"] = banner.DisplayNameKey,
+		["GachaFrame/CloseButton"] = "UI.Gacha.Close",
+	})
+	local function setButton(target: GuiButton, text: string)
+		if target:IsA("TextButton") then
+			target.Text = text
+		end
+	end
+	setButton(ticketButton, Text.Format("UI.Gacha.RollTicket", banner.TicketCost))
+	setButton(
+		ticketMultiButton,
+		Text.Format("UI.Gacha.RollTicketMulti", banner.MultiCount, banner.TicketCost * banner.MultiCount)
+	)
+	goldButton.Visible = banner.GoldCost ~= nil
+	setButton(goldButton, Text.Format("UI.Gacha.RollGold", banner.GoldCost or 0))
+	resultLabel.Text = ""
+
+	local openButton = UiBuild.get(gui, "OpenButton") :: GuiButton
+	local closeButton = UiBuild.get(gui, "GachaFrame/CloseButton") :: GuiButton
+	openButton.Activated:Connect(function()
+		frame.Visible = not frame.Visible
+	end)
+	closeButton.Activated:Connect(function()
+		frame.Visible = false
+	end)
+	ticketButton.Activated:Connect(function()
+		Remotes.RollRequest:FireServer(bannerId, 1, "Ticket")
+	end)
+	ticketMultiButton.Activated:Connect(function()
+		Remotes.RollRequest:FireServer(bannerId, banner.MultiCount, "Ticket")
+	end)
+	goldButton.Activated:Connect(function()
+		Remotes.RollRequest:FireServer(bannerId, 1, "Gold")
+	end)
+end
+
+-- Test için: ekranın görünen hali.
+function GachaController.GetState(_self: typeof(GachaController)): { [string]: any }
+	return {
+		Enabled = gui.Enabled,
+		Open = frame.Visible,
+		Odds = oddsLabel.Text,
+		Tickets = ticketsLabel.Text,
+		TicketButtons = ticketButton.Visible and ticketMultiButton.Visible,
+		GoldButton = goldButton.Visible,
+		Result = resultLabel.Text,
+	}
+end
+
+function GachaController:Init()
+	bind()
+	renderOdds()
+	Remotes.RollResult.OnClientEvent:Connect(showResults)
+	for _, attribute in { "PaidRandomItemsRestricted", "RollTickets" } do
+		localPlayer:GetAttributeChangedSignal(attribute):Connect(updatePolicy)
+	end
+	ReplicatedStorage:GetAttributeChangedSignal("ServerRole"):Connect(updateRole)
+	updatePolicy()
+	updateRole()
+end
+
+function GachaController:Start() end
+
+return GachaController

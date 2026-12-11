@@ -7,7 +7,6 @@ local config: Types.PassiveCardConfig = {
 	DisplayNameKey = "Passive.SharpMind.Name",
 	DescriptionKey = "Passive.SharpMind.Desc",
 	IconAssetId = "rbxassetid://0",
-	MaxLevel = 5,
 	StatPerLevel = { Damage = 0.08 },
 }
 

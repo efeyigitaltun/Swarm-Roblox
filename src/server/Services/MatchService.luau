@@ -93,6 +93,12 @@ local function runStep(player: Player, step: number)
 	Analytics.RunStepEvent(player, runId, step, runFields())
 end
 
+-- Run'da toplanan altın, zorluk çarpanıyla (run sonunda verilecek miktar). Oyuncunun "RunGold"
+-- niteliği; sadece gösterim.
+local function publishRunGold(player: Player)
+	player:SetAttribute("RunGold", math.floor(ledger:Get(player, "Gold") * difficulty.Gold + 0.5))
+end
+
 local function expectedFrom(player: Player): number
 	local ok, joinData = pcall(function()
 		return player:GetJoinData()
@@ -155,6 +161,9 @@ local function startRun()
 		ended = false
 		kills = 0
 		ledger:Clear()
+		for _, player in Players:GetPlayers() do
+			player:SetAttribute("RunGold", 0)
+		end
 		runId = HttpService:GenerateGUID(false)
 		table.clear(runFunnelStep)
 		for _, player in Players:GetPlayers() do
@@ -236,6 +245,7 @@ local function endRun(result: "Victory" | "Defeat")
 		)
 		if data then
 			data.Gold += gold
+			DataService:PublishCurrency(player)
 			Analytics.GoldSource(
 				player,
 				gold,
@@ -280,7 +290,13 @@ local function onMobKilled(mob: Types.Mob)
 			table.insert(recipients, player)
 		end
 	end
-	ledger:Credit("Gold", Config.Units[mob.TypeId].GoldDrop, recipients)
+	local goldDrop = Config.Units[mob.TypeId].GoldDrop
+	ledger:Credit("Gold", goldDrop, recipients)
+	if goldDrop > 0 then
+		for _, player in recipients do
+			publishRunGold(player)
+		end
+	end
 	local boss = Config.Bosses[mob.TypeId]
 	if boss and boss.Kind == "MainBoss" then
 		endRun("Victory")

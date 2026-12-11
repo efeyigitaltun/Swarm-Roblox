@@ -24,6 +24,7 @@ local settings: Types.SwarmSettings = {
 	AnimationDistance = 40,
 	MaxProjectiles = 300,
 	DefaultWeapon = "weapon_kunai",
+	MainBossStopsWaves = true,
 	-- Oyuncu sayısına göre (1, 2, 3, 4 oyuncu). Başlangıç değerleri, dengeyi Kişi 2 ayarlar.
 	PlayerScaling = {
 		MobHealth = { 1, 1.5, 2, 2.5 },

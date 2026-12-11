@@ -12,6 +12,7 @@ print("[Server] İçerik yüklendi")
 
 local SERVICE_ORDER = {
 	"DataService", -- önce veri: diğer servisler profile ihtiyaç duyar
+	"ComplianceService", -- PolicyService: ücretli rastgele ürün kısıtı (Gacha ve mağaza okur)
 	"ShopService",
 	"GachaService",
 	"SwarmService",
