@@ -24,6 +24,8 @@ local settings: Types.LobbySettings = {
 	PartyRequestWindow = 3,
 	ResultScreenTime = 10,
 	ReviveShieldTime = 3,
+	-- Herkes düşünce run hemen bitmez: bu kadar sn içinde biri dirilirse devam eder (tek kişilik run'da da).
+	ReviveWindow = 8,
 }
 
 return settings
