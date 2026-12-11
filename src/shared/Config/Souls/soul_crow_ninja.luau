@@ -8,7 +8,7 @@ local config: Types.SoulConfig = {
 	DescriptionKey = "Soul.CrowNinja.Desc",
 	ModelName = "CrowNinja",
 	IconAssetId = "rbxassetid://0",
-	Rarity = "Rare",
+	Rarity = "Legendary",
 	Tiers = {
 		{ MoveSpeed = 0.05 },
 		{ MoveSpeed = 0.03, AttackSpeed = 0.05 },
