@@ -34,6 +34,7 @@ local TeleportService = game:GetService("TeleportService")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Chests = require(ReplicatedStorage.Shared.Progression.Chests)
 local Difficulty = require(ReplicatedStorage.Shared.Progression.Difficulty)
+local Onboarding = require(ReplicatedStorage.Shared.Progression.Onboarding)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local Types = require(ReplicatedStorage.Shared.Types)
 local Analytics = require(ServerScriptService.Server.Core.Analytics)
@@ -180,6 +181,11 @@ local function moveToArena(player: Player, index: number)
 	character:PivotTo(target)
 end
 
+<<<<<<< HEAD
+=======
+local firstRunLimit: number? = nil -- rehberin kısa ilk run'ı: bu sn'de "Complete" ile biter
+
+>>>>>>> origin/main
 local function startRun()
 	waitToken += 1
 	clearDefeatTimer()
@@ -223,6 +229,17 @@ local function startRun()
 				end)
 			else
 				moveToArena(player, i)
+<<<<<<< HEAD
+=======
+			end
+		end
+		-- Grubun hepsi rehberin ilk run'ındaysa run kısa tutulur (Config/Onboarding FirstRunTime).
+		firstRunLimit = Config.Onboarding.FirstRunTime
+		for _, player in Players:GetPlayers() do
+			local data = DataService:GetData(player)
+			if data == nil or data.TutorialStep > Onboarding.Steps.Run then
+				firstRunLimit = nil
+>>>>>>> origin/main
 			end
 		end
 		SwarmService:StartRun()
@@ -278,7 +295,7 @@ local function creditRounds()
 	end
 end
 
-local function endRun(result: "Victory" | "Defeat")
+local function endRun(result: "Victory" | "Defeat" | "Complete")
 	if ended or not SwarmService.Running then
 		return
 	end
@@ -310,6 +327,13 @@ local function endRun(result: "Victory" | "Defeat")
 			chestCount += 1
 		end
 		local data = DataService:GetData(player)
+		-- Yeni oyuncu rehberinin ilk run'ı: ne olursa olsun en az 1 chest, sonra "chest aç" adımı.
+		local firstRun = data ~= nil and data.TutorialStep <= Onboarding.Steps.Run
+		if firstRun and chestCount == 0 then
+			local id = Config.Onboarding.FirstRunChest
+			chests[id] = (chests[id] or 0) + 1
+			chestCount += 1
+		end
 		local unlocked: string? = nil
 		if result == "Victory" then
 			runStep(player, Analytics.RunStep.Victory)
@@ -334,6 +358,10 @@ local function endRun(result: "Victory" | "Defeat")
 				Analytics.Fields(`Result - {result}`, `Difficulty - {difficulty.Id}`)
 			)
 			Analytics.OnboardingStep(player, data, Analytics.Onboarding.FirstRunEnded)
+			if firstRun then
+				data.TutorialStep = Onboarding.Steps.Chest
+				Analytics.Custom(player, "TutorialStep", Onboarding.Steps.Chest, Analytics.Fields("Step - Chest"))
+			end
 			Analytics.Custom(
 				player,
 				"ChestsEarned",
@@ -657,6 +685,9 @@ function MatchService:Start()
 	RunService.Heartbeat:Connect(function()
 		if SwarmService.Running and not ended then
 			creditRounds()
+			if firstRunLimit and SwarmService:GetRunTime() >= firstRunLimit then
+				endRun("Complete")
+			end
 		end
 	end)
 	Players.PlayerRemoving:Connect(function(player)

@@ -36,12 +36,14 @@ local random = Random.new()
 
 -- Ödemeyi alıp count kadar roll yapar ve profile yazar. Hata varsa (nil, "UI.Notice.*" anahtarı, argüman).
 -- payment "Free": ödeme alınmaz (sunucu içi: onboarding'in bedava roll'u, testler).
+-- minRarity: sonuç en az bu nadirlikte (rehberin bedava roll'u, Config/Onboarding).
 function GachaService.Roll(
 	_self: typeof(GachaService),
 	player: Player,
 	bannerId: string,
 	count: number,
-	payment: Payment
+	payment: Payment,
+	minRarity: Types.Rarity?
 ): ({ RollResult }?, string?, number?)
 	local data = DataService:GetData(player)
 	local banner = Config.Gacha.Banners[bannerId]
@@ -69,7 +71,7 @@ function GachaService.Roll(
 	local results: { RollResult } = {}
 	local best = 1
 	for _ = 1, count do
-		local soulId, rarity = Gacha.Roll(random, bannerId, data.Pity)
+		local soulId, rarity = Gacha.Roll(random, bannerId, data.Pity, nil, minRarity)
 		if soulId == nil or rarity == nil then
 			break -- Config doğrulaması her banner'da çekilebilir bir Soul olmasını garanti eder
 		end

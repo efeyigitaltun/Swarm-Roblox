@@ -93,6 +93,13 @@ local function inLobby(data: Profile?): boolean
 end
 
 -- count kadar chest açar (nil = hepsi). Sıra: düşük nadirlikten yükseğe.
+local openedCallbacks: { (player: Player, opened: number) -> () } = {}
+
+-- Chest açılınca çağrılır (ör. yeni oyuncu rehberi "chest aç" adımını geçer).
+function EquipmentService.OnChestsOpened(_self: typeof(EquipmentService), callback: (Player, number) -> ())
+	table.insert(openedCallbacks, callback)
+end
+
 function EquipmentService.OpenChests(self: typeof(EquipmentService), player: Player, count: number?): OpenResult?
 	local data = DataService:GetData(player)
 	if data == nil or not inLobby(data) then
@@ -140,6 +147,9 @@ function EquipmentService.OpenChests(self: typeof(EquipmentService), player: Pla
 	Analytics.Custom(player, "ChestsOpened", result.Opened, Analytics.Fields(`Sold - {result.Sold}`))
 	DataService:PublishCurrency(player)
 	self:Publish(player, result)
+	for _, callback in openedCallbacks do
+		task.spawn(callback, player, result.Opened)
+	end
 	return result
 end
 

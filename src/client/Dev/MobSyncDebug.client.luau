@@ -20,6 +20,7 @@ local SoulController = require(script.Parent.Parent.Controllers.SoulController)
 local EquipmentController = require(script.Parent.Parent.Controllers.EquipmentController)
 local PassiveTreeController = require(script.Parent.Parent.Controllers.PassiveTreeController)
 local ShopController = require(script.Parent.Parent.Controllers.ShopController)
+local OnboardingController = require(script.Parent.Parent.Controllers.OnboardingController)
 local ProjectileRenderer = require(script.Parent.Parent.Controllers.ProjectileRenderer)
 
 local command = Instance.new("BindableFunction")
@@ -45,6 +46,8 @@ command.OnInvoke = function(action: string, ...: any): any
 		return EquipmentController:GetState()
 	elseif action == "shop" then
 		return ShopController:GetState()
+	elseif action == "onboarding" then
+		return OnboardingController:GetState()
 	elseif action == "autoroll" then
 		-- ("autoroll", true/false): otomatik roll düğmesine basmak gibi (ekranı açar)
 		GachaController:SetAutoRoll(... == true)
