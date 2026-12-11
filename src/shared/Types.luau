@@ -228,6 +228,7 @@ export type RunSummary = {
 	ReturnIn: number, -- sn; lobiye dönüşe kalan süre
 	Difficulty: string, -- oynanan zorluk modu ID'si
 	Unlocked: string?, -- bu run'la açılan yeni zorluk modu ID'si (varsa)
+	Chests: { [string]: number }, -- bu oyuncunun kazandığı chest'ler (tip ID -> adet), profile yazıldı
 }
 
 -- Swarm motorunun genel ayarları (src/shared/Config/Swarm.luau).
@@ -254,6 +255,10 @@ export type SecuritySettings = {
 	SpeedSlack: number, -- stud; her kontrolde ek pay
 	SpeedStrikes: number, -- art arda bu kadar aşımda oyuncu son geçerli yerine geri alınır
 	TeleportDistance: number, -- stud; izinden bu kadar fazla tek sıçrama ışınlanmadır, hemen geri alınır
+	-- Test paneli (bedava sandık, bilet, altın, parça): Studio'da herkese, yayınlanmış oyunda sadece
+	-- oyunun sahibine ve bu listedeki UserId'lere açık. Kapalı alfadan önce liste boşaltılır.
+	TesterUserIds: { number },
+	TestGrants: { Chests: number, Tickets: number, Gold: number, Shards: number },
 }
 
 -- Zorluk modu (Config/Difficulty). Çarpanlar Normal'e göre.
@@ -311,6 +316,48 @@ export type GachaSettings = {
 	Banners: { [string]: GachaBanner },
 	-- Zaten sahip olunan Soul çıkarsa o nadirliğin shard'ından bu kadar verilir.
 	DuplicateShards: { [Rarity]: number },
+}
+
+-- Run sonu chest'leri (Config/Chests).
+export type ChestType = {
+	Id: string, -- "chest_common"; kayıtta bu tutulur, asla değişmez
+	Rarity: Rarity, -- görünen ad Rarity.<nadirlik>; açınca çıkan ekipmanın nadirliği (F3-5)
+	Weight: number, -- çekilme ağırlığı (oransal)
+}
+export type ChestSettings = {
+	RoundLength: number, -- sn; run bu uzunlukta raundlara bölünür
+	Sources: { Round: number, MidBoss: number, MainBoss: number }, -- chest puanı (zorlukla çarpılır)
+	Types: { [string]: ChestType },
+	FirstRoundChest: string, -- ilk raundu tamamlayamayana verilen garanti chest tipi
+}
+
+-- Ekipman (Config/Items, Config/Equipment).
+export type EquipmentSlot = "Head" | "Body" | "Hands" | "Feet" | "Ring" | "Amulet"
+export type ItemConfig = {
+	Id: string, -- "item_ring_fox_ring"; kayıtta bu tutulur, asla değişmez
+	Slot: EquipmentSlot,
+	DisplayNameKey: string,
+	IconAssetId: string,
+	StatPool: { StatName }, -- çıkabilecek statlar; nadirlik kaç tanesinin seçileceğini belirler
+}
+export type StatRange = { Min: number, Max: number }
+export type EquipmentSettings = {
+	Slots: { EquipmentSlot },
+	StatsPerRarity: { [Rarity]: number },
+	RarityPower: { [Rarity]: number },
+	StatRanges: { [StatName]: StatRange }, -- Sıradan, Seviye 1 aralığı
+	LevelPower: number, -- seviye başına taban değere eklenen oran
+	MaxLevel: number,
+	UpgradeCost: { Base: number, Growth: number, Rarity: { [Rarity]: number } },
+	SellGold: { [Rarity]: number },
+	SellRefund: number, -- yükseltmeye harcanan altının satışta geri dönen oranı
+}
+-- Profildeki item (kısa format). Seed hem statların tohumu hem item'ın kimliğidir (profilde tekil).
+export type Item = {
+	Id: string,
+	Rarity: Rarity,
+	Level: number,
+	Seed: number,
 }
 
 export type AccountSettings = {
