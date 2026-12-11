@@ -19,6 +19,7 @@ local SERVICE_ORDER = {
 	"StatService", -- SwarmService'e stat sağlayıcısını kurar
 	"SoulService", -- StatService'ten sonra: kuşanılan Soul'un statı ve run'daki yeteneği
 	"EquipmentService", -- StatService'ten sonra: kuşanılan ekipmanın statları
+	"PassiveTreeService", -- StatService'ten sonra: ağaç statları; yuvalar Soul ve kart seçimine
 	"TestService", -- test paneli (sadece Studio, oyunun sahibi ve TesterUserIds)
 	"ProgressionService", -- SwarmService'ten sonra: XP ve stat bağlantılarını ona kurar
 	"MatchService", -- run sunucusu: run'ı başlatır

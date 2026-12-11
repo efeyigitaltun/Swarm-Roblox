@@ -18,6 +18,8 @@ local ServerScriptService = game:GetService("ServerScriptService")
 local CardRarity = require(ReplicatedStorage.Shared.Progression.CardRarity)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
+local Tree = require(ReplicatedStorage.Shared.Progression.PassiveTree)
+local DataService = require(ServerScriptService.Server.Services.DataService)
 local StatCalculator = require(ReplicatedStorage.Shared.Stats.StatCalculator)
 local StatService = require(ServerScriptService.Server.Services.StatService)
 local SwarmService = require(ServerScriptService.Server.Services.SwarmService)
@@ -111,7 +113,10 @@ local function buildOffer(player: Player): { Types.CardOption }
 			owned[id] = true
 		end
 	end
-	if #weapons < SETTINGS.MaxWeapons then
+	-- Silah yuvası: profil tabanı + pasif ağaç (en fazla MaxWeapons). Profil yoksa taban 1.
+	local data = DataService:GetData(player)
+	local weaponSlots = if data then Tree.Slots(data.UnlockedSlots, data.TreeNodes) else 1
+	if #weapons < weaponSlots then
 		for id, config in Config.Weapons do
 			if not owned[id] and not config.IsEvolution then
 				table.insert(candidates, { Kind = "NewWeapon", Id = id, Level = 1 })

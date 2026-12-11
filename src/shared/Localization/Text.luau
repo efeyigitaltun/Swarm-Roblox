@@ -12,7 +12,9 @@ end
 function Text.Format(key: string, ...: any): string
 	local result = Text.Get(key)
 	for i = 1, select("#", ...) do
-		result = string.gsub(result, `\{{i - 1}\}`, tostring(select(i, ...)))
+		-- "%" değer içinde gsub kalıbı sayılmasın ("%16.7" gibi).
+		local value = string.gsub(tostring(select(i, ...)), "%%", "%%%%")
+		result = string.gsub(result, `\{{i - 1}\}`, value)
 	end
 	return result
 end
