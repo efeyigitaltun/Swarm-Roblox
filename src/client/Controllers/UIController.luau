@@ -374,8 +374,9 @@ local function showOffer(offer: { Types.CardOption }?)
 			-- "IconImage" silahın ikonu (Config/CardImages). Yoksa ya da ID boşsa dokunulmaz.
 			local frameImage = button:FindFirstChild("FrameImage", true)
 			if frameImage and frameImage:IsA("ImageLabel") then
-				local id = CardImages.Frames[option.Rarity or "Common"]
-				if id ~= "" then
+				-- Çerçevesi olmayan nadirlik (ör. Uncommon) Common çerçevesine düşer.
+				local id = CardImages.Frames[option.Rarity or "Common"] or CardImages.Frames.Common
+				if id and id ~= "" then
 					frameImage.Image = id
 				end
 			end
