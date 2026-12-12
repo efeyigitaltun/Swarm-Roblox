@@ -1,6 +1,7 @@
 --!strict
--- F1-2 Katana: oyuncunun baktığı yöne 120° yay şeklinde alan vuruşu.
+-- F1-2 Katana: oyuncunun baktığı yöne 110° yay şeklinde alan vuruşu.
 -- Seviye arttıkça yay genişler (Range) ve hızlanır (Cooldown düşer). Evrimi: weapon_moon_slash.
+-- Denge (tek hedef DPS, Sv1-5): 10, 13, 17, 23, 30. Sürüde (120 mob, 300 rastgele dizilim ortalaması) Sv5 ~114.
 -- Değerler başlangıç değeridir, dengeyi Kişi 2 ayarlar.
 local Types = require(script.Parent.Parent.Parent.Types)
 
@@ -14,11 +15,11 @@ local config: Types.WeaponConfig = {
 	MaxLevel = 5,
 	-- Projectiles bu silahta kullanılmaz; Range = yayın yarıçapı (stud), Angle = yayın açısı (derece).
 	Levels = {
-		{ Damage = 10, Cooldown = 1.4, Projectiles = 1, Range = 8, Angle = 120 },
-		{ Damage = 12, Cooldown = 1.35, Projectiles = 1, Range = 8.5, Angle = 120 },
-		{ Damage = 15, Cooldown = 1.3, Projectiles = 1, Range = 9, Angle = 120 },
-		{ Damage = 18, Cooldown = 1.2, Projectiles = 1, Range = 9.5, Angle = 120 },
-		{ Damage = 21, Cooldown = 1.1, Projectiles = 1, Range = 10, Angle = 120 },
+		{ Damage = 13, Cooldown = 1.3, Projectiles = 1, Range = 7.5, Angle = 110 },
+		{ Damage = 16, Cooldown = 1.25, Projectiles = 1, Range = 7.5, Angle = 110 },
+		{ Damage = 20, Cooldown = 1.2, Projectiles = 1, Range = 8, Angle = 110 },
+		{ Damage = 25, Cooldown = 1.1, Projectiles = 1, Range = 8, Angle = 110 },
+		{ Damage = 30, Cooldown = 1.0, Projectiles = 1, Range = 8.5, Angle = 110 },
 	},
 	EvolvesInto = "weapon_moon_slash",
 }
