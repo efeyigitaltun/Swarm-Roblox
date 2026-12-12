@@ -288,7 +288,7 @@ export type EndlessSettings = {
 	WaveSet: string, -- Config/Waves
 	WaveLength: number,
 	CheckpointEvery: number,
-	MultiplierPerCheckpoint: number,
+	MultiplierPerWave: number, -- dalga başına ödül çarpanı artışı
 	HealthPerWave: number,
 	DamagePerWave: number,
 	SpawnRatePerWave: number,
@@ -653,6 +653,8 @@ export type ProgressionSettings = {
 	-- (MaxLevel = 1), yani evrimden sonra seviye yoktur.
 	WeaponMaxLevel: number,
 	MaxOrbs: number, -- yerdeki en fazla XP orb'u (dolunca değer var olan orb'a eklenir)
+	BossXpVacuum: boolean, -- boss gelince haritadaki tüm XP orb'ları toplanır
+	MainBossBonusLevels: number, -- ana boss gelince verilen bedava seviye (0 = yok)
 	-- Kart nadirliği: taban ağırlıklar ve nadirliğin pasif kart bonusuna çarpanı
 	RarityWeights: { [Rarity]: number },
 	RarityBonusMultiplier: { [Rarity]: number },

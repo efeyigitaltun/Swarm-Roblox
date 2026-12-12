@@ -124,7 +124,7 @@ local function runStep(player: Player, step: number)
 end
 
 local function endlessMultiplier(): number
-	return math.floor((1 + checkpoints * ENDLESS.MultiplierPerCheckpoint) * 100 + 0.5) / 100
+	return math.floor((1 + math.max(endlessWave - 1, 0) * ENDLESS.MultiplierPerWave) * 100 + 0.5) / 100
 end
 
 -- Run'da toplanan altın, zorluk çarpanıyla (run sonunda verilecek miktar). Oyuncunun "RunGold"
@@ -905,6 +905,11 @@ local function stepEndless()
 				publishRunGold(player)
 			end
 			notifyAll("UI.Notice.EndlessCheckpoint", wave - 1, endlessMultiplier())
+		else
+			-- Çarpan her dalgada artar: gösterilen run altını güncellenir.
+			for _, player in Players:GetPlayers() do
+				publishRunGold(player)
+			end
 		end
 		applyEndlessWave()
 	end

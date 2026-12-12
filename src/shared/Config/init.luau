@@ -522,10 +522,13 @@ end
 if EndlessNight.Enabled and Waves[EndlessNight.WaveSet] == nil then
 	fail("EndlessNight", `bilinmeyen dalga tablosu "{EndlessNight.WaveSet}"`)
 end
+if Progression.MainBossBonusLevels < 0 or Progression.MainBossBonusLevels % 1 ~= 0 then
+	fail("Progression", "MainBossBonusLevels 0 ya da pozitif tam sayı olmalı")
+end
 if EndlessNight.WaveLength <= 0 or EndlessNight.CheckpointEvery < 1 or EndlessNight.PortalRadius <= 0 then
 	fail("EndlessNight", "WaveLength ve PortalRadius > 0, CheckpointEvery >= 1 olmalı")
 end
-for _, field in { "MultiplierPerCheckpoint", "HealthPerWave", "DamagePerWave", "SpawnRatePerWave" } do
+for _, field in { "MultiplierPerWave", "HealthPerWave", "DamagePerWave", "SpawnRatePerWave" } do
 	if (EndlessNight :: any)[field] < 0 then
 		fail("EndlessNight", `{field} negatif olamaz`)
 	end

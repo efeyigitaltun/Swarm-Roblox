@@ -444,6 +444,8 @@ local function spawnFromWave(mobId: string, waveIndex: number): boolean
 	return true
 end
 
+local onOrbCollected: (orb: XpOrbs.Orb, player: Player) -> ()
+
 -- Boss havuz doluysa bile doğar: yer açmak için bir dalga mobu kaldırılır.
 local function spawnBoss(bossId: string): boolean
 	if #runPlayers == 0 then
@@ -471,6 +473,9 @@ local function spawnBoss(bossId: string): boolean
 		wavesStopped = true
 	end
 	print(`[Swarm] Boss geldi: {bossId} ({config.Kind})`)
+	if Config.Progression.BossXpVacuum then
+		orbs:CollectAll(runPlayers, playerPositions, onOrbCollected) -- boss öncesi yerdeki tüm XP
+	end
 	for _, callback in bossCallbacks do
 		task.spawn(callback, bossId)
 	end
@@ -705,7 +710,7 @@ local function pickupRange(player: Player): number
 	return getStats(player).PickupRange or 0
 end
 
-local function onOrbCollected(orb: XpOrbs.Orb, player: Player)
+function onOrbCollected(orb: XpOrbs.Orb, player: Player)
 	if xpScale <= 0 then
 		return -- Endless Night başlamadan yerde kalan orb'lar da XP vermez
 	end

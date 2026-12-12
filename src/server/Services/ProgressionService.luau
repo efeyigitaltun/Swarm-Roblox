@@ -317,6 +317,21 @@ local function onXp(amount: number, collector: Player?)
 	end
 end
 
+-- Ana boss gelince bedava seviye (orb'lar boss gelişinde zaten toplanmış olur; XP ilerlemesi korunur).
+local function onBossSpawned(bossId: string)
+	local boss = Config.Bosses[bossId]
+	local bonus = SETTINGS.MainBossBonusLevels
+	if not SwarmService.Running or boss == nil or boss.Kind ~= "MainBoss" or bonus <= 0 then
+		return
+	end
+	level += bonus
+	pendingLevelUps += bonus
+	publish()
+	if not roundActive then
+		startRound()
+	end
+end
+
 local function resetRun()
 	xp, level, pendingLevelUps = 0, 1, 0
 	roundActive = false
@@ -366,6 +381,7 @@ function ProgressionService:Init()
 	resetRun()
 
 	SwarmService:OnXpCollected(onXp)
+	SwarmService:OnBossSpawned(onBossSpawned)
 	SwarmService:OnRunChanged(function()
 		resetRun()
 	end)
