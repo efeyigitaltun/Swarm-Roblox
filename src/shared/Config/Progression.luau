@@ -21,6 +21,10 @@ local settings: Types.ProgressionSettings = {
 	-- Pasif çeşidi sınırı yoktur; kart, kendi MaxLevel'ına ya da stat tavanına gelince havuzdan çıkar.
 	WeaponMaxLevel = 5, -- evrim seviye almaz (tek seviye)
 	MaxOrbs = 300,
+	-- Boss gelince (ara ve ana) haritadaki tüm XP orb'ları kendiliğinden toplanır (en yakın oyuncuya).
+	BossXpVacuum = true,
+	-- Ana boss gelince (orb'lar toplandıktan sonra) takıma verilen bedava seviye.
+	MainBossBonusLevels = 1,
 
 	-- Toplamın 100 olması gerekmez; oranlar istemciye yüzde olarak gösterilebilir (CardRarity.Odds).
 	-- Kart nadirlikleri plan F1-5'e göre Common..Legendary; Mythic kartı şimdilik çıkmaz (ağırlık 0).
