@@ -316,6 +316,20 @@ Run haritası seçimi. Controller: `MapController`. Düğmeye basınca sıradaki
 | --- | --- | --- |
 | `MapButton` | GuiButton | TextButton ise "Harita: <ad>" yazar; basınca sıradaki harita |
 
+### RoomGui (sadece lobide, oda sahibine)
+
+Lobi odası penceresi. Controller: `RoomController`. Boş odaya giren lider ya da tek oyuncu odanın sahibi olur ve bu pencere açılır; odadan çıkınca kapanır. Değerleri sunucu gönderir (`Remotes.RoomState`), seçimi sunucu doğrular.
+
+| Parça | Sınıf | Ne yapar |
+| --- | --- | --- |
+| `RoomFrame` | GuiObject | pencere; oda sahibiyken görünür |
+| `RoomFrame/RoomTitleLabel` | TextLabel | "Odan" |
+| `RoomFrame/RoomMapButton` | TextButton | "Harita: <ad>"; basınca sıradaki harita |
+| `RoomFrame/RoomDifficultyButton` | TextButton | "Zorluk: <ad>"; basınca odadakilerin hepsinin açtığı sıradaki zorluk |
+| `RoomFrame/RoomPlayersLabel` | TextLabel | "2/4 oyuncu" |
+| `RoomFrame/RoomHintLabel` | TextLabel | ne yapılacağı (seçip Başlat / geri sayım sürüyor) |
+| `RoomFrame/RoomStartButton` | TextButton | "Başlat" (geri sayımı başlatır) / "İptal" |
+
 ### Harita modelleri (Kişi 3)
 
 Her harita Workspace'in kökünde `Config/Maps` `ModelName` adıyla bir Model'dir (ör. `EndlessKeep`, `MoonlitShrine`). Oyun açılınca haritalar `ServerStorage.Maps`'e alınır; run'da sadece seçilen harita Workspace'e konur. İçinde adla aranan parçalar:
@@ -326,6 +340,7 @@ Her harita Workspace'in kökünde `Config/Maps` `ModelName` adıyla bir Model'di
 | `MobSpawn` (BasePart, birden çok) | mob doğma noktaları; oyuncudan 45..95 stud uzaktakiler seçilir. Görünmez yapın (`Transparency = 1`, `CanCollide = false`). Arena her yönünde birkaç tane olmalı |
 | `BossSpawn` (BasePart) | boss doğma noktası (isteğe bağlı) |
 | `ExitPortal` (BasePart) | Endless Night çıkış portalı (isteğe bağlı) |
+| `MobArea` (BasePart) | mobların kalacağı alan (görünmez kutu; isteğe bağlı, yoksa `Config/Maps` `MobArea`) |
 
 Yeni harita modeli gelene kadar 2. harita (`MoonlitShrine`) düz bir yer tutucu arenayla oynanır.
 

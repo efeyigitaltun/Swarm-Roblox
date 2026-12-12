@@ -1,10 +1,12 @@
 --!strict
 -- Lobi sunucusu: portallar ve run sunucusuna teleport.
 --
---   * Her portal bir alandır (Config.Lobby.PortalRadius, XZ). Alana girip "Katıl"a (ProximityPrompt,
---     Config.Lobby.PortalPrompt) basan oyuncular sıraya girer; alandan çıkan sıradan düşer,
---     en fazla MaxPlayers. MinPlayers dolunca geri sayım başlar; portal dolunca FullCountdown'a kısalır;
---     alan boşalınca sıfırlanır.
+--   * Her portal bir odadır (Config.Lobby.PortalRadius, XZ). Boş odaya giren lider ya da tek oyuncu
+--     tuşa basmadan odanın sahibi olur ve ekranında oda penceresi açılır (RoomState): harita ve
+--     zorluk seçer, "Başlat"a basar. Dolu odaya girmek için "Katıl"a (ProximityPrompt,
+--     Config.Lobby.PortalPrompt) basılır. Alandan çıkan sıradan düşer, en fazla MaxPlayers. Sahip
+--     çıkarsa sıradaki lider sahip olur. Başlatılınca geri sayım başlar; oda dolunca
+--     FullCountdown'a kısalır; alan boşalınca oda sıfırlanır (zorluk Config'teki varsayılana döner).
 --   * Geri sayım bitince portaldaki herkes TEK bir TeleportAsync çağrısıyla, yeni bir GUID'li
 --     ayrılmış (reserved) sunucuya gider: aynı portaldaki oyuncular hep aynı run'da buluşur.
 --   * Teleport başarısız olursa TeleportRetries kez artan beklemeyle tekrar denenir; yine olmazsa
@@ -42,8 +44,14 @@ type PortalState = "Idle" | "Countdown" | "Teleporting"
 type Portal = {
 	Id: string,
 	Position: Vector3,
-	Difficulty: string,
+	DefaultDifficulty: string, -- Config'teki; oda boşalınca buna döner
+	Difficulty: string, -- odanın seçili zorluğu (sahip değiştirir)
 	DifficultyName: string, -- zorluk adının anahtarı (Difficulty.Easy.Name)
+	Map: string, -- odanın seçili haritası
+	Owner: Player?, -- odayı açan (seçimi yapan) lider/tek oyuncu
+	Started: boolean, -- sahip "Başlat"a bastı: geri sayım sürer
+	SentState: string, -- sahibe son gönderilen pencere durumu (aynısını tekrar göndermez)
+	Prompt: ProximityPrompt?, -- "Katıl" istemi: sadece oda açıkken görünür
 	Label: TextLabel?,
 	Queue: { Player }, -- giriş sırasına göre
 	State: PortalState,
@@ -59,6 +67,8 @@ local portals: { Portal } = {}
 local portalOf: { [Player]: Portal } = {} -- teleport bekleyen oyuncular dahil
 local warnedAt: { [Player]: Portal } = {} -- kilitli portal uyarısı bu portal için gönderildi
 local armed: { [Player]: Portal } = {} -- bu portalda "Katıl"a bastı (alandan çıkınca düşer)
+local pendingDifficulty: { [Player]: string } = {} -- rehber: boş odaya gönderilen oyuncunun açacağı zorluk
+local windowOwner: { [Player]: Portal } = {} -- penceresi açık olan oda sahibi
 local accumulator = 0
 
 -- Portal yazısı her oyuncunun dilinde istemcide çizilir: etikete anahtar ("TextKey") ve argümanlar
@@ -80,7 +90,7 @@ local function setText(portal: Portal, key: string, ...: any)
 end
 
 -- Portalın "Katıl" istemi. Yazısını istemci kendi dilinde yazar (LanguageController: ActionKey/ObjectKey).
-local function buildPrompt(root: BasePart, config: Types.LobbyPortal): ProximityPrompt
+local function buildPrompt(root: BasePart): ProximityPrompt
 	local prompt = root:FindFirstChildOfClass("ProximityPrompt")
 	if prompt == nil then
 		prompt = Instance.new("ProximityPrompt")
@@ -92,10 +102,9 @@ local function buildPrompt(root: BasePart, config: Types.LobbyPortal): Proximity
 	p.MaxActivationDistance = SETTINGS.PortalRadius + 4
 	p.HoldDuration = SETTINGS.PortalPromptHold
 	p.ActionText = Text.GetIn("en", "UI.Lobby.PortalJoin")
-	local difficultyKey = (Difficulty.Get(config.Difficulty) :: Types.DifficultyMode).NameKey
-	p.ObjectText = Text.GetIn("en", difficultyKey)
+	p.ObjectText = Text.GetIn("en", "UI.Lobby.Room")
 	p:SetAttribute("ActionKey", "UI.Lobby.PortalJoin")
-	p:SetAttribute("ObjectKey", difficultyKey)
+	p:SetAttribute("ObjectKey", "UI.Lobby.Room")
 	return p
 end
 
@@ -195,11 +204,76 @@ local function release(portal: Portal)
 	end
 	table.clear(portal.Queue)
 	portal.State = "Idle"
+	portal.Started = false
+end
+
+-- Bir oyuncu listesinin hepsinin bitirdiği modlar (profil yüklenmemişse boş liste).
+local function clearedOf(players: { Player }): { { string } }
+	local lists = {}
+	for _, member in players do
+		local data = DataService:GetData(member)
+		table.insert(lists, if data then data.ClearedDifficulties else {})
+	end
+	return lists
+end
+
+local function setDifficulty(portal: Portal, id: string)
+	portal.Difficulty = id
+	portal.DifficultyName = (Difficulty.Get(id) :: Types.DifficultyMode).NameKey
+end
+
+-- Oda sahibinin penceresi: oda, seçili harita ve zorluk, sıradakilerin hepsinin açtığı zorluklar.
+-- Değişmediyse tekrar gönderilmez. Sahip değişince eski sahibin penceresi kapanır.
+local function sendRoomState(portal: Portal)
+	local owner = if portal.State == "Teleporting" then nil else portal.Owner
+	for player, room in windowOwner do
+		if room == portal and player ~= owner then
+			windowOwner[player] = nil
+			Remotes.RoomState:FireClient(player, nil)
+		end
+	end
+	if owner == nil then
+		portal.SentState = ""
+		return
+	end
+	local lists = clearedOf(portal.Queue)
+	local allowed = {}
+	for _, mode in Config.Difficulty.Modes do
+		if Difficulty.Resolve(mode.Id, lists) == mode.Id then
+			table.insert(allowed, mode.Id)
+		end
+	end
+	local state = {
+		Room = portal.Id,
+		Map = portal.Map,
+		Difficulty = portal.Difficulty,
+		Allowed = allowed,
+		Started = portal.Started,
+		Count = #portal.Queue,
+		Max = SETTINGS.MaxPlayers,
+	}
+	local signature = HttpService:JSONEncode(state)
+	if signature == portal.SentState and windowOwner[owner] == portal then
+		return
+	end
+	portal.SentState = signature
+	windowOwner[owner] = portal
+	Remotes.RoomState:FireClient(owner, state)
+end
+
+-- Odanın sahibi olur: zorluk grubun açtığı, istenene en yakın mod; harita oyuncunun lobide seçtiği.
+local function takeRoom(portal: Portal, player: Player)
+	portal.Owner = player
+	portal.Started = false
+	local requested = pendingDifficulty[player] or portal.DefaultDifficulty
+	pendingDifficulty[player] = nil
+	setDifficulty(portal, Difficulty.Resolve(requested, clearedOf(PartyService:GetGroup(player))))
+	portal.Map = MapService:GetSelected(player)
 end
 
 local function teleport(portal: Portal, group: { Player })
-	-- Harita: sıranın ilki (parti lideri ya da ilk giren) seçer.
-	local mapId = if group[1] then MapService:GetSelected(group[1]) else nil
+	-- Harita: oda sahibinin seçtiği.
+	local mapId = portal.Map
 	if RunService:IsStudio() then
 		print(`[Lobby] Studio: teleport yok, run bu sunucuda başlıyor ({#group} oyuncu, {portal.Id}, {mapId})`)
 		MatchService:BeginLocalRun(group, portal.Difficulty, mapId)
@@ -267,7 +341,12 @@ local function updatePortal(portal: Portal, now: number)
 			if not here and armed[player] == portal then
 				armed[player] = nil
 			end
-			local pressed = not SETTINGS.PortalPrompt or armed[player] == portal
+			-- Boş odaya girmek için tuş gerekmez (giren sahip olur); dolu odaya "Katıl"a basılır.
+			local empty = #queue == 0
+			local pressed = empty or not SETTINGS.PortalPrompt or armed[player] == portal
+			if here and pressed and empty then
+				takeRoom(portal, player)
+			end
 			local allowed = here and pressed and canEnter(portal, group)
 			if here and pressed and not allowed then
 				warnLocked(portal, player, group)
@@ -290,10 +369,47 @@ local function updatePortal(portal: Portal, now: number)
 		end
 	end
 
+	-- Sahip: sırada değilse (çıktı) sıradaki ilk lider/tek oyuncu; sıra boşsa oda sıfırlanır.
+	local owner = portal.Owner
+	if owner == nil or not table.find(portal.Queue, owner) then
+		owner = nil
+		for _, player in portal.Queue do
+			if PartyService:IsLeaderOrSolo(player) then
+				owner = player
+				break
+			end
+		end
+		portal.Owner = owner
+		if owner == nil then
+			portal.Started = false
+			if portal.Difficulty ~= portal.DefaultDifficulty then
+				setDifficulty(portal, portal.DefaultDifficulty)
+			end
+		end
+	end
+	sendRoomState(portal)
+	local prompt = portal.Prompt
+	if prompt then
+		prompt.Enabled = #portal.Queue > 0 and #portal.Queue < SETTINGS.MaxPlayers
+	end
+
 	local count = #portal.Queue
-	if count < SETTINGS.MinPlayers then
+	if count == 0 then
 		portal.State = "Idle"
-		setText(portal, "UI.Lobby.PortalIdle", count, SETTINGS.MaxPlayers, portal.DifficultyName)
+		setText(portal, "UI.Lobby.RoomIdle")
+		return
+	end
+	if count < SETTINGS.MinPlayers or not portal.Started then
+		portal.State = "Idle"
+		setText(
+			portal,
+			"UI.Lobby.RoomChoosing",
+			if owner then owner.DisplayName else "",
+			count,
+			SETTINGS.MaxPlayers,
+			portal.DifficultyName,
+			Maps.Resolve(portal.Map).NameKey
+		)
 		return
 	end
 	if portal.State == "Idle" then
@@ -305,7 +421,6 @@ local function updatePortal(portal: Portal, now: number)
 	end
 	local remaining = portal.Deadline - now
 	if remaining > 0 then
-		local leader = portal.Queue[1]
 		setText(
 			portal,
 			"UI.Lobby.PortalCountdown",
@@ -313,7 +428,7 @@ local function updatePortal(portal: Portal, now: number)
 			SETTINGS.MaxPlayers,
 			math.ceil(remaining),
 			portal.DifficultyName,
-			Maps.Resolve(if leader then MapService:GetSelected(leader) else nil).NameKey
+			Maps.Resolve(portal.Map).NameKey
 		)
 		return
 	end
@@ -350,14 +465,15 @@ local function quickJoin(player: Player)
 	local group = PartyService:GetGroup(player)
 	local size = #group
 	local best: Portal? = nil
+	-- Önce kalabalık (açılmış) odalar; hiçbiri uymazsa boş bir oda (oyuncu sahibi olur).
 	for _, portal in portals do
+		local empty = #portal.Queue == 0
 		if
 			portal.State ~= "Teleporting"
 			and #portal.Queue + size <= SETTINGS.MaxPlayers
-			and canEnter(portal, group)
+			and (empty or canEnter(portal, group))
 		then
-			-- Eşitlikte sonraki (daha zor) portal: açılmış en zor mod öne çıkar.
-			if best == nil or #portal.Queue >= #(best :: Portal).Queue then
+			if best == nil or #portal.Queue > #(best :: Portal).Queue then
 				best = portal
 			end
 		end
@@ -383,21 +499,82 @@ function LobbyService.SendToPortal(_self: typeof(LobbyService), player: Player, 
 		return false
 	end
 	local group = PartyService:GetGroup(player)
+	-- Önce bu zorlukta açılmış ve yer olan oda, yoksa boş oda (oyuncu bu zorlukla açar).
+	local target: Portal? = nil
 	for _, portal in portals do
 		if
-			portal.Difficulty == difficultyId
-			and portal.State ~= "Teleporting"
+			portal.State ~= "Teleporting"
+			and #portal.Queue > 0
+			and portal.Difficulty == difficultyId
 			and #portal.Queue + #group <= SETTINGS.MaxPlayers
 			and canEnter(portal, group)
 		then
-			armed[player] = portal
-			local spot = portal.Position + Vector3.new(0, 3, 0)
-			SecurityService:AllowTeleport(player, spot)
-			character:PivotTo(CFrame.new(spot))
-			return true
+			target = portal
+			break
 		end
 	end
-	return false
+	if target == nil then
+		for _, portal in portals do
+			if portal.State ~= "Teleporting" and #portal.Queue == 0 then
+				target = portal
+				break
+			end
+		end
+	end
+	local portal = target
+	if portal == nil then
+		return false
+	end
+	armed[player] = portal
+	if #portal.Queue == 0 then
+		pendingDifficulty[player] = difficultyId
+	end
+	local spot = portal.Position + Vector3.new(0, 3, 0)
+	SecurityService:AllowTeleport(player, spot)
+	character:PivotTo(CFrame.new(spot))
+	return true
+end
+
+-- Oda penceresi: sahip harita ve zorluk seçer (sıradakilerin hepsi o zorluğu açmış olmalı).
+local function onRoomSelect(player: Player, roomId: unknown, mapId: unknown, difficultyId: unknown)
+	local portal = windowOwner[player]
+	if
+		portal == nil
+		or portal.Owner ~= player
+		or portal.Id ~= roomId
+		or portal.State == "Teleporting"
+		or type(mapId) ~= "string"
+		or type(difficultyId) ~= "string"
+	then
+		return
+	end
+	local map = Maps.Get(mapId)
+	local mode = Difficulty.Get(difficultyId)
+	if map == nil or mode == nil then
+		return
+	end
+	if Difficulty.Resolve(mode.Id, clearedOf(portal.Queue)) ~= mode.Id then
+		return -- sıradakilerden biri bu zorluğu açmamış
+	end
+	portal.Map = map.Id
+	setDifficulty(portal, mode.Id)
+	sendRoomState(portal)
+end
+
+-- "Başlat" (true) geri sayımı başlatır; "İptal" (false) durdurur.
+local function onRoomStart(player: Player, roomId: unknown, start: unknown)
+	local portal = windowOwner[player]
+	if portal == nil or portal.Owner ~= player or portal.Id ~= roomId or type(start) ~= "boolean" then
+		return
+	end
+	if portal.State == "Teleporting" then
+		return
+	end
+	portal.Started = start
+	if not start then
+		portal.State = "Idle"
+	end
+	sendRoomState(portal)
 end
 
 -- Test ve hata ayıklama için: portal durumları.
@@ -411,6 +588,9 @@ function LobbyService.GetPortals(_self: typeof(LobbyService)): { { [string]: any
 		table.insert(list, {
 			Id = portal.Id,
 			Difficulty = portal.Difficulty,
+			Map = portal.Map,
+			Owner = if portal.Owner then portal.Owner.Name else nil,
+			Started = portal.Started,
 			State = portal.State,
 			Count = #portal.Queue,
 			Players = names,
@@ -440,8 +620,14 @@ function LobbyService:Init()
 		local portal: Portal = {
 			Id = config.Id,
 			Position = config.Position,
+			DefaultDifficulty = config.Difficulty,
 			Difficulty = config.Difficulty,
 			DifficultyName = (Difficulty.Get(config.Difficulty) :: Types.DifficultyMode).NameKey, -- anahtar: istemci çevirir
+			Map = Config.Maps.Default,
+			Owner = nil,
+			Started = false,
+			SentState = "",
+			Prompt = nil,
 			Label = label,
 			Queue = {},
 			State = "Idle",
@@ -451,7 +637,10 @@ function LobbyService:Init()
 		table.insert(portals, portal)
 		if SETTINGS.PortalPrompt then
 			-- ProximityPrompt.Triggered sunucuda gelir (RemoteEvent değil); yine de alan kontrol edilir.
-			buildPrompt(root, config).Triggered:Connect(function(player: Player)
+			local prompt = buildPrompt(root)
+			prompt.Enabled = false
+			portal.Prompt = prompt
+			prompt.Triggered:Connect(function(player: Player)
 				local position = rootPosition(player)
 				if ServerRole.Get() == "Lobby" and position and inside(portal, position) then
 					armed[player] = portal
@@ -467,10 +656,14 @@ function LobbyService:Start()
 	end
 	RunService.Heartbeat:Connect(onHeartbeat)
 	PartyService:SetQuickJoinHandler(quickJoin)
+	SecurityService:Guard(Remotes.RoomSelect, "RoomSelect", onRoomSelect)
+	SecurityService:Guard(Remotes.RoomStart, "RoomStart", onRoomStart)
 	Players.PlayerRemoving:Connect(function(player)
 		local portal = portalOf[player]
 		warnedAt[player] = nil
 		armed[player] = nil
+		pendingDifficulty[player] = nil
+		windowOwner[player] = nil
 		portalOf[player] = nil
 		if portal then
 			local index = table.find(portal.Queue, player)
