@@ -12,6 +12,10 @@
 --            ReviveButton: diriltme taşı varsa "Diril (N taş)", yoksa "Diriltme taşı al" (satın alma
 --            penceresini sunucu açar; alınan taş hemen kullanılır).
 --
+-- Varış: karakter doğunca ya da sunucu onu taşıyınca (karakterin "SwarmArrive" niteliği) ayağının
+-- altındaki zemin akışla yüklenene kadar karakter yerinde sabit tutulur; yoksa telefonda zemin
+-- gelmeden karakter zeminden geçip aşağı (lobiye) düşüyordu.
+--
 -- Değerler sadece gösterilir; hepsi sunucuda hesaplanır.
 local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
@@ -487,6 +491,63 @@ function RunController:Init()
 	updateBoss()
 end
 
-function RunController:Start() end
+local ARRIVE_TIMEOUT = 8 -- sn; zemin bu sürede gelmezse karakter yine de bırakılır
+local ARRIVE_RAY = Vector3.new(0, -24, 0)
+local arriveToken: { [Model]: number } = {}
+local anchoredByUs: { [Model]: boolean } = {}
+
+local function holdUntilGround(character: Model)
+	local root = character:WaitForChild("HumanoidRootPart", 10)
+	if root == nil or not root:IsA("BasePart") or character.Parent == nil then
+		return
+	end
+	local token = (arriveToken[character] or 0) + 1
+	arriveToken[character] = token
+	local target = character:GetAttribute("SwarmArrive")
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = { character }
+	local started = os.clock()
+	while character.Parent and arriveToken[character] == token and os.clock() - started < ARRIVE_TIMEOUT do
+		if typeof(target) == "Vector3" and (root.Position - target).Magnitude > 12 then
+			-- Sunucunun taşıması henüz gelmedi ya da üzerine eski konum yazıldı: hedefe kendimiz geçeriz.
+			root.CFrame = CFrame.new(target) * root.CFrame.Rotation
+		end
+		local origin = root.Position + Vector3.new(0, 3, 0)
+		if workspace:Raycast(origin, ARRIVE_RAY, params) then
+			break
+		end
+		if not anchoredByUs[character] then
+			anchoredByUs[character] = true
+			root.Anchored = true
+		end
+		task.wait(0.1)
+	end
+	-- Sadece en son bekleme bırakır (yeni bir taşıma öncekinin yerine geçmiş olabilir).
+	if arriveToken[character] == token and anchoredByUs[character] then
+		anchoredByUs[character] = nil
+		root.Anchored = false
+		root.AssemblyLinearVelocity = Vector3.zero
+	end
+end
+
+function RunController:Start()
+	local function onCharacter(character: Model)
+		task.spawn(holdUntilGround, character)
+		character:GetAttributeChangedSignal("SwarmArrive"):Connect(function()
+			task.spawn(holdUntilGround, character)
+		end)
+		character.AncestryChanged:Connect(function()
+			if character.Parent == nil then
+				arriveToken[character] = nil
+				anchoredByUs[character] = nil
+			end
+		end)
+	end
+	if localPlayer.Character then
+		onCharacter(localPlayer.Character)
+	end
+	localPlayer.CharacterAdded:Connect(onCharacter)
+end
 
 return RunController

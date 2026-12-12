@@ -417,6 +417,8 @@ export type LobbySettings = {
 	ResultScreenTime: number, -- run sunucusu: run bitince sonuç ekranı bu kadar sn kalır, sonra lobiye dönülür
 	ReviveShieldTime: number, -- sn; dirilen oyuncu bu süre hasar almaz (ForceField)
 	SpawnShieldTime: number, -- sn; arenaya konan oyuncu bu süre hasar almaz (harita yüklenirken)
+	-- stud; run'da oyuncu doğma noktasının bu kadar altına düşerse (zeminden geçti) arenaya geri konur
+	FallRecoverDepth: number,
 	ReviveWindow: number, -- sn; herkes düşünce yenilgiden önce diriltme için beklenen süre (0 = hemen biter)
 	RunSpawnName: string, -- run başında oyuncuların konduğu haritadaki parça (Kişi 3 ile sözleşme)
 }
