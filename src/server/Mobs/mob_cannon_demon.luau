@@ -1,9 +1,10 @@
 --!strict
--- F1-7 Cannon Demon: en yakın oyuncuyla MinRange-PreferredRange arasında mesafe korur, FireInterval saniyede
--- bir ona yavaş bir top atar (EnemyProjectiles). Sayılar Config'teki Params'ta.
+-- F1-7 Cannon Demon: en yakın oyuncuya FireRange mesafesinde kalmaya çalışır (Core/RangedMovement), FireInterval
+-- saniyede bir ona bir top atar (EnemyProjectiles). Sayılar Config'teki Params'ta.
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local Behaviors = require(ServerScriptService.Server.Core.Behaviors)
+local RangedMovement = require(ServerScriptService.Server.Core.RangedMovement)
 
 return Behaviors.mob({
 	Id = "mob_cannon_demon",
@@ -37,13 +38,7 @@ return Behaviors.mob({
 			return
 		end
 		local dir = flat / distance
-		-- Mesafe koru: uzaksa yaklaş, çok yakınsa geri çekil (yarı hızla), arada dur.
-		if distance > params.PreferredRange then
-			local step = math.min(config.MoveSpeed * dt, distance - params.PreferredRange)
-			mob.Position += dir * step
-		elseif distance < params.MinRange then
-			mob.Position -= dir * (config.MoveSpeed * 0.5 * dt)
-		end
+		RangedMovement.Step(mob, dir, distance, params.FireRange, config.MoveSpeed, dt)
 
 		if now >= state.NextShot and distance <= params.FireRange then
 			state.NextShot = now + params.FireInterval

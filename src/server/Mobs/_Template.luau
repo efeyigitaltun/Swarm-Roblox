@@ -1,5 +1,6 @@
 --!strict
 -- ŞABLON: mob davranışı (isteğe bağlı). Sadece düz kovalamadan farklı davranan moblar için.
+-- Mermi atan moblar mesafeyi Core/RangedMovement ile korur (en uzak atış mesafesinde kalır; örnek: mob_cannon_demon).
 -- Kopyalayın, adını mob'un ID'si yapın (mob_xxx.luau). Tam örnek: mob_dasher.luau
 local ServerScriptService = game:GetService("ServerScriptService")
 
