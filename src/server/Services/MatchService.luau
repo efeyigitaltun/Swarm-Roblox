@@ -35,6 +35,7 @@ local HttpService = game:GetService("HttpService")
 local TeleportService = game:GetService("TeleportService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local Text = require(ReplicatedStorage.Shared.Localization.Text)
 local Chests = require(ReplicatedStorage.Shared.Progression.Chests)
 local Difficulty = require(ReplicatedStorage.Shared.Progression.Difficulty)
 local Maps = require(ReplicatedStorage.Shared.Progression.Maps)
@@ -176,12 +177,17 @@ local function resolveMap(): string?
 	return requested
 end
 
+local setSpawns: (run: boolean) -> () -- aşağıda tanımlı
+local mapReady = false -- bu run sunucusunda harita etkinleşti
+
 -- Haritayı Workspace'e koyar, doğma noktalarını motora verir.
 local function activateMap()
+	mapReady = true
 	map = MapService:Activate(resolveMap())
 	WAVES = Config.Waves[map.WaveSet].Waves
 	SwarmService:SetSpawnPoints(MapService:GetMobSpawns(), MapService:GetBossSpawn())
 	SwarmService:SetMobArea(MapService:GetMobArea())
+	setSpawns(true)
 end
 
 -- Bu run'ın zorluğu: istenen mod, herkesin profilinde açık değilse açık olan en yakın kolay mod.
@@ -240,7 +246,9 @@ end
 -- Oyuncuyu arenaya koyar; oyuncular yan yana dizilir. Harita yoksa eski yer (dünya merkezi).
 -- StreamingEnabled: önce hedefin çevresi oyuncuya yüklenir (yoksa telefonda zemin gelmeden
 -- karakter yerinde donar), oyuncu da kısa süre hasar almaz.
-local function moveToArena(player: Player, index: number)
+local recovering: { [Player]: boolean } = {} -- arenaya konuyor (düşme kontrolü bu sırada bakmaz)
+
+local function placeInArena(player: Player, index: number)
 	local character = player.Character
 	if character == nil then
 		return
@@ -262,6 +270,74 @@ local function moveToArena(player: Player, index: number)
 	current:SetAttribute("SwarmPlaced", true)
 	SecurityService:AllowTeleport(player, target.Position)
 	current:PivotTo(target)
+	-- İstemci (RunController) zemin yüklenene kadar karakteri sabit tutar: zeminden geçip düşmesin.
+	current:SetAttribute("SwarmArrive", nil) -- aynı hedef tekrar yazılınca da istemci haber alsın
+	current:SetAttribute("SwarmArrive", target.Position)
+end
+
+local function moveToArena(player: Player, index: number)
+	if recovering[player] then
+		return
+	end
+	recovering[player] = true
+	local ok, err = pcall(placeInArena, player, index)
+	recovering[player] = nil
+	if not ok then
+		warn(`[Match] {player.Name} arenaya konamadı: {err}`)
+	end
+end
+
+-- Doğma noktaları: run sunucusunda sadece haritanın PlayerSpawn'ı açık (Roblox karakteri doğrudan
+-- arenada, akışla yüklenmiş zeminde doğurur); lobide o kapalı, diğerleri açık. Önceden run'da
+-- karakter 600 stud aşağıdaki lobi doğma noktasında doğuyor, sonra yukarı taşınıyordu.
+function setSpawns(run: boolean)
+	local runSpawn = findRunSpawn()
+	for _, object in workspace:GetDescendants() do
+		if object:IsA("SpawnLocation") then
+			object.Enabled = if run then object == runSpawn else object ~= runSpawn
+		end
+	end
+	if run and runSpawn and not runSpawn:IsA("SpawnLocation") then
+		warn(`[Match] {runSpawn:GetFullName()} SpawnLocation değil; oyuncular lobi doğma noktasından taşınır`)
+		for _, object in workspace:GetDescendants() do
+			if object:IsA("SpawnLocation") then
+				object.Enabled = true
+			end
+		end
+	end
+end
+
+-- Run'da zeminden geçip düşen oyuncu arenaya geri konur (son güvenlik ağı).
+local fallCheckAt = 0
+local function recoverFallen()
+	local now = os.clock()
+	if now < fallCheckAt then
+		return
+	end
+	fallCheckAt = now + 0.5
+	local spawnPart = findRunSpawn()
+	if spawnPart == nil then
+		return
+	end
+	local floor = spawnPart.Position.Y - SETTINGS.FallRecoverDepth
+	for i, player in Players:GetPlayers() do
+		local character = player.Character
+		local root = character and character:FindFirstChild("HumanoidRootPart")
+		if
+			root
+			and root:IsA("BasePart")
+			and root.Position.Y < floor
+			and not recovering[player]
+			and not reviving[player]
+			and not leaving[player]
+			and player:GetAttribute("OutOfRun") ~= true
+		then
+			warn(
+				`[Match] {player.Name} haritanın altına düştü (y {math.floor(root.Position.Y)}), arenaya alınıyor`
+			)
+			task.spawn(moveToArena, player, i)
+		end
+	end
 end
 
 -- Run sürerken kodun yerleştirmediği karakter (ör. run başlarken Roblox'un otomatik yüklediği
@@ -287,7 +363,12 @@ local function watchSpawn(player: Player)
 	end)
 end
 
+local exitPrompt: ProximityPrompt? = nil -- çıkış portalının "Çık" istemi (E)
+
 local function hidePortal()
+	if exitPrompt then
+		exitPrompt.Enabled = false
+	end
 	local current = portal
 	if current then
 		if current.Name == ENDLESS.PortalName and current:GetAttribute("SwarmPlaceholder") == nil then
@@ -412,6 +493,8 @@ local function returnToLobby()
 	if RunService:IsStudio() then
 		print("[Match] Studio: teleport yok, sunucu lobiye dönüyor")
 		Players.CharacterAutoLoads = true
+		mapReady = false
+		setSpawns(false)
 		ServerRole.Set("Lobby")
 		for _, player in players do
 			task.spawn(function()
@@ -668,7 +751,7 @@ end
 
 -- Çıkış portalı: haritada ExitPortal varsa o görünür olur; yoksa arenanın doğma noktasına göre bir
 -- yer tutucu (run başına bir kez yaratılır, sonra yeniden kullanılır).
-local function openPortal()
+local function placePortal()
 	local found = workspace:FindFirstChild(ENDLESS.PortalName, true)
 	if found and found:IsA("BasePart") and found:GetAttribute("SwarmPlaceholder") == nil then
 		if portal ~= found then
@@ -705,6 +788,39 @@ local function openPortal()
 	local part = current :: BasePart
 	part.CFrame = CFrame.new(base + ENDLESS.PortalOffset + Vector3.new(0, 0.3, 0)) * CFrame.Angles(0, 0, math.pi / 2)
 	part.Parent = workspace
+end
+
+local onExitPrompt: (player: Player) -> () -- aşağıda tanımlı (escape'i kullanır)
+
+-- Portal açılır ve "Çık" istemi (E) görünür. Değmek çıkarmaz: oyuncu yanına gelip basar.
+local function openPortal()
+	placePortal()
+	local current = portal
+	if current == nil then
+		return
+	end
+	local prompt = exitPrompt
+	if prompt == nil or prompt.Parent ~= current then
+		if prompt then
+			prompt:Destroy()
+		end
+		local created = Instance.new("ProximityPrompt")
+		created.Name = "ExitPrompt"
+		created.RequiresLineOfSight = false
+		created.MaxActivationDistance = ENDLESS.PortalRadius + 4
+		created.HoldDuration = ENDLESS.PortalPromptHold
+		created.ActionText = Text.GetIn("en", "UI.Endless.PortalLeave")
+		created.ObjectText = Text.GetIn("en", "UI.Endless.PortalName")
+		created:SetAttribute("ActionKey", "UI.Endless.PortalLeave")
+		created:SetAttribute("ObjectKey", "UI.Endless.PortalName")
+		created.Triggered:Connect(function(player)
+			onExitPrompt(player)
+		end)
+		created.Parent = current
+		exitPrompt = created
+		prompt = created
+	end
+	(prompt :: ProximityPrompt).Enabled = true
 end
 
 local function applyEndlessWave()
@@ -792,19 +908,21 @@ local function stepEndless()
 		end
 		applyEndlessWave()
 	end
+end
+
+-- "Çık"a basıldı (ProximityPrompt.Triggered sunucuda gelir); yine de durum ve mesafe kontrol edilir.
+function onExitPrompt(player: Player)
 	local current = portal
-	if current == nil then
+	if not endless or ended or current == nil or finished[player] then
 		return
 	end
-	local center = current.Position
-	for _, player in Players:GetPlayers() do
-		local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
-		if root and root:IsA("BasePart") and not finished[player] then
-			local offset = root.Position - center
-			if Vector2.new(offset.X, offset.Z).Magnitude <= ENDLESS.PortalRadius and math.abs(offset.Y) < 12 then
-				escape(player)
-			end
-		end
+	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+	if root == nil or not root:IsA("BasePart") then
+		return
+	end
+	local offset = root.Position - current.Position
+	if Vector2.new(offset.X, offset.Z).Magnitude <= ENDLESS.PortalRadius + 8 and math.abs(offset.Y) < 16 then
+		escape(player)
 	end
 end
 
@@ -944,11 +1062,27 @@ local function onPlayersChanged()
 	end
 end
 
+-- Run sunucusuna gelen oyuncu: karakter otomatik yüklenmez. Önce harita (TeleportData.Map) etkinleşir
+-- ve doğma noktası arenaya geçer, sonra karakter doğrudan arenada doğar.
+local function admit(player: Player)
+	if player.Character or player.Parent == nil then
+		return
+	end
+	if not mapReady then
+		activateMap()
+	end
+	player:LoadCharacter()
+end
+
 local function activate()
 	if active then
 		return
 	end
 	active = true
+	Players.CharacterAutoLoads = false
+	for _, player in Players:GetPlayers() do
+		task.spawn(admit, player)
+	end
 	onPlayersChanged()
 end
 
@@ -1154,12 +1288,20 @@ function MatchService:Start()
 	Players.PlayerAdded:Connect(onPlayersChanged)
 	-- Run sürerken (yeniden) katılan oyuncunun karakteri otomatik yüklenmez: elle yükle.
 	Players.PlayerAdded:Connect(function(player)
-		if active and SwarmService.Running and not Players.CharacterAutoLoads then
+		if not active then
+			return
+		end
+		if SwarmService.Running then
 			player:LoadCharacter()
 			moveToArena(player, #Players:GetPlayers())
+		else
+			admit(player)
 		end
 	end)
 	RunService.Heartbeat:Connect(function()
+		if active then
+			recoverFallen()
+		end
 		if SwarmService.Running and not ended then
 			creditRounds()
 			if endless then
@@ -1177,6 +1319,7 @@ function MatchService:Start()
 		leaving[player] = nil
 		unlockedFor[player] = nil
 		reviving[player] = nil
+		recovering[player] = nil
 		runFunnelStep[player] = nil
 		task.defer(onPlayersChanged)
 		task.defer(checkDefeat)

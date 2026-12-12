@@ -27,6 +27,7 @@ local settings: Types.LobbySettings = {
 	ResultScreenTime = 10,
 	ReviveShieldTime = 3,
 	SpawnShieldTime = 6, -- run başında arenaya konan oyuncu (telefonda harita yüklenirken takılıp ölmesin)
+	FallRecoverDepth = 40, -- run'da doğma noktasının bu kadar altına düşen oyuncu arenaya geri konur
 	-- Herkes düşünce run hemen bitmez: bu kadar sn içinde biri dirilirse devam eder (tek kişilik run'da da).
 	ReviveWindow = 8,
 	-- Run arenası: haritadaki bu adlı parça (ör. Workspace.Map.EndlessKeep.Spawns.PlayerSpawn). Run başında
