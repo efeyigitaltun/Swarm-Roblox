@@ -13,7 +13,7 @@ local settings: Types.LobbySettings = {
 		{ Id = "portal_4", Position = Vector3.new(30, 0, -30), Difficulty = "Insane" },
 	},
 	PortalRadius = 7,
-	PortalPrompt = true, -- portala girmek için etkileşim tuşu (PC: E, telefon: dokun); false = alana girmek yeter
+	PortalPrompt = false, -- true: dolu odaya girmek için etkileşim tuşu (PC: E, telefon: dokun); false = alana girmek yeter
 	PortalPromptHold = 0,
 	MaxPlayers = 4,
 	MinPlayers = 1,
