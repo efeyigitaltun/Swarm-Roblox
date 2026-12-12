@@ -25,7 +25,8 @@ local settings: Types.EndlessSettings = {
 	-- PortalOffset'te yer tutucu portal çizilir.
 	PortalName = "ExitPortal",
 	PortalOffset = Vector3.new(0, 0, -40),
-	PortalRadius = 7, -- sn değil stud: oyuncu bu mesafeye girince çıkar
+	PortalRadius = 7, -- stud: portalın yarıçapı; "Çık" istemi bu mesafenin biraz dışından görünür
+	PortalPromptHold = 0, -- portalın yanına gelince "Çık"a (E) basınca çıkar; değmek yetmez
 }
 
 return settings

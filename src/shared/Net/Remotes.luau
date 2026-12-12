@@ -37,6 +37,9 @@ local DEFINITIONS: { [string]: "RemoteEvent" | "UnreliableRemoteEvent" } = {
 	AchievementRequest = "RemoteEvent", -- istemci -> sunucu: ("Claim", başarım ID'si)
 	AchievementState = "RemoteEvent", -- sunucu -> istemci: sayaçlar, alınan başarımlar, Soul dex
 	MapSelect = "RemoteEvent", -- istemci -> sunucu: (harita ID'si) lobide run haritasını seç
+	RoomState = "RemoteEvent", -- sunucu -> istemci: oda sahibinin penceresi { Room, Map, Difficulty, Allowed, Started, Count, Max } (nil = kapat)
+	RoomSelect = "RemoteEvent", -- istemci -> sunucu: (oda ID'si, harita ID'si, zorluk ID'si) oda sahibi seçer
+	RoomStart = "RemoteEvent", -- istemci -> sunucu: (oda ID'si, true = Başlat | false = İptal)
 	ReturnToLobby = "RemoteEvent", -- istemci -> sunucu: run sonu ekranında "Lobiye dön" (beklemeden)
 	ClientErrors = "RemoteEvent", -- istemci -> sunucu: { { Message, Source } } istemci hataları (toplu, seyrek)
 	ErrorLogRequest = "RemoteEvent", -- istemci -> sunucu: hata özeti iste (sadece test edenler)
@@ -99,6 +102,9 @@ return {
 	AchievementRequest = get("AchievementRequest") :: RemoteEvent,
 	AchievementState = get("AchievementState") :: RemoteEvent,
 	MapSelect = get("MapSelect") :: RemoteEvent,
+	RoomState = get("RoomState") :: RemoteEvent,
+	RoomSelect = get("RoomSelect") :: RemoteEvent,
+	RoomStart = get("RoomStart") :: RemoteEvent,
 	ReturnToLobby = get("ReturnToLobby") :: RemoteEvent,
 	ClientErrors = get("ClientErrors") :: RemoteEvent,
 	ErrorLogRequest = get("ErrorLogRequest") :: RemoteEvent,

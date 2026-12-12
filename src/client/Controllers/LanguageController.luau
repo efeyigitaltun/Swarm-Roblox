@@ -115,6 +115,12 @@ function LanguageController:Init()
 			renderPrompt(prompt)
 		end
 	end)
+	-- Lobinin dışındaki istemler (Endless Night çıkış portalı "Çık"): sadece ProximityPrompt'lara bakılır.
+	workspace.DescendantAdded:Connect(function(object)
+		if object:IsA("ProximityPrompt") and object:GetAttribute("ActionKey") ~= nil then
+			watchPrompt(object)
+		end
+	end)
 	task.spawn(function()
 		local lobby = workspace:WaitForChild("Lobby", 30)
 		if lobby then
