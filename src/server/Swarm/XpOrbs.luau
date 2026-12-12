@@ -139,6 +139,32 @@ function XpOrbs.Collect(
 	end
 end
 
+-- Yerdeki tüm orb'ları toplar (boss gelişi): her orb en yakın oyuncuya gider.
+function XpOrbs.CollectAll(self: XpOrbs, players: { Player }, positions: { [Player]: Vector3 }, onCollect: CollectFn)
+	while self.ActiveCount > 0 do
+		local orb = self.Active[self.ActiveCount]
+		local best: Player? = nil
+		local bestSq = math.huge
+		for _, player in players do
+			local pos = positions[player]
+			if pos then
+				local dx, dz = orb.Position.X - pos.X, orb.Position.Z - pos.Z
+				local sq = dx * dx + dz * dz
+				if sq < bestSq then
+					best, bestSq = player, sq
+				end
+			end
+		end
+		if best == nil then
+			return
+		end
+		onCollect(orb, best)
+		reserve(self, OrbProtocol.COLLECT_SIZE)
+		self.Offset = OrbProtocol.WriteCollect(self.Work, self.Offset, orb.Id, best.UserId)
+		release(self, orb)
+	end
+end
+
 function XpOrbs.Clear(self: XpOrbs)
 	while self.ActiveCount > 0 do
 		release(self, self.Active[self.ActiveCount])
