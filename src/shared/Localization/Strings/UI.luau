@@ -190,6 +190,8 @@ return {
 	["UI.Run.Fallen"] = "The night took you",
 	["UI.Run.Endless"] = "Endless Night: wave {0}, reward x{1}",
 	["UI.Hud.Endless"] = "Night {0} · x{1} · checkpoint in {2}",
+	["UI.Endless.PortalLeave"] = "Leave",
+	["UI.Endless.PortalName"] = "Exit portal",
 	["UI.Notice.EndlessStart"] = "Endless Night begins! The exit portal is open",
 	["UI.Notice.EndlessCheckpoint"] = "Checkpoint: wave {0} cleared! Reward x{1}",
 	["UI.Daily.Open"] = "Daily",

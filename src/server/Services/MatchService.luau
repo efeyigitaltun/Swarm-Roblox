@@ -35,6 +35,7 @@ local HttpService = game:GetService("HttpService")
 local TeleportService = game:GetService("TeleportService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local Text = require(ReplicatedStorage.Shared.Localization.Text)
 local Chests = require(ReplicatedStorage.Shared.Progression.Chests)
 local Difficulty = require(ReplicatedStorage.Shared.Progression.Difficulty)
 local Maps = require(ReplicatedStorage.Shared.Progression.Maps)
@@ -362,7 +363,12 @@ local function watchSpawn(player: Player)
 	end)
 end
 
+local exitPrompt: ProximityPrompt? = nil -- çıkış portalının "Çık" istemi (E)
+
 local function hidePortal()
+	if exitPrompt then
+		exitPrompt.Enabled = false
+	end
 	local current = portal
 	if current then
 		if current.Name == ENDLESS.PortalName and current:GetAttribute("SwarmPlaceholder") == nil then
@@ -745,7 +751,7 @@ end
 
 -- Çıkış portalı: haritada ExitPortal varsa o görünür olur; yoksa arenanın doğma noktasına göre bir
 -- yer tutucu (run başına bir kez yaratılır, sonra yeniden kullanılır).
-local function openPortal()
+local function placePortal()
 	local found = workspace:FindFirstChild(ENDLESS.PortalName, true)
 	if found and found:IsA("BasePart") and found:GetAttribute("SwarmPlaceholder") == nil then
 		if portal ~= found then
@@ -782,6 +788,39 @@ local function openPortal()
 	local part = current :: BasePart
 	part.CFrame = CFrame.new(base + ENDLESS.PortalOffset + Vector3.new(0, 0.3, 0)) * CFrame.Angles(0, 0, math.pi / 2)
 	part.Parent = workspace
+end
+
+local onExitPrompt: (player: Player) -> () -- aşağıda tanımlı (escape'i kullanır)
+
+-- Portal açılır ve "Çık" istemi (E) görünür. Değmek çıkarmaz: oyuncu yanına gelip basar.
+local function openPortal()
+	placePortal()
+	local current = portal
+	if current == nil then
+		return
+	end
+	local prompt = exitPrompt
+	if prompt == nil or prompt.Parent ~= current then
+		if prompt then
+			prompt:Destroy()
+		end
+		local created = Instance.new("ProximityPrompt")
+		created.Name = "ExitPrompt"
+		created.RequiresLineOfSight = false
+		created.MaxActivationDistance = ENDLESS.PortalRadius + 4
+		created.HoldDuration = ENDLESS.PortalPromptHold
+		created.ActionText = Text.GetIn("en", "UI.Endless.PortalLeave")
+		created.ObjectText = Text.GetIn("en", "UI.Endless.PortalName")
+		created:SetAttribute("ActionKey", "UI.Endless.PortalLeave")
+		created:SetAttribute("ObjectKey", "UI.Endless.PortalName")
+		created.Triggered:Connect(function(player)
+			onExitPrompt(player)
+		end)
+		created.Parent = current
+		exitPrompt = created
+		prompt = created
+	end
+	(prompt :: ProximityPrompt).Enabled = true
 end
 
 local function applyEndlessWave()
@@ -869,19 +908,21 @@ local function stepEndless()
 		end
 		applyEndlessWave()
 	end
+end
+
+-- "Çık"a basıldı (ProximityPrompt.Triggered sunucuda gelir); yine de durum ve mesafe kontrol edilir.
+function onExitPrompt(player: Player)
 	local current = portal
-	if current == nil then
+	if not endless or ended or current == nil or finished[player] then
 		return
 	end
-	local center = current.Position
-	for _, player in Players:GetPlayers() do
-		local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
-		if root and root:IsA("BasePart") and not finished[player] then
-			local offset = root.Position - center
-			if Vector2.new(offset.X, offset.Z).Magnitude <= ENDLESS.PortalRadius and math.abs(offset.Y) < 12 then
-				escape(player)
-			end
-		end
+	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+	if root == nil or not root:IsA("BasePart") then
+		return
+	end
+	local offset = root.Position - current.Position
+	if Vector2.new(offset.X, offset.Z).Magnitude <= ENDLESS.PortalRadius + 8 and math.abs(offset.Y) < 16 then
+		escape(player)
 	end
 end
 

@@ -190,6 +190,8 @@ return {
 	["UI.Run.Fallen"] = "Gece seni aldı",
 	["UI.Run.Endless"] = "Sonsuz Gece: dalga {0}, ödül x{1}",
 	["UI.Hud.Endless"] = "Gece {0} · x{1} · kontrol noktasına {2}",
+	["UI.Endless.PortalLeave"] = "Çık",
+	["UI.Endless.PortalName"] = "Çıkış portalı",
 	["UI.Notice.EndlessStart"] = "Sonsuz Gece başladı! Çıkış portalı açık",
 	["UI.Notice.EndlessCheckpoint"] = "Kontrol noktası: {0}. dalga geçildi! Ödül x{1}",
 	["UI.Daily.Open"] = "Günlük",

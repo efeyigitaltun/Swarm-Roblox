@@ -294,6 +294,7 @@ export type EndlessSettings = {
 	PortalName: string,
 	PortalOffset: Vector3,
 	PortalRadius: number,
+	PortalPromptHold: number, -- sn; çıkış portalında "Çık"a (E) basılı tutma süresi (0 = tek basış)
 }
 
 -- Run haritaları (Config/Maps). Harita modeli (Kişi 3) Workspace'te ya da ServerStorage.Maps'te
