@@ -14,7 +14,15 @@ local config: Types.WeaponConfig = {
 	IsEvolution = true,
 	MaxLevel = 1,
 	Levels = {
-		{ Damage = 19, Cooldown = 0.9, Projectiles = 9, Range = 56, Pierce = 1, ProjectileSpeed = 115 },
+		{
+			Damage = 19,
+			Cooldown = 0.9,
+			Projectiles = 9,
+			Range = 56,
+			Pierce = 1,
+			ProjectileSpeed = 115,
+			BossHitLimit = 4, -- bir atışta aynı bossa en fazla bu kadar kunai hasar verir (sürüyü etkilemez)
+		},
 	},
 }
 

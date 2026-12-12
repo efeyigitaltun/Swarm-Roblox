@@ -2,6 +2,7 @@
 -- Kunai evosu: oyuncunun etrafına her yöne kunai yağdırır. Kunailerden FOCUS tanesi, evosuz Kunai gibi en yakın
 -- düşmana dar bir yelpazeyle gider (tek hedefte evosuz Kunai'den zayıf kalmasın diye); kalanı çevreye dağılır.
 -- Toplam kunai sayısı = Projectiles (+ ProjectileCount statı). Yakında düşman yoksa hepsi çevreye dağılır.
+-- Bir atışta aynı bossa en fazla BossHitLimit kunai hasar verir: bossun dibinde çevreye atılanlar da isabet ediyor.
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local WeaponBase = require(ServerScriptService.Server.Core.WeaponBase)
@@ -21,6 +22,8 @@ return WeaponBase.define({
 		local damage = level.Damage -- taban hasar; Damage statı ve krit vuruşta DealDamage'de
 		local offset = ctx.Now() -- hedef yoksa yelpaze her atışta biraz döner
 
+		local volleyHits = {} -- bu atıştaki kunailerin ortak boss sayacı
+
 		local function throw(angle: number)
 			ctx.SpawnProjectile({
 				Origin = origin,
@@ -31,6 +34,8 @@ return WeaponBase.define({
 				Damage = damage,
 				HitRadius = HIT_RADIUS,
 				VisualId = "Kunai",
+				BossHitLimit = level.BossHitLimit,
+				VolleyHits = volleyHits,
 			}, weapon.Source)
 		end
 

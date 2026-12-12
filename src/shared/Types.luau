@@ -67,6 +67,7 @@ export type WeaponLevel = {
 	BounceDamageMultiplier: number?, -- her sekmede hasar bununla çarpılır (yoksa 1 = azalmaz)
 	Duration: number?, -- merminin en uzun ömrü (sn)
 	MaxActive: number?, -- Duration'lı silahlarda aynı anda en fazla kaç atış uçabilir (yoksa 1)
+	BossHitLimit: number?, -- bir atıştaki mermilerden aynı bossa en fazla kaçı hasar verir (yoksa sınırsız)
 }
 
 export type WeaponConfig = {
@@ -686,6 +687,8 @@ export type ProjectileSpec = {
 	Bounces: number?, -- delme hakkı bitince en yakın vurulmamış moba kaç kez seker (math.huge = süre dolana kadar)
 	BounceRange: number?, -- sekme hedefi arama yarıçapı (stud); sekmeden sonraki uçuş menzili de bu
 	BounceDamageMultiplier: number?, -- her sekmede hasar bununla çarpılır (0.85 = sekme başı %15 düşüş; yoksa 1)
+	BossHitLimit: number?, -- aynı atıştan aynı bossa en fazla kaç mermi hasar verir (VolleyHits ile birlikte)
+	VolleyHits: { [number]: number }?, -- aynı atıştaki mermilerin paylaştığı sayaç: boss Uid -> vuruş
 	Lifetime: number?, -- saniye; dolunca mermi biter (yoksa sadece menzil bitirir)
 }
 
