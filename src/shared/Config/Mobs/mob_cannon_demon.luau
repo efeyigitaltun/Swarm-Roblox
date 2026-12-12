@@ -1,6 +1,6 @@
 --!strict
--- F1-7 Cannon Demon: menzilli. Oyuncuyla MinRange-PreferredRange arasında mesafe korur (çok yakınsa geri
--- çekilir), FireInterval saniyede bir oyuncuya yavaş bir top atar. Davranış: src/server/Mobs/mob_cannon_demon.luau
+-- F1-7 Cannon Demon: menzilli. Hep en uzak atış mesafesinde (FireRange) kalmaya çalışır: oyuncu yaklaşırsa geri
+-- çekilir, uzaklaşırsa takip eder. FireInterval saniyede bir top atar. Davranış: src/server/Mobs/mob_cannon_demon.luau
 -- Değerler başlangıç değeridir, dengeyi Kişi 2 ayarlar.
 local Types = require(script.Parent.Parent.Parent.Types)
 
@@ -14,11 +14,9 @@ local config: Types.MobConfig = {
 	XpDrop = 3,
 	GoldDrop = 1,
 	Params = {
-		PreferredRange = 22, -- bu mesafeden uzaksa yaklaşır (stud)
-		MinRange = 14, -- bundan yakınsa geri çekilir (stud)
-		FireRange = 30, -- oyuncu bu mesafedeyse ateş eder (stud)
+		FireRange = 30, -- en uzak atış mesafesi; mob bu mesafeyi korumaya çalışır (stud)
 		FireInterval = 3, -- iki atış arası (sn)
-		BallSpeed = 22, -- top hızı (stud/sn); oyuncudan (16) hızlı, yana adım atarak kaçılır
+		BallSpeed = 25, -- top hızı (stud/sn); oyuncudan (16) hızlı, yana adım atarak kaçılır
 		BallRange = 40, -- topun gidebileceği en uzak mesafe (stud)
 		BallDamage = 10,
 		BallRadius = 1.5, -- topun yarıçapı (stud)
