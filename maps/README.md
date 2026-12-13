@@ -1,28 +1,29 @@
 # maps/
 
-Haritalar (Kişi 3). Bu klasör `default.project.json` ağacında **değil**: Union geometrisi `rojo serve` ile canlı senkronlanamaz ve binlerce part ReplicatedStorage'a kopyalanmamalı. Harita `build.project.json` ile ya da elle içe aktarılır.
+Haritalar (Kişi 3). Bu klasör Rojo ağacında **değil**: binlerce part ReplicatedStorage'a kopyalanmasın diye haritalar elle içe aktarılır.
 
 ## EndlessKeep.rbxm
 
-Ana arena, Endless Keep (eski çalışma adı Infinity Castle). **Ön çalışma**, test geri bildirimi için.
+Ana arena, Endless Keep (eski çalışma adı Infinity Castle; 2026-12-11'de yeniden adlandırıldı). **Bitmemiş ön çalışma**, test geri bildirimi için.
 
-- **3.772 part, 20 ışık** (mobil bütçe: en fazla 20 ışık, hedef ~5.000 part). 2026-12-13 optimizasyonu: 12.017 → 3.772.
-  - Uzaktaki low-poly kuleler (FarLayer) ve arenadan görünmeyen bina arka cepheleri çıkarıldı.
-  - Mid/NearLayer süsleri malzeme ve renge göre Union'lara birleştirildi (`MergedUnion` niteliği).
-  - Yeni: kuzeybatı köşe kulesi, birleştirilmiş uzun kuzey evi ve arenaya merdiveni, Irimoya çatılı shoji evleri, güneye aynalanmış bina dokusu, boss giriş kalesi (torii, bekçi kuleleri).
-- Ana place'te hiçbir şey silinmedi: çıkarılanlar `ServerStorage` altında (`MergeMoved_2026-12-13` + `RevertMerge`, `FacadeMoved_2026-12-13`, `FarTowersMoved_2026-12-13`, `RoofMoved_2026-12-13`, `Unused_2026-12-13`); tam yedek `MapBackup_PreMerge_2026-12-13`.
+- 12.017 part, 20 ışık kaynağı (mobil bütçe: en fazla 20). Daha önce kapatılmış 18 ışık haritadan çıkarıldı; ana place'te `ServerStorage["LightsMoved_2026-12-11"]` klasöründe duruyor, `RevertLights` ile geri konur.
+- Arenadan görünmeyen 1.023 parça çıkarıldı (2026-12-11, arena içinden ve kamera yüksekliğinden ışın atışıyla). Ana place'te bu parçalar silinmedi: `ServerStorage["CullMoved_2026-12-11"]` klasöründe duruyor, `RevertCull` ile geri konur; tam yedek `MapBackup_PreCull_2026-12-11`.
 - Kaynak: Studio'daki ana place, `Workspace.Map.EndlessKeep`.
+- Skybox asset'leri Kişi 3'ün kişisel hesabından yüklü; grup kurulunca yeniden yüklenecek.
+- Renk ve ışık ayarları: `docs/art-style.md`.
 
-### Rojo ile
+### Nasıl denenir
 
-- **Işık:** `default.project.json` artık `Lighting`'i içeriyor (özellikler, `Sky`, `Atmosphere`, `Bloom`, `SunRays`, `DepthOfField`, `EndlessKeepGrade`). `rojo serve` + Connect yapan herkes aynı ışığı alır. `Lighting.Technology` eklentiyle ayarlanamaz: Studio'da Lighting > Technology = **ShadowMap** yapın (bir kez, place'e kaydolur).
-- **Harita dahil tam place:** `rojo build build.project.json -o Swarm.rbxl`. Kod, ışık (Technology dahil) ve `Workspace.Map.EndlessKeep` hazır gelir. Bu place'i açıp `rojo serve` ile kodu canlı senkronlamaya devam edebilirsiniz.
-- **Var olan place'e harita:** Explorer'da Workspace altında bir `Map` klasörüne sağ tıkla, **Insert from File...**, `maps/EndlessKeep.rbxm`.
+1. Kendi **boş test place**'ini aç (ana place'e veya başka bir oyuna değil).
+2. Explorer'da **Workspace**'e sağ tıkla, **Insert from File...** seç ve `maps/EndlessKeep.rbxm`'yi seç (ya da dosyayı viewport'a sürükle).
+3. Kod için her zamanki gibi `rojo serve` ve Rojo eklentisinden Connect.
 
 Haritayı güncellerken: Studio'da modele sağ tıkla, **Save to File...** ile bu dosyanın üstüne kaydet ve commit et.
 
 ## EndlessKeep_Lighting.rbxm
 
-Eski yöntem (2026-12-11): `Lighting` altındaki 6 nesne. Artık `default.project.json` aynı ayarları Rojo ile veriyor; bu dosya sadece Rojo kullanmayanlar için duruyor. İçindeki Sky Kişi 3'ün hesabındaki eski ID'leri taşır.
+Arenanın ışık ayarları, `Lighting` altındaki 6 nesne: `Sky` (v4 gökyüzü), `Atmosphere`, `Bloom`, `SunRays`, `DepthOfField` ve renk ayarı `EndlessKeepGrade` (ColorCorrection).
 
-- Sky ID'leri oyunun sahibinin (Efe) hesabında: Ft 77714173722504, Bk 137036711561903, Lf 110484877325577, Rt 111632483530469, Up 111722738669913, Dn 99248380515116. PNG'ler: `art/sky/`. `default.project.json` bu ID'leri kullanır.
+- Kaynak: ana place'in `Lighting`'i (2026-12-11).
+- Sky ID'leri oyunun sahibinin (Efe) hesabında (2026-12-11): Ft 77714173722504, Bk 137036711561903, Lf 110484877325577, Rt 111632483530469, Up 111722738669913, Dn 99248380515116. PNG'ler: `art/sky/`. Dosyadaki Sky hâlâ Kişi 3'ün hesabındaki eski ID'leri taşır (bu oyunda açılmaz); içe aktardıktan sonra Sky'ın 6 yüzünü bu ID'lerle değiştirin.
+- Denemek için: Explorer'da **Lighting**'e sağ tıkla, **Insert from File...** ile bu dosyayı seç. Lighting'te aynı türden eski efekt varsa (ör. ikinci bir Sky) önce onu kaldır.
