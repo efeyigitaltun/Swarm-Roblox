@@ -37,7 +37,7 @@ local config: Types.BossConfig = {
 		{ Id = "summon", Cooldown = 13, Damage = 0, Range = 60, Telegraph = 1.0, Shape = "Circle" },
 		-- %50'de bir kez: karşı saldırı.
 		{ Id = "counter", Cooldown = 0, Damage = 60, Range = 30, Telegraph = 1.6, Shape = "Circle" },
-		-- 2. faz: sırttan dokunaçlar, 4 sn boyunca 0.5 sn'de bir 8 hasar; alan sabit, boss durur.
+		-- 2. faz: sırttan dokunaçlar, 4 sn boyunca 0.5 sn'de bir 8 hasar; boss yarı hızla kovalar, alan onunla gider.
 		{
 			Id = "tentacles",
 			Cooldown = 12,

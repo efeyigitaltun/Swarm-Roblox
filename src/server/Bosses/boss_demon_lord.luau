@@ -154,7 +154,7 @@ return Behaviors.boss({
 			damageInRadius(boss.Position, attack.Range, attack.Damage, ctx, source)
 		end,
 		tentacles = function(boss, attack, _target, ctx, source)
-			-- Alan uyarı anındaki yerde sabit: boss bu sırada yerinden oynamaz (motor bekletir).
+			-- Alan bossun o anki yeri: boss vuruşlar arasında yarı hızla kovalar (MoveMultiplier), alan onunla gider.
 			damageInRadius(boss.Position, attack.Range, attack.Damage, ctx, source)
 		end,
 		-- Atılma boyunca her tick: bu tick'te alınan yol parçasına değen oyuncu bir kez hasar alır.
