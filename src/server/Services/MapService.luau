@@ -6,6 +6,7 @@
 --     Portal sırasının ilki (parti lideri) haritayı belirler, TeleportData.Map ile run'a gider.
 --   * Run: MatchService:Activate ile haritayı Workspace'e koyar; doğma noktalarını bir kez okur.
 -- Studio'da run haritası için Workspace'e "SwarmMap" = harita ID'si verilebilir.
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 local ServerStorage = game:GetService("ServerStorage")
@@ -137,6 +138,36 @@ local function readSpawns(model: Instance, map: Types.MapConfig)
 	end
 end
 
+-- Oyuncu doğma noktasını mob alanının ortasına taşır (Config/Maps PlayerSpawnAtCenter): oyuncular
+-- run'da haritanın ortasında doğar. Zemin yukarıdan aşağı ışınla bulunur; bulunamazsa yerinde kalır.
+local CENTER_RAY_HEIGHT = 60 -- doğma noktasının bu kadar üstünden aşağı bakılır (stud)
+local CENTER_RAY_LENGTH = 300
+
+local function centerSpawn(map: Types.MapConfig)
+	local spawnPart, area = runSpawn, mobArea
+	if not SETTINGS.PlayerSpawnAtCenter or spawnPart == nil or area == nil then
+		return
+	end
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.RespectCanCollide = true
+	local exclude: { Instance } = { spawnPart }
+	for _, player in Players:GetPlayers() do
+		if player.Character then
+			table.insert(exclude, player.Character)
+		end
+	end
+	params.FilterDescendantsInstances = exclude
+	local top = Vector3.new(area.Center.X, spawnPart.Position.Y + CENTER_RAY_HEIGHT, area.Center.Z)
+	local hit = workspace:Raycast(top, Vector3.new(0, -CENTER_RAY_LENGTH, 0), params)
+	if hit == nil then
+		warn(`[Map] {map.Id}: haritanın ortasında zemin bulunamadı; {spawnPart.Name} yerinde kaldı`)
+		return
+	end
+	local rotation = spawnPart.CFrame - spawnPart.Position
+	spawnPart.CFrame = CFrame.new(hit.Position + Vector3.new(0, spawnPart.Size.Y / 2, 0)) * rotation
+end
+
 -- Haritayı Workspace'e koyar (öncekini depoya alır) ve doğma noktalarını okur.
 function MapService.Activate(_self: typeof(MapService), mapId: string?): Types.MapConfig
 	local map = Maps.Resolve(mapId)
@@ -157,6 +188,7 @@ function MapService.Activate(_self: typeof(MapService), mapId: string?): Types.M
 	if model then
 		model.Parent = workspace
 		readSpawns(model, map)
+		centerSpawn(map)
 	else
 		runSpawn, bossSpawn, mobArea = nil, nil, nil
 		table.clear(mobSpawns)

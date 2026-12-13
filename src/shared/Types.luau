@@ -329,6 +329,7 @@ export type MapSettings = {
 	MobSpawnName: string, -- haritadaki mob doğma noktası parçalarının adı
 	BossSpawnName: string, -- boss doğma noktası parçasının adı
 	MobAreaName: string, -- haritadaki mob alanı parçasının adı (görünmez kutu; Kişi 3)
+	PlayerSpawnAtCenter: boolean, -- oyuncu doğma noktası mob alanının ortasına taşınır
 	MobSpawnMaxDistance: number, -- doğma noktası oyuncudan en fazla bu kadar uzakta seçilir (stud)
 	Maps: { MapConfig },
 }
@@ -400,8 +401,17 @@ export type DifficultySettings = {
 	Modes: { DifficultyMode },
 }
 
+export type LobbyZone = {
+	Id: string, -- "zone_gacha" (Soul Çağırma), "zone_shop" (Mağaza); istemci ekranı bu ID ile bağlar
+	NameKey: string, -- bölgenin üstündeki yazı (Localization anahtarı)
+	Position: Vector3, -- yer tutucu diskin yeri (model varsa modelin yeri kullanılır)
+	Color: Color3, -- yer tutucu diskin rengi
+}
+
 export type LobbySettings = {
 	Portals: { LobbyPortal },
+	Zones: { LobbyZone }, -- lobideki ekran bölgeleri (Soul Çağırma, Mağaza)
+	ZoneRadius: number, -- bölge yuvarlağının yarıçapı (stud, XZ)
 	PortalRadius: number, -- portal alanının yarıçapı (stud, XZ)
 	PortalPrompt: boolean, -- true: alana girmek yetmez, etkileşim tuşuna (ProximityPrompt "Katıl") basılır
 	PortalPromptHold: number, -- sn; tuşu basılı tutma süresi (0 = tek basış)
