@@ -25,6 +25,9 @@ export type BossDefinition = {
 	-- Config'teki her Attacks[i].Id için bir fonksiyon. Telegraph süresini motor bekler,
 	-- fonksiyon hasar anında çağrılır.
 	Attacks: { [string]: BossAttackFn },
+	-- İsteğe bağlı: uyarı başlarken çağrılır (yön boss.State.AimDir'de kilitli). Varsa motorun varsayılan
+	-- uyarısı çizilmez; saldırı kendi uyarılarını çizer ve hedef noktalarını boss.State'e yazar.
+	Prepare: { [string]: (boss: Types.Mob, attack: Types.BossAttack, target: Player, ctx: Types.Context) -> () }?,
 }
 
 export type SoulDefinition = {

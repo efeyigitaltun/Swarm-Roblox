@@ -94,12 +94,24 @@ local function validateBoss(b: Types.BossConfig)
 			fail(b.Id, `"{attack.Id}" DashSpeed pozitif olmalı`)
 		end
 	end
+	local regen = b.Regen
+	if regen then
+		if regen.Rate < 0 or regen.FastMultiplier < 0 or regen.Window <= 0 or regen.PauseTime < 0 then
+			fail(b.Id, "Regen değerleri negatif olamaz, Window 0'dan büyük olmalı")
+		end
+		if regen.MaxPerPhase < 0 or regen.MaxPerPhase > 1 then
+			fail(b.Id, "Regen.MaxPerPhase 0 ile 1 arasında olmalı")
+		end
+	end
 	local previous = math.huge
 	for i, phase in b.Phases do
 		if phase.HealthPercent >= previous then
 			fail(b.Id, "Phases HealthPercent'e göre azalan sırada olmalı")
 		end
 		previous = phase.HealthPercent
+		if phase.EnterAttack ~= nil and not attackIds[phase.EnterAttack] then
+			fail(b.Id, `Phases[{i}] bilinmeyen EnterAttack "{phase.EnterAttack}"`)
+		end
 		if phase.CooldownMultiplier ~= nil and phase.CooldownMultiplier <= 0 then
 			fail(b.Id, `Phases[{i}] CooldownMultiplier pozitif olmalı`)
 		end

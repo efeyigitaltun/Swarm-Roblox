@@ -312,6 +312,8 @@ local function getStats(player: Player): Types.Stats
 	return Config.PlayerStats
 end
 
+local spawnSummon: (mobId: string, position: Vector3) -> boolean
+
 local ctx: Types.Context = {
 	FindNearestMob = function(position, range)
 		return grid:FindNearest(position, range)
@@ -359,6 +361,9 @@ local ctx: Types.Context = {
 	end,
 	SpawnEffect = function(spec)
 		ProjectileReplicator.OnEffect(spec.EffectId, spec.Position, spec.Radius)
+	end,
+	SpawnMob = function(mobId, position)
+		return spawnSummon(mobId, position)
 	end,
 	SpawnTelegraph = function(spec)
 		ProjectileReplicator.OnTelegraph(
@@ -450,6 +455,20 @@ local function spawnFromWave(mobId: string, waveIndex: number): boolean
 		return false
 	end
 	waveOf[mob] = waveIndex
+	MobReplicator.OnSpawn(mob)
+	return true
+end
+
+-- Boss çağırması: dalgaya bağlı değil (dalga sayacına girmez), MaxAlive'a takılmaz, havuz doluysa doğmaz.
+spawnSummon = function(mobId: string, position: Vector3): boolean
+	local config = Config.Mobs[mobId]
+	if config == nil or pool:IsFull() or #runPlayers == 0 then
+		return false
+	end
+	local mob = pool:Spawn(mobId, confine(position), mobMaxHealth(config), runTime)
+	if mob == nil then
+		return false
+	end
 	MobReplicator.OnSpawn(mob)
 	return true
 end

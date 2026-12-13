@@ -6,6 +6,7 @@
 --   2. Atılma (DashSpeed) sürüyorsa boss kilitli yönde koşar; saldırı fonksiyonu her tick çağrılır.
 --   3. Uyarıdaki (telegraph) bir saldırı varsa boss durur; süre dolunca davranış modülünün
 --      saldırı fonksiyonu çağrılır (hasar anı). Hits > 1 ise HitInterval arayla tekrar vurur.
+--   0. Can yenileme (Config Regen varsa) ve faz geçişi: yeni fazın EnterAttack'i beklemeden sıraya girer.
 --   4. Yoksa en yakın oyuncuyu kovalar (faz hız çarpanıyla) ve bu fazın saldırılarından bekleme
 --      süresi dolmuş ve menzildeki ilkini başlatır: yön kilitlenir (State.AimDir), istemciye
 --      saldırının şeklinde (Shape) uyarı gider ve vuruşa kadar ekranda kalır.
@@ -17,6 +18,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Types = require(ReplicatedStorage.Shared.Types)
 local Behaviors = require(ServerScriptService.Server.Core.Behaviors)
 
+local REGEN_RING = 64 -- son hasarların tutulduğu halka (15 Hz'de ~4 sn)
 local FOLLOW_UP_TELEGRAPH = 0.25 -- kombonun sonraki vuruşları için kısa uyarı (sn), HitInterval'dan uzun olmaz
 
 export type ChaseFn = (mob: Types.Mob, moveSpeed: number, dt: number) -> ()
@@ -31,17 +33,6 @@ for id, config in Config.Bosses do
 		byId[attack.Id] = attack
 	end
 	attacksOf[id] = byId
-end
-
-local function phaseOf(boss: Types.Mob, config: Types.BossConfig): Types.BossPhase
-	local ratio = boss.Health / boss.MaxHealth
-	local phase = config.Phases[1]
-	for _, candidate in config.Phases do
-		if ratio <= candidate.HealthPercent then
-			phase = candidate
-		end
-	end
-	return phase
 end
 
 local function nearestPlayer(position: Vector3, ctx: Types.Context): (Player?, number)
@@ -80,6 +71,113 @@ local function showTelegraph(boss: Types.Mob, attack: Types.BossAttack, ctx: Typ
 	})
 end
 
+local function phaseIndexOf(boss: Types.Mob, config: Types.BossConfig): number
+	local ratio = boss.Health / boss.MaxHealth
+	local index = 1
+	for i, candidate in config.Phases do
+		if ratio <= candidate.HealthPercent then
+			index = i
+		end
+	end
+	return index
+end
+
+local function setRegenState(state: { [string]: any }, value: string)
+	if state.RegenShown ~= value then
+		state.RegenShown = value
+		ReplicatedStorage:SetAttribute("BossRegen", value) -- istemci: "", "Normal", "Fast", "Paused", "Off"
+	end
+end
+
+-- Can yenileme: son Window sn'deki hasara göre hızlanır, normal yeniler ya da durur.
+local function tickRegen(
+	boss: Types.Mob,
+	config: Types.BossConfig,
+	phase: Types.BossPhase,
+	ctx: Types.Context,
+	dt: number,
+	now: number
+)
+	local regen = config.Regen
+	local state = boss.State
+	if regen == nil then
+		setRegenState(state, "")
+		return
+	end
+	local times: { number } = state.DmgTimes
+	local amounts: { number } = state.DmgAmounts
+	if times == nil then
+		times, amounts = table.create(REGEN_RING, -math.huge), table.create(REGEN_RING, 0)
+		state.DmgTimes, state.DmgAmounts, state.DmgNext = times, amounts, 1
+		state.LastHealth = boss.Health
+		state.RegenGained, state.PausedUntil = 0, 0
+	end
+	-- Son tick'ten beri alınan hasar (can sadece hasarla düşer; yenilemeyi aşağıda biz ekliyoruz).
+	local taken = math.max(state.LastHealth - boss.Health, 0)
+	if taken > 0 then
+		local i = state.DmgNext
+		times[i], amounts[i] = now, taken
+		state.DmgNext = i % REGEN_RING + 1
+	end
+	local windowDamage = 0
+	for i = 1, REGEN_RING do
+		if now - times[i] <= regen.Window then
+			windowDamage += amounts[i]
+		end
+	end
+	local threshold = regen.ThresholdPerPlayer * math.max(#ctx.GetPlayers(), 1)
+	if windowDamage >= threshold then
+		state.PausedUntil = now + regen.PauseTime
+	end
+
+	local cap = regen.MaxPerPhase * boss.MaxHealth
+	local mode: string
+	local rate = 0
+	if state.RegenGained >= cap then
+		mode = "Off"
+	elseif now < state.PausedUntil then
+		mode = "Paused"
+	elseif windowDamage < threshold / 2 then
+		mode, rate = "Fast", regen.Rate * regen.FastMultiplier
+	else
+		mode, rate = "Normal", regen.Rate
+	end
+	if rate > 0 and boss.Health < boss.MaxHealth then
+		local heal = math.min(
+			rate * (phase.RegenMultiplier or 1) * boss.MaxHealth * dt,
+			boss.MaxHealth - boss.Health,
+			cap - state.RegenGained
+		)
+		boss.Health += heal
+		state.RegenGained += heal
+	end
+	state.LastHealth = boss.Health
+	setRegenState(state, mode)
+end
+
+local function startAttack(
+	boss: Types.Mob,
+	attack: Types.BossAttack,
+	target: Player,
+	definition: Behaviors.BossDefinition,
+	ctx: Types.Context,
+	now: number
+)
+	local state = boss.State
+	local targetPos = ctx.GetPlayerPosition(target)
+	state.AimDir = if targetPos then flatDirection(boss.Position, targetPos) else Vector3.new(0, 0, 1)
+	state.Pending = attack
+	state.Target = target
+	state.HitsLeft = attack.Hits or 1
+	state.FireTime = now + attack.Telegraph
+	local prepare = definition.Prepare and definition.Prepare[attack.Id]
+	if prepare then
+		prepare(boss, attack, target, ctx)
+	else
+		showTelegraph(boss, attack, ctx, attack.Telegraph)
+	end
+end
+
 function BossRunner.Tick(
 	boss: Types.Mob,
 	config: Types.BossConfig,
@@ -92,12 +190,27 @@ function BossRunner.Tick(
 	local now = ctx.Now()
 	local source: Types.DamageSource = { Owner = nil, SourceId = config.Id }
 
+	-- Faz geçişi: yeni fazın giriş saldırısı sıraya girer; fazda geri kazanılan can sayacı sıfırlanır.
+	local phaseIndex = phaseIndexOf(boss, config)
+	local phase = config.Phases[phaseIndex]
+	if state.PhaseIndex == nil then
+		state.PhaseIndex = phaseIndex
+	elseif phaseIndex > state.PhaseIndex then
+		state.PhaseIndex = phaseIndex
+		state.RegenGained = 0
+		if phase.EnterAttack then
+			state.Forced = attacksOf[config.Id][phase.EnterAttack]
+		end
+	end
+	tickRegen(boss, config, phase, ctx, dt, now)
+
 	-- Atılma: kilitli yönde koşar, yol bitince ya da hedef oyundan çıkınca durur.
 	local dashing: Types.BossAttack? = state.Dashing
 	if dashing then
 		local speed = dashing.DashSpeed or 0
 		local step = math.min(speed * dt, state.DashLeft)
 		local aim: Vector3 = state.AimDir
+		state.DashFrom = boss.Position -- davranış bu tick'te alınan yol parçasını kontrol edebilir
 		boss.Position += aim * step
 		state.DashLeft -= step
 		local target: Player? = state.Target
@@ -128,24 +241,36 @@ function BossRunner.Tick(
 			state.DashHit = {} -- atılma başına bir kez: her oyuncu bir atılmada en fazla bir kez vurulur
 			return
 		end
+		local hitsLeft = state.HitsLeft or 1
+		if pending.Persist and hitsLeft == (pending.Hits or 1) and hitsLeft > 1 then
+			-- Süreli alan: tüm vuruş süresi boyunca yerde kalan tek uyarı.
+			showTelegraph(boss, pending, ctx, (hitsLeft - 1) * (pending.HitInterval or 0.35))
+		end
 		definition.Attacks[pending.Id](boss, pending, target, ctx, source)
-		local hitsLeft = (state.HitsLeft or 1) - 1
+		hitsLeft -= 1
 		if hitsLeft > 0 then
-			-- Kombo: aynı yöne kısa uyarıyla sonraki vuruş.
+			-- Kombo / süreli alan: aynı yöne sonraki vuruş.
 			local interval = pending.HitInterval or 0.35
 			state.HitsLeft = hitsLeft
 			state.FireTime = now + interval
-			showTelegraph(boss, pending, ctx, math.min(FOLLOW_UP_TELEGRAPH, interval))
+			if not pending.Persist then
+				showTelegraph(boss, pending, ctx, math.min(FOLLOW_UP_TELEGRAPH, interval))
+			end
 			return
 		end
 		state.Pending, state.Target, state.HitsLeft = nil, nil, nil
 		return
 	end
 
-	local phase = phaseOf(boss, config)
-	chase(boss, config.MoveSpeed * phase.MoveSpeedMultiplier, dt)
-
 	local target, distance = nearestPlayer(boss.Position, ctx)
+	local forced: Types.BossAttack? = state.Forced
+	if forced and target then
+		state.Forced = nil
+		startAttack(boss, forced, target, definition, ctx, now)
+		return
+	end
+
+	chase(boss, config.MoveSpeed * phase.MoveSpeedMultiplier, dt)
 	if target == nil then
 		return
 	end
@@ -160,13 +285,7 @@ function BossRunner.Tick(
 		local attack = attacks[attackId]
 		if now >= (nextAttack[attackId] or 0) and distance <= attack.Range then
 			nextAttack[attackId] = now + attack.Cooldown * cooldownMultiplier
-			local targetPos = ctx.GetPlayerPosition(target)
-			state.AimDir = if targetPos then flatDirection(boss.Position, targetPos) else Vector3.new(0, 0, 1)
-			state.Pending = attack
-			state.Target = target
-			state.HitsLeft = attack.Hits or 1
-			state.FireTime = now + attack.Telegraph
-			showTelegraph(boss, attack, ctx, attack.Telegraph)
+			startAttack(boss, attack, target, definition, ctx, now)
 			return
 		end
 	end
