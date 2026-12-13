@@ -42,7 +42,7 @@ local config: Types.BossConfig = {
 			Width = 6,
 			DashSpeed = 60, -- 40 stud ~0.67 sn'de
 		},
-		-- Yumruk yağmuru: boss durur, en yakın oyuncuya kilitlenir, 1,8 sn'de 12 yumruk; her yumruktan o anki
+		-- Yumruk yağmuru: boss durur, en yakın oyuncuya kilitlenir, 2,2 sn'de 12 yumruk; her yumruktan o anki
 		-- hedefe (±8° sapma) bir mermi çıkar. Range = kullanma mesafesi.
 		{
 			Id = "fist_barrage",
@@ -53,7 +53,7 @@ local config: Types.BossConfig = {
 			Shape = "Line",
 			Width = 5,
 			Hits = 12,
-			HitInterval = 0.15,
+			HitInterval = 0.2, -- motor 15 Hz: 0,15 zaten 0,2'ye yuvarlanıyordu; uyarı şeridi süreyle eşleşsin
 			Persist = true, -- tek şerit uyarısı, yumruk başına ayrı uyarı yok
 			ProjectileSpeed = 45,
 			ProjectileRange = 45,
