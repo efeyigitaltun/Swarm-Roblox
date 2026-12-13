@@ -126,25 +126,11 @@ local function buildOffer(player: Player, offerLevel: number): { Types.CardOptio
 	local evolutions: { Types.CardOption } = {}
 	local early = offerLevel <= SETTINGS.EarlyWeaponGuaranteeLevels
 
-	-- İlk seviyelerde evo sınırı: oyuncunun evrimleşmiş silah sayısı sınıra geldiyse evo kartı çıkmaz
-	-- (silah seviye 5'te bekler, sınır kalkınca evo kartı gelir).
-	local evolved = 0
-	for _, weapon in weapons do
-		local config = Config.Weapons[weapon.Id]
-		if config and config.IsEvolution then
-			evolved += 1
-		end
-	end
-	local evolveBlocked = early and evolved >= SETTINGS.EarlyMaxEvolutions
-
 	-- Sahip olunan silahlar: yükseltme ya da evrim.
 	local owned: { [string]: boolean } = {}
 	for _, weapon in weapons do
 		owned[weapon.Id] = true
 		if weapon:CanEvolve() then
-			if evolveBlocked then
-				continue
-			end
 			table.insert(evolutions, { Kind = "Evolve", Id = weapon.Id, Level = 1 })
 		elseif not weapon:IsMaxLevel() then
 			table.insert(candidates, { Kind = "UpgradeWeapon", Id = weapon.Id, Level = weapon.Level + 1 })
