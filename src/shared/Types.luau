@@ -148,7 +148,8 @@ export type BossAttack = {
 	Hits: number?,
 	HitInterval: number?,
 	-- Atılma: uyarı bitince boss kilitli yönde DashSpeed stud/sn hızla Range kadar koşar. Saldırı
-	-- fonksiyonu atılma boyunca her tick çağrılır (yolda çarptığı oyunculara hasar için).
+	-- fonksiyonu atılma boyunca her tick çağrılır (yolda çarptığı oyunculara hasar için). Hits > 1 ise
+	-- atılma bitince hedefe yeniden döner ve HitInterval sn uyarıdan sonra tekrar atılır.
 	DashSpeed: number?,
 	Count: number?, -- birden çok hedef noktası olan saldırılarda (ör. kan dikenleri) nokta sayısı
 	-- true: çoklu vuruşlu saldırı (Hits) tek bir süreli alan gibi çizilir: ilk vuruşta alan,
@@ -158,6 +159,12 @@ export type BossAttack = {
 	-- Uyarının son LeapTime sn'sinde boss havadadır (State.Airborne, temas hasarı vermez), yay çizerek iniş noktasına
 	-- gider; uyarı bitince iner ve saldırı fonksiyonu çağrılır.
 	LeapTime: number?,
+	-- Çoklu vuruşta (Hits) boss vuruşlar arasında durmaz, hızının bu katıyla kovalar; alan bossla gider.
+	MoveMultiplier: number?,
+	-- Mermili saldırılar (ör. yumruk yağmuru): merminin hızı ve gidebileceği yol. Range kullanma mesafesidir;
+	-- uyarı şeridi ProjectileRange boyunda çizilir.
+	ProjectileSpeed: number?,
+	ProjectileRange: number?,
 }
 
 export type BossPhase = {

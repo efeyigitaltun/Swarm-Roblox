@@ -93,6 +93,15 @@ local function validateBoss(b: Types.BossConfig)
 		if attack.DashSpeed ~= nil and attack.DashSpeed <= 0 then
 			fail(b.Id, `"{attack.Id}" DashSpeed pozitif olmalı`)
 		end
+		if attack.MoveMultiplier ~= nil and (attack.MoveMultiplier <= 0 or attack.MoveMultiplier > 1) then
+			fail(b.Id, `"{attack.Id}" MoveMultiplier 0'dan büyük, en fazla 1 olmalı`)
+		end
+		if
+			(attack.ProjectileSpeed ~= nil and attack.ProjectileSpeed <= 0)
+			or (attack.ProjectileRange ~= nil and attack.ProjectileRange <= 0)
+		then
+			fail(b.Id, `"{attack.Id}" ProjectileSpeed ve ProjectileRange pozitif olmalı`)
+		end
 		if attack.LeapTime ~= nil then
 			if attack.LeapTime <= 0 or attack.LeapTime >= attack.Telegraph then
 				fail(b.Id, `"{attack.Id}" LeapTime 0 ile Telegraph arasında olmalı`)

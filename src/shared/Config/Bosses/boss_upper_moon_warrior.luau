@@ -42,6 +42,22 @@ local config: Types.BossConfig = {
 			Width = 6,
 			DashSpeed = 60, -- 40 stud ~0.67 sn'de
 		},
+		-- Yumruk yağmuru: boss durur, en yakın oyuncuya kilitlenir, 2,2 sn'de 12 yumruk; her yumruktan o anki
+		-- hedefe (±8° sapma) bir mermi çıkar. Range = kullanma mesafesi.
+		{
+			Id = "fist_barrage",
+			Cooldown = 10,
+			Damage = 5, -- mermi başına
+			Range = 30,
+			Telegraph = 0.8,
+			Shape = "Line",
+			Width = 5,
+			Hits = 12,
+			HitInterval = 0.2, -- motor 15 Hz: 0,15 zaten 0,2'ye yuvarlanıyordu; uyarı şeridi süreyle eşleşsin
+			Persist = true, -- tek şerit uyarısı, yumruk başına ayrı uyarı yok
+			ProjectileSpeed = 45,
+			ProjectileRange = 45,
+		},
 		-- Zıplayıp yere vurma: 0,6 sn çömelme + 0,8 sn havada, hedefin yerine iner (Range = kullanma mesafesi).
 		{
 			Id = "leap_slam",
@@ -54,14 +70,18 @@ local config: Types.BossConfig = {
 			LeapTime = 0.8,
 		},
 	},
-	-- Faz listesindeki sıra önceliktir: menzildeyse önce şok dalgası, sonra kombo, sonra zıplama, sonra atılma.
+	-- Faz listesindeki sıra önceliktir: menzildeyse önce şok dalgası, sonra kombo, sonra yumruk yağmuru, sonra zıplama, sonra atılma.
 	Phases = {
-		{ HealthPercent = 1, MoveSpeedMultiplier = 1, Attacks = { "shockwave", "combo", "leap_slam", "dash" } },
+		{
+			HealthPercent = 1,
+			MoveSpeedMultiplier = 1,
+			Attacks = { "shockwave", "combo", "fist_barrage", "leap_slam", "dash" },
+		},
 		{
 			HealthPercent = 0.5,
 			MoveSpeedMultiplier = 1.3,
 			CooldownMultiplier = 0.75,
-			Attacks = { "shockwave", "combo", "leap_slam", "dash" },
+			Attacks = { "shockwave", "combo", "fist_barrage", "leap_slam", "dash" },
 		},
 	},
 }

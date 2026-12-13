@@ -8,7 +8,7 @@ local Types = require(script.Parent.Parent.Parent.Types)
 local config: Types.MobConfig = {
 	Id = "mob_bloated_spider",
 	ModelName = "BloatedSpider",
-	MaxHealth = 25,
+	MaxHealth = 21,
 	MoveSpeed = 14,
 	ContactDamage = 0, -- hasarını patlamayla verir
 	HitboxRadius = 1.8,
@@ -18,7 +18,7 @@ local config: Types.MobConfig = {
 		TriggerRange = 5, -- oyuncuya bu kadar yaklaşınca fitil başlar (stud, mob merkezinden)
 		FuseTime = 0.6, -- uyarı süresi (sn)
 		ExplosionRadius = 8, -- patlama alanı (stud)
-		ExplosionDamage = 25,
+		ExplosionDamage = 21,
 	},
 }
 

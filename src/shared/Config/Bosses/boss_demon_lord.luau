@@ -13,7 +13,7 @@ local config: Types.BossConfig = {
 	ModelName = "DemonLord",
 	Kind = "MainBoss",
 	MaxHealth = 12000,
-	MoveSpeed = 8,
+	MoveSpeed = 10,
 	ContactDamage = 20,
 	HitboxRadius = 6,
 	XpDrop = 150,
@@ -37,7 +37,7 @@ local config: Types.BossConfig = {
 		{ Id = "summon", Cooldown = 13, Damage = 0, Range = 60, Telegraph = 1.0, Shape = "Circle" },
 		-- %50'de bir kez: karşı saldırı.
 		{ Id = "counter", Cooldown = 0, Damage = 60, Range = 30, Telegraph = 1.6, Shape = "Circle" },
-		-- 2. faz: sırttan dokunaçlar, 4 sn boyunca 0.5 sn'de bir 8 hasar; alan sabit, boss durur.
+		-- 2. faz: sırttan dokunaçlar, 4 sn boyunca 0.5 sn'de bir 8 hasar; boss yarı hızla kovalar, alan onunla gider.
 		{
 			Id = "tentacles",
 			Cooldown = 12,
@@ -47,7 +47,7 @@ local config: Types.BossConfig = {
 			Shape = "Circle",
 			Hits = 8,
 			HitInterval = 0.5,
-			Persist = true,
+			MoveMultiplier = 0.5, -- dokunaçlar sırtından çıkar: boss yavaşça kovalar, alan onunla gider
 		},
 		-- 2. faz: çok hızlı ileri atılma.
 		{
@@ -59,6 +59,8 @@ local config: Types.BossConfig = {
 			Shape = "Line",
 			Width = 8,
 			DashSpeed = 90,
+			Hits = 2, -- art arda iki atılma
+			HitInterval = 0.5, -- ikinci atılmadan önceki kısa uyarı
 		},
 	},
 	-- Sıra önceliktir: menzildeki ve beklemesi dolmuş ilk saldırı yapılır.
