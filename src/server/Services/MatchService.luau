@@ -234,7 +234,9 @@ local function findRunSpawn(): BasePart?
 	return if spawnPart and spawnPart:IsA("BasePart") then spawnPart else nil
 end
 
-local function shield(character: Model, duration: number)
+-- Kalkan: hasarı SwarmService keser (oyuncuya bağlı), ForceField sadece görünen balon.
+local function shield(player: Player, character: Model, duration: number)
+	SwarmService:Shield(player, duration)
 	local field = Instance.new("ForceField")
 	field.Visible = true
 	field.Parent = character
@@ -266,7 +268,7 @@ local function placeInArena(player: Player, index: number)
 	if current == nil or current.Parent == nil then
 		return
 	end
-	shield(current, SETTINGS.SpawnShieldTime)
+	shield(player, current, SETTINGS.SpawnShieldTime)
 	current:SetAttribute("SwarmPlaced", true)
 	SecurityService:AllowTeleport(player, target.Position)
 	current:PivotTo(target)
@@ -1186,7 +1188,7 @@ local function revive(player: Player): boolean
 		local spot = uprightSpot(anchor * CFrame.new(4, 0, 0))
 		SecurityService:AllowTeleport(player, spot.Position)
 		character:PivotTo(spot)
-		shield(character, SETTINGS.ReviveShieldTime)
+		shield(player, character, SETTINGS.ReviveShieldTime)
 		character:SetAttribute("SwarmPlaced", true)
 	end
 	reviving[player] = nil
