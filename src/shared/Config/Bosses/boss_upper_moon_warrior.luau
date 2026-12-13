@@ -71,7 +71,7 @@ local config: Types.BossConfig = {
 			LeapTime = 0.8,
 		},
 	},
-	-- Faz listesindeki sıra önceliktir: menzildeyse önce şok dalgası, sonra kombo, sonra yumruk yağmuru, sonra zıplama, sonra atılma.
+	-- Seçim: hazır ve menzildeki saldırılardan en uzun süredir bekleyen (BossRunner); eşitlikte bu liste sırası.
 	Phases = {
 		{
 			HealthPercent = 1,

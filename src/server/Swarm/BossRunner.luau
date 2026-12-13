@@ -10,7 +10,7 @@
 --   3b. Zıplamada (LeapTime) uyarının son kısmında boss havadadır, iniş noktasına süzülür ve orada vurur.
 --   0. Can yenileme (Config Regen varsa) ve faz geçişi: yeni fazın EnterAttack'i beklemeden sıraya girer.
 --   4. Yoksa en yakın oyuncuyu kovalar (faz hız çarpanıyla) ve bu fazın saldırılarından bekleme
---      süresi dolmuş ve menzildeki ilkini başlatır: yön kilitlenir (State.AimDir), istemciye
+--      süresi dolmuş ve menzildekiler arasında en uzun süredir bekleyeni başlatır: yön kilitlenir (State.AimDir), istemciye
 --      saldırının şeklinde (Shape) uyarı gider ve vuruşa kadar ekranda kalır.
 -- Denge sayıları (Cooldown, Damage, Range, Telegraph ...) Config'te; davranış modülü sadece hasar anını yazar.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -342,13 +342,20 @@ function BossRunner.Tick(
 	end
 	local attacks = attacksOf[config.Id]
 	local cooldownMultiplier = phase.CooldownMultiplier or 1
+	-- Hazır ve menzildeki saldırılardan en uzun süredir bekleyeni seçilir (eşitlikte liste sırası):
+	-- kısa beklemeli saldırılar uzun beklemelileri aç bırakmaz.
+	local chosen: Types.BossAttack? = nil
+	local chosenReady = math.huge
 	for _, attackId in phase.Attacks do
 		local attack = attacks[attackId]
-		if now >= (nextAttack[attackId] or 0) and distance <= attack.Range then
-			nextAttack[attackId] = now + attack.Cooldown * cooldownMultiplier
-			startAttack(boss, attack, target, definition, ctx, now)
-			return
+		local readyAt = nextAttack[attackId] or 0
+		if now >= readyAt and distance <= attack.Range and readyAt < chosenReady then
+			chosen, chosenReady = attack, readyAt
 		end
+	end
+	if chosen then
+		nextAttack[chosen.Id] = now + chosen.Cooldown * cooldownMultiplier
+		startAttack(boss, chosen, target, definition, ctx, now)
 	end
 end
 
