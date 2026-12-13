@@ -72,6 +72,30 @@ function ProjectileReplicator.OnEffect(effectId: string, position: Vector3, radi
 	offset = ProjectileProtocol.WriteEffect(work, offset, effect, position.X, position.Y, position.Z, radius)
 end
 
+function ProjectileReplicator.OnTelegraph(
+	shape: string,
+	position: Vector3,
+	direction: Vector3,
+	length: number,
+	width: number,
+	duration: number
+)
+	reserve(ProjectileProtocol.TELEGRAPH_SIZE)
+	offset = ProjectileProtocol.WriteTelegraph(
+		work,
+		offset,
+		ProjectileProtocol.ShapeIndex(shape),
+		position.X,
+		position.Y,
+		position.Z,
+		direction.X,
+		direction.Z,
+		length,
+		width,
+		duration
+	)
+end
+
 function ProjectileReplicator.Flush()
 	send()
 end

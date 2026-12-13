@@ -19,8 +19,8 @@ local config: Types.WaveSetConfig = {
 	HealthPerMinute = 1 / 6,
 	DamagePerMinute = 0.5 / 6,
 	Bosses = {
-		{ Time = 180, BossId = "boss_stone_golem" }, -- ara boss
-		{ Time = 360, BossId = "boss_ancient_golem" }, -- ana boss (ölünce run kazanılır)
+		{ Time = 180, BossId = "boss_upper_moon_warrior" }, -- ara boss (F2-1)
+		{ Time = 360, BossId = "boss_demon_lord" }, -- ana boss (F2-2, ölünce run kazanılır)
 	},
 	Waves = {
 		-- W1 0:00-0:27 ısınma: sadece örümcek sürüleri (~35 ekranda).

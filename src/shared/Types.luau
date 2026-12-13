@@ -138,11 +138,30 @@ export type BossAttack = {
 	Damage: number,
 	Range: number,
 	Telegraph: number, -- saniye: hasardan önce oyuncuya gösterilen uyarı süresi
+	-- Uyarının yerdeki şekli (yoksa "Circle"): Circle = boss çevresinde Range yarıçaplı halka,
+	-- Line = hedefe doğru Range boyunda, Width genişliğinde şerit, Cone = hedefe doğru Range yarıçaplı,
+	-- Angle derecelik koni. Yön uyarı başlarken kilitlenir (boss.State.AimDir), vuruş o yöne gelir.
+	Shape: ("Circle" | "Line" | "Cone")?,
+	Width: number?, -- Line: şerit genişliği (stud)
+	Angle: number?, -- Cone: koninin açısı (derece)
+	-- Çoklu vuruş (kombo): ilk vuruştan sonra HitInterval sn arayla toplam Hits vuruş; boss bu sırada durur.
+	Hits: number?,
+	HitInterval: number?,
+	-- Atılma: uyarı bitince boss kilitli yönde DashSpeed stud/sn hızla Range kadar koşar. Saldırı
+	-- fonksiyonu atılma boyunca her tick çağrılır (yolda çarptığı oyunculara hasar için).
+	DashSpeed: number?,
+	Count: number?, -- birden çok hedef noktası olan saldırılarda (ör. kan dikenleri) nokta sayısı
+	-- true: çoklu vuruşlu saldırı (Hits) tek bir süreli alan gibi çizilir: ilk vuruşta alan,
+	-- (Hits - 1) x HitInterval boyunca yerde kalır (vuruş başına ayrı uyarı yerine).
+	Persist: boolean?,
 }
 
 export type BossPhase = {
 	HealthPercent: number, -- bu fazın başladığı can oranı (1 = başlangıç)
 	MoveSpeedMultiplier: number,
+	CooldownMultiplier: number?, -- bu fazda saldırı bekleme süreleri çarpanı (yoksa 1); uyarı süresi değişmez
+	EnterAttack: string?, -- faza girerken bir kez, beklemeden yapılan saldırı (ör. faz geçişi karşı saldırısı)
+	RegenMultiplier: number?, -- bu fazda can yenileme çarpanı (BossConfig.Regen varsa; yoksa 1)
 	Attacks: { string }, -- bu fazda kullanılan BossAttack ID'leri
 }
 
@@ -160,6 +179,19 @@ export type BossConfig = {
 	ChestDrops: number, -- ara boss 2, main boss 3 (zorluk çarpanı ayrıca)
 	Attacks: { BossAttack },
 	Phases: { BossPhase }, -- HealthPercent'e göre azalan sırada
+	-- Can yenileme (isteğe bağlı). Son Window sn'de takımın verdiği hasar oyuncu başına
+	-- ThresholdPerPlayer'ı geçerse yenileme PauseTime sn durur; yarısının altındaysa FastMultiplier
+	-- kat hızlanır; arada Rate'le yeniler. Bir fazda en fazla MaxPerPhase oranında can geri kazanılır.
+	Regen: BossRegen?,
+}
+
+export type BossRegen = {
+	Rate: number, -- saniyede max canın oranı (0.002 = %0.2)
+	FastMultiplier: number,
+	Window: number, -- sn
+	ThresholdPerPlayer: number, -- Window içindeki hasar, oyuncu başına
+	PauseTime: number, -- sn
+	MaxPerPhase: number, -- max canın oranı
 }
 
 ------------------------------------------------------------------------
@@ -660,6 +692,19 @@ export type ProgressionSettings = {
 	NewWeaponWeight: number, -- yeni silah kartının çekiliş ağırlığı (pasif kart = 1)
 	UpgradeWeaponWeight: number, -- silah yükseltme kartının çekiliş ağırlığı (pasif kart = 1)
 	MaxWeapons: number, -- run'da aynı anda taşınabilecek silah
+	-- Bu seviyeye kadarki (dahil) her teklifte en az 1 silah kartı (yeni, yükseltme ya da evo) olur.
+	EarlyWeaponGuaranteeLevels: number,
+	-- Oyuncu bir silahını evrimleştirdiyse bu seviyeye kadar (dahil) yükseltme kartı ağırlığı
+	-- EarlyEvolvedUpgradeMultiplier ile çarpılır (erken ikinci evo nadir olsun).
+	EarlyEvolvedLevels: number,
+	EarlyEvolvedUpgradeMultiplier: number,
+	-- Erken dönemde (ilk evo'dan önce FirstEvoLevels'a kadar, sonra EarlyEvolvedLevels'a kadar) yükseltme
+	-- kartı ağırlığı. Sonrasında UpgradeWeaponWeight kullanılır.
+	EarlyUpgradeWeaponWeight: number,
+	-- İlk evo kuralı: oyuncunun evosu yokken bu seviyeye kadar (dahil) öncü silahın (en yüksek seviyeli)
+	-- yükseltme kartı her teklifte FirstEvoUpgradeChance[yuva sayısı] ihtimalle doğrudan konur.
+	FirstEvoLevels: number,
+	FirstEvoUpgradeChance: { number }, -- indeks = silah yuvası (1..); fazlası son değeri kullanır
 	-- Bir silahın ulaşabileceği en yüksek seviye. Evrimin 1. seviyesi numara almaz; evrimler tek seviyelidir
 	-- (MaxLevel = 1), yani evrimden sonra seviye yoktur.
 	WeaponMaxLevel: number,
@@ -723,6 +768,16 @@ export type EffectSpec = {
 	Radius: number, -- stud
 }
 
+-- Boss saldırısından önce yere çizilen uyarı (sadece görsel). Süre boyunca içi dolar, bitince kaybolur.
+export type TelegraphSpec = {
+	Shape: "Circle" | "Line" | "Cone",
+	Position: Vector3, -- Circle: merkez; Line/Cone: başlangıç noktası (boss)
+	Direction: Vector3, -- Line/Cone: XZ yönü (birim); Circle'da kullanılmaz
+	Length: number, -- Circle: yarıçap; Line: boy; Cone: yarıçap (stud)
+	Width: number, -- Line: genişlik (stud); Cone: açı (derece); Circle'da kullanılmaz
+	Duration: number, -- saniye
+}
+
 -- Motor bağlamı: içerik modüllerinin motorla konuşmasının TEK yolu.
 -- İçerik modülü servis require etmez, Instance yaratmaz, RemoteEvent kullanmaz.
 -- SwarmService (F1-2/F1-3) ve hasar sistemi (F1-6) bunu doldurur; testler sahte bir Context verir.
@@ -740,6 +795,10 @@ export type Context = {
 	SpawnProjectile: (spec: ProjectileSpec, source: DamageSource) -> (),
 	-- Sadece görsel efekt (alan hasarını göstermek için). Hasar vermez.
 	SpawnEffect: (spec: EffectSpec) -> (),
+	-- Boss saldırısı uyarısı (yerde, Duration boyunca dolan şekil). Hasar vermez.
+	SpawnTelegraph: (spec: TelegraphSpec) -> (),
+	-- Boss'un mob çağırması: konumda (harita alanına kırpılır) dalga dışı bir mob doğurur. Havuz doluysa false.
+	SpawnMob: (mobId: string, position: Vector3) -> boolean,
 	-- Mobun oyuncuya attığı mermi (sunucuda simüle edilir, istemciye sadece görsel gider).
 	SpawnEnemyProjectile: (spec: EnemyProjectileSpec, source: DamageSource) -> (),
 	-- Mobu ödülsüz kaldırır (XP, altın, öldürme sayısı yok). Kendini patlatan moblar için.

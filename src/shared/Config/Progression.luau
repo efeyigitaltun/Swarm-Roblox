@@ -13,11 +13,25 @@ local settings: Types.ProgressionSettings = {
 
 	PickTimeout = 20,
 	CardOptions = 3,
-	-- Kart çekiliş ağırlıkları: pasif kart 1'dir, 1.7 = %70 daha sık çıkar. Garanti değildir.
+	-- Kart çekiliş ağırlıkları: pasif kart 1'dir. Garanti değildir.
 	-- Evrim kartı ağırlıktan bağımsızdır (hazır olunca her zaman teklif edilir).
 	NewWeaponWeight = 1.7,
-	UpgradeWeaponWeight = 1.7,
+	-- Erken dönem dışındaki yükseltme ağırlığı. Hedef (10 dk'lık run, ~48 kart, 6 yuva, 10 silah, 20 pasif):
+	-- ortalama oyuncu (silah/pasif yarı yarıya) run sonunda ~3-4 evo; az pasif alan 6 evoya ulaşabilir (~%90).
+	UpgradeWeaponWeight = 4,
+	EarlyUpgradeWeaponWeight = 1.7,
 	MaxWeapons = 6,
+	-- İlk 4 seviyede her kart teklifinde en az 1 silah kartı garanti (yoksa son kart silah kartıyla değişir).
+	EarlyWeaponGuaranteeLevels = 4,
+	-- İlk evo: ilk 10 turda (11. seviyeye kadar) silahına odaklanan oyuncu %50-60 ihtimalle ilk evosunu açar;
+	-- yuva ve havuzdan bağımsız. Öncü silahın yükseltme kartı her teklifte yuvaya göre bu ihtimalle gelir
+	-- (indeks = yuva sayısı). Simülasyon: 2 yuva/4 silah ~%59, 6 yuva/4 silah ~%60, 6/10 ~%54, 6/28 ~%51.
+	FirstEvoLevels = 11,
+	FirstEvoUpgradeChance = { 0.33, 0.33, 0.37, 0.38, 0.385, 0.385 },
+	-- İlk 12 turda en fazla 1 evo hedefi (sert sınır yok): ilk evo'dan sonra 13. seviyeye kadar yükseltme
+	-- ağırlığı EarlyUpgradeWeaponWeight x 0.1. İlk 12 turda 2 evo ihtimali ~%0.5'in altında.
+	EarlyEvolvedLevels = 13,
+	EarlyEvolvedUpgradeMultiplier = 0.1,
 	-- Pasif çeşidi sınırı yoktur; kart, kendi MaxLevel'ına ya da stat tavanına gelince havuzdan çıkar.
 	WeaponMaxLevel = 5, -- evrim seviye almaz (tek seviye)
 	MaxOrbs = 300,

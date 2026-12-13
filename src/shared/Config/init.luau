@@ -80,6 +80,28 @@ local function validateBoss(b: Types.BossConfig)
 	local attackIds: { [string]: boolean } = {}
 	for _, attack in b.Attacks do
 		attackIds[attack.Id] = true
+		local shape = attack.Shape
+		if shape ~= nil and shape ~= "Circle" and shape ~= "Line" and shape ~= "Cone" then
+			fail(b.Id, `"{attack.Id}" geçersiz Shape "{shape}"`)
+		end
+		if attack.Telegraph < 0.6 then
+			fail(b.Id, `"{attack.Id}" Telegraph en az 0.6 sn olmalı (okunabilir uyarı)`)
+		end
+		if attack.Hits ~= nil and (attack.Hits < 1 or attack.Hits % 1 ~= 0) then
+			fail(b.Id, `"{attack.Id}" Hits pozitif tam sayı olmalı`)
+		end
+		if attack.DashSpeed ~= nil and attack.DashSpeed <= 0 then
+			fail(b.Id, `"{attack.Id}" DashSpeed pozitif olmalı`)
+		end
+	end
+	local regen = b.Regen
+	if regen then
+		if regen.Rate < 0 or regen.FastMultiplier < 0 or regen.Window <= 0 or regen.PauseTime < 0 then
+			fail(b.Id, "Regen değerleri negatif olamaz, Window 0'dan büyük olmalı")
+		end
+		if regen.MaxPerPhase < 0 or regen.MaxPerPhase > 1 then
+			fail(b.Id, "Regen.MaxPerPhase 0 ile 1 arasında olmalı")
+		end
 	end
 	local previous = math.huge
 	for i, phase in b.Phases do
@@ -87,6 +109,12 @@ local function validateBoss(b: Types.BossConfig)
 			fail(b.Id, "Phases HealthPercent'e göre azalan sırada olmalı")
 		end
 		previous = phase.HealthPercent
+		if phase.EnterAttack ~= nil and not attackIds[phase.EnterAttack] then
+			fail(b.Id, `Phases[{i}] bilinmeyen EnterAttack "{phase.EnterAttack}"`)
+		end
+		if phase.CooldownMultiplier ~= nil and phase.CooldownMultiplier <= 0 then
+			fail(b.Id, `Phases[{i}] CooldownMultiplier pozitif olmalı`)
+		end
 		for _, attackId in phase.Attacks do
 			if not attackIds[attackId] then
 				fail(b.Id, `Phases[{i}] bilinmeyen saldırı "{attackId}"`)
@@ -269,6 +297,23 @@ for rarity in CARD_RARITIES do
 	if (Progression.RarityWeights :: any)[rarity] < 0 then
 		fail("Progression", `RarityWeights.{rarity} negatif olamaz`)
 	end
+end
+if Progression.EarlyWeaponGuaranteeLevels < 0 or Progression.EarlyWeaponGuaranteeLevels % 1 ~= 0 then
+	fail("Progression", "EarlyWeaponGuaranteeLevels 0 ya da pozitif tam sayı olmalı")
+end
+if #Progression.FirstEvoUpgradeChance == 0 then
+	fail("Progression", "FirstEvoUpgradeChance en az bir değer içermeli")
+end
+for slots, chance in Progression.FirstEvoUpgradeChance do
+	if chance < 0 or chance > 1 then
+		fail("Progression", `FirstEvoUpgradeChance[{slots}] 0 ile 1 arasında olmalı`)
+	end
+end
+if Progression.EarlyUpgradeWeaponWeight <= 0 then
+	fail("Progression", "EarlyUpgradeWeaponWeight 0'dan büyük olmalı")
+end
+if Progression.EarlyEvolvedLevels < 0 or Progression.EarlyEvolvedUpgradeMultiplier < 0 then
+	fail("Progression", "EarlyEvolvedLevels ve EarlyEvolvedUpgradeMultiplier negatif olamaz")
 end
 if Progression.XpBase <= 0 or Progression.XpPerLevel < 0 then
 	fail("Progression", "XpBase 0'dan büyük, XpPerLevel 0 veya büyük olmalı")

@@ -12,6 +12,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local ProjectileProtocol = require(ReplicatedStorage.Shared.Net.ProjectileProtocol)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local ModelTemplate = require(script.Parent.Parent.Util.ModelTemplate)
+local TelegraphRenderer = require(script.Parent.Parent.Util.TelegraphRenderer)
 
 type Pool = {
 	Free: { BasePart },
@@ -227,6 +228,9 @@ local handlers: ProjectileProtocol.Handlers = {
 		rec.Radius, rec.Start = radius, simTime
 		effects[effectCount] = rec
 	end,
+	Telegraph = function(shape, x, y, z, dirX, dirZ, length, width, duration)
+		TelegraphRenderer.Spawn(simTime, shape, x, y, z, dirX, dirZ, length, width, duration)
+	end,
 }
 
 local function releaseEffect(e: Effect)
@@ -286,6 +290,8 @@ local function render(frameDt: number)
 		end
 	end
 
+	TelegraphRenderer.Render(now)
+
 	for k = 1, parkCount do
 		n += 1
 		moveParts[n] = parkQueue[k]
@@ -325,6 +331,7 @@ function ProjectileRenderer:Init()
 		effectPools[index] = buildPool(folder, "Effects", name, EFFECT_POOL_SIZE, effectPlaceholder)
 	end
 	folder.Parent = workspace
+	TelegraphRenderer.Init(folder)
 
 	Remotes.ProjectileEvents.OnClientEvent:Connect(function(packet: buffer)
 		if typeof(packet) ~= "buffer" then

@@ -312,6 +312,8 @@ local function getStats(player: Player): Types.Stats
 	return Config.PlayerStats
 end
 
+local spawnSummon: (mobId: string, position: Vector3) -> boolean
+
 local ctx: Types.Context = {
 	FindNearestMob = function(position, range)
 		return grid:FindNearest(position, range)
@@ -359,6 +361,19 @@ local ctx: Types.Context = {
 	end,
 	SpawnEffect = function(spec)
 		ProjectileReplicator.OnEffect(spec.EffectId, spec.Position, spec.Radius)
+	end,
+	SpawnMob = function(mobId, position)
+		return spawnSummon(mobId, position)
+	end,
+	SpawnTelegraph = function(spec)
+		ProjectileReplicator.OnTelegraph(
+			spec.Shape,
+			spec.Position,
+			spec.Direction,
+			spec.Length,
+			spec.Width,
+			spec.Duration
+		)
 	end,
 	SpawnEnemyProjectile = function(spec, source)
 		-- Kimlik oyuncu mermileriyle aynı sayaçtan: istemcide iki mermi aynı kimliği almasın.
@@ -444,6 +459,20 @@ local function spawnFromWave(mobId: string, waveIndex: number): boolean
 	return true
 end
 
+-- Boss çağırması: dalgaya bağlı değil (dalga sayacına girmez), MaxAlive'a takılmaz, havuz doluysa doğmaz.
+spawnSummon = function(mobId: string, position: Vector3): boolean
+	local config = Config.Mobs[mobId]
+	if config == nil or pool:IsFull() or #runPlayers == 0 then
+		return false
+	end
+	local mob = pool:Spawn(mobId, confine(position), mobMaxHealth(config), runTime)
+	if mob == nil then
+		return false
+	end
+	MobReplicator.OnSpawn(mob)
+	return true
+end
+
 local onOrbCollected: (orb: XpOrbs.Orb, player: Player) -> ()
 
 -- Boss havuz doluysa bile doğar: yer açmak için bir dalga mobu kaldırılır.
@@ -491,6 +520,9 @@ local function publishBoss()
 	end
 	publishedBossHealth = health
 	ReplicatedStorage:SetAttribute("BossId", if boss then boss.TypeId else "")
+	if boss == nil then
+		ReplicatedStorage:SetAttribute("BossRegen", "") -- can yenileme durumu (BossRunner yazar)
+	end
 	ReplicatedStorage:SetAttribute("BossHealth", math.max(health, 0))
 end
 
