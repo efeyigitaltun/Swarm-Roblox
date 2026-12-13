@@ -109,7 +109,7 @@ local function prepareSummon(boss: Types.Mob, attack: Types.BossAttack, _target:
 		Shape = "Circle",
 		Position = boss.Position,
 		Direction = Vector3.new(0, 0, 1),
-		Length = SUMMON_RADIUS_MAX,
+		Length = attack.Width or SUMMON_RADIUS_MAX,
 		Width = 0,
 		Duration = attack.Telegraph,
 	})
@@ -141,7 +141,20 @@ return Behaviors.boss({
 		end,
 		blood_spikes = spikes,
 		blood_spikes_p2 = spikes,
-		summon = function(boss, _attack, _target, ctx, _source)
+		-- Çağırma: halkadaki oyunculara hasar + kısa sersemletme, sonra örümcekler çıkar.
+		summon = function(boss, attack, _target, ctx, source)
+			local radius = attack.Width or SUMMON_RADIUS_MAX
+			for _, player in ctx.GetPlayers() do
+				local pos = ctx.GetPlayerPosition(player)
+				if pos and flatDistance(boss.Position, pos) <= radius + PLAYER_RADIUS then
+					if attack.Damage > 0 then
+						ctx.DamagePlayer(player, attack.Damage, source)
+					end
+					if attack.Stun then
+						ctx.StunPlayer(player, attack.Stun)
+					end
+				end
+			end
 			for _, entry in SUMMONS do
 				for _ = 1, entry.Count do
 					local angle = random:NextNumber() * math.pi * 2

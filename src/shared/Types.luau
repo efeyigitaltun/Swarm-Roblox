@@ -165,6 +165,7 @@ export type BossAttack = {
 	-- uyarı şeridi ProjectileRange boyunda çizilir.
 	ProjectileSpeed: number?,
 	ProjectileRange: number?,
+	Stun: number?, -- vurulan oyuncu bu kadar sn hareket edemez (sersemletme)
 }
 
 export type BossPhase = {
@@ -826,6 +827,7 @@ export type Context = {
 	DealDamage: (mob: Mob, baseDamage: number, source: DamageSource) -> number,
 	-- Oyuncuya hasar ver (mob teması, boss saldırısı). DamageReduction burada uygulanır.
 	DamagePlayer: (player: Player, baseDamage: number, source: DamageSource) -> (),
+	StunPlayer: (player: Player, duration: number) -> (), -- oyuncu bu kadar sn hareket edemez
 	-- Sunucu tarafında simüle edilen mermi; istemciye sadece görsel gider.
 	SpawnProjectile: (spec: ProjectileSpec, source: DamageSource) -> (),
 	-- Sadece görsel efekt (alan hasarını göstermek için). Hasar vermez.

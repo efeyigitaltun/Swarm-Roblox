@@ -102,6 +102,9 @@ local function validateBoss(b: Types.BossConfig)
 		then
 			fail(b.Id, `"{attack.Id}" ProjectileSpeed ve ProjectileRange pozitif olmalı`)
 		end
+		if attack.Stun ~= nil and (attack.Stun < 0 or attack.Stun > 3) then
+			fail(b.Id, `"{attack.Id}" Stun 0 ile 3 sn arasında olmalı`)
+		end
 		if attack.LeapTime ~= nil then
 			if attack.LeapTime <= 0 or attack.LeapTime >= attack.Telegraph then
 				fail(b.Id, `"{attack.Id}" LeapTime 0 ile Telegraph arasında olmalı`)
