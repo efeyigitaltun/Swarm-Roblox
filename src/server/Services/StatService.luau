@@ -145,7 +145,7 @@ function StatService:Start()
 		watch(player)
 	end
 
-	-- HealthRegen (pasif kart Regen): run sürerken saniyede bu kadar can yeniler; ölü karakter yenilenmez.
+	-- HealthRegen (taban + pasif kart Regen): run sürerken saniyede bu kadar can yeniler; ölü karakter yenilenmez.
 	local regenElapsed = 0
 	RunService.Heartbeat:Connect(function(dt)
 		regenElapsed += dt
