@@ -152,11 +152,8 @@
 		},
 		"Workspace": {
 			"$className": "Workspace",
-			"Map": {
-				"$className": "Folder",
-				"EndlessKeep": {
-					"$path": "maps/EndlessKeep.rbxm"
-				}
+			"EndlessKeep": {
+				"$path": "maps/EndlessKeep.rbxm"
 			}
 		}
 	}

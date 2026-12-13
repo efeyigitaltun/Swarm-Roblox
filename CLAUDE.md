@@ -26,8 +26,8 @@ Kullanıcı "haritayı çek / kur" derse bunu yapın. Ayrıntı: `maps/README.md
 
 - **Işık ve atmosfer** `default.project.json` içindeki `Lighting` düğümünde: özellikler, `Sky` (oyunun sahibinin ID'leri), `Atmosphere`, `Bloom`, `SunRays`, `DepthOfField`, `EndlessKeepGrade`. `rojo serve` + Connect ile otomatik gelir. Tek istisna: `Lighting.Technology` eklentiyle ayarlanamaz; Studio'da Lighting > Technology = `ShadowMap` elle bir kez yapılır.
 - **Harita** `maps/EndlessKeep.rbxm` (Union'larla optimize, ~3.800 part, 20 ışık). Union geometrisi `rojo serve` ile **gelmez**, haritayı `default.project.json`'a eklemeyin, Rojo ile canlı senkronlamayın.
-- **Kod + ışık + harita birlikte:** `rojo build build.project.json -o Swarm.rbxl`, sonra bu place'i Studio'da açıp `rojo serve` ile kodu senkronlayın. `build.project.json` = `default.project.json` + `Workspace.Map.EndlessKeep` + `Technology`. `default.project.json`'daki Lighting değişirse ikisini de güncelleyin.
-- **Var olan place'e:** Workspace > `Map` klasörüne Insert from File ile `maps/EndlessKeep.rbxm`.
+- **Kod + ışık + harita birlikte:** `rojo build build.project.json -o Swarm.rbxl`, sonra bu place'i Studio'da açıp `rojo serve` ile kodu senkronlayın. `build.project.json` = `default.project.json` + `Workspace.EndlessKeep` + `Technology`. `default.project.json`'daki Lighting değişirse ikisini de güncelleyin.
+- **Var olan place'e:** Workspace köküne Insert from File ile `maps/EndlessKeep.rbxm` (adı `EndlessKeep` kalır; `MapService` onu `Config/Maps` `ModelName` ile Workspace kökünde arar).
 - Kişi 3'ün kendi ana place'ine (Anime Sürüsü) Rojo bağlanmaz: Sky ID'leri farklı hesapta, ışığı ezer.
 
 ## Klasör yapısı

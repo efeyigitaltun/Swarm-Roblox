@@ -16,8 +16,8 @@ Ana arena, Endless Keep (eski çalışma adı Infinity Castle). **Ön çalışma
 ### Rojo ile
 
 - **Işık:** `default.project.json` artık `Lighting`'i içeriyor (özellikler, `Sky`, `Atmosphere`, `Bloom`, `SunRays`, `DepthOfField`, `EndlessKeepGrade`). `rojo serve` + Connect yapan herkes aynı ışığı alır. `Lighting.Technology` eklentiyle ayarlanamaz: Studio'da Lighting > Technology = **ShadowMap** yapın (bir kez, place'e kaydolur).
-- **Harita dahil tam place:** `rojo build build.project.json -o Swarm.rbxl`. Kod, ışık (Technology dahil) ve `Workspace.Map.EndlessKeep` hazır gelir. Bu place'i açıp `rojo serve` ile kodu canlı senkronlamaya devam edebilirsiniz.
-- **Var olan place'e harita:** Explorer'da Workspace altında bir `Map` klasörüne sağ tıkla, **Insert from File...**, `maps/EndlessKeep.rbxm`.
+- **Harita dahil tam place:** `rojo build build.project.json -o Swarm.rbxl`. Kod, ışık (Technology dahil) ve `Workspace.EndlessKeep` hazır gelir. Bu place'i açıp `rojo serve` ile kodu canlı senkronlamaya devam edebilirsiniz.
+- **Var olan place'e harita:** Explorer'da **Workspace**'e (kökü) sağ tıkla, **Insert from File...**, `maps/EndlessKeep.rbxm`. Model adı `EndlessKeep` kalmalı: `MapService` haritayı Workspace kökünde `Config/Maps` `ModelName` ile arar.
 
 Haritayı güncellerken: Studio'da modele sağ tıkla, **Save to File...** ile bu dosyanın üstüne kaydet ve commit et.
 
