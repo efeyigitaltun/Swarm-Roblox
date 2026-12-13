@@ -24,6 +24,11 @@ local settings: Types.ProgressionSettings = {
 	-- Evo için sınır yok: garanti ek seçim vermez, 10. seviyeye kadar en fazla 1 evo açılabilir (9 seçim;
 	-- ikinci evo en erken 12. seviye). Ek seçim ya da çift seviye veren bir şey eklenirse yeniden hesaplanmalı.
 	EarlyWeaponGuaranteeLevels = 4,
+	-- İlk 12 seviye atlamada (13. seviyeye kadar) en fazla 1 evo hedefi, sert sınır olmadan: oyuncu bir silahını
+	-- evrimleştirdiyse 13. seviyeye kadar yükseltme kartı ağırlığı x0.1 (1.7 -> 0.17). Simülasyon (2 yuva, hep
+	-- silah alan oyuncu): ilk 12 turda 2 evo %5.8 -> %0.3; 10. seviyeye kadar ilk evo ihtimali değişmez (~%49).
+	EarlyEvolvedLevels = 13,
+	EarlyEvolvedUpgradeMultiplier = 0.1,
 	-- Pasif çeşidi sınırı yoktur; kart, kendi MaxLevel'ına ya da stat tavanına gelince havuzdan çıkar.
 	WeaponMaxLevel = 5, -- evrim seviye almaz (tek seviye)
 	MaxOrbs = 300,

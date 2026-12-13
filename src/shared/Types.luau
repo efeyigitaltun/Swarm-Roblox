@@ -651,6 +651,10 @@ export type ProgressionSettings = {
 	MaxWeapons: number, -- run'da aynı anda taşınabilecek silah
 	-- Bu seviyeye kadarki (dahil) her teklifte en az 1 silah kartı (yeni, yükseltme ya da evo) olur.
 	EarlyWeaponGuaranteeLevels: number,
+	-- Oyuncu bir silahını evrimleştirdiyse bu seviyeye kadar (dahil) yükseltme kartı ağırlığı
+	-- EarlyEvolvedUpgradeMultiplier ile çarpılır (erken ikinci evo nadir olsun).
+	EarlyEvolvedLevels: number,
+	EarlyEvolvedUpgradeMultiplier: number,
 	-- Bir silahın ulaşabileceği en yüksek seviye. Evrimin 1. seviyesi numara almaz; evrimler tek seviyelidir
 	-- (MaxLevel = 1), yani evrimden sonra seviye yoktur.
 	WeaponMaxLevel: number,

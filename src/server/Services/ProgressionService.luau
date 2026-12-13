@@ -88,11 +88,14 @@ local function pushCardStats(player: Player, state: PlayerState)
 end
 
 -- Kart teklifi ------------------------------------------------------------------------------
+-- Yükseltme kartının bu teklifteki ağırlığı (buildOffer ayarlar; erken evo sonrası düşer).
+local upgradeWeight = SETTINGS.UpgradeWeaponWeight
+
 local function cardWeight(option: Types.CardOption): number
 	if option.Kind == "NewWeapon" then
 		return SETTINGS.NewWeaponWeight
 	elseif option.Kind == "UpgradeWeapon" then
-		return SETTINGS.UpgradeWeaponWeight
+		return upgradeWeight
 	end
 	return 1
 end
@@ -125,6 +128,21 @@ local function buildOffer(player: Player, offerLevel: number): { Types.CardOptio
 	-- Evrim kartları rastgele çekilişe girmez, teklifin başına her zaman konur.
 	local evolutions: { Types.CardOption } = {}
 	local early = offerLevel <= SETTINGS.EarlyWeaponGuaranteeLevels
+
+	-- Erken ikinci evo'yu nadir yapmak: oyuncu bir silahını evrimleştirdiyse, EarlyEvolvedLevels'a kadar
+	-- yükseltme kartları daha seyrek çıkar (sert sınır yok, sadece oran).
+	local hasEvolved = false
+	for _, weapon in weapons do
+		local config = Config.Weapons[weapon.Id]
+		if config and config.IsEvolution then
+			hasEvolved = true
+			break
+		end
+	end
+	upgradeWeight = SETTINGS.UpgradeWeaponWeight
+	if hasEvolved and offerLevel <= SETTINGS.EarlyEvolvedLevels then
+		upgradeWeight *= SETTINGS.EarlyEvolvedUpgradeMultiplier
+	end
 
 	-- Sahip olunan silahlar: yükseltme ya da evrim.
 	local owned: { [string]: boolean } = {}
