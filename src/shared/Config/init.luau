@@ -151,6 +151,7 @@ local Leaderboard = require(script.Leaderboard) :: Types.LeaderboardSettings
 local ErrorLog = require(script.ErrorLog) :: Types.ErrorLogSettings
 local Achievements = require(script.Achievements) :: Types.AchievementSettings
 local Daily = require(script.Daily) :: Types.DailySettings
+local DamageNumbers = require(script.DamageNumbers) :: Types.DamageNumberSettings
 
 for _, w in Weapons do
 	validateWeapon(w)
@@ -591,6 +592,14 @@ for _, field in { "MultiplierPerWave", "HealthPerWave", "DamagePerWave", "SpawnR
 	end
 end
 
+-- Hasar sayıları.
+if DamageNumbers.MaxPerTick < 0 or DamageNumbers.MaxPerTick > 255 or DamageNumbers.MaxPerTick % 1 ~= 0 then
+	fail("DamageNumbers", "MaxPerTick 0 ile 255 arasında tam sayı olmalı")
+end
+if DamageNumbers.MaxVisible < 1 or DamageNumbers.MaxVisible % 1 ~= 0 or DamageNumbers.Lifetime <= 0 then
+	fail("DamageNumbers", "MaxVisible pozitif tam sayı, Lifetime 0'dan büyük olmalı")
+end
+
 -- Haritalar.
 do
 	local seen: { [string]: boolean } = {}
@@ -763,6 +772,7 @@ local Config = {
 	ErrorLog = ErrorLog,
 	Achievements = Achievements,
 	Daily = Daily,
+	DamageNumbers = DamageNumbers,
 	PlayerStats = PlayerStats,
 }
 
