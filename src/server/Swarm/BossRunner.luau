@@ -6,6 +6,7 @@
 --   2. Atılma (DashSpeed) sürüyorsa boss kilitli yönde koşar; saldırı fonksiyonu her tick çağrılır.
 --   3. Uyarıdaki (telegraph) bir saldırı varsa boss durur; süre dolunca davranış modülünün
 --      saldırı fonksiyonu çağrılır (hasar anı). Hits > 1 ise HitInterval arayla tekrar vurur.
+--   3a. Hits > 1 olan atılma art arda atılır; MoveMultiplier'lı çoklu vuruşta boss vuruşlar arasında yavaşça kovalar.
 --   3b. Zıplamada (LeapTime) uyarının son kısmında boss havadadır, iniş noktasına süzülür ve orada vurur.
 --   0. Can yenileme (Config Regen varsa) ve faz geçişi: yeni fazın EnterAttack'i beklemeden sıraya girer.
 --   4. Yoksa en yakın oyuncuyu kovalar (faz hız çarpanıyla) ve bu fazın saldırılarından bekleme
@@ -235,7 +236,19 @@ function BossRunner.Tick(
 		end
 		if state.DashLeft <= 1e-3 then
 			state.Dashing = nil
-			state.Target = nil
+			-- Art arda atılma (Hits > 1): hedefe yeniden döner, kısa uyarıdan sonra tekrar atılır.
+			local left = (state.HitsLeft or 1) - 1
+			local targetPos = if target and target.Parent then ctx.GetPlayerPosition(target) else nil
+			if left > 0 and targetPos then
+				local interval = dashing.HitInterval or 0.5
+				state.HitsLeft = left
+				state.AimDir = flatDirection(boss.Position, targetPos)
+				state.Pending = dashing
+				state.FireTime = now + interval
+				showTelegraph(boss, dashing, ctx, interval)
+			else
+				state.Target, state.HitsLeft = nil, nil
+			end
 		end
 		return
 	end
@@ -250,6 +263,11 @@ function BossRunner.Tick(
 				local t = 1 - (state.FireTime - now) / leapTime
 				boss.Position = (state.LeapFrom :: Vector3):Lerp(state.LeapTo, t)
 					+ Vector3.new(0, 4 * LEAP_HEIGHT * t * (1 - t), 0) -- yay: ortada en yüksek
+			end
+			local moveMultiplier = pending.MoveMultiplier
+			if moveMultiplier and (state.HitsLeft or 1) < (pending.Hits or 1) then
+				-- Vuruşlar arasında yavaşça kovalar (alan bossla birlikte gider).
+				chase(boss, config.MoveSpeed * phase.MoveSpeedMultiplier * moveMultiplier, dt)
 			end
 			return -- uyarı sürüyor: boss yerinde durur (zıplamada havada)
 		end
@@ -282,7 +300,10 @@ function BossRunner.Tick(
 			local interval = pending.HitInterval or 0.35
 			state.HitsLeft = hitsLeft
 			state.FireTime = now + interval
-			if not pending.Persist then
+			if pending.MoveMultiplier then
+				-- Hareketli alan: her vuruşta bossun yeni yerinde, bir sonraki vuruşa kadar.
+				showTelegraph(boss, pending, ctx, interval)
+			elseif not pending.Persist then
 				showTelegraph(boss, pending, ctx, math.min(FOLLOW_UP_TELEGRAPH, interval))
 			end
 			return
