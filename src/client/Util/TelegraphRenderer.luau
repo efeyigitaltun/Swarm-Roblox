@@ -21,7 +21,7 @@ local LIFT = THICKNESS / 2 + 0.08 -- parçanın merkezi zeminin bu kadar üstün
 local RAY_UP = 4 -- ışın sunucudaki Y'nin bu kadar üstünden başlar (Y zemin ya da kök olabilir)
 local RAY_DOWN = 40
 local MAX_STEP = 6 -- uçtaki zemin merkezden bundan fazla farklıysa (duvar, uçurum) yok sayılır
-local CIRCLE_PROBES = 8 -- halkanın kenarında yoklanan nokta sayısı (en yüksek zemin seçilir)
+local CIRCLE_PROBES = 8 -- halka başına yoklanan nokta (iç ve dış halka; en yüksek zemin seçilir)
 local CONE_SLICES = 6
 local BLOCK_POOL = 48
 local DISC_POOL = 8
@@ -177,9 +177,9 @@ function TelegraphRenderer.Spawn(
 	local lengths: { number } = {}
 	if shape == ProjectileProtocol.SHAPE_CIRCLE then
 		-- Halka düz kalır; kenardaki zemin biraz yüksekse (basamak) onun üstüne çıkar.
-		for k = 1, CIRCLE_PROBES do
+		for k = 1, CIRCLE_PROBES * 2 do
 			local angle = (k / CIRCLE_PROBES) * math.pi * 2
-			local r = length * 0.7
+			local r = if k > CIRCLE_PROBES then length * 0.95 else length * 0.6 -- iç ve dış halka
 			local edge = groundAt(x + math.cos(angle) * r, y, z + math.sin(angle) * r)
 			if edge and edge > baseY and edge - baseY <= MAX_STEP / 3 then
 				baseY = edge
