@@ -80,6 +80,19 @@ local function validateBoss(b: Types.BossConfig)
 	local attackIds: { [string]: boolean } = {}
 	for _, attack in b.Attacks do
 		attackIds[attack.Id] = true
+		local shape = attack.Shape
+		if shape ~= nil and shape ~= "Circle" and shape ~= "Line" and shape ~= "Cone" then
+			fail(b.Id, `"{attack.Id}" geçersiz Shape "{shape}"`)
+		end
+		if attack.Telegraph < 0.6 then
+			fail(b.Id, `"{attack.Id}" Telegraph en az 0.6 sn olmalı (okunabilir uyarı)`)
+		end
+		if attack.Hits ~= nil and (attack.Hits < 1 or attack.Hits % 1 ~= 0) then
+			fail(b.Id, `"{attack.Id}" Hits pozitif tam sayı olmalı`)
+		end
+		if attack.DashSpeed ~= nil and attack.DashSpeed <= 0 then
+			fail(b.Id, `"{attack.Id}" DashSpeed pozitif olmalı`)
+		end
 	end
 	local previous = math.huge
 	for i, phase in b.Phases do
@@ -87,6 +100,9 @@ local function validateBoss(b: Types.BossConfig)
 			fail(b.Id, "Phases HealthPercent'e göre azalan sırada olmalı")
 		end
 		previous = phase.HealthPercent
+		if phase.CooldownMultiplier ~= nil and phase.CooldownMultiplier <= 0 then
+			fail(b.Id, `Phases[{i}] CooldownMultiplier pozitif olmalı`)
+		end
 		for _, attackId in phase.Attacks do
 			if not attackIds[attackId] then
 				fail(b.Id, `Phases[{i}] bilinmeyen saldırı "{attackId}"`)

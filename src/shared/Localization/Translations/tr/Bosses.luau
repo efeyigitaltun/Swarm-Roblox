@@ -3,4 +3,5 @@
 return {
 	["Boss.StoneGolem.Name"] = "Taş Golem",
 	["Boss.AncientGolem.Name"] = "Kadim Golem",
+	["Boss.UpperMoonWarrior.Name"] = "Üst Ay Savaşçısı",
 } :: { [string]: string }

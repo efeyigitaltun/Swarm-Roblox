@@ -19,7 +19,7 @@ local config: Types.WaveSetConfig = {
 	HealthPerMinute = 1 / 6,
 	DamagePerMinute = 0.5 / 6,
 	Bosses = {
-		{ Time = 180, BossId = "boss_stone_golem" }, -- ara boss
+		{ Time = 180, BossId = "boss_upper_moon_warrior" }, -- ara boss (F2-1)
 		{ Time = 360, BossId = "boss_ancient_golem" }, -- ana boss (ölünce run kazanılır)
 	},
 	Waves = {
