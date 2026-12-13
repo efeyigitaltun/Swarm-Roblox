@@ -135,6 +135,18 @@ local function formatTime(seconds: number): string
 	return string.format("%d:%02d", total // 60, total % 60)
 end
 
+local REGEN_TEXT: { [string]: string } = {
+	Fast = "UI.Boss.RegenFast",
+	Normal = "UI.Boss.Regen",
+	Paused = "UI.Boss.RegenPaused",
+	Off = "UI.Boss.RegenOff",
+}
+local REGEN_COLOR: { [string]: Color3 } = {
+	Fast = Color3.fromRGB(90, 220, 110),
+	Normal = Color3.fromRGB(170, 200, 90),
+}
+local bossFillColor: Color3
+
 local function updateBoss()
 	local bossId = ReplicatedStorage:GetAttribute("BossId")
 	local config = type(bossId) == "string" and Config.Bosses[bossId]
@@ -144,7 +156,15 @@ local function updateBoss()
 	end
 	local health = ReplicatedStorage:GetAttribute("BossHealth")
 	local ratio = if type(health) == "number" then math.clamp(health, 0, 1) else 1
-	bossName.Text = Text.Get(config.DisplayNameKey)
+	-- Can yenileyen boss: durum adın yanında, can çubuğunun rengi de duruma göre (yer tutucu, Kişi 3 çizer).
+	local regen = ReplicatedStorage:GetAttribute("BossRegen")
+	local regenKey = type(regen) == "string" and REGEN_TEXT[regen]
+	bossName.Text = if regenKey
+		then `{Text.Get(config.DisplayNameKey)} · {Text.Get(regenKey)}`
+		else Text.Get(config.DisplayNameKey)
+	bossFill.BackgroundColor3 = if type(regen) == "string" and REGEN_COLOR[regen]
+		then REGEN_COLOR[regen]
+		else bossFillColor
 	bossFill.Size = UDim2.fromScale(ratio, 1)
 	bossFrame.Visible = true
 end
@@ -360,6 +380,7 @@ local function bind()
 	bossFrame = get(gui, "BossFrame")
 	bossName = get(gui, "BossFrame/BossNameLabel")
 	bossFill = get(gui, "BossFrame/BossFillFrame")
+	bossFillColor = bossFill.BackgroundColor3
 	resultFrame = get(gui, "ResultFrame")
 	resultTitle = get(gui, "ResultFrame/ResultTitleLabel")
 	resultStats = get(gui, "ResultFrame/ResultStatsLabel")
@@ -464,7 +485,7 @@ end
 
 function RunController:Init()
 	bind()
-	for _, attribute in { "BossId", "BossHealth" } do
+	for _, attribute in { "BossId", "BossHealth", "BossRegen" } do
 		ReplicatedStorage:GetAttributeChangedSignal(attribute):Connect(updateBoss)
 	end
 	ReplicatedStorage:GetAttributeChangedSignal("ServerRole"):Connect(function()

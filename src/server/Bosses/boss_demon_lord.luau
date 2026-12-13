@@ -1,0 +1,176 @@
+--!strict
+-- F2-2 Demon Lord davranışı: hasar anları ve kan dikenlerinin hedef noktaları. Uyarı, yön kilidi,
+-- süreli alan, atılma hareketi, faz geçişi ve can yenileme motorda (Swarm/BossRunner).
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerScriptService = game:GetService("ServerScriptService")
+
+local Behaviors = require(ServerScriptService.Server.Core.Behaviors)
+local Types = require(ReplicatedStorage.Shared.Types)
+
+local PLAYER_RADIUS = 1.5
+local SPIKE_SCATTER = 8 -- oyuncu sayısından fazla halka: rastgele bir oyuncunun bu kadar yakınına
+local SUMMONS = { { Id = "mob_tiny_spider", Count = 6 }, { Id = "mob_bloated_spider", Count = 1 } }
+local SUMMON_RADIUS_MIN, SUMMON_RADIUS_MAX = 7, 11
+
+local random = Random.new()
+
+local function flatDistance(a: Vector3, b: Vector3): number
+	local dx, dz = a.X - b.X, a.Z - b.Z
+	return math.sqrt(dx * dx + dz * dz)
+end
+
+-- Bir noktanın XZ'de [a, b] doğru parçasına uzaklığı (hızlı atılmada oyuncu iki tick arasında kalmasın).
+local function segmentDistance(p: Vector3, a: Vector3, b: Vector3): number
+	local abx, abz = b.X - a.X, b.Z - a.Z
+	local lengthSq = abx * abx + abz * abz
+	local t = if lengthSq > 1e-6 then math.clamp(((p.X - a.X) * abx + (p.Z - a.Z) * abz) / lengthSq, 0, 1) else 0
+	local cx, cz = a.X + abx * t, a.Z + abz * t
+	local dx, dz = p.X - cx, p.Z - cz
+	return math.sqrt(dx * dx + dz * dz)
+end
+
+local function damageInRadius(
+	center: Vector3,
+	radius: number,
+	damage: number,
+	ctx: Types.Context,
+	source: Types.DamageSource
+)
+	for _, player in ctx.GetPlayers() do
+		local pos = ctx.GetPlayerPosition(player)
+		if pos and flatDistance(center, pos) <= radius + PLAYER_RADIUS then
+			ctx.DamagePlayer(player, damage, source)
+		end
+	end
+end
+
+local function spikes(
+	boss: Types.Mob,
+	attack: Types.BossAttack,
+	_target: Player,
+	ctx: Types.Context,
+	source: Types.DamageSource
+)
+	local points: { Vector3 }? = boss.State.SpikePoints
+	if points == nil then
+		return
+	end
+	local radius = attack.Width or 6
+	for _, player in ctx.GetPlayers() do
+		local pos = ctx.GetPlayerPosition(player)
+		if pos then
+			for _, point in points do
+				if flatDistance(point, pos) <= radius + PLAYER_RADIUS then
+					ctx.DamagePlayer(player, attack.Damage, source) -- üst üste halkada bir kez
+					break
+				end
+			end
+		end
+	end
+	boss.State.SpikePoints = nil
+end
+
+-- Halkalar: önce her oyuncunun altına birer tane, kalanlar rastgele oyuncuların yakınına.
+local function prepareSpikes(boss: Types.Mob, attack: Types.BossAttack, _target: Player, ctx: Types.Context)
+	local positions: { Vector3 } = {}
+	for _, player in ctx.GetPlayers() do
+		local pos = ctx.GetPlayerPosition(player)
+		if pos then
+			table.insert(positions, pos)
+		end
+	end
+	local points: { Vector3 } = {}
+	local count = attack.Count or 3
+	if #positions > 0 then
+		for i = 1, count do
+			local base = if i <= #positions then positions[i] else positions[random:NextInteger(1, #positions)]
+			if i > #positions then
+				local angle = random:NextNumber() * math.pi * 2
+				local r = random:NextNumber(attack.Width or 6, SPIKE_SCATTER + (attack.Width or 6))
+				base += Vector3.new(math.cos(angle) * r, 0, math.sin(angle) * r)
+			end
+			points[i] = base
+			ctx.SpawnTelegraph({
+				Shape = "Circle",
+				Position = base,
+				Direction = Vector3.new(0, 0, 1),
+				Length = attack.Width or 6,
+				Width = 0,
+				Duration = attack.Telegraph,
+			})
+		end
+	end
+	boss.State.SpikePoints = points
+end
+
+-- Çağırma uyarısı: mobların çıkacağı halka (Range kullanma mesafesidir, uyarı boyu değil).
+local function prepareSummon(boss: Types.Mob, attack: Types.BossAttack, _target: Player, ctx: Types.Context)
+	ctx.SpawnTelegraph({
+		Shape = "Circle",
+		Position = boss.Position,
+		Direction = Vector3.new(0, 0, 1),
+		Length = SUMMON_RADIUS_MAX,
+		Width = 0,
+		Duration = attack.Telegraph,
+	})
+end
+
+return Behaviors.boss({
+	Id = "boss_demon_lord",
+	Prepare = {
+		blood_spikes = prepareSpikes,
+		blood_spikes_p2 = prepareSpikes,
+		summon = prepareSummon,
+	},
+	Attacks = {
+		blood_wave = function(boss, attack, _target, ctx, source)
+			local aim: Vector3 = boss.State.AimDir
+			local minDot = math.cos(math.rad((attack.Angle or 60) / 2))
+			for _, player in ctx.GetPlayers() do
+				local pos = ctx.GetPlayerPosition(player)
+				if pos then
+					local dx, dz = pos.X - boss.Position.X, pos.Z - boss.Position.Z
+					local d = math.sqrt(dx * dx + dz * dz)
+					if d <= attack.Range + PLAYER_RADIUS then
+						if d <= PLAYER_RADIUS * 2 or (dx * aim.X + dz * aim.Z) / d >= minDot then
+							ctx.DamagePlayer(player, attack.Damage, source)
+						end
+					end
+				end
+			end
+		end,
+		blood_spikes = spikes,
+		blood_spikes_p2 = spikes,
+		summon = function(boss, _attack, _target, ctx, _source)
+			for _, entry in SUMMONS do
+				for _ = 1, entry.Count do
+					local angle = random:NextNumber() * math.pi * 2
+					local r = random:NextNumber(SUMMON_RADIUS_MIN, SUMMON_RADIUS_MAX)
+					ctx.SpawnMob(entry.Id, boss.Position + Vector3.new(math.cos(angle) * r, 0, math.sin(angle) * r))
+				end
+			end
+		end,
+		counter = function(boss, attack, _target, ctx, source)
+			damageInRadius(boss.Position, attack.Range, attack.Damage, ctx, source)
+		end,
+		tentacles = function(boss, attack, _target, ctx, source)
+			-- Alan uyarı anındaki yerde sabit: boss bu sırada yerinden oynamaz (motor bekletir).
+			damageInRadius(boss.Position, attack.Range, attack.Damage, ctx, source)
+		end,
+		-- Atılma boyunca her tick: bu tick'te alınan yol parçasına değen oyuncu bir kez hasar alır.
+		blood_dash = function(boss, attack, _target, ctx, source)
+			local hit: { [Player]: boolean } = boss.State.DashHit
+			local from: Vector3 = boss.State.DashFrom or boss.Position
+			local reach = (attack.Width or 8) / 2 + PLAYER_RADIUS
+			for _, player in ctx.GetPlayers() do
+				if not hit[player] then
+					local pos = ctx.GetPlayerPosition(player)
+					if pos and segmentDistance(pos, from, boss.Position) <= reach then
+						hit[player] = true
+						ctx.DamagePlayer(player, attack.Damage, source)
+					end
+				end
+			end
+		end,
+	},
+})

@@ -1,0 +1,78 @@
+--!strict
+-- F2-2 ana boss: Demon Lord (can yenileyen). Değerler Ekin'in onayıyla.
+-- Can yenileme takımı birlikte saldırmaya zorlar: son 3 sn'deki hasar oyuncu başına 100'ü geçerse yenileme
+-- 5 sn durur, 50'nin altındaysa iki kat hızlanır, arada normal yeniler. Bir fazda en fazla canın %15'i
+-- geri kazanılır (yavaş vuran takım da sonunda öldürür).
+-- 1. faz: kan dalgası, kan dikenleri (3 halka), çağırma. %50'de karşı saldırı.
+-- 2. faz: hız x1.25, bekleme x0.75, yenileme x1.5; dokunaç alanı, kan atılması, kan dalgası, 5 halka diken, çağırma.
+local Types = require(script.Parent.Parent.Parent.Types)
+
+local config: Types.BossConfig = {
+	Id = "boss_demon_lord",
+	DisplayNameKey = "Boss.DemonLord.Name",
+	ModelName = "DemonLord",
+	Kind = "MainBoss",
+	MaxHealth = 12000,
+	MoveSpeed = 8,
+	ContactDamage = 20,
+	HitboxRadius = 6,
+	XpDrop = 150,
+	GoldDrop = 100,
+	ChestDrops = 3,
+	Regen = {
+		Rate = 0.002, -- saniyede canın %0.2'si
+		FastMultiplier = 2,
+		Window = 3,
+		ThresholdPerPlayer = 100,
+		PauseTime = 5,
+		MaxPerPhase = 0.15,
+	},
+	Attacks = {
+		-- Önündeki koniye dalga.
+		{ Id = "blood_wave", Cooldown = 9, Damage = 30, Range = 25, Telegraph = 0.8, Shape = "Cone", Angle = 60 },
+		-- Oyuncuların altında halkalar (Range = kullanma mesafesi; halka yarıçapı Width).
+		{ Id = "blood_spikes", Cooldown = 7, Damage = 25, Range = 60, Telegraph = 1.0, Width = 6, Count = 3 },
+		{ Id = "blood_spikes_p2", Cooldown = 7, Damage = 25, Range = 60, Telegraph = 1.0, Width = 6, Count = 5 },
+		-- 6 Tiny Spider + 1 Bloated Spider çağırır (Range = kullanma mesafesi).
+		{ Id = "summon", Cooldown = 15, Damage = 0, Range = 60, Telegraph = 1.0, Shape = "Circle" },
+		-- %50'de bir kez: karşı saldırı.
+		{ Id = "counter", Cooldown = 0, Damage = 35, Range = 20, Telegraph = 1.2, Shape = "Circle" },
+		-- 2. faz: sırttan dokunaçlar, 4 sn boyunca 0.5 sn'de bir 8 hasar; alan sabit, boss durur.
+		{
+			Id = "tentacles",
+			Cooldown = 12,
+			Damage = 8, -- vuruş başına
+			Range = 14,
+			Telegraph = 1.0,
+			Shape = "Circle",
+			Hits = 8,
+			HitInterval = 0.5,
+			Persist = true,
+		},
+		-- 2. faz: çok hızlı ileri atılma.
+		{
+			Id = "blood_dash",
+			Cooldown = 10,
+			Damage = 35,
+			Range = 50,
+			Telegraph = 0.8,
+			Shape = "Line",
+			Width = 8,
+			DashSpeed = 90,
+		},
+	},
+	-- Sıra önceliktir: menzildeki ve beklemesi dolmuş ilk saldırı yapılır.
+	Phases = {
+		{ HealthPercent = 1, MoveSpeedMultiplier = 1, Attacks = { "blood_wave", "blood_spikes", "summon" } },
+		{
+			HealthPercent = 0.5,
+			MoveSpeedMultiplier = 1.25,
+			CooldownMultiplier = 0.75,
+			RegenMultiplier = 1.5,
+			EnterAttack = "counter",
+			Attacks = { "tentacles", "blood_dash", "blood_wave", "blood_spikes_p2", "summon" },
+		},
+	},
+}
+
+return config
