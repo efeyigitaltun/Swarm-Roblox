@@ -298,6 +298,23 @@ for rarity in CARD_RARITIES do
 		fail("Progression", `RarityWeights.{rarity} negatif olamaz`)
 	end
 end
+if Progression.EarlyWeaponGuaranteeLevels < 0 or Progression.EarlyWeaponGuaranteeLevels % 1 ~= 0 then
+	fail("Progression", "EarlyWeaponGuaranteeLevels 0 ya da pozitif tam sayı olmalı")
+end
+if #Progression.FirstEvoUpgradeChance == 0 then
+	fail("Progression", "FirstEvoUpgradeChance en az bir değer içermeli")
+end
+for slots, chance in Progression.FirstEvoUpgradeChance do
+	if chance < 0 or chance > 1 then
+		fail("Progression", `FirstEvoUpgradeChance[{slots}] 0 ile 1 arasında olmalı`)
+	end
+end
+if Progression.EarlyUpgradeWeaponWeight <= 0 then
+	fail("Progression", "EarlyUpgradeWeaponWeight 0'dan büyük olmalı")
+end
+if Progression.EarlyEvolvedLevels < 0 or Progression.EarlyEvolvedUpgradeMultiplier < 0 then
+	fail("Progression", "EarlyEvolvedLevels ve EarlyEvolvedUpgradeMultiplier negatif olamaz")
+end
 if Progression.XpBase <= 0 or Progression.XpPerLevel < 0 then
 	fail("Progression", "XpBase 0'dan büyük, XpPerLevel 0 veya büyük olmalı")
 end

@@ -88,11 +88,14 @@ local function pushCardStats(player: Player, state: PlayerState)
 end
 
 -- Kart teklifi ------------------------------------------------------------------------------
+-- Yükseltme kartının bu teklifteki ağırlığı (buildOffer ayarlar; erken evo sonrası düşer).
+local upgradeWeight = SETTINGS.UpgradeWeaponWeight
+
 local function cardWeight(option: Types.CardOption): number
 	if option.Kind == "NewWeapon" then
 		return SETTINGS.NewWeaponWeight
 	elseif option.Kind == "UpgradeWeapon" then
-		return SETTINGS.UpgradeWeaponWeight
+		return upgradeWeight
 	end
 	return 1
 end
@@ -113,22 +116,69 @@ local function rollCandidate(candidates: { Types.CardOption }, first: number): n
 	return #candidates
 end
 
-local function buildOffer(player: Player): { Types.CardOption }
+local function isWeaponCard(option: Types.CardOption): boolean
+	return option.Kind ~= "Passive"
+end
+
+-- offerLevel: bu teklifin ait olduğu takım seviyesi (art arda gelen turlarda her tur kendi seviyesi).
+local function buildOffer(player: Player, offerLevel: number): { Types.CardOption }
 	local state = stateOf(player)
 	local weapons = SwarmService:GetWeapons(player)
 	local candidates: { Types.CardOption } = {}
 	-- Evrim kartları rastgele çekilişe girmez, teklifin başına her zaman konur.
 	local evolutions: { Types.CardOption } = {}
+	local early = offerLevel <= SETTINGS.EarlyWeaponGuaranteeLevels
+
+	-- Yükseltme kartı ağırlığı üç dönemde farklıdır (sert sınır yok, sadece oran):
+	--   * ilk evo'dan önce, FirstEvoLevels'a kadar: EarlyUpgradeWeaponWeight (ayrıca aşağıdaki öncü kart kuralı)
+	--   * ilk evo'dan sonra, EarlyEvolvedLevels'a kadar: EarlyUpgradeWeaponWeight x EarlyEvolvedUpgradeMultiplier
+	--     (erken ikinci evo nadir olsun)
+	--   * sonrası: UpgradeWeaponWeight (run sonunda ortalama oyuncu 3-4 evo açsın)
+	local hasEvolved = false
+	for _, weapon in weapons do
+		local config = Config.Weapons[weapon.Id]
+		if config and config.IsEvolution then
+			hasEvolved = true
+			break
+		end
+	end
+	if hasEvolved then
+		upgradeWeight = if offerLevel <= SETTINGS.EarlyEvolvedLevels
+			then SETTINGS.EarlyUpgradeWeaponWeight * SETTINGS.EarlyEvolvedUpgradeMultiplier
+			else SETTINGS.UpgradeWeaponWeight
+	else
+		upgradeWeight = if offerLevel <= SETTINGS.FirstEvoLevels
+			then SETTINGS.EarlyUpgradeWeaponWeight
+			else SETTINGS.UpgradeWeaponWeight
+	end
 
 	-- Sahip olunan silahlar: yükseltme ya da evrim.
 	local owned: { [string]: boolean } = {}
+	local lead: Types.CardOption? = nil -- öncü silahın yükseltme kartı (ilk evo kuralı)
+	local leadLevel = 0
 	for _, weapon in weapons do
 		owned[weapon.Id] = true
 		if weapon:CanEvolve() then
 			table.insert(evolutions, { Kind = "Evolve", Id = weapon.Id, Level = 1 })
 		elseif not weapon:IsMaxLevel() then
-			table.insert(candidates, { Kind = "UpgradeWeapon", Id = weapon.Id, Level = weapon.Level + 1 })
+			local option: Types.CardOption = { Kind = "UpgradeWeapon", Id = weapon.Id, Level = weapon.Level + 1 }
+			local config = Config.Weapons[weapon.Id]
+			if config and not config.IsEvolution and weapon.Level > leadLevel then
+				lead, leadLevel = option, weapon.Level -- eşitlikte listede önce gelen (ilk alınan) kalır
+			end
+			table.insert(candidates, option)
 		end
+	end
+	-- İlk evo kuralı: oyuncunun evosu yoksa ve evo kartı hazır değilse, en yüksek seviyeli silahının
+	-- (öncü) yükseltme kartı rastgele çekilişe girmez; her teklifte yuva sayısına göre sabit bir ihtimalle
+	-- doğrudan konur. Böylece ilk evo'nun hızı havuzdaki silah ve pasif sayısından bağımsız kalır.
+	local leadCard: Types.CardOption? = nil
+	if lead and not hasEvolved and #evolutions == 0 and offerLevel <= SETTINGS.FirstEvoLevels then
+		local index = table.find(candidates, lead)
+		if index then
+			table.remove(candidates, index)
+		end
+		leadCard = lead
 	end
 	-- Evrimleşmiş silahın aslı ve evrim silahları yeni silah olarak çıkmaz.
 	for id, config in Config.Weapons do
@@ -167,6 +217,14 @@ local function buildOffer(player: Player): { Types.CardOption }
 	for i = 1, math.min(SETTINGS.CardOptions, #evolutions) do
 		offer[i] = evolutions[i]
 	end
+	local chanceIndex = math.clamp(weaponSlots, 1, #SETTINGS.FirstEvoUpgradeChance)
+	local leadShown = false
+	if leadCard and #offer < SETTINGS.CardOptions then
+		if random:NextNumber() < SETTINGS.FirstEvoUpgradeChance[chanceIndex] then
+			offer[#offer + 1] = leadCard
+			leadShown = true
+		end
+	end
 	local base = #offer
 	local count = math.min(SETTINGS.CardOptions - base, #candidates)
 	local luck = stats.Luck or 0
@@ -178,6 +236,41 @@ local function buildOffer(player: Player): { Types.CardOption }
 			option.Rarity = CardRarity.Roll(random, luck)
 		end
 		offer[base + i] = option
+	end
+
+	-- İlk seviyelerde silah garantisi: teklifte silah kartı (yeni, yükseltme ya da evo) yoksa son kart,
+	-- teklifte olmayan silah kartlarından ağırlıklı rastgele biriyle değişir. Silah kartı kalmadıysa
+	-- (yuvalar dolu ve silahlar en üst seviyede) garanti devreye girmez.
+	if early and #offer > 0 then
+		local hasWeapon = false
+		for _, option in offer do
+			if isWeaponCard(option) then
+				hasWeapon = true
+				break
+			end
+		end
+		if not hasWeapon then
+			local weaponCards: { Types.CardOption } = {}
+			for i = count + 1, #candidates do
+				if isWeaponCard(candidates[i]) then
+					table.insert(weaponCards, candidates[i])
+				end
+			end
+			if #weaponCards > 0 then
+				offer[#offer] = weaponCards[rollCandidate(weaponCards, 1)]
+			elseif leadCard and not leadShown then
+				offer[#offer] = leadCard -- başka silah kartı kalmadı: öncü kart garantiyi karşılar
+			end
+		end
+	end
+
+	-- Öncü kart hep aynı yerde görünmesin: evrim kartlarından sonraki kartları karıştır.
+	if leadShown then
+		local first = #evolutions + 1
+		for i = #offer, first + 1, -1 do
+			local j = random:NextInteger(first, i)
+			offer[i], offer[j] = offer[j], offer[i]
+		end
 	end
 	return offer
 end
@@ -252,6 +345,7 @@ end
 
 startRound = function()
 	pendingLevelUps -= 1
+	local offerLevel = level - pendingLevelUps -- bu turun seviyesi (sıradaki turlar daha yüksek)
 	roundActive = true
 	roundToken += 1
 	local token = roundToken
@@ -263,7 +357,7 @@ startRound = function()
 	for _, player in Players:GetPlayers() do
 		local state = stateOf(player)
 		-- Run'da ölen oyuncu kart almaz; tur sadece hayattakileri bekler.
-		local offer = if SwarmService:IsInRun(player) then buildOffer(player) else {}
+		local offer = if SwarmService:IsInRun(player) then buildOffer(player, offerLevel) else {}
 		if #offer == 0 then
 			state.Offer = nil
 			state.Resolved = true
