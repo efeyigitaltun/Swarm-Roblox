@@ -118,6 +118,19 @@ local function readSpawns(model: Instance, map: Types.MapConfig)
 	table.clear(mobSpawns)
 	bossSpawn = nil
 	mobArea = map.MobArea
+	local area, savedPivot = map.MobArea, map.ModelPivot
+	if area and savedPivot and model:IsA("PVInstance") then
+		-- Model dosyadaki yerinden taşınmışsa (Insert from File) alan da aynı kadar kayar; yoksa moblar
+		-- haritanın ortasında görünmez bir çizgiye takılır.
+		local offset = model:GetPivot().Position - savedPivot
+		offset = Vector3.new(offset.X, 0, offset.Z)
+		if offset.Magnitude > 0.5 then
+			mobArea = { Center = area.Center + offset, Size = area.Size }
+			print(
+				`[Map] {map.Id}: model dosyadaki yerinden {math.round(offset.Magnitude)} stud kaymış, mob alanı kaydırıldı`
+			)
+		end
+	end
 	local placeholder = map.Placeholder
 	if model:GetAttribute("SwarmPlaceholder") and placeholder then
 		local inner = placeholder.Size - PLACEHOLDER_MARGIN * 2
@@ -246,6 +259,11 @@ function MapService.GetStats(_self: typeof(MapService)): { [string]: any }
 		MobSpawns = #mobSpawns,
 		BossSpawn = bossSpawn ~= nil,
 		RunSpawn = runSpawn ~= nil,
+		MobArea = if mobArea
+			then `{math.round(mobArea.Center.X)}, {math.round(mobArea.Center.Z)} ({math.round(mobArea.Size.X)} x {math.round(
+				mobArea.Size.Z
+			)})`
+			else nil,
 	}
 end
 

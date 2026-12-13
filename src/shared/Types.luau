@@ -354,6 +354,9 @@ export type MapConfig = {
 	-- Mob alanı. Haritada MobAreaName adlı bir parça varsa o kullanılır; yoksa bu; yer tutucu
 	-- arenada zemin. Hiçbiri yoksa moblar sınırsız (oyuncunun etrafındaki halka).
 	MobArea: MapArea?,
+	-- MobArea'nın ölçüldüğü andaki model pivotu (dosyadaki konum). Model başka yere konursa (Insert from
+	-- File modeli kameranın önüne taşıyabilir) alan da aynı kadar kaydırılır. Yoksa MobArea dünya koordinatıdır.
+	ModelPivot: Vector3?,
 }
 
 export type MapSettings = {
