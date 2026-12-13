@@ -43,6 +43,19 @@ return Behaviors.boss({
 				end
 			end
 		end,
+		-- İniş anı: boss iniş noktasında; Width yarıçaplı halkadaki herkes vurulur.
+		leap_slam = function(boss, attack, _target, ctx, source)
+			local radius = (attack.Width or attack.Range) + PLAYER_RADIUS
+			for _, player in ctx.GetPlayers() do
+				local pos = ctx.GetPlayerPosition(player)
+				if pos then
+					local _, _, d = flatOffset(boss.Position, pos)
+					if d <= radius then
+						ctx.DamagePlayer(player, attack.Damage, source)
+					end
+				end
+			end
+		end,
 		-- Atılma boyunca her tick: boss'un değdiği oyuncu bir kez hasar alır.
 		dash = function(boss, attack, _target, ctx, source)
 			local hit: { [Player]: boolean } = boss.State.DashHit

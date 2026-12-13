@@ -6,6 +6,7 @@
 --   2. Atılma (DashSpeed) sürüyorsa boss kilitli yönde koşar; saldırı fonksiyonu her tick çağrılır.
 --   3. Uyarıdaki (telegraph) bir saldırı varsa boss durur; süre dolunca davranış modülünün
 --      saldırı fonksiyonu çağrılır (hasar anı). Hits > 1 ise HitInterval arayla tekrar vurur.
+--   3b. Zıplamada (LeapTime) uyarının son kısmında boss havadadır, iniş noktasına süzülür ve orada vurur.
 --   0. Can yenileme (Config Regen varsa) ve faz geçişi: yeni fazın EnterAttack'i beklemeden sıraya girer.
 --   4. Yoksa en yakın oyuncuyu kovalar (faz hız çarpanıyla) ve bu fazın saldırılarından bekleme
 --      süresi dolmuş ve menzildeki ilkini başlatır: yön kilitlenir (State.AimDir), istemciye
@@ -171,7 +172,19 @@ local function startAttack(
 	state.HitsLeft = attack.Hits or 1
 	state.FireTime = now + attack.Telegraph
 	local prepare = definition.Prepare and definition.Prepare[attack.Id]
-	if prepare then
+	if attack.LeapTime then
+		-- Zıplama: iniş noktası şimdi kilitlenir, halka oraya çizilir.
+		local landing = if targetPos then Vector3.new(targetPos.X, boss.Position.Y, targetPos.Z) else boss.Position
+		state.LeapFrom, state.LeapTo = boss.Position, landing
+		ctx.SpawnTelegraph({
+			Shape = "Circle",
+			Position = landing,
+			Direction = state.AimDir,
+			Length = attack.Width or 1,
+			Width = 4,
+			Duration = attack.Telegraph,
+		})
+	elseif prepare then
 		prepare(boss, attack, target, ctx)
 	else
 		showTelegraph(boss, attack, ctx, attack.Telegraph)
@@ -228,8 +241,20 @@ function BossRunner.Tick(
 
 	local pending: Types.BossAttack? = state.Pending
 	if pending then
+		local leapTime = pending.LeapTime
 		if now < state.FireTime then
-			return -- uyarı sürüyor: boss yerinde durur
+			if leapTime and now >= state.FireTime - leapTime then
+				-- Havada: iniş noktasına süzülür, temas hasarı vermez.
+				state.Airborne = true
+				local t = 1 - (state.FireTime - now) / leapTime
+				boss.Position = (state.LeapFrom :: Vector3):Lerp(state.LeapTo, t)
+			end
+			return -- uyarı sürüyor: boss yerinde durur (zıplamada havada)
+		end
+		if leapTime then
+			-- İniş: hedef oyundan çıkmış olsa da boss yere iner.
+			boss.Position = state.LeapTo
+			state.Airborne, state.LeapFrom, state.LeapTo = nil, nil, nil
 		end
 		local target: Player? = state.Target
 		if target == nil or target.Parent == nil then

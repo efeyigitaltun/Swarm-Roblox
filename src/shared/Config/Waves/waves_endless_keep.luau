@@ -6,19 +6,21 @@
 -- 2:51-3:00 ve 5:51-6:00 arası doğuş yoktur (boss öncesi nefes). Aynı anda açık dalgaların MaxAlive
 -- toplamı 150'yi (Config.Swarm.MaxMobs) aşmaz. Cannon Demon'lar ayrı dalgalardadır (C): uzakta durup
 -- uzun yaşadıkları için ortak MaxAlive'ı doldurup örümceklerin doğuşunu kesiyorlardı.
--- Doğuş hızları ilk sürümün 1,2 katından başlayıp son dalgada 1,5 katına çıkar (güçlü oyuncu geç oyunda
--- ekranı boşaltmasın diye; MaxAlive aynı).
+-- Doğuş hızları ilk sürümün 1,2 katından başlayıp son dalgada 1,5 katına çıkar; 3:36'dan sonraki dalgalar
+-- bunun üstüne ×1,2 (güçlü oyuncu geç oyunda ekranı boşaltmasın diye; MaxAlive aynı). Giant Demon geç
+-- dalgalarda daha seyrek.
 -- Değerler 1 oyuncu içindir; oyuncu sayısı çarpanları Config.Swarm.PlayerScaling'de.
 --
 -- 10 DAKİKAYA DÖNÜŞ (asıl hedef süre): bütün zamanları (StartTime, EndTime, Bosses.Time) 10/6 ile çarpın,
--- HealthPerMinute = 0.10, DamagePerMinute = 0.05 yapın. Doğuş hızları, MaxAlive ve ağırlıklar aynı kalır.
+-- HealthPerMinute = 0.18, DamagePerMinute = 0.05 yapın. Doğuş hızları, MaxAlive ve ağırlıklar aynı kalır.
 -- XP eğrisi (Config/Progression) ve mob XP'leri zaten 10 dakikaya göre ayarlıdır.
 local Types = require(script.Parent.Parent.Parent.Types)
 
 local config: Types.WaveSetConfig = {
 	Id = "waves_endless_keep",
-	-- Dakikaya göre mob güçlenmesi: 6. dakikada can ×2, hasar ×1.5 (bosslar hariç).
-	HealthPerMinute = 1 / 6,
+	-- Dakikaya göre mob güçlenmesi: 6. dakikada can ×2.8, hasar ×1.5 (bosslar hariç). Taban canlar düşük
+	-- kalır (ilk dakika kolay), geç oyunda moblar dayanıklılaşır.
+	HealthPerMinute = 1.8 / 6,
 	DamagePerMinute = 0.5 / 6,
 	Bosses = {
 		{ Time = 180, BossId = "boss_upper_moon_warrior" }, -- ara boss (F2-1)
@@ -126,7 +128,7 @@ local config: Types.WaveSetConfig = {
 		{
 			StartTime = 216,
 			EndTime = 270,
-			SpawnsPerSecond = 1.1,
+			SpawnsPerSecond = 1.3,
 			MaxAlive = 10,
 			Mobs = { { MobId = "mob_cannon_demon", Weight = 1 } },
 		},
@@ -134,26 +136,26 @@ local config: Types.WaveSetConfig = {
 		{
 			StartTime = 216,
 			EndTime = 270,
-			SpawnsPerSecond = 12.6,
+			SpawnsPerSecond = 15.1,
 			MaxAlive = 105,
 			Mobs = {
 				{ MobId = "mob_tiny_spider", Weight = 70 },
 				{ MobId = "mob_bloated_spider", Weight = 22 },
-				{ MobId = "mob_giant_demon", Weight = 8 },
+				{ MobId = "mob_giant_demon", Weight = 5 },
 			},
 		},
-		-- S4 4:12-4:21: 4 Giant + örümcek sürüsü.
+		-- S4 4:12-4:21: 3 Giant + örümcek sürüsü.
 		{
 			StartTime = 252,
 			EndTime = 261,
-			SpawnsPerSecond = 0.6,
-			MaxAlive = 4,
+			SpawnsPerSecond = 0.7,
+			MaxAlive = 3,
 			Mobs = { { MobId = "mob_giant_demon", Weight = 1 } },
 		},
 		{
 			StartTime = 252,
 			EndTime = 261,
-			SpawnsPerSecond = 8.6,
+			SpawnsPerSecond = 10.3,
 			MaxAlive = 30,
 			Mobs = { { MobId = "mob_tiny_spider", Weight = 1 } },
 		},
@@ -161,19 +163,19 @@ local config: Types.WaveSetConfig = {
 		{
 			StartTime = 270,
 			EndTime = 324,
-			SpawnsPerSecond = 14.5,
+			SpawnsPerSecond = 17.4,
 			MaxAlive = 105,
 			Mobs = {
 				{ MobId = "mob_tiny_spider", Weight = 68 },
 				{ MobId = "mob_bloated_spider", Weight = 20 },
-				{ MobId = "mob_giant_demon", Weight = 12 },
+				{ MobId = "mob_giant_demon", Weight = 7 },
 			},
 		},
 		-- C5 4:30-5:51 (en fazla 15).
 		{
 			StartTime = 270,
 			EndTime = 351,
-			SpawnsPerSecond = 1.7,
+			SpawnsPerSecond = 2,
 			MaxAlive = 15,
 			Mobs = { { MobId = "mob_cannon_demon", Weight = 1 } },
 		},
@@ -181,24 +183,24 @@ local config: Types.WaveSetConfig = {
 		{
 			StartTime = 306,
 			EndTime = 318,
-			SpawnsPerSecond = 14.8,
+			SpawnsPerSecond = 17.8,
 			MaxAlive = 30,
 			Mobs = {
 				{ MobId = "mob_tiny_spider", Weight = 66 },
 				{ MobId = "mob_bloated_spider", Weight = 21 },
-				{ MobId = "mob_giant_demon", Weight = 13 },
+				{ MobId = "mob_giant_demon", Weight = 8 },
 			},
 		},
 		-- W8 5:24-5:51 zirve: toplam 150. 5:51-6:00 doğuş yok, sonra ana boss.
 		{
 			StartTime = 324,
 			EndTime = 351,
-			SpawnsPerSecond = 18,
+			SpawnsPerSecond = 21.6,
 			MaxAlive = 135,
 			Mobs = {
 				{ MobId = "mob_tiny_spider", Weight = 68 },
 				{ MobId = "mob_bloated_spider", Weight = 20 },
-				{ MobId = "mob_giant_demon", Weight = 12 },
+				{ MobId = "mob_giant_demon", Weight = 7 },
 			},
 		},
 	},
