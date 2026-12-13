@@ -33,6 +33,8 @@ local settings: Types.MapSettings = {
 			WaveSet = "waves_endless_keep",
 			-- Arenanın duvarları (ArenaV2.Bounds) x -121..127, z -121..121; birkaç stud içeride.
 			MobArea = { Center = Vector3.new(3, 0, 0), Size = Vector3.new(236, 0, 234) },
+			-- maps/EndlessKeep.rbxm'deki modelin pivotu: model taşınırsa mob alanı onunla kayar.
+			ModelPivot = Vector3.new(5002.248, -3, -5000),
 		},
 		{
 			Id = "map_moonlit_shrine",
