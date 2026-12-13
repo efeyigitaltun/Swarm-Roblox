@@ -20,6 +20,7 @@ local Types = require(ReplicatedStorage.Shared.Types)
 local Behaviors = require(ServerScriptService.Server.Core.Behaviors)
 
 local REGEN_RING = 64 -- son hasarların tutulduğu halka (15 Hz'de ~4 sn)
+local LEAP_HEIGHT = 14 -- zıplamanın tepe yüksekliği (stud); iniş LeapTo'nun Y'sine döner
 local FOLLOW_UP_TELEGRAPH = 0.25 -- kombonun sonraki vuruşları için kısa uyarı (sn), HitInterval'dan uzun olmaz
 
 export type ChaseFn = (mob: Types.Mob, moveSpeed: number, dt: number) -> ()
@@ -248,6 +249,7 @@ function BossRunner.Tick(
 				state.Airborne = true
 				local t = 1 - (state.FireTime - now) / leapTime
 				boss.Position = (state.LeapFrom :: Vector3):Lerp(state.LeapTo, t)
+					+ Vector3.new(0, 4 * LEAP_HEIGHT * t * (1 - t), 0) -- yay: ortada en yüksek
 			end
 			return -- uyarı sürüyor: boss yerinde durur (zıplamada havada)
 		end
