@@ -73,7 +73,8 @@ local config: Types.BossConfig = {
 			RegenMultiplier = 1.5,
 			EnterAttack = "counter",
 			EnterInvulnerable = 3, -- faza girerken 3 sn hasar almaz (karşı saldırı uyarısını kapsar)
-			Attacks = { "blood_dash", "blood_wave", "blood_spikes_p2", "summon", "tentacles" },
+			-- Uzun beklemeli saldırılar önde: hazır olunca araya girer, kısa beklemeliler onları aç bırakmaz.
+			Attacks = { "summon", "tentacles", "blood_dash", "blood_spikes_p2", "blood_wave" },
 		},
 	},
 }
