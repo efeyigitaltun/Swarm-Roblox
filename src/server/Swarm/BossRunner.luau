@@ -191,17 +191,19 @@ function BossRunner.Tick(
 	local source: Types.DamageSource = { Owner = nil, SourceId = config.Id }
 
 	-- Faz geçişi: yeni fazın giriş saldırısı sıraya girer; fazda geri kazanılan can sayacı sıfırlanır.
+	-- Faz geri dönmez: yenilemeyle can eşiğin üstüne çıksa da boss girdiği fazda kalır.
 	local phaseIndex = phaseIndexOf(boss, config)
-	local phase = config.Phases[phaseIndex]
 	if state.PhaseIndex == nil then
 		state.PhaseIndex = phaseIndex
 	elseif phaseIndex > state.PhaseIndex then
 		state.PhaseIndex = phaseIndex
 		state.RegenGained = 0
-		if phase.EnterAttack then
-			state.Forced = attacksOf[config.Id][phase.EnterAttack]
+		local entered = config.Phases[phaseIndex]
+		if entered.EnterAttack then
+			state.Forced = attacksOf[config.Id][entered.EnterAttack]
 		end
 	end
+	local phase = config.Phases[state.PhaseIndex]
 	tickRegen(boss, config, phase, ctx, dt, now)
 
 	-- Atılma: kilitli yönde koşar, yol bitince ya da hedef oyundan çıkınca durur.

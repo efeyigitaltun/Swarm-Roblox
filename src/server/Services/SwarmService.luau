@@ -520,6 +520,9 @@ local function publishBoss()
 	end
 	publishedBossHealth = health
 	ReplicatedStorage:SetAttribute("BossId", if boss then boss.TypeId else "")
+	if boss == nil then
+		ReplicatedStorage:SetAttribute("BossRegen", "") -- can yenileme durumu (BossRunner yazar)
+	end
 	ReplicatedStorage:SetAttribute("BossHealth", math.max(health, 0))
 end
 
