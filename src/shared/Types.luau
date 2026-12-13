@@ -655,6 +655,13 @@ export type ProgressionSettings = {
 	-- EarlyEvolvedUpgradeMultiplier ile çarpılır (erken ikinci evo nadir olsun).
 	EarlyEvolvedLevels: number,
 	EarlyEvolvedUpgradeMultiplier: number,
+	-- Erken dönemde (ilk evo'dan önce FirstEvoLevels'a kadar, sonra EarlyEvolvedLevels'a kadar) yükseltme
+	-- kartı ağırlığı. Sonrasında UpgradeWeaponWeight kullanılır.
+	EarlyUpgradeWeaponWeight: number,
+	-- İlk evo kuralı: oyuncunun evosu yokken bu seviyeye kadar (dahil) öncü silahın (en yüksek seviyeli)
+	-- yükseltme kartı her teklifte FirstEvoUpgradeChance[yuva sayısı] ihtimalle doğrudan konur.
+	FirstEvoLevels: number,
+	FirstEvoUpgradeChance: { number }, -- indeks = silah yuvası (1..); fazlası son değeri kullanır
 	-- Bir silahın ulaşabileceği en yüksek seviye. Evrimin 1. seviyesi numara almaz; evrimler tek seviyelidir
 	-- (MaxLevel = 1), yani evrimden sonra seviye yoktur.
 	WeaponMaxLevel: number,

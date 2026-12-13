@@ -129,8 +129,11 @@ local function buildOffer(player: Player, offerLevel: number): { Types.CardOptio
 	local evolutions: { Types.CardOption } = {}
 	local early = offerLevel <= SETTINGS.EarlyWeaponGuaranteeLevels
 
-	-- Erken ikinci evo'yu nadir yapmak: oyuncu bir silahını evrimleştirdiyse, EarlyEvolvedLevels'a kadar
-	-- yükseltme kartları daha seyrek çıkar (sert sınır yok, sadece oran).
+	-- Yükseltme kartı ağırlığı üç dönemde farklıdır (sert sınır yok, sadece oran):
+	--   * ilk evo'dan önce, FirstEvoLevels'a kadar: EarlyUpgradeWeaponWeight (ayrıca aşağıdaki öncü kart kuralı)
+	--   * ilk evo'dan sonra, EarlyEvolvedLevels'a kadar: EarlyUpgradeWeaponWeight x EarlyEvolvedUpgradeMultiplier
+	--     (erken ikinci evo nadir olsun)
+	--   * sonrası: UpgradeWeaponWeight (run sonunda ortalama oyuncu 3-4 evo açsın)
 	local hasEvolved = false
 	for _, weapon in weapons do
 		local config = Config.Weapons[weapon.Id]
@@ -139,20 +142,43 @@ local function buildOffer(player: Player, offerLevel: number): { Types.CardOptio
 			break
 		end
 	end
-	upgradeWeight = SETTINGS.UpgradeWeaponWeight
-	if hasEvolved and offerLevel <= SETTINGS.EarlyEvolvedLevels then
-		upgradeWeight *= SETTINGS.EarlyEvolvedUpgradeMultiplier
+	if hasEvolved then
+		upgradeWeight = if offerLevel <= SETTINGS.EarlyEvolvedLevels
+			then SETTINGS.EarlyUpgradeWeaponWeight * SETTINGS.EarlyEvolvedUpgradeMultiplier
+			else SETTINGS.UpgradeWeaponWeight
+	else
+		upgradeWeight = if offerLevel <= SETTINGS.FirstEvoLevels
+			then SETTINGS.EarlyUpgradeWeaponWeight
+			else SETTINGS.UpgradeWeaponWeight
 	end
 
 	-- Sahip olunan silahlar: yükseltme ya da evrim.
 	local owned: { [string]: boolean } = {}
+	local lead: Types.CardOption? = nil -- öncü silahın yükseltme kartı (ilk evo kuralı)
+	local leadLevel = 0
 	for _, weapon in weapons do
 		owned[weapon.Id] = true
 		if weapon:CanEvolve() then
 			table.insert(evolutions, { Kind = "Evolve", Id = weapon.Id, Level = 1 })
 		elseif not weapon:IsMaxLevel() then
-			table.insert(candidates, { Kind = "UpgradeWeapon", Id = weapon.Id, Level = weapon.Level + 1 })
+			local option: Types.CardOption = { Kind = "UpgradeWeapon", Id = weapon.Id, Level = weapon.Level + 1 }
+			local config = Config.Weapons[weapon.Id]
+			if config and not config.IsEvolution and weapon.Level > leadLevel then
+				lead, leadLevel = option, weapon.Level -- eşitlikte listede önce gelen (ilk alınan) kalır
+			end
+			table.insert(candidates, option)
 		end
+	end
+	-- İlk evo kuralı: oyuncunun evosu yoksa ve evo kartı hazır değilse, en yüksek seviyeli silahının
+	-- (öncü) yükseltme kartı rastgele çekilişe girmez; her teklifte yuva sayısına göre sabit bir ihtimalle
+	-- doğrudan konur. Böylece ilk evo'nun hızı havuzdaki silah ve pasif sayısından bağımsız kalır.
+	local leadCard: Types.CardOption? = nil
+	if lead and not hasEvolved and #evolutions == 0 and offerLevel <= SETTINGS.FirstEvoLevels then
+		local index = table.find(candidates, lead)
+		if index then
+			table.remove(candidates, index)
+		end
+		leadCard = lead
 	end
 	-- Evrimleşmiş silahın aslı ve evrim silahları yeni silah olarak çıkmaz.
 	for id, config in Config.Weapons do
@@ -191,6 +217,14 @@ local function buildOffer(player: Player, offerLevel: number): { Types.CardOptio
 	for i = 1, math.min(SETTINGS.CardOptions, #evolutions) do
 		offer[i] = evolutions[i]
 	end
+	local chanceIndex = math.clamp(weaponSlots, 1, #SETTINGS.FirstEvoUpgradeChance)
+	local leadShown = false
+	if leadCard and #offer < SETTINGS.CardOptions then
+		if random:NextNumber() < SETTINGS.FirstEvoUpgradeChance[chanceIndex] then
+			offer[#offer + 1] = leadCard
+			leadShown = true
+		end
+	end
 	local base = #offer
 	local count = math.min(SETTINGS.CardOptions - base, #candidates)
 	local luck = stats.Luck or 0
@@ -224,7 +258,18 @@ local function buildOffer(player: Player, offerLevel: number): { Types.CardOptio
 			end
 			if #weaponCards > 0 then
 				offer[#offer] = weaponCards[rollCandidate(weaponCards, 1)]
+			elseif leadCard and not leadShown then
+				offer[#offer] = leadCard -- başka silah kartı kalmadı: öncü kart garantiyi karşılar
 			end
+		end
+	end
+
+	-- Öncü kart hep aynı yerde görünmesin: evrim kartlarından sonraki kartları karıştır.
+	if leadShown then
+		local first = #evolutions + 1
+		for i = #offer, first + 1, -1 do
+			local j = random:NextInteger(first, i)
+			offer[i], offer[j] = offer[j], offer[i]
 		end
 	end
 	return offer
