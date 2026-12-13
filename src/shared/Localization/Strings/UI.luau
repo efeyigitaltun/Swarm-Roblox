@@ -119,6 +119,7 @@ return {
 	["UI.Boss.Regen"] = "Regenerating",
 	["UI.Boss.RegenPaused"] = "Regeneration stopped",
 	["UI.Boss.RegenOff"] = "Regeneration exhausted",
+	["UI.Boss.Invulnerable"] = "Invulnerable",
 	["UI.Run.Victory"] = "Victory!",
 	["UI.Run.Defeat"] = "Your team has fallen",
 	["UI.Run.Time"] = "Time: {0}",

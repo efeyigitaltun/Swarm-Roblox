@@ -67,15 +67,15 @@ local config: Types.WaveSetConfig = {
 			MaxAlive = 70,
 			Mobs = {
 				{ MobId = "mob_tiny_spider", Weight = 78 },
-				{ MobId = "mob_bloated_spider", Weight = 22 },
+				{ MobId = "mob_bloated_spider", Weight = 20 },
 			},
 		},
-		-- S2 1:48-1:54: Bloated hücumu (+15).
+		-- S2 1:48-1:54: Bloated hücumu (+13).
 		{
 			StartTime = 108,
 			EndTime = 114,
 			SpawnsPerSecond = 2.6,
-			MaxAlive = 15,
+			MaxAlive = 13,
 			Mobs = { { MobId = "mob_bloated_spider", Weight = 1 } },
 		},
 		-- W4 2:06-2:51 (~85).
@@ -86,7 +86,7 @@ local config: Types.WaveSetConfig = {
 			MaxAlive = 85,
 			Mobs = {
 				{ MobId = "mob_tiny_spider", Weight = 76 },
-				{ MobId = "mob_bloated_spider", Weight = 24 },
+				{ MobId = "mob_bloated_spider", Weight = 22 },
 			},
 		},
 		-- C2 2:06-2:51 (en fazla 5).
@@ -113,7 +113,7 @@ local config: Types.WaveSetConfig = {
 			MaxAlive = 60,
 			Mobs = {
 				{ MobId = "mob_tiny_spider", Weight = 85 },
-				{ MobId = "mob_bloated_spider", Weight = 15 },
+				{ MobId = "mob_bloated_spider", Weight = 14 },
 			},
 		},
 		-- C3 3:00-3:36 (en fazla 6).
@@ -140,7 +140,7 @@ local config: Types.WaveSetConfig = {
 			MaxAlive = 105,
 			Mobs = {
 				{ MobId = "mob_tiny_spider", Weight = 70 },
-				{ MobId = "mob_bloated_spider", Weight = 22 },
+				{ MobId = "mob_bloated_spider", Weight = 20 },
 				{ MobId = "mob_giant_demon", Weight = 5 },
 			},
 		},
@@ -167,7 +167,7 @@ local config: Types.WaveSetConfig = {
 			MaxAlive = 105,
 			Mobs = {
 				{ MobId = "mob_tiny_spider", Weight = 68 },
-				{ MobId = "mob_bloated_spider", Weight = 20 },
+				{ MobId = "mob_bloated_spider", Weight = 18 },
 				{ MobId = "mob_giant_demon", Weight = 7 },
 			},
 		},
@@ -187,7 +187,7 @@ local config: Types.WaveSetConfig = {
 			MaxAlive = 30,
 			Mobs = {
 				{ MobId = "mob_tiny_spider", Weight = 66 },
-				{ MobId = "mob_bloated_spider", Weight = 21 },
+				{ MobId = "mob_bloated_spider", Weight = 19 },
 				{ MobId = "mob_giant_demon", Weight = 8 },
 			},
 		},
@@ -199,7 +199,7 @@ local config: Types.WaveSetConfig = {
 			MaxAlive = 135,
 			Mobs = {
 				{ MobId = "mob_tiny_spider", Weight = 68 },
-				{ MobId = "mob_bloated_spider", Weight = 20 },
+				{ MobId = "mob_bloated_spider", Weight = 18 },
 				{ MobId = "mob_giant_demon", Weight = 7 },
 			},
 		},
