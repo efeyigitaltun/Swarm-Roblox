@@ -32,6 +32,8 @@ export type Projectile = {
 	BounceRange: number, -- sekme hedefi arama yarıçapı
 	BounceDamageMultiplier: number, -- her sekmede hasar bununla çarpılır (1 = azalmaz)
 	Lifetime: number, -- kalan ömür (sn); math.huge = sadece menzil bitirir
+	BossHitLimit: number, -- aynı atıştan aynı bossa en fazla vuruş (math.huge = sınırsız)
+	VolleyHits: { [number]: number }?, -- atışın ortak sayacı: boss Uid -> vuruş
 }
 
 -- Vuruş: mermiyi ve mobu verir. Mermi daha uçabiliyorsa true dönmesi gerekmez; sistem Pierce'ı kendi düşer.
@@ -88,6 +90,8 @@ local function blank(): Projectile
 		BounceRange = 0,
 		BounceDamageMultiplier = 1,
 		Lifetime = math.huge,
+		BossHitLimit = math.huge,
+		VolleyHits = nil,
 	}
 end
 
@@ -145,6 +149,8 @@ function ProjectileSystem.Spawn(
 	p.BounceRange = math.max(spec.BounceRange or 0, 0)
 	p.BounceDamageMultiplier = math.clamp(spec.BounceDamageMultiplier or 1, 0, 1)
 	p.Lifetime = if spec.Lifetime and spec.Lifetime > 0 then spec.Lifetime else math.huge
+	p.BossHitLimit = spec.BossHitLimit or math.huge
+	p.VolleyHits = spec.VolleyHits
 
 	self.ActiveCount += 1
 	p.Index = self.ActiveCount
@@ -175,6 +181,20 @@ local function alreadyHit(p: Projectile, uid: number): boolean
 		end
 	end
 	return false
+end
+
+-- Atışın bossa vuruş hakkı doldu mu? Dolduysa mermi yine biter ama hasar vermez. Normal moblarda sınır yok.
+local function claimHit(p: Projectile, mob: Types.Mob): boolean
+	local volley = p.VolleyHits
+	if volley == nil or Config.Bosses[mob.TypeId] == nil then
+		return true
+	end
+	local count = volley[mob.Uid] or 0
+	if count >= p.BossHitLimit then
+		return false
+	end
+	volley[mob.Uid] = count + 1
+	return true
 end
 
 -- Sekme hedefi: (x, z) noktasına BounceRange içinde en yakın, bu merminin henüz vurmadığı canlı mob.
@@ -257,7 +277,9 @@ function ProjectileSystem.Step(
 			if mob.Alive then
 				p.HitCount += 1
 				p.Hits[p.HitCount] = mob.Uid
-				onHit(p, mob)
+				if claimHit(p, mob) then
+					onHit(p, mob)
+				end
 				p.Pierce -= 1
 				if p.Pierce <= 0 then
 					travel = hitT[k]

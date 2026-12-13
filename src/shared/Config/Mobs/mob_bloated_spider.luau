@@ -17,7 +17,7 @@ local config: Types.MobConfig = {
 	Params = {
 		TriggerRange = 5, -- oyuncuya bu kadar yaklaşınca fitil başlar (stud, mob merkezinden)
 		FuseTime = 0.6, -- uyarı süresi (sn)
-		ExplosionRadius = 7, -- patlama alanı (stud)
+		ExplosionRadius = 8, -- patlama alanı (stud)
 		ExplosionDamage = 25,
 	},
 }
