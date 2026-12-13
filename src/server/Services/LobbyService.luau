@@ -13,6 +13,8 @@
 --     portal açılır ve oyuncular tekrar sıraya girebilir.
 --   * Studio'da teleport yoktur: geri sayım bitince run bu sunucuda başlar (MatchService:BeginLocalRun).
 --
+-- Lobi bölgeleri (Config.Lobby.Zones): Soul Çağırma ve Mağaza yuvarlakları. İçine giren oyuncunun
+-- ekranı istemcide açılır (Util/LobbyZones); menü düğmesi ZoneTeleport ile oyuncuyu bölgeye ışınlar.
 -- Portal görseli: Workspace.Lobby.Portals.<Id> (Kişi 3'ün modeli; kökü "Root" olan Model ya da Part).
 -- Yoksa yer tutucu bir disk yaratılır. Durum yazısı portalın üstündeki "StatusLabel"a yazılır.
 local HttpService = game:GetService("HttpService")
@@ -70,6 +72,7 @@ local armed: { [Player]: Portal } = {} -- bu portalda "Katıl"a bastı (alandan 
 local pendingDifficulty: { [Player]: string } = {} -- rehber: boş odaya gönderilen oyuncunun açacağı zorluk
 local windowOwner: { [Player]: Portal } = {} -- penceresi açık olan oda sahibi
 local accumulator = 0
+local zonePositions: { [string]: Vector3 } = {} -- lobi bölgelerinin yeri (Config.Lobby.Zones)
 
 -- Portal yazısı her oyuncunun dilinde istemcide çizilir: etikete anahtar ("TextKey") ve argümanlar
 -- ("TextArgs", JSON) yazılır, LanguageController çevirir. Text ise İngilizce yedek.
@@ -152,6 +155,61 @@ local function buildPortal(parent: Instance, config: Types.LobbyPortal): (TextLa
 	text.TextStrokeTransparency = 0.3
 	text.Parent = billboard
 	return text, root
+end
+
+-- Lobi bölgesi (Soul Çağırma, Mağaza): Kişi 3'ün modeli ya da yer tutucu disk + adı. Yeri istemciye
+-- ReplicatedStorage'ın "LobbyZone_<Id>" niteliğiyle gider (StreamingEnabled'da parça istemcide olmayabilir).
+local function buildZone(parent: Instance, config: Types.LobbyZone): Vector3
+	local existing = parent:FindFirstChild(config.Id)
+	local root: BasePart? = nil
+	if existing and existing:IsA("Model") then
+		local found = existing:FindFirstChild("Root")
+		root = if found and found:IsA("BasePart") then found else nil
+	elseif existing and existing:IsA("BasePart") then
+		root = existing
+	end
+	if root then
+		return root.Position
+	end
+	local radius = SETTINGS.ZoneRadius
+	local disk = Instance.new("Part")
+	disk.Name = config.Id
+	disk.Shape = Enum.PartType.Cylinder
+	disk.Size = Vector3.new(0.4, radius * 2, radius * 2)
+	disk.CFrame = CFrame.new(config.Position + Vector3.new(0, 0.2, 0)) * CFrame.Angles(0, 0, math.rad(90))
+	disk.Anchored = true
+	disk.CanCollide = false
+	disk.CanQuery = false
+	disk.Material = Enum.Material.Neon
+	disk.Color = config.Color
+	disk.Transparency = 0.4
+	disk.Parent = parent
+	-- Yazı diskin ortasının üstündeki bir Attachment'a bağlanır: disk (silindir) yan yatırıldığı için
+	-- diske verilen ofset diskin kendi eksenine göre uygulanıp yazıyı yere gömüyordu.
+	local anchor = Instance.new("Attachment")
+	anchor.Name = "NameAttachment"
+	anchor.Parent = disk
+	anchor.WorldPosition = config.Position + Vector3.new(0, SETTINGS.ZoneLabelHeight, 0)
+	local billboard = Instance.new("BillboardGui")
+	billboard.Name = "NameGui"
+	billboard.Size = UDim2.fromOffset(200, 50)
+	billboard.Adornee = anchor
+	billboard.AlwaysOnTop = true
+	billboard.MaxDistance = 120
+	billboard.Parent = disk
+	local text = Instance.new("TextLabel")
+	text.Name = "NameLabel"
+	text.Size = UDim2.fromScale(1, 1)
+	text.BackgroundTransparency = 1
+	text.TextScaled = true
+	text.Font = Enum.Font.GothamBold
+	text.TextColor3 = Color3.new(1, 1, 1)
+	text.TextStrokeTransparency = 0.3
+	text:SetAttribute("TextKey", config.NameKey)
+	text:SetAttribute("TextArgs", "[]")
+	text.Text = Text.GetIn("en", config.NameKey)
+	text.Parent = billboard
+	return config.Position
 end
 
 local function rootPosition(player: Player): Vector3?
@@ -535,6 +593,28 @@ function LobbyService.SendToPortal(_self: typeof(LobbyService), player: Player, 
 	return true
 end
 
+-- Menü düğmesi (Soul Çağırma, Mağaza): oyuncuyu bölgeye ışınlar; ekranı istemci bölgeye girince açar.
+-- Teleport'a giden sıradaki oyuncu ışınlanamaz.
+local function onZoneTeleport(player: Player, zoneId: unknown)
+	if typeof(zoneId) ~= "string" or ServerRole.Get() ~= "Lobby" then
+		return
+	end
+	local center = zonePositions[zoneId]
+	local portal = portalOf[player]
+	local character = player.Character
+	if center == nil or character == nil or rootPosition(player) == nil then
+		return
+	end
+	if portal and portal.State == "Teleporting" then
+		return
+	end
+	local angle = math.random() * math.pi * 2
+	local offset = Vector3.new(math.cos(angle), 0, math.sin(angle)) * SETTINGS.ZoneRadius * 0.4
+	local spot = center + offset + Vector3.new(0, 3, 0)
+	SecurityService:AllowTeleport(player, spot)
+	character:PivotTo(CFrame.new(spot))
+end
+
 -- Oda penceresi: sahip harita ve zorluk seçer (sıradakilerin hepsi o zorluğu açmış olmalı).
 local function onRoomSelect(player: Player, roomId: unknown, mapId: unknown, difficultyId: unknown)
 	local portal = windowOwner[player]
@@ -615,6 +695,17 @@ function LobbyService:Init()
 		folder.Name = "Portals"
 		folder.Parent = lobby
 	end
+	local zones = (lobby :: Instance):FindFirstChild("Zones")
+	if zones == nil then
+		zones = Instance.new("Folder")
+		zones.Name = "Zones"
+		zones.Parent = lobby
+	end
+	for _, config in SETTINGS.Zones do
+		local position = buildZone(zones :: Instance, config)
+		zonePositions[config.Id] = position
+		ReplicatedStorage:SetAttribute(`LobbyZone_{config.Id}`, position)
+	end
 	for _, config in SETTINGS.Portals do
 		local label, root = buildPortal(folder :: Instance, config)
 		local portal: Portal = {
@@ -658,6 +749,7 @@ function LobbyService:Start()
 	PartyService:SetQuickJoinHandler(quickJoin)
 	SecurityService:Guard(Remotes.RoomSelect, "RoomSelect", onRoomSelect)
 	SecurityService:Guard(Remotes.RoomStart, "RoomStart", onRoomStart)
+	SecurityService:Guard(Remotes.ZoneTeleport, "ZoneTeleport", onZoneTeleport)
 	Players.PlayerRemoving:Connect(function(player)
 		local portal = portalOf[player]
 		warnedAt[player] = nil

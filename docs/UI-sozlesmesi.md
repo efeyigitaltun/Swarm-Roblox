@@ -308,14 +308,6 @@ Haftalık Endless Night liderlik tablosu. Controller: `LeaderboardController`. �
 | `YouLabel` | TextLabel | oyuncunun bu haftaki en iyi dalgası |
 | `ResetLabel` | TextLabel | haftalık sıfırlamaya kalan süre (Pazartesi 00:00 UTC) |
 
-### MapGui (sadece lobide açık)
-
-Run haritası seçimi. Controller: `MapController`. Düğmeye basınca sıradaki haritaya geçilir (`Config/Maps`); seçilen harita düğmenin `Map` niteliğinde de durur (tasarım haritaya göre görsel seçebilir).
-
-| Parça | Sınıf | Ne yapar |
-| --- | --- | --- |
-| `MapButton` | GuiButton | TextButton ise "Harita: <ad>" yazar; basınca sıradaki harita |
-
 ### RoomGui (sadece lobide, oda sahibine)
 
 Lobi odası penceresi. Controller: `RoomController`. Boş odaya giren lider ya da tek oyuncu odanın sahibi olur ve bu pencere açılır; odadan çıkınca kapanır. Değerleri sunucu gönderir (`Remotes.RoomState`), seçimi sunucu doğrular.
@@ -329,6 +321,10 @@ Lobi odası penceresi. Controller: `RoomController`. Boş odaya giren lider ya d
 | `RoomFrame/RoomPlayersLabel` | TextLabel | "2/4 oyuncu" |
 | `RoomFrame/RoomHintLabel` | TextLabel | ne yapılacağı (seçip Başlat / geri sayım sürüyor) |
 | `RoomFrame/RoomStartButton` | TextButton | "Başlat" (geri sayımı başlatır) / "İptal" |
+
+### Lobi bölgeleri (Kişi 3)
+
+Soul Çağırma ve Mağaza'nın lobideki yeri (`Config/Lobby` `Zones`, yarıçap `ZoneRadius`). Oyuncu yuvarlağın içine girince ekran (`GachaGui` / `ShopGui`) açılır, çıkınca kapanır. Sağ menüdeki `OpenButton` oyuncuyu bölgeye ışınlar. Model `Workspace.Lobby.Zones.<Id>` (`zone_gacha`, `zone_shop`); Model ise kökü `Root` (BasePart), bölgenin merkezi onun konumudur. Yoksa `Position`'da yer tutucu renkli disk ve üstünde adı çizilir.
 
 ### Harita modelleri (Kişi 3)
 

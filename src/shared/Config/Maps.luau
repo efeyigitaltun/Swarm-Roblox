@@ -3,7 +3,8 @@
 -- sadece o haritanın modelini Workspace'te tutar (diğerleri ServerStorage'da bekler; mobilde bellek).
 -- Harita modeli (Kişi 3): Workspace'te ya da ServerStorage.<StorageName> altında `ModelName` adıyla.
 -- İçinde aranan parçalar (adla, her derinlikte):
---   * Config/Lobby RunSpawnName ("PlayerSpawn"): oyuncuların run başında konduğu yer
+--   * Config/Lobby RunSpawnName ("PlayerSpawn"): oyuncuların run başında konduğu yer (PlayerSpawnAtCenter
+--     açıksa run başında mob alanının ortasına taşınır)
 --   * MobSpawnName ("MobSpawn"): mob doğma noktaları (birden çok). Yoksa moblar oyuncunun etrafında
 --     bir halkada doğar (Config/Swarm SpawnRadius*). Noktalar oyuncudan SpawnRadiusMin..MobSpawnMaxDistance
 --     uzaklıkta seçilir; duvarlı haritada moblar duvarın dışında doğmasın diye kullanın.
@@ -20,6 +21,9 @@ local settings: Types.MapSettings = {
 	-- Mob alanı: haritada bu adlı görünmez bir parça (XZ kutusu) varsa moblar onun içinde kalır;
 	-- yoksa haritanın MobArea değeri kullanılır.
 	MobAreaName = "MobArea",
+	-- true: oyuncular run'da haritanın ortasında (mob alanının merkezi) doğar; PlayerSpawn oraya taşınır.
+	-- false: PlayerSpawn'ın haritadaki yeri kullanılır.
+	PlayerSpawnAtCenter = true,
 	MobSpawnMaxDistance = 95, -- Config/Swarm DespawnDistance altında kalmalı
 	Maps = {
 		{

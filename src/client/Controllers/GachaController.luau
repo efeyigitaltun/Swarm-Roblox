@@ -14,6 +14,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Gacha = require(ReplicatedStorage.Shared.Progression.Gacha)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local Text = require(ReplicatedStorage.Shared.Localization.Text)
+local LobbyZones = require(script.Parent.Parent.Util.LobbyZones)
 local UiBuild = require(script.Parent.Parent.Util.UiBuild)
 
 local make, label, button = UiBuild.make, UiBuild.label, UiBuild.button
@@ -253,9 +254,8 @@ local function bind()
 
 	local openButton = UiBuild.get(gui, "OpenButton") :: GuiButton
 	local closeButton = UiBuild.get(gui, "GachaFrame/CloseButton") :: GuiButton
-	openButton.Activated:Connect(function()
-		frame.Visible = not frame.Visible
-	end)
+	-- Menü düğmesi oyuncuyu lobideki bölgeye ışınlar; ekran bölgeye girince açılır (Util/LobbyZones).
+	LobbyZones.bind("zone_gacha", frame, openButton)
 	closeButton.Activated:Connect(function()
 		frame.Visible = false
 	end)
