@@ -20,6 +20,16 @@ selene src             # lint
 
 PR'a girmeden önce `stylua --check src`, `selene src`, `python tools/check_ambiguous_calls.py src` ve `python tools/check_localization.py src` temiz olmalı (son kontrol: `(` ile başlayan satır Luau'da önceki satırın çağrısı sayılır; değeri önce bir local'e atayın). Claude'un `.luau` düzenlemelerinden sonra hook bunu otomatik çalıştırır.
 
+## Harita ve ışık kurulumu (Endless Keep)
+
+Kullanıcı "haritayı çek / kur" derse bunu yapın. Ayrıntı: `maps/README.md`.
+
+- **Işık ve atmosfer** `default.project.json` içindeki `Lighting` düğümünde: özellikler, `Sky` (oyunun sahibinin ID'leri), `Atmosphere`, `Bloom`, `SunRays`, `DepthOfField`, `EndlessKeepGrade`. `rojo serve` + Connect ile otomatik gelir. Tek istisna: `Lighting.Technology` eklentiyle ayarlanamaz; Studio'da Lighting > Technology = `ShadowMap` elle bir kez yapılır.
+- **Harita** `maps/EndlessKeep.rbxm` (Union'larla optimize, ~3.800 part, 20 ışık). Union geometrisi `rojo serve` ile **gelmez**, haritayı `default.project.json`'a eklemeyin, Rojo ile canlı senkronlamayın.
+- **Kod + ışık + harita birlikte:** `rojo build build.project.json -o Swarm.rbxl`, sonra bu place'i Studio'da açıp `rojo serve` ile kodu senkronlayın. `build.project.json` = `default.project.json` + `Workspace.Map.EndlessKeep` + `Technology`. `default.project.json`'daki Lighting değişirse ikisini de güncelleyin.
+- **Var olan place'e:** Workspace > `Map` klasörüne Insert from File ile `maps/EndlessKeep.rbxm`.
+- Kişi 3'ün kendi ana place'ine (Anime Sürüsü) Rojo bağlanmaz: Sky ID'leri farklı hesapta, ışığı ezer.
+
 ## Klasör yapısı
 
 ```
