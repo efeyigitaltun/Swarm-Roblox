@@ -161,6 +161,10 @@ export type BossAttack = {
 	LeapTime: number?,
 	-- Çoklu vuruşta (Hits) boss vuruşlar arasında durmaz, hızının bu katıyla kovalar; alan bossla gider.
 	MoveMultiplier: number?,
+	-- Mermili saldırılar (ör. yumruk yağmuru): merminin hızı ve gidebileceği yol. Range kullanma mesafesidir;
+	-- uyarı şeridi ProjectileRange boyunda çizilir.
+	ProjectileSpeed: number?,
+	ProjectileRange: number?,
 }
 
 export type BossPhase = {
