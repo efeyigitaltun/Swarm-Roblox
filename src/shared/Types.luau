@@ -138,11 +138,24 @@ export type BossAttack = {
 	Damage: number,
 	Range: number,
 	Telegraph: number, -- saniye: hasardan önce oyuncuya gösterilen uyarı süresi
+	-- Uyarının yerdeki şekli (yoksa "Circle"): Circle = boss çevresinde Range yarıçaplı halka,
+	-- Line = hedefe doğru Range boyunda, Width genişliğinde şerit, Cone = hedefe doğru Range yarıçaplı,
+	-- Angle derecelik koni. Yön uyarı başlarken kilitlenir (boss.State.AimDir), vuruş o yöne gelir.
+	Shape: ("Circle" | "Line" | "Cone")?,
+	Width: number?, -- Line: şerit genişliği (stud)
+	Angle: number?, -- Cone: koninin açısı (derece)
+	-- Çoklu vuruş (kombo): ilk vuruştan sonra HitInterval sn arayla toplam Hits vuruş; boss bu sırada durur.
+	Hits: number?,
+	HitInterval: number?,
+	-- Atılma: uyarı bitince boss kilitli yönde DashSpeed stud/sn hızla Range kadar koşar. Saldırı
+	-- fonksiyonu atılma boyunca her tick çağrılır (yolda çarptığı oyunculara hasar için).
+	DashSpeed: number?,
 }
 
 export type BossPhase = {
 	HealthPercent: number, -- bu fazın başladığı can oranı (1 = başlangıç)
 	MoveSpeedMultiplier: number,
+	CooldownMultiplier: number?, -- bu fazda saldırı bekleme süreleri çarpanı (yoksa 1); uyarı süresi değişmez
 	Attacks: { string }, -- bu fazda kullanılan BossAttack ID'leri
 }
 
@@ -736,6 +749,16 @@ export type EffectSpec = {
 	Radius: number, -- stud
 }
 
+-- Boss saldırısından önce yere çizilen uyarı (sadece görsel). Süre boyunca içi dolar, bitince kaybolur.
+export type TelegraphSpec = {
+	Shape: "Circle" | "Line" | "Cone",
+	Position: Vector3, -- Circle: merkez; Line/Cone: başlangıç noktası (boss)
+	Direction: Vector3, -- Line/Cone: XZ yönü (birim); Circle'da kullanılmaz
+	Length: number, -- Circle: yarıçap; Line: boy; Cone: yarıçap (stud)
+	Width: number, -- Line: genişlik (stud); Cone: açı (derece); Circle'da kullanılmaz
+	Duration: number, -- saniye
+}
+
 -- Motor bağlamı: içerik modüllerinin motorla konuşmasının TEK yolu.
 -- İçerik modülü servis require etmez, Instance yaratmaz, RemoteEvent kullanmaz.
 -- SwarmService (F1-2/F1-3) ve hasar sistemi (F1-6) bunu doldurur; testler sahte bir Context verir.
@@ -753,6 +776,8 @@ export type Context = {
 	SpawnProjectile: (spec: ProjectileSpec, source: DamageSource) -> (),
 	-- Sadece görsel efekt (alan hasarını göstermek için). Hasar vermez.
 	SpawnEffect: (spec: EffectSpec) -> (),
+	-- Boss saldırısı uyarısı (yerde, Duration boyunca dolan şekil). Hasar vermez.
+	SpawnTelegraph: (spec: TelegraphSpec) -> (),
 	-- Mobun oyuncuya attığı mermi (sunucuda simüle edilir, istemciye sadece görsel gider).
 	SpawnEnemyProjectile: (spec: EnemyProjectileSpec, source: DamageSource) -> (),
 	-- Mobu ödülsüz kaldırır (XP, altın, öldürme sayısı yok). Kendini patlatan moblar için.
