@@ -413,6 +413,7 @@ export type LobbySettings = {
 	Portals: { LobbyPortal },
 	Zones: { LobbyZone }, -- lobideki ekran bölgeleri (Soul Çağırma, Mağaza)
 	ZoneRadius: number, -- bölge yuvarlağının yarıçapı (stud, XZ)
+	ZoneLabelHeight: number, -- yer tutucu bölgenin adının zeminden yüksekliği (stud)
 	PortalRadius: number, -- portal alanının yarıçapı (stud, XZ)
 	PortalPrompt: boolean, -- true: alana girmek yetmez, etkileşim tuşuna (ProximityPrompt "Katıl") basılır
 	PortalPromptHold: number, -- sn; tuşu basılı tutma süresi (0 = tek basış)

@@ -184,10 +184,17 @@ local function buildZone(parent: Instance, config: Types.LobbyZone): Vector3
 	disk.Color = config.Color
 	disk.Transparency = 0.4
 	disk.Parent = parent
+	-- Yazı diskin ortasının üstündeki bir Attachment'a bağlanır: disk (silindir) yan yatırıldığı için
+	-- diske verilen ofset diskin kendi eksenine göre uygulanıp yazıyı yere gömüyordu.
+	local anchor = Instance.new("Attachment")
+	anchor.Name = "NameAttachment"
+	anchor.Parent = disk
+	anchor.WorldPosition = config.Position + Vector3.new(0, SETTINGS.ZoneLabelHeight, 0)
 	local billboard = Instance.new("BillboardGui")
 	billboard.Name = "NameGui"
 	billboard.Size = UDim2.fromOffset(200, 50)
-	billboard.StudsOffsetWorldSpace = Vector3.new(0, 5, 0)
+	billboard.Adornee = anchor
+	billboard.AlwaysOnTop = true
 	billboard.MaxDistance = 120
 	billboard.Parent = disk
 	local text = Instance.new("TextLabel")
