@@ -41,6 +41,7 @@ local DEFINITIONS: { [string]: "RemoteEvent" | "UnreliableRemoteEvent" } = {
 	RoomSelect = "RemoteEvent", -- istemci -> sunucu: (oda ID'si, harita ID'si, zorluk ID'si) oda sahibi seçer
 	ZoneTeleport = "RemoteEvent", -- istemci -> sunucu: (bölge ID'si) lobide menü düğmesi oyuncuyu bölgeye ışınlar
 	RoomStart = "RemoteEvent", -- istemci -> sunucu: (oda ID'si, true = Başlat | false = İptal)
+	EndlessSpeedVote = "RemoteEvent", -- istemci -> sunucu: (boolean) Endless Night x2 hız oyu
 	ReturnToLobby = "RemoteEvent", -- istemci -> sunucu: run sonu ekranında "Lobiye dön" (beklemeden)
 	ClientErrors = "RemoteEvent", -- istemci -> sunucu: { { Message, Source } } istemci hataları (toplu, seyrek)
 	ErrorLogRequest = "RemoteEvent", -- istemci -> sunucu: hata özeti iste (sadece test edenler)
@@ -107,6 +108,7 @@ return {
 	RoomSelect = get("RoomSelect") :: RemoteEvent,
 	RoomStart = get("RoomStart") :: RemoteEvent,
 	ZoneTeleport = get("ZoneTeleport") :: RemoteEvent,
+	EndlessSpeedVote = get("EndlessSpeedVote") :: RemoteEvent,
 	ReturnToLobby = get("ReturnToLobby") :: RemoteEvent,
 	ClientErrors = get("ClientErrors") :: RemoteEvent,
 	ErrorLogRequest = get("ErrorLogRequest") :: RemoteEvent,

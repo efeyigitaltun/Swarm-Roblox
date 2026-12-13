@@ -84,7 +84,6 @@ local difficultyHealth, difficultyDamage = 1, 1
 -- Endless Night çarpanları (MatchService dalga ilerledikçe kurar; normal run'da 1).
 local endlessHealth, endlessDamage, endlessRate = 1, 1, 1
 local xpScale = 1 -- Endless Night: Config/EndlessNight XpScale (0 = XP yok)
-local directorStart = 0 -- etkin dalga tablosunun başladığı run saati (Endless Night'ta > 0)
 local publishedBossHealth = -1
 local frozenRoots: { BasePart } = {}
 -- Bu run'da ölen oyuncular: izleyicidir (silah ateşlemez, mob hedeflemez, kart almaz, yeniden
@@ -100,6 +99,10 @@ local director: WaveDirector.WaveDirector? = nil
 local wavesStopped = false -- ana boss geldi (MainBossStopsWaves): yeni dalga mobu doğmaz
 local waveOf: { [Types.Mob]: number } = {}
 local runTime = 0
+-- Dalga saati: dalga tablosunun zamanları buna göre (tablo başında 0). waveSpeed ile hızlanır
+-- (Endless Night x2): dalga zamanları ve doğuş hızı birlikte hızlanır, run saati değişmez.
+local waveTime = 0
+local waveSpeed = 1
 local accumulator = 0
 local random = Random.new()
 local killedCallbacks: { KilledCallback } = {}
@@ -760,6 +763,7 @@ end
 
 local function tick(dt: number)
 	runTime += dt
+	waveTime += dt * waveSpeed
 	local shownTime = math.floor(runTime)
 	if shownTime ~= shownRunTime then
 		shownRunTime = shownTime
@@ -774,8 +778,8 @@ local function tick(dt: number)
 	if activeDirector and not wavesStopped then
 		local n = playerCount()
 		activeDirector:Step(
-			runTime - directorStart,
-			dt,
+			waveTime,
+			dt * waveSpeed,
 			spawnFromWave,
 			spawnBoss,
 			SCALING.SpawnRate[n] * endlessRate,
@@ -879,7 +883,8 @@ function SwarmService.StartRun(self: typeof(SwarmService), waveSetId: string?)
 	self:StopRun()
 	clearOut()
 	director = WaveDirector.new(waveSetId or SETTINGS.DefaultWaveSet)
-	directorStart = 0
+	waveTime = 0
+	waveSpeed = 1
 	endlessHealth, endlessDamage, endlessRate = 1, 1, 1
 	xpScale = 1
 	wavesStopped = false
@@ -950,9 +955,19 @@ end
 
 function SwarmService.StartWaveSet(_self: typeof(SwarmService), waveSetId: string)
 	director = WaveDirector.new(waveSetId)
-	directorStart = runTime
+	waveTime = 0
 	wavesStopped = false
 	table.clear(waveOf)
+end
+
+-- Dalga hızı (Endless Night x2): dalga saati ve doğuş hızı bu çarpanla akar. Run başında 1'e döner.
+function SwarmService.SetWaveSpeed(_self: typeof(SwarmService), speed: number)
+	waveSpeed = math.max(speed, 0)
+end
+
+-- Şu anki dalga tablosunun başından beri geçen dalga saati (sn; SetWaveSpeed ile hızlanır).
+function SwarmService.GetWaveTime(_self: typeof(SwarmService)): number
+	return waveTime
 end
 
 -- Endless Night çarpanları: mob canı (yeni doğanlar), oyuncuya gelen hasar, doğuş hızı.
@@ -983,7 +998,9 @@ end
 
 -- Sadece test: run saatini ileri alır (ör. boss zamanına atlamak için).
 function SwarmService.SetRunTime(_self: typeof(SwarmService), time: number)
-	runTime = math.max(time, 0)
+	local target = math.max(time, 0)
+	waveTime = math.max(waveTime + target - runTime, 0)
+	runTime = target
 end
 
 -- Canlı bosslar (tick'ler arasında değişir, saklamayın).

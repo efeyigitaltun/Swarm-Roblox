@@ -21,6 +21,11 @@ local settings: Types.EndlessSettings = {
 	HealthPerWave = 0.08,
 	DamagePerWave = 0.05,
 	SpawnRatePerWave = 0.03,
+	-- x2 hız: oyuncular HUD'daki düğmeyle oy verir. Açıkken dalga saati FastSpeed kat akar: dalgalar
+	-- (WaveLength), checkpoint'ler, güç artışı ve mob doğuşu birlikte hızlanır (canlı mob sınırı aynı).
+	-- Portaldan çıkmamış oyuncuların en az FastVoteRatio kadarı isterse açılır (tek kişide hemen).
+	FastSpeed = 2,
+	FastVoteRatio = 0.5,
 	-- Çıkış portalı: haritada bu adda bir BasePart varsa orası; yoksa arenanın doğma noktasına göre
 	-- PortalOffset'te yer tutucu portal çizilir.
 	PortalName = "ExitPortal",
