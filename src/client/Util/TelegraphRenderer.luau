@@ -2,16 +2,26 @@
 -- Boss saldırı uyarıları (sadece görsel). Sunucu şekli, yönü, boyu ve süreyi bir kez gönderir;
 -- istemci yere yarı saydam kırmızı bir alan çizer ve süre boyunca içini doldurur. Süre bitince
 -- (vuruş anı) kaybolur. Parçalar Init'te havuza alınır; oyun sırasında Instance yaratılmaz.
+-- Zemin yüksekliği istemcide aşağı ışın atılarak bulunur (sunucudaki Y kökten ya da doğma
+-- noktasından gelebilir; haritanın zemini her yerde aynı yükseklikte değildir). Şerit ve koni
+-- dilimleri uçtaki zemine göre eğilir, böylece rampada ve basamakta zeminin altında kalmaz.
 --   Circle: boss çevresinde halka (Length = yarıçap)
 --   Line:   boss'tan hedefe şerit (Length = boy, Width = genişlik); içi boss'tan uca doğru dolar
 --   Cone:   boss'tan hedefe koni (Length = yarıçap, Width = açı); ince dilimlerden oluşur
+local Players = game:GetService("Players")
+
 local ProjectileProtocol = require(game:GetService("ReplicatedStorage").Shared.Net.ProjectileProtocol)
 local ModelTemplate = require(script.Parent.ModelTemplate)
 
 local PARK = CFrame.new(0, 5200, 0)
 local FLAT = CFrame.Angles(0, 0, math.pi / 2) -- silindiri yere yatır
-local GROUND_OFFSET = 3 - 0.15 -- sunucudaki Y kök yüksekliği; uyarı yerin hemen üstünde
+local ROOT_HEIGHT = 3 -- zemin bulunamazsa: sunucudaki Y'nin zeminden yüksekliği (oyuncu kökü)
 local THICKNESS = 0.2
+local LIFT = THICKNESS / 2 + 0.08 -- parçanın merkezi zeminin bu kadar üstünde (alt yüzü zeminde değil)
+local RAY_UP = 4 -- ışın sunucudaki Y'nin bu kadar üstünden başlar (Y zemin ya da kök olabilir)
+local RAY_DOWN = 40
+local MAX_STEP = 6 -- uçtaki zemin merkezden bundan fazla farklıysa (duvar, uçurum) yok sayılır
+local CIRCLE_PROBES = 8 -- halkanın kenarında yoklanan nokta sayısı (en yüksek zemin seçilir)
 local CONE_SLICES = 6
 local BLOCK_POOL = 48
 local DISC_POOL = 8
@@ -22,7 +32,8 @@ local FILL_TRANSPARENCY = 0.45
 type Telegraph = {
 	Shape: number,
 	Origin: Vector3,
-	Dirs: { Vector3 }, -- Line: 1 yön; Cone: dilim yönleri
+	Dirs: { Vector3 }, -- Line: 1 yön; Cone: dilim yönleri (zemine göre eğik, birim)
+	Lengths: { number }, -- her dilimin eğik boyu
 	Length: number,
 	Width: number, -- Line: genişlik; Cone: dilim genişliği (uçta)
 	Start: number,
@@ -36,6 +47,31 @@ local TelegraphRenderer = {}
 local freeBlocks: { BasePart } = {}
 local freeDiscs: { BasePart } = {}
 local active: { Telegraph } = {}
+local folderRef: Instance? = nil
+local rayParams = RaycastParams.new()
+rayParams.FilterType = Enum.RaycastFilterType.Exclude
+rayParams.RespectCanCollide = true -- görünmez/çarpışmasız parçalar (mob alanı, efektler) zemin sayılmaz
+rayParams.IgnoreWater = true
+
+-- Uyarı başına bir kez: oyuncu karakterleri ve uyarı parçaları ışına takılmaz.
+local function refreshFilter()
+	local list: { Instance } = {}
+	if folderRef then
+		table.insert(list, folderRef)
+	end
+	for _, player in Players:GetPlayers() do
+		if player.Character then
+			table.insert(list, player.Character)
+		end
+	end
+	rayParams.FilterDescendantsInstances = list
+end
+
+-- (x, z) noktasındaki zeminin Y'si; y sunucudaki yükseklik. Zemin yoksa nil.
+local function groundAt(x: number, y: number, z: number): number?
+	local hit = workspace:Raycast(Vector3.new(x, y + RAY_UP, z), Vector3.new(0, -(RAY_UP + RAY_DOWN), 0), rayParams)
+	return if hit then hit.Position.Y else nil
+end
 
 local function makePart(shape: Enum.PartType, folder: Folder): BasePart
 	local part = Instance.new("Part")
@@ -60,6 +96,7 @@ function TelegraphRenderer.Init(parent: Instance)
 		table.insert(freeDiscs, makePart(Enum.PartType.Cylinder, folder))
 	end
 	folder.Parent = parent
+	folderRef = folder
 end
 
 local function take(list: { BasePart }, count: number, out: { BasePart }): boolean
@@ -134,11 +171,37 @@ function TelegraphRenderer.Spawn(
 	for _, part in fill do
 		part.Transparency = FILL_TRANSPARENCY
 	end
-	local origin = Vector3.new(x, y - GROUND_OFFSET, z)
+	refreshFilter()
+	local centerGround = groundAt(x, y, z)
+	local baseY = centerGround or (y - ROOT_HEIGHT)
+	local lengths: { number } = {}
+	if shape == ProjectileProtocol.SHAPE_CIRCLE then
+		-- Halka düz kalır; kenardaki zemin biraz yüksekse (basamak) onun üstüne çıkar.
+		for k = 1, CIRCLE_PROBES do
+			local angle = (k / CIRCLE_PROBES) * math.pi * 2
+			local r = length * 0.7
+			local edge = groundAt(x + math.cos(angle) * r, y, z + math.sin(angle) * r)
+			if edge and edge > baseY and edge - baseY <= MAX_STEP / 3 then
+				baseY = edge
+			end
+		end
+	else
+		-- Dilimler uçtaki zemine doğru eğilir.
+		for k, d in dirs do
+			local endX, endZ = x + d.X * length, z + d.Z * length
+			local endGround = groundAt(endX, baseY + ROOT_HEIGHT, endZ)
+			local rise = if endGround and math.abs(endGround - baseY) <= MAX_STEP then endGround - baseY else 0
+			local along = Vector3.new(d.X * length, rise, d.Z * length)
+			dirs[k] = along.Unit
+			lengths[k] = along.Magnitude
+		end
+	end
+	local origin = Vector3.new(x, baseY + LIFT, z)
 	local t: Telegraph = {
 		Shape = shape,
 		Origin = origin,
 		Dirs = dirs,
+		Lengths = lengths,
 		Length = length,
 		Width = sliceWidth,
 		Start = now,
@@ -154,8 +217,9 @@ function TelegraphRenderer.Spawn(
 	else
 		for k, d in dirs do
 			local part = outline[k]
-			part.Size = Vector3.new(sliceWidth, THICKNESS, length)
-			part.CFrame = CFrame.lookAlong(origin + d * (length / 2), d)
+			local len = lengths[k]
+			part.Size = Vector3.new(sliceWidth, THICKNESS, len)
+			part.CFrame = CFrame.lookAlong(origin + d * (len / 2), d)
 		end
 	end
 	table.insert(active, t)
@@ -180,9 +244,9 @@ function TelegraphRenderer.Render(now: number)
 				part.Size = Vector3.new(THICKNESS, d, d)
 				part.CFrame = CFrame.new(raised) * FLAT
 			else
-				local len = t.Length * alpha
 				local w = if t.Shape == ProjectileProtocol.SHAPE_CONE then t.Width * alpha else t.Width
 				for k, d in t.Dirs do
+					local len = t.Lengths[k] * alpha
 					local part = t.Fill[k]
 					part.Size = Vector3.new(w, THICKNESS, len)
 					part.CFrame = CFrame.lookAlong(raised + d * (len / 2), d)
