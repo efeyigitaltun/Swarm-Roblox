@@ -1122,6 +1122,33 @@ end
 -- Ölen oyuncu ReviveRequest gönderir: diriltme taşı varsa biri harcanır, yoksa taşın satın alma
 -- penceresi açılır (Config/Shop ReviveProduct). Taş ölüyken alınırsa makbuz işlenir işlenmez kullanılır.
 
+-- Dirilme yeri dik ve zeminin üstünde olmalı. Düşülen yerde dirilirken çapa yerde yatan cesedin
+-- kökü: dönüşü olduğu gibi kullanılırsa yeni karakter de yatık doğar ve kalkması ~2 sn sürer
+-- (kalkan bu sırada biter). Sadece yatay yön alınır, yükseklik zeminden (run başındaki gibi +3).
+local GROUND_PROBE = Vector3.new(0, -40, 0)
+
+local function uprightSpot(spot: CFrame): CFrame
+	local look = spot.LookVector * Vector3.new(1, 0, 1)
+	if look.Magnitude < 0.1 then
+		look = Vector3.new(0, 0, -1)
+	end
+	local position = spot.Position
+	local ignore: { Instance } = {}
+	for _, other in Players:GetPlayers() do
+		if other.Character then
+			table.insert(ignore, other.Character)
+		end
+	end
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = ignore
+	local hit = workspace:Raycast(position + Vector3.new(0, 6, 0), GROUND_PROBE, params)
+	if hit then
+		position = Vector3.new(position.X, hit.Position.Y + 3, position.Z)
+	end
+	return CFrame.lookAt(position, position + look.Unit)
+end
+
 local function revive(player: Player): boolean
 	if
 		ended
@@ -1156,7 +1183,7 @@ local function revive(player: Player): boolean
 	player:LoadCharacter()
 	local character = player.Character
 	if character then
-		local spot = anchor * CFrame.new(4, 0, 0)
+		local spot = uprightSpot(anchor * CFrame.new(4, 0, 0))
 		SecurityService:AllowTeleport(player, spot.Position)
 		character:PivotTo(spot)
 		shield(character, SETTINGS.ReviveShieldTime)
