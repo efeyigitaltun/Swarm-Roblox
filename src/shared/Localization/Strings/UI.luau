@@ -128,7 +128,6 @@ return {
 	["UI.Run.ReturnButton"] = "Return to lobby",
 	["UI.Run.Difficulty"] = "Difficulty: {0}",
 	["UI.Run.Map"] = "Map: {0}",
-	["UI.Map.Button"] = "Map: {0}",
 	["UI.Run.Unlocked"] = "New difficulty unlocked: {0}!",
 	["UI.Spectate.Dead"] = "You fell! Spectating your team",
 	["UI.Spectate.Watching"] = "Watching {0}",

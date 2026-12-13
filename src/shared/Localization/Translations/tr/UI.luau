@@ -128,7 +128,6 @@ return {
 	["UI.Run.ReturnButton"] = "Lobiye dön",
 	["UI.Run.Difficulty"] = "Zorluk: {0}",
 	["UI.Run.Map"] = "Harita: {0}",
-	["UI.Map.Button"] = "Harita: {0}",
 	["UI.Run.Unlocked"] = "Yeni zorluk açıldı: {0}!",
 	["UI.Spectate.Dead"] = "Düştün! Takımını izliyorsun",
 	["UI.Spectate.Watching"] = "{0} izleniyor",

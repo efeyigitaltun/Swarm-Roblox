@@ -13,6 +13,26 @@ local settings: Types.LobbySettings = {
 		{ Id = "portal_4", Position = Vector3.new(30, 0, -30), Difficulty = "Insane" },
 	},
 	PortalRadius = 7,
+	-- Lobideki bölgeler: oyuncu yuvarlağın içine girince ekran açılır, çıkınca kapanır. Sağdaki menü
+	-- düğmesi oyuncuyu bölgeye ışınlar. Kişi 3'ün modeli Workspace.Lobby.Zones.<Id> (Model ise kökü
+	-- "Root") varsa yeri oradan alınır; yoksa Position'da yer tutucu disk çizilir.
+	-- Portal sırasının iki ucunda: solda Soul Çağırma, sağda Mağaza (portallarla aynı hizada, 20 stud ara).
+	Zones = {
+		{
+			Id = "zone_gacha",
+			NameKey = "UI.Gacha.Open",
+			Position = Vector3.new(-50, 0, -30),
+			Color = Color3.fromRGB(140, 90, 255),
+		},
+		{
+			Id = "zone_shop",
+			NameKey = "UI.Shop.Open",
+			Position = Vector3.new(50, 0, -30),
+			Color = Color3.fromRGB(230, 170, 50),
+		},
+	},
+	ZoneRadius = 6,
+	ZoneLabelHeight = 6, -- yer tutucu bölgenin adı zeminden bu kadar yukarıda (stud)
 	PortalPrompt = false, -- true: dolu odaya girmek için etkileşim tuşu (PC: E, telefon: dokun); false = alana girmek yeter
 	PortalPromptHold = 0,
 	MaxPlayers = 4,
