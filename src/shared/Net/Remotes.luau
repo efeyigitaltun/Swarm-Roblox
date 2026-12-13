@@ -9,6 +9,7 @@ local FOLDER_NAME = "Remotes"
 local DEFINITIONS: { [string]: "RemoteEvent" | "UnreliableRemoteEvent" } = {
 	MobSnapshot = "UnreliableRemoteEvent", -- toplu mob konumları (kaybolabilir)
 	MobEvents = "RemoteEvent", -- doğum / ölüm / temizleme (kaybolmaz)
+	DamageNumbers = "UnreliableRemoteEvent", -- sunucu -> istemci: oyuncunun verdiği hasarlar (sadece görsel, kaybolabilir)
 	ProjectileEvents = "RemoteEvent", -- mermi doğumu / erken bitişi / alan efekti (sadece görsel)
 	OrbEvents = "RemoteEvent", -- XP orb'u doğumu / toplanması (sadece görsel)
 	CardOffer = "RemoteEvent", -- sunucu -> istemci: seçilecek kartlar (nil = ekranı kapat)
@@ -41,6 +42,7 @@ local DEFINITIONS: { [string]: "RemoteEvent" | "UnreliableRemoteEvent" } = {
 	RoomSelect = "RemoteEvent", -- istemci -> sunucu: (oda ID'si, harita ID'si, zorluk ID'si) oda sahibi seçer
 	ZoneTeleport = "RemoteEvent", -- istemci -> sunucu: (bölge ID'si) lobide menü düğmesi oyuncuyu bölgeye ışınlar
 	RoomStart = "RemoteEvent", -- istemci -> sunucu: (oda ID'si, true = Başlat | false = İptal)
+	EndlessSpeedVote = "RemoteEvent", -- istemci -> sunucu: (boolean) Endless Night x2 hız oyu
 	ReturnToLobby = "RemoteEvent", -- istemci -> sunucu: run sonu ekranında "Lobiye dön" (beklemeden)
 	ClientErrors = "RemoteEvent", -- istemci -> sunucu: { { Message, Source } } istemci hataları (toplu, seyrek)
 	ErrorLogRequest = "RemoteEvent", -- istemci -> sunucu: hata özeti iste (sadece test edenler)
@@ -77,6 +79,7 @@ end
 return {
 	MobSnapshot = get("MobSnapshot") :: UnreliableRemoteEvent,
 	MobEvents = get("MobEvents") :: RemoteEvent,
+	DamageNumbers = get("DamageNumbers") :: UnreliableRemoteEvent,
 	ProjectileEvents = get("ProjectileEvents") :: RemoteEvent,
 	OrbEvents = get("OrbEvents") :: RemoteEvent,
 	CardOffer = get("CardOffer") :: RemoteEvent,
@@ -107,6 +110,7 @@ return {
 	RoomSelect = get("RoomSelect") :: RemoteEvent,
 	RoomStart = get("RoomStart") :: RemoteEvent,
 	ZoneTeleport = get("ZoneTeleport") :: RemoteEvent,
+	EndlessSpeedVote = get("EndlessSpeedVote") :: RemoteEvent,
 	ReturnToLobby = get("ReturnToLobby") :: RemoteEvent,
 	ClientErrors = get("ClientErrors") :: RemoteEvent,
 	ErrorLogRequest = get("ErrorLogRequest") :: RemoteEvent,

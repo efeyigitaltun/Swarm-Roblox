@@ -22,6 +22,7 @@ local settings: Types.SecuritySettings = {
 		RoomSelect = { Rate = 4, Burst = 8 }, -- oda penceresinde harita / zorluk seçimi
 		ZoneTeleport = { Rate = 1, Burst = 3 }, -- lobide menü düğmesiyle bölgeye ışınlanma
 		RoomStart = { Rate = 2, Burst = 4 }, -- oda penceresinde Başlat / İptal
+		EndlessSpeedVote = { Rate = 2, Burst = 4 }, -- Endless Night x2 hız oyu (aç / kapat)
 		ReturnToLobby = { Rate = 1, Burst = 3 }, -- run sonu "Lobiye dön"
 		ClientErrors = { Rate = 0.5, Burst = 3 }, -- istemci hata paketi (istemci ClientSendInterval'den sık göndermez)
 		ErrorLogRequest = { Rate = 1, Burst = 3 }, -- test paneli: hata özeti

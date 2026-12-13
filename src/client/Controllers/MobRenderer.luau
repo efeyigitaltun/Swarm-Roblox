@@ -59,6 +59,7 @@ local MobRenderer = {
 }
 
 local pools: { [string]: TypePool } = {}
+local topHeights: { [string]: number } = {} -- tip -> modelin tepesinin ayaktan yüksekliği (hasar sayıları için)
 local visualsBySlot: { [number]: Visual } = {} -- şu an çizilen slotlar
 local recordOf: { [number]: Visual } = {}
 local rendered: { Visual } = {}
@@ -88,9 +89,16 @@ local function buildTemplate(typeId: string): (Instance, CFrame)
 	local assetFolder = if Config.Bosses[typeId] then "Bosses" else "Mobs"
 	local model, _, offset = ModelTemplate.FromAssets(assetFolder, config.ModelName, "MobRenderer")
 	if model then
+		if model:IsA("Model") then
+			local boxCFrame, boxSize = model:GetBoundingBox()
+			topHeights[typeId] = boxCFrame.Y + boxSize.Y / 2 - model:GetPivot().Y
+		elseif model:IsA("BasePart") then
+			topHeights[typeId] = model.Size.Y
+		end
 		return model, offset
 	end
 	local radius = config.HitboxRadius
+	topHeights[typeId] = radius * 2
 	local part = Instance.new("Part")
 	part.Name = "Root"
 	part.Shape = Enum.PartType.Ball
@@ -325,6 +333,11 @@ end
 
 function MobRenderer.GetStats(_self: typeof(MobRenderer))
 	return { Rendered = renderedCount, Max = MAX_RENDERED, Cap = renderCap, Alive = MobSyncController:GetAliveCount() }
+end
+
+-- Sunucudaki mob Y'sinden (oyuncu kök yüksekliği) modelin tepesine kadar olan yükseklik.
+function MobRenderer.GetHeadOffset(_self: typeof(MobRenderer), typeId: string): number
+	return (topHeights[typeId] or ROOT_HEIGHT) - ROOT_HEIGHT
 end
 
 function MobRenderer:Init()

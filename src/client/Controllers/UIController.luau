@@ -336,6 +336,58 @@ local function bindRunHud(hud: ScreenGui)
 	Text.OnChanged(updateEndless)
 	updateEndless()
 
+	-- Endless Night x2 hız düğmesi: basınca oyuncunun oyu açılır/kapanır (sunucu sayar ve karar verir).
+	-- Şablonda EndlessSpeedButton yoksa Endless yazısının altına bir tane eklenir.
+	local speedPart = UiBuild.find(hud, "EndlessSpeedButton")
+	local speedButton: GuiButton
+	if speedPart and speedPart:IsA("GuiButton") then
+		speedButton = speedPart
+	else
+		speedButton = UiBuild.button("EndlessSpeedButton", endlessLabel, "", {
+			AnchorPoint = Vector2.new(0.5, 0),
+			Position = UDim2.new(0.5, 0, 1, 4),
+			Size = UDim2.fromScale(0.3, 1.2),
+		})
+	end
+	local speedText = speedButton:FindFirstChild("SpeedLabel", true)
+	local function updateSpeed()
+		local active = typeof(ReplicatedStorage:GetAttribute("EndlessWave")) == "number"
+		speedButton.Visible = active and player:GetAttribute("Escaped") ~= true
+		if not active then
+			return
+		end
+		local speed = ReplicatedStorage:GetAttribute("EndlessSpeed") or 1
+		local text = if speed > 1
+			then Text.Format("UI.Hud.EndlessFastActive", speed)
+			else Text.Format(
+				"UI.Hud.EndlessFastVote",
+				Config.EndlessNight.FastSpeed,
+				ReplicatedStorage:GetAttribute("EndlessSpeedVotes") or 0,
+				ReplicatedStorage:GetAttribute("EndlessSpeedNeeded") or 1
+			)
+		local target = if speedText and speedText:IsA("TextLabel") then speedText else speedButton
+		if target:IsA("TextLabel") or target:IsA("TextButton") then
+			target.Text = text
+		end
+		speedButton:SetAttribute("Voted", player:GetAttribute("EndlessSpeedVote") == true)
+		speedButton:SetAttribute("Fast", speed > 1)
+		if speedPart == nil then
+			speedButton.BackgroundColor3 = if player:GetAttribute("EndlessSpeedVote") == true
+				then Color3.fromRGB(70, 160, 90)
+				else UiBuild.BUTTON
+		end
+	end
+	speedButton.Activated:Connect(function()
+		Remotes.EndlessSpeedVote:FireServer(player:GetAttribute("EndlessSpeedVote") ~= true)
+	end)
+	for _, attribute in { "EndlessWave", "EndlessSpeed", "EndlessSpeedVotes", "EndlessSpeedNeeded" } do
+		ReplicatedStorage:GetAttributeChangedSignal(attribute):Connect(updateSpeed)
+	end
+	player:GetAttributeChangedSignal("EndlessSpeedVote"):Connect(updateSpeed)
+	player:GetAttributeChangedSignal("Escaped"):Connect(updateSpeed)
+	Text.OnChanged(updateSpeed)
+	updateSpeed()
+
 	-- Silah yuvaları: WeaponSlot_1.. sırayla; boş yuvada ikon ve seviye gizli.
 	local slotsFrame = UiBuild.find(hud, "WeaponSlotsFrame")
 	if slotsFrame then

@@ -45,7 +45,7 @@ local settings: Types.LobbySettings = {
 	PartyRequestLimit = 6,
 	PartyRequestWindow = 3,
 	ResultScreenTime = 10,
-	ReviveShieldTime = 5, -- dirilen oyuncu kalkıp kaçabilsin (3 sn kısa geliyordu)
+	ReviveShieldTime = 2, -- dirilen oyuncu bu süre hasar almaz (Efe: 2 sn)
 	SpawnShieldTime = 6, -- run başında arenaya konan oyuncu (telefonda harita yüklenirken takılıp ölmesin)
 	FallRecoverDepth = 40, -- run'da doğma noktasının bu kadar altına düşen oyuncu arenaya geri konur
 	-- Herkes düşünce run hemen bitmez: bu kadar sn içinde biri dirilirse devam eder (tek kişilik run'da da).

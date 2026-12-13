@@ -20,6 +20,7 @@ local BossRunner = require(ServerScriptService.Server.Swarm.BossRunner)
 local MobPool = require(ServerScriptService.Server.Swarm.MobPool)
 local MobReplicator = require(ServerScriptService.Server.Net.MobReplicator)
 local ProjectileReplicator = require(ServerScriptService.Server.Net.ProjectileReplicator)
+local DamageReplicator = require(ServerScriptService.Server.Net.DamageReplicator)
 local EnemyProjectiles = require(ServerScriptService.Server.Swarm.EnemyProjectiles)
 local ProjectileSystem = require(ServerScriptService.Server.Swarm.ProjectileSystem)
 local SpatialGrid = require(ServerScriptService.Server.Swarm.SpatialGrid)
@@ -84,19 +85,25 @@ local difficultyHealth, difficultyDamage = 1, 1
 -- Endless Night çarpanları (MatchService dalga ilerledikçe kurar; normal run'da 1).
 local endlessHealth, endlessDamage, endlessRate = 1, 1, 1
 local xpScale = 1 -- Endless Night: Config/EndlessNight XpScale (0 = XP yok)
-local directorStart = 0 -- etkin dalga tablosunun başladığı run saati (Endless Night'ta > 0)
 local publishedBossHealth = -1
 local frozenRoots: { BasePart } = {}
 -- Bu run'da ölen oyuncular: izleyicidir (silah ateşlemez, mob hedeflemez, kart almaz, yeniden
 -- doğmaz). Diriltme Revive ile geri alır. Run başlayınca/bitince sıfırlanır.
 -- İstemci için oyuncunun "OutOfRun" niteliği de yazılır (izleyici ekranı).
 local outOfRun: { [Player]: boolean } = {}
+-- Kalkan (dirilme, arenaya konma): bu ana kadar (os.clock) oyuncu hasar almaz. ForceField sadece
+-- görsel; hasarı kesen bu tablo (ForceField karakter yenilenince ya da istemci tarafında kaybolabilir).
+local shieldUntil: { [Player]: number } = {}
 local outCallbacks: { (player: Player) -> () } = {}
 local bossCallbacks: { (bossId: string) -> () } = {}
 local director: WaveDirector.WaveDirector? = nil
 local wavesStopped = false -- ana boss geldi (MainBossStopsWaves): yeni dalga mobu doğmaz
 local waveOf: { [Types.Mob]: number } = {}
 local runTime = 0
+-- Dalga saati: dalga tablosunun zamanları buna göre (tablo başında 0). waveSpeed ile hızlanır
+-- (Endless Night x2): dalga zamanları ve doğuş hızı birlikte hızlanır, run saati değişmez.
+local waveTime = 0
+local waveSpeed = 1
 local accumulator = 0
 local random = Random.new()
 local killedCallbacks: { KilledCallback } = {}
@@ -331,9 +338,11 @@ local ctx: Types.Context = {
 		if owner then
 			local stats = getStats(owner)
 			damage *= math.max(1 + (stats.Damage or 0), 0)
-			if random:NextNumber() < (stats.CritChance or 0) then
+			local crit = random:NextNumber() < (stats.CritChance or 0)
+			if crit then
 				damage *= math.max(stats.CritDamage or 1, 1)
 			end
+			DamageReplicator.OnHit(owner, mob, damage, crit)
 		end
 		mob.Health -= damage
 		if mob.Health <= 0 then
@@ -345,6 +354,10 @@ local ctx: Types.Context = {
 		local character = player.Character
 		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 		if humanoid == nil or humanoid.Health <= 0 then
+			return
+		end
+		local shieldEnd = shieldUntil[player]
+		if shieldEnd and os.clock() < shieldEnd then
 			return
 		end
 		-- Tavan Config.StatRules'ta (StatService kırpar).
@@ -753,6 +766,7 @@ end
 
 local function tick(dt: number)
 	runTime += dt
+	waveTime += dt * waveSpeed
 	local shownTime = math.floor(runTime)
 	if shownTime ~= shownRunTime then
 		shownRunTime = shownTime
@@ -767,8 +781,8 @@ local function tick(dt: number)
 	if activeDirector and not wavesStopped then
 		local n = playerCount()
 		activeDirector:Step(
-			runTime - directorStart,
-			dt,
+			waveTime,
+			dt * waveSpeed,
 			spawnFromWave,
 			spawnBoss,
 			SCALING.SpawnRate[n] * endlessRate,
@@ -845,6 +859,7 @@ local function tick(dt: number)
 
 	MobReplicator.Flush(pool.Active, pool.ActiveCount)
 	ProjectileReplicator.Flush()
+	DamageReplicator.Flush()
 	orbs:Flush()
 	publishBoss()
 end
@@ -876,7 +891,8 @@ function SwarmService.StartRun(self: typeof(SwarmService), waveSetId: string?)
 	self:StopRun()
 	clearOut()
 	director = WaveDirector.new(waveSetId or SETTINGS.DefaultWaveSet)
-	directorStart = 0
+	waveTime = 0
+	waveSpeed = 1
 	endlessHealth, endlessDamage, endlessRate = 1, 1, 1
 	xpScale = 1
 	wavesStopped = false
@@ -947,9 +963,19 @@ end
 
 function SwarmService.StartWaveSet(_self: typeof(SwarmService), waveSetId: string)
 	director = WaveDirector.new(waveSetId)
-	directorStart = runTime
+	waveTime = 0
 	wavesStopped = false
 	table.clear(waveOf)
+end
+
+-- Dalga hızı (Endless Night x2): dalga saati ve doğuş hızı bu çarpanla akar. Run başında 1'e döner.
+function SwarmService.SetWaveSpeed(_self: typeof(SwarmService), speed: number)
+	waveSpeed = math.max(speed, 0)
+end
+
+-- Şu anki dalga tablosunun başından beri geçen dalga saati (sn; SetWaveSpeed ile hızlanır).
+function SwarmService.GetWaveTime(_self: typeof(SwarmService)): number
+	return waveTime
 end
 
 -- Endless Night çarpanları: mob canı (yeni doğanlar), oyuncuya gelen hasar, doğuş hızı.
@@ -980,7 +1006,9 @@ end
 
 -- Sadece test: run saatini ileri alır (ör. boss zamanına atlamak için).
 function SwarmService.SetRunTime(_self: typeof(SwarmService), time: number)
-	runTime = math.max(time, 0)
+	local target = math.max(time, 0)
+	waveTime = math.max(waveTime + target - runTime, 0)
+	runTime = target
 end
 
 -- Canlı bosslar (tick'ler arasında değişir, saklamayın).
@@ -1098,6 +1126,11 @@ function SwarmService.OnBossSpawned(_self: typeof(SwarmService), callback: (boss
 	table.insert(bossCallbacks, callback)
 end
 
+-- Oyuncu duration sn hasar almaz (kalkan). Var olan daha uzun kalkanı kısaltmaz.
+function SwarmService.Shield(_self: typeof(SwarmService), player: Player, duration: number)
+	shieldUntil[player] = math.max(shieldUntil[player] or 0, os.clock() + duration)
+end
+
 -- Ölen oyuncuyu run'a geri alır (diriltme). Karakteri çağıran yeniden yükler.
 function SwarmService.Revive(_self: typeof(SwarmService), player: Player)
 	outOfRun[player] = nil
@@ -1189,6 +1222,7 @@ function SwarmService:Start()
 	end
 	Players.PlayerRemoving:Connect(function(player)
 		outOfRun[player] = nil
+		shieldUntil[player] = nil
 		loadouts[player] = nil
 		soulCooldowns[player] = nil
 		shownCooldowns[player] = nil
