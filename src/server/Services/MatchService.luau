@@ -83,11 +83,11 @@ local ENDLESS = Config.EndlessNight
 -- Endless Night durumu (run başında sıfırlanır).
 type Snapshot = { Gold: number, Chests: number, Multiplier: number, Wave: number }
 local endless = false
-local endlessStart = 0 -- run saati
 local endlessWave = 0
 local checkpoints = 0
 local snapshots: { [Player]: Snapshot } = {} -- son checkpoint'teki ödül (düşerse bu verilir)
 local finished: { [Player]: boolean } = {} -- portaldan çıktı, ödülünü aldı
+local speedVotes: { [Player]: boolean } = {} -- Endless Night x2 hız isteyenler
 local reviving: { [Player]: boolean } = {} -- diriltme sürüyor (karakteri kendisi yerleştirir)
 local leaving: { [Player]: boolean } = {} -- lobiye teleportu başladı (tekrar teleport edilmez)
 local unlockedFor: { [Player]: string } = {} -- ana boss yenilince açılan mod (sonuç ekranı için)
@@ -381,12 +381,52 @@ local function hidePortal()
 	end
 end
 
+-- Endless Night x2 hız: portaldan çıkmamış oyuncuların en az FastVoteRatio kadarı isterse dalga saati
+-- FastSpeed kat akar. Oy, oyuncu çıkınca / ayrılınca ve her dalgada yeniden sayılır.
+-- HUD için: ReplicatedStorage "EndlessSpeed", "EndlessSpeedVotes", "EndlessSpeedNeeded";
+-- oyuncunun kendi oyu "EndlessSpeedVote" niteliği.
+local function updateSpeed()
+	if not endless then
+		return
+	end
+	local eligible, votes = 0, 0
+	for _, player in Players:GetPlayers() do
+		if not finished[player] then
+			eligible += 1
+			if speedVotes[player] then
+				votes += 1
+			end
+		end
+	end
+	local needed = math.max(math.ceil(eligible * ENDLESS.FastVoteRatio - 1e-6), 1)
+	local speed = if votes >= needed then ENDLESS.FastSpeed else 1
+	local previous = ReplicatedStorage:GetAttribute("EndlessSpeed")
+	if previous ~= nil and previous ~= speed then
+		for _, player in Players:GetPlayers() do
+			Remotes.Notice:FireClient(
+				player,
+				if speed > 1 then "UI.Notice.EndlessFastOn" else "UI.Notice.EndlessFastOff",
+				speed
+			)
+		end
+	end
+	SwarmService:SetWaveSpeed(speed)
+	ReplicatedStorage:SetAttribute("EndlessSpeed", speed)
+	ReplicatedStorage:SetAttribute("EndlessSpeedVotes", votes)
+	ReplicatedStorage:SetAttribute("EndlessSpeedNeeded", needed)
+end
+
 local function resetEndless()
 	endless = false
 	endlessWave = 0
 	checkpoints = 0
 	table.clear(snapshots)
 	table.clear(finished)
+	table.clear(speedVotes)
+	SwarmService:SetWaveSpeed(1)
+	ReplicatedStorage:SetAttribute("EndlessSpeed", nil)
+	ReplicatedStorage:SetAttribute("EndlessSpeedVotes", nil)
+	ReplicatedStorage:SetAttribute("EndlessSpeedNeeded", nil)
 	table.clear(unlockedFor)
 	hidePortal()
 	ReplicatedStorage:SetAttribute("EndlessWave", nil)
@@ -394,6 +434,7 @@ local function resetEndless()
 	ReplicatedStorage:SetAttribute("EndlessCheckpointIn", nil)
 	for _, player in Players:GetPlayers() do
 		player:SetAttribute("Escaped", nil)
+		player:SetAttribute("EndlessSpeedVote", nil)
 	end
 end
 
@@ -840,7 +881,6 @@ end
 -- Ana boss yenildi: mod bitirilmiş sayılır, sonsuz dalgalar ve çıkış portalı başlar.
 local function startEndless()
 	endless = true
-	endlessStart = SwarmService:GetRunTime()
 	endlessWave = 1
 	checkpoints = 0
 	local nextId = Difficulty.NextOf(difficulty.Id)
@@ -858,6 +898,7 @@ local function startEndless()
 	SwarmService:StartWaveSet(map.EndlessWaveSet or ENDLESS.WaveSet)
 	SwarmService:SetXpScale(ENDLESS.XpScale)
 	applyEndlessWave()
+	updateSpeed()
 	openPortal()
 	notifyAll("UI.Notice.EndlessStart")
 	print("[Match] Endless Night başladı")
@@ -894,7 +935,8 @@ local function escape(player: Player)
 end
 
 local function stepEndless()
-	local wave = math.floor((SwarmService:GetRunTime() - endlessStart) / ENDLESS.WaveLength) + 1
+	-- Dalga saati Endless Night başında 0'dan başlar; x2 hız açıkken iki kat akar.
+	local wave = math.floor(SwarmService:GetWaveTime() / ENDLESS.WaveLength) + 1
 	if wave ~= endlessWave then
 		endlessWave = wave
 		local reached = (wave - 1) // ENDLESS.CheckpointEvery
@@ -979,6 +1021,7 @@ checkDefeat = function()
 	if ended or not SwarmService.Running then
 		return
 	end
+	updateSpeed() -- çıkan / ayrılan oyuncu oy sayısını değiştirir
 	-- Endless Night'ta herkes portaldan çıktıysa beklemeden biter.
 	if endless and not anyoneInRun() then
 		local allOut = true
@@ -1281,6 +1324,15 @@ function MatchService:Start()
 		end
 		sendHome(player)
 	end)
+	-- Endless Night x2 hız oyu: sadece boolean; portaldan çıkmış oyuncu oy veremez.
+	SecurityService:Guard(Remotes.EndlessSpeedVote, "EndlessSpeedVote", function(player, wanted)
+		if type(wanted) ~= "boolean" or not endless or ended or finished[player] then
+			return
+		end
+		speedVotes[player] = if wanted then true else nil
+		player:SetAttribute("EndlessSpeedVote", wanted)
+		updateSpeed()
+	end)
 	SecurityService:Guard(Remotes.ReviveRequest, "ReviveRequest", function(player)
 		MatchService:RequestRevive(player)
 	end)
@@ -1350,6 +1402,7 @@ function MatchService:Start()
 		firstRoundDone[player] = nil
 		snapshots[player] = nil
 		finished[player] = nil
+		speedVotes[player] = nil
 		leaving[player] = nil
 		unlockedFor[player] = nil
 		reviving[player] = nil

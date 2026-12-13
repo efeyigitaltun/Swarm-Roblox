@@ -342,6 +342,8 @@ export type EndlessSettings = {
 	HealthPerWave: number,
 	DamagePerWave: number,
 	SpawnRatePerWave: number,
+	FastSpeed: number, -- x2 hız düğmesi açıkken dalga saatinin hız çarpanı (1 = kapalı)
+	FastVoteRatio: number, -- 0..1; x2 hızın açılması için gereken oy oranı (portaldan çıkmamış oyuncular)
 	PortalName: string,
 	PortalOffset: Vector3,
 	PortalRadius: number,
