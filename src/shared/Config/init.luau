@@ -270,6 +270,9 @@ for rarity in CARD_RARITIES do
 		fail("Progression", `RarityWeights.{rarity} negatif olamaz`)
 	end
 end
+if Progression.WeaponSlotPityExtraPicks < 0 or Progression.WeaponSlotPityExtraPicks % 1 ~= 0 then
+	fail("Progression", "WeaponSlotPityExtraPicks 0 veya büyük bir tam sayı olmalı")
+end
 if Progression.XpBase <= 0 or Progression.XpPerLevel < 0 then
 	fail("Progression", "XpBase 0'dan büyük, XpPerLevel 0 veya büyük olmalı")
 end

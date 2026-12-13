@@ -8,6 +8,9 @@
 --   * İstemci sadece "kaçıncı kartı seçtim" gönderir; seçenekler, nadirlik ve etkiler sunucuda.
 --   * Pasif kart bonusları StatService'e "Cards" kaynağı olarak verilir (tavanlar orada).
 --   * Tüm statları tavandaki pasif kart artık teklif edilmez.
+--   * Silah yuvası garantisi: oyuncu en geç (açık silah yuvası + WeaponSlotPityExtraPicks). seçimde
+--     tüm yuvalarını doldurabilmeli. Kalan seçim sayısı boş yuva sayısına inince teklife bir yeni silah
+--     kartı konur (oyuncu yine de başka kartı seçebilir; o zaman sonraki tekliflerde de gelir).
 --
 -- İstemcinin okuduğu durum ReplicatedStorage.RunState attribute'larında:
 --   Level, Xp, XpToNext, Paused, PickDeadline (workspace:GetServerTimeNow() cinsinden)
@@ -37,6 +40,7 @@ type PlayerState = {
 	Passives: { [string]: PassiveState },
 	Offer: { Types.CardOption }?,
 	Resolved: boolean,
+	Picks: number, -- bu run'da yapılan kart seçimi (süre dolunca verilen rastgele kart dahil)
 }
 
 local ProgressionService = {
@@ -70,6 +74,7 @@ local function stateOf(player: Player): PlayerState
 			Passives = {},
 			Offer = nil,
 			Resolved = true,
+			Picks = 0,
 		}
 		states[player] = state
 	end
@@ -162,6 +167,12 @@ local function buildOffer(player: Player): { Types.CardOption }
 		end
 	end
 
+	-- Silah yuvası garantisi: bu teklif dahil kalan seçim sayısı boş yuva sayısına indiyse (ya da süre
+	-- geçtiyse) teklifte en az bir yeni silah kartı olmalı.
+	local emptySlots = weaponSlots - #weapons
+	local picksLeft = weaponSlots + SETTINGS.WeaponSlotPityExtraPicks - state.Picks
+	local needWeapon = emptySlots > 0 and picksLeft <= emptySlots
+
 	-- Önce evrimler, kalan yerlere ağırlıklı rastgele kartlar (aynı kart iki kez çıkmaz).
 	local offer: { Types.CardOption } = {}
 	for i = 1, math.min(SETTINGS.CardOptions, #evolutions) do
@@ -178,6 +189,28 @@ local function buildOffer(player: Player): { Types.CardOption }
 			option.Rarity = CardRarity.Roll(random, luck)
 		end
 		offer[base + i] = option
+	end
+
+	if needWeapon then
+		local hasWeapon = false
+		local remaining: { Types.CardOption } = {}
+		for _, option in offer do
+			if option.Kind == "NewWeapon" then
+				hasWeapon = true
+			end
+		end
+		-- Teklife girmemiş yeni silah kartları (çekilişte kullanılanlar candidates'in başında).
+		for i = count + 1, #candidates do
+			if candidates[i].Kind == "NewWeapon" then
+				table.insert(remaining, candidates[i])
+			end
+		end
+		if not hasWeapon and #remaining > 0 then
+			local weapon = remaining[random:NextInteger(1, #remaining)]
+			-- Son yere konur; evrim kartı yerinden çıkarsa bir sonraki teklifte yine gelir.
+			local slot = math.min(#offer + 1, SETTINGS.CardOptions)
+			offer[slot] = weapon
+		end
 	end
 	return offer
 end
@@ -246,6 +279,7 @@ local function choose(player: Player, index: number)
 		return
 	end
 	state.Resolved = true
+	state.Picks += 1
 	apply(player, option)
 	Remotes.CardOffer:FireClient(player, nil)
 end

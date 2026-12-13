@@ -18,6 +18,10 @@ local settings: Types.ProgressionSettings = {
 	NewWeaponWeight = 1.7,
 	UpgradeWeaponWeight = 1.7,
 	MaxWeapons = 6,
+	-- Silah yuvası garantisi (pity): oyuncu en geç (açık silah yuvası + bu sayı). kart seçiminde tüm
+	-- yuvalarını doldurabilmeli. Kalan seçim sayısı boş yuva sayısına inince teklife her zaman bir
+	-- yeni silah kartı konur. 2 yuva ile en geç 5., 6 yuva ile en geç 9. seçimde tüm yuvalar dolabilir.
+	WeaponSlotPityExtraPicks = 3,
 	-- Pasif çeşidi sınırı yoktur; kart, kendi MaxLevel'ına ya da stat tavanına gelince havuzdan çıkar.
 	WeaponMaxLevel = 5, -- evrim seviye almaz (tek seviye)
 	MaxOrbs = 300,
