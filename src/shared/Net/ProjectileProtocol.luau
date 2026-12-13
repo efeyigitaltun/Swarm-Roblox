@@ -6,6 +6,9 @@
 --   SPAWN  u8 1, u16 id, u8 visual, i16 x, i16 y, i16 z, i16 dirX, i16 dirZ, u16 speed*10, u16 range*10  (18 bayt)
 --   END    u8 2, u16 id                                                                                  (3 bayt)
 --   EFFECT u8 3, u8 effect, i16 x, i16 y, i16 z, u16 radius*10                                           (10 bayt)
+--   TELEGRAPH u8 4, u8 shape, i16 x, i16 y, i16 z, i16 dirX, i16 dirZ, u16 length*10, u16 width*10,
+--             u16 duration*100                                                                         (20 bayt)
+--   (boss saldırı uyarısı; shape: 1 Circle, 2 Line, 3 Cone. Cone'da width = açı derecesi)
 -- Konum MobProtocol ile aynı ölçekte (1/8 stud). Görsel/efekt numarası Config.Visuals listesindeki sıradır.
 -- Menzil sonuna gelen mermi için END gönderilmez: istemci aynı menzili kendisi bilir.
 -- END sadece mermi menzilden önce biterse (delme hakkı dolunca) gider.
@@ -19,9 +22,21 @@ local ProjectileProtocol = {}
 ProjectileProtocol.SPAWN = 1
 ProjectileProtocol.END = 2
 ProjectileProtocol.EFFECT = 3
+ProjectileProtocol.TELEGRAPH = 4
 ProjectileProtocol.SPAWN_SIZE = 18
 ProjectileProtocol.END_SIZE = 3
 ProjectileProtocol.EFFECT_SIZE = 10
+ProjectileProtocol.TELEGRAPH_SIZE = 20
+
+-- Uyarı şekilleri (ağda numara olarak gider).
+ProjectileProtocol.SHAPE_CIRCLE = 1
+ProjectileProtocol.SHAPE_LINE = 2
+ProjectileProtocol.SHAPE_CONE = 3
+local SHAPE_INDEX: { [string]: number } = { Circle = 1, Line = 2, Cone = 3 }
+
+function ProjectileProtocol.ShapeIndex(shape: string): number
+	return SHAPE_INDEX[shape] or 1
+end
 
 local DIR_SCALE = 32767
 local quantize = MobProtocol.Quantize
@@ -108,6 +123,34 @@ function ProjectileProtocol.WriteEffect(
 	return offset + ProjectileProtocol.EFFECT_SIZE
 end
 
+function ProjectileProtocol.WriteTelegraph(
+	b: buffer,
+	offset: number,
+	shape: number,
+	x: number,
+	y: number,
+	z: number,
+	dirX: number,
+	dirZ: number,
+	length: number,
+	width: number,
+	duration: number
+): number
+	buffer.writeu8(b, offset, ProjectileProtocol.TELEGRAPH)
+	buffer.writeu8(b, offset + 1, shape)
+	buffer.writei16(b, offset + 2, quantize(x))
+	buffer.writei16(b, offset + 4, quantize(y))
+	buffer.writei16(b, offset + 6, quantize(z))
+	buffer.writei16(b, offset + 8, math.round(math.clamp(dirX, -1, 1) * DIR_SCALE))
+	buffer.writei16(b, offset + 10, math.round(math.clamp(dirZ, -1, 1) * DIR_SCALE))
+	buffer.writeu16(b, offset + 12, clampU16(length * 10))
+	buffer.writeu16(b, offset + 14, clampU16(width * 10))
+	buffer.writeu16(b, offset + 16, clampU16(duration * 100))
+	-- 2 bayt yedek (ileride renk/sahip için), sıfır yazılır.
+	buffer.writeu16(b, offset + 18, 0)
+	return offset + ProjectileProtocol.TELEGRAPH_SIZE
+end
+
 export type Handlers = {
 	Spawn: (
 		id: number,
@@ -122,6 +165,17 @@ export type Handlers = {
 	) -> (),
 	End: (id: number) -> (),
 	Effect: (effect: number, x: number, y: number, z: number, radius: number) -> (),
+	Telegraph: (
+		shape: number,
+		x: number,
+		y: number,
+		z: number,
+		dirX: number,
+		dirZ: number,
+		length: number,
+		width: number,
+		duration: number
+	) -> (),
 }
 
 -- Paketi çözer. Bozuk/bilinmeyen kayıtta durur ve false döner (hata fırlatmaz).
@@ -164,6 +218,22 @@ function ProjectileProtocol.Decode(b: buffer, handlers: Handlers): boolean
 				buffer.readu16(b, offset + 8) / 10
 			)
 			offset += ProjectileProtocol.EFFECT_SIZE
+		elseif kind == ProjectileProtocol.TELEGRAPH then
+			if offset + ProjectileProtocol.TELEGRAPH_SIZE > length then
+				return false
+			end
+			handlers.Telegraph(
+				buffer.readu8(b, offset + 1),
+				dequantize(buffer.readi16(b, offset + 2)),
+				dequantize(buffer.readi16(b, offset + 4)),
+				dequantize(buffer.readi16(b, offset + 6)),
+				buffer.readi16(b, offset + 8) / DIR_SCALE,
+				buffer.readi16(b, offset + 10) / DIR_SCALE,
+				buffer.readu16(b, offset + 12) / 10,
+				buffer.readu16(b, offset + 14) / 10,
+				buffer.readu16(b, offset + 16) / 100
+			)
+			offset += ProjectileProtocol.TELEGRAPH_SIZE
 		else
 			return false
 		end

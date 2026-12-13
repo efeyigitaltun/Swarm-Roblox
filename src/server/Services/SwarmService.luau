@@ -360,6 +360,16 @@ local ctx: Types.Context = {
 	SpawnEffect = function(spec)
 		ProjectileReplicator.OnEffect(spec.EffectId, spec.Position, spec.Radius)
 	end,
+	SpawnTelegraph = function(spec)
+		ProjectileReplicator.OnTelegraph(
+			spec.Shape,
+			spec.Position,
+			spec.Direction,
+			spec.Length,
+			spec.Width,
+			spec.Duration
+		)
+	end,
 	SpawnEnemyProjectile = function(spec, source)
 		-- Kimlik oyuncu mermileriyle aynı sayaçtan: istemcide iki mermi aynı kimliği almasın.
 		projectiles.NextId = (projectiles.NextId + 1) % 65536
