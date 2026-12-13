@@ -102,6 +102,9 @@ local function validateBoss(b: Types.BossConfig)
 		then
 			fail(b.Id, `"{attack.Id}" ProjectileSpeed ve ProjectileRange pozitif olmalı`)
 		end
+		if attack.Recovery ~= nil and attack.Recovery < 0 then
+			fail(b.Id, `"{attack.Id}" Recovery negatif olamaz`)
+		end
 		if attack.Stun ~= nil and (attack.Stun < 0 or attack.Stun > 3) then
 			fail(b.Id, `"{attack.Id}" Stun 0 ile 3 sn arasında olmalı`)
 		end

@@ -43,10 +43,11 @@ local config: Types.BossConfig = {
 			Shape = "Circle",
 			Width = 18,
 			Stun = 0.8,
+			Recovery = 0.8, -- vuruştan sonra 0,8 sn yeni saldırı yok: sersemleyen oyuncu sonraki saldırıdan kaçabilsin
 		},
 		-- %50'de bir kez: karşı saldırı.
 		{ Id = "counter", Cooldown = 0, Damage = 75, Range = 33, Telegraph = 1.8, Shape = "Circle" },
-		-- 2. faz: sırttan dokunaçlar, 4 sn boyunca 0.5 sn'de bir 8 hasar; boss yarı hızla kovalar, alan onunla gider.
+		-- 2. faz: sırttan dokunaçlar, 4 sn boyunca 0.5 sn'de bir 12 hasar; boss yarı hızla kovalar, alan onunla gider.
 		{
 			Id = "tentacles",
 			Cooldown = 12,

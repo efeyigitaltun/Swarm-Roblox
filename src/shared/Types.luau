@@ -166,6 +166,7 @@ export type BossAttack = {
 	ProjectileSpeed: number?,
 	ProjectileRange: number?,
 	Stun: number?, -- vurulan oyuncu bu kadar sn hareket edemez (sersemletme)
+	Recovery: number?, -- saldırı bitince boss bu kadar sn yeni saldırı başlatmaz (kovalamaya devam eder)
 }
 
 export type BossPhase = {
