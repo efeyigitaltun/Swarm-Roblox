@@ -816,7 +816,11 @@ local function tick(dt: number)
 			if distance > SETTINGS.DespawnDistance and bossConfig == nil then
 				-- Çok geride kaldı: silmek yerine oyuncunun etrafına geri al (boss yerinde kalır, kovalar).
 				mob.Position = spawnPosition(targetPos)
-			elseif distance <= config.HitboxRadius + SETTINGS.ContactRange and runTime >= mob.NextContactTime then
+			elseif
+				distance <= config.HitboxRadius + SETTINGS.ContactRange
+				and runTime >= mob.NextContactTime
+				and not mob.State.Airborne -- zıplayan boss havadayken değmez
+			then
 				mob.NextContactTime = runTime + SETTINGS.ContactDamageInterval
 				ctx.DamagePlayer(target, config.ContactDamage, { Owner = nil, SourceId = mob.TypeId })
 			end

@@ -93,6 +93,14 @@ local function validateBoss(b: Types.BossConfig)
 		if attack.DashSpeed ~= nil and attack.DashSpeed <= 0 then
 			fail(b.Id, `"{attack.Id}" DashSpeed pozitif olmalı`)
 		end
+		if attack.LeapTime ~= nil then
+			if attack.LeapTime <= 0 or attack.LeapTime >= attack.Telegraph then
+				fail(b.Id, `"{attack.Id}" LeapTime 0 ile Telegraph arasında olmalı`)
+			end
+			if attack.Width == nil or attack.Width <= 0 then
+				fail(b.Id, `"{attack.Id}" zıplama saldırısına iniş yarıçapı (Width) gerekli`)
+			end
+		end
 	end
 	local regen = b.Regen
 	if regen then

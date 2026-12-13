@@ -29,20 +29,20 @@ local config: Types.BossConfig = {
 	},
 	Attacks = {
 		-- Önündeki koniye dalga.
-		{ Id = "blood_wave", Cooldown = 9, Damage = 30, Range = 25, Telegraph = 0.8, Shape = "Cone", Angle = 60 },
+		{ Id = "blood_wave", Cooldown = 7, Damage = 30, Range = 25, Telegraph = 0.8, Shape = "Cone", Angle = 60 },
 		-- Oyuncuların altında halkalar (Range = kullanma mesafesi; halka yarıçapı Width).
-		{ Id = "blood_spikes", Cooldown = 7, Damage = 25, Range = 60, Telegraph = 1.0, Width = 6, Count = 3 },
-		{ Id = "blood_spikes_p2", Cooldown = 7, Damage = 25, Range = 60, Telegraph = 1.0, Width = 6, Count = 5 },
+		{ Id = "blood_spikes", Cooldown = 5.5, Damage = 25, Range = 60, Telegraph = 1.0, Width = 6, Count = 3 },
+		{ Id = "blood_spikes_p2", Cooldown = 5.5, Damage = 25, Range = 60, Telegraph = 1.0, Width = 6, Count = 5 },
 		-- 6 Tiny Spider + 1 Bloated Spider çağırır (Range = kullanma mesafesi).
-		{ Id = "summon", Cooldown = 15, Damage = 0, Range = 60, Telegraph = 1.0, Shape = "Circle" },
+		{ Id = "summon", Cooldown = 13, Damage = 0, Range = 60, Telegraph = 1.0, Shape = "Circle" },
 		-- %50'de bir kez: karşı saldırı.
-		{ Id = "counter", Cooldown = 0, Damage = 35, Range = 20, Telegraph = 1.2, Shape = "Circle" },
+		{ Id = "counter", Cooldown = 0, Damage = 60, Range = 30, Telegraph = 1.6, Shape = "Circle" },
 		-- 2. faz: sırttan dokunaçlar, 4 sn boyunca 0.5 sn'de bir 8 hasar; alan sabit, boss durur.
 		{
 			Id = "tentacles",
 			Cooldown = 12,
 			Damage = 8, -- vuruş başına
-			Range = 14,
+			Range = 45,
 			Telegraph = 1.0,
 			Shape = "Circle",
 			Hits = 8,
@@ -52,7 +52,7 @@ local config: Types.BossConfig = {
 		-- 2. faz: çok hızlı ileri atılma.
 		{
 			Id = "blood_dash",
-			Cooldown = 10,
+			Cooldown = 7.5,
 			Damage = 35,
 			Range = 50,
 			Telegraph = 0.8,
@@ -70,7 +70,7 @@ local config: Types.BossConfig = {
 			CooldownMultiplier = 0.75,
 			RegenMultiplier = 1.5,
 			EnterAttack = "counter",
-			Attacks = { "tentacles", "blood_dash", "blood_wave", "blood_spikes_p2", "summon" },
+			Attacks = { "blood_dash", "blood_wave", "blood_spikes_p2", "summon", "tentacles" },
 		},
 	},
 }

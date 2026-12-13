@@ -12,7 +12,7 @@ local config: Types.BossConfig = {
 	DisplayNameKey = "Boss.UpperMoonWarrior.Name",
 	ModelName = "UpperMoonWarrior",
 	Kind = "MidBoss",
-	MaxHealth = 3000,
+	MaxHealth = 3600,
 	MoveSpeed = 8,
 	ContactDamage = 15,
 	HitboxRadius = 4,
@@ -20,21 +20,21 @@ local config: Types.BossConfig = {
 	GoldDrop = 30,
 	ChestDrops = 2,
 	Attacks = {
-		{ Id = "shockwave", Cooldown = 10, Damage = 25, Range = 16, Telegraph = 1.0, Shape = "Circle" },
+		{ Id = "shockwave", Cooldown = 8, Damage = 25, Range = 16, Telegraph = 1.0, Shape = "Circle" },
 		{
 			Id = "combo",
-			Cooldown = 5,
+			Cooldown = 4,
 			Damage = 12, -- vuruş başına
-			Range = 10,
+			Range = 16,
 			Telegraph = 0.6,
 			Shape = "Cone",
-			Angle = 90,
+			Angle = 120,
 			Hits = 3,
 			HitInterval = 0.35,
 		},
 		{
 			Id = "dash",
-			Cooldown = 8,
+			Cooldown = 6.5,
 			Damage = 30,
 			Range = 40, -- şerit boyu = koşu mesafesi
 			Telegraph = 0.8,
@@ -42,15 +42,26 @@ local config: Types.BossConfig = {
 			Width = 6,
 			DashSpeed = 60, -- 40 stud ~0.67 sn'de
 		},
+		-- Zıplayıp yere vurma: 0,6 sn çömelme + 0,8 sn havada, hedefin yerine iner (Range = kullanma mesafesi).
+		{
+			Id = "leap_slam",
+			Cooldown = 12,
+			Damage = 35,
+			Range = 40,
+			Telegraph = 1.4,
+			Shape = "Circle",
+			Width = 22, -- iniş halkasının yarıçapı
+			LeapTime = 0.8,
+		},
 	},
-	-- Faz listesindeki sıra önceliktir: menzildeyse önce şok dalgası, sonra kombo, sonra atılma.
+	-- Faz listesindeki sıra önceliktir: menzildeyse önce şok dalgası, sonra kombo, sonra zıplama, sonra atılma.
 	Phases = {
-		{ HealthPercent = 1, MoveSpeedMultiplier = 1, Attacks = { "shockwave", "combo", "dash" } },
+		{ HealthPercent = 1, MoveSpeedMultiplier = 1, Attacks = { "shockwave", "combo", "leap_slam", "dash" } },
 		{
 			HealthPercent = 0.5,
 			MoveSpeedMultiplier = 1.3,
 			CooldownMultiplier = 0.75,
-			Attacks = { "shockwave", "combo", "dash" },
+			Attacks = { "shockwave", "combo", "leap_slam", "dash" },
 		},
 	},
 }

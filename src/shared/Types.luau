@@ -154,6 +154,10 @@ export type BossAttack = {
 	-- true: çoklu vuruşlu saldırı (Hits) tek bir süreli alan gibi çizilir: ilk vuruşta alan,
 	-- (Hits - 1) x HitInterval boyunca yerde kalır (vuruş başına ayrı uyarı yerine).
 	Persist: boolean?,
+	-- Zıplayıp vurma: uyarı başlarken iniş noktası hedef oyuncunun yerine kilitlenir (Width yarıçaplı halka).
+	-- Uyarının son LeapTime sn'sinde boss havadadır (State.Airborne, temas hasarı vermez), yay çizerek iniş noktasına
+	-- gider; uyarı bitince iner ve saldırı fonksiyonu çağrılır.
+	LeapTime: number?,
 }
 
 export type BossPhase = {
