@@ -119,6 +119,7 @@ return {
 	["UI.Boss.Regen"] = "Yeniliyor",
 	["UI.Boss.RegenPaused"] = "Yenileme durdu",
 	["UI.Boss.RegenOff"] = "Yenileme tükendi",
+	["UI.Boss.Invulnerable"] = "Hasar almıyor",
 	["UI.Run.Victory"] = "Zafer!",
 	["UI.Run.Defeat"] = "Takımın düştü",
 	["UI.Run.Time"] = "Süre: {0}",

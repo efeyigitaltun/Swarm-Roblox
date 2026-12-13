@@ -214,12 +214,23 @@ function BossRunner.Tick(
 		state.PhaseIndex = phaseIndex
 		state.RegenGained = 0
 		local entered = config.Phases[phaseIndex]
+		if entered.EnterInvulnerable then
+			state.InvulnerableUntil = now + entered.EnterInvulnerable
+		end
 		if entered.EnterAttack then
 			state.Forced = attacksOf[config.Id][entered.EnterAttack]
 		end
 	end
 	local phase = config.Phases[state.PhaseIndex]
-	tickRegen(boss, config, phase, ctx, dt, now)
+	if now < (state.InvulnerableUntil or 0) then
+		-- Faz geçişi dokunulmazlığı: hasar alınmaz (SwarmService DealDamage), yenileme bekler.
+		state.Invulnerable = true
+		setRegenState(state, "Invulnerable")
+		state.LastHealth = boss.Health
+	else
+		state.Invulnerable = nil
+		tickRegen(boss, config, phase, ctx, dt, now)
+	end
 
 	-- Atılma: kilitli yönde koşar, yol bitince ya da hedef oyundan çıkınca durur.
 	local dashing: Types.BossAttack? = state.Dashing

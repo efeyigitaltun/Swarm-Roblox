@@ -329,8 +329,8 @@ local ctx: Types.Context = {
 		return grid:QueryRadius(position, radius, out)
 	end,
 	DealDamage = function(mob, baseDamage, source)
-		if not mob.Alive then
-			return 0
+		if not mob.Alive or mob.State.Invulnerable then
+			return 0 -- faz geçişindeki boss dokunulmaz (BossRunner)
 		end
 		local damage = math.max(baseDamage, 0)
 		-- Oyuncu kaynaklı hasar: Damage statı ve krit SADECE burada uygulanır.

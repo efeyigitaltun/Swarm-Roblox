@@ -140,10 +140,12 @@ local REGEN_TEXT: { [string]: string } = {
 	Normal = "UI.Boss.Regen",
 	Paused = "UI.Boss.RegenPaused",
 	Off = "UI.Boss.RegenOff",
+	Invulnerable = "UI.Boss.Invulnerable",
 }
 local REGEN_COLOR: { [string]: Color3 } = {
 	Fast = Color3.fromRGB(90, 220, 110),
 	Normal = Color3.fromRGB(170, 200, 90),
+	Invulnerable = Color3.fromRGB(200, 200, 210),
 }
 local bossFillColor: Color3
 

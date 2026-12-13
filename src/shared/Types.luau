@@ -171,6 +171,7 @@ export type BossPhase = {
 	HealthPercent: number, -- bu fazın başladığı can oranı (1 = başlangıç)
 	MoveSpeedMultiplier: number,
 	CooldownMultiplier: number?, -- bu fazda saldırı bekleme süreleri çarpanı (yoksa 1); uyarı süresi değişmez
+	EnterInvulnerable: number?, -- faza girerken bu kadar sn hasar almaz (boss çubuğunda gösterilir)
 	EnterAttack: string?, -- faza girerken bir kez, beklemeden yapılan saldırı (ör. faz geçişi karşı saldırısı)
 	RegenMultiplier: number?, -- bu fazda can yenileme çarpanı (BossConfig.Regen varsa; yoksa 1)
 	Attacks: { string }, -- bu fazda kullanılan BossAttack ID'leri

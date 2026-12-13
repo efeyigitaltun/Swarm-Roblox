@@ -129,6 +129,9 @@ local function validateBoss(b: Types.BossConfig)
 		if phase.EnterAttack ~= nil and not attackIds[phase.EnterAttack] then
 			fail(b.Id, `Phases[{i}] bilinmeyen EnterAttack "{phase.EnterAttack}"`)
 		end
+		if phase.EnterInvulnerable ~= nil and phase.EnterInvulnerable < 0 then
+			fail(b.Id, `Phases[{i}] EnterInvulnerable negatif olamaz`)
+		end
 		if phase.CooldownMultiplier ~= nil and phase.CooldownMultiplier <= 0 then
 			fail(b.Id, `Phases[{i}] CooldownMultiplier pozitif olmalı`)
 		end

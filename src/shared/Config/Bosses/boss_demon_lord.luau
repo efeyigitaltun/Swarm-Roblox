@@ -13,7 +13,7 @@ local config: Types.BossConfig = {
 	ModelName = "DemonLord",
 	Kind = "MainBoss",
 	MaxHealth = 12000,
-	MoveSpeed = 10,
+	MoveSpeed = 11,
 	ContactDamage = 20,
 	HitboxRadius = 6,
 	XpDrop = 150,
@@ -36,13 +36,13 @@ local config: Types.BossConfig = {
 		-- 6 Tiny Spider + 1 Bloated Spider çağırır (Range = kullanma mesafesi).
 		{ Id = "summon", Cooldown = 13, Damage = 0, Range = 60, Telegraph = 1.0, Shape = "Circle" },
 		-- %50'de bir kez: karşı saldırı.
-		{ Id = "counter", Cooldown = 0, Damage = 60, Range = 30, Telegraph = 1.6, Shape = "Circle" },
+		{ Id = "counter", Cooldown = 0, Damage = 60, Range = 33, Telegraph = 1.8, Shape = "Circle" },
 		-- 2. faz: sırttan dokunaçlar, 4 sn boyunca 0.5 sn'de bir 8 hasar; boss yarı hızla kovalar, alan onunla gider.
 		{
 			Id = "tentacles",
 			Cooldown = 12,
 			Damage = 8, -- vuruş başına
-			Range = 45,
+			Range = 50,
 			Telegraph = 1.0,
 			Shape = "Circle",
 			Hits = 8,
@@ -53,14 +53,14 @@ local config: Types.BossConfig = {
 		{
 			Id = "blood_dash",
 			Cooldown = 7.5,
-			Damage = 35,
+			Damage = 28,
 			Range = 50,
 			Telegraph = 0.8,
 			Shape = "Line",
 			Width = 8,
 			DashSpeed = 90,
-			Hits = 2, -- art arda iki atılma
-			HitInterval = 0.5, -- ikinci atılmadan önceki kısa uyarı
+			Hits = 3, -- art arda üç atılma
+			HitInterval = 0.5, -- sonraki atılmalardan önceki kısa uyarı
 		},
 	},
 	-- Sıra önceliktir: menzildeki ve beklemesi dolmuş ilk saldırı yapılır.
@@ -72,6 +72,7 @@ local config: Types.BossConfig = {
 			CooldownMultiplier = 0.75,
 			RegenMultiplier = 1.5,
 			EnterAttack = "counter",
+			EnterInvulnerable = 3, -- faza girerken 3 sn hasar almaz (karşı saldırı uyarısını kapsar)
 			Attacks = { "blood_dash", "blood_wave", "blood_spikes_p2", "summon", "tentacles" },
 		},
 	},
