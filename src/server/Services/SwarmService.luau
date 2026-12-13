@@ -91,6 +91,9 @@ local frozenRoots: { BasePart } = {}
 -- doğmaz). Diriltme Revive ile geri alır. Run başlayınca/bitince sıfırlanır.
 -- İstemci için oyuncunun "OutOfRun" niteliği de yazılır (izleyici ekranı).
 local outOfRun: { [Player]: boolean } = {}
+-- Kalkan (dirilme, arenaya konma): bu ana kadar (os.clock) oyuncu hasar almaz. ForceField sadece
+-- görsel; hasarı kesen bu tablo (ForceField karakter yenilenince ya da istemci tarafında kaybolabilir).
+local shieldUntil: { [Player]: number } = {}
 local outCallbacks: { (player: Player) -> () } = {}
 local bossCallbacks: { (bossId: string) -> () } = {}
 local director: WaveDirector.WaveDirector? = nil
@@ -345,6 +348,10 @@ local ctx: Types.Context = {
 		local character = player.Character
 		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 		if humanoid == nil or humanoid.Health <= 0 then
+			return
+		end
+		local shieldEnd = shieldUntil[player]
+		if shieldEnd and os.clock() < shieldEnd then
 			return
 		end
 		-- Tavan Config.StatRules'ta (StatService kırpar).
@@ -1094,6 +1101,11 @@ function SwarmService.OnBossSpawned(_self: typeof(SwarmService), callback: (boss
 	table.insert(bossCallbacks, callback)
 end
 
+-- Oyuncu duration sn hasar almaz (kalkan). Var olan daha uzun kalkanı kısaltmaz.
+function SwarmService.Shield(_self: typeof(SwarmService), player: Player, duration: number)
+	shieldUntil[player] = math.max(shieldUntil[player] or 0, os.clock() + duration)
+end
+
 -- Ölen oyuncuyu run'a geri alır (diriltme). Karakteri çağıran yeniden yükler.
 function SwarmService.Revive(_self: typeof(SwarmService), player: Player)
 	outOfRun[player] = nil
@@ -1185,6 +1197,7 @@ function SwarmService:Start()
 	end
 	Players.PlayerRemoving:Connect(function(player)
 		outOfRun[player] = nil
+		shieldUntil[player] = nil
 		loadouts[player] = nil
 		soulCooldowns[player] = nil
 		shownCooldowns[player] = nil
