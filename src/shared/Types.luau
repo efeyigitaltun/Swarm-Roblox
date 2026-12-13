@@ -150,12 +150,18 @@ export type BossAttack = {
 	-- Atılma: uyarı bitince boss kilitli yönde DashSpeed stud/sn hızla Range kadar koşar. Saldırı
 	-- fonksiyonu atılma boyunca her tick çağrılır (yolda çarptığı oyunculara hasar için).
 	DashSpeed: number?,
+	Count: number?, -- birden çok hedef noktası olan saldırılarda (ör. kan dikenleri) nokta sayısı
+	-- true: çoklu vuruşlu saldırı (Hits) tek bir süreli alan gibi çizilir: ilk vuruşta alan,
+	-- (Hits - 1) x HitInterval boyunca yerde kalır (vuruş başına ayrı uyarı yerine).
+	Persist: boolean?,
 }
 
 export type BossPhase = {
 	HealthPercent: number, -- bu fazın başladığı can oranı (1 = başlangıç)
 	MoveSpeedMultiplier: number,
 	CooldownMultiplier: number?, -- bu fazda saldırı bekleme süreleri çarpanı (yoksa 1); uyarı süresi değişmez
+	EnterAttack: string?, -- faza girerken bir kez, beklemeden yapılan saldırı (ör. faz geçişi karşı saldırısı)
+	RegenMultiplier: number?, -- bu fazda can yenileme çarpanı (BossConfig.Regen varsa; yoksa 1)
 	Attacks: { string }, -- bu fazda kullanılan BossAttack ID'leri
 }
 
@@ -173,6 +179,19 @@ export type BossConfig = {
 	ChestDrops: number, -- ara boss 2, main boss 3 (zorluk çarpanı ayrıca)
 	Attacks: { BossAttack },
 	Phases: { BossPhase }, -- HealthPercent'e göre azalan sırada
+	-- Can yenileme (isteğe bağlı). Son Window sn'de takımın verdiği hasar oyuncu başına
+	-- ThresholdPerPlayer'ı geçerse yenileme PauseTime sn durur; yarısının altındaysa FastMultiplier
+	-- kat hızlanır; arada Rate'le yeniler. Bir fazda en fazla MaxPerPhase oranında can geri kazanılır.
+	Regen: BossRegen?,
+}
+
+export type BossRegen = {
+	Rate: number, -- saniyede max canın oranı (0.002 = %0.2)
+	FastMultiplier: number,
+	Window: number, -- sn
+	ThresholdPerPlayer: number, -- Window içindeki hasar, oyuncu başına
+	PauseTime: number, -- sn
+	MaxPerPhase: number, -- max canın oranı
 }
 
 ------------------------------------------------------------------------
@@ -765,6 +784,8 @@ export type Context = {
 	SpawnEffect: (spec: EffectSpec) -> (),
 	-- Boss saldırısı uyarısı (yerde, Duration boyunca dolan şekil). Hasar vermez.
 	SpawnTelegraph: (spec: TelegraphSpec) -> (),
+	-- Boss'un mob çağırması: konumda (harita alanına kırpılır) dalga dışı bir mob doğurur. Havuz doluysa false.
+	SpawnMob: (mobId: string, position: Vector3) -> boolean,
 	-- Mobun oyuncuya attığı mermi (sunucuda simüle edilir, istemciye sadece görsel gider).
 	SpawnEnemyProjectile: (spec: EnemyProjectileSpec, source: DamageSource) -> (),
 	-- Mobu ödülsüz kaldırır (XP, altın, öldürme sayısı yok). Kendini patlatan moblar için.
