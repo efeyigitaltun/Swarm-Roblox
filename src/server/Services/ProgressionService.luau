@@ -113,18 +113,38 @@ local function rollCandidate(candidates: { Types.CardOption }, first: number): n
 	return #candidates
 end
 
-local function buildOffer(player: Player): { Types.CardOption }
+local function isWeaponCard(option: Types.CardOption): boolean
+	return option.Kind ~= "Passive"
+end
+
+-- offerLevel: bu teklifin ait olduğu takım seviyesi (art arda gelen turlarda her tur kendi seviyesi).
+local function buildOffer(player: Player, offerLevel: number): { Types.CardOption }
 	local state = stateOf(player)
 	local weapons = SwarmService:GetWeapons(player)
 	local candidates: { Types.CardOption } = {}
 	-- Evrim kartları rastgele çekilişe girmez, teklifin başına her zaman konur.
 	local evolutions: { Types.CardOption } = {}
+	local early = offerLevel <= SETTINGS.EarlyWeaponGuaranteeLevels
+
+	-- İlk seviyelerde evo sınırı: oyuncunun evrimleşmiş silah sayısı sınıra geldiyse evo kartı çıkmaz
+	-- (silah seviye 5'te bekler, sınır kalkınca evo kartı gelir).
+	local evolved = 0
+	for _, weapon in weapons do
+		local config = Config.Weapons[weapon.Id]
+		if config and config.IsEvolution then
+			evolved += 1
+		end
+	end
+	local evolveBlocked = early and evolved >= SETTINGS.EarlyMaxEvolutions
 
 	-- Sahip olunan silahlar: yükseltme ya da evrim.
 	local owned: { [string]: boolean } = {}
 	for _, weapon in weapons do
 		owned[weapon.Id] = true
 		if weapon:CanEvolve() then
+			if evolveBlocked then
+				continue
+			end
 			table.insert(evolutions, { Kind = "Evolve", Id = weapon.Id, Level = 1 })
 		elseif not weapon:IsMaxLevel() then
 			table.insert(candidates, { Kind = "UpgradeWeapon", Id = weapon.Id, Level = weapon.Level + 1 })
@@ -178,6 +198,30 @@ local function buildOffer(player: Player): { Types.CardOption }
 			option.Rarity = CardRarity.Roll(random, luck)
 		end
 		offer[base + i] = option
+	end
+
+	-- İlk seviyelerde silah garantisi: teklifte silah kartı (yeni, yükseltme ya da evo) yoksa son kart,
+	-- teklifte olmayan silah kartlarından ağırlıklı rastgele biriyle değişir. Silah kartı kalmadıysa
+	-- (yuvalar dolu ve silahlar en üst seviyede) garanti devreye girmez.
+	if early and #offer > 0 then
+		local hasWeapon = false
+		for _, option in offer do
+			if isWeaponCard(option) then
+				hasWeapon = true
+				break
+			end
+		end
+		if not hasWeapon then
+			local weaponCards: { Types.CardOption } = {}
+			for i = count + 1, #candidates do
+				if isWeaponCard(candidates[i]) then
+					table.insert(weaponCards, candidates[i])
+				end
+			end
+			if #weaponCards > 0 then
+				offer[#offer] = weaponCards[rollCandidate(weaponCards, 1)]
+			end
+		end
 	end
 	return offer
 end
@@ -252,6 +296,7 @@ end
 
 startRound = function()
 	pendingLevelUps -= 1
+	local offerLevel = level - pendingLevelUps -- bu turun seviyesi (sıradaki turlar daha yüksek)
 	roundActive = true
 	roundToken += 1
 	local token = roundToken
@@ -263,7 +308,7 @@ startRound = function()
 	for _, player in Players:GetPlayers() do
 		local state = stateOf(player)
 		-- Run'da ölen oyuncu kart almaz; tur sadece hayattakileri bekler.
-		local offer = if SwarmService:IsInRun(player) then buildOffer(player) else {}
+		local offer = if SwarmService:IsInRun(player) then buildOffer(player, offerLevel) else {}
 		if #offer == 0 then
 			state.Offer = nil
 			state.Resolved = true

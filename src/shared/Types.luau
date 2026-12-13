@@ -649,6 +649,10 @@ export type ProgressionSettings = {
 	NewWeaponWeight: number, -- yeni silah kartının çekiliş ağırlığı (pasif kart = 1)
 	UpgradeWeaponWeight: number, -- silah yükseltme kartının çekiliş ağırlığı (pasif kart = 1)
 	MaxWeapons: number, -- run'da aynı anda taşınabilecek silah
+	-- Bu seviyeye kadarki (dahil) her teklifte en az 1 silah kartı (yeni, yükseltme ya da evo) olur.
+	EarlyWeaponGuaranteeLevels: number,
+	-- EarlyWeaponGuaranteeLevels boyunca bir oyuncunun açabileceği en fazla evo sayısı.
+	EarlyMaxEvolutions: number,
 	-- Bir silahın ulaşabileceği en yüksek seviye. Evrimin 1. seviyesi numara almaz; evrimler tek seviyelidir
 	-- (MaxLevel = 1), yani evrimden sonra seviye yoktur.
 	WeaponMaxLevel: number,

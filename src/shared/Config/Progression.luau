@@ -18,6 +18,11 @@ local settings: Types.ProgressionSettings = {
 	NewWeaponWeight = 1.7,
 	UpgradeWeaponWeight = 1.7,
 	MaxWeapons = 6,
+	-- İlk 10 seviyede her kart teklifinde en az 1 silah kartı garanti (yoksa son kart silah kartıyla değişir).
+	-- Aynı dönemde oyuncu en fazla 1 evo açabilir (normal hızda da 10. seviyeye kadar en fazla 1 evo mümkün:
+	-- hazır gelen silah 4 yükseltme + evo = 5 kart, ikinci silah alma + 4 yükseltme + evo = 6 kart).
+	EarlyWeaponGuaranteeLevels = 10,
+	EarlyMaxEvolutions = 1,
 	-- Pasif çeşidi sınırı yoktur; kart, kendi MaxLevel'ına ya da stat tavanına gelince havuzdan çıkar.
 	WeaponMaxLevel = 5, -- evrim seviye almaz (tek seviye)
 	MaxOrbs = 300,
