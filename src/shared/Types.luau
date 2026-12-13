@@ -314,6 +314,24 @@ export type LeaderboardEntry = {
 	Wave: number,
 }
 
+-- Mobların üstünde uçan hasar sayıları (Config/DamageNumbers). Sadece görsel; denge değil.
+export type DamageNumberSettings = {
+	Enabled: boolean,
+	ShowTeammates: boolean, -- false: oyuncu sadece kendi hasarını görür
+	MaxPerTick: number, -- sunucu: oyuncu başına bir tick'te gönderilen en fazla sayı (kritler önce)
+	MaxVisible: number, -- istemci: ekrandaki en fazla sayı (havuz boyu; dolunca en eskisi yeniden kullanılır)
+	Lifetime: number, -- sn
+	RiseHeight: number, -- ömrü boyunca yükseldiği stud
+	HeightOffset: number, -- mob modelinin tepesinden ne kadar yukarıda doğar (stud)
+	Spread: number, -- üst üste binmesin diye yatayda rastgele kayma (stud)
+	TextSize: number,
+	CritTextSize: number,
+	Color: Color3,
+	CritColor: Color3,
+	TeammateColor: Color3,
+	StrokeColor: Color3,
+}
+
 export type EndlessSettings = {
 	Enabled: boolean,
 	XpScale: number, -- Endless Night'ta moblardan düşen XP çarpanı (0 = XP yok, seviye atlanmaz)

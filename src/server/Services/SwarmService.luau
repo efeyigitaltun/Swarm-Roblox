@@ -20,6 +20,7 @@ local BossRunner = require(ServerScriptService.Server.Swarm.BossRunner)
 local MobPool = require(ServerScriptService.Server.Swarm.MobPool)
 local MobReplicator = require(ServerScriptService.Server.Net.MobReplicator)
 local ProjectileReplicator = require(ServerScriptService.Server.Net.ProjectileReplicator)
+local DamageReplicator = require(ServerScriptService.Server.Net.DamageReplicator)
 local EnemyProjectiles = require(ServerScriptService.Server.Swarm.EnemyProjectiles)
 local ProjectileSystem = require(ServerScriptService.Server.Swarm.ProjectileSystem)
 local SpatialGrid = require(ServerScriptService.Server.Swarm.SpatialGrid)
@@ -337,9 +338,11 @@ local ctx: Types.Context = {
 		if owner then
 			local stats = getStats(owner)
 			damage *= math.max(1 + (stats.Damage or 0), 0)
-			if random:NextNumber() < (stats.CritChance or 0) then
+			local crit = random:NextNumber() < (stats.CritChance or 0)
+			if crit then
 				damage *= math.max(stats.CritDamage or 1, 1)
 			end
+			DamageReplicator.OnHit(owner, mob, damage, crit)
 		end
 		mob.Health -= damage
 		if mob.Health <= 0 then
@@ -852,6 +855,7 @@ local function tick(dt: number)
 
 	MobReplicator.Flush(pool.Active, pool.ActiveCount)
 	ProjectileReplicator.Flush()
+	DamageReplicator.Flush()
 	orbs:Flush()
 	publishBoss()
 end

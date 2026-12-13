@@ -9,6 +9,7 @@ local FOLDER_NAME = "Remotes"
 local DEFINITIONS: { [string]: "RemoteEvent" | "UnreliableRemoteEvent" } = {
 	MobSnapshot = "UnreliableRemoteEvent", -- toplu mob konumları (kaybolabilir)
 	MobEvents = "RemoteEvent", -- doğum / ölüm / temizleme (kaybolmaz)
+	DamageNumbers = "UnreliableRemoteEvent", -- sunucu -> istemci: oyuncunun verdiği hasarlar (sadece görsel, kaybolabilir)
 	ProjectileEvents = "RemoteEvent", -- mermi doğumu / erken bitişi / alan efekti (sadece görsel)
 	OrbEvents = "RemoteEvent", -- XP orb'u doğumu / toplanması (sadece görsel)
 	CardOffer = "RemoteEvent", -- sunucu -> istemci: seçilecek kartlar (nil = ekranı kapat)
@@ -78,6 +79,7 @@ end
 return {
 	MobSnapshot = get("MobSnapshot") :: UnreliableRemoteEvent,
 	MobEvents = get("MobEvents") :: RemoteEvent,
+	DamageNumbers = get("DamageNumbers") :: UnreliableRemoteEvent,
 	ProjectileEvents = get("ProjectileEvents") :: RemoteEvent,
 	OrbEvents = get("OrbEvents") :: RemoteEvent,
 	CardOffer = get("CardOffer") :: RemoteEvent,
