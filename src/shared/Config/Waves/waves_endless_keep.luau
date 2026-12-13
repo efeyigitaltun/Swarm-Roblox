@@ -6,6 +6,8 @@
 -- 2:51-3:00 ve 5:51-6:00 arası doğuş yoktur (boss öncesi nefes). Aynı anda açık dalgaların MaxAlive
 -- toplamı 150'yi (Config.Swarm.MaxMobs) aşmaz. Cannon Demon'lar ayrı dalgalardadır (C): uzakta durup
 -- uzun yaşadıkları için ortak MaxAlive'ı doldurup örümceklerin doğuşunu kesiyorlardı.
+-- Doğuş hızları ilk sürümün 1,2 katından başlayıp son dalgada 1,5 katına çıkar (güçlü oyuncu geç oyunda
+-- ekranı boşaltmasın diye; MaxAlive aynı).
 -- Değerler 1 oyuncu içindir; oyuncu sayısı çarpanları Config.Swarm.PlayerScaling'de.
 --
 -- 10 DAKİKAYA DÖNÜŞ (asıl hedef süre): bütün zamanları (StartTime, EndTime, Bosses.Time) 10/6 ile çarpın,
@@ -27,7 +29,7 @@ local config: Types.WaveSetConfig = {
 		{
 			StartTime = 0,
 			EndTime = 27,
-			SpawnsPerSecond = 5,
+			SpawnsPerSecond = 6,
 			MaxAlive = 35,
 			Mobs = { { MobId = "mob_tiny_spider", Weight = 1 } },
 		},
@@ -35,7 +37,7 @@ local config: Types.WaveSetConfig = {
 		{
 			StartTime = 27,
 			EndTime = 72,
-			SpawnsPerSecond = 6,
+			SpawnsPerSecond = 7.3,
 			MaxAlive = 45,
 			Mobs = { { MobId = "mob_tiny_spider", Weight = 1 } },
 		},
@@ -43,7 +45,7 @@ local config: Types.WaveSetConfig = {
 		{
 			StartTime = 27,
 			EndTime = 126,
-			SpawnsPerSecond = 0.3,
+			SpawnsPerSecond = 0.4,
 			MaxAlive = 4,
 			Mobs = { { MobId = "mob_cannon_demon", Weight = 1 } },
 		},
@@ -51,7 +53,7 @@ local config: Types.WaveSetConfig = {
 		{
 			StartTime = 54,
 			EndTime = 66,
-			SpawnsPerSecond = 8,
+			SpawnsPerSecond = 10,
 			MaxAlive = 30,
 			Mobs = { { MobId = "mob_tiny_spider", Weight = 1 } },
 		},
@@ -59,7 +61,7 @@ local config: Types.WaveSetConfig = {
 		{
 			StartTime = 72,
 			EndTime = 126,
-			SpawnsPerSecond = 7,
+			SpawnsPerSecond = 8.9,
 			MaxAlive = 70,
 			Mobs = {
 				{ MobId = "mob_tiny_spider", Weight = 78 },
@@ -70,7 +72,7 @@ local config: Types.WaveSetConfig = {
 		{
 			StartTime = 108,
 			EndTime = 114,
-			SpawnsPerSecond = 2,
+			SpawnsPerSecond = 2.6,
 			MaxAlive = 15,
 			Mobs = { { MobId = "mob_bloated_spider", Weight = 1 } },
 		},
@@ -78,7 +80,7 @@ local config: Types.WaveSetConfig = {
 		{
 			StartTime = 126,
 			EndTime = 171,
-			SpawnsPerSecond = 8,
+			SpawnsPerSecond = 10.5,
 			MaxAlive = 85,
 			Mobs = {
 				{ MobId = "mob_tiny_spider", Weight = 76 },
@@ -89,7 +91,7 @@ local config: Types.WaveSetConfig = {
 		{
 			StartTime = 126,
 			EndTime = 171,
-			SpawnsPerSecond = 0.4,
+			SpawnsPerSecond = 0.5,
 			MaxAlive = 5,
 			Mobs = { { MobId = "mob_cannon_demon", Weight = 1 } },
 		},
@@ -97,7 +99,7 @@ local config: Types.WaveSetConfig = {
 		{
 			StartTime = 153,
 			EndTime = 159,
-			SpawnsPerSecond = 1,
+			SpawnsPerSecond = 1.3,
 			MaxAlive = 4,
 			Mobs = { { MobId = "mob_cannon_demon", Weight = 1 } },
 		},
@@ -105,7 +107,7 @@ local config: Types.WaveSetConfig = {
 		{
 			StartTime = 180,
 			EndTime = 216,
-			SpawnsPerSecond = 5.5,
+			SpawnsPerSecond = 7.5,
 			MaxAlive = 60,
 			Mobs = {
 				{ MobId = "mob_tiny_spider", Weight = 85 },
@@ -116,7 +118,7 @@ local config: Types.WaveSetConfig = {
 		{
 			StartTime = 180,
 			EndTime = 216,
-			SpawnsPerSecond = 0.5,
+			SpawnsPerSecond = 0.7,
 			MaxAlive = 6,
 			Mobs = { { MobId = "mob_cannon_demon", Weight = 1 } },
 		},
@@ -124,7 +126,7 @@ local config: Types.WaveSetConfig = {
 		{
 			StartTime = 216,
 			EndTime = 270,
-			SpawnsPerSecond = 0.8,
+			SpawnsPerSecond = 1.1,
 			MaxAlive = 10,
 			Mobs = { { MobId = "mob_cannon_demon", Weight = 1 } },
 		},
@@ -132,7 +134,7 @@ local config: Types.WaveSetConfig = {
 		{
 			StartTime = 216,
 			EndTime = 270,
-			SpawnsPerSecond = 9,
+			SpawnsPerSecond = 12.6,
 			MaxAlive = 105,
 			Mobs = {
 				{ MobId = "mob_tiny_spider", Weight = 70 },
@@ -144,14 +146,14 @@ local config: Types.WaveSetConfig = {
 		{
 			StartTime = 252,
 			EndTime = 261,
-			SpawnsPerSecond = 0.4,
+			SpawnsPerSecond = 0.6,
 			MaxAlive = 4,
 			Mobs = { { MobId = "mob_giant_demon", Weight = 1 } },
 		},
 		{
 			StartTime = 252,
 			EndTime = 261,
-			SpawnsPerSecond = 6,
+			SpawnsPerSecond = 8.6,
 			MaxAlive = 30,
 			Mobs = { { MobId = "mob_tiny_spider", Weight = 1 } },
 		},
@@ -159,7 +161,7 @@ local config: Types.WaveSetConfig = {
 		{
 			StartTime = 270,
 			EndTime = 324,
-			SpawnsPerSecond = 10,
+			SpawnsPerSecond = 14.5,
 			MaxAlive = 105,
 			Mobs = {
 				{ MobId = "mob_tiny_spider", Weight = 68 },
@@ -171,7 +173,7 @@ local config: Types.WaveSetConfig = {
 		{
 			StartTime = 270,
 			EndTime = 351,
-			SpawnsPerSecond = 1.2,
+			SpawnsPerSecond = 1.7,
 			MaxAlive = 15,
 			Mobs = { { MobId = "mob_cannon_demon", Weight = 1 } },
 		},
@@ -179,7 +181,7 @@ local config: Types.WaveSetConfig = {
 		{
 			StartTime = 306,
 			EndTime = 318,
-			SpawnsPerSecond = 10,
+			SpawnsPerSecond = 14.8,
 			MaxAlive = 30,
 			Mobs = {
 				{ MobId = "mob_tiny_spider", Weight = 66 },
@@ -191,7 +193,7 @@ local config: Types.WaveSetConfig = {
 		{
 			StartTime = 324,
 			EndTime = 351,
-			SpawnsPerSecond = 12,
+			SpawnsPerSecond = 18,
 			MaxAlive = 135,
 			Mobs = {
 				{ MobId = "mob_tiny_spider", Weight = 68 },
