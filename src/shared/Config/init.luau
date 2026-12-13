@@ -514,6 +514,18 @@ for _, portal in Lobby.Portals do
 		fail("Lobby", `{portal.Id}: bilinmeyen zorluk "{portal.Difficulty}"`)
 	end
 end
+do
+	local zoneIds: { [string]: boolean } = {}
+	for _, zone in Lobby.Zones do
+		if zoneIds[zone.Id] then
+			fail("Lobby", `{zone.Id}: bölge ID'si iki kez var`)
+		end
+		zoneIds[zone.Id] = true
+	end
+	if Lobby.ZoneRadius <= 0 then
+		fail("Lobby", "ZoneRadius 0'dan büyük olmalı")
+	end
+end
 if Lobby.ResultScreenTime < 0 then
 	fail("Lobby", "ResultScreenTime 0 veya büyük olmalı")
 end

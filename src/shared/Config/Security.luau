@@ -20,6 +20,7 @@ local settings: Types.SecuritySettings = {
 		AchievementRequest = { Rate = 3, Burst = 8 }, -- başarım ödülü alma
 		MapSelect = { Rate = 3, Burst = 6 }, -- lobide harita seçimi
 		RoomSelect = { Rate = 4, Burst = 8 }, -- oda penceresinde harita / zorluk seçimi
+		ZoneTeleport = { Rate = 1, Burst = 3 }, -- lobide menü düğmesiyle bölgeye ışınlanma
 		RoomStart = { Rate = 2, Burst = 4 }, -- oda penceresinde Başlat / İptal
 		ReturnToLobby = { Rate = 1, Burst = 3 }, -- run sonu "Lobiye dön"
 		ClientErrors = { Rate = 0.5, Burst = 3 }, -- istemci hata paketi (istemci ClientSendInterval'den sık göndermez)

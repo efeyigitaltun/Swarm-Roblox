@@ -1,0 +1,81 @@
+--!strict
+-- Lobi bölgeleri (Config/Lobby Zones): Soul Çağırma ve Mağaza yuvarlakları.
+--   * Oyuncu yuvarlağın içine girince bağlı ekran açılır, çıkınca kapanır.
+--   * Sağdaki menü düğmesi oyuncuyu bölgeye ışınlatır (Remotes.ZoneTeleport; ışınlamayı sunucu yapar).
+--     Oyuncu zaten içindeyse ya da bölge yoksa düğme ekranı doğrudan açar/kapar.
+-- Bölgenin yeri sunucudan ReplicatedStorage'ın "LobbyZone_<Id>" niteliğiyle gelir.
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Config = require(ReplicatedStorage.Shared.Config)
+local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
+
+local CHECK_INTERVAL = 0.25 -- sn; bölge kontrolü (her kare gerekmez)
+local RADIUS = Config.Lobby.ZoneRadius
+
+type Binding = {
+	Id: string,
+	Frame: GuiObject,
+	Inside: boolean,
+}
+
+local localPlayer = Players.LocalPlayer
+local bindings: { Binding } = {}
+local running = false
+
+local LobbyZones = {}
+
+local function zonePosition(id: string): Vector3?
+	local value = ReplicatedStorage:GetAttribute(`LobbyZone_{id}`)
+	return if typeof(value) == "Vector3" then value else nil
+end
+
+local function playerPosition(): Vector3?
+	local character = localPlayer.Character
+	local root = character and character.PrimaryPart
+	return root and root.Position
+end
+
+local function isInside(id: string, position: Vector3?): boolean
+	local center = zonePosition(id)
+	if center == nil or position == nil or ReplicatedStorage:GetAttribute("ServerRole") == "Run" then
+		return false
+	end
+	local dx, dz = position.X - center.X, position.Z - center.Z
+	return dx * dx + dz * dz <= RADIUS * RADIUS
+end
+
+local function check()
+	local position = playerPosition()
+	for _, binding in bindings do
+		local inside = isInside(binding.Id, position)
+		if inside ~= binding.Inside then
+			binding.Inside = inside
+			binding.Frame.Visible = inside
+		end
+	end
+end
+
+-- Ekranı bölgeye bağlar: içeri girince açılır, çıkınca kapanır; menü düğmesi bölgeye ışınlar.
+function LobbyZones.bind(id: string, frame: GuiObject, openButton: GuiButton)
+	local binding: Binding = { Id = id, Frame = frame, Inside = false }
+	table.insert(bindings, binding)
+	openButton.Activated:Connect(function()
+		if zonePosition(id) == nil or isInside(id, playerPosition()) then
+			frame.Visible = not frame.Visible
+		else
+			Remotes.ZoneTeleport:FireServer(id)
+		end
+	end)
+	if not running then
+		running = true
+		task.spawn(function()
+			while true do
+				task.wait(CHECK_INTERVAL)
+				check()
+			end
+		end)
+	end
+end
+
+return LobbyZones

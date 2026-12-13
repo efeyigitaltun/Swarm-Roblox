@@ -114,7 +114,6 @@ Tree.SoulSlot1.Name,Soul Slot II,,,Soul Yuvası II
 Tree.SoulSlot2.Name,Soul Slot III,,,Soul Yuvası III
 Tree.Swift.Name,Agility,,,Çeviklik
 Tree.Vigor.Name,Vigor,,,Dinçlik
-Tree.WeaponSlot2.Name,Weapon Slot II,,,Silah Yuvası II
 Tree.WeaponSlot3.Name,Weapon Slot III,,,Silah Yuvası III
 Tree.WeaponSlot4.Name,Weapon Slot IV,,,Silah Yuvası IV
 Tree.WeaponSlot5.Name,Weapon Slot V,,,Silah Yuvası V
@@ -153,6 +152,8 @@ UI.Dex.Seen,{0} · Seen on a teammate,,,{0} · Bir takım arkadaşında görüld
 UI.Dex.Tab,Soul Dex,,,Soul Rehberi
 UI.Dex.Unknown,???,,,???
 UI.Dex.UnknownHint,{0} · Not discovered yet,,,{0} · Henüz keşfedilmedi
+UI.Endless.PortalLeave,Leave,,,Çık
+UI.Endless.PortalName,Exit portal,,,Çıkış portalı
 UI.Equipment.AutoSell,Auto-sell: below {0},,,Otomatik sat: {0} altı
 UI.Equipment.AutoSellOff,Auto-sell: off,,,Otomatik sat: kapalı
 UI.Equipment.AutoSold,{0} items turned into gold (+{1} gold),,,{0} eşya altına çevrildi (+{1} altın)
@@ -172,6 +173,16 @@ UI.Equipment.SlotEmpty,{0}: empty,,,{0}: boş
 UI.Equipment.SlotItem,{0}: {1},,,{0}: {1}
 UI.Equipment.Title,Inventory,,,Envanter
 UI.Equipment.Upgrade,Upgrade ({0}),,,Yükselt ({0})
+UI.Errors.Empty,No errors recorded,,,Kayıtlı hata yok
+UI.Errors.Global,All servers,,,Tüm sunucular
+UI.Errors.Loading,Loading...,,,Yükleniyor...
+UI.Errors.Local,This server,,,Bu sunucu
+UI.Errors.Overflow,+{0} more not recorded (limit reached),,,+{0} hata daha kaydedilmedi (sınır doldu)
+UI.Errors.Refresh,Refresh,,,Yenile
+UI.Errors.Row,"{0}x [{1}] {2}
+    {3}",,,"{0}x [{1}] {2}
+    {3}"
+UI.Errors.Title,Error log,,,Hata kaydı
 UI.Gacha.AutoRoll,Auto roll,,,Otomatik çağır
 UI.Gacha.AutoRollStop,Stop auto roll,,,Otomatiği durdur
 UI.Gacha.Close,Close,,,Kapat
@@ -194,14 +205,18 @@ UI.Lobby.PortalCountdown,"{3} · {4}
 {2}s",,,"{3} · {4}
 {0}/{1} oyuncu
 {2} sn"
-UI.Lobby.PortalIdle,"{2}
-Step in to start a run
-{0}/{1}",,,"{2}
-Run başlatmak için içeri gir
-{0}/{1}"
+UI.Lobby.PortalJoin,Join,,,Katıl
 UI.Lobby.PortalTeleporting,Heading to the run...,,,Run'a gidiliyor...
+UI.Lobby.Room,Room,,,Oda
+UI.Lobby.RoomChoosing,"{0}'s room · {3} · {4}
+{1}/{2} players
+Step in to join",,,"{0} odası · {3} · {4}
+{1}/{2} oyuncu
+Katılmak için içeri gir"
+UI.Lobby.RoomIdle,"Empty room
+Step in to open it",,,"Boş oda
+Açmak için içeri gir"
 UI.Lobby.TeleportFailed,Couldn't reach the run server. Please try again.,,,Run sunucusuna ulaşılamadı. Lütfen tekrar dene.
-UI.Map.Button,Map: {0},,,Harita: {0}
 UI.Notice.AchievementDone,Achievement complete: {0}!,,,Başarım tamamlandı: {0}!
 UI.Notice.DifficultyLocked,{0} is locked: finish {1} first,,,{0} kilitli: önce {1} modunu bitir
 UI.Notice.EndlessCheckpoint,Checkpoint: wave {0} cleared! Reward x{1},,,Kontrol noktası: {0}. dalga geçildi! Ödül x{1}
@@ -228,6 +243,14 @@ UI.Party.NoPlayers,No one on this server to invite,,,Bu sunucuda davet edilecek 
 UI.Party.QuickJoin,Quick join,,,Hızlı katıl
 UI.Party.Solo,You're on your own,,,Tek başınasın
 UI.Party.Title,Party,,,Parti
+UI.Room.Cancel,Cancel,,,İptal
+UI.Room.Counting,Starting soon. Leave the room or press Cancel to stop.,,,Birazdan başlıyor. Durdurmak için odadan çık ya da İptal'e bas.
+UI.Room.Difficulty,Difficulty: {0},,,Zorluk: {0}
+UI.Room.Hint,"Pick a map and difficulty, then press Start. Others join by stepping in.",,,"Haritayı ve zorluğu seç, sonra Başlat'a bas. Diğerleri odaya girerek katılır."
+UI.Room.Map,Map: {0},,,Harita: {0}
+UI.Room.Players,{0}/{1} players,,,{0}/{1} oyuncu
+UI.Room.Start,Start,,,Başlat
+UI.Room.Title,Your room,,,Odan
 UI.Run.Chests,Chests: {0},,,Sandıklar: {0}
 UI.Run.Complete,Training complete!,,,Eğitim tamamlandı!
 UI.Run.Defeat,Your team has fallen,,,Takımın düştü
@@ -239,7 +262,9 @@ UI.Run.Gold,Gold: +{0},,,Altın: +{0}
 UI.Run.Kills,Kills: {0},,,Öldürme: {0}
 UI.Run.Level,Level: {0},,,Seviye: {0}
 UI.Run.Map,Map: {0},,,Harita: {0}
+UI.Run.ReturnButton,Return to lobby,,,Lobiye dön
 UI.Run.Returning,Returning to the lobby in {0}s,,,{0} sn içinde lobiye dönülüyor
+UI.Run.ReturningNow,Returning to the lobby...,,,Lobiye dönülüyor...
 UI.Run.Reward,REWARD,,,ÖDÜL
 UI.Run.Time,Time: {0},,,Süre: {0}
 UI.Run.Unlocked,New difficulty unlocked: {0}!,,,Yeni zorluk açıldı: {0}!
@@ -277,6 +302,7 @@ UI.Spectate.Revive,Revive ({0} stones),,,Diril ({0} taş)
 UI.Spectate.ReviveBuy,Buy a revive stone,,,Diriltme taşı al
 UI.Spectate.Watching,Watching {0},,,{0} izleniyor
 UI.Test.Chests,+5 of each chest,,,Her sandıktan +5
+UI.Test.Errors,Error log,,,Hata kaydı
 UI.Test.Gold,+5000 gold,,,+5000 altın
 UI.Test.ReviveStones,+3 revive stones,,,+3 diriltme taşı
 UI.Test.Shards,+20 shards,,,+20 parça
