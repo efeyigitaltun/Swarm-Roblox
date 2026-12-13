@@ -21,6 +21,7 @@ local CONTROLLER_ORDER = {
 	"TestController",
 	"RunController",
 	"MobRenderer",
+	"DamageNumberRenderer", -- mobların üstündeki hasar sayıları (MobRenderer'dan model yüksekliğini okur)
 	"ProjectileRenderer",
 	"OrbRenderer",
 }

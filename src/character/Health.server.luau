@@ -1,0 +1,4 @@
+--!strict
+-- Roblox'un varsayılan "Health" script'ini (saniyede MaxHealth'in %1'i can yeniler) boş bir script'le
+-- ezer. Bu script StarterCharacterScripts'e "Health" adıyla girer; Roblox kendi script'ini eklemez.
+-- Can yenileme sadece HealthRegen statıyla, StatService'te yapılır (seviye atlama ekranında durur).
