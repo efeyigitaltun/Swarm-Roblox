@@ -14,7 +14,7 @@ local config: Types.BossConfig = {
 	Kind = "MainBoss",
 	MaxHealth = 12000,
 	MoveSpeed = 11,
-	ContactDamage = 20,
+	ContactDamage = 25,
 	HitboxRadius = 6,
 	XpDrop = 150,
 	GoldDrop = 100,
@@ -29,19 +29,29 @@ local config: Types.BossConfig = {
 	},
 	Attacks = {
 		-- Önündeki koniye dalga.
-		{ Id = "blood_wave", Cooldown = 7, Damage = 30, Range = 25, Telegraph = 0.8, Shape = "Cone", Angle = 60 },
+		{ Id = "blood_wave", Cooldown = 7, Damage = 39, Range = 25, Telegraph = 0.8, Shape = "Cone", Angle = 60 },
 		-- Oyuncuların altında halkalar (Range = kullanma mesafesi; halka yarıçapı Width).
-		{ Id = "blood_spikes", Cooldown = 5.5, Damage = 25, Range = 60, Telegraph = 1.0, Width = 6, Count = 3 },
-		{ Id = "blood_spikes_p2", Cooldown = 5.5, Damage = 25, Range = 60, Telegraph = 1.0, Width = 6, Count = 5 },
-		-- 6 Tiny Spider + 1 Bloated Spider çağırır (Range = kullanma mesafesi).
-		{ Id = "summon", Cooldown = 13, Damage = 0, Range = 60, Telegraph = 1.0, Shape = "Circle" },
+		{ Id = "blood_spikes", Cooldown = 5.5, Damage = 33, Range = 60, Telegraph = 1.0, Width = 6, Count = 3 },
+		{ Id = "blood_spikes_p2", Cooldown = 5.5, Damage = 33, Range = 60, Telegraph = 1.0, Width = 6, Count = 5 },
+		-- Yere vurur: 18 yarıçaplı halkadakilere 25 hasar + 0,8 sn sersemletme, sonra 6 Tiny + 1 Bloated Spider çağırır.
+		{
+			Id = "summon",
+			Cooldown = 13,
+			Damage = 25,
+			Range = 60,
+			Telegraph = 1.2,
+			Shape = "Circle",
+			Width = 18,
+			Stun = 0.8,
+			Recovery = 0.8, -- vuruştan sonra 0,8 sn yeni saldırı yok: sersemleyen oyuncu sonraki saldırıdan kaçabilsin
+		},
 		-- %50'de bir kez: karşı saldırı.
-		{ Id = "counter", Cooldown = 0, Damage = 60, Range = 33, Telegraph = 1.8, Shape = "Circle" },
-		-- 2. faz: sırttan dokunaçlar, 4 sn boyunca 0.5 sn'de bir 8 hasar; boss yarı hızla kovalar, alan onunla gider.
+		{ Id = "counter", Cooldown = 0, Damage = 75, Range = 33, Telegraph = 1.8, Shape = "Circle" },
+		-- 2. faz: sırttan dokunaçlar, 4 sn boyunca 0.5 sn'de bir 12 hasar; boss yarı hızla kovalar, alan onunla gider.
 		{
 			Id = "tentacles",
 			Cooldown = 12,
-			Damage = 8, -- vuruş başına
+			Damage = 12, -- vuruş başına
 			Range = 50,
 			Telegraph = 1.0,
 			Shape = "Circle",
@@ -53,7 +63,7 @@ local config: Types.BossConfig = {
 		{
 			Id = "blood_dash",
 			Cooldown = 7.5,
-			Damage = 28,
+			Damage = 32,
 			Range = 50,
 			Telegraph = 0.8,
 			Shape = "Line",

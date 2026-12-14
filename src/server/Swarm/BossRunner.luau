@@ -320,6 +320,9 @@ function BossRunner.Tick(
 			return
 		end
 		state.Pending, state.Target, state.HitsLeft = nil, nil, nil
+		if pending.Recovery then
+			state.RecoverUntil = now + pending.Recovery -- toparlanma: bu süre yeni saldırı başlamaz
+		end
 		return
 	end
 
@@ -332,7 +335,7 @@ function BossRunner.Tick(
 	end
 
 	chase(boss, config.MoveSpeed * phase.MoveSpeedMultiplier, dt)
-	if target == nil then
+	if target == nil or now < (state.RecoverUntil or 0) then
 		return
 	end
 	local nextAttack: { [string]: number } = state.NextAttack
