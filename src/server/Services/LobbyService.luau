@@ -751,10 +751,10 @@ function LobbyService:Init()
 	buildSpawn(lobby :: Instance)
 	useLobbySpawns(lobby :: Instance)
 	for _, config in SETTINGS.Portals do
-		local label, root, position = buildPortal(folder :: Instance, config)
+		local label, root, portalPosition = buildPortal(folder :: Instance, config)
 		local portal: Portal = {
 			Id = config.Id,
-			Position = position,
+			Position = portalPosition,
 			DefaultDifficulty = config.Difficulty,
 			Difficulty = config.Difficulty,
 			DifficultyName = (Difficulty.Get(config.Difficulty) :: Types.DifficultyMode).NameKey, -- anahtar: istemci çevirir
