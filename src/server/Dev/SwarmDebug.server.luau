@@ -396,11 +396,13 @@ command.OnInvoke = function(action: string, amount: number?, extra: any?): any
 		end
 		local data = player and DataService:GetData(player)
 		return data and data.Stats
-	elseif action == "lbsubmit" then
-		-- ("lbsubmit", dalga, userId?): tabloya skor yaz (userId yoksa ilk oyuncu) ve tabloyu yenile
+	elseif action == "lbsubmit" or action == "lbkills" then
+		-- ("lbsubmit", dalga, userId?) hayatta kalma tablosuna, ("lbkills", öldürme, userId?) öldürme
+		-- tablosuna skor yaz (userId yoksa ilk oyuncu) ve tabloları yenile
 		local player = game:GetService("Players"):GetPlayers()[1]
 		local userId = if type(extra) == "number" then extra elseif player then player.UserId else 0
-		local best = LeaderboardService:Submit(userId, amount or 1)
+		local boardId = if action == "lbkills" then "Kills" else "Survival"
+		local best = LeaderboardService:Submit(boardId, userId, amount or 1)
 		LeaderboardService:Refresh()
 		return best
 	elseif action == "weekshift" then

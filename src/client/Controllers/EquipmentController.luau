@@ -17,6 +17,7 @@ local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local StatText = require(ReplicatedStorage.Shared.Stats.StatText)
 local Text = require(ReplicatedStorage.Shared.Localization.Text)
 local Types = require(ReplicatedStorage.Shared.Types)
+local LobbyZones = require(script.Parent.Parent.Util.LobbyZones)
 local UiBuild = require(script.Parent.Parent.Util.UiBuild)
 
 local make, label, button = UiBuild.make, UiBuild.label, UiBuild.button
@@ -375,6 +376,9 @@ local function bind()
 	openButton.Activated:Connect(function()
 		frame.Visible = not frame.Visible
 	end)
+	-- Lobide Envanter Salonu'na ya da Sandık Açma'ya girince de açılır (Config/Lobby Zones).
+	LobbyZones.watch("zone_inventory", frame)
+	LobbyZones.watch("zone_chests", frame)
 	closeButton.Activated:Connect(function()
 		frame.Visible = false
 	end)

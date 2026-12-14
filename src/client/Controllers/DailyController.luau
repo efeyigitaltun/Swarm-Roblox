@@ -12,6 +12,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local Text = require(ReplicatedStorage.Shared.Localization.Text)
 local Types = require(ReplicatedStorage.Shared.Types)
+local LobbyZones = require(script.Parent.Parent.Util.LobbyZones)
 local UiBuild = require(script.Parent.Parent.Util.UiBuild)
 
 local make, label, button = UiBuild.make, UiBuild.label, UiBuild.button
@@ -274,6 +275,8 @@ local function bind()
 	openButton.Activated:Connect(function()
 		frame.Visible = not frame.Visible
 	end)
+	-- Lobide Ödül Köşesi'ne girince de açılır (Config/Lobby Zones).
+	LobbyZones.watch("zone_rewards", frame)
 	closeButton.Activated:Connect(function()
 		frame.Visible = false
 	end)

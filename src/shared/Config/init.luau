@@ -706,6 +706,23 @@ end
 if Leaderboard.TopCount < 1 or Leaderboard.TopCount > 100 or Leaderboard.RefreshInterval < 10 then
 	fail("Leaderboard", "TopCount 1..100, RefreshInterval >= 10 olmalı")
 end
+do
+	local seen: { [string]: boolean } = {}
+	for _, board in Leaderboard.Boards do
+		if seen[board.Id] or seen[board.StoreName] or seen[board.BoardName] then
+			fail("Leaderboard", `{board.Id}: Id, StoreName ve BoardName tablolar arasında tekrar edemez`)
+		end
+		seen[board.Id] = true
+		seen[board.StoreName] = true
+		seen[board.BoardName] = true
+		if board.Stat ~= "EndlessWave" and board.Stat ~= "RunKills" then
+			fail("Leaderboard", `{board.Id}: bilinmeyen Stat "{board.Stat}"`)
+		end
+		if board.MaxValue < 1 or board.Facing.Magnitude == 0 then
+			fail("Leaderboard", `{board.Id}: MaxValue >= 1 ve Facing sıfır olmayan bir yön olmalı`)
+		end
+	end
+end
 
 -- Günlük ödül ve görevler.
 local function validateReward(owner: string, reward: Types.DailyReward)
@@ -757,12 +774,9 @@ do
 	for _, mode in Difficulty.Modes do
 		found = found or mode.Id == Onboarding.FirstRunDifficulty
 	end
-	local portal = false
-	for _, entry in Lobby.Portals do
-		portal = portal or entry.Difficulty == Onboarding.FirstRunDifficulty
-	end
-	if not found or not portal then
-		fail("Onboarding", `FirstRunDifficulty "{Onboarding.FirstRunDifficulty}" bir zorluk ve bir portal olmalı`)
+	-- Portal gerekmez: rehber oyuncuyu boş bir odaya bu modla taşır (LobbyService:SendToPortal).
+	if not found then
+		fail("Onboarding", `FirstRunDifficulty "{Onboarding.FirstRunDifficulty}" bir zorluk olmalı`)
 	end
 end
 

@@ -297,16 +297,16 @@ Başarımlar ve Soul dex. Controller: `AchievementController`.
 
 İsteğe bağlı: `ListFrame` içinde `RowTemplate` (GuiObject; içinde `NameLabel`, `ProgressLabel` TextLabel ve `ClaimButton` GuiButton) varsa her satır için kopyalanır. Soul dex satırlarında `ClaimButton` gizlenir.
 
-### EndlessBoardGui (SurfaceGui, lobideki pano)
+### EndlessBoardGui ve KillsBoardGui (SurfaceGui, lobideki panolar)
 
-Haftalık Endless Night liderlik tablosu. Controller: `LeaderboardController`. Şablon `assets/UI/EndlessBoardGui` bir **SurfaceGui**'dir (ScreenGui değil); pano parçası `Workspace.Lobby.EndlessBoard` (`Config/Leaderboard` `BoardName`), tablo parçanın ön yüzüne (Front) çizilir. Pano yoksa yer tutucu konur.
+Haftalık liderlik tabloları. Controller: `LeaderboardController`. Güneyden avluya giden yolun iki yanında: solda en uzun hayatta kalma (`EndlessBoardGui`, pano `Workspace.Lobby.EndlessBoard`), sağda bir run'da en çok öldürme (`KillsBoardGui`, pano `Workspace.Lobby.KillsBoard`). Adlar ve yerler `Config/Leaderboard` `Boards`'ta. Şablon `assets/UI/<GuiName>` bir **SurfaceGui**'dir (ScreenGui değil); tablo pano parçasının ön yüzüne (Front) çizilir. Pano yoksa yer tutucu konur. İki şablon aynı parçaları kullanır.
 
 | Parça | Sınıf | Ne yapar |
 | --- | --- | --- |
 | `TitleLabel` | TextLabel | başlık |
-| `RowsFrame` | GuiObject | içinde `Row_1` .. `Row_10` (GuiObject; her birinde `RankLabel`, `NameLabel`, `WaveLabel` TextLabel). Boş sıralar gizlenir |
+| `RowsFrame` | GuiObject | içinde `Row_1` .. `Row_10` (GuiObject; her birinde `RankLabel`, `NameLabel`, `ValueLabel` TextLabel; eski `WaveLabel` adı da kabul edilir). Boş sıralar gizlenir |
 | `EmptyLabel` | TextLabel | bu hafta kimse yoksa görünür |
-| `YouLabel` | TextLabel | oyuncunun bu haftaki en iyi dalgası |
+| `YouLabel` | TextLabel | oyuncunun bu haftaki en iyisi |
 | `ResetLabel` | TextLabel | haftalık sıfırlamaya kalan süre (Pazartesi 00:00 UTC) |
 
 ### RoomGui (sadece lobide, oda sahibine)
@@ -323,9 +323,23 @@ Lobi odası penceresi. Controller: `RoomController`. Boş odaya giren lider ya d
 | `RoomFrame/RoomHintLabel` | TextLabel | ne yapılacağı (seçip Başlat / geri sayım sürüyor) |
 | `RoomFrame/RoomStartButton` | TextButton | "Başlat" (geri sayımı başlatır) / "İptal" |
 
-### Lobi bölgeleri (Kişi 3)
+### Lobi yerleşimi ve bölgeleri (Kişi 3)
 
-Soul Çağırma ve Mağaza'nın lobideki yeri (`Config/Lobby` `Zones`, yarıçap `ZoneRadius`). Oyuncu yuvarlağın içine girince ekran (`GachaGui` / `ShopGui`) açılır, çıkınca kapanır. Sağ menüdeki `OpenButton` oyuncuyu bölgeye ışınlar. Model `Workspace.Lobby.Zones.<Id>` (`zone_gacha`, `zone_shop`); Model ise kökü `Root` (BasePart), bölgenin merkezi onun konumudur. Yoksa `Position`'da yer tutucu renkli disk ve üstünde adı çizilir.
+Yerleşim Osman'ın lobi haritasına göre (kuzey = -Z, güney = +Z, Merkez Avlu (0, 0, 0)); sayılar `Config/Lobby`'de. Kuzeyde Run Portalı kapısı ve önünde üç oda pedi (`Workspace.Lobby.Portals.portal_1..3`, varsayılan zorluk Normal / Hard / Insane; Easy oda penceresinden seçilir), güneyde doğma noktası (`Workspace.Lobby` içinde bir `SpawnLocation`; yoksa `SpawnPosition`'da yer tutucu `LobbySpawn`. Lobideyken `Workspace.Lobby` dışındaki SpawnLocation'lar kapatılır).
+
+Bölgeler `Config/Lobby` `Zones` (yarıçap `ZoneRadius`). Model `Workspace.Lobby.Zones.<Id>`; Model ise kökü `Root` (BasePart), bölgenin merkezi onun konumudur. Yoksa `Position`'da yer tutucu renkli disk ve üstünde adı çizilir.
+
+| Bölge | Yer | Girince |
+| --- | --- | --- |
+| `zone_run_gate` | kuzey | (sadece işaret; odalar önündeki pedlerde) |
+| `zone_dojo` | kuzeybatı | (şimdilik işaret; kukla mob yok) |
+| `zone_gacha` | batı | `GachaGui` açılır; menü düğmesi buraya ışınlar |
+| `zone_inventory` | güneybatı | `EquipmentGui` açılır (menü düğmesi her yerde açar) |
+| `zone_statues` | güneybatı köşe | (işaret) |
+| `zone_rewards` | kuzeydoğu | `DailyGui` açılır (menü düğmesi her yerde açar) |
+| `zone_shop` | doğu | `ShopGui` açılır; menü düğmesi buraya ışınlar |
+| `zone_chests` | güneydoğu | `EquipmentGui` açılır (sandık açma orada) |
+| `zone_afk` | güneydoğu köşe | (işaret) |
 
 ### Harita modelleri (Kişi 3)
 

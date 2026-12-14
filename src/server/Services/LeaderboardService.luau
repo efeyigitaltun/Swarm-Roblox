@@ -1,13 +1,15 @@
 --!strict
--- Haftalık Endless Night liderlik tablosu (iş planı F4-2).
---   * Run sunucusu: oyuncunun Endless Night'ı bitince (portal ya da düşme) ulaştığı dalga bu haftanın
---     OrderedDataStore kapsamına yazılır; sadece eskisinden yüksekse (UpdateAsync, en iyi skor).
---     Anahtar tostring(UserId); değer dalga (tamsayı). Değer sunucuda hesaplanır, istemciden gelmez.
+-- Lobideki haftalık liderlik tabloları (iş planı F4-2; Config/Leaderboard Boards).
+--   * "Survival" (Stat EndlessWave): oyuncunun Endless Night'ı bitince (portal ya da düşme) ulaştığı dalga.
+--   * "Kills" (Stat RunKills): run bitince takımın o run'daki öldürmesi (her oyuncuya yazılır).
+--   * Run sunucusu skoru tablonun bu haftaki OrderedDataStore kapsamına yazar; sadece eskisinden
+--     yüksekse (UpdateAsync, en iyi skor). Anahtar tostring(UserId); değer tamsayı. Değer sunucuda
+--     hesaplanır, istemciden gelmez.
 --   * Hafta Pazartesi 00:00 UTC'de döner: kapsam "week_<n>", yeni hafta boş başlar (haftalık sıfırlama).
---   * Lobi sunucusu: RefreshInterval sn'de bir ilk TopCount sırayı okur, adları çözer ve
---     ReplicatedStorage "EndlessBoard" (JSON) niteliğine yazar; haftanın bitişi "EndlessWeekEnd".
---     Oyuncunun bu haftaki en iyisi "EndlessBest" niteliği (girişte okunur).
---   * Lobideki pano: Workspace.Lobby.<BoardName> (Kişi 3); yoksa yer tutucu. Çizimi istemci yapar
+--   * Lobi sunucusu: RefreshInterval sn'de bir her tablonun ilk TopCount sırasını okur, adları çözer ve
+--     ReplicatedStorage "Board_<Id>" (JSON) niteliğine yazar; haftanın bitişi "BoardWeekEnd".
+--     Oyuncunun bu haftaki en iyisi "BoardBest_<Id>" niteliği (girişte okunur).
+--   * Lobideki panolar: Workspace.Lobby.<BoardName> (Kişi 3); yoksa yer tutucu. Çizimi istemci yapar
 --     (LeaderboardController).
 --   * Studio'da DataService gibi sahte (bellekte) tablo kullanılır; gerçek için Workspace
 --     "SwarmUseRealData" = true.
@@ -33,8 +35,10 @@ local LeaderboardService = {
 	Name = "LeaderboardService",
 }
 
+type Board = Types.LeaderboardBoard
+
 local weekShift = 0 -- sadece Studio testleri (SwarmDebug "weekshift"); gerçek oyunda hep 0
-local mockData: { [string]: { [string]: number } } = {}
+local mockData: { [string]: { [string]: number } } = {} -- "<StoreName>/week_<n>" -> anahtar -> skor
 local names: { [number]: string } = {} -- UserId -> görünen ad önbelleği
 local refreshing = false
 
@@ -60,19 +64,32 @@ local function retry<T>(label: string, fn: () -> T): (boolean, T?)
 	return false, nil
 end
 
-local function store(week: number): OrderedDataStore
-	return DataStoreService:GetOrderedDataStore(SETTINGS.StoreName, `week_{week}`)
+local function boardById(id: string): Board?
+	for _, board in SETTINGS.Boards do
+		if board.Id == id then
+			return board
+		end
+	end
+	return nil
 end
 
--- Oyuncunun bu haftaki en iyi dalgası (yoksa 0). Okunamazsa nil.
-local function readBest(userId: number, week: number): number?
+local function store(board: Board, week: number): OrderedDataStore
+	return DataStoreService:GetOrderedDataStore(board.StoreName, `week_{week}`)
+end
+
+local function mockKey(board: Board, week: number): string
+	return `{board.StoreName}/week_{week}`
+end
+
+-- Oyuncunun bu haftaki en iyi skoru (yoksa 0). Okunamazsa nil.
+local function readBest(board: Board, userId: number, week: number): number?
 	local key = tostring(userId)
 	if useMock() then
-		local data = mockData[`week_{week}`]
+		local data = mockData[mockKey(board, week)]
 		return data and data[key] or 0
 	end
 	local ok, value = retry("GetAsync", function()
-		return store(week):GetAsync(key)
+		return store(board, week):GetAsync(key)
 	end)
 	if not ok then
 		return nil
@@ -81,38 +98,38 @@ local function readBest(userId: number, week: number): number?
 end
 
 -- En iyi skoru yazar (eskisi büyük ya da eşitse yazmaz). Yazılan (ya da kalan) en iyiyi döner.
-local function writeBest(userId: number, wave: number, week: number): number?
+local function writeBest(board: Board, userId: number, value: number, week: number): number?
 	local key = tostring(userId)
 	if useMock() then
-		local scope = `week_{week}`
+		local scope = mockKey(board, week)
 		local data = mockData[scope] or {}
 		mockData[scope] = data
-		data[key] = math.max(data[key] or 0, wave)
+		data[key] = math.max(data[key] or 0, value)
 		return data[key]
 	end
-	local best = wave
+	local best = value
 	local ok = retry("UpdateAsync", function()
-		store(week):UpdateAsync(key, function(old: any): any
-			if type(old) == "number" and old >= wave then
+		store(board, week):UpdateAsync(key, function(old: any): any
+			if type(old) == "number" and old >= value then
 				best = old
 				return nil -- yazma
 			end
-			return wave
+			return value
 		end)
 		return true
 	end)
 	return if ok then best else nil
 end
 
--- İlk count sıra: { { UserId, Wave } }.
-local function readTop(week: number, count: number): { { UserId: number, Wave: number } }?
+-- İlk count sıra: { { UserId, Value } }.
+local function readTop(board: Board, week: number, count: number): { { UserId: number, Value: number } }?
 	local list = {}
 	if useMock() then
-		for key, value in mockData[`week_{week}`] or {} do
-			table.insert(list, { UserId = tonumber(key) or 0, Wave = value })
+		for key, value in mockData[mockKey(board, week)] or {} do
+			table.insert(list, { UserId = tonumber(key) or 0, Value = value })
 		end
 		table.sort(list, function(a, b)
-			return if a.Wave ~= b.Wave then a.Wave > b.Wave else a.UserId < b.UserId
+			return if a.Value ~= b.Value then a.Value > b.Value else a.UserId < b.UserId
 		end)
 		while #list > count do
 			table.remove(list)
@@ -120,7 +137,7 @@ local function readTop(week: number, count: number): { { UserId: number, Wave: n
 		return list
 	end
 	local ok, page = retry("GetSortedAsync", function()
-		return store(week):GetSortedAsync(false, count):GetCurrentPage()
+		return store(board, week):GetSortedAsync(false, count):GetCurrentPage()
 	end)
 	if not ok or page == nil then
 		return nil
@@ -128,7 +145,7 @@ local function readTop(week: number, count: number): { { UserId: number, Wave: n
 	for _, entry in page :: { any } do
 		local userId = tonumber(entry.key)
 		if userId and type(entry.value) == "number" then
-			table.insert(list, { UserId = userId, Wave = entry.value })
+			table.insert(list, { UserId = userId, Value = entry.value })
 		end
 	end
 	return list
@@ -162,9 +179,11 @@ local function resolveNames(userIds: { number })
 end
 
 local function publishBest(player: Player, week: number)
-	local best = readBest(player.UserId, week)
-	if best and player.Parent then
-		player:SetAttribute("EndlessBest", if best > 0 then best else nil)
+	for _, board in SETTINGS.Boards do
+		local best = readBest(board, player.UserId, week)
+		if best and player.Parent then
+			player:SetAttribute(`BoardBest_{board.Id}`, if best > 0 then best else nil)
+		end
 	end
 end
 
@@ -175,28 +194,30 @@ local function refresh()
 	end
 	refreshing = true
 	local week = weekIndex()
-	local top = readTop(week, SETTINGS.TopCount)
-	if top then
-		local ids = {}
-		for _, entry in top do
-			table.insert(ids, entry.UserId)
+	for _, board in SETTINGS.Boards do
+		local top = readTop(board, week, SETTINGS.TopCount)
+		if top then
+			local ids = {}
+			for _, entry in top do
+				table.insert(ids, entry.UserId)
+			end
+			resolveNames(ids)
+			local entries: { Types.LeaderboardEntry } = {}
+			for i, entry in top do
+				table.insert(entries, {
+					Rank = i,
+					UserId = entry.UserId,
+					Name = names[entry.UserId] or "?",
+					Value = entry.Value,
+				})
+			end
+			ReplicatedStorage:SetAttribute(`Board_{board.Id}`, HttpService:JSONEncode(entries))
 		end
-		resolveNames(ids)
-		local entries: { Types.LeaderboardEntry } = {}
-		for i, entry in top do
-			table.insert(entries, {
-				Rank = i,
-				UserId = entry.UserId,
-				Name = names[entry.UserId] or "?",
-				Wave = entry.Wave,
-			})
-		end
-		ReplicatedStorage:SetAttribute("EndlessBoard", HttpService:JSONEncode(entries))
 	end
-	ReplicatedStorage:SetAttribute("EndlessWeekEnd", (week - weekShift + 1) * WEEK + MONDAY)
-	if ReplicatedStorage:GetAttribute("EndlessWeek") ~= week then
+	ReplicatedStorage:SetAttribute("BoardWeekEnd", (week - weekShift + 1) * WEEK + MONDAY)
+	if ReplicatedStorage:GetAttribute("BoardWeek") ~= week then
 		-- Hafta döndü: herkesin en iyisi yeniden okunur (yeni hafta boş).
-		ReplicatedStorage:SetAttribute("EndlessWeek", week)
+		ReplicatedStorage:SetAttribute("BoardWeek", week)
 		for _, player in Players:GetPlayers() do
 			task.spawn(publishBest, player, week)
 		end
@@ -208,49 +229,68 @@ local function isLobby(): boolean
 	return ServerRole.Get() == "Lobby"
 end
 
--- Yer tutucu pano: Workspace.Lobby.<BoardName> yoksa (sadece lobide, Init'te).
-local function buildBoard()
+-- Yer tutucu panolar: Workspace.Lobby.<BoardName> yoksa (sadece lobide, Init'te).
+local function buildBoards()
+	local lobby = workspace:FindFirstChild("Lobby")
 	if not SETTINGS.ShowBoard then
-		local existing = workspace:FindFirstChild("Lobby")
-		local board = existing and existing:FindFirstChild(SETTINGS.BoardName, true)
-		if board then
-			board.Parent = nil
+		for _, board in SETTINGS.Boards do
+			local existing = lobby and lobby:FindFirstChild(board.BoardName, true)
+			if existing then
+				existing.Parent = nil
+			end
 		end
 		return
 	end
-	local lobby = workspace:FindFirstChild("Lobby")
 	if lobby == nil then
 		lobby = Instance.new("Folder")
 		lobby.Name = "Lobby"
 		lobby.Parent = workspace
 	end
-	if (lobby :: Instance):FindFirstChild(SETTINGS.BoardName, true) then
-		return
+	for _, board in SETTINGS.Boards do
+		if (lobby :: Instance):FindFirstChild(board.BoardName, true) == nil then
+			local part = Instance.new("Part")
+			part.Name = board.BoardName
+			part.Size = SETTINGS.BoardSize
+			-- Ön yüz (tablonun çizildiği yüz, -Z) Facing yönüne bakar.
+			local facing = Vector3.new(board.Facing.X, 0, board.Facing.Z).Unit
+			part.CFrame = CFrame.lookAt(board.Position, board.Position + facing)
+			part.Anchored = true
+			part.CanQuery = false
+			part.Material = Enum.Material.SmoothPlastic
+			part.Color = Color3.fromRGB(28, 22, 40)
+			part.Parent = lobby
+		end
 	end
-	local board = Instance.new("Part")
-	board.Name = SETTINGS.BoardName
-	board.Size = SETTINGS.BoardSize
-	-- Ön yüz (tablonun çizildiği yüz) +Z'ye, portallara ve doğma noktasına bakar.
-	board.CFrame = CFrame.new(SETTINGS.BoardPosition) * CFrame.Angles(0, math.pi, 0)
-	board.Anchored = true
-	board.CanQuery = false
-	board.Material = Enum.Material.SmoothPlastic
-	board.Color = Color3.fromRGB(28, 22, 40)
-	board.Parent = lobby
 end
 
--- Test: oyuncunun dalgasını gönderir (SwarmDebug "lbsubmit"); userId ile sahte oyuncu da yazılabilir.
-function LeaderboardService.Submit(_self: typeof(LeaderboardService), userId: number, wave: number): number?
-	if type(wave) ~= "number" or wave ~= wave or wave < 1 then
+-- Skoru tabloya yazar (sadece bu haftaki en iyisinden yüksekse). Test: SwarmDebug "lbsubmit" /
+-- "lbkills"; userId ile sahte oyuncu da yazılabilir.
+function LeaderboardService.Submit(
+	_self: typeof(LeaderboardService),
+	boardId: string,
+	userId: number,
+	value: number
+): number?
+	local board = boardById(boardId)
+	if board == nil or type(value) ~= "number" or value ~= value or value < 1 then
 		return nil
 	end
-	wave = math.min(math.floor(wave), SETTINGS.MaxWave)
-	local best = writeBest(userId, wave, weekIndex())
+	value = math.min(math.floor(value), board.MaxValue)
+	local best = writeBest(board, userId, value, weekIndex())
 	local player = Players:GetPlayerByUserId(userId)
 	if best and player then
-		player:SetAttribute("EndlessBest", best)
+		player:SetAttribute(`BoardBest_{board.Id}`, best)
 	end
 	return best
+end
+
+-- Bu istatistiği tutan tablolara yazar.
+local function submitStat(player: Player, stat: string, value: number)
+	for _, board in SETTINGS.Boards do
+		if board.Stat == stat then
+			LeaderboardService:Submit(board.Id, player.UserId, value)
+		end
+	end
 end
 
 function LeaderboardService.Refresh(_self: typeof(LeaderboardService))
@@ -269,13 +309,16 @@ end
 
 function LeaderboardService:Init()
 	if isLobby() then
-		buildBoard()
+		buildBoards()
 	end
 end
 
 function LeaderboardService:Start()
 	MatchService:OnEndlessEnded(function(player, wave)
-		LeaderboardService:Submit(player.UserId, wave)
+		submitStat(player, "EndlessWave", wave)
+	end)
+	MatchService:OnRunEnded(function(player, _result, _time, kills)
+		submitStat(player, "RunKills", kills)
 	end)
 	Players.PlayerAdded:Connect(function(player)
 		if isLobby() then

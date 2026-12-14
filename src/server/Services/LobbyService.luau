@@ -13,8 +13,9 @@
 --     portal açılır ve oyuncular tekrar sıraya girebilir.
 --   * Studio'da teleport yoktur: geri sayım bitince run bu sunucuda başlar (MatchService:BeginLocalRun).
 --
--- Lobi bölgeleri (Config.Lobby.Zones): Soul Çağırma ve Mağaza yuvarlakları. İçine giren oyuncunun
--- ekranı istemcide açılır (Util/LobbyZones); menü düğmesi ZoneTeleport ile oyuncuyu bölgeye ışınlar.
+-- Lobi bölgeleri (Config.Lobby.Zones): Soul Tapınağı, Mağaza, Envanter, Sandık, Ödül Köşesi ...
+-- yuvarlakları. İçine giren oyuncunun ekranı istemcide açılır (Util/LobbyZones); Soul ve Mağaza'nın
+-- menü düğmesi ZoneTeleport ile oyuncuyu bölgeye ışınlar. Doğma noktası güneyde (Config.Lobby.SpawnPosition).
 -- Portal görseli: Workspace.Lobby.Portals.<Id> (Kişi 3'ün modeli; kökü "Root" olan Model ya da Part).
 -- Yoksa yer tutucu bir disk yaratılır. Durum yazısı portalın üstündeki "StatusLabel"a yazılır.
 local HttpService = game:GetService("HttpService")
@@ -112,7 +113,8 @@ local function buildPrompt(root: BasePart): ProximityPrompt
 end
 
 -- Yer tutucu portal: düz bir disk + üstünde yazı. Sadece Init'te (oyun başlamadan) yaratılır.
-local function buildPortal(parent: Instance, config: Types.LobbyPortal): (TextLabel, BasePart)
+-- Kişi 3'ün modeli varsa odanın alanı modelin yerindedir (Config'teki Position değil).
+local function buildPortal(parent: Instance, config: Types.LobbyPortal): (TextLabel, BasePart, Vector3)
 	local existing = parent:FindFirstChild(config.Id)
 	local root: BasePart
 	if existing and existing:IsA("Model") and existing:FindFirstChild("Root") then
@@ -134,9 +136,10 @@ local function buildPortal(parent: Instance, config: Types.LobbyPortal): (TextLa
 		disk.Parent = parent
 		root = disk
 	end
+	local position = if existing == nil then config.Position else root.Position
 	local label = root:FindFirstChild("StatusLabel", true)
 	if label and label:IsA("TextLabel") then
-		return label, root
+		return label, root, position
 	end
 	local billboard = Instance.new("BillboardGui")
 	billboard.Name = "StatusGui"
@@ -154,7 +157,7 @@ local function buildPortal(parent: Instance, config: Types.LobbyPortal): (TextLa
 	text.TextColor3 = Color3.new(1, 1, 1)
 	text.TextStrokeTransparency = 0.3
 	text.Parent = billboard
-	return text, root
+	return text, root, position
 end
 
 -- Lobi bölgesi (Soul Çağırma, Mağaza): Kişi 3'ün modeli ya da yer tutucu disk + adı. Yeri istemciye
@@ -210,6 +213,45 @@ local function buildZone(parent: Instance, config: Types.LobbyZone): Vector3
 	text.Text = Text.GetIn("en", config.NameKey)
 	text.Parent = billboard
 	return config.Position
+end
+
+-- Lobi doğma noktası (güney): Workspace.Lobby içinde SpawnLocation yoksa yer tutucu kurulur.
+local function buildSpawn(lobby: Instance)
+	for _, object in lobby:GetDescendants() do
+		if object:IsA("SpawnLocation") then
+			return
+		end
+	end
+	local point = Instance.new("SpawnLocation")
+	point.Name = "LobbySpawn"
+	point.Size = Vector3.new(12, 1, 12)
+	point.CFrame = CFrame.new(SETTINGS.SpawnPosition - Vector3.new(0, 0.5, 0))
+	point.Anchored = true
+	point.Neutral = true
+	point.Duration = 0
+	point.Material = Enum.Material.SmoothPlastic
+	point.Color = Color3.fromRGB(100, 210, 110)
+	point.Parent = lobby
+end
+
+-- Lobideyken sadece Workspace.Lobby içindeki doğma noktaları açık: oyuncu hep güneyden girer.
+-- (Studio'da run bitip sunucu lobiye dönünce de çağrılır; run haritasının PlayerSpawn'ı kapanır.)
+local function useLobbySpawns(lobby: Instance)
+	local hasOwn = false
+	for _, object in lobby:GetDescendants() do
+		if object:IsA("SpawnLocation") then
+			object.Enabled = true
+			hasOwn = true
+		end
+	end
+	if not hasOwn then
+		return
+	end
+	for _, object in workspace:GetDescendants() do
+		if object:IsA("SpawnLocation") and not object:IsDescendantOf(lobby) then
+			object.Enabled = false
+		end
+	end
 end
 
 local function rootPosition(player: Player): Vector3?
@@ -706,11 +748,13 @@ function LobbyService:Init()
 		zonePositions[config.Id] = position
 		ReplicatedStorage:SetAttribute(`LobbyZone_{config.Id}`, position)
 	end
+	buildSpawn(lobby :: Instance)
+	useLobbySpawns(lobby :: Instance)
 	for _, config in SETTINGS.Portals do
-		local label, root = buildPortal(folder :: Instance, config)
+		local label, root, portalPosition = buildPortal(folder :: Instance, config)
 		local portal: Portal = {
 			Id = config.Id,
-			Position = config.Position,
+			Position = portalPosition,
 			DefaultDifficulty = config.Difficulty,
 			Difficulty = config.Difficulty,
 			DifficultyName = (Difficulty.Get(config.Difficulty) :: Types.DifficultyMode).NameKey, -- anahtar: istemci çevirir
@@ -788,6 +832,7 @@ function LobbyService:Start()
 			end
 		elseif hiddenLobby then
 			hiddenLobby.Parent = workspace
+			useLobbySpawns(hiddenLobby)
 			hiddenLobby = nil
 			for _, portal in portals do
 				release(portal)
