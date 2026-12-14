@@ -1,17 +1,20 @@
 --!strict
--- Lobideki haftalık Endless Night panosu (iş planı F4-2). Veri sunucudan gelir:
--- ReplicatedStorage "EndlessBoard" (JSON sıralar), "EndlessWeekEnd" (haftanın bittiği an, UTC sn) ve
--- oyuncunun "EndlessBest" niteliği. Pano Workspace.Lobby.<Config.Leaderboard.BoardName> parçasının
--- ön yüzüne çizilir (SurfaceGui PlayerGui'de, Adornee = pano).
---   EndlessBoardGui > TitleLabel, RowsFrame > Row_1..Row_N (RankLabel, NameLabel, WaveLabel),
---                     YouLabel, ResetLabel
--- Kişi 3'ün şablonu assets/UI/EndlessBoardGui varsa (SurfaceGui) o kopyalanır; eksik parçada yer tutucu.
+-- Lobideki haftalık liderlik panoları (iş planı F4-2; Config/Leaderboard Boards): en uzun hayatta
+-- kalma ve bir run'da en çok öldürme. Veri sunucudan gelir: ReplicatedStorage "Board_<Id>" (JSON
+-- sıralar), "BoardWeekEnd" (haftanın bittiği an, UTC sn) ve oyuncunun "BoardBest_<Id>" niteliği.
+-- Her pano Workspace.Lobby.<BoardName> parçasının ön yüzüne çizilir (SurfaceGui PlayerGui'de,
+-- Adornee = pano).
+--   <GuiName> > TitleLabel, RowsFrame > Row_1..Row_N (RankLabel, NameLabel, ValueLabel),
+--               EmptyLabel, YouLabel, ResetLabel
+-- Kişi 3'ün şablonu assets/UI/<GuiName> varsa (SurfaceGui) o kopyalanır; eksik parçada yer tutucu.
+-- Eski şablonlardaki WaveLabel da ValueLabel yerine kabul edilir.
 local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Text = require(ReplicatedStorage.Shared.Localization.Text)
+local Types = require(ReplicatedStorage.Shared.Types)
 local UiBuild = require(script.Parent.Parent.Util.UiBuild)
 
 local SETTINGS = Config.Leaderboard
@@ -21,17 +24,21 @@ local make = UiBuild.make
 
 local LeaderboardController = {}
 
-type Row = { Frame: GuiObject, Rank: TextLabel, Name: TextLabel, Wave: TextLabel }
+type Row = { Frame: GuiObject, Rank: TextLabel, Name: TextLabel, Value: TextLabel }
 
-local gui: SurfaceGui? = nil
-local rows: { Row } = {}
-local youLabel: TextLabel
-local resetLabel: TextLabel
-local emptyLabel: TextLabel
+type Panel = {
+	Board: Types.LeaderboardBoard,
+	Rows: { Row },
+	You: TextLabel,
+	Reset: TextLabel,
+	Empty: TextLabel,
+}
 
-local function buildPlaceholder(): SurfaceGui
+local panels: { Panel } = {}
+
+local function buildPlaceholder(name: string): SurfaceGui
 	local surface = make("SurfaceGui", {
-		Name = "EndlessBoardGui",
+		Name = name,
 		Face = Enum.NormalId.Front,
 		SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud,
 		PixelsPerStud = 40,
@@ -76,7 +83,7 @@ local function buildPlaceholder(): SurfaceGui
 			TextXAlignment = Enum.TextXAlignment.Left,
 			Font = Enum.Font.Gotham,
 		})
-		label("WaveLabel", row, {
+		label("ValueLabel", row, {
 			Position = UDim2.fromScale(0.76, 0.1),
 			Size = UDim2.fromScale(0.24, 0.8),
 			TextXAlignment = Enum.TextXAlignment.Right,
@@ -103,17 +110,17 @@ local function buildPlaceholder(): SurfaceGui
 	return surface
 end
 
-local function create(): SurfaceGui
+local function create(name: string): SurfaceGui
 	local assets = ReplicatedStorage:FindFirstChild("Assets")
 	local ui = assets and assets:FindFirstChild("UI")
-	local template = ui and ui:FindFirstChild("EndlessBoardGui")
+	local template = ui and ui:FindFirstChild(name)
 	if template and template:IsA("SurfaceGui") then
 		local clone = template:Clone()
 		local needed = { "TitleLabel", "RowsFrame", "YouLabel", "ResetLabel", "EmptyLabel" }
 		local ok = true
-		for _, name in needed do
-			if clone:FindFirstChild(name, true) == nil then
-				warn(`[UI] EndlessBoardGui: {name} yok, yer tutucu kullanılıyor`)
+		for _, part in needed do
+			if clone:FindFirstChild(part, true) == nil then
+				warn(`[UI] {name}: {part} yok, yer tutucu kullanılıyor`)
 				ok = false
 			end
 		end
@@ -123,66 +130,76 @@ local function create(): SurfaceGui
 			return clone
 		end
 	end
-	return buildPlaceholder()
+	return buildPlaceholder(name)
 end
 
 local function formatReset(): string
-	local endAt = tonumber(ReplicatedStorage:GetAttribute("EndlessWeekEnd")) or 0
+	local endAt = tonumber(ReplicatedStorage:GetAttribute("BoardWeekEnd")) or 0
 	local left = math.max(math.floor(endAt - workspace:GetServerTimeNow()), 0)
 	return Text.Format("UI.Board.Reset", left // 86400, (left % 86400) // 3600, (left % 3600) // 60)
 end
 
-local function render()
-	if gui == nil then
-		return
-	end
-	local raw = ReplicatedStorage:GetAttribute("EndlessBoard")
+local function renderPanel(panel: Panel)
+	local board = panel.Board
+	local raw = ReplicatedStorage:GetAttribute(`Board_{board.Id}`)
 	local ok, decoded = pcall(function()
 		return HttpService:JSONDecode(if type(raw) == "string" then raw else "[]")
 	end)
 	local entries = if ok and type(decoded) == "table" then decoded else {}
-	for i, row in rows do
+	for i, row in panel.Rows do
 		local entry = entries[i]
 		row.Frame.Visible = entry ~= nil
 		if entry then
 			row.Rank.Text = `#{entry.Rank}`
 			row.Name.Text = tostring(entry.Name)
-			row.Wave.Text = Text.Format("UI.Board.Wave", entry.Wave)
+			row.Value.Text = Text.Format(board.ValueKey, entry.Value)
 			local mine = entry.UserId == localPlayer.UserId
 			row.Name.TextColor3 = if mine then Color3.fromRGB(120, 230, 160) else Color3.new(1, 1, 1)
 		end
 	end
-	emptyLabel.Visible = #entries == 0
-	local best = localPlayer:GetAttribute("EndlessBest")
-	youLabel.Text = if type(best) == "number" then Text.Format("UI.Board.You", best) else Text.Get("UI.Board.YouNone")
-	resetLabel.Text = formatReset()
+	panel.Empty.Visible = #entries == 0
+	local best = localPlayer:GetAttribute(`BoardBest_{board.Id}`)
+	panel.You.Text = if type(best) == "number" then Text.Format(board.YouKey, best) else Text.Get(board.YouNoneKey)
+	panel.Reset.Text = formatReset()
 end
 
-local function attach(board: BasePart)
-	local surface = create()
-	surface.Adornee = board
+local function render()
+	for _, panel in panels do
+		renderPanel(panel)
+	end
+end
+
+local function attach(board: Types.LeaderboardBoard, part: BasePart)
+	local surface = create(board.GuiName)
+	surface.Adornee = part
 	local title = surface:FindFirstChild("TitleLabel", true) :: TextLabel
-	UiBuild.setText(title, "UI.Board.Title")
-	emptyLabel = surface:FindFirstChild("EmptyLabel", true) :: TextLabel
-	UiBuild.setText(emptyLabel, "UI.Board.Empty")
-	youLabel = surface:FindFirstChild("YouLabel", true) :: TextLabel
-	resetLabel = surface:FindFirstChild("ResetLabel", true) :: TextLabel
-	table.clear(rows)
+	UiBuild.setText(title, board.TitleKey)
+	local empty = surface:FindFirstChild("EmptyLabel", true) :: TextLabel
+	UiBuild.setText(empty, board.EmptyKey)
+	local rows: { Row } = {}
 	local list = surface:FindFirstChild("RowsFrame", true) :: Instance
 	for i = 1, SETTINGS.TopCount do
 		local frame = list:FindFirstChild(`Row_{i}`)
 		if frame and frame:IsA("GuiObject") then
+			local value = frame:FindFirstChild("ValueLabel", true) or frame:FindFirstChild("WaveLabel", true)
 			table.insert(rows, {
 				Frame = frame,
 				Rank = frame:FindFirstChild("RankLabel", true) :: TextLabel,
 				Name = frame:FindFirstChild("NameLabel", true) :: TextLabel,
-				Wave = frame:FindFirstChild("WaveLabel", true) :: TextLabel,
+				Value = value :: TextLabel,
 			})
 		end
 	end
+	local panel: Panel = {
+		Board = board,
+		Rows = rows,
+		You = surface:FindFirstChild("YouLabel", true) :: TextLabel,
+		Reset = surface:FindFirstChild("ResetLabel", true) :: TextLabel,
+		Empty = empty,
+	}
 	surface.Parent = localPlayer:WaitForChild("PlayerGui")
-	gui = surface
-	render()
+	table.insert(panels, panel)
+	renderPanel(panel)
 end
 
 function LeaderboardController:Init()
@@ -190,26 +207,27 @@ function LeaderboardController:Init()
 end
 
 function LeaderboardController:Start()
-	task.spawn(function()
-		local lobby = workspace:WaitForChild("Lobby", 30)
-		local board = lobby and lobby:WaitForChild(SETTINGS.BoardName, 30)
-		if board and board:IsA("BasePart") then
-			attach(board)
-		elseif board == nil then
-			return -- run sunucusu ya da panosuz harita
-		else
-			warn(`[UI] Lobby.{SETTINGS.BoardName} bir BasePart olmalı`)
-		end
-	end)
-	ReplicatedStorage:GetAttributeChangedSignal("EndlessBoard"):Connect(render)
-	ReplicatedStorage:GetAttributeChangedSignal("EndlessWeekEnd"):Connect(render)
-	localPlayer:GetAttributeChangedSignal("EndlessBest"):Connect(render)
-	-- Sıfırlamaya kalan süre: dakikada bir.
+	for _, board in SETTINGS.Boards do
+		task.spawn(function()
+			local lobby = workspace:WaitForChild("Lobby", 30)
+			local part = lobby and lobby:WaitForChild(board.BoardName, 30)
+			if part and part:IsA("BasePart") then
+				attach(board, part)
+			elseif part ~= nil then
+				warn(`[UI] Lobby.{board.BoardName} bir BasePart olmalı`)
+			end -- yoksa: run sunucusu ya da panosuz harita
+		end)
+		ReplicatedStorage:GetAttributeChangedSignal(`Board_{board.Id}`):Connect(render)
+		localPlayer:GetAttributeChangedSignal(`BoardBest_{board.Id}`):Connect(render)
+	end
+	ReplicatedStorage:GetAttributeChangedSignal("BoardWeekEnd"):Connect(render)
+	-- Sıfırlamaya kalan süre: yarım dakikada bir.
 	task.spawn(function()
 		while true do
 			task.wait(30)
-			if gui then
-				resetLabel.Text = formatReset()
+			local text = formatReset()
+			for _, panel in panels do
+				panel.Reset.Text = text
 			end
 		end
 	end)

@@ -1,8 +1,9 @@
 --!strict
--- Lobi bölgeleri (Config/Lobby Zones): Soul Çağırma ve Mağaza yuvarlakları.
+-- Lobi bölgeleri (Config/Lobby Zones): Soul Tapınağı, Mağaza, Envanter, Sandık Açma, Ödül Köşesi ...
 --   * Oyuncu yuvarlağın içine girince bağlı ekran açılır, çıkınca kapanır.
---   * Sağdaki menü düğmesi oyuncuyu bölgeye ışınlatır (Remotes.ZoneTeleport; ışınlamayı sunucu yapar).
---     Oyuncu zaten içindeyse ya da bölge yoksa düğme ekranı doğrudan açar/kapar.
+--   * bind: sağdaki menü düğmesi oyuncuyu bölgeye ışınlatır (Remotes.ZoneTeleport; ışınlamayı sunucu
+--     yapar). Oyuncu zaten içindeyse ya da bölge yoksa düğme ekranı doğrudan açar/kapar.
+--   * watch: sadece girince aç / çıkınca kapat; menü düğmesi ekranı her yerde açmaya devam eder.
 -- Bölgenin yeri sunucudan ReplicatedStorage'ın "LobbyZone_<Id>" niteliğiyle gelir.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -56,6 +57,19 @@ local function check()
 	end
 end
 
+local function startLoop()
+	if running then
+		return
+	end
+	running = true
+	task.spawn(function()
+		while true do
+			task.wait(CHECK_INTERVAL)
+			check()
+		end
+	end)
+end
+
 -- Ekranı bölgeye bağlar: içeri girince açılır, çıkınca kapanır; menü düğmesi bölgeye ışınlar.
 function LobbyZones.bind(id: string, frame: GuiObject, openButton: GuiButton)
 	local binding: Binding = { Id = id, Frame = frame, Inside = false }
@@ -67,15 +81,14 @@ function LobbyZones.bind(id: string, frame: GuiObject, openButton: GuiButton)
 			Remotes.ZoneTeleport:FireServer(id)
 		end
 	end)
-	if not running then
-		running = true
-		task.spawn(function()
-			while true do
-				task.wait(CHECK_INTERVAL)
-				check()
-			end
-		end)
-	end
+	startLoop()
+end
+
+-- Ekranı bölgeye bağlar ama menü düğmesine dokunmaz (Envanter, Sandık, Günlük: düğme her yerde açar).
+-- Aynı ekran birden çok bölgeye bağlanabilir (Envanter ve Sandık Açma aynı ekran).
+function LobbyZones.watch(id: string, frame: GuiObject)
+	table.insert(bindings, { Id = id, Frame = frame, Inside = false })
+	startLoop()
 end
 
 return LobbyZones

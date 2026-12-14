@@ -320,15 +320,29 @@ export type ErrorLogEntry = {
 	Last: number, -- os.time()
 }
 
+-- Lobideki bir liderlik tablosu (Config/Leaderboard Boards).
+export type LeaderboardBoard = {
+	Id: string, -- "Survival" | "Kills"; nitelik adlarında kullanılır (Board_<Id>, BoardBest_<Id>)
+	Stat: string, -- "EndlessWave" (Endless Night'ta ulaşılan dalga) | "RunKills" (run'daki öldürme)
+	StoreName: string, -- OrderedDataStore adı; asla değişmez
+	MaxValue: number, -- bundan büyük değer yazılmaz
+	BoardName: string, -- pano parçası Workspace.Lobby.<BoardName>
+	GuiName: string, -- assets/UI/<GuiName> SurfaceGui şablonu
+	Position: Vector3, -- yer tutucu panonun merkezi
+	Facing: Vector3, -- yer tutucu panonun ön yüzünün baktığı yön (XZ)
+	TitleKey: string,
+	ValueKey: string, -- "{0}" = skor
+	EmptyKey: string,
+	YouKey: string, -- "{0}" = oyuncunun bu haftaki en iyisi
+	YouNoneKey: string,
+}
+
 export type LeaderboardSettings = {
-	StoreName: string,
 	TopCount: number,
 	RefreshInterval: number,
-	MaxWave: number,
 	ShowBoard: boolean, -- false: lobide pano çizilmez (skorlar yine yazılır)
-	BoardName: string,
-	BoardPosition: Vector3,
 	BoardSize: Vector3,
+	Boards: { LeaderboardBoard },
 }
 
 -- Tablodaki bir sıra (istemciye giden).
@@ -336,7 +350,7 @@ export type LeaderboardEntry = {
 	Rank: number,
 	UserId: number,
 	Name: string,
-	Wave: number,
+	Value: number,
 }
 
 -- Mobların üstünde uçan hasar sayıları (Config/DamageNumbers). Sadece görsel; denge değil.
@@ -483,15 +497,16 @@ export type DifficultySettings = {
 }
 
 export type LobbyZone = {
-	Id: string, -- "zone_gacha" (Soul Çağırma), "zone_shop" (Mağaza); istemci ekranı bu ID ile bağlar
+	Id: string, -- "zone_gacha" (Soul Tapınağı), "zone_shop" (Mağaza) ...; istemci ekranı bu ID ile bağlar
 	NameKey: string, -- bölgenin üstündeki yazı (Localization anahtarı)
 	Position: Vector3, -- yer tutucu diskin yeri (model varsa modelin yeri kullanılır)
 	Color: Color3, -- yer tutucu diskin rengi
 }
 
 export type LobbySettings = {
+	SpawnPosition: Vector3, -- lobi doğma noktası (Workspace.Lobby'de SpawnLocation yoksa yer tutucu burada)
 	Portals: { LobbyPortal },
-	Zones: { LobbyZone }, -- lobideki ekran bölgeleri (Soul Çağırma, Mağaza)
+	Zones: { LobbyZone }, -- lobideki bölgeler (Soul Tapınağı, Mağaza, Envanter, Sandık, Ödül ...)
 	ZoneRadius: number, -- bölge yuvarlağının yarıçapı (stud, XZ)
 	ZoneLabelHeight: number, -- yer tutucu bölgenin adının zeminden yüksekliği (stud)
 	PortalRadius: number, -- portal alanının yarıçapı (stud, XZ)
