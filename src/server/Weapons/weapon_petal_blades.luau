@@ -1,6 +1,6 @@
 --!strict
 -- F2-4 Petal Blades: Projectiles + ProjectileCount kadar yaprak bıçak oyuncunun çevresinde sürekli döner
--- (OrbitRadius yarıçap, OrbitSpeed tur/sn; saldırı hızı statı dönüşü hızlandırır). Yaprağın Area alanına
+-- (OrbitRadius yarıçap, OrbitSpeed tur/sn; saldırı hızı statı dönüşü hızlandırır ve HitInterval'ı kısaltır). Yaprağın Area alanına
 -- (Area statı büyütür) giren mob Damage alır; aynı mob, kaç yaprağa değerse değsin, HitInterval sn'de bir vurulur.
 -- Yapraklar sunucuda tutulur; istemciye "PetalBlade" efekti gider.
 local ServerScriptService = game:GetService("ServerScriptService")
@@ -36,7 +36,7 @@ return WeaponBase.define({
 		local count = level.Projectiles + (stats.ProjectileCount or 0)
 		local orbit = level.OrbitRadius or 6
 		local hitRadius = (level.Area or 1.5) * (1 + (stats.Area or 0))
-		local interval = level.HitInterval or 0.5
+		local interval = (level.HitInterval or 0.5) / attackSpeed
 		local drawEffect = now >= state.NextEffect
 		if drawEffect then
 			state.NextEffect = now + EFFECT_EVERY
