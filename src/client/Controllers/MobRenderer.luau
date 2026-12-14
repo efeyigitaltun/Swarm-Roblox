@@ -24,6 +24,28 @@ type TypePool = {
 	Free: { BasePart },
 	FreeCount: number,
 	Offset: CFrame, -- pivot (ayak) -> Root
+	BobHeight: number,
+	BobSpeed: number,
+	Wobble: number, -- yürürken sağa sola yatma (radyan)
+	-- Kemik animasyonlu modeller (Animations klasöründe Walk/Attack). Animsiz tiplerde nil.
+	Rigs: { [BasePart]: Rig }?,
+	AttackRangeSq: number, -- yerel oyuncu bu kadar yakınsa (XZ, stud²) Attack oynar
+	AttackRepeat: boolean, -- true: temas sürdükçe tekrar; false: mob başına bir kez (ör. patlayan)
+	AttackSpeed: number, -- Attack hızı; vuruş anı sunucudaki fitil süresine (Params.FuseTime) denk gelsin diye
+	WalkSpeed: number, -- Walk hızı: MoveSpeed / modelin WalkMoveSpeed niteliği (adımlar kaymasın)
+}
+
+-- Havuzdaki tek bir modelin animasyon izleri. Animator ilk kullanımda yüklenir (Init'te değil:
+-- model o sırada henüz workspace'te değil).
+type Rig = {
+	Animator: Animator,
+	WalkAnim: Animation?,
+	AttackAnim: Animation?,
+	Walk: AnimationTrack?,
+	Attack: AnimationTrack?,
+	Loaded: boolean,
+	Walking: boolean,
+	NextAttack: number, -- os.clock(); math.huge = bu mob için bitti
 }
 
 type Visual = {
@@ -43,6 +65,13 @@ local ROOT_HEIGHT = 3 -- sunucudaki mob Y'si oyuncu kök parçası yüksekliğin
 local TURN_SPEED = 12 -- yönelme yumuşatması (1/sn)
 local BOB_HEIGHT = 0.35
 local BOB_SPEED = 9
+-- Model bu varsayılanları niteliklerle değiştirebilir (Kişi 3): BobHeight, BobSpeed, WobbleDeg.
+-- Kemiksiz bacaklı moblar için ucuz "koşturma": hızlı, alçak zıplama ve hafif yatma.
+-- Kemik animasyonu (Kişi 3): model AnimationController/Animator ve "Animations" klasöründe Walk
+-- (döngü) ve isteğe bağlı Attack içerir. Nitelikler: AttackRange (stud), AttackRepeat (bool),
+-- AttackImpactTime (sn, Attack animasyonunda vuruş/patlama anı). Config'te Params.TriggerRange varsa
+-- menzil odur; Params.FuseTime ve AttackImpactTime varsa Attack patlama anı fitille eşleşecek hızda oynar.
+-- Animasyonlar sadece AnimationDistance içindeki moblarda oynar; uzaktakilerde durur.
 
 local SETTINGS = Config.Swarm
 local STEP = 1 / SETTINGS.TickRate
@@ -115,7 +144,49 @@ local function buildPools(folder: Folder)
 		local template, offset = buildTemplate(typeId)
 		-- Aynı anda en fazla birkaç boss olur.
 		local copies = if Config.Bosses[typeId] then BOSS_COPIES else MAX_RENDERED
-		local pool: TypePool = { Free = {}, FreeCount = 0, Offset = offset }
+		local bobHeight, bobSpeed, wobbleDeg = BOB_HEIGHT, BOB_SPEED, 0
+		if template:IsA("Model") then
+			bobHeight = tonumber(template:GetAttribute("BobHeight")) or bobHeight
+			bobSpeed = tonumber(template:GetAttribute("BobSpeed")) or bobSpeed
+			wobbleDeg = tonumber(template:GetAttribute("WobbleDeg")) or wobbleDeg
+		end
+		local attackRange, attackRepeat, attackSpeed, walkSpeed = 0, true, 1, 1
+		local animated = false
+		if template:IsA("Model") then
+			attackRange = tonumber(template:GetAttribute("AttackRange")) or 0
+			attackRepeat = template:GetAttribute("AttackRepeat") ~= false
+			local params = (Config.Units[typeId] :: any).Params :: { [string]: number }?
+			if params and params.TriggerRange then
+				attackRange = params.TriggerRange
+			end
+			local impact = tonumber(template:GetAttribute("AttackImpactTime"))
+			if params and params.FuseTime and params.FuseTime > 0 and impact then
+				attackSpeed = impact / params.FuseTime
+			end
+			-- WalkMoveSpeed: Walk animasyonunun hazırlandığı yürüme hızı (stud/sn); mob daha hızlıysa Walk hızlanır.
+			local walkRef = tonumber(template:GetAttribute("WalkMoveSpeed"))
+			local moveSpeed = (Config.Units[typeId] :: any).MoveSpeed :: number?
+			if walkRef and walkRef > 0 and moveSpeed and moveSpeed > 0 then
+				walkSpeed = moveSpeed / walkRef
+			end
+			local anims = template:FindFirstChild("Animations")
+			animated = anims ~= nil
+				and anims:FindFirstChild("Walk") ~= nil
+				and template:FindFirstChildWhichIsA("Animator", true) ~= nil
+		end
+		local pool: TypePool = {
+			Free = {},
+			FreeCount = 0,
+			Offset = offset,
+			BobHeight = bobHeight,
+			BobSpeed = bobSpeed,
+			Wobble = math.rad(wobbleDeg),
+			Rigs = if animated then {} else nil,
+			AttackRangeSq = attackRange * attackRange,
+			AttackRepeat = attackRepeat,
+			AttackSpeed = attackSpeed,
+			WalkSpeed = walkSpeed,
+		}
 		local typeFolder = Instance.new("Folder")
 		typeFolder.Name = typeId
 		for i = 1, copies do
@@ -129,9 +200,70 @@ local function buildPools(folder: Folder)
 			copy.Parent = typeFolder
 			pool.FreeCount += 1
 			pool.Free[pool.FreeCount] = root
+			local rigs = pool.Rigs
+			if rigs then
+				local anims = copy:FindFirstChild("Animations")
+				rigs[root] = {
+					Animator = copy:FindFirstChildWhichIsA("Animator", true) :: Animator,
+					WalkAnim = anims and anims:FindFirstChild("Walk") :: Animation?,
+					AttackAnim = anims and anims:FindFirstChild("Attack") :: Animation?,
+					Walk = nil,
+					Attack = nil,
+					Loaded = false,
+					Walking = false,
+					NextAttack = 0,
+				}
+			end
 		end
 		typeFolder.Parent = folder
 		pools[typeId] = pool
+	end
+end
+
+-- Kemik animasyonu ------------------------------------------------------------------------
+local function loadRig(rig: Rig)
+	rig.Loaded = true
+	local walk = rig.WalkAnim
+	if walk then
+		local track = rig.Animator:LoadAnimation(walk)
+		track.Looped = true
+		track.Priority = Enum.AnimationPriority.Movement
+		rig.Walk = track
+	end
+	local attack = rig.AttackAnim
+	if attack then
+		local track = rig.Animator:LoadAnimation(attack)
+		track.Looped = false
+		track.Priority = Enum.AnimationPriority.Action
+		rig.Attack = track
+	end
+end
+
+local function stopRig(rig: Rig)
+	local walk, attack = rig.Walk, rig.Attack
+	if walk and walk.IsPlaying then
+		walk:Stop(0)
+	end
+	if attack and attack.IsPlaying then
+		attack:Stop(0)
+	end
+	rig.Walking = false
+end
+
+-- Yakındaki mob: Walk döner; yerel oyuncu AttackRange içindeyse Attack oynar.
+local function animateRig(rig: Rig, pool: TypePool, distSq: number, now: number)
+	if not rig.Loaded then
+		loadRig(rig)
+	end
+	local walk = rig.Walk
+	if walk and not rig.Walking then
+		rig.Walking = true
+		walk:Play(0.1, 1, pool.WalkSpeed)
+	end
+	local attack = rig.Attack
+	if attack and distSq <= pool.AttackRangeSq and now >= rig.NextAttack then
+		attack:Play(0.05, 1, pool.AttackSpeed)
+		rig.NextAttack = if pool.AttackRepeat then now + math.max(attack.Length, 0.3) + 0.2 else math.huge
 	end
 end
 
@@ -145,6 +277,11 @@ local function release(visual: Visual)
 	renderedCount -= 1
 
 	local pool = visual.Pool
+	local rigs = pool.Rigs
+	local rig = rigs and rigs[visual.Root]
+	if rig and rig.Loaded then
+		stopRig(rig)
+	end
 	pool.FreeCount += 1
 	pool.Free[pool.FreeCount] = visual.Root
 	parkCount += 1
@@ -187,6 +324,11 @@ local function assign(mob: ClientMob)
 	v.Index = renderedCount
 	v.Yaw = yaw
 	v.Phase = (mob.Uid * 0.618) % 1
+	local rigs = pool.Rigs
+	local rig = rigs and rigs[root]
+	if rig then
+		rig.NextAttack = 0
+	end
 	visual = v
 	rendered[renderedCount] = visual
 	visualsBySlot[mob.Slot] = visual
@@ -299,16 +441,31 @@ local function render(frameDt: number)
 			visual.Yaw += diff * turn
 		end
 
+		local pool = visual.Pool
+		local rigs = pool.Rigs
+		local rig = rigs and rigs[visual.Root]
+		local roll = 0
+		local near = false
 		if focus then
 			local fx, fz = x - focus.X, z - focus.Z
-			if fx * fx + fz * fz < ANIM_DISTANCE_SQ then
-				y += math.abs(math.sin((now + visual.Phase) * BOB_SPEED)) * BOB_HEIGHT
+			local distSq = fx * fx + fz * fz
+			if distSq < ANIM_DISTANCE_SQ then
+				near = true
+				local wave = math.sin((now + visual.Phase) * pool.BobSpeed)
+				y += math.abs(wave) * pool.BobHeight
+				roll = wave * pool.Wobble
+				if rig then
+					animateRig(rig, pool, distSq, now)
+				end
 			end
+		end
+		if rig and not near and rig.Walking then
+			stopRig(rig)
 		end
 
 		n += 1
 		moveParts[n] = visual.Root
-		moveCFrames[n] = CFrame.new(x, y, z) * CFrame.Angles(0, visual.Yaw, 0) * visual.Pool.Offset
+		moveCFrames[n] = CFrame.new(x, y, z) * CFrame.Angles(0, visual.Yaw, roll) * pool.Offset
 	end
 
 	for k = 1, parkCount do
