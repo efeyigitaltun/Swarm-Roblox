@@ -19,4 +19,12 @@ return {
 	["Weapon.Shuriken.Desc"] = "Henüz vurmadığı en yakın düşmana seken bir shuriken fırlatır.",
 	["Weapon.ShurikenBarrage.Name"] = "Shuriken Yağmuru",
 	["Weapon.ShurikenBarrage.Desc"] = "Shuriken'ler birkaç saniye boyunca düşmanlar arasında durmadan seker.",
+	["Weapon.AquaSplash.Name"] = "Su Dalgası",
+	["Weapon.AquaSplash.Desc"] = "En yakın düşmana doğru, değdiği her düşmanı delip geri iten bir su dalgası gönderir.",
+	["Weapon.SunAxe.Name"] = "Güneş Baltası",
+	["Weapon.SunAxe.Desc"] = "Önüne yanan bir iz bırakan düz bir ateş çizgisi atar.",
+	["Weapon.SandTornado.Name"] = "Kum Hortumu",
+	["Weapon.SandTornado.Desc"] = "Etrafında dönen, düşmanlara vurup onları yavaşlatan kum hortumları çağırır.",
+	["Weapon.PetalBlades.Name"] = "Çiçek Bıçakları",
+	["Weapon.PetalBlades.Desc"] = "Etrafında sürekli dönen yaprak bıçaklar değdiği düşmanları keser.",
 } :: { [string]: string }

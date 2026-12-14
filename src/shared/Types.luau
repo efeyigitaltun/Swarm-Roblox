@@ -68,6 +68,14 @@ export type WeaponLevel = {
 	Duration: number?, -- merminin en uzun ömrü (sn)
 	MaxActive: number?, -- Duration'lı silahlarda aynı anda en fazla kaç atış uçabilir (yoksa 1)
 	BossHitLimit: number?, -- bir atıştaki mermilerden aynı bossa en fazla kaçı hasar verir (yoksa sınırsız)
+	Width: number?, -- dalga / çizgi vuruşunun genişliği (stud)
+	Knockback: number?, -- vurulan mobun itildiği mesafe (stud; bosslar ve itilemez moblar etkilenmez)
+	BurnDamage: number?, -- yanan izin her tikteki hasarı
+	HitInterval: number?, -- aynı moba iki vuruş arası / yanma tik aralığı (sn)
+	Slow: number?, -- yavaşlatma oranı (0.4 = %40 yavaş)
+	SlowDuration: number?, -- yavaşlatmanın süresi (sn)
+	OrbitRadius: number?, -- oyuncu çevresinde dönen parçaların yörünge yarıçapı (stud)
+	OrbitSpeed: number?, -- yörünge hızı (tur/sn)
 }
 
 export type WeaponConfig = {
@@ -829,6 +837,10 @@ export type Context = {
 	-- Oyuncuya hasar ver (mob teması, boss saldırısı). DamageReduction burada uygulanır.
 	DamagePlayer: (player: Player, baseDamage: number, source: DamageSource) -> (),
 	StunPlayer: (player: Player, duration: number) -> (), -- oyuncu bu kadar sn hareket edemez
+	-- Mobu XZ'de offset kadar iter (harita alanına kırpılır). Bosslar ve itilemez moblar etkilenmez.
+	PushMob: (mob: Mob, offset: Vector3) -> (),
+	-- Mobun hızını duration sn boyunca factor ile çarpar (0.6 = %40 yavaş). Bosslar ve itilemez moblar etkilenmez.
+	SlowMob: (mob: Mob, factor: number, duration: number) -> (),
 	-- Sunucu tarafında simüle edilen mermi; istemciye sadece görsel gider.
 	SpawnProjectile: (spec: ProjectileSpec, source: DamageSource) -> (),
 	-- Sadece görsel efekt (alan hasarını göstermek için). Hasar vermez.

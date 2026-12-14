@@ -21,6 +21,10 @@ local visuals: Types.VisualSettings = {
 		"StormCloud", -- dolaşan fırtına bulutu (Position = bulut, Radius = altındaki yıldırım alanı)
 		"BloatWarning", -- Bloated Spider patlamadan önce uyarı halkası (Radius = patlama alanı)
 		"BloatExplosion", -- Bloated Spider patlaması (Radius = patlama alanı)
+		"AquaWave", -- Aqua Splash dalgası (Position = dalga ortası, Radius = yarım genişlik)
+		"FireTrail", -- Sun Axe çizgisi ve yanan izi (çizgi boyunca birkaç halka; Radius = yarım genişlik)
+		"SandTornado", -- Sand Tornado hortumu (Position = hortum, Radius = vuruş alanı)
+		"PetalBlade", -- Petal Blades yaprağı (Position = yaprak, Radius = vuruş alanı)
 	},
 }
 

@@ -5,6 +5,7 @@
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local Behaviors = require(ServerScriptService.Server.Core.Behaviors)
+local MobSlow = require(ServerScriptService.Server.Core.MobSlow)
 
 local WARNING_EVERY = 0.3 -- uyarı halkası bu aralıkla yenilenir (istemcide efekt 0.35 sn yaşar)
 
@@ -66,7 +67,7 @@ return Behaviors.mob({
 		end
 		local remaining = distance - config.HitboxRadius - 1
 		if remaining > 1e-3 then
-			mob.Position += flat.Unit * math.min(config.MoveSpeed * dt, remaining)
+			mob.Position += flat.Unit * math.min(config.MoveSpeed * MobSlow.Factor(mob, ctx.Now()) * dt, remaining)
 		end
 	end,
 })
