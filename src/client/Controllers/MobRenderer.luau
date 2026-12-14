@@ -6,7 +6,8 @@
 --   * En yakınlar önce: RenderRefreshInterval'da bir, oyuncuya en yakın MaxRenderedMobs mob seçilir.
 --   * İnterpolasyon: sunucu 15 Hz gönderir; her mob son iki konumu arasında bir tick gecikmeyle
 --     yumuşakça kaydırılır.
---   * Animasyon sadece AnimationDistance içindeki moblarda (şimdilik yer tutucu zıplama).
+--   * Animasyon sadece AnimationDistance içindeki moblarda; kemik animasyonu ayrıca en yakın
+--     MaxAnimatedMobs mobla sınırlı (deri kaplı mesh + Animator mob başına pahalı, özellikle mobilde).
 --
 -- Model sözleşmesi (Kişi 3): ReplicatedStorage.Assets.Mobs.<ModelName>, kök parça adı "Root",
 -- pivot ayak hizasında. Model yoksa tip için basit bir yer tutucu top kullanılır.
@@ -57,6 +58,7 @@ type Visual = {
 	Index: number, -- rendered dizisindeki yeri
 	Yaw: number,
 	Phase: number,
+	Animate: boolean, -- kemik animasyonu bütçesinde mi (refreshSelection'da en yakınlara verilir)
 }
 
 -- Görsel sabitler (denge değil).
@@ -71,7 +73,7 @@ local BOB_SPEED = 9
 -- (döngü) ve isteğe bağlı Attack içerir. Nitelikler: AttackRange (stud), AttackRepeat (bool),
 -- AttackImpactTime (sn, Attack animasyonunda vuruş/patlama anı). Config'te Params.TriggerRange varsa
 -- menzil odur; Params.FuseTime ve AttackImpactTime varsa Attack patlama anı fitille eşleşecek hızda oynar.
--- Animasyonlar sadece AnimationDistance içindeki moblarda oynar; uzaktakilerde durur.
+-- Animasyonlar sadece AnimationDistance içindeki en yakın MaxAnimatedMobs mobda oynar; diğerlerinde durur.
 
 local SETTINGS = Config.Swarm
 local STEP = 1 / SETTINGS.TickRate
@@ -82,6 +84,7 @@ local BOSS_COPIES = 2 -- boss tipi başına havuzdaki model
 local renderCap = MAX_RENDERED
 local qualityTimer, qualityFrames = 0, 0
 local ANIM_DISTANCE_SQ = SETTINGS.AnimationDistance * SETTINGS.AnimationDistance
+local MAX_ANIMATED = SETTINGS.MaxAnimatedMobs
 
 local MobRenderer = {
 	Name = "MobRenderer",
@@ -313,6 +316,7 @@ local function assign(mob: ClientMob)
 			Index = renderedCount,
 			Yaw = yaw,
 			Phase = 0,
+			Animate = false,
 		}
 		recordOf[mob.Slot] = visual
 	end
@@ -324,6 +328,7 @@ local function assign(mob: ClientMob)
 	v.Index = renderedCount
 	v.Yaw = yaw
 	v.Phase = (mob.Uid * 0.618) % 1
+	v.Animate = false
 	local rigs = pool.Rigs
 	local rig = rigs and rigs[root]
 	if rig then
@@ -365,9 +370,8 @@ local function refreshSelection(focus: Vector3)
 	for i = n + 1, #candidates do
 		candidates[i] = nil
 	end
-	if n > renderCap then
-		table.sort(candidates, byDistance)
-	end
+	-- Her zaman sıralı: kemik animasyonu bütçesi en yakınlara verilir (en fazla ~150 mob, saniyede 5 kez).
+	table.sort(candidates, byDistance)
 
 	table.clear(wanted)
 	for i = 1, math.min(n, renderCap) do
@@ -381,10 +385,22 @@ local function refreshSelection(focus: Vector3)
 		end
 		i -= 1
 	end
+	-- Kalite ayarı çizilen mob sınırını düşürdüyse animasyon bütçesi de aynı oranda düşer.
+	local animBudget = math.floor(MAX_ANIMATED * renderCap / MAX_RENDERED)
+	local animated = 0
 	for k = 1, math.min(n, renderCap) do
 		local mob = candidates[k]
-		if visualsBySlot[mob.Slot] == nil then
+		local visual = visualsBySlot[mob.Slot]
+		if visual == nil then
 			assign(mob)
+			visual = visualsBySlot[mob.Slot]
+		end
+		if visual then
+			local animate = visual.Pool.Rigs ~= nil and animated < animBudget and distanceOf[mob] < ANIM_DISTANCE_SQ
+			if animate then
+				animated += 1
+			end
+			visual.Animate = animate
 		end
 	end
 end
@@ -454,12 +470,12 @@ local function render(frameDt: number)
 				local wave = math.sin((now + visual.Phase) * pool.BobSpeed)
 				y += math.abs(wave) * pool.BobHeight
 				roll = wave * pool.Wobble
-				if rig then
+				if rig and visual.Animate then
 					animateRig(rig, pool, distSq, now)
 				end
 			end
 		end
-		if rig and not near and rig.Walking then
+		if rig and rig.Walking and not (near and visual.Animate) then
 			stopRig(rig)
 		end
 
