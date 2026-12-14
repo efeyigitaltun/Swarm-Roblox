@@ -17,6 +17,7 @@ local Types = require(ReplicatedStorage.Shared.Types)
 local Content = require(ServerScriptService.Server.Core.Content)
 local WeaponBase = require(ServerScriptService.Server.Core.WeaponBase)
 local BossRunner = require(ServerScriptService.Server.Swarm.BossRunner)
+local MobSlow = require(ServerScriptService.Server.Core.MobSlow)
 local MobPool = require(ServerScriptService.Server.Swarm.MobPool)
 local MobReplicator = require(ServerScriptService.Server.Net.MobReplicator)
 local ProjectileReplicator = require(ServerScriptService.Server.Net.ProjectileReplicator)
@@ -392,6 +393,19 @@ local ctx: Types.Context = {
 			ProjectileReplicator.OnSpawn(p.Id, spec.VisualId, spec.Origin, p.DirX, p.DirZ, p.Speed, spec.Range)
 		end
 	end,
+	-- Silah etkileri (itme, yavaşlatma): bosslar ve itilemez moblar (Giant Demon) etkilenmez.
+	PushMob = function(mob, offset)
+		if not mob.Alive or BOSSES[mob.TypeId] or UNITS[mob.TypeId].Unpushable then
+			return
+		end
+		mob.Position = confine(mob.Position + Vector3.new(offset.X, 0, offset.Z))
+	end,
+	SlowMob = function(mob, factor, duration)
+		if not mob.Alive or BOSSES[mob.TypeId] or UNITS[mob.TypeId].Unpushable then
+			return
+		end
+		MobSlow.Apply(mob, factor, duration, runTime)
+	end,
 	SpawnEffect = function(spec)
 		ProjectileReplicator.OnEffect(spec.EffectId, spec.Position, spec.Radius)
 	end,
@@ -569,7 +583,7 @@ local function chase(mob: Types.Mob, moveSpeed: number, dt: number)
 	-- Oyuncunun içine girmesin: Hitbox kenarı oyuncuya değince durur. (Mobların birbirini itmesi F1-3.)
 	local remaining = distance - UNITS[mob.TypeId].HitboxRadius - PLAYER_RADIUS
 	if remaining > 1e-3 then
-		local step = math.min(moveSpeed * dt, remaining) / distance
+		local step = math.min(moveSpeed * MobSlow.Factor(mob, runTime) * dt, remaining) / distance
 		local p = mob.Position
 		mob.Position = Vector3.new(p.X + (targetPos.X - p.X) * step, targetPos.Y, p.Z + (targetPos.Z - p.Z) * step)
 	end

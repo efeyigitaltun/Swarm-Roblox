@@ -5,6 +5,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 
 local Behaviors = require(ServerScriptService.Server.Core.Behaviors)
 local RangedMovement = require(ServerScriptService.Server.Core.RangedMovement)
+local MobSlow = require(ServerScriptService.Server.Core.MobSlow)
 
 return Behaviors.mob({
 	Id = "mob_cannon_demon",
@@ -38,7 +39,7 @@ return Behaviors.mob({
 			return
 		end
 		local dir = flat / distance
-		RangedMovement.Step(mob, dir, distance, params.FireRange, config.MoveSpeed, dt)
+		RangedMovement.Step(mob, dir, distance, params.FireRange, config.MoveSpeed * MobSlow.Factor(mob, now), dt)
 
 		if now >= state.NextShot and distance <= params.FireRange then
 			state.NextShot = now + params.FireInterval

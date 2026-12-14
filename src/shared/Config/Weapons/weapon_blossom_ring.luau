@@ -1,0 +1,32 @@
+--!strict
+-- F2-5 evrimi Blossom Ring: weapon_petal_blades 5. seviyede buna dönüşür. İç içe iki yaprak halkası ters yönlere
+-- sürekli döner (yapraklar ikiye bölünür: OrbitRadius ve SecondOrbitRadius), hiç kapanmaz.
+-- Denge hedefi: Epic evo ~440. Cooldown sadece güncelleme aralığı, Range kullanılmaz.
+-- Evrim tek seviyedir: evrimden sonra seviye almaz, kart havuzundan çıkar (IsEvolution = true, MaxLevel = 1).
+local Types = require(script.Parent.Parent.Parent.Types)
+
+local config: Types.WeaponConfig = {
+	Id = "weapon_blossom_ring",
+	DisplayNameKey = "Weapon.BlossomRing.Name",
+	DescriptionKey = "Weapon.BlossomRing.Desc",
+	ModelName = "BlossomRing",
+	IconAssetId = "rbxassetid://0",
+	IsStarter = false,
+	IsEvolution = true,
+	MaxLevel = 1,
+	Levels = {
+		{
+			Damage = 17,
+			Cooldown = 0.1,
+			Projectiles = 10,
+			Range = 0,
+			Area = 1.5,
+			HitInterval = 0.5,
+			OrbitRadius = 9,
+			SecondOrbitRadius = 5,
+			OrbitSpeed = 0.7,
+		},
+	},
+}
+
+return config

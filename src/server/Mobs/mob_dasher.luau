@@ -4,6 +4,7 @@
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local Behaviors = require(ServerScriptService.Server.Core.Behaviors)
+local MobSlow = require(ServerScriptService.Server.Core.MobSlow)
 
 return Behaviors.mob({
 	Id = "mob_dasher",
@@ -36,7 +37,7 @@ return Behaviors.mob({
 		end
 		mob.TargetUserId = targetPlayer.UserId
 
-		local speed = config.MoveSpeed
+		local speed = config.MoveSpeed * MobSlow.Factor(mob, now)
 		if now < state.DashUntil then
 			speed *= params.DashMultiplier
 		end
