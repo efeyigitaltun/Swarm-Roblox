@@ -2,7 +2,8 @@
 -- F2-4 Sand Tornado: Cooldown sn'de bir Projectiles + ProjectileCount kadar hortum çıkar (eşit açılarla).
 -- Hortumlar Duration sn boyunca oyuncunun çevresinde OrbitRadius yarıçapında OrbitSpeed tur/sn döner ve
 -- oyuncuyu takip eder. Hortumun Area alanındaki (Area statı büyütür) mob Damage alır ve SlowDuration sn
--- Slow oranında yavaşlar. Aynı mob, kaç hortuma değerse değsin, HitInterval sn'de bir vurulur.
+-- Slow oranında yavaşlar. Aynı mob, kaç hortuma değerse değsin, HitInterval sn'de bir vurulur
+-- (saldırı hızı statı bu aralığı da kısaltır).
 -- Hortumlar sunucuda tutulur; istemciye "SandTornado" efekti gider.
 local ServerScriptService = game:GetService("ServerScriptService")
 
@@ -56,7 +57,7 @@ return WeaponBase.define({
 		local orbit = level.OrbitRadius or 7
 		local spin = 2 * math.pi * (level.OrbitSpeed or 0.5) * dt
 		local hitRadius = (level.Area or 5) * (1 + (stats.Area or 0))
-		local interval = level.HitInterval or 0.5
+		local interval = (level.HitInterval or 0.5) / math.max(1 + (stats.AttackSpeed or 0), 0.1)
 		local slowFactor = 1 - (level.Slow or 0)
 		local slowDuration = level.SlowDuration or 1
 		local drawEffect = now >= state.NextEffect
