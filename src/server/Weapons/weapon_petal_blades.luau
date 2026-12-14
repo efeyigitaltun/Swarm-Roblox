@@ -2,6 +2,7 @@
 -- F2-4 Petal Blades: Projectiles + ProjectileCount kadar yaprak bıçak oyuncunun çevresinde sürekli döner
 -- (OrbitRadius yarıçap, OrbitSpeed tur/sn; saldırı hızı statı dönüşü hızlandırır ve HitInterval'ı kısaltır). Yaprağın Area alanına
 -- (Area statı büyütür) giren mob Damage alır; aynı mob, kaç yaprağa değerse değsin, HitInterval sn'de bir vurulur.
+-- Bu modül weapon_blossom_ring tarafından da kullanılır.
 -- Yapraklar sunucuda tutulur; istemciye "PetalBlade" efekti gider.
 local ServerScriptService = game:GetService("ServerScriptService")
 
@@ -41,9 +42,16 @@ return WeaponBase.define({
 		if drawEffect then
 			state.NextEffect = now + EFFECT_EVERY
 		end
+		-- SecondOrbitRadius varsa (evrimi Blossom Ring) yapraklar iki halkaya bölünür; ikinci halka ters döner.
+		local second = level.SecondOrbitRadius
+		local outer = if second then math.ceil(count / 2) else count
 		for p = 0, count - 1 do
-			local angle = state.Angle + 2 * math.pi * p / count
-			local position = origin + Vector3.new(math.cos(angle) * orbit, 0, math.sin(angle) * orbit)
+			local ringCount, index, angle, radius = outer, p, state.Angle, orbit
+			if p >= outer and second then
+				ringCount, index, angle, radius = count - outer, p - outer, -state.Angle, second
+			end
+			angle += 2 * math.pi * index / ringCount
+			local position = origin + Vector3.new(math.cos(angle) * radius, 0, math.sin(angle) * radius)
 			local n = ctx.FindMobsInRadius(position, hitRadius, found)
 			for i = 1, n do
 				local mob = found[i]

@@ -27,4 +27,12 @@ return {
 	["Weapon.SandTornado.Desc"] = "Etrafında dönen, düşmanlara vurup onları yavaşlatan kum hortumları çağırır.",
 	["Weapon.PetalBlades.Name"] = "Çiçek Bıçakları",
 	["Weapon.PetalBlades.Desc"] = "Etrafında sürekli dönen yaprak bıçaklar değdiği düşmanları keser.",
+	["Weapon.Tsunami.Name"] = "Tsunami",
+	["Weapon.Tsunami.Desc"] = "Tüm ekranı süpüren ve düşmanları uzağa iten dev bir dalga gönderir.",
+	["Weapon.PrideAxe.Name"] = "Gurur Baltası",
+	["Weapon.PrideAxe.Desc"] = "Boydan boya patlayan ve yanan bir iz bırakan uzun bir ateş çizgisi atar.",
+	["Weapon.DesertStorm.Name"] = "Çöl Fırtınası",
+	["Weapon.DesertStorm.Desc"] = "Üç dev hortum etrafında hiç durmadan döner, düşmanlara vurup onları çok yavaşlatır.",
+	["Weapon.BlossomRing.Name"] = "Çiçek Halkası",
+	["Weapon.BlossomRing.Desc"] = "İki yaprak bıçak halkası etrafında ters yönlere döner.",
 } :: { [string]: string }

@@ -27,4 +27,12 @@ return {
 	["Weapon.SandTornado.Desc"] = "Summons sand tornadoes that circle around you, hitting and slowing enemies.",
 	["Weapon.PetalBlades.Name"] = "Petal Blades",
 	["Weapon.PetalBlades.Desc"] = "Petal blades constantly spin around you and cut enemies they touch.",
+	["Weapon.Tsunami.Name"] = "Tsunami",
+	["Weapon.Tsunami.Desc"] = "Sends a giant wave that sweeps the whole screen and pushes enemies far away.",
+	["Weapon.PrideAxe.Name"] = "Pride Axe",
+	["Weapon.PrideAxe.Desc"] = "Throws a long line of fire that explodes along its length and leaves a burning trail.",
+	["Weapon.DesertStorm.Name"] = "Desert Storm",
+	["Weapon.DesertStorm.Desc"] = "Three huge tornadoes circle around you forever, hitting and heavily slowing enemies.",
+	["Weapon.BlossomRing.Name"] = "Blossom Ring",
+	["Weapon.BlossomRing.Desc"] = "Two rings of petal blades spin in opposite directions around you.",
 } :: { [string]: string }

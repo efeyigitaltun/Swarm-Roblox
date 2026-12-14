@@ -3,6 +3,7 @@
 -- Dalga yerde ProjectileSpeed ile Range kadar ilerler; ön cephesi Width genişliğindedir (Area statı büyütür).
 -- Cepheye değen her mob bu dalgadan bir kez Damage alır ve dalga yönünde Knockback kadar itilir.
 -- Projectiles + ProjectileCount kadar dalga eşit açılarla çıkar (2 = ileri + geri).
+-- Bu modül evrimi weapon_tsunami tarafından da kullanılır (tek, çok geniş dalga).
 -- Dalgalar çıktıkları yerden ilerler, oyuncuyu takip etmez. Sunucuda tutulur, istemciye "AquaWave" efekti gider.
 local ServerScriptService = game:GetService("ServerScriptService")
 

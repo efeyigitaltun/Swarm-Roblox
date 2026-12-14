@@ -2,7 +2,8 @@
 -- F2-4 Sand Tornado: Cooldown sn'de bir Projectiles + ProjectileCount kadar hortum çıkar (eşit açılarla).
 -- Hortumlar Duration sn boyunca oyuncunun çevresinde OrbitRadius yarıçapında OrbitSpeed tur/sn döner ve
 -- oyuncuyu takip eder. Hortumun Area alanındaki (Area statı büyütür) mob Damage alır ve SlowDuration sn
--- Slow oranında yavaşlar. Aynı mob, kaç hortuma değerse değsin, HitInterval sn'de bir vurulur
+-- Slow oranında yavaşlar. Permanent ise (evrimi Desert Storm) hortumlar hiç kaybolmaz, Cooldown kullanılmaz.
+-- Bu modül weapon_desert_storm tarafından da kullanılır. Aynı mob, kaç hortuma değerse değsin, HitInterval sn'de bir vurulur
 -- (saldırı hızı statı bu aralığı da kısaltır).
 -- Hortumlar sunucuda tutulur; istemciye "SandTornado" efekti gider.
 local ServerScriptService = game:GetService("ServerScriptService")
@@ -42,7 +43,18 @@ return WeaponBase.define({
 		state.LastUpdate = now
 		local tornadoes = state.Tornadoes
 
-		if now >= state.NextCast then
+		if level.Permanent then
+			-- Evrim Desert Storm: hortumlar hiç kaybolmaz; sayı değişince (ya da evrimden kalan süreli
+			-- hortumlar varsa) eşit açılarla yeniden dizilir.
+			local count = level.Projectiles + (stats.ProjectileCount or 0)
+			if #tornadoes ~= count or (tornadoes[1] and tornadoes[1].Until ~= math.huge) then
+				local base = if tornadoes[1] then tornadoes[1].Angle else 0
+				table.clear(tornadoes)
+				for i = 0, count - 1 do
+					table.insert(tornadoes, { Angle = base + 2 * math.pi * i / count, Until = math.huge })
+				end
+			end
+		elseif now >= state.NextCast then
 			local count = level.Projectiles + (stats.ProjectileCount or 0)
 			local base = rng:NextNumber() * 2 * math.pi
 			for i = 0, count - 1 do

@@ -2,6 +2,8 @@
 -- F2-4 Sun Axe: Cooldown dolunca oyuncunun baktığı yöne Range uzunluğunda, Width genişliğinde ateş çizgisi atar
 -- (Area statı ikisini de büyütür). Çizgideki moblar anında Damage alır. Çizgi Duration sn yanar: HitInterval
 -- sn'de bir içindeki moblara BurnDamage verir. Çizgide mob yoksa atmaz (bekleme başlamaz), Katana gibi.
+-- Delay varsa (evrimi Pride Axe): çizgi önce yere düşer, Delay sn sonra boydan boya patlar (Damage, "FireBurst"
+-- efekti), yanma patlamadan sonra başlar. Bu modül weapon_pride_axe tarafından da kullanılır.
 -- Yanan izler sunucuda tutulur; istemciye çizgi boyunca birkaç "FireTrail" efekti gider.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
@@ -12,7 +14,15 @@ local WeaponBase = require(ServerScriptService.Server.Core.WeaponBase)
 local EFFECT_EVERY = 0.25 -- iz görselinin yenilenme aralığı (sn; istemcide efekt 0.35 sn yaşar)
 local EFFECT_SPACING = 4 -- çizgi boyunca efekt halkaları arası (stud)
 
-type Zone = { Start: Vector3, Dir: Vector3, Length: number, HalfWidth: number, Until: number, NextTick: number }
+type Zone = {
+	Start: Vector3,
+	Dir: Vector3,
+	Length: number,
+	HalfWidth: number,
+	Until: number,
+	NextTick: number,
+	ExplodeAt: number?, -- Delay'li atışta (Pride Axe) çizginin patlayacağı an; patlayınca nil
+}
 type State = { Zones: { Zone }, NextCast: number, NextEffect: number }
 
 local states: { [any]: State } = setmetatable({}, { __mode = "k" }) :: any
@@ -46,13 +56,13 @@ local function damageLine(ctx: Types.Context, zone: Zone, damage: number, source
 	end
 end
 
-local function drawLine(ctx: Types.Context, zone: Zone)
+local function drawLine(ctx: Types.Context, zone: Zone, effectId: string?)
 	local segments = math.max(math.ceil(zone.Length / EFFECT_SPACING), 1)
 	local step = zone.Length / segments
 	local radius = math.max(zone.HalfWidth, step / 2)
 	for k = 0, segments - 1 do
 		ctx.SpawnEffect({
-			EffectId = "FireTrail",
+			EffectId = effectId or "FireTrail",
 			Position = zone.Start + zone.Dir * ((k + 0.5) * step),
 			Radius = radius,
 		})
@@ -83,13 +93,22 @@ return WeaponBase.define({
 				Dir = facing,
 				Length = level.Range * area,
 				HalfWidth = (level.Width or 3) * area / 2,
-				Until = now + (level.Duration or 2),
-				NextTick = now + interval,
+				Until = 0,
+				NextTick = 0,
 			}
+			local delay = level.Delay or 0
+			local start = now + delay
+			zone.Until = start + (level.Duration or 2)
+			zone.NextTick = start + interval
+			if delay > 0 then
+				zone.ExplodeAt = start
+			end
 			local n = collect(ctx, zone.Start, zone.Dir, zone.Length, zone.HalfWidth)
 			if n > 0 then
 				for i = 1, n do
-					ctx.DealDamage(inLine[i], level.Damage, weapon.Source)
+					if zone.ExplodeAt == nil then
+						ctx.DealDamage(inLine[i], level.Damage, weapon.Source)
+					end
 					inLine[i] = nil
 				end
 				table.insert(zones, zone)
@@ -105,6 +124,12 @@ return WeaponBase.define({
 		local burn = level.BurnDamage or 0
 		for z = #zones, 1, -1 do
 			local zone = zones[z]
+			local explodeAt = zone.ExplodeAt
+			if explodeAt ~= nil and now >= explodeAt then
+				zone.ExplodeAt = nil
+				damageLine(ctx, zone, level.Damage, weapon.Source)
+				drawLine(ctx, zone, "FireBurst")
+			end
 			while now >= zone.NextTick and zone.NextTick <= zone.Until + 1e-3 do
 				zone.NextTick += interval
 				if burn > 0 then

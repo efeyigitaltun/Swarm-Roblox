@@ -82,6 +82,7 @@ local config: Types.WeaponConfig = {
 			OrbitSpeed = 0.5,
 		},
 	},
+	EvolvesInto = "weapon_desert_storm",
 }
 
 return config

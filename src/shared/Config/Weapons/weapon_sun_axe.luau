@@ -66,6 +66,7 @@ local config: Types.WeaponConfig = {
 			HitInterval = 0.5,
 		},
 	},
+	EvolvesInto = "weapon_pride_axe",
 }
 
 return config

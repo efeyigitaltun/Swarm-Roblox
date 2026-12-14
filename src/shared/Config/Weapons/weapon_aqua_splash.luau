@@ -21,6 +21,7 @@ local config: Types.WeaponConfig = {
 		{ Damage = 14, Cooldown = 2.2, Projectiles = 2, Range = 20, Width = 6, Knockback = 5, ProjectileSpeed = 30 },
 		{ Damage = 17, Cooldown = 2.2, Projectiles = 2, Range = 20, Width = 7, Knockback = 8, ProjectileSpeed = 30 },
 	},
+	EvolvesInto = "weapon_tsunami",
 }
 
 return config

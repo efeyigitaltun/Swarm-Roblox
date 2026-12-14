@@ -66,6 +66,7 @@ local config: Types.WeaponConfig = {
 			OrbitSpeed = 0.7,
 		},
 	},
+	EvolvesInto = "weapon_blossom_ring",
 }
 
 return config

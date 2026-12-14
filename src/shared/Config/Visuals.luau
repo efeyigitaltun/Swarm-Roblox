@@ -25,6 +25,7 @@ local visuals: Types.VisualSettings = {
 		"FireTrail", -- Sun Axe çizgisi ve yanan izi (çizgi boyunca birkaç halka; Radius = yarım genişlik)
 		"SandTornado", -- Sand Tornado hortumu (Position = hortum, Radius = vuruş alanı)
 		"PetalBlade", -- Petal Blades yaprağı (Position = yaprak, Radius = vuruş alanı)
+		"FireBurst", -- Pride Axe çizgisinin patlaması (çizgi boyunca birkaç halka)
 	},
 }
 

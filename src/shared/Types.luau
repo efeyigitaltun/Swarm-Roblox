@@ -76,6 +76,9 @@ export type WeaponLevel = {
 	SlowDuration: number?, -- yavaşlatmanın süresi (sn)
 	OrbitRadius: number?, -- oyuncu çevresinde dönen parçaların yörünge yarıçapı (stud)
 	OrbitSpeed: number?, -- yörünge hızı (tur/sn)
+	SecondOrbitRadius: number?, -- varsa parçalar iki halkaya bölünür, ikinci halka bu yarıçapta ters döner
+	Delay: number?, -- vuruşun yere düştükten kaç sn sonra patladığı
+	Permanent: boolean?, -- parçalar hiç kaybolmaz (Cooldown kullanılmaz)
 }
 
 export type WeaponConfig = {
