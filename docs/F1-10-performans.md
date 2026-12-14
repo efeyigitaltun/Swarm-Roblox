@@ -73,3 +73,22 @@ Notlar:
 - Sunucu tick'i haritadan bağımsız (moblar fizik kullanmaz); fark istemcinin çizim ve bellek yükünde.
 - EndlessKeep 12 bin parça: mobilde en büyük risk. Kişi 3: uzaktaki dekoru (Environment) birleştirip MeshPart'a çevirmek ya da `Model.LevelOfDetail` / StreamingEnabled ile hafifletmek önerilir. Arena duvarlı ise `MobSpawn` noktaları eklenmeli (yoksa moblar oyuncunun etrafındaki halkada, duvar dışında da doğabilir).
 - 2. haritanın gerçek modeli gelince ve kapı testinde (4 oyuncu, orta seviye Android) tablo yeniden doldurulur.
+
+## 6. Kemik animasyonlu örümcekler (2026-12-14)
+
+Studio (PC, 1 oyuncu, EndlessKeep), `TinySpider` ve `BloatedSpider` modelleri (PR 95) ile:
+
+| Kalem | Ölçülen |
+| --- | --- |
+| Mesh | TinySpider 3.154 üçgen, 41 kemik; BloatedSpider 3.034 üçgen, 23 kemik |
+| Doku | ikisinde de SurfaceAppearance, 4 harita (Color, Normal, Roughness, Metalness), hepsi 512x512 |
+| Üçgen (Opaque) | harita ~145 bin; 114 örümcek çizilince ~524 bin (örümcek başına ~3,3 bin, uzakta da azalmıyor) |
+| Animasyon | önce 40 stud içindeki her örümcek (120'ye kadar) Walk oynatıyordu; PR 95 testinde 40 animasyonlu örümcek ~33 → 31,5 FPS |
+| Efektler (4 yeni evo birlikte) | aynı anda en fazla ~25 efekt diski (PetalBlade 10, FireTrail 10, SandTornado 3, AquaWave 1); ağ ve çizim payı küçük |
+
+Değişiklik: kemik animasyonu sadece en yakın `MaxAnimatedMobs` (16) mobda ve `AnimationDistance` (30) içinde oynar; kalite ayarı çizilen mob sınırını düşürünce bu sınır da aynı oranda düşer. Ölçüm: 120 örümcek 30 stud içindeyken animasyonlu model 120 → 16.
+
+Asset tarafı (Kişi 3), mobil için en büyük kazanç:
+- Sürü mobu ekranda küçük: TinySpider ~800–1.000 üçgen, BloatedSpider ~1.200–1.500 üçgen hedefi (şu an ~3.100).
+- TinySpider'daki fazla kemikler (`bone_31`–`bone_38` gibi) temizlenip ~20 kemiğe inilmeli.
+- Sürü mobunda PBR gereksiz: Metalness ve Roughness haritaları çıkarılmalı, Color + Normal 256x256 yeterli (ya da SurfaceAppearance yerine sadece MeshPart dokusu).
