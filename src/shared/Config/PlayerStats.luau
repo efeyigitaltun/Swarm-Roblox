@@ -14,7 +14,7 @@ local base: Types.Stats = {
 	Luck = 0,
 	ProjectileCount = 0,
 	Area = 0,
-	HealthRegen = 0, -- can/sn
+	HealthRegen = 1 / 3, -- can/sn: kartsız taban yenileme, 3 sn'de 1 can (Ekin). Kart seçiminde durur.
 	XpGain = 0, -- 0.06 = +%6 XP
 }
 

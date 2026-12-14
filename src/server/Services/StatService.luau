@@ -46,7 +46,13 @@ local function applyToCharacter(player: Player, stats: Types.Stats)
 		humanoid.MaxHealth = maxHealth
 		humanoid.Health = math.clamp(maxHealth * ratio, if humanoid.Health > 0 then 1 else 0, maxHealth)
 	end
-	humanoid.WalkSpeed = Config.StatRules.BaseWalkSpeed * (1 + (stats.MoveSpeed or 0))
+	-- Sersemletilmiş oyuncu (SwarmService StunPlayer) süre bitene kadar durur; hızı orada geri verilir.
+	local stunnedUntil = character:GetAttribute("StunnedUntil")
+	if type(stunnedUntil) == "number" and os.clock() < stunnedUntil then
+		humanoid.WalkSpeed = 0
+	else
+		humanoid.WalkSpeed = Config.StatRules.BaseWalkSpeed * (1 + (stats.MoveSpeed or 0))
+	end
 end
 
 local function recompute(player: Player, entry: PlayerStats)
@@ -139,7 +145,7 @@ function StatService:Start()
 		watch(player)
 	end
 
-	-- HealthRegen (pasif kart Regen): run sürerken saniyede bu kadar can yeniler; ölü karakter yenilenmez.
+	-- HealthRegen (taban + pasif kart Regen): run sürerken saniyede bu kadar can yeniler; ölü karakter yenilenmez.
 	local regenElapsed = 0
 	RunService.Heartbeat:Connect(function(dt)
 		regenElapsed += dt

@@ -366,6 +366,26 @@ local ctx: Types.Context = {
 		local timeScale = if Config.Mobs[source.SourceId] then timeDamageScale() else 1
 		humanoid:TakeDamage(baseDamage * difficultyDamage * endlessDamage * timeScale * (1 - reduction))
 	end,
+	StunPlayer = function(player, duration)
+		local character = player.Character
+		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+		if character == nil or humanoid == nil or humanoid.Health <= 0 then
+			return
+		end
+		local shieldEnd = shieldUntil[player]
+		if shieldEnd and os.clock() < shieldEnd then
+			return -- kalkanlı (yeni doğmuş / dirilmiş) oyuncu sersemlemez
+		end
+		-- Sersemletme: karakter durur; StatService bu süre bitmeden hızı geri vermez (StunnedUntil).
+		local untilTime = os.clock() + duration
+		character:SetAttribute("StunnedUntil", math.max(character:GetAttribute("StunnedUntil") or 0, untilTime))
+		humanoid.WalkSpeed = 0
+		task.delay(duration, function()
+			if character.Parent and humanoid.Parent and os.clock() >= (character:GetAttribute("StunnedUntil") or 0) then
+				humanoid.WalkSpeed = Config.StatRules.BaseWalkSpeed * (1 + (getStats(player).MoveSpeed or 0))
+			end
+		end)
+	end,
 	SpawnProjectile = function(spec, source)
 		local p = projectiles:Spawn(spec, source)
 		if p then
