@@ -5,6 +5,7 @@
 --     kendisi ilerletir. Delme hakkı dolup erken biten mermi için sunucu "bitti" gönderir.
 --   * Efekt: yer tutucu, yerde genişleyip solan bir disk.
 --   * Tüm modeller Init'te havuza alınır; oyun sırasında Instance yaratılmaz.
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
@@ -48,13 +49,42 @@ type Effect = {
 
 -- Görsel sabitler (denge değil).
 local PARK = CFrame.new(0, 5100, 0)
-local ROOT_HEIGHT = 3 -- sunucudaki Y oyuncu kök parçası yüksekliği; efekt diski yere iner
+local ROOT_HEIGHT = 3 -- sunucudaki Y oyuncu kök parçası yüksekliği; zemin bulunamazsa efekt diski bu kadar iner
+local GROUND_RAY_UP = 2 -- zemin ışını efekt noktasının bu kadar üstünden başlar (stud)
+local GROUND_RAY_DOWN = 12
+local GROUND_LIFT = 0.1 -- efekt diski zeminin bu kadar üstünde çizilir
 local EFFECT_DURATION = 0.35
 local EFFECT_POOL_SIZE = 12
 local DEFAULT_POOL_SIZE = 40 -- Visuals listesinde olmayan ad için
 local FLAT = CFrame.Angles(0, 0, math.pi / 2) -- silindiri yere yatır
 
 local MAX_SHOTS = Config.Swarm.MaxProjectiles
+
+-- Yer efektleri gerçek zemine konur: karakter boyu (kök yüksekliği) değişince disk zeminin altında
+-- kalmasın. Havuz parçaları ve mob modelleri CanQuery kapalı; karakterler filtrede.
+local groundParams = RaycastParams.new()
+groundParams.FilterType = Enum.RaycastFilterType.Exclude
+groundParams.RespectCanCollide = true
+groundParams.IgnoreWater = true
+
+local function refreshGroundFilter()
+	local list: { Instance } = {}
+	for _, player in Players:GetPlayers() do
+		if player.Character then
+			table.insert(list, player.Character)
+		end
+	end
+	groundParams.FilterDescendantsInstances = list
+end
+
+local function effectGroundY(x: number, y: number, z: number): number
+	local hit = workspace:Raycast(
+		Vector3.new(x, y + GROUND_RAY_UP, z),
+		Vector3.new(0, -(GROUND_RAY_UP + GROUND_RAY_DOWN), 0),
+		groundParams
+	)
+	return if hit then hit.Position.Y + GROUND_LIFT else y - ROOT_HEIGHT + GROUND_LIFT
+end
 
 local ProjectileRenderer = {
 	Name = "ProjectileRenderer",
@@ -224,7 +254,7 @@ local handlers: ProjectileProtocol.Handlers = {
 		effectCount += 1
 		local rec = e :: Effect
 		rec.Index, rec.Root, rec.Pool = effectCount, root, pool
-		rec.Position = Vector3.new(x, y - ROOT_HEIGHT + 0.1, z)
+		rec.Position = Vector3.new(x, effectGroundY(x, y, z), z)
 		rec.Radius, rec.Start = radius, simTime
 		effects[effectCount] = rec
 	end,
@@ -332,6 +362,21 @@ function ProjectileRenderer:Init()
 	end
 	folder.Parent = workspace
 	TelegraphRenderer.Init(folder)
+
+	local function watch(player: Player)
+		player.CharacterAdded:Connect(refreshGroundFilter)
+		player.CharacterRemoving:Connect(function()
+			task.defer(refreshGroundFilter)
+		end)
+	end
+	for _, player in Players:GetPlayers() do
+		watch(player)
+	end
+	Players.PlayerAdded:Connect(watch)
+	Players.PlayerRemoving:Connect(function()
+		task.defer(refreshGroundFilter)
+	end)
+	refreshGroundFilter()
 
 	Remotes.ProjectileEvents.OnClientEvent:Connect(function(packet: buffer)
 		if typeof(packet) ~= "buffer" then
