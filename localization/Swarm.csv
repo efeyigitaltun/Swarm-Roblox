@@ -51,16 +51,36 @@ Passive.CritDamage.Desc,Critical hits deal more damage.,,,Kritik vuruşlar daha 
 Passive.CritDamage.Name,Crit Damage,,,Kritik Hasarı
 Passive.Damage.Desc,Increases all damage.,,,Tüm hasarı artırır.
 Passive.Damage.Name,Damage,,,Hasar
+Passive.Evasion.Desc,Gives a chance to avoid incoming damage completely.,,,Gelen hasardan tamamen kaçma şansı verir.
+Passive.Evasion.Name,Evasion,,,Kaçınma
+Passive.Expanse.Desc,Increases the area of your weapons.,,,Silahlarının alanını büyütür.
+Passive.Expanse.Name,Expanse,,,Genişlik
+Passive.Fortune.Desc,Rarer cards appear more often.,,,Nadir kartlar daha sık çıkar.
+Passive.Fortune.Name,Fortune,,,Talih
+Passive.GiantSlayer.Desc,Increases your damage against bosses.,,,Bosslara verdiğin hasarı artırır.
+Passive.GiantSlayer.Name,Giant Slayer,,,Dev Avcısı
+Passive.Greed.Desc,Increases the gold you earn at the end of a run.,,,Run sonunda kazandığın altını artırır.
+Passive.Greed.Name,Greed,,,Açgözlülük
 Passive.MaxHp.Desc,Increases maximum health.,,,Azami canı artırır.
 Passive.MaxHp.Name,Max HP,,,Azami Can
 Passive.MoveSpeed.Desc,Increases movement speed.,,,Hareket hızını artırır.
 Passive.MoveSpeed.Name,Move Speed,,,Hareket Hızı
+Passive.Multishot.Desc,Adds one more projectile to your weapons.,,,Silahlarına bir mermi daha ekler.
+Passive.Multishot.Name,Multishot,,,Çoklu Atış
 Passive.PickupRange.Desc,Collect XP orbs from farther away.,,,XP kürelerini daha uzaktan toplar.
 Passive.PickupRange.Name,Pickup Range,,,Toplama Menzili
 Passive.Regen.Desc,Regenerates health every second.,,,Her saniye can yeniler.
 Passive.Regen.Name,Regen,,,Yenilenme
+Passive.Ricochet.Desc,Your projectiles bounce to another enemy after hitting.,,,Mermilerin çarptıktan sonra başka bir düşmana seker.
+Passive.Ricochet.Name,Ricochet,,,Sekme
 Passive.SwiftFeet.Desc,Increases movement and attack speed.,,,Hareket ve saldırı hızını artırır.
 Passive.SwiftFeet.Name,Swift Feet,,,Çevik Ayaklar
+Passive.Thorns.Desc,Nearby enemies take a part of the damage you receive.,,,Yakındaki düşmanlar aldığın hasarın bir kısmını alır.
+Passive.Thorns.Name,Thorns,,,Diken
+Passive.Triumviratus.Desc,"Increases attack speed, damage and critical damage.",,,"Saldırı hızını, hasarı ve kritik hasarı artırır."
+Passive.Triumviratus.Name,Triumviratus,,,Triumvirlik
+Passive.Vampirism.Desc,Heals you for a part of the damage you deal.,,,Verdiğin hasarın bir kısmı kadar iyileşirsin.
+Passive.Vampirism.Name,Vampirism,,,Vampirlik
 Passive.XpGain.Desc,Gain more experience from orbs.,,,Kürelerden daha çok deneyim kazanırsın.
 Passive.XpGain.Name,XP Gain,,,XP Kazancı
 Quest.Kills,Defeat {0} enemies,,,{0} düşman yen
@@ -100,10 +120,16 @@ Soul.CrowNinja.Desc,Fast and precise. Ability: a storm of feathers around you.,,
 Soul.CrowNinja.Name,Crow Ninja,,,Karga Ninja
 Stat.Area,Area,,,Alan
 Stat.AttackSpeed,Attack speed,,,Saldırı hızı
+Stat.BossDamage,Boss Damage,,,Boss Hasarı
+Stat.Bounces,Bounces,,,Sekme
 Stat.CritChance,Crit chance,,,Kritik şansı
 Stat.CritDamage,Crit damage,,,Kritik hasarı
 Stat.Damage,Damage,,,Hasar
 Stat.DamageReduction,Damage reduction,,,Hasar azaltma
+Stat.DamageReflect,Damage Reflect,,,Hasar Yansıtma
+Stat.DodgeChance,Dodge,,,Kaçınma
+Stat.GoldGain,Gold Gain,,,Altın Kazancı
+Stat.LifeSteal,Life Steal,,,Can Çalma
 Stat.Luck,Luck,,,Şans
 Stat.MaxHealth,Health,,,Can
 Stat.MoveSpeed,Move speed,,,Hareket hızı

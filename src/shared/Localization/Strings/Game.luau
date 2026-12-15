@@ -29,6 +29,12 @@ return {
 	["Stat.Luck"] = "Luck",
 	["Stat.ProjectileCount"] = "Projectiles",
 	["Stat.Area"] = "Area",
+	["Stat.LifeSteal"] = "Life Steal",
+	["Stat.DodgeChance"] = "Dodge",
+	["Stat.DamageReflect"] = "Damage Reflect",
+	["Stat.BossDamage"] = "Boss Damage",
+	["Stat.Bounces"] = "Bounces",
+	["Stat.GoldGain"] = "Gold Gain",
 	-- Ekipman yuvaları
 	["Slot.Head"] = "Head",
 	["Slot.Body"] = "Body",

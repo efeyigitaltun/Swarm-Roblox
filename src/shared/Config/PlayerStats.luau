@@ -16,6 +16,12 @@ local base: Types.Stats = {
 	Area = 0,
 	HealthRegen = 1 / 3, -- can/sn: kartsız taban yenileme, 3 sn'de 1 can (Ekin). Kart seçiminde durur.
 	XpGain = 0, -- 0.06 = +%6 XP
+	LifeSteal = 0,
+	DodgeChance = 0,
+	DamageReflect = 0,
+	BossDamage = 0,
+	Bounces = 0,
+	GoldGain = 0,
 }
 
 return table.freeze(base)

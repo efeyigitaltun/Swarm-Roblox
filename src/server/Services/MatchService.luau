@@ -632,7 +632,9 @@ local function grantRewards(
 )
 	-- VIP Game Pass'i run altınına oran ekler (ShopService "PassGoldBonus" niteliği).
 	local passBonus = tonumber(player:GetAttribute("PassGoldBonus")) or 0
-	local gold = math.floor((rewards.Gold or 0) * multiplier * difficulty.Gold * (1 + passBonus) + 0.5)
+	-- GoldGain statı (pasif kart): run sonu altınına oran ekler.
+	local goldGain = math.max(SwarmService.Context.GetStats(player).GoldGain or 0, 0)
+	local gold = math.floor((rewards.Gold or 0) * multiplier * difficulty.Gold * (1 + passBonus) * (1 + goldGain) + 0.5)
 	local chestCount = Chests.Count((rewards.Chests or 0) * multiplier, difficulty.Chests)
 	local chests: { [string]: number } = {}
 	for _ = 1, chestCount do

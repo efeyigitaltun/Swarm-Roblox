@@ -23,6 +23,12 @@ export type StatName =
 	| "Area"
 	| "HealthRegen" -- saniyede yenilenen can
 	| "XpGain" -- toplanan XP çarpanı bonusu: 0.06 = +%6
+	| "LifeSteal" -- verilen hasarın bu oranı kadar iyileşme (saniyelik sınır StatRules.LifeStealPerSecond)
+	| "DodgeChance" -- gelen hasarı tamamen boşa çıkarma ihtimali
+	| "DamageReflect" -- alınan hasarın bu katı yakındaki düşmanlara yansır (yarıçap StatRules.ReflectRadius)
+	| "BossDamage" -- bosslara ek hasar: 0.1 = +%10
+	| "Bounces" -- mermili silahların mermisine ek sekme hakkı (tam sayı)
+	| "GoldGain" -- run sonu altına ek: 0.08 = +%8
 
 -- Stat bonusu tablosu: { Damage = 0.1 } = +%10 hasar. Bonuslar toplanır.
 export type StatBonuses = { [StatName]: number }
@@ -40,6 +46,11 @@ export type StatRules = {
 	-- Stat'ın inebileceği en düşük değer (negatif bonuslar için). Listede olmayanın tabanı yok.
 	Floors: { [StatName]: number },
 	BaseWalkSpeed: number, -- MoveSpeed 0'dayken karakter hızı (stud/sn); MoveSpeed 0.1 = +%10
+	-- Tam sayı statlar: pasif kartta nadirlik çarpanı uygulanmaz (ProjectileCount, Bounces).
+	IntegerStats: { [StatName]: boolean },
+	LifeStealPerSecond: number, -- LifeSteal statının saniyedeki iyileşme sınırı (can)
+	ReflectRadius: number, -- DamageReflect'in vurduğu yarıçap (stud)
+	BounceRange: number, -- Bounces statıyla eklenen sekmenin hedef arama yarıçapı (silah kendi vermediyse)
 }
 
 ------------------------------------------------------------------------
