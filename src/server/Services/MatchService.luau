@@ -131,7 +131,11 @@ end
 -- niteliği; sadece gösterim.
 local function publishRunGold(player: Player)
 	local multiplier = if endless then endlessMultiplier() else 1
-	player:SetAttribute("RunGold", math.floor(ledger:Get(player, "Gold") * multiplier * difficulty.Gold + 0.5))
+	local goldGain = math.max(SwarmService.Context.GetStats(player).GoldGain or 0, 0)
+	player:SetAttribute(
+		"RunGold",
+		math.floor(ledger:Get(player, "Gold") * multiplier * difficulty.Gold * (1 + goldGain) + 0.5)
+	)
 end
 
 local function expectedFrom(player: Player): number
@@ -621,6 +625,9 @@ type RunResult = "Victory" | "Defeat" | "Complete" | "Escaped" | "Fallen"
 
 -- Bir oyuncunun run ödülünü profile yazar ve sonuç ekranını gönderir. rewards: defterdeki ham
 -- miktarlar (Gold, Chests puanı); multiplier: Endless Night çarpanı (normal run'da 1).
+-- endRun'da StopRun'dan önce okunan GoldGain (oyuncu başına), grantRewards tüketir.
+local goldGainAtEnd: { [Player]: number } = {}
+
 local function grantRewards(
 	player: Player,
 	result: RunResult,
@@ -632,7 +639,11 @@ local function grantRewards(
 )
 	-- VIP Game Pass'i run altınına oran ekler (ShopService "PassGoldBonus" niteliği).
 	local passBonus = tonumber(player:GetAttribute("PassGoldBonus")) or 0
-	local gold = math.floor((rewards.Gold or 0) * multiplier * difficulty.Gold * (1 + passBonus) + 0.5)
+	-- GoldGain statı (pasif kart): run sonu altınına oran ekler.
+	-- Run bitince kart statları silinir; endRun bonusu StopRun'dan önce saklar.
+	local goldGain = math.max(goldGainAtEnd[player] or SwarmService.Context.GetStats(player).GoldGain or 0, 0)
+	goldGainAtEnd[player] = nil
+	local gold = math.floor((rewards.Gold or 0) * multiplier * difficulty.Gold * (1 + passBonus) * (1 + goldGain) + 0.5)
 	local chestCount = Chests.Count((rewards.Chests or 0) * multiplier, difficulty.Chests)
 	local chests: { [string]: number } = {}
 	for _ = 1, chestCount do
@@ -744,6 +755,10 @@ local function endRun(result: "Victory" | "Defeat" | "Complete")
 	ended = true
 	local time = SwarmService:GetRunTime()
 	local level = currentLevel()
+	-- GoldGain kart statıdır ve StopRun kart statlarını siler: ödülden önce sakla.
+	for _, player in Players:GetPlayers() do
+		goldGainAtEnd[player] = SwarmService.Context.GetStats(player).GoldGain or 0
+	end
 	SwarmService:StopRun()
 	print(`[Match] Run bitti: {result}, {math.floor(time)} sn, {kills} öldürme`)
 

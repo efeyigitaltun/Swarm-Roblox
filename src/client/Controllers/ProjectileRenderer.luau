@@ -55,6 +55,9 @@ local GROUND_RAY_DOWN = 12
 local GROUND_LIFT = 0.1 -- efekt diski zeminin bu kadar üstünde çizilir
 local EFFECT_DURATION = 0.35
 local EFFECT_POOL_SIZE = 12
+-- Aynı anda çok kopyası ekranda duran efektler için daha büyük havuz. PetalBlade: yaprak başına ~2-3 kopya
+-- (0.15 sn'de bir yeniden çizilir, 0.35 sn yaşar); 12 yapraklı Blossom + Multishot ~36 kopya ister.
+local EFFECT_POOL_SIZES: { [string]: number } = { PetalBlade = 48 }
 local DEFAULT_POOL_SIZE = 40 -- Visuals listesinde olmayan ad için
 local FLAT = CFrame.Angles(0, 0, math.pi / 2) -- silindiri yere yatır
 
@@ -358,7 +361,8 @@ function ProjectileRenderer:Init()
 	end
 	effectPools[0] = buildPool(folder, "Effects", "Default", EFFECT_POOL_SIZE, effectPlaceholder)
 	for index, name in Config.Visuals.Effects do
-		effectPools[index] = buildPool(folder, "Effects", name, EFFECT_POOL_SIZE, effectPlaceholder)
+		local size = EFFECT_POOL_SIZES[name] or EFFECT_POOL_SIZE
+		effectPools[index] = buildPool(folder, "Effects", name, size, effectPlaceholder)
 	end
 	folder.Parent = workspace
 	TelegraphRenderer.Init(folder)

@@ -6,7 +6,7 @@ local Types = require(script.Parent.Parent.Types)
 local StatText = {}
 
 -- Düz sayı olarak gösterilen statlar (diğerleri oran: 0.03 = %3).
-StatText.FLAT_STATS = table.freeze({ MaxHealth = true, PickupRange = true, ProjectileCount = true })
+StatText.FLAT_STATS = table.freeze({ MaxHealth = true, PickupRange = true, ProjectileCount = true, Bounces = true })
 
 function StatText.Format(bonuses: Types.StatBonuses): string
 	local stats = {}

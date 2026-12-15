@@ -1,7 +1,8 @@
 --!strict
 -- F2-4 Petal Blades: Projectiles + ProjectileCount kadar yaprak bıçak oyuncunun çevresinde sürekli döner
 -- (OrbitRadius yarıçap, OrbitSpeed tur/sn; saldırı hızı statı dönüşü hızlandırır ve HitInterval'ı kısaltır). Yaprağın Area alanına
--- (Area statı büyütür) giren mob Damage alır; aynı mob, kaç yaprağa değerse değsin, HitInterval sn'de bir vurulur.
+-- (Area statı büyütür) giren mob Damage alır; aynı mob, kaç yaprağa değerse değsin, HitInterval sn'de bir vurulur
+-- (Multishot'tan gelen ekstra yapraklar hasarı toplam yaprak / Projectiles oranında artırır).
 -- Bu modül weapon_blossom_ring tarafından da kullanılır.
 -- Yapraklar sunucuda tutulur; istemciye "PetalBlade" efekti gider.
 local ServerScriptService = game:GetService("ServerScriptService")
@@ -34,34 +35,43 @@ return WeaponBase.define({
 
 		local attackSpeed = math.max(1 + (stats.AttackSpeed or 0), 0.1)
 		state.Angle = (state.Angle + 2 * math.pi * (level.OrbitSpeed or 0.5) * attackSpeed * dt) % (2 * math.pi)
-		local count = level.Projectiles + (stats.ProjectileCount or 0)
+		local base = math.max(level.Projectiles, 1)
+		local count = base + math.floor(stats.ProjectileCount or 0)
 		local orbit = level.OrbitRadius or 6
-		local hitRadius = (level.Area or 1.5) * (1 + (stats.Area or 0))
+		local hitRadius = (level.Area or 2) * (1 + (stats.Area or 0))
 		local interval = (level.HitInterval or 0.5) / attackSpeed
+		-- Multishot (ProjectileCount) ile gelen ekstra yapraklar hasarı oranla artırır (7 yaprak + 2 → ×9/7).
+		-- Vuruşlar temel yaprak sayısının dizilimiyle hesaplanır, böylece kazanç saldırı hızından bağımsız
+		-- kalır; ekstra yapraklar ekranda görünür.
+		local damage = level.Damage * count / base
 		local drawEffect = now >= state.NextEffect
 		if drawEffect then
 			state.NextEffect = now + EFFECT_EVERY
 		end
 		-- SecondOrbitRadius varsa (evrimi Blossom Ring) yapraklar iki halkaya bölünür; ikinci halka ters döner.
 		local second = level.SecondOrbitRadius
-		local outer = if second then math.ceil(count / 2) else count
-		for p = 0, count - 1 do
-			local ringCount, index, angle, radius = outer, p, state.Angle, orbit
-			if p >= outer and second then
-				ringCount, index, angle, radius = count - outer, p - outer, -state.Angle, second
+		local function petalPosition(slot: number, total: number): Vector3
+			local outer = if second then math.ceil(total / 2) else total
+			local ringCount, index, angle, radius = outer, slot, state.Angle, orbit
+			if slot >= outer and second then
+				ringCount, index, angle, radius = total - outer, slot - outer, -state.Angle, second
 			end
 			angle += 2 * math.pi * index / ringCount
-			local position = origin + Vector3.new(math.cos(angle) * radius, 0, math.sin(angle) * radius)
-			local n = ctx.FindMobsInRadius(position, hitRadius, found)
+			return origin + Vector3.new(math.cos(angle) * radius, 0, math.sin(angle) * radius)
+		end
+		for p = 0, base - 1 do
+			local n = ctx.FindMobsInRadius(petalPosition(p, base), hitRadius, found)
 			for i = 1, n do
 				local mob = found[i]
 				found[i] = nil :: any
 				if MobHitTimer.Ready(state.Hits, mob, now, interval) then
-					ctx.DealDamage(mob, level.Damage, weapon.Source)
+					ctx.DealDamage(mob, damage, weapon.Source)
 				end
 			end
-			if drawEffect then
-				ctx.SpawnEffect({ EffectId = "PetalBlade", Position = position, Radius = hitRadius })
+		end
+		if drawEffect then
+			for p = 0, count - 1 do
+				ctx.SpawnEffect({ EffectId = "PetalBlade", Position = petalPosition(p, count), Radius = hitRadius })
 			end
 		end
 		MobHitTimer.Prune(state.Hits, now)

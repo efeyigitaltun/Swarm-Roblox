@@ -2,7 +2,7 @@
 -- F2-4 Petal Blades (Epic): Projectiles kadar yaprak bıçak oyuncunun çevresinde sürekli döner (OrbitRadius
 -- yarıçap, OrbitSpeed tur/sn). Yaprağın Area alanına giren mob Damage alır; aynı mob HitInterval sn'de bir vurulur.
 -- Cooldown sadece güncelleme aralığıdır; saldırı hızı statı dönüşü hızlandırır.
--- Denge hedefi: Sv5 sürü DPS ~200 (hesapla ~206).
+-- Denge hedefi: Sv5 sürü DPS ~200 (Area 2 ile ölçüldü: 200).
 local Types = require(script.Parent.Parent.Parent.Types)
 
 local config: Types.WeaponConfig = {
@@ -16,51 +16,51 @@ local config: Types.WeaponConfig = {
 	-- Range bu silahta kullanılmaz.
 	Levels = {
 		{
-			Damage = 7,
+			Damage = 5,
 			Cooldown = 0.1,
 			Projectiles = 3,
 			Range = 0,
-			Area = 1.5,
+			Area = 2,
 			HitInterval = 0.5,
 			OrbitRadius = 6,
 			OrbitSpeed = 0.5,
 		},
 		{
-			Damage = 8,
+			Damage = 5.6,
 			Cooldown = 0.1,
 			Projectiles = 4,
 			Range = 0,
-			Area = 1.5,
+			Area = 2,
 			HitInterval = 0.5,
 			OrbitRadius = 6,
 			OrbitSpeed = 0.5,
 		},
 		{
-			Damage = 11,
+			Damage = 7.7,
 			Cooldown = 0.1,
 			Projectiles = 5,
 			Range = 0,
-			Area = 1.5,
+			Area = 2,
 			HitInterval = 0.5,
 			OrbitRadius = 6.5,
 			OrbitSpeed = 0.5,
 		},
 		{
-			Damage = 12,
+			Damage = 8.4,
 			Cooldown = 0.1,
 			Projectiles = 6,
 			Range = 0,
-			Area = 1.5,
+			Area = 2,
 			HitInterval = 0.5,
 			OrbitRadius = 6.5,
 			OrbitSpeed = 0.7,
 		},
 		{
-			Damage = 15,
+			Damage = 10.5,
 			Cooldown = 0.1,
 			Projectiles = 7,
 			Range = 0,
-			Area = 1.5,
+			Area = 2,
 			HitInterval = 0.5,
 			OrbitRadius = 7.5,
 			OrbitSpeed = 0.7,

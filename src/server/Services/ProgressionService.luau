@@ -292,7 +292,9 @@ local function apply(player: Player, option: Types.CardOption)
 		local multiplier = CardRarity.BonusMultiplier(option.Rarity or "Common")
 		p.Level = option.Level
 		for stat, value in config.StatPerLevel do
-			p.Bonus[stat] = (p.Bonus[stat] or 0) + value * multiplier
+			-- Tam sayı statlarda (mermi sayısı, sekme) nadirlik çarpanı yok.
+			local scale = if Config.StatRules.IntegerStats[stat] then 1 else multiplier
+			p.Bonus[stat] = (p.Bonus[stat] or 0) + value * scale
 		end
 		pushCardStats(player, state)
 	end

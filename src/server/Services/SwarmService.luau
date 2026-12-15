@@ -95,8 +95,13 @@ local outOfRun: { [Player]: boolean } = {}
 -- Kalkan (dirilme, arenaya konma): bu ana kadar (os.clock) oyuncu hasar almaz. ForceField sadece
 -- görsel; hasarı kesen bu tablo (ForceField karakter yenilenince ya da istemci tarafında kaybolabilir).
 local shieldUntil: { [Player]: number } = {}
--- Can çalma sınırı: oyuncu başına 1 sn'lik pencerede iyileşen miktar (DamageSource.LifeStealPerSecond).
-local lifeStealWindow: { [Player]: { Start: number, Healed: number } } = setmetatable({}, { __mode = "k" }) :: any
+-- Can çalma sınırı: oyuncu başına 1 sn'lik pencerede iyileşen miktar. Silahın can çalması
+-- (DamageSource.LifeStealPerSecond) ve LifeSteal statı (StatRules.LifeStealPerSecond) ayrı sayılır.
+type HealWindows = { [Player]: { Start: number, Healed: number } }
+local weaponLifeSteal: HealWindows = setmetatable({}, { __mode = "k" }) :: any
+local statLifeSteal: HealWindows = setmetatable({}, { __mode = "k" }) :: any
+local REFLECT_SOURCE = "passive_damage_reflect"
+local reflectHits = {} -- yansıtma hedefleri (tekrar kullanılır)
 
 -- Oyuncuyu iyileştirir (MaxHealth'i geçmez, ölüyü diriltmez). Gerçek iyileşen miktarı döner.
 local function healPlayer(player: Player, amount: number): number
@@ -112,13 +117,13 @@ local function healPlayer(player: Player, amount: number): number
 	return math.max(healed, 0)
 end
 
-local function lifeSteal(player: Player, amount: number, perSecond: number?)
+local function lifeSteal(windows: HealWindows, player: Player, amount: number, perSecond: number?)
 	if perSecond then
 		local now = os.clock()
-		local window = lifeStealWindow[player]
+		local window = windows[player]
 		if window == nil or now - window.Start >= 1 then
 			window = { Start = now, Healed = 0 }
-			lifeStealWindow[player] = window
+			windows[player] = window
 		end
 		amount = math.min(amount, perSecond - window.Healed)
 		if amount <= 0 then
@@ -355,6 +360,8 @@ local function getStats(player: Player): Types.Stats
 end
 
 local spawnSummon: (mobId: string, position: Vector3) -> boolean
+-- DamagePlayer'ın hasar yansıtması ctx.DealDamage'i kullanır (ctx tanımlandıktan sonra atanır).
+local reflectDamage: (mob: Types.Mob, baseDamage: number, source: Types.DamageSource) -> number
 
 local ctx: Types.Context = {
 	FindNearestMob = function(position, range)
@@ -370,18 +377,32 @@ local ctx: Types.Context = {
 		local damage = math.max(baseDamage, 0)
 		-- Oyuncu kaynaklı hasar: Damage statı ve krit SADECE burada uygulanır.
 		local owner = source.Owner
+		-- Raw kaynak (hasar yansıtma): sahibin statları ve krit uygulanmaz, can çalmaz.
+		local raw = source.Raw == true
 		if owner then
-			local stats = getStats(owner)
-			damage *= math.max(1 + (stats.Damage or 0), 0)
-			local crit = random:NextNumber() < (stats.CritChance or 0)
-			if crit then
-				damage *= math.max(stats.CritDamage or 1, 1)
+			local crit = false
+			if not raw then
+				local stats = getStats(owner)
+				damage *= math.max(1 + (stats.Damage or 0), 0)
+				crit = random:NextNumber() < (stats.CritChance or 0)
+				if crit then
+					damage *= math.max(stats.CritDamage or 1, 1)
+				end
+				if BOSSES[mob.TypeId] then
+					damage *= 1 + math.max(stats.BossDamage or 0, 0)
+				end
 			end
 			DamageReplicator.OnHit(owner, mob, damage, crit)
 		end
 		mob.Health -= damage
-		if owner and damage > 0 and source.LifeSteal then
-			lifeSteal(owner, source.LifeSteal, source.LifeStealPerSecond)
+		if owner and damage > 0 and not raw then
+			if source.LifeSteal then
+				lifeSteal(weaponLifeSteal, owner, source.LifeSteal, source.LifeStealPerSecond)
+			end
+			local statSteal = getStats(owner).LifeSteal or 0
+			if statSteal > 0 then
+				lifeSteal(statLifeSteal, owner, damage * statSteal, Config.StatRules.LifeStealPerSecond)
+			end
 		end
 		if mob.Health <= 0 then
 			killMob(mob, source)
@@ -401,11 +422,31 @@ local ctx: Types.Context = {
 		if shieldEnd and os.clock() < shieldEnd then
 			return
 		end
+		local stats = getStats(player)
+		-- Kaçınma: gelen hasar tamamen boşa çıkar.
+		if random:NextNumber() < (stats.DodgeChance or 0) then
+			return
+		end
 		-- Tavan Config.StatRules'ta (StatService kırpar).
-		local reduction = math.max(getStats(player).DamageReduction or 0, 0)
+		local reduction = math.max(stats.DamageReduction or 0, 0)
 		-- Mob kaynaklı hasar dakikaya göre artar (temas, mob mermisi, patlama); boss hasarı artmaz.
 		local timeScale = if Config.Mobs[source.SourceId] then timeDamageScale() else 1
-		humanoid:TakeDamage(baseDamage * difficultyDamage * endlessDamage * timeScale * (1 - reduction))
+		local taken = baseDamage * difficultyDamage * endlessDamage * timeScale * (1 - reduction)
+		humanoid:TakeDamage(taken)
+		-- Hasar yansıtma: yakındaki düşmanlar alınan hasarın DamageReflect katını alır.
+		local reflect = stats.DamageReflect or 0
+		local position = playerPositions[player]
+		if reflect > 0 and taken > 0 and position then
+			local n = grid:QueryRadius(position, Config.StatRules.ReflectRadius, reflectHits)
+			local reflectSource = { Owner = player, SourceId = REFLECT_SOURCE, Raw = true }
+			for i = 1, n do
+				local mob = reflectHits[i]
+				reflectHits[i] = nil :: any
+				if mob.Alive and not mob.State.Invulnerable then
+					reflectDamage(mob, taken * reflect, reflectSource)
+				end
+			end
+		end
 	end,
 	StunPlayer = function(player, duration)
 		local character = player.Character
@@ -431,6 +472,19 @@ local ctx: Types.Context = {
 		end)
 	end,
 	SpawnProjectile = function(spec, source)
+		-- Bounces statı: oyuncu mermilerine ek sekme (silahın kendi sekmesine eklenir).
+		local owner = source.Owner
+		if owner then
+			local extra = math.floor(getStats(owner).Bounces or 0)
+			if extra > 0 then
+				spec.Bounces = (spec.Bounces or 0) + extra
+				spec.ExtraBounces = extra
+				spec.ExtraBounceMultiplier = Config.StatRules.BounceDamageMultiplier
+				if (spec.BounceRange or 0) <= 0 then
+					spec.BounceRange = Config.StatRules.BounceRange
+				end
+			end
+		end
 		local p = projectiles:Spawn(spec, source)
 		if p then
 			ProjectileReplicator.OnSpawn(p.Id, spec.VisualId, spec.Origin, p.DirX, p.DirZ, p.Speed, spec.Range)
@@ -500,6 +554,7 @@ local ctx: Types.Context = {
 		return runTime
 	end,
 }
+reflectDamage = ctx.DealDamage
 
 -- Doğuş --------------------------------------------------------------------------------
 -- Ölçekleme için oyuncu sayısı: run sunucusundaki oyuncular (ölüler dahil, run'ı onlarla
