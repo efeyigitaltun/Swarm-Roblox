@@ -141,6 +141,8 @@ return {
 	["UI.Run.Difficulty"] = "Zorluk: {0}",
 	["UI.Run.Map"] = "Harita: {0}",
 	["UI.Run.Unlocked"] = "Yeni zorluk açıldı: {0}!",
+	["UI.Stun.Self"] = "Sersemledin! {0} sn",
+	["UI.Stun.Badge"] = "SERSEMLEDİ",
 	["UI.Spectate.Dead"] = "Düştün! Takımını izliyorsun",
 	["UI.Spectate.Watching"] = "{0} izleniyor",
 	["UI.Spectate.NoOne"] = "İzlenecek kimse kalmadı",

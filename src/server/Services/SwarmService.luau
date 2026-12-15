@@ -380,6 +380,9 @@ local ctx: Types.Context = {
 		-- Sersemletme: karakter durur; StatService bu süre bitmeden hızı geri vermez (StunnedUntil).
 		local untilTime = os.clock() + duration
 		character:SetAttribute("StunnedUntil", math.max(character:GetAttribute("StunnedUntil") or 0, untilTime))
+		-- İstemcideki gösterge için bitiş sunucu saatiyle (workspace:GetServerTimeNow); herkese görünür.
+		local endsAt = workspace:GetServerTimeNow() + duration
+		character:SetAttribute("StunEndsAt", math.max(character:GetAttribute("StunEndsAt") or 0, endsAt))
 		humanoid.WalkSpeed = 0
 		task.delay(duration, function()
 			if character.Parent and humanoid.Parent and os.clock() >= (character:GetAttribute("StunnedUntil") or 0) then

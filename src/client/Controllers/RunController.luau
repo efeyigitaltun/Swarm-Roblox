@@ -12,6 +12,10 @@
 --            ReviveButton: diriltme taşı varsa "Diril (N taş)", yoksa "Diriltme taşı al" (satın alma
 --            penceresini sunucu açar; alınan taş hemen kullanılır).
 --
+-- Sersemleme: sunucu sersemleyen karakterin "StunEndsAt" niteliğine bitişi (sunucu saati) yazar.
+-- Sersemleyen her oyuncunun başında "SERSEMLEDİ" işareti çıkar (takım arkadaşları da görür);
+-- oyuncu kendisi sersemleyince ekranda kalan süreyle yazı. İsteğe bağlı şablon parçası: "StunLabel".
+--
 -- Varış: karakter doğunca ya da sunucu onu taşıyınca (karakterin "SwarmArrive" niteliği) ayağının
 -- altındaki zemin akışla yüklenene kadar karakter yerinde sabit tutulur; yoksa telefonda zemin
 -- gelmeden karakter zeminden geçip aşağı (lobiye) düşüyordu.
@@ -248,6 +252,97 @@ local function showResult(summary: any)
 	end)
 end
 
+-- Sersemleme ------------------------------------------------------------------------------
+local STUN_REFRESH = 0.1 -- sn; kalan süre yazısının yenilenme aralığı
+local stunLabel: TextLabel
+local stunBadges: { [Player]: TextLabel } = {}
+local stunToken: { [Player]: number } = {}
+
+local function stunLeft(character: Model): number
+	local endsAt = character:GetAttribute("StunEndsAt")
+	return if type(endsAt) == "number" then endsAt - workspace:GetServerTimeNow() else 0
+end
+
+-- Oyuncu başına bir kez (ilk sersemlemede) yaratılır, sonra sadece açılıp kapanır.
+local function stunBadge(player: Player): TextLabel
+	local badgeLabel = stunBadges[player]
+	if badgeLabel == nil then
+		local badge = make("BillboardGui", {
+			Name = "SwarmStunBadge",
+			Size = UDim2.fromOffset(120, 28),
+			StudsOffset = Vector3.new(0, 2.8, 0),
+			AlwaysOnTop = true,
+			MaxDistance = 150,
+			ResetOnSpawn = false,
+			Enabled = false,
+		}, localPlayer:WaitForChild("PlayerGui")) :: BillboardGui
+		local created = label("StunBadgeLabel", badge, {
+			Size = UDim2.fromScale(1, 1),
+			Text = Text.Get("UI.Stun.Badge"),
+			TextColor3 = Color3.fromRGB(255, 220, 70),
+			TextStrokeTransparency = 0.2,
+		})
+		stunBadges[player] = created
+		badgeLabel = created
+	end
+	return badgeLabel
+end
+
+local function hideStun(player: Player)
+	local badgeLabel = stunBadges[player]
+	local badge = badgeLabel and badgeLabel.Parent
+	if badge and badge:IsA("BillboardGui") then
+		badge.Enabled = false
+		badge.Adornee = nil
+	end
+	if player == localPlayer and stunLabel then
+		stunLabel.Visible = false
+	end
+end
+
+local function watchStun(player: Player)
+	local token = (stunToken[player] or 0) + 1
+	stunToken[player] = token
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if character == nil or humanoid == nil or stunLeft(character) <= 0 then
+		hideStun(player)
+		return
+	end
+	local badge = stunBadge(player).Parent :: BillboardGui
+	badge.Adornee = character:FindFirstChild("Head") or character.PrimaryPart
+	badge.Enabled = true
+	task.spawn(function()
+		while stunToken[player] == token do
+			local left = stunLeft(character)
+			if left <= 0 or player.Character ~= character or humanoid.Health <= 0 then
+				break
+			end
+			if player == localPlayer and stunLabel then
+				stunLabel.Text = Text.Format("UI.Stun.Self", string.format("%.1f", left))
+				stunLabel.Visible = true
+			end
+			task.wait(STUN_REFRESH)
+		end
+		if stunToken[player] == token then
+			hideStun(player)
+		end
+	end)
+end
+
+local function trackStun(player: Player)
+	local function onCharacter(character: Model)
+		character:GetAttributeChangedSignal("StunEndsAt"):Connect(function()
+			watchStun(player)
+		end)
+		watchStun(player)
+	end
+	if player.Character then
+		onCharacter(player.Character)
+	end
+	player.CharacterAdded:Connect(onCharacter)
+end
+
 local SPEC: UiBuild.Spec = {
 	BossFrame = "GuiObject",
 	["BossFrame/BossNameLabel"] = "TextLabel",
@@ -370,6 +465,18 @@ local function bind()
 	-- İsteğe bağlı ödül kutusu (Kişi 3 şablonu): "RewardGoldLabel" bu run'da kazanılan altın.
 	local rewardGold = UiBuild.find(gui, "RewardGoldLabel")
 	rewardGoldLabel = if rewardGold and rewardGold:IsA("TextLabel") then rewardGold else nil
+	-- Sersemleme yazısı: şablonda "StunLabel" yoksa ekranın ortasının biraz üstüne yer tutucu.
+	local stun = UiBuild.find(gui, "StunLabel")
+	stunLabel = if stun and stun:IsA("TextLabel")
+		then stun
+		else label("StunLabel", gui, {
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(0.5, 0.36),
+			Size = UDim2.fromOffset(260, 34),
+			TextColor3 = Color3.fromRGB(255, 220, 70),
+			TextStrokeTransparency = 0.2,
+		})
+	stunLabel.Visible = false
 	-- Ölüm filtresi: kurulumda bir kez yaratılır, sadece açılıp kapanır.
 	grayEffect = make("ColorCorrectionEffect", {
 		Name = "SwarmSpectateGray",
@@ -482,6 +589,8 @@ function RunController.GetState(_self: typeof(RunController)): { [string]: any }
 		Return = returnLabel.Text,
 		ReturnButton = returnButton.Visible,
 		Summary = lastSummary,
+		StunVisible = stunLabel.Visible,
+		StunText = stunLabel.Text,
 	}
 end
 
@@ -501,8 +610,23 @@ function RunController:Init()
 		task.defer(updateSpectate)
 	end)
 	Remotes.RunEnded.OnClientEvent:Connect(showResult)
+	for _, player in Players:GetPlayers() do
+		trackStun(player)
+	end
+	Players.PlayerAdded:Connect(trackStun)
+	Players.PlayerRemoving:Connect(function(player)
+		stunToken[player] = nil
+		local badgeLabel = stunBadges[player]
+		stunBadges[player] = nil
+		if badgeLabel and badgeLabel.Parent then
+			badgeLabel.Parent:Destroy()
+		end
+	end)
 	Text.OnChanged(function()
 		updateBoss()
+		for _, badgeLabel in stunBadges do
+			badgeLabel.Text = Text.Get("UI.Stun.Badge")
+		end
 		if isOut() then
 			watch(0)
 		end
