@@ -208,7 +208,7 @@ Düğümün `State` niteliği `Owned` / `Available` / `Locked`; şablon kullanı
 | `SpectateFrame/PrevButton`, `NextButton` | GuiButton | izlenen oyuncuyu değiştirir |
 | `SpectateFrame/ReviveButton` | GuiButton | diriltme: taş varsa "Diril (2 taş)", yoksa "Diriltme taşı al" (satın alma penceresi; alınan taş hemen kullanılır). TextButton ise yazıyı kod koyar |
 
-İsteğe bağlı: `RewardGoldLabel` (bu run'da kazanılan altın, "+19"), `RewardTitleLabel` ("ÖDÜL"). Ölünce ekran gri olur (kod Lighting'e bir `ColorCorrectionEffect` koyar, şablon gerekmez). Ölçek/telefon yerleşimi HudGui ile aynı (`RootFrame > UIScale`, `Phone*` nitelikleri).
+İsteğe bağlı: `RewardGoldLabel` (bu run'da kazanılan altın, "+19"), `RewardTitleLabel` ("ÖDÜL"), `StunLabel` (oyuncu sersemleyince "Sersemledin! 0.8 sn"; görünürlüğü kodda, yoksa ekranın ortasının üstünde yer tutucu). Sersemleyen her oyuncunun başında "SERSEMLEDİ" işareti çıkar (kod kurar, şablon gerekmez). Ölünce ekran gri olur (kod Lighting'e bir `ColorCorrectionEffect` koyar, şablon gerekmez). Ölçek/telefon yerleşimi HudGui ile aynı (`RootFrame > UIScale`, `Phone*` nitelikleri).
 
 ### Lobi yer tutucuları (telefon)
 

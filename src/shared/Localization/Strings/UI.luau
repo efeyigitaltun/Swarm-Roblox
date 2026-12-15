@@ -141,6 +141,8 @@ return {
 	["UI.Run.Difficulty"] = "Difficulty: {0}",
 	["UI.Run.Map"] = "Map: {0}",
 	["UI.Run.Unlocked"] = "New difficulty unlocked: {0}!",
+	["UI.Stun.Self"] = "Stunned! {0}s",
+	["UI.Stun.Badge"] = "STUNNED",
 	["UI.Spectate.Dead"] = "You fell! Spectating your team",
 	["UI.Spectate.Watching"] = "Watching {0}",
 	["UI.Spectate.NoOne"] = "No one left to watch",
