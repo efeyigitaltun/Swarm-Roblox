@@ -2,7 +2,7 @@
 -- F4-4 evrimi Supernova: Cooldown sn'de bir, Range içindeki rastgele Projectiles + ProjectileCount kadar düşmanın
 -- yanında (STAR_OFFSET içinde) kan yıldızı çıkar. Yıldız Delay sn sonra patlar: Area yarıçapındaki (Area statı
 -- büyütür) moblar Damage alır. Can çalma DealDamage'de (DamageSource'a LifeSteal yazılır), Bloodshot gibi.
--- Menzilde düşman yoksa yıldız çıkmaz, bekleme başlamaz. İstemciye "BloodStar" ve "BloodNova" efekti gider.
+-- Düşman yıldızdan azsa kalan yıldızlar aynı düşmanlara çıkar. Menzilde düşman yoksa yıldız çıkmaz, bekleme başlamaz. İstemciye "BloodStar" ve "BloodNova" efekti gider.
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local WeaponBase = require(ServerScriptService.Server.Core.WeaponBase)
@@ -38,14 +38,20 @@ return WeaponBase.define({
 		if now >= state.NextCast then
 			local count = ctx.FindMobsInRadius(origin, level.Range, found)
 			if count > 0 then
-				local wanted = math.min(level.Projectiles + (stats.ProjectileCount or 0), count)
-				-- Rastgele, tekrarsız seçim: found'un başını karıştırır.
+				local wanted = level.Projectiles + (stats.ProjectileCount or 0)
+				-- Rastgele seçim: önce tekrarsız (found'un başını karıştırır); düşman yıldızdan azsa
+				-- kalan yıldızlar seçilen düşmanlara tekrar çıkar (tek bossa da hepsi vurur).
 				for i = 1, wanted do
-					local j = rng:NextInteger(i, count)
-					found[i], found[j] = found[j], found[i]
+					local pick = i
+					if i <= count then
+						local j = rng:NextInteger(i, count)
+						found[i], found[j] = found[j], found[i]
+					else
+						pick = rng:NextInteger(1, count)
+					end
 					local angle = rng:NextNumber() * 2 * math.pi
 					local offset = rng:NextNumber() * STAR_OFFSET
-					local p = found[i].Position
+					local p = found[pick].Position
 					table.insert(stars, {
 						Position = Vector3.new(
 							p.X + math.cos(angle) * offset,
