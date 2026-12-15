@@ -101,10 +101,21 @@ Her içerik klasöründe bir `_Template.luau` vardır. Yeni içerik bu şablon k
 | Boss | `Config/Bosses/<id>` (`BossConfig`) | `server/Bosses/<id>`: `Behaviors.boss({ Id, Attacks })` | evet, her saldırı ID'si için |
 | Soul | `Config/Souls/<id>` (`SoulConfig`) | `server/Souls/<id>`: `Behaviors.soul({ Id, Activate })` | sadece `Ability` varsa |
 
-- Davranış modülleri motorla **sadece** `Types.Context` (`ctx`) üzerinden konuşur: `FindNearestMob`, `FindMobsInRadius`, `DealDamage`, `DamagePlayer`, `SpawnProjectile`, `SpawnEffect`, `GetStats`, `GetPlayerPosition`, `GetPlayers`, `Now`. Servis require etmez, Instance yaratmaz, RemoteEvent kullanmaz. Bu sayede sahte bir `ctx` ile test edilebilir.
+- Davranış modülleri motorla **sadece** `Types.Context` (`ctx`) üzerinden konuşur: `FindNearestMob`, `FindMobsInRadius`, `DealDamage`, `DamagePlayer`, `StunPlayer`, `PushMob`, `SlowMob`, `SpawnProjectile`, `SpawnEffect`, `SpawnTelegraph`, `SpawnMob`, `SpawnEnemyProjectile`, `DespawnMob`, `GetStats`, `GetPlayerPosition`, `GetPlayerFacing`, `GetPlayers`, `Now` (tam liste ve açıklamalar: `Types.Context`). Servis require etmez, Instance yaratmaz, RemoteEvent kullanmaz. Bu sayede sahte bir `ctx` ile test edilebilir.
 - `DealDamage`'e her zaman taban hasar verilir; Damage statı ve krit sadece orada, sunucuda uygulanır. Davranışın denge sayıları da Config'te: silah için `Levels`, mob için `Params`, Soul için `Ability`, boss için `Attacks`. Davranış dosyasında sadece görsel/geometrik sabitler olur.
 - Açılışta `Config` ve `Core/Content` her şeyi doğrular (ID = dosya adı, önek, seviye uzunlukları, evrim bağlantıları, eksik davranış). Hata mesajı `[Config] <id>: ...` veya `[Content] <id>: ...` olarak konsola düşer.
 - Örnekler: `weapon_kunai` (+ evrimi `weapon_kunai_storm`), pasif kart `passive_swift_feet`, `mob_slime`, `mob_dasher`, `boss_stone_golem`, `soul_crow_ninja`.
+
+### Silah, evo, mob ve boss kuralları (Kişi 2 kararları)
+
+- **Silah seviyesi ve evo:** her kart silahı 5 seviyedir (`MaxLevel = 5`). 5. seviyede yalnızca evo kartı çıkar. Evo tek seviyedir (`IsEvolution = true`, `MaxLevel = 1`): bir daha seviye almaz, kart havuzunda kendi başına çıkmaz. Planda 28 silah var ve hepsinin evosu olacak; ilk sürümde 10. Nadirlik yükseldikçe silah güçlenir; Mythic silah yok.
+- **Yuva ve sınırlar:** oyuncu 2 silah yuvasıyla başlar, güçlendirmeyle en fazla 6 olur (kurulu ve çalışıyor, değiştirmeyin). Pasif çeşidinde ve evo sayısında sabit sınır yok; evo sayısını kart oranları dengeler (`Config/Progression`). Hedef: ilk 10 turda ilk evo şansı %50-60, ilk 12 turda en fazla 1 evo, run sonunda ortalama 3-4 evo.
+- **DPS hedefleri** (Sv5, bonussuz, sabit 120 mobluk test alanı, 15 Hz, birçok rastgele dizilimin ortalaması; ayrıca üstüne gelen kalabalıkta da bakılır): silahlarda Common ~100, Uncommon ~130, Rare ~160, Epic ~200; evolarda Uncommon ~290, Rare ~350, Epic ~440. Config dosyasının başındaki yorumda ölçülen değer yazılır.
+- **Sürekli çalışan silahlar** (dönen yapraklar, kalıcı hortumlar): `Fire` false döner ve kendi zamanlayıcısını tutar; Config'teki `Cooldown` sadece güncelleme aralığıdır. Aynı mobu tekrar vuran silahlar `Weapons/_MobHitTimer` kullanır; saldırı hızı statı bu aralığı da kısaltır.
+- **Mob hareketi:** hareket eden her mob davranışı hızını `MobSlow.Factor(mob, now)` ile çarpar. İtme ve yavaşlatma (`PushMob`, `SlowMob`) bosslara ve `Unpushable` moblara (Giant Demon) işlemez.
+- **Menzilli moblar:** mermi atan normal moblar en uzak atış mesafesini korur (`Core/RangedMovement`); bosslar bunun dışındadır.
+- **Boss saldırı seçimi (bütün bosslar):** hazır ve menzildeki saldırılardan en uzun süredir hazır bekleyen seçilir, eşitlikte listedeki sıra. Fazlar geri dönmez.
+- **Görsel adları:** `Config/Visuals` listelerine yeni mermi ve efekt adı sadece sona eklenir (ağda sıra numarasıyla gider).
 
 ## İsimlendirme
 
