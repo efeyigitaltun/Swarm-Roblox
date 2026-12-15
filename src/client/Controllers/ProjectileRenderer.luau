@@ -49,6 +49,7 @@ type Effect = {
 	Anchor: BasePart?,
 	OffsetX: number,
 	OffsetZ: number,
+	Spin: number, -- rad/sn; bağlı efekt sahibinin etrafında döner
 }
 
 -- Görsel sabitler (denge değil).
@@ -209,7 +210,8 @@ local function spawnEffect(
 	radius: number,
 	anchor: BasePart?,
 	offsetX: number,
-	offsetZ: number
+	offsetZ: number,
+	spin: number
 )
 	stats.Effects += 1
 	local pool = effectPools[effect] or effectPools[0]
@@ -229,6 +231,7 @@ local function spawnEffect(
 			Anchor = nil,
 			OffsetX = 0,
 			OffsetZ = 0,
+			Spin = 0,
 		}
 	end
 	effectCount += 1
@@ -236,7 +239,7 @@ local function spawnEffect(
 	rec.Index, rec.Root, rec.Pool = effectCount, root, pool
 	rec.Position = Vector3.new(x, effectGroundY(x, y, z), z)
 	rec.Radius, rec.Start = radius, simTime
-	rec.Anchor, rec.OffsetX, rec.OffsetZ = anchor, offsetX, offsetZ
+	rec.Anchor, rec.OffsetX, rec.OffsetZ, rec.Spin = anchor, offsetX, offsetZ, spin
 	effects[effectCount] = rec
 end
 
@@ -287,9 +290,9 @@ local handlers: ProjectileProtocol.Handlers = {
 		end
 	end,
 	Effect = function(effect, x, y, z, radius)
-		spawnEffect(effect, x, y, z, radius, nil, 0, 0)
+		spawnEffect(effect, x, y, z, radius, nil, 0, 0, 0)
 	end,
-	AttachedEffect = function(effect, userId, dx, dy, dz, radius)
+	AttachedEffect = function(effect, userId, dx, dy, dz, radius, spin)
 		-- Sahibinin karakteri bu istemcide yoksa (yüklenmedi, çıktı) efekt bağsız çizilemez; atlanır.
 		local owner = Players:GetPlayerByUserId(userId)
 		local character = owner and owner.Character
@@ -298,7 +301,7 @@ local handlers: ProjectileProtocol.Handlers = {
 			return
 		end
 		local p = root.Position
-		spawnEffect(effect, p.X + dx, p.Y + dy, p.Z + dz, radius, root, dx, dz)
+		spawnEffect(effect, p.X + dx, p.Y + dy, p.Z + dz, radius, root, dx, dz, spin)
 	end,
 	Telegraph = function(shape, x, y, z, dirX, dirZ, length, width, duration)
 		TelegraphRenderer.Spawn(simTime, shape, x, y, z, dirX, dirZ, length, width, duration)
@@ -363,7 +366,13 @@ local function render(frameDt: number)
 			if anchor and anchor.Parent then
 				-- Yükseklik doğuşta bulunan zeminde kalır; yatayda sahibini takip eder.
 				local a = anchor.Position
-				e.Position = Vector3.new(a.X + e.OffsetX, e.Position.Y, a.Z + e.OffsetZ)
+				local ox, oz = e.OffsetX, e.OffsetZ
+				if e.Spin ~= 0 then
+					local turn = e.Spin * (now - e.Start)
+					local cosT, sinT = math.cos(turn), math.sin(turn)
+					ox, oz = ox * cosT - oz * sinT, ox * sinT + oz * cosT
+				end
+				e.Position = Vector3.new(a.X + ox, e.Position.Y, a.Z + oz)
 			end
 			moveCFrames[n] = CFrame.new(e.Position) * FLAT * e.Pool.Offset
 		end

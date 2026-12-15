@@ -34,7 +34,8 @@ return WeaponBase.define({
 		state.LastUpdate = now
 
 		local attackSpeed = math.max(1 + (stats.AttackSpeed or 0), 0.1)
-		state.Angle = (state.Angle + 2 * math.pi * (level.OrbitSpeed or 0.5) * attackSpeed * dt) % (2 * math.pi)
+		local spin = 2 * math.pi * (level.OrbitSpeed or 0.5) * attackSpeed -- rad/sn
+		state.Angle = (state.Angle + spin * dt) % (2 * math.pi)
 		local base = math.max(level.Projectiles, 1)
 		local count = base + math.floor(stats.ProjectileCount or 0)
 		local orbit = level.OrbitRadius or 6
@@ -76,6 +77,8 @@ return WeaponBase.define({
 					Position = petalPosition(p, count),
 					Radius = hitRadius,
 					Anchor = weapon.Owner,
+					-- İkinci halka (Blossom Ring) ters döner.
+					Spin = if second and p >= math.ceil(count / 2) then -spin else spin,
 				})
 			end
 		end

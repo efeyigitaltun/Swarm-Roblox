@@ -9,9 +9,10 @@
 --   TELEGRAPH u8 4, u8 shape, i16 x, i16 y, i16 z, i16 dirX, i16 dirZ, u16 length*10, u16 width*10,
 --             u16 duration*100                                                                         (20 bayt)
 --   (boss saldırı uyarısı; shape: 1 Circle, 2 Line, 3 Cone. Cone'da width = açı derecesi)
---   ATTACHED u8 5, u8 effect, f64 userId, i16 dx, i16 dy, i16 dz, u16 radius*10                         (18 bayt)
+--   ATTACHED u8 5, u8 effect, f64 userId, i16 dx, i16 dy, i16 dz, u16 radius*10, i16 spin*1000           (20 bayt)
 --   (oyuncuya bağlı efekt: konum, sahibinin konumuna göre fark; istemci efekti ekranda kaldığı sürece
---   o oyuncunun karakterine göre çizer, böylece yürürken geride kalmaz)
+--   o oyuncunun karakterine göre çizer, böylece yürürken geride kalmaz; spin rad/sn: efekt sahibinin
+--   etrafında bu hızla döner, yörüngedeki görseller sıçramadan akar)
 -- Konum MobProtocol ile aynı ölçekte (1/8 stud). Görsel/efekt numarası Config.Visuals listesindeki sıradır.
 -- Menzil sonuna gelen mermi için END gönderilmez: istemci aynı menzili kendisi bilir.
 -- END sadece mermi menzilden önce biterse (delme hakkı dolunca) gider.
@@ -31,7 +32,7 @@ ProjectileProtocol.SPAWN_SIZE = 18
 ProjectileProtocol.END_SIZE = 3
 ProjectileProtocol.EFFECT_SIZE = 10
 ProjectileProtocol.TELEGRAPH_SIZE = 20
-ProjectileProtocol.ATTACHED_SIZE = 18
+ProjectileProtocol.ATTACHED_SIZE = 20
 
 -- Uyarı şekilleri (ağda numara olarak gider).
 ProjectileProtocol.SHAPE_CIRCLE = 1
@@ -136,7 +137,8 @@ function ProjectileProtocol.WriteAttachedEffect(
 	dx: number,
 	dy: number,
 	dz: number,
-	radius: number
+	radius: number,
+	spin: number
 ): number
 	buffer.writeu8(b, offset, ProjectileProtocol.ATTACHED)
 	buffer.writeu8(b, offset + 1, effect)
@@ -145,6 +147,7 @@ function ProjectileProtocol.WriteAttachedEffect(
 	buffer.writei16(b, offset + 12, quantize(dy))
 	buffer.writei16(b, offset + 14, quantize(dz))
 	buffer.writeu16(b, offset + 16, clampU16(radius * 10))
+	buffer.writei16(b, offset + 18, math.clamp(math.round(spin * 1000), -32767, 32767))
 	return offset + ProjectileProtocol.ATTACHED_SIZE
 end
 
@@ -190,7 +193,15 @@ export type Handlers = {
 	) -> (),
 	End: (id: number) -> (),
 	Effect: (effect: number, x: number, y: number, z: number, radius: number) -> (),
-	AttachedEffect: (effect: number, userId: number, dx: number, dy: number, dz: number, radius: number) -> (),
+	AttachedEffect: (
+		effect: number,
+		userId: number,
+		dx: number,
+		dy: number,
+		dz: number,
+		radius: number,
+		spin: number
+	) -> (),
 	Telegraph: (
 		shape: number,
 		x: number,
@@ -254,7 +265,8 @@ function ProjectileProtocol.Decode(b: buffer, handlers: Handlers): boolean
 				dequantize(buffer.readi16(b, offset + 10)),
 				dequantize(buffer.readi16(b, offset + 12)),
 				dequantize(buffer.readi16(b, offset + 14)),
-				buffer.readu16(b, offset + 16) / 10
+				buffer.readu16(b, offset + 16) / 10,
+				buffer.readi16(b, offset + 18) / 1000
 			)
 			offset += ProjectileProtocol.ATTACHED_SIZE
 		elseif kind == ProjectileProtocol.TELEGRAPH then

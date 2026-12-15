@@ -511,7 +511,8 @@ local ctx: Types.Context = {
 				spec.EffectId,
 				anchor.UserId,
 				spec.Position - anchorPosition,
-				spec.Radius
+				spec.Radius,
+				spec.Spin or 0
 			)
 		else
 			ProjectileReplicator.OnEffect(spec.EffectId, spec.Position, spec.Radius)
