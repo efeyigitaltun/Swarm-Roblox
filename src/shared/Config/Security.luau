@@ -39,9 +39,9 @@ local settings: Types.SecuritySettings = {
 	TeleportRetries = 3,
 	-- Test paneli: oyunun sahibi her zaman açık; ekip üyelerinin UserId'lerini buraya ekleyin.
 	TesterUserIds = {},
-	-- GEÇİCİ (kapalı test): test paneli ve hata kaydı herkese açık; herkes bedava sandık/altın alabilir.
-	-- Herkese açık yayından önce MUTLAKA false yapılmalı (docs/F4-6-kapsam.md).
-	TestPanelForEveryone = true,
+	-- true: test paneli ve hata kaydı herkese açık (herkes bedava sandık/altın alır). Sadece iç testte açın;
+	-- betada ve yayında false kalır (docs/F4-6-kapsam.md).
+	TestPanelForEveryone = false,
 	-- Bir tıkta verilen: her nadirlikten sandık, roll bileti, altın, her nadirlikten Soul parçası, diriltme taşı
 	TestGrants = { Chests = 5, Tickets = 10, Gold = 5000, Shards = 20, ReviveStones = 3 },
 }
