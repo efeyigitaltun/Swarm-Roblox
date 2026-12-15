@@ -17,11 +17,11 @@ local config: Types.WeaponConfig = {
 	MaxLevel = 1,
 	Levels = {
 		{
-			Damage = 60,
+			Damage = 46,
 			Cooldown = 1.5,
 			Projectiles = 3,
 			Range = 25,
-			Area = 6,
+			Area = 4,
 			Delay = 0.8,
 			LifeSteal = 0.5,
 			LifeStealPerSecond = 4,
