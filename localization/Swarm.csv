@@ -21,7 +21,9 @@ Achievement.Souls3.Name,Collector,,,Koleksiyoncu
 Achievement.Victory1.Name,Giant Slayer,,,Dev Avcısı
 Achievement.Victory10.Name,Boss Hunter,,,Boss Avcısı
 Boss.AncientGolem.Name,Ancient Golem,,,Kadim Golem
+Boss.DemonLord.Name,Demon Lord,,,İblis Lordu
 Boss.StoneGolem.Name,Stone Golem,,,Taş Golem
+Boss.UpperMoonWarrior.Name,Upper Moon Warrior,,,Üst Ay Savaşçısı
 Card.Evolve,EVOLUTION,,,EVRİM
 Card.NewWeapon,New weapon,,,Yeni silah
 Card.Passive,Level {0},,,Seviye {0}
@@ -124,11 +126,21 @@ UI.Achievements.OpenReady,Achievements (!),,,Başarımlar (!)
 UI.Achievements.Tab,Achievements,,,Başarımlar
 UI.Achievements.Title,Achievements,,,Başarımlar
 UI.Board.Empty,No one has braved the night yet,,,Bu hafta henüz kimse geceye meydan okumadı
+UI.Board.Kills.Empty,No runs finished yet this week,,,Bu hafta henüz biten run yok
+UI.Board.Kills.Title,Most kills in a run: this week,,,Bir run'da en çok öldürme: bu hafta
+UI.Board.Kills.Value,{0} kills,,,{0} öldürme
+UI.Board.Kills.You,Your best this week: {0} kills,,,Bu haftaki en iyin: {0} öldürme
+UI.Board.Kills.YouNone,Finish a run to get on the board,,,Tabloya girmek için bir run bitir
 UI.Board.Reset,Resets in {0}d {1}h {2}m,,,Sıfırlanmaya {0}g {1}s {2}dk
-UI.Board.Title,Endless Night: this week,,,Sonsuz Gece: bu hafta
+UI.Board.Title,Longest survival: this week,,,En uzun hayatta kalma: bu hafta
 UI.Board.Wave,Wave {0},,,Dalga {0}
 UI.Board.You,Your best this week: wave {0},,,Bu haftaki en iyin: dalga {0}
 UI.Board.YouNone,Beat a main boss to enter the Endless Night,,,Sonsuz Gece'ye girmek için bir ana bossu yen
+UI.Boss.Invulnerable,Invulnerable,,,Hasar almıyor
+UI.Boss.Regen,Regenerating,,,Yeniliyor
+UI.Boss.RegenFast,Regenerating fast!,,,Hızlı yeniliyor!
+UI.Boss.RegenOff,Regeneration exhausted,,,Yenileme tükendi
+UI.Boss.RegenPaused,Regeneration stopped,,,Yenileme durdu
 UI.CardPick.Timer,{0}s,,,{0} sn
 UI.CardPick.Title,Level up! Choose a card,,,Seviye atladın! Bir kart seç
 UI.CardPick.Waiting,Waiting for other players...,,,Diğer oyuncular bekleniyor...
@@ -197,6 +209,8 @@ UI.Gacha.RollTicket,1 summon ({0} tickets),,,1 çağırma ({0} bilet)
 UI.Gacha.RollTicketMulti,{0} summons ({1} tickets),,,{0} çağırma ({1} bilet)
 UI.Gacha.Tickets,Tickets: {0},,,Bilet: {0}
 UI.Hud.Endless,Night {0} · x{1} · checkpoint in {2},,,Gece {0} · x{1} · kontrol noktasına {2}
+UI.Hud.EndlessFastActive,x{0} speed: on,,,x{0} hız: açık
+UI.Hud.EndlessFastVote,x{0} speed {1}/{2},,,x{0} hız {1}/{2}
 UI.Hud.Gold,Gold: {0},,,Altın: {0}
 UI.Hud.Level,{0} lvl,,,Sv {0}
 UI.Hud.WeaponLevel,Lv {0},,,Sv {0}
@@ -217,9 +231,18 @@ UI.Lobby.RoomIdle,"Empty room
 Step in to open it",,,"Boş oda
 Açmak için içeri gir"
 UI.Lobby.TeleportFailed,Couldn't reach the run server. Please try again.,,,Run sunucusuna ulaşılamadı. Lütfen tekrar dene.
+UI.Lobby.Zone.Afk,AFK Garden,,,AFK Bahçesi
+UI.Lobby.Zone.Chests,Chest Opening,,,Sandık Açma
+UI.Lobby.Zone.Dojo,Training Dojo,,,Antrenman Dojosu
+UI.Lobby.Zone.Inventory,Inventory Hall,,,Envanter Salonu
+UI.Lobby.Zone.Rewards,Reward Corner,,,Ödül Köşesi
+UI.Lobby.Zone.RunGate,Run Portal,,,Run Portalı
+UI.Lobby.Zone.Statues,Mob Statues,,,Mob Heykelleri
 UI.Notice.AchievementDone,Achievement complete: {0}!,,,Başarım tamamlandı: {0}!
 UI.Notice.DifficultyLocked,{0} is locked: finish {1} first,,,{0} kilitli: önce {1} modunu bitir
 UI.Notice.EndlessCheckpoint,Checkpoint: wave {0} cleared! Reward x{1},,,Kontrol noktası: {0}. dalga geçildi! Ödül x{1}
+UI.Notice.EndlessFastOff,Speed back to normal,,,Hız normale döndü
+UI.Notice.EndlessFastOn,Speed x{0}! Waves come faster,,,Hız x{0}! Dalgalar daha hızlı geliyor
 UI.Notice.EndlessStart,Endless Night begins! The exit portal is open,,,Sonsuz Gece başladı! Çıkış portalı açık
 UI.Notice.InventoryFull,Inventory full ({0} items): turn some into gold first,,,Envanter dolu ({0} eşya): önce bazılarını altına çevir
 UI.Notice.NotEnoughGold,Not enough gold ({0} needed),,,Yeterli altın yok ({0} gerekli)
@@ -333,6 +356,12 @@ UI.Tutorial.Weapon.Hint,Pick the weapon you start every run with.,,,Her run'a ba
 UI.Weapon.Equipped,{0} (equipped),,,{0} (kuşanıldı)
 UI.Weapon.Open,Weapons,,,Silahlar
 UI.Weapon.Title,Starting weapon,,,Başlangıç silahı
+Weapon.AquaSplash.Desc,Sends a water wave toward the nearest enemy that pierces and pushes back every enemy it hits.,,,"En yakın düşmana doğru, değdiği her düşmanı delip geri iten bir su dalgası gönderir."
+Weapon.AquaSplash.Name,Aqua Splash,,,Su Dalgası
+Weapon.BlossomRing.Desc,Two rings of petal blades spin in opposite directions around you.,,,İki yaprak bıçak halkası etrafında ters yönlere döner.
+Weapon.BlossomRing.Name,Blossom Ring,,,Çiçek Halkası
+Weapon.DesertStorm.Desc,"Three huge tornadoes circle around you forever, hitting and heavily slowing enemies.",,,"Üç dev hortum etrafında hiç durmadan döner, düşmanlara vurup onları çok yavaşlatır."
+Weapon.DesertStorm.Name,Desert Storm,,,Çöl Fırtınası
 Weapon.Katana.Desc,"Cuts a wide arc in the direction you face, slicing every enemy in front of you.",,,"Baktığın yöne geniş bir yay çizer, önündeki her düşmanı keser."
 Weapon.Katana.Name,Katana,,,Katana
 Weapon.Kunai.Desc,Throws kunai at the nearest enemy.,,,En yakın düşmana kunai fırlatır.
@@ -341,6 +370,12 @@ Weapon.KunaiStorm.Desc,Rains kunai in every direction around you.,,,Etrafına he
 Weapon.KunaiStorm.Name,Kunai Storm,,,Kunai Fırtınası
 Weapon.MoonSlash.Desc,"Spins in a full circle, slashing enemies in every direction.",,,"Tam bir tur döner, her yöndeki düşmanları keser."
 Weapon.MoonSlash.Name,Moon Slash,,,Ay Kesiği
+Weapon.PetalBlades.Desc,Petal blades constantly spin around you and cut enemies they touch.,,,Etrafında sürekli dönen yaprak bıçaklar değdiği düşmanları keser.
+Weapon.PetalBlades.Name,Petal Blades,,,Çiçek Bıçakları
+Weapon.PrideAxe.Desc,Throws a long line of fire that explodes along its length and leaves a burning trail.,,,Boydan boya patlayan ve yanan bir iz bırakan uzun bir ateş çizgisi atar.
+Weapon.PrideAxe.Name,Pride Axe,,,Gurur Baltası
+Weapon.SandTornado.Desc,"Summons sand tornadoes that circle around you, hitting and slowing enemies.",,,"Etrafında dönen, düşmanlara vurup onları yavaşlatan kum hortumları çağırır."
+Weapon.SandTornado.Name,Sand Tornado,,,Kum Hortumu
 Weapon.Shuriken.Desc,Throws a shuriken that bounces to the nearest enemy it hasn't hit yet.,,,Henüz vurmadığı en yakın düşmana seken bir shuriken fırlatır.
 Weapon.Shuriken.Name,Shuriken,,,Shuriken
 Weapon.ShurikenBarrage.Desc,Shuriken bounce endlessly between enemies for a few seconds.,,,Shuriken'ler birkaç saniye boyunca düşmanlar arasında durmadan seker.
@@ -349,5 +384,9 @@ Weapon.SpiritPulse.Desc,Releases a wave of spirit energy that hits all nearby en
 Weapon.SpiritPulse.Name,Spirit Pulse,,,Ruh Dalgası
 Weapon.StormCloud.Desc,Summons storm clouds that roam around you and strike enemies below with chaining lightning.,,,Etrafında dolaşan ve altındaki düşmanlara sıçrayan yıldırımlar düşüren fırtına bulutları çağırır.
 Weapon.StormCloud.Name,Storm Cloud,,,Fırtına Bulutu
+Weapon.SunAxe.Desc,Throws a line of fire ahead that leaves a burning trail.,,,Önüne yanan bir iz bırakan düz bir ateş çizgisi atar.
+Weapon.SunAxe.Name,Sun Axe,,,Güneş Baltası
 Weapon.Thunderbolt.Desc,Calls lightning down on a random enemy that chains to nearby foes.,,,"Rastgele bir düşmana yıldırım düşürür, yıldırım yakındaki düşmanlara sıçrar."
 Weapon.Thunderbolt.Name,Thunderbolt,,,Yıldırım
+Weapon.Tsunami.Desc,Sends a giant wave that sweeps the whole screen and pushes enemies far away.,,,Tüm ekranı süpüren ve düşmanları uzağa iten dev bir dalga gönderir.
+Weapon.Tsunami.Name,Tsunami,,,Tsunami

@@ -16,6 +16,15 @@ esac
 
 cd "${CLAUDE_PROJECT_DIR:-.}" || exit 0
 
+# Lokalizasyon metni değişince Creator Hub CSV'sini yeniden üret (CI eskiyse kırmızı yanar).
+case "$file" in
+	*/Localization/*)
+		if command -v python >/dev/null 2>&1; then
+			PYTHONIOENCODING=utf-8 python tools/export_localization.py >/dev/null 2>&1 || true
+		fi
+		;;
+esac
+
 if ! command -v stylua >/dev/null 2>&1 || ! command -v selene >/dev/null 2>&1; then
 	echo "luau-check: stylua/selene bulunamadı, 'rokit install' çalıştırın." >&2
 	exit 0

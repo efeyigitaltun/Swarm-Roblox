@@ -56,6 +56,9 @@ jobs:
       - name: Lokalizasyon kontrolü (eksik çeviri, yer tutucu, tanımsız anahtar)
         run: python3 tools/check_localization.py src
 
+      - name: Lokalizasyon CSV'si güncel mi (localization/Swarm.csv)
+        run: python3 tools/export_localization.py --check
+
       - name: Rojo build
         run: |
           wally install
