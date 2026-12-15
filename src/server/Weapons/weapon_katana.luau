@@ -42,7 +42,12 @@ return WeaponBase.define({
 		end
 		-- Efekt şimdilik yön bilgisi taşımaz (EffectSpec'te sadece konum + yarıçap var);
 		-- yayın ortasına çizilir ki görsel vuruşun olduğu tarafta çıksın.
-		ctx.SpawnEffect({ EffectId = "ArcSlash", Position = origin + facing * (radius * 0.5), Radius = radius * 0.5 })
+		ctx.SpawnEffect({
+			EffectId = "ArcSlash",
+			Position = origin + facing * (radius * 0.5),
+			Radius = radius * 0.5,
+			Anchor = weapon.Owner,
+		})
 		return true
 	end,
 })

@@ -72,6 +72,17 @@ function ProjectileReplicator.OnEffect(effectId: string, position: Vector3, radi
 	offset = ProjectileProtocol.WriteEffect(work, offset, effect, position.X, position.Y, position.Z, radius)
 end
 
+-- Oyuncuya bağlı efekt: offset, sahibinin sunucudaki konumuna göre fark.
+function ProjectileReplicator.OnAttachedEffect(effectId: string, userId: number, offset3: Vector3, radius: number)
+	local effect = ProjectileProtocol.EffectIndex(effectId)
+	if effect == 0 then
+		warnOnce("Efekt", effectId)
+	end
+	reserve(ProjectileProtocol.ATTACHED_SIZE)
+	offset =
+		ProjectileProtocol.WriteAttachedEffect(work, offset, effect, userId, offset3.X, offset3.Y, offset3.Z, radius)
+end
+
 function ProjectileReplicator.OnTelegraph(
 	shape: string,
 	position: Vector3,

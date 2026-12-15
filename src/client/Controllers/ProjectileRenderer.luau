@@ -45,6 +45,10 @@ type Effect = {
 	Position: Vector3,
 	Radius: number,
 	Start: number,
+	-- Oyuncuya bağlı efekt: her karede Anchor'un konumu + (OffsetX, OffsetZ) yerine çizilir.
+	Anchor: BasePart?,
+	OffsetX: number,
+	OffsetZ: number,
 }
 
 -- Görsel sabitler (denge değil).
@@ -197,6 +201,45 @@ local function releaseShot(shot: Shot)
 	table.insert(freeShots, shot)
 end
 
+local function spawnEffect(
+	effect: number,
+	x: number,
+	y: number,
+	z: number,
+	radius: number,
+	anchor: BasePart?,
+	offsetX: number,
+	offsetZ: number
+)
+	stats.Effects += 1
+	local pool = effectPools[effect] or effectPools[0]
+	local root = take(pool)
+	if root == nil then
+		return
+	end
+	local e = table.remove(freeEffects)
+	if e == nil then
+		e = {
+			Index = 0,
+			Root = root,
+			Pool = pool,
+			Position = Vector3.zero,
+			Radius = 0,
+			Start = 0,
+			Anchor = nil,
+			OffsetX = 0,
+			OffsetZ = 0,
+		}
+	end
+	effectCount += 1
+	local rec = e :: Effect
+	rec.Index, rec.Root, rec.Pool = effectCount, root, pool
+	rec.Position = Vector3.new(x, effectGroundY(x, y, z), z)
+	rec.Radius, rec.Start = radius, simTime
+	rec.Anchor, rec.OffsetX, rec.OffsetZ = anchor, offsetX, offsetZ
+	effects[effectCount] = rec
+end
+
 local handlers: ProjectileProtocol.Handlers = {
 	Spawn = function(id, visual, x, y, z, dirX, dirZ, speed, range)
 		stats.Spawned += 1
@@ -244,22 +287,18 @@ local handlers: ProjectileProtocol.Handlers = {
 		end
 	end,
 	Effect = function(effect, x, y, z, radius)
-		stats.Effects += 1
-		local pool = effectPools[effect] or effectPools[0]
-		local root = take(pool)
-		if root == nil then
+		spawnEffect(effect, x, y, z, radius, nil, 0, 0)
+	end,
+	AttachedEffect = function(effect, userId, dx, dy, dz, radius)
+		-- Sahibinin karakteri bu istemcide yoksa (yüklenmedi, çıktı) efekt bağsız çizilemez; atlanır.
+		local owner = Players:GetPlayerByUserId(userId)
+		local character = owner and owner.Character
+		local root = character and character:FindFirstChild("HumanoidRootPart")
+		if root == nil or not root:IsA("BasePart") then
 			return
 		end
-		local e = table.remove(freeEffects)
-		if e == nil then
-			e = { Index = 0, Root = root, Pool = pool, Position = Vector3.zero, Radius = 0, Start = 0 }
-		end
-		effectCount += 1
-		local rec = e :: Effect
-		rec.Index, rec.Root, rec.Pool = effectCount, root, pool
-		rec.Position = Vector3.new(x, effectGroundY(x, y, z), z)
-		rec.Radius, rec.Start = radius, simTime
-		effects[effectCount] = rec
+		local p = root.Position
+		spawnEffect(effect, p.X + dx, p.Y + dy, p.Z + dz, radius, root, dx, dz)
 	end,
 	Telegraph = function(shape, x, y, z, dirX, dirZ, length, width, duration)
 		TelegraphRenderer.Spawn(simTime, shape, x, y, z, dirX, dirZ, length, width, duration)
@@ -275,6 +314,7 @@ local function releaseEffect(e: Effect)
 	if e.Pool.Placeholder then
 		e.Root.Transparency = 0.3
 	end
+	e.Anchor = nil
 	giveBack(e.Pool, e.Root)
 	table.insert(freeEffects, e)
 end
@@ -319,6 +359,12 @@ local function render(frameDt: number)
 			end
 			n += 1
 			moveParts[n] = e.Root
+			local anchor = e.Anchor
+			if anchor and anchor.Parent then
+				-- Yükseklik doğuşta bulunan zeminde kalır; yatayda sahibini takip eder.
+				local a = anchor.Position
+				e.Position = Vector3.new(a.X + e.OffsetX, e.Position.Y, a.Z + e.OffsetZ)
+			end
 			moveCFrames[n] = CFrame.new(e.Position) * FLAT * e.Pool.Offset
 		end
 	end

@@ -855,6 +855,9 @@ export type EffectSpec = {
 	EffectId: string, -- istemcinin çizeceği efekt (Assets/Effects/<EffectId>)
 	Position: Vector3,
 	Radius: number, -- stud
+	-- Verilirse efekt bu oyuncuya bağlı çizilir: ekranda kaldığı sürece karakteriyle birlikte hareket eder
+	-- (etrafında dönen ya da elinden çıkan görseller için). Yerde kalması gereken efektlerde verilmez.
+	Anchor: Player?,
 }
 
 -- Boss saldırısından önce yere çizilen uyarı (sadece görsel). Süre boyunca içi dolar, bitince kaybolur.

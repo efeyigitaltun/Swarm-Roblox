@@ -71,7 +71,12 @@ return WeaponBase.define({
 		end
 		if drawEffect then
 			for p = 0, count - 1 do
-				ctx.SpawnEffect({ EffectId = "PetalBlade", Position = petalPosition(p, count), Radius = hitRadius })
+				ctx.SpawnEffect({
+					EffectId = "PetalBlade",
+					Position = petalPosition(p, count),
+					Radius = hitRadius,
+					Anchor = weapon.Owner,
+				})
 			end
 		end
 		MobHitTimer.Prune(state.Hits, now)
