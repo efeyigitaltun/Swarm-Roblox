@@ -35,4 +35,12 @@ return {
 	["Weapon.DesertStorm.Desc"] = "Üç dev hortum etrafında hiç durmadan döner, düşmanlara vurup onları çok yavaşlatır.",
 	["Weapon.BlossomRing.Name"] = "Çiçek Halkası",
 	["Weapon.BlossomRing.Desc"] = "İki yaprak bıçak halkası etrafında ters yönlere döner.",
+	["Weapon.IceWalker.Name"] = "Buz Yürüyüşü",
+	["Weapon.IceWalker.Desc"] = "Arkanda düşmanlara hasar veren ve onları yavaşlatan bir buz izi bırakır.",
+	["Weapon.IceAge.Name"] = "Buz Çağı",
+	["Weapon.IceAge.Desc"] = "Arkanda buz izi bırakır ve önüne düşmanları delip geçen üç buz sarkıtı fırlatır.",
+	["Weapon.Bloodshot.Name"] = "Kan Mermisi",
+	["Weapon.Bloodshot.Desc"] = "En yakın düşmana hızlı seri kan mermisi atar. Her isabet seni biraz iyileştirir.",
+	["Weapon.Supernova.Name"] = "Süpernova",
+	["Weapon.Supernova.Desc"] = "Düşmanların yanında kısa süre sonra patlayan kan yıldızları çıkarır; patlama çevresine hasar verir ve seni iyileştirir.",
 } :: { [string]: string }

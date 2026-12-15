@@ -11,6 +11,8 @@ local visuals: Types.VisualSettings = {
 		"Kunai",
 		"Shuriken",
 		"CannonBall", -- Cannon Demon'un topu (mob mermisi)
+		"BloodShot", -- Bloodshot kan mermisi
+		"Icicle", -- Ice Age buz sarkıtı
 	},
 	Effects = {
 		"SpiritPulse", -- silah kaldırıldı; sıra kaymasın diye ad listede kalıyor
@@ -26,6 +28,9 @@ local visuals: Types.VisualSettings = {
 		"SandTornado", -- Sand Tornado hortumu (Position = hortum, Radius = vuruş alanı)
 		"PetalBlade", -- Petal Blades yaprağı (Position = yaprak, Radius = vuruş alanı)
 		"FireBurst", -- Pride Axe çizgisinin patlaması (çizgi boyunca birkaç halka)
+		"IceTrail", -- Ice Walker buz izi parçası (Radius = parça yarıçapı)
+		"BloodStar", -- Supernova kan yıldızı, patlamadan önce (Radius = patlama alanı)
+		"BloodNova", -- Supernova patlaması (Radius = patlama alanı)
 	},
 }
 

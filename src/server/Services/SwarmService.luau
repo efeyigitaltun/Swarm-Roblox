@@ -95,6 +95,40 @@ local outOfRun: { [Player]: boolean } = {}
 -- Kalkan (dirilme, arenaya konma): bu ana kadar (os.clock) oyuncu hasar almaz. ForceField sadece
 -- görsel; hasarı kesen bu tablo (ForceField karakter yenilenince ya da istemci tarafında kaybolabilir).
 local shieldUntil: { [Player]: number } = {}
+-- Can çalma sınırı: oyuncu başına 1 sn'lik pencerede iyileşen miktar (DamageSource.LifeStealPerSecond).
+local lifeStealWindow: { [Player]: { Start: number, Healed: number } } = setmetatable({}, { __mode = "k" }) :: any
+
+-- Oyuncuyu iyileştirir (MaxHealth'i geçmez, ölüyü diriltmez). Gerçek iyileşen miktarı döner.
+local function healPlayer(player: Player, amount: number): number
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if humanoid == nil or humanoid.Health <= 0 or amount <= 0 then
+		return 0
+	end
+	local healed = math.min(amount, humanoid.MaxHealth - humanoid.Health)
+	if healed > 0 then
+		humanoid.Health += healed
+	end
+	return math.max(healed, 0)
+end
+
+local function lifeSteal(player: Player, amount: number, perSecond: number?)
+	if perSecond then
+		local now = os.clock()
+		local window = lifeStealWindow[player]
+		if window == nil or now - window.Start >= 1 then
+			window = { Start = now, Healed = 0 }
+			lifeStealWindow[player] = window
+		end
+		amount = math.min(amount, perSecond - window.Healed)
+		if amount <= 0 then
+			return
+		end
+		window.Healed += healPlayer(player, amount)
+	else
+		healPlayer(player, amount)
+	end
+end
 local outCallbacks: { (player: Player) -> () } = {}
 local bossCallbacks: { (bossId: string) -> () } = {}
 local director: WaveDirector.WaveDirector? = nil
@@ -346,10 +380,16 @@ local ctx: Types.Context = {
 			DamageReplicator.OnHit(owner, mob, damage, crit)
 		end
 		mob.Health -= damage
+		if owner and damage > 0 and source.LifeSteal then
+			lifeSteal(owner, source.LifeSteal, source.LifeStealPerSecond)
+		end
 		if mob.Health <= 0 then
 			killMob(mob, source)
 		end
 		return damage
+	end,
+	HealPlayer = function(player, amount)
+		return healPlayer(player, amount)
 	end,
 	DamagePlayer = function(player, baseDamage, source)
 		local character = player.Character

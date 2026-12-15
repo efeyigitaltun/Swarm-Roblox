@@ -1,0 +1,38 @@
+--!strict
+-- F4-4 evrimi Ice Age: weapon_ice_walker 5. seviyede buna dönüşür. Buz izi Sv5 değerleriyle devam eder; ayrıca
+-- VolleyInterval sn'de bir oyuncunun baktığı yöne yelpaze şeklinde Projectiles kadar buz sarkıtı fırlatır
+-- (VolleyDamage hasar, Pierce mob deler, Range kadar gider).
+-- Evrim tek seviyedir: evrimden sonra seviye almaz, kart havuzundan çıkar (IsEvolution = true, MaxLevel = 1).
+-- Denge hedefi: Uncommon evo ~290.
+local Types = require(script.Parent.Parent.Parent.Types)
+
+local config: Types.WeaponConfig = {
+	Id = "weapon_ice_age",
+	DisplayNameKey = "Weapon.IceAge.Name",
+	DescriptionKey = "Weapon.IceAge.Desc",
+	ModelName = "IceAge",
+	IconAssetId = "rbxassetid://0",
+	IsStarter = false,
+	IsEvolution = true,
+	MaxLevel = 1,
+	Levels = {
+		{
+			Damage = 5.5,
+			Cooldown = 0.3,
+			Projectiles = 3,
+			Range = 35,
+			Area = 3,
+			Duration = 2.5,
+			HitInterval = 0.5,
+			Slow = 0.5,
+			SlowDuration = 1,
+			VolleyInterval = 1.5,
+			VolleyDamage = 17,
+			Pierce = 5,
+			ProjectileSpeed = 60,
+			Spread = 15,
+		},
+	},
+}
+
+return config
