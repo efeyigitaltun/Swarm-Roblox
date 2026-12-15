@@ -18,7 +18,7 @@ selene src             # lint
 
 **Rojo uyarısı (7.7.1, Windows):** `rojo serve` açıkken git dal değiştirmek veya PR birleştirmek bir klasörü kısa süre silebilir ve Rojo çöker (`change_processor.rs` NotFound). Dal değiştirdikten sonra `rojo serve`'i yeniden başlatın ve Studio'da Rojo eklentisinden Disconnect + Connect yapın. Claude dal değiştirmeden önce kullanıcıya haber verir.
 
-PR'a girmeden önce `stylua --check src`, `selene src`, `python tools/check_ambiguous_calls.py src` ve `python tools/check_localization.py src` temiz olmalı (son kontrol: `(` ile başlayan satır Luau'da önceki satırın çağrısı sayılır; değeri önce bir local'e atayın). Claude'un `.luau` düzenlemelerinden sonra hook bunu otomatik çalıştırır.
+PR'a girmeden önce `stylua --check src`, `selene src`, `python tools/check_ambiguous_calls.py src`, `python tools/check_localization.py src` ve `python tools/export_localization.py --check` temiz olmalı (son kontrol: `(` ile başlayan satır Luau'da önceki satırın çağrısı sayılır; değeri önce bir local'e atayın). Claude'un `.luau` düzenlemelerinden sonra hook bunu otomatik çalıştırır.
 
 ## Harita ve ışık kurulumu (Endless Keep)
 
@@ -127,7 +127,7 @@ Her içerik klasöründe bir `_Template.luau` vardır. Yeni içerik bu şablon k
 - **Model içi Instance adları** (Kişi 3 ile sözleşme): kök Part `Root`, vuruş alanı `Hitbox`, tutma noktası `Handle`, efekt bağlantısı `VfxAttachment`. Model adı Config'teki `ModelName` ile aynıdır. Mob modelleri `assets/Mobs/<ModelName>` altında durur, pivotu ayak hizasındadır; model yoksa istemci yer tutucu top çizer.
 - **UI adları**: ScreenGui `XxxGui` (`HudGui`, `CardPickGui`), çerçeve `XxxFrame`, buton `XxxButton`, metin `XxxLabel`. Kod UI'ya bu adlarla erişir. Kişi 3'ün ekranları `assets/UI/<ScreenGui adı>` altında durur; istemci şablonu kopyalar, sözleşmedeki bir parça eksikse yer tutucuya düşer ve `[UI] ...` uyarısı yazar. Her ekranın parça listesi: `docs/UI-sozlesmesi.md` (koddaki `SPEC` tablolarıyla aynı tutulur).
 - **Lokalizasyon anahtarları**: `Tip.Ad.Alan` (`Weapon.Kunai.Name`). Görünen metin koda gömülmez; İngilizcesi (ana dil) `src/shared/Localization/Strings/` altındaki türüne uygun dosyaya (Weapons, Passives, Souls, Bosses, Game, UI ...), Türkçesi aynı anahtarla `Localization/Translations/tr/` altındaki aynı adlı dosyaya eklenir. Kod `Text.Get(anahtar)` ile okur. Yeni silah/kart eklerken iki dilde de metnini ekleyin; eksik çeviriyi `tools/check_localization.py` (CI) yakalar, oyunda eksik anahtar İngilizceye düşer.
-- **Dil**: istemcide oyuncunun Roblox dili (`LanguageController`; `tr-*` Türkçe, diğerleri İngilizce). Dil değişince `UiBuild.setTexts` ile yazılan sabit metinler kendiliğinden, değişken metinler controller'ın `Text.OnChanged(render)` dinleyicisiyle yeniden yazılır; yeni ekran da bunu yapmalı. Sunucu herkese ortak metni çevirmez: istemciye anahtar ve argüman gönderir (bildirim, dünya yazıları için `TextKey` / `TextArgs` nitelikleri); oyuncuya özel sunucu metni (kick) `Text.GetFor(player, anahtar)`. Studio'da denemek için Workspace'e `SwarmLanguage = "tr"` (oyun sırasında değiştirilebilir). Creator Hub tablosu için CSV: `python tools/export_localization.py` -> `localization/Swarm.csv`.
+- **Dil**: istemcide oyuncunun Roblox dili (`LanguageController`; `tr-*` Türkçe, diğerleri İngilizce). Dil değişince `UiBuild.setTexts` ile yazılan sabit metinler kendiliğinden, değişken metinler controller'ın `Text.OnChanged(render)` dinleyicisiyle yeniden yazılır; yeni ekran da bunu yapmalı. Sunucu herkese ortak metni çevirmez: istemciye anahtar ve argüman gönderir (bildirim, dünya yazıları için `TextKey` / `TextArgs` nitelikleri); oyuncuya özel sunucu metni (kick) `Text.GetFor(player, anahtar)`. Studio'da denemek için Workspace'e `SwarmLanguage = "tr"` (oyun sırasında değiştirilebilir). Creator Hub tablosu için CSV: `python tools/export_localization.py` -> `localization/Swarm.csv`. Metin ekleyen/değiştiren her PR bu CSV'yi yeniden üretip ekler; CI `--check` ile eskiyse kırmızı yanar (Claude'un Localization düzenlemelerinden sonra hook kendiliğinden üretir).
 
 ## Mimari kurallar (pazarlık yok)
 
@@ -182,7 +182,7 @@ Profil şeması `src/server/Data/Schema.luau`, migration'lar `src/server/Data/Mi
 
 ## Bitti tanımı
 
-- main'e PR ile girdi; `stylua --check src`, `selene src`, `python tools/check_ambiguous_calls.py src` ve `python tools/check_localization.py src` temiz.
+- main'e PR ile girdi; `stylua --check src`, `selene src`, `python tools/check_ambiguous_calls.py src`, `python tools/check_localization.py src` ve `python tools/export_localization.py --check` temiz.
 - Test place'te mobil emulatörde ve PC'de denendi; co-op'u etkiliyorsa 4 kişiyle denendi.
 - Sunucu yetkili; istemciden değer kabul edilmiyor.
 - Denge değerleri Config'te.
