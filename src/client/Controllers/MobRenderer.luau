@@ -1,8 +1,10 @@
 --!strict
 -- Mob modellerini havuzdan çizer. Sadece görsel: oyun mantığı yok, sunucuya bir şey göndermez.
 --
---   * Model havuzu: her mob tipi için MaxRenderedMobs kadar model Init'te bir kez klonlanır.
---     Oyun sırasında Instance yaratılmaz/silinmez; boştaki modeller PARK konumunda bekler.
+--   * Model havuzu: sadece run haritasının dalga tablosundaki tipler için, harita belli olunca
+--     MaxRenderedMobs kadar model (boss için BOSS_COPIES) birkaç kareye bölünerek bir kez klonlanır;
+--     Endless Night başlarken Endless dalgalarındaki eksik tipler eklenir. Lobide model kurulmaz.
+--     Çizim sırasında Instance yaratılmaz/silinmez; boştaki modeller PARK konumunda bekler.
 --   * En yakınlar önce: RenderRefreshInterval'da bir, oyuncuya en yakın MaxRenderedMobs mob seçilir.
 --   * İnterpolasyon: sunucu 15 Hz gönderir; her mob son iki konumu arasında bir tick gecikmeyle
 --     yumuşakça kaydırılır.
@@ -16,6 +18,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local Maps = require(ReplicatedStorage.Shared.Progression.Maps)
 local ModelTemplate = require(script.Parent.Parent.Util.ModelTemplate)
 local MobSyncController = require(script.Parent.MobSyncController)
 
@@ -80,6 +83,7 @@ local STEP = 1 / SETTINGS.TickRate
 local MAX_RENDERED = math.min(SETTINGS.MaxRenderedMobs, SETTINGS.MaxMobs)
 local MIN_RENDERED = math.min(SETTINGS.MinRenderedMobs, MAX_RENDERED)
 local BOSS_COPIES = 2 -- boss tipi başına havuzdaki model
+local COPIES_PER_FRAME = 30 -- havuz kurulurken karede klonlanan model
 -- Kalite ayarı: anlık üst sınır. Havuz MAX_RENDERED kadar; FPS düşükse daha azı çizilir.
 local renderCap = MAX_RENDERED
 local qualityTimer, qualityFrames = 0, 0
@@ -142,85 +146,172 @@ local function buildTemplate(typeId: string): (Instance, CFrame)
 	return part, CFrame.new(0, radius, 0)
 end
 
-local function buildPools(folder: Folder)
-	for typeId in Config.Units do
-		local template, offset = buildTemplate(typeId)
-		-- Aynı anda en fazla birkaç boss olur.
-		local copies = if Config.Bosses[typeId] then BOSS_COPIES else MAX_RENDERED
-		local bobHeight, bobSpeed, wobbleDeg = BOB_HEIGHT, BOB_SPEED, 0
-		if template:IsA("Model") then
-			bobHeight = tonumber(template:GetAttribute("BobHeight")) or bobHeight
-			bobSpeed = tonumber(template:GetAttribute("BobSpeed")) or bobSpeed
-			wobbleDeg = tonumber(template:GetAttribute("WobbleDeg")) or wobbleDeg
-		end
-		local attackRange, attackRepeat, attackSpeed, walkSpeed = 0, true, 1, 1
-		local animated = false
-		if template:IsA("Model") then
-			attackRange = tonumber(template:GetAttribute("AttackRange")) or 0
-			attackRepeat = template:GetAttribute("AttackRepeat") ~= false
-			local params = (Config.Units[typeId] :: any).Params :: { [string]: number }?
-			if params and params.TriggerRange then
-				attackRange = params.TriggerRange
-			end
-			local impact = tonumber(template:GetAttribute("AttackImpactTime"))
-			if params and params.FuseTime and params.FuseTime > 0 and impact then
-				attackSpeed = impact / params.FuseTime
-			end
-			-- WalkMoveSpeed: Walk animasyonunun hazırlandığı yürüme hızı (stud/sn); mob daha hızlıysa Walk hızlanır.
-			local walkRef = tonumber(template:GetAttribute("WalkMoveSpeed"))
-			local moveSpeed = (Config.Units[typeId] :: any).MoveSpeed :: number?
-			if walkRef and walkRef > 0 and moveSpeed and moveSpeed > 0 then
-				walkSpeed = moveSpeed / walkRef
-			end
-			local anims = template:FindFirstChild("Animations")
-			animated = anims ~= nil
-				and anims:FindFirstChild("Walk") ~= nil
-				and template:FindFirstChildWhichIsA("Animator", true) ~= nil
-		end
-		local pool: TypePool = {
-			Free = {},
-			FreeCount = 0,
-			Offset = offset,
-			BobHeight = bobHeight,
-			BobSpeed = bobSpeed,
-			Wobble = math.rad(wobbleDeg),
-			Rigs = if animated then {} else nil,
-			AttackRangeSq = attackRange * attackRange,
-			AttackRepeat = attackRepeat,
-			AttackSpeed = attackSpeed,
-			WalkSpeed = walkSpeed,
-		}
-		local typeFolder = Instance.new("Folder")
-		typeFolder.Name = typeId
-		for i = 1, copies do
-			local copy, root = ModelTemplate.CloneWithRoot(template)
-			copy.Name = `{typeId}_{i}`
-			if copy:IsA("Model") then
-				copy:PivotTo(PARK)
-			else
-				root.CFrame = PARK
-			end
-			copy.Parent = typeFolder
-			pool.FreeCount += 1
-			pool.Free[pool.FreeCount] = root
-			local rigs = pool.Rigs
-			if rigs then
-				local anims = copy:FindFirstChild("Animations")
-				rigs[root] = {
-					Animator = copy:FindFirstChildWhichIsA("Animator", true) :: Animator,
-					WalkAnim = anims and anims:FindFirstChild("Walk") :: Animation?,
-					AttackAnim = anims and anims:FindFirstChild("Attack") :: Animation?,
-					Walk = nil,
-					Attack = nil,
-					Loaded = false,
-					Walking = false,
-					NextAttack = 0,
-				}
-			end
-		end
-		typeFolder.Parent = folder
-		pools[typeId] = pool
+-- Kopyalar takılma olmasın diye birkaç kareye bölünerek klonlanır; havuz ilk kopyalardan itibaren kullanılır.
+type BuildJob = { Pool: TypePool, Template: Instance, Folder: Folder, TypeId: string, Made: number, Copies: number }
+
+local modelsFolder: Folder? = nil
+local buildQueue: { BuildJob } = {}
+local building = false
+local warnedMissing: { [string]: boolean } = {}
+
+local function addCopy(job: BuildJob)
+	local pool = job.Pool
+	job.Made += 1
+	local copy, root = ModelTemplate.CloneWithRoot(job.Template)
+	copy.Name = `{job.TypeId}_{job.Made}`
+	if copy:IsA("Model") then
+		copy:PivotTo(PARK)
+	else
+		root.CFrame = PARK
 	end
+	copy.Parent = job.Folder
+	local rigs = pool.Rigs
+	if rigs then
+		local anims = copy:FindFirstChild("Animations")
+		rigs[root] = {
+			Animator = copy:FindFirstChildWhichIsA("Animator", true) :: Animator,
+			WalkAnim = anims and anims:FindFirstChild("Walk") :: Animation?,
+			AttackAnim = anims and anims:FindFirstChild("Attack") :: Animation?,
+			Walk = nil,
+			Attack = nil,
+			Loaded = false,
+			Walking = false,
+			NextAttack = 0,
+		}
+	end
+	pool.FreeCount += 1
+	pool.Free[pool.FreeCount] = root
+end
+
+local function runBuildQueue()
+	while #buildQueue > 0 do
+		local made = 0
+		while made < COPIES_PER_FRAME and #buildQueue > 0 do
+			local job = buildQueue[1]
+			addCopy(job)
+			made += 1
+			if job.Made >= job.Copies then
+				table.remove(buildQueue, 1)
+			end
+		end
+		task.wait()
+	end
+	building = false
+end
+
+-- Bir tip için havuzu kurar (zaten varsa bir şey yapmaz). Kopyalar sıradaki karelerde eklenir.
+local function ensurePool(typeId: string)
+	local folder = modelsFolder
+	if pools[typeId] or folder == nil or Config.Units[typeId] == nil then
+		return
+	end
+	local template, offset = buildTemplate(typeId)
+	-- Aynı anda en fazla birkaç boss olur.
+	local copies = if Config.Bosses[typeId] then BOSS_COPIES else MAX_RENDERED
+	local bobHeight, bobSpeed, wobbleDeg = BOB_HEIGHT, BOB_SPEED, 0
+	if template:IsA("Model") then
+		bobHeight = tonumber(template:GetAttribute("BobHeight")) or bobHeight
+		bobSpeed = tonumber(template:GetAttribute("BobSpeed")) or bobSpeed
+		wobbleDeg = tonumber(template:GetAttribute("WobbleDeg")) or wobbleDeg
+	end
+	local attackRange, attackRepeat, attackSpeed, walkSpeed = 0, true, 1, 1
+	local animated = false
+	if template:IsA("Model") then
+		attackRange = tonumber(template:GetAttribute("AttackRange")) or 0
+		attackRepeat = template:GetAttribute("AttackRepeat") ~= false
+		local params = (Config.Units[typeId] :: any).Params :: { [string]: number }?
+		if params and params.TriggerRange then
+			attackRange = params.TriggerRange
+		end
+		local impact = tonumber(template:GetAttribute("AttackImpactTime"))
+		if params and params.FuseTime and params.FuseTime > 0 and impact then
+			attackSpeed = impact / params.FuseTime
+		end
+		-- WalkMoveSpeed: Walk animasyonunun hazırlandığı yürüme hızı (stud/sn); mob daha hızlıysa Walk hızlanır.
+		local walkRef = tonumber(template:GetAttribute("WalkMoveSpeed"))
+		local moveSpeed = (Config.Units[typeId] :: any).MoveSpeed :: number?
+		if walkRef and walkRef > 0 and moveSpeed and moveSpeed > 0 then
+			walkSpeed = moveSpeed / walkRef
+		end
+		local anims = template:FindFirstChild("Animations")
+		animated = anims ~= nil
+			and anims:FindFirstChild("Walk") ~= nil
+			and template:FindFirstChildWhichIsA("Animator", true) ~= nil
+	end
+	local pool: TypePool = {
+		Free = {},
+		FreeCount = 0,
+		Offset = offset,
+		BobHeight = bobHeight,
+		BobSpeed = bobSpeed,
+		Wobble = math.rad(wobbleDeg),
+		Rigs = if animated then {} else nil,
+		AttackRangeSq = attackRange * attackRange,
+		AttackRepeat = attackRepeat,
+		AttackSpeed = attackSpeed,
+		WalkSpeed = walkSpeed,
+	}
+	pools[typeId] = pool
+	local typeFolder = Instance.new("Folder")
+	typeFolder.Name = typeId
+	typeFolder.Parent = folder
+	table.insert(
+		buildQueue,
+		{ Pool = pool, Template = template, Folder = typeFolder, TypeId = typeId, Made = 0, Copies = copies }
+	)
+	if not building then
+		building = true
+		task.spawn(runBuildQueue)
+	end
+end
+
+-- Bir dalga tablosundaki bütün mob ve bossların havuzunu kurar (önce erken dalgalardakiler).
+local function ensureWaveSet(waveSetId: string?)
+	if waveSetId == nil then
+		return
+	end
+	local waveSet = Config.Waves[waveSetId]
+	if waveSet == nil then
+		return
+	end
+	for _, wave in waveSet.Waves do
+		for _, entry in wave.Mobs do
+			ensurePool(entry.MobId)
+		end
+	end
+	for _, boss in waveSet.Bosses or {} do
+		ensurePool(boss.BossId)
+	end
+end
+
+-- Run haritası belli olunca (sunucu ReplicatedStorage "Map" niteliğini yazar) o haritanın dalgaları;
+-- Endless Night başlayınca ("EndlessWave") Endless dalgaları. Lobide ikisi de yok: hiç model kurulmaz.
+local function syncPools()
+	local mapId = ReplicatedStorage:GetAttribute("Map")
+	if mapId == nil then
+		return
+	end
+	local map = Maps.Resolve(mapId)
+	ensureWaveSet(map.WaveSet)
+	if ReplicatedStorage:GetAttribute("EndlessWave") ~= nil then
+		ensureWaveSet(map.EndlessWaveSet or Config.EndlessNight.WaveSet)
+	end
+end
+
+-- Dalga tablolarında olmayan bir tip geldi (Studio'da "spawn" komutu, bossun çağırdığı mob): bir kez uyar
+-- ve havuzunu sonraki karede kur.
+local function requestMissing(typeId: string)
+	if warnedMissing[typeId] then
+		return
+	end
+	warnedMissing[typeId] = true
+	if Config.Units[typeId] == nil then
+		return
+	end
+	if ReplicatedStorage:GetAttribute("Map") ~= nil then
+		warn(`[MobRenderer] {typeId} haritanın dalga tablolarında yok; havuzu şimdi kuruluyor`)
+	end
+	task.defer(ensurePool, typeId)
 end
 
 -- Kemik animasyonu ------------------------------------------------------------------------
@@ -294,7 +385,11 @@ end
 
 local function assign(mob: ClientMob)
 	local pool = pools[mob.TypeId]
-	if pool == nil or pool.FreeCount == 0 or renderedCount >= renderCap then
+	if pool == nil then
+		requestMissing(mob.TypeId)
+		return
+	end
+	if pool.FreeCount == 0 or renderedCount >= renderCap then
 		return
 	end
 	local root = pool.Free[pool.FreeCount]
@@ -516,8 +611,11 @@ end
 function MobRenderer:Init()
 	local folder = Instance.new("Folder")
 	folder.Name = "MobModels"
-	buildPools(folder)
 	folder.Parent = workspace
+	modelsFolder = folder
+	syncPools()
+	ReplicatedStorage:GetAttributeChangedSignal("Map"):Connect(syncPools)
+	ReplicatedStorage:GetAttributeChangedSignal("EndlessWave"):Connect(syncPools)
 
 	-- Ölen mob bir sonraki seçimi beklemeden kaybolsun.
 	MobSyncController:OnDespawn(function(mob)
