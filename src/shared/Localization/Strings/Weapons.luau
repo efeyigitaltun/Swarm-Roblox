@@ -35,4 +35,12 @@ return {
 	["Weapon.DesertStorm.Desc"] = "Three huge tornadoes circle around you forever, hitting and heavily slowing enemies.",
 	["Weapon.BlossomRing.Name"] = "Blossom Ring",
 	["Weapon.BlossomRing.Desc"] = "Two rings of petal blades spin in opposite directions around you.",
+	["Weapon.IceWalker.Name"] = "Ice Walker",
+	["Weapon.IceWalker.Desc"] = "Leaves a trail of ice behind you that damages and slows enemies.",
+	["Weapon.IceAge.Name"] = "Ice Age",
+	["Weapon.IceAge.Desc"] = "Leaves an ice trail behind you and throws three icicles ahead that pierce enemies.",
+	["Weapon.Bloodshot.Name"] = "Bloodshot",
+	["Weapon.Bloodshot.Desc"] = "Fires a rapid burst of blood bullets at the nearest enemy. Each hit heals you a little.",
+	["Weapon.Supernova.Name"] = "Supernova",
+	["Weapon.Supernova.Desc"] = "Spawns blood stars near enemies that soon explode, damaging everything around them and healing you.",
 } :: { [string]: string }

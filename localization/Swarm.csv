@@ -360,10 +360,16 @@ UI.Weapon.Open,Weapons,,,Silahlar
 UI.Weapon.Title,Starting weapon,,,Başlangıç silahı
 Weapon.AquaSplash.Desc,Sends a water wave toward the nearest enemy that pierces and pushes back every enemy it hits.,,,"En yakın düşmana doğru, değdiği her düşmanı delip geri iten bir su dalgası gönderir."
 Weapon.AquaSplash.Name,Aqua Splash,,,Su Dalgası
+Weapon.Bloodshot.Desc,Fires a rapid burst of blood bullets at the nearest enemy. Each hit heals you a little.,,,En yakın düşmana hızlı seri kan mermisi atar. Her isabet seni biraz iyileştirir.
+Weapon.Bloodshot.Name,Bloodshot,,,Kan Mermisi
 Weapon.BlossomRing.Desc,Two rings of petal blades spin in opposite directions around you.,,,İki yaprak bıçak halkası etrafında ters yönlere döner.
 Weapon.BlossomRing.Name,Blossom Ring,,,Çiçek Halkası
 Weapon.DesertStorm.Desc,"Three huge tornadoes circle around you forever, hitting and heavily slowing enemies.",,,"Üç dev hortum etrafında hiç durmadan döner, düşmanlara vurup onları çok yavaşlatır."
 Weapon.DesertStorm.Name,Desert Storm,,,Çöl Fırtınası
+Weapon.IceAge.Desc,Leaves an ice trail behind you and throws three icicles ahead that pierce enemies.,,,Arkanda buz izi bırakır ve önüne düşmanları delip geçen üç buz sarkıtı fırlatır.
+Weapon.IceAge.Name,Ice Age,,,Buz Çağı
+Weapon.IceWalker.Desc,Leaves a trail of ice behind you that damages and slows enemies.,,,Arkanda düşmanlara hasar veren ve onları yavaşlatan bir buz izi bırakır.
+Weapon.IceWalker.Name,Ice Walker,,,Buz Yürüyüşü
 Weapon.Katana.Desc,"Cuts a wide arc in the direction you face, slicing every enemy in front of you.",,,"Baktığın yöne geniş bir yay çizer, önündeki her düşmanı keser."
 Weapon.Katana.Name,Katana,,,Katana
 Weapon.Kunai.Desc,Throws kunai at the nearest enemy.,,,En yakın düşmana kunai fırlatır.
@@ -388,6 +394,8 @@ Weapon.StormCloud.Desc,Summons storm clouds that roam around you and strike enem
 Weapon.StormCloud.Name,Storm Cloud,,,Fırtına Bulutu
 Weapon.SunAxe.Desc,Throws a line of fire ahead that leaves a burning trail.,,,Önüne yanan bir iz bırakan düz bir ateş çizgisi atar.
 Weapon.SunAxe.Name,Sun Axe,,,Güneş Baltası
+Weapon.Supernova.Desc,"Spawns blood stars near enemies that soon explode, damaging everything around them and healing you.",,,Düşmanların yanında kısa süre sonra patlayan kan yıldızları çıkarır; patlama çevresine hasar verir ve seni iyileştirir.
+Weapon.Supernova.Name,Supernova,,,Süpernova
 Weapon.Thunderbolt.Desc,Calls lightning down on a random enemy that chains to nearby foes.,,,"Rastgele bir düşmana yıldırım düşürür, yıldırım yakındaki düşmanlara sıçrar."
 Weapon.Thunderbolt.Name,Thunderbolt,,,Yıldırım
 Weapon.Tsunami.Desc,Sends a giant wave that sweeps the whole screen and pushes enemies far away.,,,Tüm ekranı süpüren ve düşmanları uzağa iten dev bir dalga gönderir.

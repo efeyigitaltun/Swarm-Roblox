@@ -1,0 +1,78 @@
+--!strict
+-- F4-4 Ice Walker (Uncommon): oyuncu yürürken arkasında buz izi bırakır. Cooldown sn'de bir (oyuncu son parçadan
+-- uzaklaştıysa) basılan yere Area yarıçaplı bir buz parçası düşer, Duration sn kalır. Parçanın üstündeki mob
+-- HitInterval sn'de bir Damage alır ve SlowDuration sn Slow oranında yavaşlar (bosslar ve Giant Demon yavaşlamaz).
+-- Oyuncu yerinde durursa yeni parça çıkmaz. Evrimi: weapon_ice_age.
+-- Denge hedefi: Sv5 sürü DPS ~130. Değerler Ekin'in onayladığı başlangıç değerleri.
+local Types = require(script.Parent.Parent.Parent.Types)
+
+local config: Types.WeaponConfig = {
+	Id = "weapon_ice_walker",
+	DisplayNameKey = "Weapon.IceWalker.Name",
+	DescriptionKey = "Weapon.IceWalker.Desc",
+	ModelName = "IceWalker",
+	IconAssetId = "rbxassetid://0",
+	IsStarter = false,
+	MaxLevel = 5,
+	-- Projectiles ve Range bu silahta kullanılmaz; Cooldown = iki buz parçası arası.
+	Levels = {
+		{
+			Damage = 4,
+			Cooldown = 0.3,
+			Projectiles = 1,
+			Range = 0,
+			Area = 2.5,
+			Duration = 2,
+			HitInterval = 0.5,
+			Slow = 0.4,
+			SlowDuration = 1,
+		},
+		{
+			Damage = 5,
+			Cooldown = 0.3,
+			Projectiles = 1,
+			Range = 0,
+			Area = 2.5,
+			Duration = 2,
+			HitInterval = 0.5,
+			Slow = 0.4,
+			SlowDuration = 1,
+		},
+		{
+			Damage = 6,
+			Cooldown = 0.3,
+			Projectiles = 1,
+			Range = 0,
+			Area = 3,
+			Duration = 2.5,
+			HitInterval = 0.5,
+			Slow = 0.4,
+			SlowDuration = 1,
+		},
+		{
+			Damage = 7,
+			Cooldown = 0.3,
+			Projectiles = 1,
+			Range = 0,
+			Area = 3,
+			Duration = 2.5,
+			HitInterval = 0.5,
+			Slow = 0.4,
+			SlowDuration = 1,
+		},
+		{
+			Damage = 9,
+			Cooldown = 0.3,
+			Projectiles = 1,
+			Range = 0,
+			Area = 3.5,
+			Duration = 3,
+			HitInterval = 0.5,
+			Slow = 0.5,
+			SlowDuration = 1,
+		},
+	},
+	EvolvesInto = "weapon_ice_age",
+}
+
+return config

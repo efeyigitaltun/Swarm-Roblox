@@ -79,6 +79,12 @@ export type WeaponLevel = {
 	SecondOrbitRadius: number?, -- varsa parçalar iki halkaya bölünür, ikinci halka bu yarıçapta ters döner
 	Delay: number?, -- vuruşun yere düştükten kaç sn sonra patladığı
 	Permanent: boolean?, -- parçalar hiç kaybolmaz (Cooldown kullanılmaz)
+	LifeSteal: number?, -- isabet başına iyileşme (can)
+	LifeStealPerSecond: number?, -- can çalmanın saniyedeki üst sınırı
+	BurstInterval: number?, -- seri atışta iki mermi arası (sn)
+	VolleyInterval: number?, -- ikinci saldırının (ör. Ice Age sarkıtları) aralığı (sn)
+	VolleyDamage: number?, -- ikinci saldırının hasarı
+	Spread: number?, -- yelpaze atışında iki mermi arası açı (derece)
 }
 
 export type WeaponConfig = {
@@ -797,6 +803,8 @@ export type CardOption = {
 export type DamageSource = {
 	Owner: Player?,
 	SourceId: string, -- "weapon_kunai", "soul_crow_ninja", "boss_stone_golem"
+	LifeSteal: number?, -- her isabette sahibi bu kadar iyileşir (Bloodshot)
+	LifeStealPerSecond: number?, -- can çalmanın saniyedeki üst sınırı (oyuncu başına)
 }
 
 export type ProjectileSpec = {
@@ -858,6 +866,8 @@ export type Context = {
 	-- Oyuncuya hasar ver (mob teması, boss saldırısı). DamageReduction burada uygulanır.
 	DamagePlayer: (player: Player, baseDamage: number, source: DamageSource) -> (),
 	StunPlayer: (player: Player, duration: number) -> (), -- oyuncu bu kadar sn hareket edemez
+	-- Oyuncuyu iyileştirir (MaxHealth'i geçmez, ölüyü diriltmez); gerçek iyileşen miktarı döner.
+	HealPlayer: (player: Player, amount: number) -> number,
 	-- Mobu XZ'de offset kadar iter (harita alanına kırpılır). Bosslar ve itilemez moblar etkilenmez.
 	PushMob: (mob: Mob, offset: Vector3) -> (),
 	-- Mobun hızını duration sn boyunca factor ile çarpar (0.6 = %40 yavaş). Bosslar ve itilemez moblar etkilenmez.
