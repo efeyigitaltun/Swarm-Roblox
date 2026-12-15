@@ -17,7 +17,7 @@ Kart ortasındaki silah ikonları. Dosya adı = içerik ID'si (`weapon_kunai.png
 
 ## Doku sınırı
 
-CLAUDE.md'deki bütçe 512x512 diyor (UI hariç). Ekip kararı 1024; CLAUDE.md henüz güncellenmedi.
+Ekip kararı 1024x1024 (UI hariç); sürü moblarında 512x512 ve altı. CLAUDE.md bütçe tablosu bununla aynı.
 
 ## kartlar/seri-A2-alt1/
 
