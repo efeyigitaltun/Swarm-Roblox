@@ -40,6 +40,7 @@ local settings: Types.SecuritySettings = {
 	-- Test paneli: oyunun sahibi her zaman açık; ekip üyelerinin UserId'lerini buraya ekleyin.
 	TesterUserIds = {
 		11945901759, -- Osman (TheKaminarii)
+		9852112085, -- Ekin (Xaaos8)
 	},
 	-- true: test paneli ve hata kaydı herkese açık (herkes bedava sandık/altın alır). Sadece iç testte açın;
 	-- betada ve yayında false kalır (docs/F4-6-kapsam.md).
