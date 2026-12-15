@@ -478,6 +478,8 @@ local ctx: Types.Context = {
 			local extra = math.floor(getStats(owner).Bounces or 0)
 			if extra > 0 then
 				spec.Bounces = (spec.Bounces or 0) + extra
+				spec.ExtraBounces = extra
+				spec.ExtraBounceMultiplier = Config.StatRules.BounceDamageMultiplier
 				if (spec.BounceRange or 0) <= 0 then
 					spec.BounceRange = Config.StatRules.BounceRange
 				end

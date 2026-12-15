@@ -51,6 +51,7 @@ export type StatRules = {
 	LifeStealPerSecond: number, -- LifeSteal statının saniyedeki iyileşme sınırı (can)
 	ReflectRadius: number, -- DamageReflect'in vurduğu yarıçap (stud)
 	BounceRange: number, -- Bounces statıyla eklenen sekmenin hedef arama yarıçapı (silah kendi vermediyse)
+	BounceDamageMultiplier: number, -- Bounces statıyla eklenen her sekmede hasar bununla çarpılır
 }
 
 ------------------------------------------------------------------------
@@ -831,6 +832,8 @@ export type ProjectileSpec = {
 	Bounces: number?, -- delme hakkı bitince en yakın vurulmamış moba kaç kez seker (math.huge = süre dolana kadar)
 	BounceRange: number?, -- sekme hedefi arama yarıçapı (stud); sekmeden sonraki uçuş menzili de bu
 	BounceDamageMultiplier: number?, -- her sekmede hasar bununla çarpılır (0.85 = sekme başı %15 düşüş; yoksa 1)
+	ExtraBounces: number?, -- Bounces'a eklenen ek sekmeler (Bounces statı); silahın kendi sekmelerinden sonra harcanır
+	ExtraBounceMultiplier: number?, -- ek sekmelerde hasar bununla çarpılır (yoksa 1)
 	BossHitLimit: number?, -- aynı atıştan aynı bossa en fazla kaç mermi hasar verir (VolleyHits ile birlikte)
 	VolleyHits: { [number]: number }?, -- aynı atıştaki mermilerin paylaştığı sayaç: boss Uid -> vuruş
 	Lifetime: number?, -- saniye; dolunca mermi biter (yoksa sadece menzil bitirir)

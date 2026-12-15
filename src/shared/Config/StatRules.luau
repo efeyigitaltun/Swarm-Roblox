@@ -10,8 +10,8 @@ local rules: Types.StatRules = {
 		CritChance = 1, -- %100
 		AttackSpeed = 1.5, -- +%150 (plan F1-6)
 		MoveSpeed = 0.8, -- +%80 (plan F1-6)
-		ProjectileCount = 5, -- +5 mermi
-		Area = 2, -- +%200 alan
+		ProjectileCount = 2, -- +2 mermi (Ekin: tek atışlı silahlar en fazla x3)
+		Area = 1, -- +%100 alan
 		PickupRange = 32, -- stud: taban 8 + %300 (plan F1-6)
 		Luck = 3,
 		LifeSteal = 0.1, -- verilen hasarın en fazla %10'u
@@ -46,6 +46,7 @@ local rules: Types.StatRules = {
 	LifeStealPerSecond = 5,
 	ReflectRadius = 6,
 	BounceRange = 15,
+	BounceDamageMultiplier = 0.3, -- karttan gelen her sekme önceki vuruşun %30'u
 }
 
 return rules
