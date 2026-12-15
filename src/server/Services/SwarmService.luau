@@ -377,20 +377,25 @@ local ctx: Types.Context = {
 		local damage = math.max(baseDamage, 0)
 		-- Oyuncu kaynaklı hasar: Damage statı ve krit SADECE burada uygulanır.
 		local owner = source.Owner
+		-- Raw kaynak (hasar yansıtma): sahibin statları ve krit uygulanmaz, can çalmaz.
+		local raw = source.Raw == true
 		if owner then
-			local stats = getStats(owner)
-			damage *= math.max(1 + (stats.Damage or 0), 0)
-			local crit = random:NextNumber() < (stats.CritChance or 0)
-			if crit then
-				damage *= math.max(stats.CritDamage or 1, 1)
-			end
-			if BOSSES[mob.TypeId] then
-				damage *= 1 + math.max(stats.BossDamage or 0, 0)
+			local crit = false
+			if not raw then
+				local stats = getStats(owner)
+				damage *= math.max(1 + (stats.Damage or 0), 0)
+				crit = random:NextNumber() < (stats.CritChance or 0)
+				if crit then
+					damage *= math.max(stats.CritDamage or 1, 1)
+				end
+				if BOSSES[mob.TypeId] then
+					damage *= 1 + math.max(stats.BossDamage or 0, 0)
+				end
 			end
 			DamageReplicator.OnHit(owner, mob, damage, crit)
 		end
 		mob.Health -= damage
-		if owner and damage > 0 then
+		if owner and damage > 0 and not raw then
 			if source.LifeSteal then
 				lifeSteal(weaponLifeSteal, owner, source.LifeSteal, source.LifeStealPerSecond)
 			end
@@ -433,7 +438,7 @@ local ctx: Types.Context = {
 		local position = playerPositions[player]
 		if reflect > 0 and taken > 0 and position then
 			local n = grid:QueryRadius(position, Config.StatRules.ReflectRadius, reflectHits)
-			local reflectSource = { Owner = player, SourceId = REFLECT_SOURCE }
+			local reflectSource = { Owner = player, SourceId = REFLECT_SOURCE, Raw = true }
 			for i = 1, n do
 				local mob = reflectHits[i]
 				reflectHits[i] = nil :: any

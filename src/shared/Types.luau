@@ -816,6 +816,7 @@ export type DamageSource = {
 	SourceId: string, -- "weapon_kunai", "soul_crow_ninja", "boss_stone_golem"
 	LifeSteal: number?, -- her isabette sahibi bu kadar iyileşir (Bloodshot)
 	LifeStealPerSecond: number?, -- can çalmanın saniyedeki üst sınırı (oyuncu başına)
+	Raw: boolean?, -- true: sahibin Damage/krit/boss statları uygulanmaz, can çalmaz (hasar yansıtma)
 }
 
 export type ProjectileSpec = {
