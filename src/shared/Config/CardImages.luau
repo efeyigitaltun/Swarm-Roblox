@@ -1,6 +1,6 @@
 --!strict
 -- Seviye atlama kartının görselleri (Kişi 3 ile sözleşme).
--- Kaynak PNG'ler: art/kartlar/seri-A2-alt1/ ve art/silahlar/. Roblox'a yüklenip buraya asset ID'si yazılır.
+-- Kaynak PNG'ler: art/kartlar/seri-A2-bos/ ve art/silahlar/. Roblox'a yüklenip buraya asset ID'si yazılır.
 -- ID'ler oyunun sahibinin (Efe) hesabına yüklü; grup kurulunca yeniden yüklenip değiştirilecek.
 -- Boş string = henüz yüklenmedi; istemci bu durumda düz renkli yer tutucu çizer.
 local Types = require(script.Parent.Parent.Types)
@@ -21,7 +21,26 @@ local cardImages: CardImageSettings = {
 	},
 	-- Kart ortasındaki silah ikonu, anahtar = silah ID'si (art/silahlar/<id>.png)
 	WeaponIcons = {
-		weapon_kunai = "rbxassetid://131214550926970", -- weapon_kunai.png
+		weapon_kunai = "rbxassetid://86459025132893",
+		weapon_kunai_storm = "rbxassetid://137486590381038",
+		weapon_shuriken = "rbxassetid://79227174978684",
+		weapon_shuriken_barrage = "rbxassetid://118515522420340",
+		weapon_katana = "rbxassetid://72652549128874",
+		weapon_moon_slash = "rbxassetid://103686947770430",
+		weapon_thunderbolt = "rbxassetid://131098861873593",
+		weapon_storm_cloud = "rbxassetid://91425320777128",
+		weapon_aqua_splash = "rbxassetid://121210679157124",
+		weapon_tsunami = "rbxassetid://126522385348321",
+		weapon_sun_axe = "rbxassetid://110464298897707",
+		weapon_pride_axe = "rbxassetid://113119691011933",
+		weapon_sand_tornado = "rbxassetid://99944983172837",
+		weapon_desert_storm = "rbxassetid://118081907824470",
+		weapon_petal_blades = "rbxassetid://103294125734913",
+		weapon_blossom_ring = "rbxassetid://86662969128102",
+		weapon_ice_walker = "rbxassetid://70419215301083",
+		weapon_ice_age = "rbxassetid://119197391019388",
+		weapon_bloodshot = "rbxassetid://104561786453862",
+		weapon_supernova = "rbxassetid://102663104123617",
 	},
 }
 
