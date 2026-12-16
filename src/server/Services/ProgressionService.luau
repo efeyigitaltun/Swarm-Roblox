@@ -306,6 +306,7 @@ local startRound: () -> ()
 
 local function finishRound()
 	roundActive = false
+	runState:SetAttribute("PickWaiting", "")
 	for _, state in states do
 		state.Offer = nil
 		state.Resolved = true
@@ -319,15 +320,22 @@ local function finishRound()
 	end
 end
 
--- Herkes seçtiyse turu bitirir.
+-- Herkes seçtiyse turu bitirir; seçmeyenlerin görünen adlarını istemcilere yazar
+-- (RunState "PickWaiting": "Kaiser, Efe"; kart ekranında "Kaiser bekleniyor").
 local function checkRound()
 	if not roundActive then
 		return
 	end
+	local waiting: { string } = {}
 	for player, state in states do
 		if state.Offer and not state.Resolved and player.Parent then
-			return
+			table.insert(waiting, player.DisplayName)
 		end
+	end
+	if #waiting > 0 then
+		table.sort(waiting)
+		runState:SetAttribute("PickWaiting", table.concat(waiting, ", "))
+		return
 	end
 	finishRound()
 end

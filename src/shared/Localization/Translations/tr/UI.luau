@@ -7,6 +7,7 @@ return {
 	["UI.CardPick.Title"] = "Seviye atladın! Bir kart seç",
 	["UI.CardPick.Timer"] = "{0} sn",
 	["UI.CardPick.Waiting"] = "Diğer oyuncular bekleniyor...",
+	["UI.CardPick.WaitingFor"] = "{0} bekleniyor...",
 	["UI.Lobby.RoomIdle"] = "Boş oda\nAçmak için içeri gir",
 	["UI.Lobby.RoomChoosing"] = "{0} odası · {3} · {4}\n{1}/{2} oyuncu\nKatılmak için içeri gir",
 	["UI.Lobby.Room"] = "Oda",
