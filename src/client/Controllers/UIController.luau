@@ -430,10 +430,16 @@ local function bindRunHud(hud: ScreenGui)
 	if abilities and abilities:IsA("GuiObject") then
 		local cooldownLabel = UiBuild.find(abilities, "SkillButton/CooldownLabel")
 		local overlay = UiBuild.find(abilities, "SkillButton/CooldownOverlay")
+		local skill = UiBuild.find(abilities, "SkillButton")
 		local function updateAbility()
 			local remaining = player:GetAttribute("SoulCooldown")
 			local max = player:GetAttribute("SoulCooldownMax") or 1
-			abilities.Visible = player:GetAttribute("SoulAbility") ~= nil
+			local soulId = player:GetAttribute("SoulAbility")
+			abilities.Visible = soulId ~= nil
+			if skill then
+				local soul = if type(soulId) == "string" then Config.Souls[soulId] else nil
+				UiBuild.setIcon(skill, soul and soul.IconAssetId)
+			end
 			if typeof(remaining) ~= "number" then
 				return
 			end

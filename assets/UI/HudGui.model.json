@@ -2540,6 +2540,44 @@
 													]
 												}
 											}
+										},
+										{
+											"name": "IconImage",
+											"className": "ImageLabel",
+											"properties": {
+												"BackgroundTransparency": 1,
+												"BorderSizePixel": 0,
+												"Image": "",
+												"ScaleType": "Fit",
+												"Visible": false,
+												"Size": {
+													"UDim2": [
+														[
+															1,
+															0
+														],
+														[
+															1,
+															0
+														]
+													]
+												},
+												"ZIndex": 2
+											},
+											"children": [
+												{
+													"name": "UICorner",
+													"className": "UICorner",
+													"properties": {
+														"CornerRadius": {
+															"UDim": [
+																0.5,
+																0
+															]
+														}
+													}
+												}
+											]
 										}
 									]
 								},
