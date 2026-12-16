@@ -8,6 +8,7 @@ local Types = require(script.Parent.Parent.Types)
 export type CardImageSettings = {
 	Frames: { [Types.Rarity]: string },
 	WeaponIcons: { [string]: string },
+	PassiveIcons: { [string]: string },
 }
 
 local cardImages: CardImageSettings = {
@@ -42,6 +43,8 @@ local cardImages: CardImageSettings = {
 		weapon_bloodshot = "rbxassetid://104561786453862",
 		weapon_supernova = "rbxassetid://102663104123617",
 	},
+	-- Kart ortasındaki pasif ikonu, anahtar = pasif kart ID'si (art/pasifler/<id>.png). Olmayan pasifte ikon gizlenir.
+	PassiveIcons = {},
 }
 
 return cardImages
