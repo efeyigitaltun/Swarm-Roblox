@@ -15,6 +15,8 @@ Seviye atlama kartı çerçevesi, Seri A2 (tam renk), 5 nadirlik: `common`, `rar
 
 Kart ortasındaki silah ikonları. Dosya adı = içerik ID'si (`weapon_kunai.png`). Boyut 512x512, şeffaf arka plan, yazı yok (2026-12-11'de boş çerçevelerle birlikte yenilendi; eski 1200x875 sürüm git geçmişinde).
 
+- 2026-12-16: 20 silahın hepsinin ikonu var (Efe). Kaynaklar beyaz zeminli 2048 px JPG'ydi; zemin silindi, içerik ortalanıp karenin ~%94'üne sığdırıldı. Önceki üçlü kunai görseli yerine `weapon_kunai` tek kunai, `weapon_kunai_storm` üç kunai.
+
 ## Doku sınırı
 
 Ekip kararı 1024x1024 (UI hariç); sürü moblarında 512x512 ve altı. CLAUDE.md bütçe tablosu bununla aynı.
