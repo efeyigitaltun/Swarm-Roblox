@@ -541,6 +541,17 @@ local function updateWaiting()
 	end
 end
 
+-- Kartta görünen silah: evrim kartında option.Id eski silahtır, kart ise evrimi gösterir. Pasif kartta nil.
+local function shownWeaponId(option: Types.CardOption): string?
+	if option.Kind == "Passive" then
+		return nil
+	end
+	if option.Kind == "Evolve" then
+		return Config.Weapons[option.Id].EvolvesInto or option.Id
+	end
+	return option.Id
+end
+
 local function describe(option: Types.CardOption): (string, string, string)
 	if option.Kind == "Passive" then
 		local config = Config.Passives[option.Id]
@@ -608,7 +619,7 @@ local function showOffer(offer: { Types.CardOption }?)
 			end
 			local iconImage = button:FindFirstChild("IconImage", true)
 			if iconImage and iconImage:IsA("ImageLabel") then
-				local id = if option.Kind ~= "Passive" then CardImages.WeaponIcons[option.Id] else nil
+				local id = CardImages.WeaponIcons[shownWeaponId(option) or ""]
 				iconImage.Image = id or ""
 				iconImage.Visible = id ~= nil and id ~= ""
 			end
