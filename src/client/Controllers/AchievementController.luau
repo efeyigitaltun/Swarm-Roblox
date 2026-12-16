@@ -138,6 +138,7 @@ local function placeholderRow(): GuiObject
 		Size = UDim2.fromOffset(100, 34),
 		BackgroundColor3 = Color3.fromRGB(40, 140, 90),
 	})
+	UiBuild.iconSlot(row, 46, { "NameLabel", "ProgressLabel" })
 	return row
 end
 
@@ -210,6 +211,7 @@ local function renderAchievements(current: State): (number, boolean)
 		row.Id = achievement.Id
 		row.Frame.Visible = true
 		row.Name.Text = Text.Get(achievement.NameKey)
+		UiBuild.setIcon(row.Frame, nil)
 		row.Progress.Text = `{Text.Format(`Achievement.Kind.{achievement.Kind}`, achievement.Target)}  ·  {Text.Format(
 			"UI.Daily.Progress",
 			progress,
@@ -254,6 +256,8 @@ local function renderDex(current: State): number
 			row.Name.Text = Text.Get("UI.Dex.Unknown")
 			row.Progress.Text = Text.Format("UI.Dex.UnknownHint", rarity)
 		end
+		-- Hiç görülmemiş Soul'un ikonu da gizlidir.
+		UiBuild.setIcon(row.Frame, if tier or seen then soul.IconAssetId else nil)
 		row.Name.TextTransparency = if tier then 0 elseif seen then 0.25 else 0.5
 	end
 	countLabel.Text = Text.Format("UI.Dex.Count", ownedCount, seenCount, #souls)

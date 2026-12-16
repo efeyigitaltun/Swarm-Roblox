@@ -4,7 +4,7 @@
 -- Sözleşme (docs/UI-sozlesmesi.md):
 --   SoulGui > OpenButton, SoulFrame > TitleLabel, SlotsLabel, ShardsLabel, ListFrame, CloseButton
 --   İsteğe bağlı: SoulFrame/ListFrame/EntryTemplate (NameLabel, TierLabel, EquipButton,
---   UnslotButton, UpgradeButton); yoksa yer tutucu satır çizilir.
+--   UnslotButton, UpgradeButton, IconImage); yoksa yer tutucu satır çizilir.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
@@ -121,6 +121,7 @@ local function placeholderEntry(): GuiObject
 		Size = UDim2.new(0.26, -6, 0, 52),
 		BackgroundColor3 = UiBuild.ACCENT,
 	})
+	UiBuild.iconSlot(row, 52, { "NameLabel", "TierLabel" })
 	return row
 end
 
@@ -210,6 +211,7 @@ local function render()
 		entry:SetAttribute("SoulId", soulId)
 		entry.LayoutOrder = i
 		entry.Visible = true
+		UiBuild.setIcon(entry, config.IconAssetId)
 		local name = Text.Get(config.DisplayNameKey)
 		setText(
 			UiBuild.get(entry, "NameLabel"),

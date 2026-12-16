@@ -18,12 +18,12 @@ local settings: Types.ChestSettings = {
 	FirstRoundChest = "chest_common",
 	-- Weight'ler oransaldır; gösterilen yüzde Progression/Chests.Odds ile hesaplanır.
 	Types = {
-		chest_common = { Id = "chest_common", Rarity = "Common", Weight = 70 },
-		chest_rare = { Id = "chest_rare", Rarity = "Rare", Weight = 22 },
-		chest_epic = { Id = "chest_epic", Rarity = "Epic", Weight = 7 },
-		chest_legendary = { Id = "chest_legendary", Rarity = "Legendary", Weight = 1 },
+		chest_common = { Id = "chest_common", Rarity = "Common", Weight = 70, IconAssetId = "rbxassetid://0" },
+		chest_rare = { Id = "chest_rare", Rarity = "Rare", Weight = 22, IconAssetId = "rbxassetid://0" },
+		chest_epic = { Id = "chest_epic", Rarity = "Epic", Weight = 7, IconAssetId = "rbxassetid://0" },
+		chest_legendary = { Id = "chest_legendary", Rarity = "Legendary", Weight = 1, IconAssetId = "rbxassetid://0" },
 		-- Run'da düşmez (Weight 0); sadece mağazadan (Config/Shop chest_mythic).
-		chest_mythic = { Id = "chest_mythic", Rarity = "Mythic", Weight = 0 },
+		chest_mythic = { Id = "chest_mythic", Rarity = "Mythic", Weight = 0, IconAssetId = "rbxassetid://0" },
 	},
 }
 
