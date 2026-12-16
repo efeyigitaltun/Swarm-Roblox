@@ -292,8 +292,9 @@ local function apply(player: Player, option: Types.CardOption)
 		local multiplier = CardRarity.BonusMultiplier(option.Rarity or "Common")
 		p.Level = option.Level
 		for stat, value in config.StatPerLevel do
-			-- Tam sayı statlarda (mermi sayısı, sekme) nadirlik çarpanı yok.
-			local scale = if Config.StatRules.IntegerStats[stat] then 1 else multiplier
+			-- Tam sayı statlarda (mermi sayısı, sekme) ve eksi değerlerde (kartın nerfi) nadirlik çarpanı yok:
+			-- nadir kart daha çok buff verir, nerf aynı kalır.
+			local scale = if Config.StatRules.IntegerStats[stat] or value < 0 then 1 else multiplier
 			p.Bonus[stat] = (p.Bonus[stat] or 0) + value * scale
 		end
 		pushCardStats(player, state)
