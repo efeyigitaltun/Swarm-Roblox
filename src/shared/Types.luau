@@ -188,6 +188,8 @@ export type BossAttack = {
 	-- Uyarının son LeapTime sn'sinde boss havadadır (State.Airborne, temas hasarı vermez), yay çizerek iniş noktasına
 	-- gider; uyarı bitince iner ve saldırı fonksiyonu çağrılır.
 	LeapTime: number?,
+	-- true: hedef en uzaktaki oyuncu; Range da ona olan mesafeyle karşılaştırılır (uzakta durmayı cezalandırır).
+	TargetFarthest: boolean?,
 	-- Çoklu vuruşta (Hits) boss vuruşlar arasında durmaz, hızının bu katıyla kovalar; alan bossla gider.
 	MoveMultiplier: number?,
 	-- Mermili saldırılar (ör. yumruk yağmuru): merminin hızı ve gidebileceği yol. Range kullanma mesafesidir;

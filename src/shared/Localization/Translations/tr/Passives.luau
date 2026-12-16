@@ -42,5 +42,5 @@ return {
 	["Passive.Greed.Name"] = "Açgözlülük",
 	["Passive.Greed.Desc"] = "Run sonunda kazandığın altını artırır.",
 	["Passive.Triumviratus.Name"] = "Triumvirlik",
-	["Passive.Triumviratus.Desc"] = "Saldırı hızını, hasarı ve kritik hasarı artırır.",
+	["Passive.Triumviratus.Desc"] = "Saldırı hızını, hasarı ve kritik hasarı artırır; ama hareket hızını ve max canı düşürür.",
 } :: { [string]: string }

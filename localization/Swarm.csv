@@ -77,7 +77,7 @@ Passive.SwiftFeet.Desc,Increases movement and attack speed.,,,Hareket ve saldır
 Passive.SwiftFeet.Name,Swift Feet,,,Çevik Ayaklar
 Passive.Thorns.Desc,Nearby enemies take a part of the damage you receive.,,,Yakındaki düşmanlar aldığın hasarın bir kısmını alır.
 Passive.Thorns.Name,Thorns,,,Diken
-Passive.Triumviratus.Desc,"Increases attack speed, damage and critical damage.",,,"Saldırı hızını, hasarı ve kritik hasarı artırır."
+Passive.Triumviratus.Desc,"Increases attack speed, damage and critical damage, but lowers movement speed and max health.",,,"Saldırı hızını, hasarı ve kritik hasarı artırır; ama hareket hızını ve max canı düşürür."
 Passive.Triumviratus.Name,Triumviratus,,,Triumvirlik
 Passive.Vampirism.Desc,Heals you for a part of the damage you deal.,,,Verdiğin hasarın bir kısmı kadar iyileşirsin.
 Passive.Vampirism.Name,Vampirism,,,Vampirlik
