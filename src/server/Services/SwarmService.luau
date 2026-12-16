@@ -504,7 +504,19 @@ local ctx: Types.Context = {
 		MobSlow.Apply(mob, factor, duration, runTime)
 	end,
 	SpawnEffect = function(spec)
-		ProjectileReplicator.OnEffect(spec.EffectId, spec.Position, spec.Radius)
+		local anchor = spec.Anchor
+		local anchorPosition = if anchor then playerPositions[anchor] else nil
+		if anchor and anchorPosition then
+			ProjectileReplicator.OnAttachedEffect(
+				spec.EffectId,
+				anchor.UserId,
+				spec.Position - anchorPosition,
+				spec.Radius,
+				spec.Spin or 0
+			)
+		else
+			ProjectileReplicator.OnEffect(spec.EffectId, spec.Position, spec.Radius)
+		end
 	end,
 	SpawnMob = function(mobId, position)
 		return spawnSummon(mobId, position)

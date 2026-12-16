@@ -41,7 +41,7 @@ return WeaponBase.define({
 		for i = 1, n do
 			ctx.DealDamage(hits[i], level.Damage, weapon.Source)
 		end
-		ctx.SpawnEffect({ EffectId = "MoonSlash", Position = origin, Radius = radius })
+		ctx.SpawnEffect({ EffectId = "MoonSlash", Position = origin, Radius = radius, Anchor = weapon.Owner })
 		return true
 	end,
 })
