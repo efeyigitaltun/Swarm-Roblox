@@ -60,7 +60,7 @@ local config: Types.BossConfig = {
 			ProjectileSpeed = 60,
 			ProjectileRange = 60,
 		},
-		-- Zıplayıp yere vurma: 0,6 sn çömelme + 0,8 sn havada, en uzaktaki oyuncunun yerine iner (Ekin: bosstan
+		-- Zıplayıp yere vurma: 1,1 sn çömelme + 0,8 sn havada, en uzaktaki oyuncunun yerine iner (Ekin: bosstan
 		-- kaçıp uzaktan vurmak güvenli olmasın). Mesafe sınırı yok.
 		{
 			Id = "leap_slam",
@@ -68,7 +68,7 @@ local config: Types.BossConfig = {
 			Damage = 35,
 			Range = 1000,
 			TargetFarthest = true,
-			Telegraph = 1.4,
+			Telegraph = 1.9, -- Ekin: kaçılabilsin (22+1,5 stud ~1,5 sn koşu + ~0,4 sn tepki)
 			Shape = "Circle",
 			Width = 22, -- iniş halkasının yarıçapı
 			LeapTime = 0.8,
