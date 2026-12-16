@@ -56,7 +56,7 @@ Kart sayısı `Config/Progression` `CardOptions` kadardır, şu an 3.
 - Kartta `RarityStroke` adlı bir `UIStroke` varsa, kod onu nadirlik rengine boyar.
 - Kod ayrıca karta `Rarity` niteliğini yazar (`Common`, `Rare`, `Epic`, `Legendary`, `Mythic`). Kendi renk veya çerçevenizi bu niteliğe göre seçebilirsiniz.
 - Kartta `FrameImage` adlı bir `ImageLabel` varsa, kod ona nadirliğe göre kart çerçevesini koyar (`Config/CardImages` `Frames`).
-- Ekranda `PickWaitingLabel` varsa, kart seçildikten sonra "Diğer oyuncular seçiyor..." yazısıyla görünür; seçilmeyen kartların `FrameImage`/`IconImage` görselleri soluklaşır.
+- Ekranda `PickWaitingLabel` varsa, kart seçildikten sonra henüz seçmeyenlerin adıyla ("Kaiser bekleniyor...") görünür; HUD'daki `WaitingLabel` da aynı yazıyı gösterir; seçilmeyen kartların `FrameImage`/`IconImage` görselleri soluklaşır.
 - Kartta `IconImage` adlı bir `ImageLabel` varsa, silah kartlarında silahın ikonunu koyar (`Config/CardImages` `WeaponIcons`); ikon yoksa ya da pasif kartsa gizler.
 
 ### NoticeGui (her zaman açık)

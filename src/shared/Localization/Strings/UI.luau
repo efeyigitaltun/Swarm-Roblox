@@ -7,6 +7,7 @@ return {
 	["UI.CardPick.Title"] = "Level up! Choose a card",
 	["UI.CardPick.Timer"] = "{0}s",
 	["UI.CardPick.Waiting"] = "Waiting for other players...",
+	["UI.CardPick.WaitingFor"] = "Waiting for {0}...",
 	["UI.Lobby.RoomIdle"] = "Empty room\nStep in to open it",
 	["UI.Lobby.RoomChoosing"] = "{0}'s room · {3} · {4}\n{1}/{2} players\nStep in to join",
 	["UI.Lobby.Room"] = "Room",

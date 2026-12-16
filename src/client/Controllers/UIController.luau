@@ -462,11 +462,11 @@ local function bind()
 	levelLabel = UiBuild.get(hudGui, "LevelLabel")
 	waitingLabel = UiBuild.get(hudGui, "WaitingLabel")
 	teamWaitLabel = UiBuild.get(hudGui, "TeamWaitLabel")
-	UiBuild.setTexts(hudGui, { WaitingLabel = "UI.CardPick.Waiting" })
+	-- WaitingLabel / PickWaitingLabel metni updateWaiting'te yazılır (kimin beklendiği değişken).
 
 	pickGui = UiBuild.screen("CardPickGui", CARD_SPEC, placeholderCardPick, { Enabled = false })
 	timerLabel = UiBuild.get(pickGui, "TimerLabel")
-	UiBuild.setTexts(pickGui, { TitleLabel = "UI.CardPick.Title", PickWaitingLabel = "UI.CardPick.Waiting" })
+	UiBuild.setTexts(pickGui, { TitleLabel = "UI.CardPick.Title" })
 	local pickWaiting = UiBuild.find(pickGui, "PickWaitingLabel")
 	pickWaitingLabel = if pickWaiting and pickWaiting:IsA("TextLabel") then pickWaiting else nil
 	for i = 1, Config.Progression.CardOptions do
@@ -519,7 +519,22 @@ local function updateXp()
 	levelLabel.Text = Text.Format("UI.Hud.Level", runState:GetAttribute("Level") or 1)
 end
 
+-- Kart seçiminde beklenen oyuncular: sunucu RunState "PickWaiting" niteliğine adlarını yazar
+-- (virgülle ayrılmış görünen adlar). Boşsa genel "Diğer oyuncular bekleniyor" yazısı.
+local function waitingText(): string
+	local names = runState:GetAttribute("PickWaiting")
+	if type(names) == "string" and names ~= "" then
+		return Text.Format("UI.CardPick.WaitingFor", names)
+	end
+	return Text.Get("UI.CardPick.Waiting")
+end
+
 local function updateWaiting()
+	local text = waitingText()
+	waitingLabel.Text = text
+	if pickWaitingLabel then
+		pickWaitingLabel.Text = text
+	end
 	waitingLabel.Visible = runState:GetAttribute("Paused") == true and (not offerOpen or picked)
 	if pickWaitingLabel then
 		pickWaitingLabel.Visible = offerOpen and picked
@@ -655,6 +670,7 @@ function UIController:Init()
 		runState:GetAttributeChangedSignal(attribute):Connect(updateXp)
 	end
 	runState:GetAttributeChangedSignal("Paused"):Connect(updateWaiting)
+	runState:GetAttributeChangedSignal("PickWaiting"):Connect(updateWaiting)
 	Remotes.CardOffer.OnClientEvent:Connect(function(offer: any)
 		if offer ~= nil and type(offer) ~= "table" then
 			return

@@ -170,6 +170,7 @@ UI.Boss.RegenPaused,Regeneration stopped,,,Yenileme durdu
 UI.CardPick.Timer,{0}s,,,{0} sn
 UI.CardPick.Title,Level up! Choose a card,,,Seviye atladın! Bir kart seç
 UI.CardPick.Waiting,Waiting for other players...,,,Diğer oyuncular bekleniyor...
+UI.CardPick.WaitingFor,Waiting for {0}...,,,{0} bekleniyor...
 UI.Daily.Claim,Claim,,,Al
 UI.Daily.Claimed,Claimed,,,Alındı
 UI.Daily.Open,Daily,,,Günlük
