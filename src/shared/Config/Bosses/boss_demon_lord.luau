@@ -29,14 +29,14 @@ local config: Types.BossConfig = {
 	},
 	Attacks = {
 		-- Önündeki koniye dalga.
-		{ Id = "blood_wave", Cooldown = 7, Damage = 39, Range = 25, Telegraph = 0.8, Shape = "Cone", Angle = 60 },
+		{ Id = "blood_wave", Cooldown = 5.25, Damage = 39, Range = 25, Telegraph = 0.8, Shape = "Cone", Angle = 60 },
 		-- Oyuncuların altında halkalar (Range = kullanma mesafesi; halka yarıçapı Width).
-		{ Id = "blood_spikes", Cooldown = 5.5, Damage = 33, Range = 60, Telegraph = 1.0, Width = 6, Count = 3 },
-		{ Id = "blood_spikes_p2", Cooldown = 5.5, Damage = 33, Range = 60, Telegraph = 1.0, Width = 6, Count = 5 },
+		{ Id = "blood_spikes", Cooldown = 4.1, Damage = 33, Range = 60, Telegraph = 1.0, Width = 6, Count = 3 },
+		{ Id = "blood_spikes_p2", Cooldown = 4.1, Damage = 33, Range = 60, Telegraph = 1.0, Width = 6, Count = 5 },
 		-- Yere vurur: 18 yarıçaplı halkadakilere 25 hasar + 0,8 sn sersemletme, sonra 6 Tiny + 1 Bloated Spider çağırır.
 		{
 			Id = "summon",
-			Cooldown = 13,
+			Cooldown = 9.75,
 			Damage = 25,
 			Range = 60,
 			Telegraph = 1.2,
@@ -47,22 +47,22 @@ local config: Types.BossConfig = {
 		},
 		-- %50'de bir kez: karşı saldırı.
 		{ Id = "counter", Cooldown = 0, Damage = 75, Range = 33, Telegraph = 1.8, Shape = "Circle" },
-		-- 2. faz: sırttan dokunaçlar, 4 sn boyunca 0.5 sn'de bir 12 hasar; boss yarı hızla kovalar, alan onunla gider.
+		-- 2. faz: sırttan dokunaçlar, 4 sn boyunca 0.5 sn'de bir 12 hasar; boss 0.8 hızla kovalar, alan onunla gider.
 		{
 			Id = "tentacles",
-			Cooldown = 12,
+			Cooldown = 9,
 			Damage = 12, -- vuruş başına
 			Range = 50,
 			Telegraph = 1.0,
 			Shape = "Circle",
 			Hits = 8,
 			HitInterval = 0.5,
-			MoveMultiplier = 0.5, -- dokunaçlar sırtından çıkar: boss yavaşça kovalar, alan onunla gider
+			MoveMultiplier = 0.8, -- dokunaçlar sırtından çıkar: boss kovalar (Ekin: 0.5 -> 0.8), alan onunla gider
 		},
 		-- 2. faz: çok hızlı ileri atılma.
 		{
 			Id = "blood_dash",
-			Cooldown = 7.5,
+			Cooldown = 5.6,
 			Damage = 32,
 			Range = 50,
 			Telegraph = 0.8,

@@ -3,6 +3,7 @@
 --   shockwave: etrafında büyüyen halka, sonra şok dalgası.
 --   combo: önündeki koniye 3'lü yumruk (ilk vuruş 0.6 sn uyarıdan sonra, sonra 0.35 sn arayla).
 --   dash: hedefe doğru kırmızı şerit, sonra şerit boyunca gerçekten koşarak atılır.
+-- Zıplama en uzaktaki oyuncuya iner (mesafe sınırı yok).
 -- %50 canın altında hızlanır: hareket ×1.3, bekleme süreleri ×0.75 (uyarı süreleri aynı kalır).
 -- Hedef: 4 kişide 60-90 sn'de ölmesi (oyuncu sayısı çarpanı Config.Swarm.PlayerScaling.BossHealth).
 local Types = require(script.Parent.Parent.Parent.Types)
@@ -20,10 +21,10 @@ local config: Types.BossConfig = {
 	GoldDrop = 30,
 	ChestDrops = 2,
 	Attacks = {
-		{ Id = "shockwave", Cooldown = 8, Damage = 25, Range = 16, Telegraph = 1.0, Shape = "Circle" },
+		{ Id = "shockwave", Cooldown = 6, Damage = 25, Range = 16, Telegraph = 1.0, Shape = "Circle" },
 		{
 			Id = "combo",
-			Cooldown = 4,
+			Cooldown = 3,
 			Damage = 12, -- vuruş başına
 			Range = 16,
 			Telegraph = 0.6,
@@ -34,7 +35,7 @@ local config: Types.BossConfig = {
 		},
 		{
 			Id = "dash",
-			Cooldown = 6.5,
+			Cooldown = 4.9,
 			Damage = 30,
 			Range = 40, -- şerit boyu = koşu mesafesi
 			Telegraph = 0.8,
@@ -46,7 +47,7 @@ local config: Types.BossConfig = {
 		-- yöndeki 50°'lik koninin içine 2 mermi çıkar. Range = kullanma mesafesi.
 		{
 			Id = "fist_barrage",
-			Cooldown = 10,
+			Cooldown = 7.5,
 			Damage = 5, -- mermi başına
 			Range = 40,
 			Telegraph = 0.8,
@@ -59,12 +60,14 @@ local config: Types.BossConfig = {
 			ProjectileSpeed = 60,
 			ProjectileRange = 60,
 		},
-		-- Zıplayıp yere vurma: 0,6 sn çömelme + 0,8 sn havada, hedefin yerine iner (Range = kullanma mesafesi).
+		-- Zıplayıp yere vurma: 0,6 sn çömelme + 0,8 sn havada, en uzaktaki oyuncunun yerine iner (Ekin: bosstan
+		-- kaçıp uzaktan vurmak güvenli olmasın). Mesafe sınırı yok.
 		{
 			Id = "leap_slam",
-			Cooldown = 12,
+			Cooldown = 9,
 			Damage = 35,
-			Range = 40,
+			Range = 1000,
+			TargetFarthest = true,
 			Telegraph = 1.4,
 			Shape = "Circle",
 			Width = 22, -- iniş halkasının yarıçapı

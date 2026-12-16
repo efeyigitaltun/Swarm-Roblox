@@ -54,6 +54,22 @@ local function nearestPlayer(position: Vector3, ctx: Types.Context): (Player?, n
 	return best, bestDistance
 end
 
+local function farthestPlayer(position: Vector3, ctx: Types.Context): (Player?, number)
+	local best: Player? = nil
+	local bestDistance = -1
+	for _, player in ctx.GetPlayers() do
+		local pos = ctx.GetPlayerPosition(player)
+		if pos then
+			local dx, dz = pos.X - position.X, pos.Z - position.Z
+			local d = math.sqrt(dx * dx + dz * dz)
+			if d > bestDistance then
+				best, bestDistance = player, d
+			end
+		end
+	end
+	return best, bestDistance
+end
+
 local function flatDirection(from: Vector3, to: Vector3): Vector3
 	local delta = Vector3.new(to.X - from.X, 0, to.Z - from.Z)
 	if delta.Magnitude < 1e-3 then
@@ -347,18 +363,30 @@ function BossRunner.Tick(
 	local cooldownMultiplier = phase.CooldownMultiplier or 1
 	-- Hazır ve menzildeki saldırılardan en uzun süredir bekleyeni seçilir (eşitlikte liste sırası):
 	-- kısa beklemeli saldırılar uzun beklemelileri aç bırakmaz.
+	-- TargetFarthest saldırılar (zıplama) en uzaktaki oyuncuyu hedefler; sadece gerekince hesaplanır.
+	local far: Player?, farDistance = nil, 0
 	local chosen: Types.BossAttack? = nil
 	local chosenReady = math.huge
 	for _, attackId in phase.Attacks do
 		local attack = attacks[attackId]
 		local readyAt = nextAttack[attackId] or 0
-		if now >= readyAt and distance <= attack.Range and readyAt < chosenReady then
-			chosen, chosenReady = attack, readyAt
+		if now >= readyAt and readyAt < chosenReady then
+			local d = distance
+			if attack.TargetFarthest then
+				if far == nil then
+					far, farDistance = farthestPlayer(boss.Position, ctx)
+				end
+				d = farDistance
+			end
+			if d <= attack.Range then
+				chosen, chosenReady = attack, readyAt
+			end
 		end
 	end
 	if chosen then
 		nextAttack[chosen.Id] = now + chosen.Cooldown * cooldownMultiplier
-		startAttack(boss, chosen, target, definition, ctx, now)
+		local victim = if chosen.TargetFarthest and far then far else target
+		startAttack(boss, chosen, victim, definition, ctx, now)
 	end
 end
 

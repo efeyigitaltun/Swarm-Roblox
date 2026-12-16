@@ -42,5 +42,5 @@ return {
 	["Passive.Greed.Name"] = "Greed",
 	["Passive.Greed.Desc"] = "Increases the gold you earn at the end of a run.",
 	["Passive.Triumviratus.Name"] = "Triumviratus",
-	["Passive.Triumviratus.Desc"] = "Increases attack speed, damage and critical damage.",
+	["Passive.Triumviratus.Desc"] = "Increases attack speed, damage and critical damage, but lowers movement speed and max health.",
 } :: { [string]: string }

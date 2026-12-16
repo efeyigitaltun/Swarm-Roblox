@@ -17,9 +17,11 @@ function StatText.Format(bonuses: Types.StatBonuses): string
 	local parts = {}
 	for _, stat in stats do
 		local value = bonuses[stat]
+		local sign = if value < 0 then "-" else "+"
+		local magnitude = math.abs(value)
 		local shown = if StatText.FLAT_STATS[stat]
-			then string.format("+%g", math.floor(value * 10 + 0.5) / 10)
-			else string.format("+%%%g", math.floor(value * 1000 + 0.5) / 10)
+			then string.format("%s%g", sign, math.floor(magnitude * 10 + 0.5) / 10)
+			else string.format("%s%%%g", sign, math.floor(magnitude * 1000 + 0.5) / 10)
 		table.insert(parts, `{Text.Get("Stat." .. stat)} {shown}`)
 	end
 	return table.concat(parts, ", ")
