@@ -16,14 +16,14 @@ local config: Types.WeaponConfig = {
 	MaxLevel = 1,
 	Levels = {
 		{
-			Damage = 10.3,
+			Damage = 9.8,
 			Cooldown = 0.1,
 			Projectiles = 10,
 			Range = 0,
 			Area = 2.5,
 			HitInterval = 0.5,
-			OrbitRadius = 9,
-			SecondOrbitRadius = 5,
+			OrbitRadius = 10.5,
+			SecondOrbitRadius = 5.5,
 			OrbitSpeed = 0.7,
 		},
 	},
