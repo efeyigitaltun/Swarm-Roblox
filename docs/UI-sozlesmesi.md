@@ -57,7 +57,7 @@ Kart sayısı `Config/Progression` `CardOptions` kadardır, şu an 3.
 - Kod ayrıca karta `Rarity` niteliğini yazar (`Common`, `Rare`, `Epic`, `Legendary`, `Mythic`). Kendi renk veya çerçevenizi bu niteliğe göre seçebilirsiniz.
 - Kartta `FrameImage` adlı bir `ImageLabel` varsa, kod ona nadirliğe göre kart çerçevesini koyar (`Config/CardImages` `Frames`).
 - Ekranda `PickWaitingLabel` varsa, kart seçildikten sonra henüz seçmeyenlerin adıyla ("Kaiser bekleniyor...") görünür; HUD'daki `WaitingLabel` da aynı yazıyı gösterir; seçilmeyen kartların `FrameImage`/`IconImage` görselleri soluklaşır.
-- Kartta `IconImage` adlı bir `ImageLabel` varsa, silah kartlarında silahın ikonunu koyar (`Config/CardImages` `WeaponIcons`); ikon yoksa ya da pasif kartsa gizler.
+- Kartta `IconImage` adlı bir `ImageLabel` varsa, silahın ya da pasifin ikonunu koyar (`Config/CardImages` `WeaponIcons`, `PassiveIcons`); ikon yoksa gizler.
 
 ### NoticeGui (her zaman açık)
 

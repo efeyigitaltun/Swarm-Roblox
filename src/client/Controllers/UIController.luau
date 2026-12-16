@@ -541,15 +541,15 @@ local function updateWaiting()
 	end
 end
 
--- Kartta görünen silah: evrim kartında option.Id eski silahtır, kart ise evrimi gösterir. Pasif kartta nil.
-local function shownWeaponId(option: Types.CardOption): string?
+-- Kartın ortasındaki ikon; yoksa nil. Evrim kartında option.Id eski silahtır, kart ise evrimi gösterir.
+local function cardIcon(option: Types.CardOption): string?
 	if option.Kind == "Passive" then
-		return nil
+		return CardImages.PassiveIcons[option.Id]
 	end
 	if option.Kind == "Evolve" then
-		return Config.Weapons[option.Id].EvolvesInto or option.Id
+		return CardImages.WeaponIcons[Config.Weapons[option.Id].EvolvesInto or option.Id]
 	end
-	return option.Id
+	return CardImages.WeaponIcons[option.Id]
 end
 
 local function describe(option: Types.CardOption): (string, string, string)
@@ -608,7 +608,7 @@ local function showOffer(offer: { Types.CardOption }?)
 			end
 			button:SetAttribute("Rarity", option.Rarity or "Common")
 			-- İsteğe bağlı görseller (Kişi 3 şablonu): "FrameImage" nadirliğe göre kart çerçevesi,
-			-- "IconImage" silahın ikonu (Config/CardImages). Yoksa ya da ID boşsa dokunulmaz.
+			-- "IconImage" silahın ya da pasifin ikonu (Config/CardImages). Yoksa ya da ID boşsa dokunulmaz.
 			local frameImage = button:FindFirstChild("FrameImage", true)
 			if frameImage and frameImage:IsA("ImageLabel") then
 				-- Çerçevesi olmayan nadirlik (ör. Uncommon) Common çerçevesine düşer.
@@ -619,7 +619,7 @@ local function showOffer(offer: { Types.CardOption }?)
 			end
 			local iconImage = button:FindFirstChild("IconImage", true)
 			if iconImage and iconImage:IsA("ImageLabel") then
-				local id = CardImages.WeaponIcons[shownWeaponId(option) or ""]
+				local id = cardIcon(option)
 				iconImage.Image = id or ""
 				iconImage.Visible = id ~= nil and id ~= ""
 			end

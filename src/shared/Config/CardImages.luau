@@ -1,6 +1,6 @@
 --!strict
 -- Seviye atlama kartının görselleri (Kişi 3 ile sözleşme).
--- Kaynak PNG'ler: art/kartlar/seri-A2-bos/ ve art/silahlar/. Roblox'a yüklenip buraya asset ID'si yazılır.
+-- Kaynak PNG'ler: art/kartlar/seri-A2-bos/, art/silahlar/ ve art/pasifler/. Roblox'a yüklenip buraya asset ID'si yazılır.
 -- ID'ler oyunun sahibinin (Efe) hesabına yüklü; grup kurulunca yeniden yüklenip değiştirilecek.
 -- Boş string = henüz yüklenmedi; istemci bu durumda düz renkli yer tutucu çizer.
 local Types = require(script.Parent.Parent.Types)
@@ -8,6 +8,7 @@ local Types = require(script.Parent.Parent.Types)
 export type CardImageSettings = {
 	Frames: { [Types.Rarity]: string },
 	WeaponIcons: { [string]: string },
+	PassiveIcons: { [string]: string },
 }
 
 local cardImages: CardImageSettings = {
@@ -41,6 +42,30 @@ local cardImages: CardImageSettings = {
 		weapon_ice_age = "rbxassetid://119197391019388",
 		weapon_bloodshot = "rbxassetid://104561786453862",
 		weapon_supernova = "rbxassetid://102663104123617",
+	},
+	-- Kart ortasındaki pasif ikonu, anahtar = pasif kart ID'si (art/pasifler/<id>.png). Olmayan pasifte ikon gizlenir.
+	PassiveIcons = {
+		passive_damage = "rbxassetid://77111315117456",
+		passive_attack_speed = "rbxassetid://73868468881881",
+		passive_crit_chance = "rbxassetid://95032299213405",
+		passive_crit_damage = "rbxassetid://119962607036822",
+		passive_boss_damage = "rbxassetid://126443395835570",
+		passive_projectile_count = "rbxassetid://134957818951880",
+		passive_bounce = "rbxassetid://89918610591484",
+		passive_area = "rbxassetid://123515889125622",
+		passive_max_hp = "rbxassetid://129189486579967",
+		passive_regen = "rbxassetid://94393369529049",
+		passive_life_steal = "rbxassetid://115841075864710",
+		passive_armor = "rbxassetid://130885336945485",
+		passive_damage_reflect = "rbxassetid://112918305186341",
+		passive_dodge = "rbxassetid://115234766471011",
+		passive_move_speed = "rbxassetid://76692578559660",
+		passive_swift_feet = "rbxassetid://103757900882876",
+		passive_pickup_range = "rbxassetid://114307042270883",
+		passive_xp_gain = "rbxassetid://104446164361508",
+		passive_gold_gain = "rbxassetid://86122710699305",
+		passive_luck = "rbxassetid://95018286341558",
+		passive_triumviratus = "rbxassetid://71855217046986",
 	},
 }
 
