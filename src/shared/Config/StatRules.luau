@@ -46,7 +46,7 @@ local rules: Types.StatRules = {
 	LifeStealPerSecond = 5,
 	ReflectRadius = 6,
 	BounceRange = 15,
-	BounceDamageMultiplier = 0.3, -- karttan gelen her sekme önceki vuruşun %30'u
+	BounceDamageMultiplier = 0.7, -- karttan gelen her sekme önceki vuruşun %70'i (Ekin: %30 çok hızlı azalıyordu)
 }
 
 return rules

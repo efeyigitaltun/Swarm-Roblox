@@ -6,8 +6,8 @@ local ServerScriptService = game:GetService("ServerScriptService")
 local Behaviors = require(ServerScriptService.Server.Core.Behaviors)
 
 local PLAYER_RADIUS = 1.5 -- oyuncu gövdesi: kenarı alana değen oyuncu da vurulur
-local FIST_RADIUS = 1.2 -- yumruk mermisinin yarıçapı (stud)
-local FIST_VISUAL = "CannonBall" -- Kişi 3 yumruk görselini yapana kadar
+local FIST_RADIUS = 1.2 -- Config'te ProjectileRadius yoksa yumruk mermisinin yarıçapı (stud)
+local FIST_VISUAL = "BossFist" -- Kişi 3: Assets/Projectiles/BossFist, ~4 stud çap (yoksa yer tutucu top)
 
 local function flatOffset(from: Vector3, to: Vector3): (number, number, number)
 	local dx, dz = to.X - from.X, to.Z - from.Z
@@ -73,7 +73,7 @@ return Behaviors.boss({
 					Speed = attack.ProjectileSpeed or 45,
 					Range = attack.ProjectileRange or attack.Range,
 					Damage = attack.Damage,
-					HitRadius = FIST_RADIUS,
+					HitRadius = attack.ProjectileRadius or FIST_RADIUS,
 					VisualId = FIST_VISUAL,
 				}, source)
 			end

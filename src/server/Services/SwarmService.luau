@@ -82,7 +82,7 @@ local soulActivations = 0 -- test/ölçüm için toplam yetenek çalışması
 -- Canlı bosslar (en fazla birkaç) ve istemciye son yayınlanan boss can oranı.
 local activeBosses: { Types.Mob } = {}
 -- Zorluk modu çarpanları (MatchService run başında kurar; varsayılan Normal = 1).
-local difficultyHealth, difficultyDamage, difficultyBossDamage = 1, 1, 1
+local difficultyHealth, difficultyDamage, difficultyBossDamage, difficultyBossHealth = 1, 1, 1, 1
 local difficultyId = "Normal" -- dalga tablosundaki zorluğa özel bosslar için (BossSpawn.Difficulties)
 -- Endless Night çarpanları (MatchService dalga ilerledikçe kurar; normal run'da 1).
 local endlessHealth, endlessDamage, endlessRate = 1, 1, 1
@@ -327,7 +327,8 @@ local function killMob(mob: Types.Mob, source: Types.DamageSource)
 	for _, callback in killedCallbacks do
 		task.spawn(callback, mob, source)
 	end
-	local xp = UNITS[mob.TypeId].XpDrop * xpScale
+	-- Boss çağırması XP vermez (Ekin; spawnSummon işaretler).
+	local xp = if mob.State.NoXp then 0 else UNITS[mob.TypeId].XpDrop * xpScale
 	if xp > 0 then
 		orbs:Spawn(mob.Position, xp)
 	end
@@ -619,7 +620,8 @@ local function spawnFromWave(mobId: string, waveIndex: number): boolean
 	return true
 end
 
--- Boss çağırması: dalgaya bağlı değil (dalga sayacına girmez), MaxAlive'a takılmaz, havuz doluysa doğmaz.
+-- Boss çağırması: dalgaya bağlı değil (dalga sayacına girmez), MaxAlive'a takılmaz, havuz doluysa doğmaz,
+-- ölünce XP vermez.
 spawnSummon = function(mobId: string, position: Vector3): boolean
 	local config = Config.Mobs[mobId]
 	if config == nil or pool:IsFull() or #runPlayers == 0 then
@@ -629,6 +631,7 @@ spawnSummon = function(mobId: string, position: Vector3): boolean
 	if mob == nil then
 		return false
 	end
+	mob.State.NoXp = true -- çağrılan mob ölünce XP vermez (State havuzda temizlenir)
 	MobReplicator.OnSpawn(mob)
 	return true
 end
@@ -639,6 +642,9 @@ local onOrbCollected: (orb: XpOrbs.Orb, player: Player) -> ()
 local function spawnBoss(bossId: string): boolean
 	if #runPlayers == 0 then
 		return false
+	end
+	if #activeBosses > 0 then
+		return false -- bir boss ölmeden sıradaki gelmez (Ekin); WaveDirector sonraki tick'lerde tekrar dener
 	end
 	if pool:IsFull() then
 		local active = pool.Active
@@ -651,7 +657,7 @@ local function spawnBoss(bossId: string): boolean
 	end
 	local anchor = runPlayers[random:NextInteger(1, #runPlayers)]
 	local config = BOSSES[bossId]
-	local health = config.MaxHealth * SCALING.BossHealth[playerCount()] * difficultyHealth * endlessHealth
+	local health = config.MaxHealth * SCALING.BossHealth[playerCount()] * difficultyBossHealth * endlessHealth
 	local boss = pool:Spawn(bossId, bossSpawn or spawnPosition(playerPositions[anchor]), health, runTime)
 	if boss == nil then
 		return false
@@ -934,7 +940,16 @@ local function tick(dt: number)
 	local activeDirector = director
 	if activeDirector and not wavesStopped then
 		local n = playerCount()
+		-- Ara boss canlıyken de yavaş (Ekin: boss dövüşünde oyuncu moblarla uğraşmasın), en az Duration sn.
 		local slowed = runTime < midBossSlowUntil
+		if not slowed then
+			for _, boss in activeBosses do
+				if BOSSES[boss.TypeId].Kind == "MidBoss" then
+					slowed = true
+					break
+				end
+			end
+		end
 		local slowdown = SETTINGS.MidBossSpawnSlowdown
 		local slow = if slowed then slowdown.RateMultiplier else 1
 		local aliveSlow = if slowed then slowdown.MaxAliveMultiplier else 1
@@ -1157,6 +1172,7 @@ end
 function SwarmService.SetDifficulty(_self: typeof(SwarmService), mode: Types.DifficultyMode)
 	difficultyHealth, difficultyDamage = mode.MobHealth, mode.MobDamage
 	difficultyBossDamage = mode.BossDamage or mode.MobDamage
+	difficultyBossHealth = mode.BossHealth or mode.MobHealth
 	difficultyId = mode.Id
 	BossRunner.SetDifficulty(mode)
 end

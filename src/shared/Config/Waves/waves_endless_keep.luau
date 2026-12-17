@@ -9,7 +9,7 @@
 -- uzun yaşadıkları için ortak MaxAlive'ı doldurup örümceklerin doğuşunu kesiyorlardı.
 -- Doğuş hızları ilk sürümün 1,2 katından başlayıp son dalgada 1,5 katına çıkar; 3:36'dan sonraki dalgalar
 -- bunun üstüne ×1,2 (güçlü oyuncu geç oyunda ekranı boşaltmasın diye; MaxAlive aynı). Giant Demon geç
--- dalgalarda daha seyrek.
+-- dalgalarda ~%40 daha seyrek (Ekin: ağırlık 5/7/8 -> 3/4/5).
 -- Değerler 1 oyuncu içindir; oyuncu sayısı çarpanları Config.Swarm.PlayerScaling'de.
 --
 -- 10 DAKİKAYA DÖNÜŞ (asıl hedef süre): bütün zamanları (StartTime, EndTime, Bosses.Time) 10/6 ile çarpın,
@@ -149,7 +149,7 @@ local config: Types.WaveSetConfig = {
 			Mobs = {
 				{ MobId = "mob_tiny_spider", Weight = 70 },
 				{ MobId = "mob_bloated_spider", Weight = 20 },
-				{ MobId = "mob_giant_demon", Weight = 5 },
+				{ MobId = "mob_giant_demon", Weight = 3 },
 			},
 		},
 		-- S4 4:12-4:21: 3 Giant + örümcek sürüsü.
@@ -157,7 +157,7 @@ local config: Types.WaveSetConfig = {
 			StartTime = 252,
 			EndTime = 261,
 			SpawnsPerSecond = 0.7,
-			MaxAlive = 3,
+			MaxAlive = 2, -- Ekin: Giant Demon daha seyrek (3 -> 2)
 			Mobs = { { MobId = "mob_giant_demon", Weight = 1 } },
 		},
 		{
@@ -176,7 +176,7 @@ local config: Types.WaveSetConfig = {
 			Mobs = {
 				{ MobId = "mob_tiny_spider", Weight = 68 },
 				{ MobId = "mob_bloated_spider", Weight = 18 },
-				{ MobId = "mob_giant_demon", Weight = 7 },
+				{ MobId = "mob_giant_demon", Weight = 4 },
 			},
 		},
 		-- C5 4:30-5:51 (en fazla 15).
@@ -196,7 +196,7 @@ local config: Types.WaveSetConfig = {
 			Mobs = {
 				{ MobId = "mob_tiny_spider", Weight = 66 },
 				{ MobId = "mob_bloated_spider", Weight = 19 },
-				{ MobId = "mob_giant_demon", Weight = 8 },
+				{ MobId = "mob_giant_demon", Weight = 5 },
 			},
 		},
 		-- W8 5:24-5:51 zirve: toplam 150. 5:51-6:00 doğuş yok, sonra ana boss.
@@ -208,7 +208,7 @@ local config: Types.WaveSetConfig = {
 			Mobs = {
 				{ MobId = "mob_tiny_spider", Weight = 68 },
 				{ MobId = "mob_bloated_spider", Weight = 18 },
-				{ MobId = "mob_giant_demon", Weight = 7 },
+				{ MobId = "mob_giant_demon", Weight = 4 },
 			},
 		},
 	},

@@ -87,9 +87,15 @@ function WaveDirector.Step(
 		end
 		self.NextBoss += 1
 	end
-	-- Boss öncesi nefes: sıradaki bossun PauseSpawnsBefore sn'si içinde yeni mob doğmaz.
+	-- Boss öncesi nefes: sıradaki bossun PauseSpawnsBefore sn'si içinde yeni mob doğmaz. Boss önceki boss
+	-- ölmediği için gecikirse (SwarmService) doğuş Time'dan sonra yeniden başlar.
 	local upcoming = bosses[self.NextBoss]
-	if upcoming and upcoming.PauseSpawnsBefore and now >= upcoming.Time - upcoming.PauseSpawnsBefore then
+	if
+		upcoming
+		and upcoming.PauseSpawnsBefore
+		and now >= upcoming.Time - upcoming.PauseSpawnsBefore
+		and now < upcoming.Time
+	then
 		for i in self.WaveSet.Waves do
 			self.Accumulators[i] = 0
 		end

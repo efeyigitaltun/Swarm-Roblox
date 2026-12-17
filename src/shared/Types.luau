@@ -201,6 +201,7 @@ export type BossAttack = {
 	-- uyarı şeridi ProjectileRange boyunda çizilir.
 	ProjectileSpeed: number?,
 	ProjectileRange: number?,
+	ProjectileRadius: number?, -- mermi saldırılarında tek merminin yarıçapı (stud; vuruş genişliği)
 	Stun: number?, -- vurulan oyuncu bu kadar sn hareket edemez (sersemletme)
 	Recovery: number?, -- saldırı bitince boss bu kadar sn yeni saldırı başlatmaz (kovalamaya devam eder)
 }
@@ -537,6 +538,7 @@ export type DifficultyMode = {
 	MobHealth: number, -- mob ve boss canı
 	MobDamage: number, -- moblardan oyuncuya gelen hasar (BossDamage yoksa bosslardan da)
 	BossDamage: number?, -- bosslardan oyuncuya gelen hasar (yoksa MobDamage)
+	BossHealth: number?, -- boss canı (yoksa MobHealth)
 	BossCooldown: number?, -- boss saldırı bekleme süreleri çarpanı (yoksa 1); uyarı süreleri değişmez
 	Gold: number, -- run altını
 	Chests: number, -- chest sayısı (F3-4)

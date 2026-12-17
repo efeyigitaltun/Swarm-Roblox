@@ -26,9 +26,10 @@ local settings: Types.SwarmSettings = {
 	MaxProjectiles = 300,
 	DefaultWeapon = "weapon_kunai",
 	MainBossStopsWaves = true,
-	-- Ara boss doğunca Duration sn dalga mobu doğuş hızı RateMultiplier, sahadaki dalga mobu sınırı
-	-- MaxAliveMultiplier ile çarpılır (Ekin: 30 sn, ikisi de yarıya). Önceden doğmuş moblar silinmez.
-	MidBossSpawnSlowdown = { Duration = 30, RateMultiplier = 0.5, MaxAliveMultiplier = 0.5 },
+	-- Ara boss doğunca en az Duration sn, ara boss canlı olduğu sürece de dalga mobu doğuş hızı RateMultiplier,
+	-- sahadaki dalga mobu sınırı MaxAliveMultiplier ile çarpılır (Ekin: 45 sn, ikisi de yarıya).
+	-- Önceden doğmuş moblar silinmez. Bir boss ölmeden sıradaki boss gelmez.
+	MidBossSpawnSlowdown = { Duration = 45, RateMultiplier = 0.5, MaxAliveMultiplier = 0.5 },
 	-- Oyuncu sayısına göre (1, 2, 3, 4 oyuncu). Başlangıç değerleri, dengeyi Kişi 2 ayarlar.
 	PlayerScaling = {
 		MobHealth = { 1, 1.5, 2, 2.5 },

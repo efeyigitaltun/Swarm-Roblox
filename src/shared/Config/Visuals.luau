@@ -14,6 +14,7 @@ local visuals: Types.VisualSettings = {
 		"BloodShot", -- Bloodshot kan mermisi
 		"Icicle", -- Ice Age buz sarkıtı
 		"Crescent", -- The Demon of the Crescent Moon hilal kesiği (boss mermisi)
+		"BossFist", -- Upper Moon Warrior yumruk yağmuru mermisi (~4 stud çap)
 	},
 	Effects = {
 		"SpiritPulse", -- silah kaldırıldı; sıra kaymasın diye ad listede kalıyor
