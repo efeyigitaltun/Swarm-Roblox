@@ -117,7 +117,7 @@ export type WeaponConfig = {
 ------------------------------------------------------------------------
 
 export type PassiveCardConfig = {
-	Id: string, -- "passive_swift_feet"
+	Id: string, -- "passive_move_speed"
 	DisplayNameKey: string,
 	DescriptionKey: string,
 	IconAssetId: string,

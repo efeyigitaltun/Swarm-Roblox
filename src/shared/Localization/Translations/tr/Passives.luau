@@ -21,8 +21,6 @@ return {
 	["Passive.PickupRange.Desc"] = "XP kürelerini daha uzaktan toplar.",
 	["Passive.XpGain.Name"] = "XP Kazancı",
 	["Passive.XpGain.Desc"] = "Kürelerden daha çok deneyim kazanırsın.",
-	["Passive.SwiftFeet.Name"] = "Çevik Ayaklar",
-	["Passive.SwiftFeet.Desc"] = "Hareket ve saldırı hızını artırır.",
 	["Passive.Multishot.Name"] = "Çoklu Atış",
 	["Passive.Multishot.Desc"] = "Silahlarına bir mermi daha ekler.",
 	["Passive.Expanse.Name"] = "Genişlik",
