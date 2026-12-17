@@ -751,6 +751,9 @@ export type SwarmSettings = {
 	MaxProjectiles: number, -- sunucuda aynı anda uçan en fazla mermi (havuz boyutu)
 	DefaultWeapon: string, -- profilde kuşanılmış silah yoksa run başında verilen silah
 	MainBossStopsWaves: boolean, -- true: ana boss gelince yeni dalga mobu doğmaz (sahadakiler kalır)
+	-- Ara boss doğduktan sonra Duration sn (run saati) dalga mobu doğuş hızı RateMultiplier, dalga sınırı
+	-- (MaxAlive) MaxAliveMultiplier ile çarpılır.
+	MidBossSpawnSlowdown: { Duration: number, RateMultiplier: number, MaxAliveMultiplier: number },
 	PlayerScaling: PlayerScaling,
 }
 
