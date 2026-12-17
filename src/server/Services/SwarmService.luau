@@ -138,6 +138,7 @@ local outCallbacks: { (player: Player) -> () } = {}
 local bossCallbacks: { (bossId: string) -> () } = {}
 local director: WaveDirector.WaveDirector? = nil
 local wavesStopped = false -- ana boss geldi (MainBossStopsWaves): yeni dalga mobu doğmaz
+local midBossSlowUntil = 0 -- run saati: bu ana kadar dalga doğuş hızı yavaş (MidBossSpawnSlowdown)
 local waveOf: { [Types.Mob]: number } = {}
 local runTime = 0
 -- Dalga saati: dalga tablosunun zamanları buna göre (tablo başında 0). waveSpeed ile hızlanır
@@ -657,6 +658,8 @@ local function spawnBoss(bossId: string): boolean
 	MobReplicator.OnSpawn(boss)
 	if config.Kind == "MainBoss" and SETTINGS.MainBossStopsWaves then
 		wavesStopped = true
+	elseif config.Kind == "MidBoss" then
+		midBossSlowUntil = runTime + SETTINGS.MidBossSpawnSlowdown.Duration
 	end
 	print(`[Swarm] Boss geldi: {bossId} ({config.Kind})`)
 	if Config.Progression.BossXpVacuum then
@@ -924,12 +927,13 @@ local function tick(dt: number)
 	local activeDirector = director
 	if activeDirector and not wavesStopped then
 		local n = playerCount()
+		local slow = if runTime < midBossSlowUntil then SETTINGS.MidBossSpawnSlowdown.RateMultiplier else 1
 		activeDirector:Step(
 			waveTime,
 			dt * waveSpeed,
 			spawnFromWave,
 			spawnBoss,
-			SCALING.SpawnRate[n] * endlessRate,
+			SCALING.SpawnRate[n] * endlessRate * slow,
 			SCALING.MaxAlive[n]
 		)
 	end
@@ -1040,6 +1044,7 @@ function SwarmService.StartRun(self: typeof(SwarmService), waveSetId: string?)
 	endlessHealth, endlessDamage, endlessRate = 1, 1, 1
 	xpScale = 1
 	wavesStopped = false
+	midBossSlowUntil = 0
 	runTime = 0
 	shownRunTime = 0
 	ReplicatedStorage:SetAttribute("RunTime", 0)

@@ -26,6 +26,8 @@ local settings: Types.SwarmSettings = {
 	MaxProjectiles = 300,
 	DefaultWeapon = "weapon_kunai",
 	MainBossStopsWaves = true,
+	-- Ara boss doğunca bu kadar sn dalga mobu doğuş hızı bu katla çarpılır (Ekin: 30 sn, %50 yavaş).
+	MidBossSpawnSlowdown = { Duration = 30, RateMultiplier = 0.5 },
 	-- Oyuncu sayısına göre (1, 2, 3, 4 oyuncu). Başlangıç değerleri, dengeyi Kişi 2 ayarlar.
 	PlayerScaling = {
 		MobHealth = { 1, 1.5, 2, 2.5 },
