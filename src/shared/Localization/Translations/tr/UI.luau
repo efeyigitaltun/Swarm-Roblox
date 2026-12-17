@@ -93,6 +93,7 @@ return {
 	["UI.Test.Gold"] = "+5000 altın",
 	["UI.Test.Shards"] = "+20 parça",
 	["UI.Test.ReviveStones"] = "+3 diriltme taşı",
+	["UI.Test.Difficulties"] = "Tüm modları aç",
 	["UI.Test.Errors"] = "Hata kaydı",
 	["UI.Errors.Title"] = "Hata kaydı",
 	["UI.Errors.Global"] = "Tüm sunucular",
