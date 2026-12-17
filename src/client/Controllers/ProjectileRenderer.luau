@@ -119,10 +119,21 @@ local paused = false
 local stats = { Spawned = 0, Ended = 0, Effects = 0, Bytes = 0 }
 
 -- Havuzlar (sadece Init) -------------------------------------------------------------------
+-- Model yokken vuruş genişliğinden belirgin farklı olan mermilerin yer tutucu boyu (top olarak çizilir).
+local PLACEHOLDER_BALLS: { [string]: number } = {
+	BossFist = 4, -- Upper Moon yumruğu: çap = 2 x ProjectileRadius (Config)
+}
+
 local function projectilePlaceholder(name: string): BasePart
 	local part = Instance.new("Part")
 	part.Name = "Root"
-	part.Size = Vector3.new(0.3, 0.3, 1.8)
+	local ball = PLACEHOLDER_BALLS[name]
+	if ball then
+		part.Shape = Enum.PartType.Ball
+		part.Size = Vector3.new(ball, ball, ball)
+	else
+		part.Size = Vector3.new(0.3, 0.3, 1.8)
+	end
 	part.Material = Enum.Material.Neon
 	part.Color = ModelTemplate.PlaceholderColor(name)
 	part.Anchored = true
