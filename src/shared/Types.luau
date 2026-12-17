@@ -189,8 +189,6 @@ export type BossAttack = {
 	-- gider; uyarı bitince iner ve saldırı fonksiyonu çağrılır.
 	LeapTime: number?,
 	-- true: hedef en uzaktaki oyuncu; Range da ona olan mesafeyle karşılaştırılır (uzakta durmayı cezalandırır).
-	-- Zıplamada Hits > 1 ise boss inince sıradaki en uzak oyuncuya (henüz inmediği) yeniden zıplar,
-	-- her zıplama tam Telegraph uyarısıyla.
 	TargetFarthest: boolean?,
 	-- Çoklu vuruşta (Hits) boss vuruşlar arasında durmaz, hızının bu katıyla kovalar; alan bossla gider.
 	MoveMultiplier: number?,

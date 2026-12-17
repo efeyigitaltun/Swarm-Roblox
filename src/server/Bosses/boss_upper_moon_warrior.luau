@@ -14,7 +14,7 @@ local function flatOffset(from: Vector3, to: Vector3): (number, number, number)
 	return dx, dz, math.sqrt(dx * dx + dz * dz)
 end
 
-local definition = Behaviors.boss({
+return Behaviors.boss({
 	Id = "boss_upper_moon_warrior",
 	Attacks = {
 		shockwave = function(boss, attack, _target, ctx, source)
@@ -97,9 +97,3 @@ local definition = Behaviors.boss({
 		end,
 	},
 })
-
--- Insane 3. faz saldırıları aynı hasar anını kullanır (5 vuruşlu kombo, iki kez zıplama; sayılar Config'te).
-definition.Attacks.combo_p3 = definition.Attacks.combo
-definition.Attacks.leap_slam_p3 = definition.Attacks.leap_slam
-
-return definition

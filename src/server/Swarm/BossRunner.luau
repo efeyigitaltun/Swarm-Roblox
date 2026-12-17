@@ -107,13 +107,12 @@ local function nearestPlayer(position: Vector3, ctx: Types.Context): (Player?, n
 	return best, bestDistance
 end
 
--- skip: art arda zıplamada inilmiş oyuncular (hepsi inilmişse nil döner).
-local function farthestPlayer(position: Vector3, ctx: Types.Context, skip: { [Player]: boolean }?): (Player?, number)
+local function farthestPlayer(position: Vector3, ctx: Types.Context): (Player?, number)
 	local best: Player? = nil
 	local bestDistance = -1
 	for _, player in ctx.GetPlayers() do
 		local pos = ctx.GetPlayerPosition(player)
-		if pos and not (skip and skip[player]) then
+		if pos then
 			local dx, dz = pos.X - position.X, pos.Z - position.Z
 			local d = math.sqrt(dx * dx + dz * dz)
 			if d > bestDistance then
@@ -214,9 +213,6 @@ local function tickRegen(
 		mode, rate = "Fast", regen.Rate * regen.FastMultiplier
 	else
 		mode, rate = "Normal", regen.Rate
-	end
-	if (phase.RegenMultiplier or 1) <= 0 then
-		mode, rate = "Off", 0 -- bu fazda yenileme kapalı (ör. Insane son faz)
 	end
 	if rate > 0 and boss.Health < boss.MaxHealth then
 		local heal = math.min(
@@ -363,7 +359,7 @@ function BossRunner.Tick(
 		end
 		local target: Player? = state.Target
 		if target == nil or target.Parent == nil then
-			state.Pending, state.Target, state.LeapVisited = nil, nil, nil
+			state.Pending, state.Target = nil, nil
 			return
 		end
 		if pending.DashSpeed then
@@ -380,18 +376,7 @@ function BossRunner.Tick(
 		end
 		definition.Attacks[pending.Id](boss, pending, target, ctx, source)
 		hitsLeft -= 1
-		if hitsLeft > 0 and leapTime then
-			-- Art arda zıplama: sıradaki en uzak (henüz inilmemiş) oyuncuya, tam uyarıyla yeniden zıplar.
-			local visited: { [Player]: boolean } = state.LeapVisited or {}
-			visited[target] = true
-			state.LeapVisited = visited
-			local nextTarget = farthestPlayer(boss.Position, ctx, visited) or farthestPlayer(boss.Position, ctx)
-			if nextTarget then
-				startAttack(boss, pending, nextTarget, definition, ctx, now)
-				state.HitsLeft = hitsLeft
-				return
-			end
-		elseif hitsLeft > 0 then
+		if hitsLeft > 0 then
 			-- Kombo / süreli alan: aynı yöne sonraki vuruş.
 			local interval = pending.HitInterval or 0.35
 			state.HitsLeft = hitsLeft
@@ -404,7 +389,7 @@ function BossRunner.Tick(
 			end
 			return
 		end
-		state.Pending, state.Target, state.HitsLeft, state.LeapVisited = nil, nil, nil, nil
+		state.Pending, state.Target, state.HitsLeft = nil, nil, nil
 		if pending.Recovery then
 			state.RecoverUntil = now + pending.Recovery -- toparlanma: bu süre yeni saldırı başlamaz
 		end

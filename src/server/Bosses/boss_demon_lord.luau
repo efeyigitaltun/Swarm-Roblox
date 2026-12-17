@@ -115,43 +115,12 @@ local function prepareSummon(boss: Types.Mob, attack: Types.BossAttack, _target:
 	})
 end
 
--- Çağırma: halkadaki oyunculara hasar + kısa sersemletme, sonra örümcekler çıkar (Count kat).
-local function summon(
-	boss: Types.Mob,
-	attack: Types.BossAttack,
-	_target: Player,
-	ctx: Types.Context,
-	source: Types.DamageSource
-)
-	local radius = attack.Width or SUMMON_RADIUS_MAX
-	for _, player in ctx.GetPlayers() do
-		local pos = ctx.GetPlayerPosition(player)
-		if pos and flatDistance(boss.Position, pos) <= radius + PLAYER_RADIUS then
-			if attack.Damage > 0 then
-				ctx.DamagePlayer(player, attack.Damage, source)
-			end
-			if attack.Stun then
-				ctx.StunPlayer(player, attack.Stun)
-			end
-		end
-	end
-	for _, entry in SUMMONS do
-		for _ = 1, entry.Count * (attack.Count or 1) do
-			local angle = random:NextNumber() * math.pi * 2
-			local r = random:NextNumber(SUMMON_RADIUS_MIN, SUMMON_RADIUS_MAX)
-			ctx.SpawnMob(entry.Id, boss.Position + Vector3.new(math.cos(angle) * r, 0, math.sin(angle) * r))
-		end
-	end
-end
-
 return Behaviors.boss({
 	Id = "boss_demon_lord",
 	Prepare = {
 		blood_spikes = prepareSpikes,
 		blood_spikes_p2 = prepareSpikes,
-		blood_spikes_p3 = prepareSpikes,
 		summon = prepareSummon,
-		summon_p3 = prepareSummon,
 	},
 	Attacks = {
 		blood_wave = function(boss, attack, _target, ctx, source)
@@ -172,9 +141,28 @@ return Behaviors.boss({
 		end,
 		blood_spikes = spikes,
 		blood_spikes_p2 = spikes,
-		blood_spikes_p3 = spikes,
-		summon = summon,
-		summon_p3 = summon,
+		-- Çağırma: halkadaki oyunculara hasar + kısa sersemletme, sonra örümcekler çıkar.
+		summon = function(boss, attack, _target, ctx, source)
+			local radius = attack.Width or SUMMON_RADIUS_MAX
+			for _, player in ctx.GetPlayers() do
+				local pos = ctx.GetPlayerPosition(player)
+				if pos and flatDistance(boss.Position, pos) <= radius + PLAYER_RADIUS then
+					if attack.Damage > 0 then
+						ctx.DamagePlayer(player, attack.Damage, source)
+					end
+					if attack.Stun then
+						ctx.StunPlayer(player, attack.Stun)
+					end
+				end
+			end
+			for _, entry in SUMMONS do
+				for _ = 1, entry.Count do
+					local angle = random:NextNumber() * math.pi * 2
+					local r = random:NextNumber(SUMMON_RADIUS_MIN, SUMMON_RADIUS_MAX)
+					ctx.SpawnMob(entry.Id, boss.Position + Vector3.new(math.cos(angle) * r, 0, math.sin(angle) * r))
+				end
+			end
+		end,
 		counter = function(boss, attack, _target, ctx, source)
 			damageInRadius(boss.Position, attack.Range, attack.Damage, ctx, source)
 		end,

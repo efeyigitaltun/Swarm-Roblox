@@ -5,8 +5,7 @@
 -- geri kazanılır (yavaş vuran takım da sonunda öldürür).
 -- 1. faz: kan dalgası, kan dikenleri (3 halka), çağırma. %50'de karşı saldırı.
 -- 2. faz: hız x1.25, bekleme x0.75, yenileme x1.5; dokunaç alanı, kan atılması, kan dalgası, 5 halka diken, çağırma.
--- Hard: diken halkaları 4 / 6. Insane: Hard'dakiler + %25'te 3. faz "Kan Ayı": yenileme kapalı, karşı saldırı
--- yeniden, çağırmada 2 kat örümcek, 7 halka diken. Hasar ve bekleme zorluk çarpanlarıyla (Config/Difficulty).
+-- Hard/Insane: diken halkaları 4 / 6; hasar ve bekleme zorluk çarpanlarıyla (Config/Difficulty).
 local Types = require(script.Parent.Parent.Parent.Types)
 
 local config: Types.BossConfig = {
@@ -74,20 +73,6 @@ local config: Types.BossConfig = {
 			Hits = 3, -- art arda üç atılma
 			HitInterval = 0.5, -- sonraki atılmalardan önceki kısa uyarı
 		},
-		-- Insane 3. faz: 7 halka diken ve 2 kat örümcek çağırma (Count = çağrılan örümcek grubunun katı).
-		{ Id = "blood_spikes_p3", Cooldown = 4.1, Damage = 33, Range = 60, Telegraph = 1.0, Width = 6, Count = 7 },
-		{
-			Id = "summon_p3",
-			Cooldown = 9.75,
-			Damage = 25,
-			Range = 60,
-			Telegraph = 1.2,
-			Shape = "Circle",
-			Width = 18,
-			Stun = 0.8,
-			Recovery = 0.8,
-			Count = 2,
-		},
 	},
 	-- Sıra önceliktir: menzildeki ve beklemesi dolmuş ilk saldırı yapılır.
 	Phases = {
@@ -103,35 +88,10 @@ local config: Types.BossConfig = {
 			Attacks = { "summon", "tentacles", "blood_dash", "blood_spikes_p2", "blood_wave" },
 		},
 	},
+	-- Hard ve Insane: diken halkaları 1. fazda 4, 2. fazda 6.
 	DifficultyOverrides = {
-		Hard = {
-			Attacks = { blood_spikes = { Count = 4 }, blood_spikes_p2 = { Count = 6 } },
-		},
-		Insane = {
-			Attacks = { blood_spikes = { Count = 4 }, blood_spikes_p2 = { Count = 6 } },
-			Phases = {
-				{ HealthPercent = 1, MoveSpeedMultiplier = 1, Attacks = { "blood_wave", "blood_spikes", "summon" } },
-				{
-					HealthPercent = 0.5,
-					MoveSpeedMultiplier = 1.25,
-					CooldownMultiplier = 0.75,
-					RegenMultiplier = 1.5,
-					EnterAttack = "counter",
-					EnterInvulnerable = 3,
-					Attacks = { "summon", "tentacles", "blood_dash", "blood_spikes_p2", "blood_wave" },
-				},
-				-- "Kan Ayı": yenileme kapalı (son kısım net bir yarış), girişte yeniden karşı saldırı.
-				{
-					HealthPercent = 0.25,
-					MoveSpeedMultiplier = 1.25,
-					CooldownMultiplier = 0.75,
-					RegenMultiplier = 0,
-					EnterAttack = "counter",
-					EnterInvulnerable = 3,
-					Attacks = { "summon_p3", "tentacles", "blood_dash", "blood_spikes_p3", "blood_wave" },
-				},
-			},
-		},
+		Hard = { Attacks = { blood_spikes = { Count = 4 }, blood_spikes_p2 = { Count = 6 } } },
+		Insane = { Attacks = { blood_spikes = { Count = 4 }, blood_spikes_p2 = { Count = 6 } } },
 	},
 }
 
