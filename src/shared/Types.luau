@@ -201,6 +201,7 @@ export type BossAttack = {
 	-- uyarı şeridi ProjectileRange boyunda çizilir.
 	ProjectileSpeed: number?,
 	ProjectileRange: number?,
+	ProjectileRadius: number?, -- mermi saldırılarında tek merminin yarıçapı (stud; vuruş genişliği)
 	Stun: number?, -- vurulan oyuncu bu kadar sn hareket edemez (sersemletme)
 	Recovery: number?, -- saldırı bitince boss bu kadar sn yeni saldırı başlatmaz (kovalamaya devam eder)
 }

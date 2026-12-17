@@ -59,6 +59,7 @@ local config: Types.BossConfig = {
 			Persist = true, -- tek koni uyarısı, yumruk başına ayrı uyarı yok
 			ProjectileSpeed = 60,
 			ProjectileRange = 60,
+			ProjectileRadius = 2, -- Ekin: yumruklar daha geniş (1.2 -> 2)
 		},
 		-- Zıplayıp yere vurma: 1,1 sn çömelme + 0,8 sn havada, en uzaktaki oyuncunun yerine iner (Ekin: bosstan
 		-- kaçıp uzaktan vurmak güvenli olmasın). Mesafe sınırı yok.

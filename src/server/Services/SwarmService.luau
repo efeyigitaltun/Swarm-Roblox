@@ -327,7 +327,8 @@ local function killMob(mob: Types.Mob, source: Types.DamageSource)
 	for _, callback in killedCallbacks do
 		task.spawn(callback, mob, source)
 	end
-	local xp = UNITS[mob.TypeId].XpDrop * xpScale
+	-- Boss çağırması XP vermez (Ekin; spawnSummon işaretler).
+	local xp = if mob.State.NoXp then 0 else UNITS[mob.TypeId].XpDrop * xpScale
 	if xp > 0 then
 		orbs:Spawn(mob.Position, xp)
 	end
@@ -619,7 +620,8 @@ local function spawnFromWave(mobId: string, waveIndex: number): boolean
 	return true
 end
 
--- Boss çağırması: dalgaya bağlı değil (dalga sayacına girmez), MaxAlive'a takılmaz, havuz doluysa doğmaz.
+-- Boss çağırması: dalgaya bağlı değil (dalga sayacına girmez), MaxAlive'a takılmaz, havuz doluysa doğmaz,
+-- ölünce XP vermez.
 spawnSummon = function(mobId: string, position: Vector3): boolean
 	local config = Config.Mobs[mobId]
 	if config == nil or pool:IsFull() or #runPlayers == 0 then
@@ -629,6 +631,7 @@ spawnSummon = function(mobId: string, position: Vector3): boolean
 	if mob == nil then
 		return false
 	end
+	mob.State.NoXp = true -- çağrılan mob ölünce XP vermez (State havuzda temizlenir)
 	MobReplicator.OnSpawn(mob)
 	return true
 end
