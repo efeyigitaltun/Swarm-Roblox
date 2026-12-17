@@ -614,6 +614,18 @@ for _, mode in Difficulty.Modes do
 		fail("Difficulty", `{mode.Id} BossDamage ve BossCooldown 0'dan büyük olmalı`)
 	end
 end
+for _, waveSet in Waves do
+	for i, spawn in waveSet.Bosses or {} do
+		for _, mode in spawn.Difficulties or {} do
+			if not difficultyIds[mode] then
+				fail(waveSet.Id, `Bosses[{i}] bilinmeyen zorluk "{mode}"`)
+			end
+		end
+		if spawn.PauseSpawnsBefore ~= nil and spawn.PauseSpawnsBefore < 0 then
+			fail(waveSet.Id, `Bosses[{i}] PauseSpawnsBefore negatif olamaz`)
+		end
+	end
+end
 for _, b in Bosses do
 	for mode in b.DifficultyOverrides or {} do
 		if not difficultyIds[mode] then

@@ -123,6 +123,16 @@ local function farthestPlayer(position: Vector3, ctx: Types.Context): (Player?, 
 	return best, bestDistance
 end
 
+local random = Random.new()
+
+local function randomPlayer(ctx: Types.Context): Player?
+	local players = ctx.GetPlayers()
+	if #players == 0 then
+		return nil
+	end
+	return players[random:NextInteger(1, #players)]
+end
+
 local function flatDirection(from: Vector3, to: Vector3): Vector3
 	local delta = Vector3.new(to.X - from.X, 0, to.Z - from.Z)
 	if delta.Magnitude < 1e-3 then
@@ -439,7 +449,10 @@ function BossRunner.Tick(
 	end
 	if chosen then
 		nextAttack[chosen.Id] = now + chosen.Cooldown * cooldownMultiplier
-		local victim = if chosen.TargetFarthest and far then far else target
+		local victim = if chosen.TargetFarthest and far
+			then far
+			elseif chosen.TargetRandom then randomPlayer(ctx) or target
+			else target
 		startAttack(boss, chosen, victim, definition, ctx, now)
 	end
 end

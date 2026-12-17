@@ -1,0 +1,179 @@
+--!strict
+-- The Demon of the Crescent Moon davranışı: hasar anları ve infaz kesiklerinin yerleri. Uyarı, yön kilidi,
+-- kombo, atılma, zıplama ve faz geçişi motorda (Swarm/BossRunner); sayılar Config'te.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerScriptService = game:GetService("ServerScriptService")
+
+local Behaviors = require(ServerScriptService.Server.Core.Behaviors)
+local Types = require(ReplicatedStorage.Shared.Types)
+
+local PLAYER_RADIUS = 1.5
+local CRESCENT_VISUAL = "Crescent"
+local BARRAGE_HIT_RADIUS = 2
+
+local function flatOffset(from: Vector3, to: Vector3): (number, number, number)
+	local dx, dz = to.X - from.X, to.Z - from.Z
+	return dx, dz, math.sqrt(dx * dx + dz * dz)
+end
+
+local function damageInRadius(
+	center: Vector3,
+	radius: number,
+	damage: number,
+	ctx: Types.Context,
+	source: Types.DamageSource
+)
+	for _, player in ctx.GetPlayers() do
+		local pos = ctx.GetPlayerPosition(player)
+		if pos then
+			local _, _, d = flatOffset(center, pos)
+			if d <= radius + PLAYER_RADIUS then
+				ctx.DamagePlayer(player, damage, source)
+			end
+		end
+	end
+end
+
+-- Atılma boyunca her tick: bossun değdiği oyuncu atılma başına bir kez hasar alır.
+local function dash(
+	boss: Types.Mob,
+	attack: Types.BossAttack,
+	_target: Player,
+	ctx: Types.Context,
+	source: Types.DamageSource
+)
+	local hit: { [Player]: boolean } = boss.State.DashHit
+	local reach = (attack.Width or 6) / 2 + PLAYER_RADIUS
+	for _, player in ctx.GetPlayers() do
+		if not hit[player] then
+			local pos = ctx.GetPlayerPosition(player)
+			if pos then
+				local _, _, d = flatOffset(boss.Position, pos)
+				if d <= reach then
+					hit[player] = true
+					ctx.DamagePlayer(player, attack.Damage, source)
+				end
+			end
+		end
+	end
+end
+
+-- Infaz: her oyuncunun yerine, bossa bakan yönde bir kesik şeridi kilitlenir ve uyarısı çizilir.
+local function prepareExecution(boss: Types.Mob, attack: Types.BossAttack, _target: Player, ctx: Types.Context)
+	local length = attack.ProjectileRange or attack.Range
+	local lines: { { Center: Vector3, Dir: Vector3 } } = {}
+	for _, player in ctx.GetPlayers() do
+		local pos = ctx.GetPlayerPosition(player)
+		if pos then
+			local dx, dz, d = flatOffset(boss.Position, pos)
+			local dir = if d > 1e-3 then Vector3.new(dx / d, 0, dz / d) else Vector3.new(0, 0, 1)
+			local center = Vector3.new(pos.X, boss.Position.Y, pos.Z)
+			table.insert(lines, { Center = center, Dir = dir })
+			ctx.SpawnTelegraph({
+				Shape = "Line",
+				Position = center - dir * (length / 2),
+				Direction = dir,
+				Length = length,
+				Width = attack.Width or 14,
+				Duration = attack.Telegraph,
+			})
+		end
+	end
+	boss.State.ExecutionLines = lines
+end
+
+return Behaviors.boss({
+	Id = "boss_crescent_moon_demon",
+	Prepare = {
+		lunar_execution = prepareExecution,
+	},
+	Attacks = {
+		-- Kilitli yönde tek, geniş bir hilal mermisi.
+		crescent_slash = function(boss, attack, target, ctx, source)
+			local pos = ctx.GetPlayerPosition(target)
+			local y = if pos then pos.Y else boss.Position.Y
+			ctx.SpawnEnemyProjectile({
+				Origin = Vector3.new(boss.Position.X, y, boss.Position.Z),
+				Direction = boss.State.AimDir,
+				Speed = attack.ProjectileSpeed or 50,
+				Range = attack.ProjectileRange or attack.Range,
+				Damage = attack.Damage,
+				HitRadius = (attack.Width or 10) / 2,
+				VisualId = CRESCENT_VISUAL,
+			}, source)
+		end,
+		-- Kombo: ilk vuruşlar dar koni, son vuruş (HitsLeft == 1) geniş yatay kesik.
+		moon_dance = function(boss, attack, _target, ctx, source)
+			local final = (boss.State.HitsLeft or 1) == 1
+			local angle = if final then attack.FinalAngle or 180 else attack.Angle or 90
+			local range = if final then attack.FinalRange or attack.Range else attack.Range
+			local damage = if final then attack.FinalDamage or attack.Damage else attack.Damage
+			local aim: Vector3 = boss.State.AimDir
+			local minDot = math.cos(math.rad(angle / 2))
+			for _, player in ctx.GetPlayers() do
+				local pos = ctx.GetPlayerPosition(player)
+				if pos then
+					local dx, dz, d = flatOffset(boss.Position, pos)
+					if d <= range + PLAYER_RADIUS then
+						if d <= PLAYER_RADIUS * 2 or (dx * aim.X + dz * aim.Z) / d >= minDot then
+							ctx.DamagePlayer(player, damage, source)
+						end
+					end
+				end
+			end
+		end,
+		piercing_moon = dash,
+		moon_pursuit = dash,
+		-- İniş anı: boss iniş noktasında; Width yarıçaplı halkadaki herkes vurulur.
+		moonfall = function(boss, attack, _target, ctx, source)
+			damageInRadius(boss.Position, attack.Width or 12, attack.Damage, ctx, source)
+		end,
+		-- Her yöne eşit aralıklı Count hilal.
+		crescent_barrage = function(boss, attack, target, ctx, source)
+			local pos = ctx.GetPlayerPosition(target)
+			local y = if pos then pos.Y else boss.Position.Y
+			local count = attack.Count or 16
+			local origin = Vector3.new(boss.Position.X, y, boss.Position.Z)
+			for i = 1, count do
+				local angle = (i - 1) / count * math.pi * 2
+				ctx.SpawnEnemyProjectile({
+					Origin = origin,
+					Direction = Vector3.new(math.cos(angle), 0, math.sin(angle)),
+					Speed = attack.ProjectileSpeed or 40,
+					Range = attack.ProjectileRange or attack.Range,
+					Damage = attack.Damage,
+					HitRadius = BARRAGE_HIT_RADIUS,
+					VisualId = CRESCENT_VISUAL,
+				}, source)
+			end
+		end,
+		-- Dönen kılıç: alan bossun o anki yeri (boss vuruşlar arasında kovalar).
+		moon_wheel = function(boss, attack, _target, ctx, source)
+			damageInRadius(boss.Position, attack.Range, attack.Damage, ctx, source)
+		end,
+		-- Kilitli kesik şeritlerinden birinin içindeki oyuncu bir kez vurulur.
+		lunar_execution = function(boss, attack, _target, ctx, source)
+			local lines: { { Center: Vector3, Dir: Vector3 } }? = boss.State.ExecutionLines
+			if lines == nil then
+				return
+			end
+			local halfLength = (attack.ProjectileRange or attack.Range) / 2 + PLAYER_RADIUS
+			local halfWidth = (attack.Width or 14) / 2 + PLAYER_RADIUS
+			for _, player in ctx.GetPlayers() do
+				local pos = ctx.GetPlayerPosition(player)
+				if pos then
+					for _, line in lines do
+						local dx, dz = pos.X - line.Center.X, pos.Z - line.Center.Z
+						local along = dx * line.Dir.X + dz * line.Dir.Z
+						local across = math.abs(dx * line.Dir.Z - dz * line.Dir.X)
+						if math.abs(along) <= halfLength and across <= halfWidth then
+							ctx.DamagePlayer(player, attack.Damage, source)
+							break -- üst üste şeritte bir kez
+						end
+					end
+				end
+			end
+			boss.State.ExecutionLines = nil
+		end,
+	},
+})

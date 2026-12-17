@@ -1,6 +1,7 @@
 --!strict
 -- Endless Keep (1. harita) dalgaları: kademeli run, hızlı deneme için şimdilik 6 dakika. Moblar sırayla eklenir:
--- Tiny Spider -> az Cannon Demon -> Bloated Spider -> Giant Demon. Ara boss 3. dk, ana boss 6. dk
+-- Tiny Spider -> az Cannon Demon -> Bloated Spider -> Giant Demon. Ara boss 3. dk, Hard/Insane'de ikinci ara boss
+-- 4:30, ana boss 6. dk
 -- (ana boss gelince dalgalar durur: Config.Swarm.MainBossStopsWaves; sonrası Endless Night, waves_endless).
 -- Ana dalgalar (W) ekrandaki mob sayısını kademeli artırır; kısa ek dalgalar (S) yoğun anlar yaratır;
 -- 2:51-3:00 ve 5:51-6:00 arası doğuş yoktur (boss öncesi nefes). Aynı anda açık dalgaların MaxAlive
@@ -24,6 +25,13 @@ local config: Types.WaveSetConfig = {
 	DamagePerMinute = 0.5 / 6,
 	Bosses = {
 		{ Time = 180, BossId = "boss_upper_moon_warrior" }, -- ara boss (F2-1)
+		-- İkinci ara boss sadece Hard ve Insane'de; gelmeden 5 sn yeni mob doğmaz.
+		{
+			Time = 270,
+			BossId = "boss_crescent_moon_demon",
+			Difficulties = { "Hard", "Insane" },
+			PauseSpawnsBefore = 5,
+		},
 		{ Time = 360, BossId = "boss_demon_lord" }, -- ana boss (F2-2, ölünce run kazanılır)
 	},
 	Waves = {

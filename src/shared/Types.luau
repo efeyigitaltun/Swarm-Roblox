@@ -188,6 +188,11 @@ export type BossAttack = {
 	-- Uyarının son LeapTime sn'sinde boss havadadır (State.Airborne, temas hasarı vermez), yay çizerek iniş noktasına
 	-- gider; uyarı bitince iner ve saldırı fonksiyonu çağrılır.
 	LeapTime: number?,
+	TargetRandom: boolean?, -- true: hedef rastgele bir oyuncu (menzil yine en yakın oyuncuya göre)
+	-- Kombonun son vuruşu (Hits > 1) farklıysa: son vuruşun hasarı, koni açısı ve menzili.
+	FinalDamage: number?,
+	FinalAngle: number?,
+	FinalRange: number?,
 	-- true: hedef en uzaktaki oyuncu; Range da ona olan mesafeyle karşılaştırılır (uzakta durmayı cezalandırır).
 	TargetFarthest: boolean?,
 	-- Çoklu vuruşta (Hits) boss vuruşlar arasında durmaz, hızının bu katıyla kovalar; alan bossla gider.
@@ -325,6 +330,8 @@ export type Wave = {
 export type BossSpawn = {
 	Time: number, -- run başından saniye
 	BossId: string,
+	Difficulties: { string }?, -- verilirse boss sadece bu zorluklarda gelir (Config/Difficulty Id'leri)
+	PauseSpawnsBefore: number?, -- boss gelmeden önceki bu kadar sn yeni mob doğmaz (boss öncesi nefes)
 }
 
 export type WaveSetConfig = {

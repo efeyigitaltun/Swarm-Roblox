@@ -83,6 +83,7 @@ local soulActivations = 0 -- test/ölçüm için toplam yetenek çalışması
 local activeBosses: { Types.Mob } = {}
 -- Zorluk modu çarpanları (MatchService run başında kurar; varsayılan Normal = 1).
 local difficultyHealth, difficultyDamage, difficultyBossDamage = 1, 1, 1
+local difficultyId = "Normal" -- dalga tablosundaki zorluğa özel bosslar için (BossSpawn.Difficulties)
 -- Endless Night çarpanları (MatchService dalga ilerledikçe kurar; normal run'da 1).
 local endlessHealth, endlessDamage, endlessRate = 1, 1, 1
 local xpScale = 1 -- Endless Night: Config/EndlessNight XpScale (0 = XP yok)
@@ -767,6 +768,11 @@ local function pushOutOfPlayers()
 		local n = grid:QueryRadius(center, MAX_HITBOX + PLAYER_RADIUS + 2, nearPlayer)
 		for k = 1, n do
 			local mob = nearPlayer[k]
+			-- Atılan ya da havadaki boss oyuncunun içinden geçer (oyuncuya dayanıp kalmasın).
+			local state = mob.State
+			if state and (state.Dashing or state.Airborne) then
+				continue
+			end
 			local p = mob.Position
 			local dx, dz = p.X - center.X, p.Z - center.Z
 			local minDistance = radiusOf[mob] + PLAYER_RADIUS
@@ -1035,7 +1041,7 @@ SwarmService.Context = ctx
 function SwarmService.StartRun(self: typeof(SwarmService), waveSetId: string?)
 	self:StopRun()
 	clearOut()
-	director = WaveDirector.new(waveSetId or SETTINGS.DefaultWaveSet)
+	director = WaveDirector.new(waveSetId or SETTINGS.DefaultWaveSet, nil, difficultyId)
 	waveTime = 0
 	waveSpeed = 1
 	endlessHealth, endlessDamage, endlessRate = 1, 1, 1
@@ -1107,7 +1113,7 @@ function SwarmService.SetMobArea(_self: typeof(SwarmService), area: Types.MapAre
 end
 
 function SwarmService.StartWaveSet(_self: typeof(SwarmService), waveSetId: string)
-	director = WaveDirector.new(waveSetId)
+	director = WaveDirector.new(waveSetId, nil, difficultyId)
 	waveTime = 0
 	wavesStopped = false
 	table.clear(waveOf)
@@ -1143,6 +1149,7 @@ end
 function SwarmService.SetDifficulty(_self: typeof(SwarmService), mode: Types.DifficultyMode)
 	difficultyHealth, difficultyDamage = mode.MobHealth, mode.MobDamage
 	difficultyBossDamage = mode.BossDamage or mode.MobDamage
+	difficultyId = mode.Id
 	BossRunner.SetDifficulty(mode)
 end
 
