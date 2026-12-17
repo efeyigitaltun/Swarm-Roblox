@@ -128,6 +128,7 @@ local function placeholderEntry(): GuiObject
 		Size = UDim2.fromOffset(120, 36),
 		BackgroundColor3 = UiBuild.ACCENT,
 	})
+	UiBuild.iconSlot(row, 60, { "NameLabel", "DescLabel" })
 	return row
 end
 
@@ -250,6 +251,9 @@ local function buildEntries()
 	for index, product in Config.Shop.Products do
 		local entry = addEntry(product.Key, index)
 		entry.Product = product
+		-- Sandık veren üründe sandığın ikonu.
+		local chestId = next(product.Grant.Chests or {})
+		UiBuild.setIcon(entry.Frame, if chestId then Config.Chests.Types[chestId].IconAssetId else nil)
 	end
 	for index, pass in Config.Shop.GamePasses do
 		local entry = addEntry(pass.Key, 100 + index)

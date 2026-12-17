@@ -430,10 +430,16 @@ local function bindRunHud(hud: ScreenGui)
 	if abilities and abilities:IsA("GuiObject") then
 		local cooldownLabel = UiBuild.find(abilities, "SkillButton/CooldownLabel")
 		local overlay = UiBuild.find(abilities, "SkillButton/CooldownOverlay")
+		local skill = UiBuild.find(abilities, "SkillButton")
 		local function updateAbility()
 			local remaining = player:GetAttribute("SoulCooldown")
 			local max = player:GetAttribute("SoulCooldownMax") or 1
-			abilities.Visible = player:GetAttribute("SoulAbility") ~= nil
+			local soulId = player:GetAttribute("SoulAbility")
+			abilities.Visible = soulId ~= nil
+			if skill then
+				local soul = if type(soulId) == "string" then Config.Souls[soulId] else nil
+				UiBuild.setIcon(skill, soul and soul.IconAssetId)
+			end
 			if typeof(remaining) ~= "number" then
 				return
 			end
@@ -541,6 +547,17 @@ local function updateWaiting()
 	end
 end
 
+-- Kartın ortasındaki ikon; yoksa nil. Evrim kartında option.Id eski silahtır, kart ise evrimi gösterir.
+local function cardIcon(option: Types.CardOption): string?
+	if option.Kind == "Passive" then
+		return CardImages.PassiveIcons[option.Id]
+	end
+	if option.Kind == "Evolve" then
+		return CardImages.WeaponIcons[Config.Weapons[option.Id].EvolvesInto or option.Id]
+	end
+	return CardImages.WeaponIcons[option.Id]
+end
+
 local function describe(option: Types.CardOption): (string, string, string)
 	if option.Kind == "Passive" then
 		local config = Config.Passives[option.Id]
@@ -597,7 +614,7 @@ local function showOffer(offer: { Types.CardOption }?)
 			end
 			button:SetAttribute("Rarity", option.Rarity or "Common")
 			-- İsteğe bağlı görseller (Kişi 3 şablonu): "FrameImage" nadirliğe göre kart çerçevesi,
-			-- "IconImage" silahın ikonu (Config/CardImages). Yoksa ya da ID boşsa dokunulmaz.
+			-- "IconImage" silahın ya da pasifin ikonu (Config/CardImages). Yoksa ya da ID boşsa dokunulmaz.
 			local frameImage = button:FindFirstChild("FrameImage", true)
 			if frameImage and frameImage:IsA("ImageLabel") then
 				-- Çerçevesi olmayan nadirlik (ör. Uncommon) Common çerçevesine düşer.
@@ -608,7 +625,7 @@ local function showOffer(offer: { Types.CardOption }?)
 			end
 			local iconImage = button:FindFirstChild("IconImage", true)
 			if iconImage and iconImage:IsA("ImageLabel") then
-				local id = if option.Kind ~= "Passive" then CardImages.WeaponIcons[option.Id] else nil
+				local id = cardIcon(option)
 				iconImage.Image = id or ""
 				iconImage.Visible = id ~= nil and id ~= ""
 			end

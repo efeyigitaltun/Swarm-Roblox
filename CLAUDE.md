@@ -60,7 +60,7 @@ src/
       Lobby.luau           lobi yerleşimi (doğma noktası, oda pedleri, bölgeler), geri sayım, run sunucusunda bekleme
       Account.luau         yeni hesabın başlangıcı ve profil sınırları
       Security.luau        hile koruması: remote hız sınırları (`Remotes`), oyuncu hız kontrolü, test paneli erişimi (`TesterUserIds`, `TestPanelForEveryone`)
-      CardImages.luau      seviye kartı görselleri: nadirliğe göre çerçeve (`Frames`) ve silah ikonları (`WeaponIcons`), asset ID'leri
+      CardImages.luau      seviye kartı görselleri: nadirliğe göre çerçeve (`Frames`), silah ikonları (`WeaponIcons`) ve pasif ikonları (`PassiveIcons`), asset ID'leri
       DamageNumbers.luau   mobların üstündeki hasar sayıları (sadece görsel; tick başına ve ekranda en fazla kaç sayı)
     Progression/           Maps (harita bulma, varsayılana düşme, sıradaki), CardRarity (Luck'a göre nadirlik çekme, oranlar), Difficulty (mod açılma kuralı), Gacha (Soul roll, pity, gösterilen oranlar), Chests (chest tipi çekme, oranlar, sayı), Equipment (item statları tohumdan, yükseltme/satış fiyatı), PassiveTree (düğüm açma kuralı, etkin silah ve Soul yuvası), Onboarding (rehber adımları)
     Stats/                 StatCalculator (taban + kaynaklar, tavanlarla), StatText (stat bonuslarının görünen metni)

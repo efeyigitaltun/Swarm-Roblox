@@ -90,6 +90,46 @@ function UiBuild.button(name: string, parent: Instance, text: string, props: { [
 	return button
 end
 
+-- İkonlar (Soul, ekipman, sandık; Config'teki IconAssetId). Henüz yüklenmemiş ikon "rbxassetid://0"dır
+-- ve gizli kalır. Şablonda "IconImage" adlı bir ImageLabel varsa ikon oraya konur.
+local NO_ICON = "rbxassetid://0"
+
+-- Yer tutucu satıra solda gizli bir ikon yeri ekler. İkon görününce labels yazıları sağa kayar.
+function UiBuild.iconSlot(row: GuiObject, size: number, labels: { string })
+	UiBuild.make("ImageLabel", {
+		Name = "IconImage",
+		AnchorPoint = Vector2.new(0, 0.5),
+		Position = UDim2.new(0, 6, 0.5, 0),
+		Size = UDim2.fromOffset(size, size),
+		BackgroundTransparency = 1,
+		ScaleType = Enum.ScaleType.Fit,
+		Visible = false,
+	}, row)
+	for _, name in labels do
+		UiBuild.make("UIPadding", { Name = "IconPadding" }, row:FindFirstChild(name))
+	end
+	row:SetAttribute("IconInset", size)
+end
+
+function UiBuild.setIcon(root: Instance, assetId: string?)
+	local icon = root:FindFirstChild("IconImage", true)
+	if not (icon and icon:IsA("ImageLabel")) then
+		return
+	end
+	local shown = assetId ~= nil and assetId ~= "" and assetId ~= NO_ICON
+	icon.Image = if shown then assetId :: string else ""
+	icon.Visible = shown
+	local inset = root:GetAttribute("IconInset")
+	if type(inset) == "number" then
+		for _, child in root:GetChildren() do
+			local padding = child:FindFirstChild("IconPadding")
+			if padding and padding:IsA("UIPadding") then
+				padding.PaddingLeft = UDim.new(0, if shown then inset else 0)
+			end
+		end
+	end
+end
+
 -- Yola göre parçayı bulur (yoksa nil).
 function UiBuild.find(root: Instance, path: string): Instance?
 	local current: Instance? = root

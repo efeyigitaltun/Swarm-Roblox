@@ -6,7 +6,8 @@
 --   EquipmentGui > OpenButton, EquipmentFrame > TitleLabel, ChestsLabel, OpenOneButton, OpenAllButton,
 --   AutoSellButton, SlotsLabel, ResultLabel, ListFrame, CloseButton
 --   İsteğe bağlı: EquipmentFrame/ListFrame/EntryTemplate (NameLabel, StatsLabel, EquipButton,
---   UpgradeButton, SellButton); yoksa yer tutucu satır çizilir.
+--   UpgradeButton, SellButton, IconImage); yoksa yer tutucu satır çizilir.
+--   İsteğe bağlı: EquipmentFrame/ChestIconsFrame > her sandık tipi için chest_<tip> (IconImage, CountLabel)
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Chests = require(ReplicatedStorage.Shared.Progression.Chests)
@@ -98,6 +99,43 @@ local function placeholder(screen: ScreenGui)
 		BackgroundColor3 = UiBuild.ACCENT,
 	})
 	button("AutoSellButton", panel, "", { Position = UDim2.fromOffset(332, 66), Size = UDim2.new(1, -348, 0, 30) })
+	-- Sahip olunan sandıkların ikonları, başlığın sağında (ikonu yüklenmemiş tip gizli).
+	local chestIcons = make("Frame", {
+		Name = "ChestIconsFrame",
+		AnchorPoint = Vector2.new(1, 0),
+		Position = UDim2.new(1, -12, 0, 5),
+		Size = UDim2.fromOffset(200, 36),
+		BackgroundTransparency = 1,
+	}, panel) :: Frame
+	make("UIListLayout", {
+		FillDirection = Enum.FillDirection.Horizontal,
+		HorizontalAlignment = Enum.HorizontalAlignment.Right,
+		Padding = UDim.new(0, 4),
+		SortOrder = Enum.SortOrder.LayoutOrder,
+	}, chestIcons)
+	for i, id in Chests.Order() do
+		local slot = make("Frame", {
+			Name = id,
+			LayoutOrder = i,
+			Size = UDim2.fromOffset(36, 36),
+			BackgroundTransparency = 1,
+			Visible = false,
+		}, chestIcons) :: Frame
+		make("ImageLabel", {
+			Name = "IconImage",
+			Size = UDim2.fromScale(1, 1),
+			BackgroundTransparency = 1,
+			ScaleType = Enum.ScaleType.Fit,
+		}, slot)
+		label("CountLabel", slot, {
+			AnchorPoint = Vector2.new(1, 1),
+			Position = UDim2.fromScale(1, 1),
+			Size = UDim2.fromScale(1, 0.42),
+			TextXAlignment = Enum.TextXAlignment.Right,
+			TextStrokeTransparency = 0,
+			ZIndex = 2,
+		})
+	end
 	local result = label("ResultLabel", panel, {
 		Position = UDim2.fromOffset(16, 100),
 		Size = UDim2.new(1, -32, 0, 34),
@@ -164,6 +202,7 @@ local function placeholderEntry(): GuiObject
 		BackgroundColor3 = UiBuild.ACCENT,
 	})
 	button("SellButton", row, "", { Position = UDim2.new(0.77, 0, 0, 30), Size = UDim2.new(0.23, -6, 0, 22) })
+	UiBuild.iconSlot(row, 46, { "NameLabel", "StatsLabel" })
 	return row
 end
 
@@ -230,10 +269,25 @@ local function sortedItems(equipped: { [number]: boolean }): { Types.Item }
 	return items
 end
 
+local function renderChestIcon(id: string, count: number)
+	local slot = UiBuild.find(frame, `ChestIconsFrame/{id}`)
+	if not (slot and slot:IsA("GuiObject")) then
+		return
+	end
+	UiBuild.setIcon(slot, Config.Chests.Types[id].IconAssetId)
+	local icon = slot:FindFirstChild("IconImage", true)
+	slot.Visible = count > 0 and icon ~= nil and icon:IsA("ImageLabel") and icon.Visible
+	local countLabel = slot:FindFirstChild("CountLabel", true)
+	if countLabel then
+		setText(countLabel, `x{count}`)
+	end
+end
+
 local function render()
 	local chestParts = {}
 	for _, id in Chests.Order() do
 		local count = state.Chests[id]
+		renderChestIcon(id, count or 0)
 		if count and count > 0 then
 			table.insert(chestParts, `{count} {Text.Get("Rarity." .. Config.Chests.Types[id].Rarity)}`)
 		end
@@ -277,6 +331,8 @@ local function render()
 		entry:SetAttribute("Rarity", item.Rarity)
 		entry.LayoutOrder = i
 		entry.Visible = true
+		local config = Config.Items[item.Id]
+		UiBuild.setIcon(entry, config and config.IconAssetId)
 		setText(UiBuild.get(entry, "NameLabel"), itemName(item))
 		setText(UiBuild.get(entry, "StatsLabel"), StatText.Format(Equipment.Stats(item)))
 		local isEquipped = equipped[item.Seed] == true

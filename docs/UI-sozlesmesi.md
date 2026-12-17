@@ -34,7 +34,7 @@ Kod, ekranları **adla** bulur. Yerleşim, boyut, renk, font, görsel ve animasy
 - `HealthBarFrame/HealthFillFrame` genişliği ve `HealthLabel` ("140 / 200") yerel karakterin canından.
 - `RootFrame > UIScale`: ScreenGui'nin `DesignHeight` niteliği (PC tasarımı 1080) varsa tasarım ekran yüksekliğine ölçeklenir. Ekran `PhoneMaxHeight` (500) ve altındaysa telefon yerleşimi: parçaların `PhonePosition`, `PhoneSize`, `PhoneAnchorPoint`, `PhoneTextSize`, `PhoneVisible` nitelikleri uygulanır ve ölçek `PhoneDesignHeight`a (390) göre hesaplanır.
 - `WeaponSlotsFrame > WeaponSlot_1..` (`WeaponIcon` ImageLabel, `SlotLevelLabel`): run'daki silahlar sırayla; boş yuvada ikon ve seviye gizli. İkon `Config/CardImages` `WeaponIcons`'tan, yoksa silahın `IconAssetId`'sinden. Silah slotu içindeki seviye yazısının adı `SlotLevelLabel`; `LevelLabel` adı HUD'da tek olmalı.
-- `SoulAbilitiesFrame > SkillButton` (`CooldownLabel` kalan saniye, `CooldownOverlay` yüksekliği kalan süre oranı): kuşanılan Soul'un yeteneği varsa görünür. Yetenek kendiliğinden çalışır, tuşu yoktur: `UltiButton`, `PassiveFrame` ve `KeyBadge`'ler gizlenir.
+- `SoulAbilitiesFrame > SkillButton` (`CooldownLabel` kalan saniye, `CooldownOverlay` yüksekliği kalan süre oranı): kuşanılan Soul'un yeteneği varsa görünür. Yetenek kendiliğinden çalışır, tuşu yoktur: `UltiButton`, `PassiveFrame` ve `KeyBadge`'ler gizlenir. `SkillButton` içinde `IconImage` (ImageLabel) varsa Soul'un ikonu konur.
 - `EndlessSpeedButton` (GuiButton; içinde `SpeedLabel` TextLabel varsa metin oraya yazılır): Endless Night'ta görünür, basınca oyuncunun x2 hız oyu açılır/kapanır ("x2 hız 1/2", açıkken "x2 hız: açık"). Kod düğmeye `Voted` (oyuncu oy verdi) ve `Fast` (hız açık) niteliklerini yazar; renk/görsel bunlara göre seçilebilir. Yoksa Endless yazısının altına yer tutucu düğme çizilir.
 - Sadece büyük harf çizen yazı tipleri (`Bangers`) için metin kodda büyük harfe çevrilir (yoksa "i" noktalı "İ" çizilir). Yeni böyle bir yazı tipi kullanılırsa `UiBuild` `CAPS_FONTS`'a eklenir.
 
@@ -57,7 +57,7 @@ Kart sayısı `Config/Progression` `CardOptions` kadardır, şu an 3.
 - Kod ayrıca karta `Rarity` niteliğini yazar (`Common`, `Rare`, `Epic`, `Legendary`, `Mythic`). Kendi renk veya çerçevenizi bu niteliğe göre seçebilirsiniz.
 - Kartta `FrameImage` adlı bir `ImageLabel` varsa, kod ona nadirliğe göre kart çerçevesini koyar (`Config/CardImages` `Frames`).
 - Ekranda `PickWaitingLabel` varsa, kart seçildikten sonra henüz seçmeyenlerin adıyla ("Kaiser bekleniyor...") görünür; HUD'daki `WaitingLabel` da aynı yazıyı gösterir; seçilmeyen kartların `FrameImage`/`IconImage` görselleri soluklaşır.
-- Kartta `IconImage` adlı bir `ImageLabel` varsa, silah kartlarında silahın ikonunu koyar (`Config/CardImages` `WeaponIcons`); ikon yoksa ya da pasif kartsa gizler.
+- Kartta `IconImage` adlı bir `ImageLabel` varsa, silahın ya da pasifin ikonunu koyar (`Config/CardImages` `WeaponIcons`, `PassiveIcons`); ikon yoksa gizler.
 
 ### NoticeGui (her zaman açık)
 
@@ -112,6 +112,7 @@ Sahip olunan Soul'lar, Tier, parçalar; kuşanma, slottan çıkarma ve güçlend
 | `EquipButton` | GuiButton | "Kuşan" / "Kuşanıldı" |
 | `UnslotButton` | GuiButton | slottaysa görünür |
 | `UpgradeButton` | GuiButton | "Güçlendir (15 parça)" / "En üst Tier" |
+| `IconImage` (isteğe bağlı) | ImageLabel | Soul ikonu (`Config/Souls` `IconAssetId`); ikon yüklenmemişse gizli |
 
 Satırın `SoulId` niteliği ve Soul'un nadirliği tasarımda renk için kullanılabilir.
 
@@ -133,6 +134,8 @@ Envanter: açılmamış sandıklar, sandık açma, otomatik altına çevirme, 6 
 | `EquipmentFrame/ListFrame` | GuiObject | satırların konduğu yer (ScrollingFrame önerilir, içine UIListLayout koyun) |
 | `EquipmentFrame/CloseButton` | GuiButton | kapatır |
 
+İsteğe bağlı `EquipmentFrame/ChestIconsFrame`: içinde her sandık tipi için `chest_common` ... `chest_mythic` adlı GuiObject (`IconImage`, `CountLabel`); sadece sahip olunan ve ikonu olan tip görünür.
+
 İsteğe bağlı satır şablonu `EquipmentFrame/ListFrame/EntryTemplate` (gizlenir, her item için kopyalanır):
 
 | Parça | Sınıf | Kod ne yapar |
@@ -142,6 +145,7 @@ Envanter: açılmamış sandıklar, sandık açma, otomatik altına çevirme, 6 
 | `EquipButton` | GuiButton | "Kuşan" / "Kuşanıldı" |
 | `UpgradeButton` | GuiButton | "Yükselt (120)" / "En üst seviye" |
 | `SellButton` | GuiButton | "Sat (15)"; kuşanılan item'da gizli |
+| `IconImage` (isteğe bağlı) | ImageLabel | ekipman ikonu (`Config/Items` `IconAssetId`); ikon yüklenmemişse gizli |
 
 Satırın `Seed` ve `Rarity` nitelikleri tasarımda (ör. nadirlik rengi) kullanılabilir.
 
@@ -165,6 +169,7 @@ Mağaza. Satırlar `Config/Shop`'tan koddan çizilir (önce ürünler, sonra Gam
 | `NameLabel` | TextLabel | ürün adı |
 | `DescLabel` | TextLabel | açıklama; ücretli rastgele üründe oranlar da burada |
 | `BuyButton` | TextButton | "49 R$" / "Sahipsin" / "Kilitli" / "Yakında"; `Blocked` niteliği alınamıyorsa true |
+| `IconImage` (isteğe bağlı) | ImageLabel | ürün sandık veriyorsa sandığın ikonu (`Config/Chests` `IconAssetId`); ikon yüklenmemişse gizli |
 
 ### TreeGui (sadece lobide açık)
 

@@ -581,6 +581,7 @@ export type ChestType = {
 	Id: string, -- "chest_common"; kayıtta bu tutulur, asla değişmez
 	Rarity: Rarity, -- görünen ad Rarity.<nadirlik>; açınca çıkan ekipmanın nadirliği (F3-5)
 	Weight: number, -- çekilme ağırlığı (oransal)
+	IconAssetId: string, -- "rbxassetid://0" = henüz yüklenmedi, ikon gizli
 }
 export type ChestSettings = {
 	RoundLength: number, -- sn; run bu uzunlukta raundlara bölünür
