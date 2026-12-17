@@ -8,9 +8,8 @@
 -- Evrim tek seviyedir: evrimden sonra seviye almaz, kart havuzundan çıkar (IsEvolution = true, MaxLevel = 1).
 -- Denge (120 mobluk test alanında ölçülen sürü DPS'i): ~205. Common evo hedefi ~190-200.
 -- Denge notu: sınırsız sekmede bir atışın kaç mob vurduğunu asıl belirleyen ProjectileSpeed x Duration'dır
--- (mermi bu sürede ne kadar yol alırsa o kadar mob arasında seker). Her sekmede hasar
--- BounceDamageMultiplier ile azaldığı için bir atışın toplam hasarı en fazla Damage / (1 - çarpan) olur
--- (0.9 ile 10 x Damage); sınırsız sekme bu yüzden kırık olmaz.
+-- (mermi bu sürede ne kadar yol alırsa o kadar mob arasında seker). Sekme hasarı ortak kural: 1. sekme %70,
+-- sonrakiler %50 (StatRules.Bounce*); toplamı Duration sınırlar.
 local Types = require(script.Parent.Parent.Parent.Types)
 
 local config: Types.WeaponConfig = {
@@ -33,7 +32,6 @@ local config: Types.WeaponConfig = {
 			ProjectileSpeed = 57,
 			Bounces = -1,
 			BounceRange = 11,
-			BounceDamageMultiplier = 0.9,
 			Duration = 3,
 		},
 	},

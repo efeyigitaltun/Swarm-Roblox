@@ -25,7 +25,6 @@ local config: Types.WeaponConfig = {
 			StrikeInterval = 2.11,
 			Chains = 5,
 			ChainRange = 12,
-			ChainDamageMultiplier = 0.92,
 			WanderRadius = 25,
 			CloudSpeed = 22,
 		},

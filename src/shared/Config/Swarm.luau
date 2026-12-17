@@ -30,6 +30,12 @@ local settings: Types.SwarmSettings = {
 	-- sahadaki dalga mobu sınırı MaxAliveMultiplier ile çarpılır (Ekin: 45 sn, ikisi de yarıya).
 	-- Önceden doğmuş moblar silinmez. Bir boss ölmeden sıradaki boss gelmez.
 	MidBossSpawnSlowdown = { Duration = 45, RateMultiplier = 0.5, MaxAliveMultiplier = 0.5 },
+	-- Bir boss öldükten sonra sıradaki boss en erken bu kadar sn sonra gelir (Ekin: en az 1 dk).
+	MinBossGap = 60,
+	-- Sıradaki boss gelemiyorsa (önceki boss canlı ya da MinBossGap dolmadı) dalga saati bossun Time'ından
+	-- bu kadar sn önce bekler: o andaki dalgalar sürer, boss gelebilir olunca saat devam eder ve boss
+	-- öncesi nefes (dalga boşluğu) korunur. Dalgalar boss gecikse de ileri kaçmaz.
+	BossWaveHold = 10,
 	-- Oyuncu sayısına göre (1, 2, 3, 4 oyuncu). Başlangıç değerleri, dengeyi Kişi 2 ayarlar.
 	PlayerScaling = {
 		MobHealth = { 1, 1.5, 2, 2.5 },

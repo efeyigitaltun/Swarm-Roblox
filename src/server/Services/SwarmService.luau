@@ -141,6 +141,7 @@ local bossCallbacks: { (bossId: string) -> () } = {}
 local director: WaveDirector.WaveDirector? = nil
 local wavesStopped = false -- ana boss geldi (MainBossStopsWaves): yeni dalga mobu doğmaz
 local midBossSlowUntil = 0 -- run saati: bu ana kadar dalga doğuş hızı yavaş (MidBossSpawnSlowdown)
+local lastBossDeath = -math.huge -- run saati: son boss ölümü (MinBossGap)
 local waveOf: { [Types.Mob]: number } = {}
 local runTime = 0
 -- Dalga saati: dalga tablosunun zamanları buna göre (tablo başında 0). waveSpeed ile hızlanır
@@ -337,6 +338,7 @@ local function killMob(mob: Types.Mob, source: Types.DamageSource)
 	local bossIndex = table.find(activeBosses, mob)
 	if bossIndex then
 		table.remove(activeBosses, bossIndex)
+		lastBossDeath = runTime
 	end
 	removeMob(mob)
 end
@@ -368,8 +370,18 @@ local spawnSummon: (mobId: string, position: Vector3) -> boolean
 local reflectDamage: (mob: Types.Mob, baseDamage: number, source: Types.DamageSource) -> number
 
 local ctx: Types.Context = {
+	-- Silahlar önce menzildeki bossu hedefler (Ekin), boss yoksa en yakın mob.
 	FindNearestMob = function(position, range)
-		return grid:FindNearest(position, range)
+		local best: Types.Mob? = nil
+		local bestDistance = range
+		for _, boss in activeBosses do
+			local distance = (boss.Position - position).Magnitude
+			if boss.Alive and not boss.State.Invulnerable and distance <= bestDistance then
+				best = boss
+				bestDistance = distance
+			end
+		end
+		return best or grid:FindNearest(position, range)
 	end,
 	FindMobsInRadius = function(position, radius, out)
 		return grid:QueryRadius(position, radius, out)
@@ -478,13 +490,14 @@ local ctx: Types.Context = {
 	end,
 	SpawnProjectile = function(spec, source)
 		-- Bounces statı: oyuncu mermilerine ek sekme (silahın kendi sekmesine eklenir).
+		-- Area statı (Expanse kartı): oyuncu mermilerinin vuruş yarıçapı da büyür (Ekin). Görsel boyu değişmez.
 		local owner = source.Owner
 		if owner then
-			local extra = math.floor(getStats(owner).Bounces or 0)
+			local ownerStats = getStats(owner)
+			spec.HitRadius *= 1 + (ownerStats.Area or 0)
+			local extra = math.floor(ownerStats.Bounces or 0)
 			if extra > 0 then
 				spec.Bounces = (spec.Bounces or 0) + extra
-				spec.ExtraBounces = extra
-				spec.ExtraBounceMultiplier = Config.StatRules.BounceDamageMultiplier
 				if (spec.BounceRange or 0) <= 0 then
 					spec.BounceRange = Config.StatRules.BounceRange
 				end
@@ -644,8 +657,8 @@ local function spawnBoss(bossId: string): boolean
 	if #runPlayers == 0 then
 		return false
 	end
-	if #activeBosses > 0 then
-		return false -- bir boss ölmeden sıradaki gelmez (Ekin); WaveDirector sonraki tick'lerde tekrar dener
+	if #activeBosses > 0 or runTime < lastBossDeath + SETTINGS.MinBossGap then
+		return false -- bir boss ölmeden ve ölümünden MinBossGap sn geçmeden sıradaki gelmez (Ekin)
 	end
 	if pool:IsFull() then
 		local active = pool.Active
@@ -932,7 +945,12 @@ end
 
 local function tick(dt: number)
 	runTime += dt
-	waveTime += dt * waveSpeed
+	-- Sıradaki boss gelemiyorsa dalga saati bossun BossWaveHold sn öncesinde bekler (Config.Swarm).
+	local upcoming = director and director.Bosses[director.NextBoss]
+	local bossBlocked = #activeBosses > 0 or runTime < lastBossDeath + SETTINGS.MinBossGap
+	if not (upcoming and bossBlocked and waveTime >= upcoming.Time - SETTINGS.BossWaveHold) then
+		waveTime += dt * waveSpeed
+	end
 	local shownTime = math.floor(runTime)
 	if shownTime ~= shownRunTime then
 		shownRunTime = shownTime
@@ -1072,6 +1090,7 @@ function SwarmService.StartRun(self: typeof(SwarmService), waveSetId: string?)
 	director = WaveDirector.new(waveSetId or SETTINGS.DefaultWaveSet, nil, difficultyId)
 	waveTime = 0
 	waveSpeed = 1
+	lastBossDeath = -math.huge
 	endlessHealth, endlessDamage, endlessRate = 1, 1, 1
 	xpScale = 1
 	wavesStopped = false

@@ -1,7 +1,7 @@
 --!strict
 -- F1-3 Shuriken (Common): en yakın düşmana shuriken fırlatır; çarpınca menzildeki en yakın vurulmamış
 -- düşmana seker. Seviye 1'de 2 düşman vurur (1 sekme), her seviye +1 sekme. Aynı mobu iki kez vurmaz.
--- Her sekmede hasar BounceDamageMultiplier ile çarpılır. Vuruş başı hasar Kunai'den düşüktür
+-- Sekme hasarı bütün seken silahlarda ortak: 1. sekme %70, sonrakiler %50 (StatRules.Bounce*). Vuruş başı hasar Kunai'den düşüktür
 -- (Kunai ölçüt silahtır); Shuriken'in avantajı birden çok düşmana yayılmasıdır.
 -- Denge (120 mobluk test alanında ölçülen sürü DPS'i, Sv1-5): ~11, 23, 39, 63, 93 (Kunai Sv5 ~102).
 -- Evrimi: weapon_shuriken_barrage. Değerler başlangıç değeridir, dengeyi Kişi 2 ayarlar.
@@ -26,7 +26,6 @@ local config: Types.WeaponConfig = {
 			ProjectileSpeed = 105,
 			Bounces = 1,
 			BounceRange = 12,
-			BounceDamageMultiplier = 0.92,
 		},
 		{
 			Damage = 9,
@@ -36,7 +35,6 @@ local config: Types.WeaponConfig = {
 			ProjectileSpeed = 105,
 			Bounces = 2,
 			BounceRange = 12,
-			BounceDamageMultiplier = 0.92,
 		},
 		{
 			Damage = 11,
@@ -46,7 +44,6 @@ local config: Types.WeaponConfig = {
 			ProjectileSpeed = 112,
 			Bounces = 3,
 			BounceRange = 13,
-			BounceDamageMultiplier = 0.92,
 		},
 		{
 			Damage = 13,
@@ -56,7 +53,6 @@ local config: Types.WeaponConfig = {
 			ProjectileSpeed = 112,
 			Bounces = 4,
 			BounceRange = 13,
-			BounceDamageMultiplier = 0.92,
 		},
 		{
 			Damage = 15,
@@ -66,7 +62,6 @@ local config: Types.WeaponConfig = {
 			ProjectileSpeed = 120,
 			Bounces = 5,
 			BounceRange = 14,
-			BounceDamageMultiplier = 0.92,
 		},
 	},
 	EvolvesInto = "weapon_shuriken_barrage",

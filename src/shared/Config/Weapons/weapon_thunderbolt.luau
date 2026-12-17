@@ -1,8 +1,8 @@
 --!strict
 -- F1-4 Thunderbolt (Uncommon ayarında; Kunai/Shuriken Common): oyuncunun çevresinde (Range) rastgele bir düşmana yıldırım düşer,
 -- ChainRange içindeki en yakın vurulmamış düşmanlara Chains kez zincirlenir (Seviye 1: 2 zincir,
--- her seviye +1). Her atlamada hasar ChainDamageMultiplier ile çarpılır. Kalabalıkta güçlü, tek hedefte zayıf.
--- Zincirdeki hasar düşüşü Shuriken'den yumuşaktır (0.92 / 0.85). Evrimi: weapon_storm_cloud.
+-- her seviye +1). Zincir hasarı seken silahların ortak kuralıyla: 1. atlama %70, sonrakiler %50
+-- (StatRules.Bounce*). Kalabalıkta güçlü, tek hedefte zayıf. Evrimi: weapon_storm_cloud.
 -- Değerler başlangıç değeridir, dengeyi Kişi 2 ayarlar.
 local Types = require(script.Parent.Parent.Parent.Types)
 
@@ -24,7 +24,6 @@ local config: Types.WeaponConfig = {
 			Range = 30,
 			Chains = 2,
 			ChainRange = 10,
-			ChainDamageMultiplier = 0.92,
 		},
 		{
 			Damage = 15,
@@ -33,7 +32,6 @@ local config: Types.WeaponConfig = {
 			Range = 30,
 			Chains = 3,
 			ChainRange = 10,
-			ChainDamageMultiplier = 0.92,
 		},
 		{
 			Damage = 18,
@@ -42,7 +40,6 @@ local config: Types.WeaponConfig = {
 			Range = 32,
 			Chains = 4,
 			ChainRange = 11,
-			ChainDamageMultiplier = 0.92,
 		},
 		{
 			Damage = 20,
@@ -51,7 +48,6 @@ local config: Types.WeaponConfig = {
 			Range = 32,
 			Chains = 5,
 			ChainRange = 11,
-			ChainDamageMultiplier = 0.92,
 		},
 		{
 			Damage = 25,
@@ -60,7 +56,6 @@ local config: Types.WeaponConfig = {
 			Range = 35,
 			Chains = 6,
 			ChainRange = 12,
-			ChainDamageMultiplier = 0.92,
 		},
 	},
 	EvolvesInto = "weapon_storm_cloud",

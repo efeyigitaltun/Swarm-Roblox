@@ -30,9 +30,8 @@ export type Projectile = {
 	BasePierce: number, -- sekince Pierce bu değere döner
 	Bounces: number, -- kalan sekme hakkı (math.huge = süre dolana kadar)
 	BounceRange: number, -- sekme hedefi arama yarıçapı
-	BounceDamageMultiplier: number, -- her sekmede hasar bununla çarpılır (1 = azalmaz)
-	ExtraBounces: number, -- Bounces'ın sonradan eklenen kısmı (Bounces statı); en son harcanır
-	ExtraBounceMultiplier: number, -- ek sekmelerde hasar bununla çarpılır
+	BaseDamage: number, -- atıştaki taban hasar (sekme hasarı buna göre)
+	BounceCount: number, -- şimdiye kadar yapılan sekme sayısı
 	Lifetime: number, -- kalan ömür (sn); math.huge = sadece menzil bitirir
 	BossHitLimit: number, -- aynı atıştan aynı bossa en fazla vuruş (math.huge = sınırsız)
 	VolleyHits: { [number]: number }?, -- atışın ortak sayacı: boss Uid -> vuruş
@@ -90,9 +89,8 @@ local function blank(): Projectile
 		BasePierce = 1,
 		Bounces = 0,
 		BounceRange = 0,
-		BounceDamageMultiplier = 1,
-		ExtraBounces = 0,
-		ExtraBounceMultiplier = 1,
+		BaseDamage = 0,
+		BounceCount = 0,
 		Lifetime = math.huge,
 		BossHitLimit = math.huge,
 		VolleyHits = nil,
@@ -151,9 +149,8 @@ function ProjectileSystem.Spawn(
 	p.BasePierce = p.Pierce
 	p.Bounces = math.max(spec.Bounces or 0, 0)
 	p.BounceRange = math.max(spec.BounceRange or 0, 0)
-	p.BounceDamageMultiplier = math.clamp(spec.BounceDamageMultiplier or 1, 0, 1)
-	p.ExtraBounces = math.max(spec.ExtraBounces or 0, 0)
-	p.ExtraBounceMultiplier = math.clamp(spec.ExtraBounceMultiplier or 1, 0, 1)
+	p.BaseDamage = spec.Damage
+	p.BounceCount = 0
 	p.Lifetime = if spec.Lifetime and spec.Lifetime > 0 then spec.Lifetime else math.huge
 	p.BossHitLimit = spec.BossHitLimit or math.huge
 	p.VolleyHits = spec.VolleyHits
@@ -303,10 +300,15 @@ function ProjectileSystem.Step(
 							p.X, p.Z = hx, hz
 							p.Remaining = p.BounceRange
 							p.Pierce = p.BasePierce
-							-- Ek sekmeler (Bounces statı) silahın kendi sekmelerinden sonra harcanır.
-							local extra = p.Bounces <= p.ExtraBounces
+							-- Sekme hasarı (bütün seken silahlar): 1. sekme %70, sonrakiler %50 (taban hasara göre).
 							p.Bounces -= 1
-							p.Damage *= if extra then p.ExtraBounceMultiplier else p.BounceDamageMultiplier
+							p.BounceCount += 1
+							p.Damage = p.BaseDamage
+								* (
+									if p.BounceCount == 1
+										then Config.StatRules.BounceFirstMultiplier
+										else Config.StatRules.BounceRestMultiplier
+								)
 							local oldId = p.Id
 							self.NextId = (self.NextId + 1) % 65536
 							p.Id = self.NextId

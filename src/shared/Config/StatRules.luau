@@ -46,7 +46,10 @@ local rules: Types.StatRules = {
 	LifeStealPerSecond = 5,
 	ReflectRadius = 6,
 	BounceRange = 15,
-	BounceDamageMultiplier = 0.7, -- karttan gelen her sekme önceki vuruşun %70'i (Ekin: %30 çok hızlı azalıyordu)
+	-- Bütün sekmeler ve zincirler (silah, evo, Ricochet kartı; Ekin): ilk vuruş tam hasar, 1. sekme %70,
+	-- sonraki her sekme %50 (taban hasara göre, %50'nin altına inmez).
+	BounceFirstMultiplier = 0.7,
+	BounceRestMultiplier = 0.5,
 }
 
 return rules
