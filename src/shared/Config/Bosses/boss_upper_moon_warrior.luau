@@ -4,7 +4,7 @@
 --   combo: önündeki koniye 3'lü yumruk (ilk vuruş 0.6 sn uyarıdan sonra, sonra 0.35 sn arayla).
 --   dash: hedefe doğru kırmızı şerit, sonra şerit boyunca gerçekten koşarak atılır.
 -- Zıplama en uzaktaki oyuncuya iner (mesafe sınırı yok).
--- %50 canın altında hızlanır: hareket ×1.3, bekleme süreleri ×0.75 (uyarı süreleri aynı kalır).
+-- Hard/Insane: atılma art arda 2 kez; hasar ve bekleme zorluk çarpanlarıyla (Config/Difficulty).
 -- Hedef: 4 kişide 60-90 sn'de ölmesi (oyuncu sayısı çarpanı Config.Swarm.PlayerScaling.BossHealth).
 local Types = require(script.Parent.Parent.Parent.Types)
 
@@ -74,19 +74,19 @@ local config: Types.BossConfig = {
 			LeapTime = 0.8,
 		},
 	},
-	-- Seçim: hazır ve menzildeki saldırılardan en uzun süredir bekleyen (BossRunner); eşitlikte bu liste sırası.
+	-- Tek faz (Ekin: ilk ara bossun tek fazı var). Seçim: hazır ve menzildeki saldırılardan en uzun süredir
+	-- bekleyen (BossRunner); eşitlikte bu liste sırası.
 	Phases = {
 		{
 			HealthPercent = 1,
 			MoveSpeedMultiplier = 1,
 			Attacks = { "shockwave", "combo", "fist_barrage", "leap_slam", "dash" },
 		},
-		{
-			HealthPercent = 0.5,
-			MoveSpeedMultiplier = 1.3,
-			CooldownMultiplier = 0.75,
-			Attacks = { "shockwave", "combo", "fist_barrage", "leap_slam", "dash" },
-		},
+	},
+	-- Hard ve Insane: atılma art arda 2 kez (ikincisinden önce 0,5 sn yön uyarısı).
+	DifficultyOverrides = {
+		Hard = { Attacks = { dash = { Hits = 2, HitInterval = 0.5 } } },
+		Insane = { Attacks = { dash = { Hits = 2, HitInterval = 0.5 } } },
 	},
 }
 

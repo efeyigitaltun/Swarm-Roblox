@@ -73,6 +73,8 @@ local function validateMob(m: Types.MobConfig)
 	end
 end
 
+local validatePhases: (b: Types.BossConfig, phases: { Types.BossPhase }, attackIds: { [string]: boolean }, label: string) -> ()
+
 local function validateBoss(b: Types.BossConfig)
 	if b.Kind ~= "MidBoss" and b.Kind ~= "MainBoss" then
 		fail(b.Id, `geçersiz Kind "{b.Kind}"`)
@@ -126,24 +128,52 @@ local function validateBoss(b: Types.BossConfig)
 			fail(b.Id, "Regen.MaxPerPhase 0 ile 1 arasında olmalı")
 		end
 	end
+	validatePhases(b, b.Phases, attackIds, "Phases")
+	for mode, override in b.DifficultyOverrides or {} do
+		for attackId, patch in override.Attacks or {} do
+			if not attackIds[attackId] then
+				fail(b.Id, `DifficultyOverrides.{mode} bilinmeyen saldırı "{attackId}"`)
+			end
+			if patch.Telegraph ~= nil and patch.Telegraph < 0.6 then
+				fail(b.Id, `DifficultyOverrides.{mode}.{attackId} Telegraph en az 0.6 sn olmalı`)
+			end
+			if patch.Hits ~= nil and (patch.Hits < 1 or patch.Hits % 1 ~= 0) then
+				fail(b.Id, `DifficultyOverrides.{mode}.{attackId} Hits pozitif tam sayı olmalı`)
+			end
+		end
+		if override.Phases then
+			validatePhases(b, override.Phases, attackIds, `DifficultyOverrides.{mode}.Phases`)
+		end
+	end
+end
+
+validatePhases = function(
+	b: Types.BossConfig,
+	phases: { Types.BossPhase },
+	attackIds: { [string]: boolean },
+	label: string
+)
+	if #phases == 0 or phases[1].HealthPercent ~= 1 then
+		fail(b.Id, `{label} ilk fazın HealthPercent'i 1 olmalı`)
+	end
 	local previous = math.huge
-	for i, phase in b.Phases do
+	for i, phase in phases do
 		if phase.HealthPercent >= previous then
-			fail(b.Id, "Phases HealthPercent'e göre azalan sırada olmalı")
+			fail(b.Id, `{label} HealthPercent'e göre azalan sırada olmalı`)
 		end
 		previous = phase.HealthPercent
 		if phase.EnterAttack ~= nil and not attackIds[phase.EnterAttack] then
-			fail(b.Id, `Phases[{i}] bilinmeyen EnterAttack "{phase.EnterAttack}"`)
+			fail(b.Id, `{label}[{i}] bilinmeyen EnterAttack "{phase.EnterAttack}"`)
 		end
 		if phase.EnterInvulnerable ~= nil and phase.EnterInvulnerable < 0 then
-			fail(b.Id, `Phases[{i}] EnterInvulnerable negatif olamaz`)
+			fail(b.Id, `{label}[{i}] EnterInvulnerable negatif olamaz`)
 		end
 		if phase.CooldownMultiplier ~= nil and phase.CooldownMultiplier <= 0 then
-			fail(b.Id, `Phases[{i}] CooldownMultiplier pozitif olmalı`)
+			fail(b.Id, `{label}[{i}] CooldownMultiplier pozitif olmalı`)
 		end
 		for _, attackId in phase.Attacks do
 			if not attackIds[attackId] then
-				fail(b.Id, `Phases[{i}] bilinmeyen saldırı "{attackId}"`)
+				fail(b.Id, `{label}[{i}] bilinmeyen saldırı "{attackId}"`)
 			end
 		end
 	end
@@ -578,6 +608,28 @@ for _, mode in Difficulty.Modes do
 	for _, field in { "MobHealth", "MobDamage", "Gold", "Chests" } do
 		if (mode :: any)[field] <= 0 then
 			fail("Difficulty", `{mode.Id}.{field} 0'dan büyük olmalı`)
+		end
+	end
+	if (mode.BossDamage ~= nil and mode.BossDamage <= 0) or (mode.BossCooldown ~= nil and mode.BossCooldown <= 0) then
+		fail("Difficulty", `{mode.Id} BossDamage ve BossCooldown 0'dan büyük olmalı`)
+	end
+end
+for _, waveSet in Waves do
+	for i, spawn in waveSet.Bosses or {} do
+		for _, mode in spawn.Difficulties or {} do
+			if not difficultyIds[mode] then
+				fail(waveSet.Id, `Bosses[{i}] bilinmeyen zorluk "{mode}"`)
+			end
+		end
+		if spawn.PauseSpawnsBefore ~= nil and spawn.PauseSpawnsBefore < 0 then
+			fail(waveSet.Id, `Bosses[{i}] PauseSpawnsBefore negatif olamaz`)
+		end
+	end
+end
+for _, b in Bosses do
+	for mode in b.DifficultyOverrides or {} do
+		if not difficultyIds[mode] then
+			fail(b.Id, `DifficultyOverrides'ta bilinmeyen zorluk "{mode}"`)
 		end
 	end
 end

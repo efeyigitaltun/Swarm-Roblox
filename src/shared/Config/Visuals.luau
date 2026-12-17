@@ -13,6 +13,7 @@ local visuals: Types.VisualSettings = {
 		"CannonBall", -- Cannon Demon'un topu (mob mermisi)
 		"BloodShot", -- Bloodshot kan mermisi
 		"Icicle", -- Ice Age buz sarkıtı
+		"Crescent", -- The Demon of the Crescent Moon hilal kesiği (boss mermisi)
 	},
 	Effects = {
 		"SpiritPulse", -- silah kaldırıldı; sıra kaymasın diye ad listede kalıyor

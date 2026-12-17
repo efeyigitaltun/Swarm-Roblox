@@ -5,6 +5,7 @@
 -- geri kazanılır (yavaş vuran takım da sonunda öldürür).
 -- 1. faz: kan dalgası, kan dikenleri (3 halka), çağırma. %50'de karşı saldırı.
 -- 2. faz: hız x1.25, bekleme x0.75, yenileme x1.5; dokunaç alanı, kan atılması, kan dalgası, 5 halka diken, çağırma.
+-- Hard/Insane: diken halkaları 4 / 6; hasar ve bekleme zorluk çarpanlarıyla (Config/Difficulty).
 local Types = require(script.Parent.Parent.Parent.Types)
 
 local config: Types.BossConfig = {
@@ -47,11 +48,11 @@ local config: Types.BossConfig = {
 		},
 		-- %50'de bir kez: karşı saldırı.
 		{ Id = "counter", Cooldown = 0, Damage = 75, Range = 33, Telegraph = 1.8, Shape = "Circle" },
-		-- 2. faz: sırttan dokunaçlar, 4 sn boyunca 0.5 sn'de bir 12 hasar; boss 0.7 hızla kovalar, alan onunla gider.
+		-- 2. faz: sırttan dokunaçlar, 4 sn boyunca 0.5 sn'de bir 10 hasar (Ekin: 12 -> 10); boss 0.7 hızla kovalar, alan onunla gider.
 		{
 			Id = "tentacles",
 			Cooldown = 9,
-			Damage = 12, -- vuruş başına
+			Damage = 10, -- vuruş başına
 			Range = 50,
 			Telegraph = 1.0,
 			Shape = "Circle",
@@ -86,6 +87,11 @@ local config: Types.BossConfig = {
 			-- Seçim en uzun süredir bekleyene göre (BossRunner); eşitlikte bu liste sırası.
 			Attacks = { "summon", "tentacles", "blood_dash", "blood_spikes_p2", "blood_wave" },
 		},
+	},
+	-- Hard ve Insane: diken halkaları 1. fazda 4, 2. fazda 6.
+	DifficultyOverrides = {
+		Hard = { Attacks = { blood_spikes = { Count = 4 }, blood_spikes_p2 = { Count = 6 } } },
+		Insane = { Attacks = { blood_spikes = { Count = 4 }, blood_spikes_p2 = { Count = 6 } } },
 	},
 }
 

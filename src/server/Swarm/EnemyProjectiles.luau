@@ -19,6 +19,7 @@ export type Shot = {
 	Damage: number,
 	HitRadius: number,
 	Source: Types.DamageSource,
+	Group: { [Player]: boolean }?, -- spec.HitGroup: aynı salvodaki mermiler bir oyuncuya bir kez vurur
 }
 
 type Data = {
@@ -73,6 +74,7 @@ function EnemyProjectiles.Spawn(
 	s.Id, s.X, s.Y, s.Z = id, spec.Origin.X, spec.Origin.Y, spec.Origin.Z
 	s.DirX, s.DirZ, s.Speed, s.Remaining = dir.X, dir.Z, spec.Speed, spec.Range
 	s.Damage, s.HitRadius, s.Source = spec.Damage, spec.HitRadius, source
+	s.Group = spec.HitGroup
 	table.insert(self.Active, s)
 	return s
 end
@@ -105,7 +107,12 @@ function EnemyProjectiles.Step(
 				local t = math.clamp(mx * s.DirX + mz * s.DirZ, 0, travel)
 				local cx, cz = mx - s.DirX * t, mz - s.DirZ * t
 				local limit = s.HitRadius + playerRadius
-				if cx * cx + cz * cz <= limit * limit then
+				local group = s.Group
+				-- Salvonun başka mermisi bu oyuncuyu vurduysa bu mermi içinden geçer.
+				if cx * cx + cz * cz <= limit * limit and not (group and group[player]) then
+					if group then
+						group[player] = true
+					end
 					hit(player, s.Damage, s.Source)
 					done = true
 					break

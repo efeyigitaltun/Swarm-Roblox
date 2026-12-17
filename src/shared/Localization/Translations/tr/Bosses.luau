@@ -5,4 +5,5 @@ return {
 	["Boss.AncientGolem.Name"] = "Kadim Golem",
 	["Boss.UpperMoonWarrior.Name"] = "Üst Ay Savaşçısı",
 	["Boss.DemonLord.Name"] = "İblis Lordu",
+	["Boss.CrescentMoonDemon.Name"] = "Hilal Ay İblisi",
 } :: { [string]: string }

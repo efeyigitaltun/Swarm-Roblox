@@ -5,4 +5,5 @@ return {
 	["Boss.AncientGolem.Name"] = "Ancient Golem",
 	["Boss.UpperMoonWarrior.Name"] = "Upper Moon Warrior",
 	["Boss.DemonLord.Name"] = "Demon Lord",
+	["Boss.CrescentMoonDemon.Name"] = "The Demon of the Crescent Moon",
 } :: { [string]: string }

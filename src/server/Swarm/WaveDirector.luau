@@ -15,7 +15,8 @@ type DirectorData = {
 	AliveByWave: { number }, -- dalga başına canlı mob sayısı
 	TotalWeights: { number },
 	Random: Random,
-	NextBoss: number, -- WaveSet.Bosses içinde sıradaki doğacak boss
+	Bosses: { Types.BossSpawn }, -- bu zorlukta gelen bosslar (Difficulties'e göre süzülmüş)
+	NextBoss: number, -- Bosses içinde sıradaki doğacak boss
 }
 
 export type WaveDirector = typeof(setmetatable({} :: DirectorData, WaveDirector))
@@ -25,9 +26,16 @@ export type SpawnFn = (mobId: string, waveIndex: number) -> boolean
 -- spawnBoss(bossId) -> boolean: boss doğduysa true (doğmazsa bir sonraki tick tekrar denenir)
 export type BossSpawnFn = (bossId: string) -> boolean
 
-function WaveDirector.new(waveSetId: string, seed: number?): WaveDirector
+-- difficultyId: run'ın zorluğu; Difficulties verilmiş bosslar sadece o zorluklarda gelir.
+function WaveDirector.new(waveSetId: string, seed: number?, difficultyId: string?): WaveDirector
 	local waveSet = Config.Waves[waveSetId]
 	assert(waveSet, `Dalga tablosu yok: {waveSetId}`)
+	local bosses = {}
+	for _, spawn in waveSet.Bosses or {} do
+		if spawn.Difficulties == nil or (difficultyId and table.find(spawn.Difficulties, difficultyId)) then
+			table.insert(bosses, spawn)
+		end
+	end
 	local accumulators, alive, weights = {}, {}, {}
 	for i, wave in waveSet.Waves do
 		accumulators[i] = 0
@@ -44,6 +52,7 @@ function WaveDirector.new(waveSetId: string, seed: number?): WaveDirector
 		AliveByWave = alive,
 		TotalWeights = weights,
 		Random = Random.new(seed),
+		Bosses = bosses,
 		NextBoss = 1,
 	}, WaveDirector)
 end
@@ -71,14 +80,20 @@ function WaveDirector.Step(
 	rateScale: number,
 	aliveScale: number
 )
-	local bosses = self.WaveSet.Bosses
-	if bosses then
-		while self.NextBoss <= #bosses and now >= bosses[self.NextBoss].Time do
-			if not spawnBoss(bosses[self.NextBoss].BossId) then
-				break
-			end
-			self.NextBoss += 1
+	local bosses = self.Bosses
+	while self.NextBoss <= #bosses and now >= bosses[self.NextBoss].Time do
+		if not spawnBoss(bosses[self.NextBoss].BossId) then
+			break
 		end
+		self.NextBoss += 1
+	end
+	-- Boss öncesi nefes: sıradaki bossun PauseSpawnsBefore sn'si içinde yeni mob doğmaz.
+	local upcoming = bosses[self.NextBoss]
+	if upcoming and upcoming.PauseSpawnsBefore and now >= upcoming.Time - upcoming.PauseSpawnsBefore then
+		for i in self.WaveSet.Waves do
+			self.Accumulators[i] = 0
+		end
+		return
 	end
 	for i, wave in self.WaveSet.Waves do
 		if now >= wave.StartTime and now < wave.EndTime then
