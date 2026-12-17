@@ -12,6 +12,7 @@ local config: Types.WeaponConfig = {
 	DescriptionKey = "Weapon.IceWalker.Desc",
 	ModelName = "IceWalker",
 	IconAssetId = "rbxassetid://0",
+	Rarity = "Uncommon", -- kart çerçevesinin rengi (Common, Uncommon, Rare, Epic)
 	IsStarter = false,
 	MaxLevel = 5,
 	-- Projectiles ve Range bu silahta kullanılmaz; Cooldown = iki buz parçası arası.

@@ -558,6 +558,18 @@ local function cardIcon(option: Types.CardOption): string?
 	return CardImages.WeaponIcons[option.Id]
 end
 
+-- Kartın nadirliği: pasifte sunucunun çektiği, silahta Config'teki (evrimde evrimleşmiş silahınki).
+local function cardRarity(option: Types.CardOption): Types.Rarity
+	if option.Kind == "Passive" then
+		return option.Rarity or "Common"
+	end
+	local weapon = Config.Weapons[option.Id]
+	if option.Kind == "Evolve" and weapon.EvolvesInto then
+		return Config.Weapons[weapon.EvolvesInto].Rarity or "Common"
+	end
+	return weapon.Rarity or "Common"
+end
+
 local function describe(option: Types.CardOption): (string, string, string)
 	if option.Kind == "Passive" then
 		local config = Config.Passives[option.Id]
@@ -569,12 +581,16 @@ local function describe(option: Types.CardOption): (string, string, string)
 	local weapon = Config.Weapons[option.Id]
 	if option.Kind == "Evolve" and weapon.EvolvesInto then
 		local evolved = Config.Weapons[weapon.EvolvesInto]
-		return Text.Get(evolved.DisplayNameKey), Text.Get("Card.Evolve"), Text.Get(evolved.DescriptionKey)
+		return Text.Get(evolved.DisplayNameKey),
+			`{Text.Get("Card.Evolve")} · {Text.Get("Rarity." .. evolved.Rarity)}`,
+			Text.Get(evolved.DescriptionKey)
 	end
 	local kind = if option.Kind == "NewWeapon"
 		then Text.Get("Card.NewWeapon")
 		else Text.Format("Card.UpgradeWeapon", shownLevel(option.Id, option.Level))
-	return Text.Get(weapon.DisplayNameKey), kind, Text.Get(weapon.DescriptionKey)
+	return Text.Get(weapon.DisplayNameKey),
+		`{kind} · {Text.Get("Rarity." .. weapon.Rarity)}`,
+		Text.Get(weapon.DescriptionKey)
 end
 
 local currentOffer: { Types.CardOption }? = nil
@@ -606,21 +622,26 @@ local function showOffer(offer: { Types.CardOption }?)
 		local option = offer[i]
 		button.Visible = option ~= nil
 		if option then
+			local rarity = cardRarity(option)
 			-- İsteğe bağlı: nadirlik rengi. Şablonda "RarityStroke" (UIStroke) varsa boyanır,
 			-- ayrıca kartın "Rarity" niteliği yazılır (tasarım kendi rengini seçebilir).
 			local stroke = button:FindFirstChild("RarityStroke", true)
 			if stroke and stroke:IsA("UIStroke") then
-				stroke.Color = RARITY_COLORS[option.Rarity or "Common"]
+				stroke.Color = RARITY_COLORS[rarity]
 			end
-			button:SetAttribute("Rarity", option.Rarity or "Common")
+			button:SetAttribute("Rarity", rarity)
 			-- İsteğe bağlı görseller (Kişi 3 şablonu): "FrameImage" nadirliğe göre kart çerçevesi,
 			-- "IconImage" silahın ya da pasifin ikonu (Config/CardImages). Yoksa ya da ID boşsa dokunulmaz.
 			local frameImage = button:FindFirstChild("FrameImage", true)
 			if frameImage and frameImage:IsA("ImageLabel") then
-				-- Çerçevesi olmayan nadirlik (ör. Uncommon) Common çerçevesine düşer.
-				local id = CardImages.Frames[option.Rarity or "Common"] or CardImages.Frames.Common
+				-- Çerçevesi olmayan (ya da ID'si boş) nadirlik, gri Common çerçevesine düşer ve nadirliğin
+				-- rengine boyanır (ör. Uncommon yeşil). Kendi çerçevesi olan boyanmaz.
+				local own = CardImages.Frames[rarity]
+				local hasOwn = own ~= nil and own ~= ""
+				local id = if hasOwn then own else CardImages.Frames.Common
 				if id and id ~= "" then
 					frameImage.Image = id
+					frameImage.ImageColor3 = if hasOwn then Color3.new(1, 1, 1) else RARITY_COLORS[rarity]
 				end
 			end
 			local iconImage = button:FindFirstChild("IconImage", true)

@@ -12,6 +12,7 @@ local config: Types.WeaponConfig = {
 	DescriptionKey = "Weapon.Thunderbolt.Desc",
 	ModelName = "Thunderbolt",
 	IconAssetId = "rbxassetid://0",
+	Rarity = "Uncommon", -- kart çerçevesinin rengi (Common, Uncommon, Rare, Epic)
 	IsStarter = false,
 	MaxLevel = 5,
 	-- Projectiles = bir atıştaki yıldırım sayısı.

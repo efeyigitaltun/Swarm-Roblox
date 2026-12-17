@@ -11,6 +11,7 @@ local config: Types.WeaponConfig = {
 	DescriptionKey = "Weapon.SunAxe.Desc",
 	ModelName = "SunAxe",
 	IconAssetId = "rbxassetid://0",
+	Rarity = "Rare", -- kart çerçevesinin rengi (Common, Uncommon, Rare, Epic)
 	IsStarter = false,
 	MaxLevel = 5,
 	-- Projectiles bu silahta kullanılmaz.

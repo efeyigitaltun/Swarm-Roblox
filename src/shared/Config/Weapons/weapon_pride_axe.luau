@@ -11,6 +11,7 @@ local config: Types.WeaponConfig = {
 	DescriptionKey = "Weapon.PrideAxe.Desc",
 	ModelName = "PrideAxe",
 	IconAssetId = "rbxassetid://0",
+	Rarity = "Rare", -- kart çerçevesinin rengi (Common, Uncommon, Rare, Epic)
 	IsStarter = false,
 	IsEvolution = true,
 	MaxLevel = 1,

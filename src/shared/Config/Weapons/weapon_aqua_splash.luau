@@ -12,6 +12,7 @@ local config: Types.WeaponConfig = {
 	DescriptionKey = "Weapon.AquaSplash.Desc",
 	ModelName = "AquaSplash",
 	IconAssetId = "rbxassetid://0",
+	Rarity = "Uncommon", -- kart çerçevesinin rengi (Common, Uncommon, Rare, Epic)
 	IsStarter = false,
 	MaxLevel = 5,
 	Levels = {

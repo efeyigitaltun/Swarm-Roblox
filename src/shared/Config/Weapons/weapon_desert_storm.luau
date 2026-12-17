@@ -11,6 +11,7 @@ local config: Types.WeaponConfig = {
 	DescriptionKey = "Weapon.DesertStorm.Desc",
 	ModelName = "DesertStorm",
 	IconAssetId = "rbxassetid://0",
+	Rarity = "Uncommon", -- kart çerçevesinin rengi (Common, Uncommon, Rare, Epic)
 	IsStarter = false,
 	IsEvolution = true,
 	MaxLevel = 1,
