@@ -189,6 +189,8 @@ export type BossAttack = {
 	-- gider; uyarı bitince iner ve saldırı fonksiyonu çağrılır.
 	LeapTime: number?,
 	-- true: hedef en uzaktaki oyuncu; Range da ona olan mesafeyle karşılaştırılır (uzakta durmayı cezalandırır).
+	-- Zıplamada Hits > 1 ise boss inince sıradaki en uzak oyuncuya (henüz inmediği) yeniden zıplar,
+	-- her zıplama tam Telegraph uyarısıyla.
 	TargetFarthest: boolean?,
 	-- Çoklu vuruşta (Hits) boss vuruşlar arasında durmaz, hızının bu katıyla kovalar; alan bossla gider.
 	MoveMultiplier: number?,
@@ -228,6 +230,28 @@ export type BossConfig = {
 	-- ThresholdPerPlayer'ı geçerse yenileme PauseTime sn durur; yarısının altındaysa FastMultiplier
 	-- kat hızlanır; arada Rate'le yeniler. Bir fazda en fazla MaxPerPhase oranında can geri kazanılır.
 	Regen: BossRegen?,
+	-- Zorluğa göre değişiklik (isteğe bağlı), anahtar Difficulty modu Id'si ("Hard", "Insane"). O modda
+	-- Attacks'taki saldırıların verilen alanları değişir, Phases verilmişse faz listesinin yerine geçer.
+	-- Boss canı ve hasarı ayrıca zorluk çarpanlarıyla çarpılır (Config/Difficulty).
+	DifficultyOverrides: { [string]: BossDifficultyOverride }?,
+}
+
+-- Bir saldırının zorluğa göre değişen alanları (verilmeyenler aynı kalır).
+export type BossAttackPatch = {
+	Cooldown: number?,
+	Damage: number?,
+	Range: number?,
+	Telegraph: number?,
+	Width: number?,
+	Angle: number?,
+	Hits: number?,
+	HitInterval: number?,
+	Count: number?,
+}
+
+export type BossDifficultyOverride = {
+	Attacks: { [string]: BossAttackPatch }?, -- saldırı ID'si -> değişen alanlar
+	Phases: { BossPhase }?, -- verilirse fazların tamamı bu listeyle değişir
 }
 
 export type BossRegen = {
@@ -506,7 +530,9 @@ export type DifficultyMode = {
 	Id: string, -- "Easy"; kayıtta bu tutulur, asla değişmez
 	NameKey: string, -- görünen ad (Strings)
 	MobHealth: number, -- mob ve boss canı
-	MobDamage: number, -- moblardan ve bosslardan oyuncuya gelen hasar
+	MobDamage: number, -- moblardan oyuncuya gelen hasar (BossDamage yoksa bosslardan da)
+	BossDamage: number?, -- bosslardan oyuncuya gelen hasar (yoksa MobDamage)
+	BossCooldown: number?, -- boss saldırı bekleme süreleri çarpanı (yoksa 1); uyarı süreleri değişmez
 	Gold: number, -- run altını
 	Chests: number, -- chest sayısı (F3-4)
 }

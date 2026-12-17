@@ -5,6 +5,8 @@
 --   dash: hedefe doğru kırmızı şerit, sonra şerit boyunca gerçekten koşarak atılır.
 -- Zıplama en uzaktaki oyuncuya iner (mesafe sınırı yok).
 -- %50 canın altında hızlanır: hareket ×1.3, bekleme süreleri ×0.75 (uyarı süreleri aynı kalır).
+-- Hard: 2. faz %60'ta, atılma art arda 2 kez. Insane: Hard'dakiler + %25'te 3. faz (hareket x1.5, 5'li
+-- kombo, zıplama önce en uzağa sonra sıradaki en uzağa). Hasar ve bekleme zorluk çarpanlarıyla (Config/Difficulty).
 -- Hedef: 4 kişide 60-90 sn'de ölmesi (oyuncu sayısı çarpanı Config.Swarm.PlayerScaling.BossHealth).
 local Types = require(script.Parent.Parent.Parent.Types)
 
@@ -73,6 +75,30 @@ local config: Types.BossConfig = {
 			Width = 22, -- iniş halkasının yarıçapı
 			LeapTime = 0.8,
 		},
+		-- Insane 3. faz: 5 vuruşlu kombo ve iki kez zıplama (her zıplama tam uyarılı).
+		{
+			Id = "combo_p3",
+			Cooldown = 3,
+			Damage = 12,
+			Range = 16,
+			Telegraph = 0.6,
+			Shape = "Cone",
+			Angle = 120,
+			Hits = 5,
+			HitInterval = 0.35,
+		},
+		{
+			Id = "leap_slam_p3",
+			Cooldown = 9,
+			Damage = 35,
+			Range = 1000,
+			TargetFarthest = true,
+			Telegraph = 1.9,
+			Shape = "Circle",
+			Width = 22,
+			LeapTime = 0.8,
+			Hits = 2, -- önce en uzaktaki, sonra sıradaki en uzak oyuncu
+		},
 	},
 	-- Seçim: hazır ve menzildeki saldırılardan en uzun süredir bekleyen (BossRunner); eşitlikte bu liste sırası.
 	Phases = {
@@ -86,6 +112,46 @@ local config: Types.BossConfig = {
 			MoveSpeedMultiplier = 1.3,
 			CooldownMultiplier = 0.75,
 			Attacks = { "shockwave", "combo", "fist_barrage", "leap_slam", "dash" },
+		},
+	},
+	DifficultyOverrides = {
+		Hard = {
+			Attacks = { dash = { Hits = 2, HitInterval = 0.5 } },
+			Phases = {
+				{
+					HealthPercent = 1,
+					MoveSpeedMultiplier = 1,
+					Attacks = { "shockwave", "combo", "fist_barrage", "leap_slam", "dash" },
+				},
+				{
+					HealthPercent = 0.6,
+					MoveSpeedMultiplier = 1.3,
+					CooldownMultiplier = 0.75,
+					Attacks = { "shockwave", "combo", "fist_barrage", "leap_slam", "dash" },
+				},
+			},
+		},
+		Insane = {
+			Attacks = { dash = { Hits = 2, HitInterval = 0.5 } },
+			Phases = {
+				{
+					HealthPercent = 1,
+					MoveSpeedMultiplier = 1,
+					Attacks = { "shockwave", "combo", "fist_barrage", "leap_slam", "dash" },
+				},
+				{
+					HealthPercent = 0.6,
+					MoveSpeedMultiplier = 1.3,
+					CooldownMultiplier = 0.75,
+					Attacks = { "shockwave", "combo", "fist_barrage", "leap_slam", "dash" },
+				},
+				{
+					HealthPercent = 0.25,
+					MoveSpeedMultiplier = 1.5,
+					CooldownMultiplier = 0.75,
+					Attacks = { "shockwave", "combo_p3", "fist_barrage", "leap_slam_p3", "dash" },
+				},
+			},
 		},
 	},
 }

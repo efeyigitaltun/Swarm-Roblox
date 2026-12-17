@@ -9,6 +9,8 @@
 --   3a. Hits > 1 olan atılma art arda atılır; MoveMultiplier'lı çoklu vuruşta boss vuruşlar arasında yavaşça kovalar.
 --   3b. Zıplamada (LeapTime) uyarının son kısmında boss havadadır, iniş noktasına süzülür ve orada vurur.
 --   0. Can yenileme (Config Regen varsa) ve faz geçişi: yeni fazın EnterAttack'i beklemeden sıraya girer.
+--   Zorluk: Config DifficultyOverrides o modun saldırı alanlarını ve faz listesini değiştirir (Resolve),
+--      zorluğun BossCooldown'u bütün bekleme sürelerini çarpar (SetDifficulty).
 --   4. Yoksa en yakın oyuncuyu kovalar (faz hız çarpanıyla) ve bu fazın saldırılarından bekleme
 --      süresi dolmuş ve menzildekiler arasında en uzun süredir bekleyeni başlatır: yön kilitlenir (State.AimDir), istemciye
 --      saldırının şeklinde (Shape) uyarı gider ve vuruşa kadar ekranda kalır.
@@ -28,14 +30,65 @@ export type ChaseFn = (mob: Types.Mob, moveSpeed: number, dt: number) -> ()
 
 local BossRunner = {}
 
--- Boss ID -> saldırı ID -> Config saldırısı (bir kez kurulur, döngüde arama yok).
-local attacksOf: { [string]: { [string]: Types.BossAttack } } = {}
-for id, config in Config.Bosses do
+-- Boss Config'i (zorluğa göre çözülmüş) -> saldırı ID -> saldırı (bir kez kurulur, döngüde arama yok).
+local attacksOf: { [Types.BossConfig]: { [string]: Types.BossAttack } } = {}
+-- Boss ID -> zorluk Id -> zorluğa göre çözülmüş Config.
+local resolved: { [string]: { [string]: Types.BossConfig } } = {}
+local difficultyId = "Normal"
+local difficultyCooldown = 1
+
+local function indexAttacks(config: Types.BossConfig)
 	local byId = {}
 	for _, attack in config.Attacks do
 		byId[attack.Id] = attack
 	end
-	attacksOf[id] = byId
+	attacksOf[config] = byId
+end
+for _, config in Config.Bosses do
+	indexAttacks(config)
+end
+
+-- Bossun bu zorluktaki hali: DifficultyOverrides'taki saldırı alanları ve faz listesi uygulanır (bir kez).
+function BossRunner.Resolve(config: Types.BossConfig): Types.BossConfig
+	local override = config.DifficultyOverrides and config.DifficultyOverrides[difficultyId]
+	if override == nil then
+		return config
+	end
+	local byMode = resolved[config.Id]
+	if byMode == nil then
+		byMode = {}
+		resolved[config.Id] = byMode
+	end
+	local cached = byMode[difficultyId]
+	if cached then
+		return cached
+	end
+	local copy = table.clone(config)
+	local patches = override.Attacks
+	if patches then
+		local attacks = table.clone(config.Attacks)
+		for i, attack in attacks do
+			local patch = patches[attack.Id]
+			if patch then
+				local patched = table.clone(attack) :: any
+				for field, value in patch :: any do
+					patched[field] = value
+				end
+				attacks[i] = patched
+			end
+		end
+		copy.Attacks = attacks
+	end
+	copy.Phases = override.Phases or config.Phases
+	indexAttacks(copy)
+	byMode[difficultyId] = copy
+	return copy
+end
+
+-- Run başlamadan: zorluk modu (DifficultyOverrides anahtarı) ve saldırı bekleme çarpanı.
+function BossRunner.SetDifficulty(mode: Types.DifficultyMode)
+	difficultyId = mode.Id
+	difficultyCooldown = mode.BossCooldown or 1
 end
 
 local function nearestPlayer(position: Vector3, ctx: Types.Context): (Player?, number)
@@ -54,12 +107,13 @@ local function nearestPlayer(position: Vector3, ctx: Types.Context): (Player?, n
 	return best, bestDistance
 end
 
-local function farthestPlayer(position: Vector3, ctx: Types.Context): (Player?, number)
+-- skip: art arda zıplamada inilmiş oyuncular (hepsi inilmişse nil döner).
+local function farthestPlayer(position: Vector3, ctx: Types.Context, skip: { [Player]: boolean }?): (Player?, number)
 	local best: Player? = nil
 	local bestDistance = -1
 	for _, player in ctx.GetPlayers() do
 		local pos = ctx.GetPlayerPosition(player)
-		if pos then
+		if pos and not (skip and skip[player]) then
 			local dx, dz = pos.X - position.X, pos.Z - position.Z
 			local d = math.sqrt(dx * dx + dz * dz)
 			if d > bestDistance then
@@ -161,6 +215,9 @@ local function tickRegen(
 	else
 		mode, rate = "Normal", regen.Rate
 	end
+	if (phase.RegenMultiplier or 1) <= 0 then
+		mode, rate = "Off", 0 -- bu fazda yenileme kapalı (ör. Insane son faz)
+	end
 	if rate > 0 and boss.Health < boss.MaxHealth then
 		local heal = math.min(
 			rate * (phase.RegenMultiplier or 1) * boss.MaxHealth * dt,
@@ -217,6 +274,7 @@ function BossRunner.Tick(
 	dt: number,
 	chase: ChaseFn
 )
+	config = BossRunner.Resolve(config)
 	local state = boss.State
 	local now = ctx.Now()
 	local source: Types.DamageSource = { Owner = nil, SourceId = config.Id }
@@ -234,7 +292,7 @@ function BossRunner.Tick(
 			state.InvulnerableUntil = now + entered.EnterInvulnerable
 		end
 		if entered.EnterAttack then
-			state.Forced = attacksOf[config.Id][entered.EnterAttack]
+			state.Forced = attacksOf[config][entered.EnterAttack]
 		end
 	end
 	local phase = config.Phases[state.PhaseIndex]
@@ -305,7 +363,7 @@ function BossRunner.Tick(
 		end
 		local target: Player? = state.Target
 		if target == nil or target.Parent == nil then
-			state.Pending, state.Target = nil, nil
+			state.Pending, state.Target, state.LeapVisited = nil, nil, nil
 			return
 		end
 		if pending.DashSpeed then
@@ -322,7 +380,18 @@ function BossRunner.Tick(
 		end
 		definition.Attacks[pending.Id](boss, pending, target, ctx, source)
 		hitsLeft -= 1
-		if hitsLeft > 0 then
+		if hitsLeft > 0 and leapTime then
+			-- Art arda zıplama: sıradaki en uzak (henüz inilmemiş) oyuncuya, tam uyarıyla yeniden zıplar.
+			local visited: { [Player]: boolean } = state.LeapVisited or {}
+			visited[target] = true
+			state.LeapVisited = visited
+			local nextTarget = farthestPlayer(boss.Position, ctx, visited) or farthestPlayer(boss.Position, ctx)
+			if nextTarget then
+				startAttack(boss, pending, nextTarget, definition, ctx, now)
+				state.HitsLeft = hitsLeft
+				return
+			end
+		elseif hitsLeft > 0 then
 			-- Kombo / süreli alan: aynı yöne sonraki vuruş.
 			local interval = pending.HitInterval or 0.35
 			state.HitsLeft = hitsLeft
@@ -335,7 +404,7 @@ function BossRunner.Tick(
 			end
 			return
 		end
-		state.Pending, state.Target, state.HitsLeft = nil, nil, nil
+		state.Pending, state.Target, state.HitsLeft, state.LeapVisited = nil, nil, nil, nil
 		if pending.Recovery then
 			state.RecoverUntil = now + pending.Recovery -- toparlanma: bu süre yeni saldırı başlamaz
 		end
@@ -359,8 +428,8 @@ function BossRunner.Tick(
 		nextAttack = {} -- boss başına bir kez
 		state.NextAttack = nextAttack
 	end
-	local attacks = attacksOf[config.Id]
-	local cooldownMultiplier = phase.CooldownMultiplier or 1
+	local attacks = attacksOf[config]
+	local cooldownMultiplier = (phase.CooldownMultiplier or 1) * difficultyCooldown
 	-- Hazır ve menzildeki saldırılardan en uzun süredir bekleyeni seçilir (eşitlikte liste sırası):
 	-- kısa beklemeli saldırılar uzun beklemelileri aç bırakmaz.
 	-- TargetFarthest saldırılar (zıplama) en uzaktaki oyuncuyu hedefler; sadece gerekince hesaplanır.

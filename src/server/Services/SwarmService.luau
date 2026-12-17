@@ -82,7 +82,7 @@ local soulActivations = 0 -- test/ölçüm için toplam yetenek çalışması
 -- Canlı bosslar (en fazla birkaç) ve istemciye son yayınlanan boss can oranı.
 local activeBosses: { Types.Mob } = {}
 -- Zorluk modu çarpanları (MatchService run başında kurar; varsayılan Normal = 1).
-local difficultyHealth, difficultyDamage = 1, 1
+local difficultyHealth, difficultyDamage, difficultyBossDamage = 1, 1, 1
 -- Endless Night çarpanları (MatchService dalga ilerledikçe kurar; normal run'da 1).
 local endlessHealth, endlessDamage, endlessRate = 1, 1, 1
 local xpScale = 1 -- Endless Night: Config/EndlessNight XpScale (0 = XP yok)
@@ -431,7 +431,8 @@ local ctx: Types.Context = {
 		local reduction = math.max(stats.DamageReduction or 0, 0)
 		-- Mob kaynaklı hasar dakikaya göre artar (temas, mob mermisi, patlama); boss hasarı artmaz.
 		local timeScale = if Config.Mobs[source.SourceId] then timeDamageScale() else 1
-		local taken = baseDamage * difficultyDamage * endlessDamage * timeScale * (1 - reduction)
+		local difficulty = if BOSSES[source.SourceId] then difficultyBossDamage else difficultyDamage
+		local taken = baseDamage * difficulty * endlessDamage * timeScale * (1 - reduction)
 		humanoid:TakeDamage(taken)
 		-- Hasar yansıtma: yakındaki düşmanlar alınan hasarın DamageReflect katını alır.
 		local reflect = stats.DamageReflect or 0
@@ -1138,9 +1139,11 @@ function SwarmService.Withdraw(_self: typeof(SwarmService), player: Player)
 	player:SetAttribute("OutOfRun", true)
 end
 
--- Zorluk modu: mob/boss canı ve oyuncuya gelen hasar çarpanları. Run başlamadan çağrılır.
+-- Zorluk modu: mob/boss canı, oyuncuya gelen hasar çarpanları ve bossların zorluk ayarları. Run başlamadan çağrılır.
 function SwarmService.SetDifficulty(_self: typeof(SwarmService), mode: Types.DifficultyMode)
 	difficultyHealth, difficultyDamage = mode.MobHealth, mode.MobDamage
+	difficultyBossDamage = mode.BossDamage or mode.MobDamage
+	BossRunner.SetDifficulty(mode)
 end
 
 -- Run'ın başından beri geçen süre (sn; duraklamada durur).
