@@ -2,8 +2,8 @@
 -- Run'a özel ekranlar. Kişi 3'ün tasarımı assets/UI/RunGui altındaysa o kullanılır, yoksa yer
 -- tutucu (Util/UiBuild, docs/UI-sozlesmesi.md). Sözleşme:
 --
---   RunGui > BossFrame > BossNameLabel, BossBarFrame > BossFillFrame
---            ReplicatedStorage "BossId" / "BossHealth" (0..1) niteliklerinden; boss yoksa gizli.
+--   RunGui > BossFrame > BossNameLabel, BossBarFrame > BossFillFrame (+ isteğe bağlı BossHealthLabel)
+--            ReplicatedStorage "BossId" / "BossHealth" (0..1) / "BossHP" / "BossMaxHP" niteliklerinden; boss yoksa gizli.
 --   RunGui > ResultFrame > ResultTitleLabel, ResultStatsLabel, ReturnLabel, ReturnButton
 --            Remotes.RunEnded ile gelen özet (Types.RunSummary); lobiye dönüşe geri sayar.
 --            ReturnButton: beklemeden lobiye dön (basılmazsa süre bitince otomatik).
@@ -42,6 +42,7 @@ local gui: ScreenGui
 local bossFrame: GuiObject
 local bossName: TextLabel
 local bossFill: GuiObject
+local bossHealthLabel: TextLabel
 local resultFrame: GuiObject
 local resultTitle: TextLabel
 local resultStats: TextLabel
@@ -153,6 +154,13 @@ local REGEN_COLOR: { [string]: Color3 } = {
 }
 local bossFillColor: Color3
 
+-- 12345 -> "12,345"
+local function groupDigits(value: number): string
+	local text = tostring(math.max(math.floor(value), 0))
+	local out = string.reverse((string.gsub(string.reverse(text), "(%d%d%d)", "%1,")))
+	return if string.sub(out, 1, 1) == "," then string.sub(out, 2) else out
+end
+
 local function updateBoss()
 	local bossId = ReplicatedStorage:GetAttribute("BossId")
 	local config = type(bossId) == "string" and Config.Bosses[bossId]
@@ -172,6 +180,15 @@ local function updateBoss()
 		then REGEN_COLOR[regen]
 		else bossFillColor
 	bossFill.Size = UDim2.fromScale(ratio, 1)
+	-- Can sayısı barın üstünde: "8,432 / 12,000", hasar yedikçe azalır.
+	local hp = ReplicatedStorage:GetAttribute("BossHP")
+	local maxHp = ReplicatedStorage:GetAttribute("BossMaxHP")
+	if type(hp) == "number" and type(maxHp) == "number" and maxHp > 0 then
+		bossHealthLabel.Text = `{groupDigits(hp)} / {groupDigits(maxHp)}`
+		bossHealthLabel.Visible = true
+	else
+		bossHealthLabel.Visible = false
+	end
 	bossFrame.Visible = true
 end
 
@@ -490,6 +507,20 @@ local function bind()
 	bossName = get(gui, "BossFrame/BossNameLabel")
 	bossFill = get(gui, "BossFrame/BossFillFrame")
 	bossFillColor = bossFill.BackgroundColor3
+	-- Can sayısı: şablonda "BossHealthLabel" yoksa barın ortasına yazı kurulur.
+	local healthText = UiBuild.find(bossFrame, "BossHealthLabel")
+	bossHealthLabel = if healthText and healthText:IsA("TextLabel")
+		then healthText
+		else label("BossHealthLabel", bossFill.Parent or bossFrame, {
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(0.5, 0.5),
+			Size = UDim2.fromScale(1, 0.8),
+			TextScaled = true,
+			TextColor3 = Color3.new(1, 1, 1),
+			TextStrokeTransparency = 0.2,
+			ZIndex = bossFill.ZIndex + 1,
+		})
+	bossHealthLabel.Visible = false
 	resultFrame = get(gui, "ResultFrame")
 	resultTitle = get(gui, "ResultFrame/ResultTitleLabel")
 	resultStats = get(gui, "ResultFrame/ResultStatsLabel")
@@ -573,6 +604,7 @@ function RunController.GetState(_self: typeof(RunController)): { [string]: any }
 		BossVisible = bossFrame.Visible,
 		BossName = bossName.Text,
 		BossFill = bossFill.Size.X.Scale,
+		BossHealthText = bossHealthLabel.Text,
 		ResultVisible = resultFrame.Visible,
 		ResultTitle = resultTitle.Text,
 		ResultStats = resultStats.Text,
@@ -596,7 +628,7 @@ end
 
 function RunController:Init()
 	bind()
-	for _, attribute in { "BossId", "BossHealth", "BossRegen" } do
+	for _, attribute in { "BossId", "BossHealth", "BossHP", "BossMaxHP", "BossRegen" } do
 		ReplicatedStorage:GetAttributeChangedSignal(attribute):Connect(updateBoss)
 	end
 	ReplicatedStorage:GetAttributeChangedSignal("ServerRole"):Connect(function()

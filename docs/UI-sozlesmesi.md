@@ -202,6 +202,7 @@ Düğümün `State` niteliği `Owned` / `Available` / `Locked`; şablon kullanı
 | `BossFrame` | GuiObject | boss varken görünür |
 | `BossFrame/BossNameLabel` | TextLabel | boss adı |
 | `BossFrame/BossFillFrame` | GuiObject | genişlik = boss canı |
+| `BossFrame/BossHealthLabel` (isteğe bağlı) | TextLabel | kalan / toplam can sayısı ("8,432 / 12,000"), hasar yedikçe azalır; şablonda yoksa kod barın ortasına kurar |
 | `ResultFrame` | GuiObject | run bitince görünür |
 | `ResultFrame/ResultTitleLabel` | TextLabel | "Zafer!" / "Takım düştü"; rengini kod verir |
 | `ResultFrame/ResultStatsLabel` | TextLabel | zorluk, süre, öldürme, seviye, altın, açılan mod (6 satıra kadar) |
