@@ -19,7 +19,7 @@ Kart ortasındaki silah ikonları. Dosya adı = içerik ID'si (`weapon_kunai.png
 
 ## pasifler/
 
-Kart ortasındaki pasif ikonları, 21 pasifin hepsi (Efe, 2026-12-16). Dosya adı = içerik ID'si (`passive_damage.png`). Boyut 512x512, şeffaf arka plan; silahlarla aynı şekilde beyaz zeminli JPG kaynaklardan üretildi. ID'ler `Config/CardImages` `PassiveIcons`'ta.
+Kart ortasındaki pasif ikonları, 21 pasifin hepsi (Efe, 2026-12-16; Swift Feet 2026-12-17'de oyundan çıkarıldı, 20 kaldı). Dosya adı = içerik ID'si (`passive_damage.png`). Boyut 512x512, şeffaf arka plan; silahlarla aynı şekilde beyaz zeminli JPG kaynaklardan üretildi. ID'ler `Config/CardImages` `PassiveIcons`'ta.
 
 ## Doku sınırı
 
