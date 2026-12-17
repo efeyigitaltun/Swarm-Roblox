@@ -21,8 +21,6 @@ return {
 	["Passive.PickupRange.Desc"] = "Collect XP orbs from farther away.",
 	["Passive.XpGain.Name"] = "XP Gain",
 	["Passive.XpGain.Desc"] = "Gain more experience from orbs.",
-	["Passive.SwiftFeet.Name"] = "Swift Feet",
-	["Passive.SwiftFeet.Desc"] = "Increases movement and attack speed.",
 	["Passive.Multishot.Name"] = "Multishot",
 	["Passive.Multishot.Desc"] = "Adds one more projectile to your weapons.",
 	["Passive.Expanse.Name"] = "Expanse",

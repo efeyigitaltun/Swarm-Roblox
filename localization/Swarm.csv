@@ -73,8 +73,6 @@ Passive.Regen.Desc,Regenerates health every second.,,,Her saniye can yeniler.
 Passive.Regen.Name,Regen,,,Yenilenme
 Passive.Ricochet.Desc,Your projectiles bounce to another enemy after hitting.,,,Mermilerin çarptıktan sonra başka bir düşmana seker.
 Passive.Ricochet.Name,Ricochet,,,Sekme
-Passive.SwiftFeet.Desc,Increases movement and attack speed.,,,Hareket ve saldırı hızını artırır.
-Passive.SwiftFeet.Name,Swift Feet,,,Çevik Ayaklar
 Passive.Thorns.Desc,Nearby enemies take a part of the damage you receive.,,,Yakındaki düşmanlar aldığın hasarın bir kısmını alır.
 Passive.Thorns.Name,Thorns,,,Diken
 Passive.Triumviratus.Desc,"Increases attack speed, damage and critical damage, but lowers movement speed and max health.",,,"Saldırı hızını, hasarı ve kritik hasarı artırır; ama hareket hızını ve max canı düşürür."

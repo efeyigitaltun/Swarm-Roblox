@@ -60,7 +60,6 @@ local cardImages: CardImageSettings = {
 		passive_damage_reflect = "rbxassetid://112918305186341",
 		passive_dodge = "rbxassetid://115234766471011",
 		passive_move_speed = "rbxassetid://76692578559660",
-		passive_swift_feet = "rbxassetid://103757900882876",
 		passive_pickup_range = "rbxassetid://114307042270883",
 		passive_xp_gain = "rbxassetid://104446164361508",
 		passive_gold_gain = "rbxassetid://86122710699305",
