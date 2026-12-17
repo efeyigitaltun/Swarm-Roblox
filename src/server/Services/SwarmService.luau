@@ -947,7 +947,8 @@ local function tick(dt: number)
 	runTime += dt
 	-- Sıradaki boss gelemiyorsa dalga saati bossun BossWaveHold sn öncesinde bekler (Config.Swarm).
 	local upcoming = director and director.Bosses[director.NextBoss]
-	local bossBlocked = #activeBosses > 0 or runTime < lastBossDeath + SETTINGS.MinBossGap
+	-- Saat, MinBossGap bitmeden BossWaveHold sn önce yürümeye başlar: boss tam MinBossGap'te gelir.
+	local bossBlocked = #activeBosses > 0 or runTime < lastBossDeath + SETTINGS.MinBossGap - SETTINGS.BossWaveHold
 	if not (upcoming and bossBlocked and waveTime >= upcoming.Time - SETTINGS.BossWaveHold) then
 		waveTime += dt * waveSpeed
 	end
