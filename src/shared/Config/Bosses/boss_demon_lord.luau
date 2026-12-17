@@ -48,7 +48,7 @@ local config: Types.BossConfig = {
 		},
 		-- %50'de bir kez: karşı saldırı.
 		{ Id = "counter", Cooldown = 0, Damage = 75, Range = 33, Telegraph = 1.8, Shape = "Circle" },
-		-- 2. faz: sırttan dokunaçlar, 4 sn boyunca 0.5 sn'de bir 10 hasar (Ekin: 12 -> 10); boss 0.7 hızla kovalar, alan onunla gider.
+		-- 2. faz: sırttan dokunaçlar, 4 sn boyunca 0.5 sn'de bir 10 hasar (Ekin: 12 -> 10); boss 0.6 hızla kovalar, alan onunla gider.
 		{
 			Id = "tentacles",
 			Cooldown = 9,
@@ -58,7 +58,7 @@ local config: Types.BossConfig = {
 			Shape = "Circle",
 			Hits = 8,
 			HitInterval = 0.5,
-			MoveMultiplier = 0.7, -- dokunaçlar sırtından çıkar: boss kovalar (Ekin: 0.5 -> 0.7), alan onunla gider
+			MoveMultiplier = 0.6, -- dokunaçlar sırtından çıkar: boss kovalar (Ekin: 0.5 -> 0.7 -> 0.6), alan onunla gider
 		},
 		-- 2. faz: çok hızlı ileri atılma.
 		{
