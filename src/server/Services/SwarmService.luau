@@ -927,14 +927,17 @@ local function tick(dt: number)
 	local activeDirector = director
 	if activeDirector and not wavesStopped then
 		local n = playerCount()
-		local slow = if runTime < midBossSlowUntil then SETTINGS.MidBossSpawnSlowdown.RateMultiplier else 1
+		local slowed = runTime < midBossSlowUntil
+		local slowdown = SETTINGS.MidBossSpawnSlowdown
+		local slow = if slowed then slowdown.RateMultiplier else 1
+		local aliveSlow = if slowed then slowdown.MaxAliveMultiplier else 1
 		activeDirector:Step(
 			waveTime,
 			dt * waveSpeed,
 			spawnFromWave,
 			spawnBoss,
 			SCALING.SpawnRate[n] * endlessRate * slow,
-			SCALING.MaxAlive[n]
+			SCALING.MaxAlive[n] * aliveSlow
 		)
 	end
 
