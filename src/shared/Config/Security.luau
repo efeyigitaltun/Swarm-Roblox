@@ -37,8 +37,10 @@ local settings: Types.SecuritySettings = {
 	TeleportDistance = 40,
 	TeleportGrace = 2,
 	TeleportRetries = 3,
-	-- Test paneli: oyunun sahibi her zaman açık; ekip üyelerinin UserId'lerini buraya ekleyin.
+	-- Test paneli: kişi hesabındaki oyunun sahibi her zaman açık; oyun grupta olduğu için ekibin
+	-- hepsinin UserId'si burada olmalı.
 	TesterUserIds = {
+		11945372819, -- Efe (Awaake0)
 		11945901759, -- Osman (TheKaminarii)
 		9852112085, -- Ekin (Xaaos8)
 	},
