@@ -29,6 +29,15 @@ def unescape(text):
     return text.replace("\\n", "\n").replace('\\"', '"').replace("\\\\", "\\")
 
 
+# Kod {0}'dan sayar (Text.Format); Roblox tablosu numaralı parametreleri {1}'den ister,
+# {0} "Parameter index out of range" uyarısı verir. CSV'de numaralar bir kaydırılır.
+PARAM = re.compile(r"\{(\d+)\}")
+
+
+def roblox_params(text):
+    return PARAM.sub(lambda m: "{" + str(int(m.group(1)) + 1) + "}", text)
+
+
 def load(folder):
     entries = {}
     for name in sorted(os.listdir(folder)):
@@ -49,7 +58,9 @@ def main():
     writer = csv.writer(buffer, lineterminator="\n")
     writer.writerow(["Key", "Source", "Context", "Example"] + [ROBLOX_CODES.get(l, l) for l in languages])
     for key in sorted(source):
-        writer.writerow([key, source[key], "", ""] + [translations[l].get(key, "") for l in languages])
+        row = [source[key]] + [translations[l].get(key, "") for l in languages]
+        row = [roblox_params(text) for text in row]
+        writer.writerow([key, row[0], "", ""] + row[1:])
     content = buffer.getvalue()
 
     if CHECK:
