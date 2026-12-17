@@ -768,9 +768,9 @@ local function pushOutOfPlayers()
 		local n = grid:QueryRadius(center, MAX_HITBOX + PLAYER_RADIUS + 2, nearPlayer)
 		for k = 1, n do
 			local mob = nearPlayer[k]
-			-- Atılan ya da havadaki boss oyuncunun içinden geçer (oyuncuya dayanıp kalmasın).
-			local state = mob.State
-			if state and (state.Dashing or state.Airborne) then
+			-- Oyuncular bossu hiçbir koşulda itemez (Ekin); atılan boss da oyuncunun içinden geçip hasar verir.
+			-- Boss kovalarken zaten hitbox kenarında durur (chase).
+			if BOSSES[mob.TypeId] then
 				continue
 			end
 			local p = mob.Position
