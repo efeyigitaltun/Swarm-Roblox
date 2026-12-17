@@ -34,7 +34,16 @@ local function damageInRadius(
 	end
 end
 
--- Atılma boyunca her tick: bossun değdiği oyuncu atılma başına bir kez hasar alır.
+-- Bir noktanın XZ'de [a, b] doğru parçasına uzaklığı (hızlı atılmada oyuncu iki tick arasında kalmasın).
+local function segmentDistance(p: Vector3, a: Vector3, b: Vector3): number
+	local abx, abz = b.X - a.X, b.Z - a.Z
+	local lengthSq = abx * abx + abz * abz
+	local t = if lengthSq > 1e-6 then math.clamp(((p.X - a.X) * abx + (p.Z - a.Z) * abz) / lengthSq, 0, 1) else 0
+	local dx, dz = p.X - (a.X + abx * t), p.Z - (a.Z + abz * t)
+	return math.sqrt(dx * dx + dz * dz)
+end
+
+-- Atılma boyunca her tick: bu tick'te alınan yol parçasına değen oyuncu atılma başına bir kez hasar alır.
 local function dash(
 	boss: Types.Mob,
 	attack: Types.BossAttack,
@@ -43,13 +52,13 @@ local function dash(
 	source: Types.DamageSource
 )
 	local hit: { [Player]: boolean } = boss.State.DashHit
+	local from: Vector3 = boss.State.DashFrom or boss.Position
 	local reach = (attack.Width or 6) / 2 + PLAYER_RADIUS
 	for _, player in ctx.GetPlayers() do
 		if not hit[player] then
 			local pos = ctx.GetPlayerPosition(player)
 			if pos then
-				local _, _, d = flatOffset(boss.Position, pos)
-				if d <= reach then
+				if segmentDistance(pos, from, boss.Position) <= reach then
 					hit[player] = true
 					ctx.DamagePlayer(player, attack.Damage, source)
 				end
@@ -134,6 +143,7 @@ return Behaviors.boss({
 			local y = if pos then pos.Y else boss.Position.Y
 			local count = attack.Count or 16
 			local origin = Vector3.new(boss.Position.X, y, boss.Position.Z)
+			local group: { [Player]: boolean } = {} -- salvo bir oyuncuya en fazla bir kez vurur
 			for i = 1, count do
 				local angle = (i - 1) / count * math.pi * 2
 				ctx.SpawnEnemyProjectile({
@@ -144,6 +154,7 @@ return Behaviors.boss({
 					Damage = attack.Damage,
 					HitRadius = BARRAGE_HIT_RADIUS,
 					VisualId = CRESCENT_VISUAL,
+					HitGroup = group,
 				}, source)
 			end
 		end,

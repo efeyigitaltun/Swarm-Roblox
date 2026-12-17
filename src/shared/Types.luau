@@ -882,6 +882,8 @@ export type EnemyProjectileSpec = {
 	Damage: number, -- taban hasar; zorluk çarpanı ve oyuncunun DamageReduction'ı DamagePlayer'da
 	HitRadius: number, -- merminin yarıçapı (stud); oyuncu gövdesine eklenir
 	VisualId: string, -- istemcinin çizeceği görsel (Config.Visuals.Projectiles'ta olmalı)
+	-- Aynı tabloyu paylaşan mermiler (bir salvo) bir oyuncuya en fazla bir kez vurur; diğerleri içinden geçer.
+	HitGroup: { [Player]: boolean }?,
 }
 
 -- Sadece görsel efekt (alan vuruşu, patlama). Oyun mantığı yok.
