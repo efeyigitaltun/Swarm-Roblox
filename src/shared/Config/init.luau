@@ -610,8 +610,12 @@ for _, mode in Difficulty.Modes do
 			fail("Difficulty", `{mode.Id}.{field} 0'dan büyük olmalı`)
 		end
 	end
-	if (mode.BossDamage ~= nil and mode.BossDamage <= 0) or (mode.BossCooldown ~= nil and mode.BossCooldown <= 0) then
-		fail("Difficulty", `{mode.Id} BossDamage ve BossCooldown 0'dan büyük olmalı`)
+	if
+		(mode.BossDamage ~= nil and mode.BossDamage <= 0)
+		or (mode.BossCooldown ~= nil and mode.BossCooldown <= 0)
+		or (mode.BossHealth ~= nil and mode.BossHealth <= 0)
+	then
+		fail("Difficulty", `{mode.Id} BossHealth, BossDamage ve BossCooldown 0'dan büyük olmalı`)
 	end
 end
 for _, waveSet in Waves do
