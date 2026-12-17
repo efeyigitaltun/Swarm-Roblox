@@ -353,6 +353,7 @@ UI.Spectate.Watching,Watching {1},,,{1} izleniyor
 UI.Stun.Badge,STUNNED,,,SERSEMLEDİ
 UI.Stun.Self,Stunned! {1}s,,,Sersemledin! {1} sn
 UI.Test.Chests,+5 of each chest,,,Her sandıktan +5
+UI.Test.Difficulties,Unlock all modes,,,Tüm modları aç
 UI.Test.Errors,Error log,,,Hata kaydı
 UI.Test.Gold,+5000 gold,,,+5000 altın
 UI.Test.ReviveStones,+3 revive stones,,,+3 diriltme taşı

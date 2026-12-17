@@ -1,6 +1,6 @@
 --!strict
--- Test paneli: sandık, roll bileti, altın ve Soul parçası verir ki ekip gacha, Soul ve ekipman
--- döngüsünü yayınlanmış oyunda da deneyebilsin. Sadece Studio'da, oyunun sahibine ve
+-- Test paneli: sandık, roll bileti, altın ve Soul parçası verir, bütün zorluk modlarını açar; ekip gacha,
+-- Soul, ekipman ve zor modları yayınlanmış oyunda da deneyebilsin. Sadece Studio'da, oyunun sahibine ve
 -- Config/Security TesterUserIds'teki oyunculara açık; başkasından gelen istek yok sayılır.
 -- Test edebilen oyuncuya "Tester" niteliği verilir (istemci paneli buna göre gösterir).
 local Players = game:GetService("Players")
@@ -48,6 +48,15 @@ function TestService.Grant(self: typeof(TestService), player: Player, kind: stri
 		data.Gold += grants.Gold
 	elseif kind == "ReviveStones" then
 		data.ReviveStones += grants.ReviveStones
+	elseif kind == "Difficulties" then
+		-- Son mod hariç hepsini bitirilmiş sayar: böylece bütün modlar açılır (Progression/Difficulty).
+		-- Oda penceresi, oyuncu odaya yeniden girince yeni listeyi alır.
+		local modes = Config.Difficulty.Modes
+		for i = 1, #modes - 1 do
+			if table.find(data.ClearedDifficulties, modes[i].Id) == nil then
+				table.insert(data.ClearedDifficulties, modes[i].Id)
+			end
+		end
 	elseif kind == "Shards" then
 		for _, rarity in RARITIES do
 			data.Shards[rarity] = (data.Shards[rarity] or 0) + grants.Shards

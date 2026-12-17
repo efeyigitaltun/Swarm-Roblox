@@ -93,6 +93,7 @@ return {
 	["UI.Test.Gold"] = "+5000 gold",
 	["UI.Test.Shards"] = "+20 shards",
 	["UI.Test.ReviveStones"] = "+3 revive stones",
+	["UI.Test.Difficulties"] = "Unlock all modes",
 	["UI.Test.Errors"] = "Error log",
 	["UI.Errors.Title"] = "Error log",
 	["UI.Errors.Global"] = "All servers",

@@ -1,6 +1,6 @@
 --!strict
 -- Test paneli (lobide, sadece "Tester" niteliği olan oyuncuya görünür): bedava sandık, bilet, altın ve
--- Soul parçası ister; "Hata kaydı" sunucuların hata özetini gösterir (ErrorLogService).
+-- Soul parçası ister, bütün zorluk modlarını açar; "Hata kaydı" sunucuların hata özetini gösterir (ErrorLogService).
 -- Sunucu (TestService) yetkiyi kendisi kontrol eder. Geliştirici aracıdır,
 -- Kişi 3'ün tasarım sözleşmesine girmez.
 local Players = game:GetService("Players")
@@ -15,7 +15,7 @@ local TestController = {}
 local localPlayer = Players.LocalPlayer :: Player
 local gui: ScreenGui
 
-local GRANTS = { "Chests", "Tickets", "Gold", "Shards", "ReviveStones" }
+local GRANTS = { "Chests", "Tickets", "Gold", "Shards", "ReviveStones", "Difficulties" }
 
 -- Hata kaydı paneli.
 local errorsFrame: Frame
