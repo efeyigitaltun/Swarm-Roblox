@@ -19,6 +19,7 @@ local config: Types.WeaponConfig = {
 	DescriptionKey = "Weapon.ShurikenBarrage.Desc",
 	ModelName = "ShurikenBarrage",
 	IconAssetId = "rbxassetid://0",
+	Rarity = "Common", -- kart çerçevesinin rengi (Common, Uncommon, Rare, Epic)
 	IsStarter = false,
 	IsEvolution = true,
 	MaxLevel = 1,

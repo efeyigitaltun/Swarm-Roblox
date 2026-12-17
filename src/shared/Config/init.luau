@@ -36,6 +36,9 @@ local function loadFolder(folder: Instance, prefix: string): { [string]: any }
 end
 
 local function validateWeapon(w: Types.WeaponConfig)
+	if not CARD_RARITIES[w.Rarity] then
+		fail(w.Id, `Rarity "{tostring(w.Rarity)}" geçersiz (Common, Uncommon, Rare, Epic, Legendary, Mythic)`)
+	end
 	if #w.Levels ~= w.MaxLevel then
 		fail(w.Id, `Levels uzunluğu ({#w.Levels}) MaxLevel ({w.MaxLevel}) ile aynı olmalı`)
 	end

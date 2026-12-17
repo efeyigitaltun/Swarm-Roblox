@@ -11,6 +11,7 @@ local config: Types.WeaponConfig = {
 	DescriptionKey = "Weapon.PetalBlades.Desc",
 	ModelName = "PetalBlades",
 	IconAssetId = "rbxassetid://0",
+	Rarity = "Epic", -- kart çerçevesinin rengi (Common, Uncommon, Rare, Epic)
 	IsStarter = false,
 	MaxLevel = 5,
 	-- Range bu silahta kullanılmaz.

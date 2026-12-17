@@ -10,6 +10,7 @@ local config: Types.WeaponConfig = {
 	DescriptionKey = "Weapon.KunaiStorm.Desc",
 	ModelName = "KunaiStorm",
 	IconAssetId = "rbxassetid://0",
+	Rarity = "Common", -- kart çerçevesinin rengi (Common, Uncommon, Rare, Epic)
 	IsStarter = false,
 	IsEvolution = true,
 	MaxLevel = 1,

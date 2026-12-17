@@ -11,6 +11,7 @@ local config: Types.WeaponConfig = {
 	DescriptionKey = "Weapon.Katana.Desc",
 	ModelName = "Katana",
 	IconAssetId = "rbxassetid://0",
+	Rarity = "Common", -- kart çerçevesinin rengi (Common, Uncommon, Rare, Epic)
 	IsStarter = true,
 	MaxLevel = 5,
 	-- Projectiles bu silahta kullanılmaz; Range = yayın yarıçapı (stud), Angle = yayın açısı (derece).

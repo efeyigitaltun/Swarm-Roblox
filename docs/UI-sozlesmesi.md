@@ -55,7 +55,7 @@ Kart sayısı `Config/Progression` `CardOptions` kadardır, şu an 3.
 İsteğe bağlı nadirlik gösterimi:
 - Kartta `RarityStroke` adlı bir `UIStroke` varsa, kod onu nadirlik rengine boyar.
 - Kod ayrıca karta `Rarity` niteliğini yazar (`Common`, `Rare`, `Epic`, `Legendary`, `Mythic`). Kendi renk veya çerçevenizi bu niteliğe göre seçebilirsiniz.
-- Kartta `FrameImage` adlı bir `ImageLabel` varsa, kod ona nadirliğe göre kart çerçevesini koyar (`Config/CardImages` `Frames`).
+- Kartta `FrameImage` adlı bir `ImageLabel` varsa, kod ona nadirliğe göre kart çerçevesini koyar (`Config/CardImages` `Frames`). Silah kartının nadirliği silahın Config'indeki `Rarity`'dir (evo kartında evrimleşmiş silahınki), pasif kartınki sunucunun çektiği. Çerçevesi olmayan nadirlik (şimdilik Uncommon) gri Common çerçevesini nadirlik rengine boyanmış kullanır.
 - Ekranda `PickWaitingLabel` varsa, kart seçildikten sonra henüz seçmeyenlerin adıyla ("Kaiser bekleniyor...") görünür; HUD'daki `WaitingLabel` da aynı yazıyı gösterir; seçilmeyen kartların `FrameImage`/`IconImage` görselleri soluklaşır.
 - Kartta `IconImage` adlı bir `ImageLabel` varsa, silahın ya da pasifin ikonunu koyar (`Config/CardImages` `WeaponIcons`, `PassiveIcons`); ikon yoksa gizler.
 

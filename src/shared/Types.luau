@@ -105,6 +105,7 @@ export type WeaponConfig = {
 	DescriptionKey: string,
 	ModelName: string, -- ReplicatedStorage.Assets altındaki model adı
 	IconAssetId: string,
+	Rarity: Rarity, -- seviye kartının çerçeve rengi (sadece görsel); evo, temel silahınkini alır
 	IsStarter: boolean, -- yeni hesapta sahip olunan 3 basic silahtan biri mi
 	MaxLevel: number,
 	Levels: { WeaponLevel }, -- uzunluğu MaxLevel ile aynı
@@ -847,7 +848,7 @@ export type CardOption = {
 	Kind: CardKind,
 	Id: string, -- silah veya pasif kart ID'si (Evolve'da evrimleşecek silah)
 	Level: number, -- seçilirse ulaşılacak seviye
-	Rarity: Rarity?, -- sadece pasif kartlarda (bonus çarpanı)
+	Rarity: Rarity?, -- sadece pasif kartlarda (bonus çarpanı); silah kartının rengi Config.Weapons[id].Rarity
 }
 
 -- Hasarın kaynağı: analitik, krit hesabı ve ödül paylaşımı için.

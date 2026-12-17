@@ -13,6 +13,7 @@ local config: Types.WeaponConfig = {
 	DescriptionKey = "Weapon.Shuriken.Desc",
 	ModelName = "Shuriken",
 	IconAssetId = "rbxassetid://0",
+	Rarity = "Common", -- kart çerçevesinin rengi (Common, Uncommon, Rare, Epic)
 	IsStarter = true,
 	MaxLevel = 5,
 	-- Range = ilk atış menzili, BounceRange = sekme hedefi arama yarıçapı, Bounces = sekme sayısı.

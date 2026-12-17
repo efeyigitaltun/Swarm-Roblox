@@ -12,6 +12,7 @@ local config: Types.WeaponConfig = {
 	DescriptionKey = "Weapon.SandTornado.Desc",
 	ModelName = "SandTornado",
 	IconAssetId = "rbxassetid://0",
+	Rarity = "Uncommon", -- kart çerçevesinin rengi (Common, Uncommon, Rare, Epic)
 	IsStarter = false,
 	MaxLevel = 5,
 	-- Range bu silahta kullanılmaz.

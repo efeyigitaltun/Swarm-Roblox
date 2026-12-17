@@ -12,6 +12,7 @@ local config: Types.WeaponConfig = {
 	DescriptionKey = "Weapon.Supernova.Desc",
 	ModelName = "Supernova",
 	IconAssetId = "rbxassetid://0",
+	Rarity = "Rare", -- kart çerçevesinin rengi (Common, Uncommon, Rare, Epic)
 	IsStarter = false,
 	IsEvolution = true,
 	MaxLevel = 1,

@@ -11,6 +11,7 @@ local config: Types.WeaponConfig = {
 	DescriptionKey = "Weapon.BlossomRing.Desc",
 	ModelName = "BlossomRing",
 	IconAssetId = "rbxassetid://0",
+	Rarity = "Epic", -- kart çerçevesinin rengi (Common, Uncommon, Rare, Epic)
 	IsStarter = false,
 	IsEvolution = true,
 	MaxLevel = 1,

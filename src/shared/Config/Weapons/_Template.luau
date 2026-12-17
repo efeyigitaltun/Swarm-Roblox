@@ -10,6 +10,7 @@ local config: Types.WeaponConfig = {
 	DescriptionKey = "Weapon.Template.Desc",
 	ModelName = "WeaponTemplate",
 	IconAssetId = "rbxassetid://0",
+	Rarity = "Common", -- kart çerçevesinin rengi; evo, temel silahın nadirliğini alır
 	IsStarter = false,
 	MaxLevel = 3,
 	Levels = {
