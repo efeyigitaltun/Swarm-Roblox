@@ -88,6 +88,7 @@ local difficultyId = "Normal" -- dalga tablosundaki zorluğa özel bosslar için
 local endlessHealth, endlessDamage, endlessRate = 1, 1, 1
 local xpScale = 1 -- Endless Night: Config/EndlessNight XpScale (0 = XP yok)
 local publishedBossHealth = -1
+local publishedBossMaxHealth = 0
 local frozenRoots: { BasePart } = {}
 -- Bu run'da ölen oyuncular: izleyicidir (silah ateşlemez, mob hedeflemez, kart almaz, yeniden
 -- doğmaz). Diriltme Revive ile geri alır. Run başlayınca/bitince sıfırlanır.
@@ -679,19 +680,24 @@ local function spawnBoss(bossId: string): boolean
 	return true
 end
 
--- İstemcideki boss can çubuğu: ReplicatedStorage "BossId" / "BossHealth" (0..1). Değişince yazılır.
+-- İstemcideki boss can çubuğu: ReplicatedStorage "BossId", "BossHealth" (0..1) ve can sayısı
+-- "BossHP" / "BossMaxHP" (tam sayı). Can sayısı değişince yazılır.
 local function publishBoss()
 	local boss = activeBosses[1]
-	local health = if boss then math.floor(boss.Health / boss.MaxHealth * 1000 + 0.5) / 1000 else -1
-	if health == publishedBossHealth then
+	local hp = if boss then math.max(math.ceil(boss.Health), 0) else -1
+	local maxHp = if boss then math.max(math.ceil(boss.MaxHealth), 1) else 0
+	if hp == publishedBossHealth and maxHp == publishedBossMaxHealth then
 		return
 	end
-	publishedBossHealth = health
+	publishedBossHealth = hp
+	publishedBossMaxHealth = maxHp
 	ReplicatedStorage:SetAttribute("BossId", if boss then boss.TypeId else "")
 	if boss == nil then
 		ReplicatedStorage:SetAttribute("BossRegen", "") -- can yenileme durumu (BossRunner yazar)
 	end
-	ReplicatedStorage:SetAttribute("BossHealth", math.max(health, 0))
+	ReplicatedStorage:SetAttribute("BossMaxHP", maxHp)
+	ReplicatedStorage:SetAttribute("BossHP", math.max(hp, 0))
+	ReplicatedStorage:SetAttribute("BossHealth", if boss then math.clamp(boss.Health / boss.MaxHealth, 0, 1) else 0)
 end
 
 -- Tick ---------------------------------------------------------------------------------
