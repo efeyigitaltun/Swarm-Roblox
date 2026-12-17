@@ -16,7 +16,7 @@ local settings: Types.ShopSettings = {
 	Products = {
 		{
 			Key = "tickets_1",
-			ProductId = 3744594221,
+			ProductId = 3747289603,
 			NameKey = "Shop.Tickets1.Name",
 			DescKey = "Shop.Tickets.Desc",
 			Grant = { Tickets = 1 },
@@ -24,7 +24,7 @@ local settings: Types.ShopSettings = {
 		},
 		{
 			Key = "tickets_10",
-			ProductId = 3744594458,
+			ProductId = 3747289758,
 			NameKey = "Shop.Tickets10.Name",
 			DescKey = "Shop.Tickets.Desc",
 			Grant = { Tickets = 10 },
@@ -32,7 +32,7 @@ local settings: Types.ShopSettings = {
 		},
 		{
 			Key = "chest_mythic",
-			ProductId = 3744594687,
+			ProductId = 3747289843,
 			NameKey = "Shop.ChestMythic.Name",
 			DescKey = "Shop.ChestMythic.Desc",
 			Grant = { Chests = { chest_mythic = 1 } },
@@ -40,14 +40,14 @@ local settings: Types.ShopSettings = {
 		},
 		{
 			Key = "revive_stone",
-			ProductId = 3744593934,
+			ProductId = 3747289999,
 			NameKey = "Shop.ReviveStone.Name",
 			DescKey = "Shop.ReviveStone.Desc",
 			Grant = { ReviveStones = 1 },
 		},
 		{
 			Key = "soul_slot_4",
-			ProductId = 3744594865,
+			ProductId = 3747290081,
 			NameKey = "Shop.SoulSlot4.Name",
 			DescKey = "Shop.SoulSlot.Desc",
 			Grant = { SoulSlots = 1 },
@@ -56,7 +56,7 @@ local settings: Types.ShopSettings = {
 		},
 		{
 			Key = "soul_slot_5",
-			ProductId = 3744595085,
+			ProductId = 3747290177,
 			NameKey = "Shop.SoulSlot5.Name",
 			DescKey = "Shop.SoulSlot.Desc",
 			Grant = { SoulSlots = 1 },
@@ -66,17 +66,17 @@ local settings: Types.ShopSettings = {
 		},
 	},
 	GamePasses = {
-		{ Key = "vip", GamePassId = 2122072934, NameKey = "Shop.Vip.Name", DescKey = "Shop.Vip.Desc", GoldBonus = 0.2 },
+		{ Key = "vip", GamePassId = 2130620321, NameKey = "Shop.Vip.Name", DescKey = "Shop.Vip.Desc", GoldBonus = 0.2 },
 		{
 			Key = "soul_slots",
-			GamePassId = 2121718890,
+			GamePassId = 2130032341,
 			NameKey = "Shop.SoulSlotPass.Name",
 			DescKey = "Shop.SoulSlotPass.Desc",
 			SoulSlots = 2,
 		},
 		{
 			Key = "auto_roll",
-			GamePassId = 2122048883,
+			GamePassId = 2129628366,
 			NameKey = "Shop.AutoRoll.Name",
 			DescKey = "Shop.AutoRoll.Desc",
 			AutoRoll = true,
