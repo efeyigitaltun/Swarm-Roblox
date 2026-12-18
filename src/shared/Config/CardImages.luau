@@ -15,6 +15,7 @@ local cardImages: CardImageSettings = {
 	-- Kart çerçevesi, Seri A2 boş (art/kartlar/seri-A2-bos/frame_<nadirlik>.png; yazı ve ikon kodda)
 	Frames = {
 		Common = "rbxassetid://105137609932541", -- frame_common.png
+		Uncommon = "rbxassetid://96090913456434", -- frame_uncommon.png
 		Rare = "rbxassetid://99226958884594", -- frame_rare.png
 		Epic = "rbxassetid://111127553517373", -- frame_epic.png
 		Legendary = "rbxassetid://77757828164461", -- frame_legendary.png
