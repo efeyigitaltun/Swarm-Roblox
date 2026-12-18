@@ -88,15 +88,15 @@ local config: Types.BossConfig = {
 			Attacks = { "summon", "tentacles", "blood_dash", "blood_spikes_p2", "blood_wave" },
 		},
 	},
-	-- Hard ve Insane: diken halkaları 1. fazda 4, 2. fazda 6; taban can 3 katı (Ekin: Hard'da 3 kişiyle 12 sn'de
+	-- Hard ve Insane: diken halkaları 1. fazda 4, 2. fazda 6; taban can Hard'da 2, Insane'de 2.5 katı (Ekin: Hard'da 3 kişiyle 12 sn'de
 	-- düşüyordu).
 	DifficultyOverrides = {
 		Hard = {
-			HealthMultiplier = 3,
+			HealthMultiplier = 2,
 			Attacks = { blood_spikes = { Count = 4 }, blood_spikes_p2 = { Count = 6 } },
 		},
 		Insane = {
-			HealthMultiplier = 3,
+			HealthMultiplier = 2.5,
 			Attacks = { blood_spikes = { Count = 4 }, blood_spikes_p2 = { Count = 6 } },
 		},
 	},
