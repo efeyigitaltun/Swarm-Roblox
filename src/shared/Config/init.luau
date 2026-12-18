@@ -421,6 +421,12 @@ end
 if Swarm.SpawnRadiusMax < Swarm.SpawnRadiusMin then
 	fail("Swarm", "SpawnRadiusMax, SpawnRadiusMin'den küçük olamaz")
 end
+if Swarm.SpawnSafeDistance < 0 or Swarm.SpawnSafeDistance > Swarm.SpawnRadiusMin then
+	fail("Swarm", "SpawnSafeDistance 0 ile SpawnRadiusMin arasında olmalı")
+end
+if Swarm.SpawnContactGrace < 0 then
+	fail("Swarm", "SpawnContactGrace negatif olamaz")
+end
 
 for name, limit in Security.Remotes do
 	if limit.Rate <= 0 or limit.Burst < 1 then

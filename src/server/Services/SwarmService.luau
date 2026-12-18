@@ -233,7 +233,7 @@ end
 -- Haritanın mob alanı (MapService / Config/Maps MobArea): moblar dışında doğmaz, dışına çıkamaz.
 local hasArea = false
 local areaMinX, areaMaxX, areaMinZ, areaMaxZ = 0, 0, 0, 0
-local RING_TRIES = 8
+local RING_TRIES = 16
 
 local function inArea(x: number, z: number): boolean
 	return not hasArea or (x >= areaMinX and x <= areaMaxX and z >= areaMinZ and z <= areaMaxZ)
@@ -251,18 +251,57 @@ local function confine(position: Vector3): Vector3
 	)
 end
 
+-- Noktanın (XZ) en yakın canlı oyuncuya uzaklığı; tablo yaratmaz.
+local function nearestPlayerDistance(x: number, z: number): number
+	local best = math.huge
+	for _, player in runPlayers do
+		local pos = playerPositions[player]
+		if pos then
+			local dx, dz = pos.X - x, pos.Z - z
+			local d = math.sqrt(dx * dx + dz * dz)
+			if d < best then
+				best = d
+			end
+		end
+	end
+	return best
+end
+
+-- Doğuş güvenli mesafesi: hiçbir oyuncunun bu kadar yakınında mob doğmaz (co-op'ta herkese bakılır).
+local SAFE_DISTANCE = SETTINGS.SpawnSafeDistance
+
 local function ringPosition(center: Vector3): Vector3
-	local x, z = center.X, center.Z
+	-- Alanın içinde, tüm oyunculardan güvenli uzaklıkta bir halka noktası ara. Bulunamazsa (oyuncu köşede,
+	-- takım dağınık) denenenler içinde oyunculara en uzak olanı al: alana kırpılmış nokta oyuncunun
+	-- dibine düşmesin.
+	local bestX, bestZ, bestDistance = center.X, center.Z, -1
 	for _ = 1, RING_TRIES do
 		local angle = random:NextNumber() * math.pi * 2
 		local radius = random:NextNumber(SETTINGS.SpawnRadiusMin, SETTINGS.SpawnRadiusMax)
-		x, z = center.X + math.cos(angle) * radius, center.Z + math.sin(angle) * radius
-		if inArea(x, z) then
-			break
+		local x, z = center.X + math.cos(angle) * radius, center.Z + math.sin(angle) * radius
+		if hasArea then
+			x, z = math.clamp(x, areaMinX, areaMaxX), math.clamp(z, areaMinZ, areaMaxZ)
+		end
+		local d = nearestPlayerDistance(x, z)
+		if d >= SAFE_DISTANCE then
+			return Vector3.new(x, center.Y, z)
+		end
+		if d > bestDistance then
+			bestX, bestZ, bestDistance = x, z, d
 		end
 	end
-	-- Alanın içinde halkadan yer bulunamadı (oyuncu köşede): son denemeyi alana kırp.
-	return confine(Vector3.new(x, center.Y, z))
+	if bestDistance < SAFE_DISTANCE and hasArea then
+		-- Halka işe yaramadı: alanın dört köşesinden oyunculara en uzak olanı dene.
+		for corner = 1, 4 do
+			local x = if corner <= 2 then areaMinX else areaMaxX
+			local z = if corner % 2 == 1 then areaMinZ else areaMaxZ
+			local d = nearestPlayerDistance(x, z)
+			if d > bestDistance then
+				bestX, bestZ, bestDistance = x, z, d
+			end
+		end
+	end
+	return Vector3.new(bestX, center.Y, bestZ)
 end
 
 -- Haritanın mob doğma noktaları (Config/Maps; MapService run başında okur). Boşsa halka kullanılır.
@@ -277,7 +316,8 @@ local function distanceXZ(a: Vector3, b: Vector3): number
 	return math.sqrt(dx * dx + dz * dz)
 end
 
--- Oyuncunun (center) uzağında ama çok uzağında olmayan bir doğma noktası; tablo yaratmaz.
+-- Oyuncunun (center) uzağında ama çok uzağında olmayan, hiçbir oyuncunun dibinde olmayan bir doğma
+-- noktası; tablo yaratmaz.
 local function spawnPoint(center: Vector3): Vector3
 	local count = #mobSpawns
 	if count == 0 then
@@ -286,7 +326,11 @@ local function spawnPoint(center: Vector3): Vector3
 	for _ = 1, SPAWN_TRIES do
 		local point = mobSpawns[random:NextInteger(1, count)]
 		local d = distanceXZ(point, center)
-		if d >= SETTINGS.SpawnRadiusMin and d <= SPAWN_MAX then
+		if
+			d >= SETTINGS.SpawnRadiusMin
+			and d <= SPAWN_MAX
+			and nearestPlayerDistance(point.X, point.Z) >= SAFE_DISTANCE + SPAWN_JITTER
+		then
 			return point
 				+ Vector3.new(
 					random:NextNumber(-SPAWN_JITTER, SPAWN_JITTER),
@@ -295,17 +339,18 @@ local function spawnPoint(center: Vector3): Vector3
 				)
 		end
 	end
-	-- Rastgele denemeler tutmadı: oyuncuya en uzak olmayan, yeterince uzak nokta (yoksa en uzak).
+	-- Rastgele denemeler tutmadı: güvenli noktalardan oyuncuya en yakını (yoksa oyunculara en uzak nokta).
 	local best, bestDistance = mobSpawns[1], math.huge
 	local far, farDistance = mobSpawns[1], -1
 	for i = 1, count do
 		local point = mobSpawns[i]
+		local safe = nearestPlayerDistance(point.X, point.Z)
 		local d = distanceXZ(point, center)
-		if d >= SETTINGS.SpawnRadiusMin and d < bestDistance then
+		if d >= SETTINGS.SpawnRadiusMin and safe >= SAFE_DISTANCE and d < bestDistance then
 			best, bestDistance = point, d
 		end
-		if d > farDistance then
-			far, farDistance = point, d
+		if safe > farDistance then
+			far, farDistance = point, safe
 		end
 	end
 	return if bestDistance < math.huge then best else far
@@ -603,7 +648,12 @@ local function mobSpawnPosition(config: Types.MobConfig, anchorPos: Vector3): Ve
 		return spawnPosition(anchorPos)
 	end
 	local pack = packs[config.Id]
-	if pack == nil or pack.Left <= 0 then
+	-- Sürünün noktası bu arada bir oyuncunun dibine düştüyse yeni nokta seç.
+	if
+		pack == nil
+		or pack.Left <= 0
+		or nearestPlayerDistance(pack.Center.X, pack.Center.Z) < SAFE_DISTANCE + PACK_JITTER
+	then
 		pack = { Center = spawnPosition(anchorPos), Left = size }
 		packs[config.Id] = pack
 	end
@@ -630,6 +680,8 @@ local function spawnFromWave(mobId: string, waveIndex: number): boolean
 		return false
 	end
 	waveOf[mob] = waveIndex
+	-- Doğar doğmaz temas hasarı yok: oyuncu yeni mobu görüp kaçabilsin.
+	mob.NextContactTime = runTime + SETTINGS.SpawnContactGrace
 	MobReplicator.OnSpawn(mob)
 	return true
 end
