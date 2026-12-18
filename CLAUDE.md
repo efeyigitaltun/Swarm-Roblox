@@ -46,7 +46,7 @@ src/
       Gacha.luau           Soul roll: banner'lar, nadirlik ağırlıkları, pity, roll maliyeti, kopya shard'ı
       Chests.luau          run sonu chest'leri: raund uzunluğu, kaynak puanları (raund, ara/ana boss), chest tipi ağırlıkları, ilk raund garantisi
       Equipment.luau       ekipman: 6 yuva, nadirliğe göre stat sayısı/gücü, stat aralıkları, yükseltme ve satış fiyatı
-      PassiveTree.luau     pasif ağaç düğümleri: altın maliyeti, önkoşul, ekrandaki yer, stat / silah yuvası / Soul slotu
+      PassiveTree.luau     pasif ağaç dalları (ortadan dört kol + çapraz yan dallar, çoğu 20 kademe): kademe fiyatı, yön, kademe başına stat / yuva / Perks (kart yenileme-atlama-sürgün, ekstra sandık, çevrimdışı ve günlük altın, arkadaş bonusu); Config/init dalları düğümlere açar
       Daily.luau           günlük ödül ve görevler: giriş serisi ödülleri, görev havuzu (tür, hedef, ödül), günde kaç görev
       Onboarding.luau      yeni oyuncu rehberi: bedava roll banner'ı ve en düşük nadirlik, kısa ilk run süresi, ilk run chest'i
       Achievements.luau    başarımlar: ID, ad anahtarı, tür (öldürme, run, zafer, Endless dalgası, Soul sayısı ...), hedef, ödül
@@ -62,7 +62,7 @@ src/
       Security.luau        hile koruması: remote hız sınırları (`Remotes`), oyuncu hız kontrolü, test paneli erişimi (`TesterUserIds`, `TestPanelForEveryone`)
       CardImages.luau      seviye kartı görselleri: nadirliğe göre çerçeve (`Frames`), silah ikonları (`WeaponIcons`) ve pasif ikonları (`PassiveIcons`), asset ID'leri
       DamageNumbers.luau   mobların üstündeki hasar sayıları (sadece görsel; tick başına ve ekranda en fazla kaç sayı)
-    Progression/           Maps (harita bulma, varsayılana düşme, sıradaki), CardRarity (Luck'a göre nadirlik çekme, oranlar), Difficulty (mod açılma kuralı), Gacha (Soul roll, pity, gösterilen oranlar), Chests (chest tipi çekme, oranlar, sayı), Equipment (item statları tohumdan, yükseltme/satış fiyatı), PassiveTree (düğüm açma kuralı, etkin silah ve Soul yuvası), Onboarding (rehber adımları)
+    Progression/           Maps (harita bulma, varsayılana düşme, sıradaki), CardRarity (Luck'a göre nadirlik çekme, oranlar), Difficulty (mod açılma kuralı), Gacha (Soul roll, pity, gösterilen oranlar), Chests (chest tipi çekme, oranlar, sayı), Equipment (item statları tohumdan, yükseltme/satış fiyatı), PassiveTree (düğüm açma kuralı, görünürlük, Perks, etkin silah ve Soul yuvası), Onboarding (rehber adımları)
     Stats/                 StatCalculator (taban + kaynaklar, tavanlarla), StatText (stat bonuslarının görünen metni)
     Localization/          Strings (anahtar -> İngilizce metin, ana dil), Translations/tr (Türkçe, aynı dosya adları), Text.Get / Text.Format (oyuncunun dilinde)
     Net/                   Remotes (RemoteEvent'ler), MobProtocol ve ProjectileProtocol (buffer paket formatları)

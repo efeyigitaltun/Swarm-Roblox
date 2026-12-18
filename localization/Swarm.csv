@@ -134,17 +134,34 @@ Stat.MaxHealth,Health,,,Can
 Stat.MoveSpeed,Move speed,,,Hareket hızı
 Stat.PickupRange,Pickup range,,,Toplama menzili
 Stat.ProjectileCount,Projectiles,,,Mermi
-Tree.Fortune.Name,Fortune,,,Talih
-Tree.Power.Name,Power,,,Güç
-Tree.SharpEye.Name,Sharp Eye,,,Keskin Göz
-Tree.SoulSlot1.Name,Soul Slot II,,,Soul Yuvası II
-Tree.SoulSlot2.Name,Soul Slot III,,,Soul Yuvası III
-Tree.Swift.Name,Agility,,,Çeviklik
-Tree.Vigor.Name,Vigor,,,Dinçlik
-Tree.WeaponSlot3.Name,Weapon Slot III,,,Silah Yuvası III
-Tree.WeaponSlot4.Name,Weapon Slot IV,,,Silah Yuvası IV
-Tree.WeaponSlot5.Name,Weapon Slot V,,,Silah Yuvası V
-Tree.WeaponSlot6.Name,Weapon Slot VI,,,Silah Yuvası VI
+Tree.Area.Name,Area,,,Alan
+Tree.Armor.Name,Armor,,,Zırh
+Tree.AttackSpeed.Name,Attack Speed,,,Saldırı Hızı
+Tree.BonusChest.Name,Loot,,,Ganimet
+Tree.BossDamage.Name,Boss Damage,,,Boss Hasarı
+Tree.Bounce.Name,Ricochet,,,Sekme
+Tree.CardBanish.Name,Banish,,,Sürgün
+Tree.CardReroll.Name,Card Reroll,,,Kart Yenileme
+Tree.CardSkip.Name,Card Skip,,,Kart Atlama
+Tree.CritChance.Name,Crit Chance,,,Kritik Şans
+Tree.CritDamage.Name,Crit Damage,,,Kritik Hasar
+Tree.DailyGold.Name,Daily Gold,,,Günlük Altın
+Tree.Damage.Name,Damage,,,Hasar
+Tree.Dodge.Name,Dodge,,,Kaçınma
+Tree.FriendBonus.Name,Friend Bonus,,,Arkadaş Bonusu
+Tree.GoldGain.Name,Gold Gain,,,Altın Kazanımı
+Tree.LifeSteal.Name,Life Steal,,,Can Çalma
+Tree.Luck.Name,Luck,,,Şans
+Tree.MaxHealth.Name,Max Health,,,Maksimum Can
+Tree.MoveSpeed.Name,Move Speed,,,Hareket Hızı
+Tree.Multishot.Name,Multishot,,,Çoklu Atış
+Tree.OfflineGold.Name,Offline Gold,,,Çevrimdışı Altın
+Tree.PickupRange.Name,Magnet,,,Mıknatıs
+Tree.Regen.Name,Health Regen,,,Can Yenileme
+Tree.SoulSlot.Name,Soul Slot,,,Soul Yuvası
+Tree.Thorns.Name,Thorns,,,Dikenler
+Tree.WeaponSlot.Name,Weapon Slot,,,Silah Yuvası
+Tree.XpGain.Name,XP Gain,,,XP Kazanımı
 UI.Achievements.Count,{1}/{2} claimed,,,{1}/{2} alındı
 UI.Achievements.Open,Achievements,,,Başarımlar
 UI.Achievements.OpenReady,Achievements (!),,,Başarımlar (!)
@@ -166,6 +183,10 @@ UI.Boss.Regen,Regenerating,,,Yeniliyor
 UI.Boss.RegenFast,Regenerating fast!,,,Hızlı yeniliyor!
 UI.Boss.RegenOff,Regeneration exhausted,,,Yenileme tükendi
 UI.Boss.RegenPaused,Regeneration stopped,,,Yenileme durdu
+UI.CardPick.Banish,Banish ({1}),,,Sürgün ({1})
+UI.CardPick.BanishPick,Pick a card to banish,,,Sürgün edilecek kartı seç
+UI.CardPick.Reroll,Reroll ({1}),,,Yenile ({1})
+UI.CardPick.Skip,Skip ({1}),,,Atla ({1})
 UI.CardPick.Timer,{1}s,,,{1} sn
 UI.CardPick.Title,Level up! Choose a card,,,Seviye atladın! Bir kart seç
 UI.CardPick.Waiting,Waiting for other players...,,,Diğer oyuncular bekleniyor...
@@ -274,6 +295,7 @@ UI.Notice.InventoryFull,Inventory full ({1} items): turn some into gold first,,,
 UI.Notice.NotEnoughGold,Not enough gold ({1} needed),,,Yeterli altın yok ({1} gerekli)
 UI.Notice.NotEnoughShards,Not enough {1} shards ({2} needed),,,Yeterli {1} parçası yok ({2} gerekli)
 UI.Notice.NotEnoughTickets,Not enough roll tickets ({1} needed),,,Yeterli çağırma bileti yok ({1} gerekli)
+UI.Notice.OfflineGold,You earned {1} gold while you were away,,,Yokken {1} altın kazandın
 UI.Notice.PartyDifficultyLocked,Someone in your party hasn't unlocked {1},,,Partindeki biri {1} modunu henüz açmadı
 UI.Notice.ShopOwned,You already own this,,,Buna zaten sahipsin
 UI.Notice.ShopRequires,Buy the previous item first,,,Önce bir önceki ürünü al
@@ -360,11 +382,20 @@ UI.Test.ReviveStones,+3 revive stones,,,+3 diriltme taşı
 UI.Test.Shards,+20 shards,,,+20 parça
 UI.Test.Tickets,+10 tickets,,,+10 bilet
 UI.Test.Title,Test,,,Test
+UI.Tree.Center,Skill Tree,,,Yetenek Ağacı
 UI.Tree.Cost,{1} gold,,,{1} altın
 UI.Tree.Locked,Locked,,,Kilitli
 UI.Tree.Open,Passive Tree,,,Pasif Ağaç
 UI.Tree.Owned,Unlocked,,,Açık
+UI.Tree.Perk.BonusChestChance,+{1}% chance of an extra chest after a run,,,Run sonunda +%{1} ekstra sandık şansı
+UI.Tree.Perk.CardBanishes,+{1} banish per run,,,Run başına +{1} sürgün
+UI.Tree.Perk.CardRerolls,+{1} card reroll per run,,,Run başına +{1} kart yenileme
+UI.Tree.Perk.CardSkips,+{1} card skip per run,,,Run başına +{1} kart atlama
+UI.Tree.Perk.DailyLoginGold,+{1} gold on daily login,,,Günlük girişte +{1} altın
+UI.Tree.Perk.FriendGoldBonus,+{1}% run gold when playing with a friend,,,Arkadaşla oynayınca run altınına +%{1}
+UI.Tree.Perk.OfflineGoldPerHour,+{1} gold per hour while offline,,,Çevrimdışıyken saatte +{1} altın
 UI.Tree.Pick,Pick a node,,,Bir düğüm seç
+UI.Tree.Progress,Tier {1}/{2} · total: {3},,,Kademe {1}/{2} · toplam: {3}
 UI.Tree.Requires,Requires: {1},,,Gerekli: {1}
 UI.Tree.Slots,Weapon slots: {1} · Soul slots: {2},,,Silah yuvası: {1} · Soul yuvası: {2}
 UI.Tree.SoulSlots,+{1} Soul slot,,,+{1} Soul yuvası
