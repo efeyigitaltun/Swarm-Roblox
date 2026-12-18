@@ -43,7 +43,7 @@ local settings: Types.SwarmSettings = {
 	PlayerScaling = {
 		MobHealth = { 1, 1.5, 2, 2.5 },
 		BossHealth = { 1, 1.8, 2.6, 3.4 },
-		SpawnRate = { 1, 1.4, 1.8, 2.2 },
+		SpawnRate = { 0.85, 1.19, 1.53, 1.87 }, -- Ekin: bütün moblar %15 seyrek (1 / 1.4 / 1.8 / 2.2 x 0.85)
 		MaxAlive = { 1, 1.3, 1.6, 1.9 },
 	},
 }
