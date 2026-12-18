@@ -802,6 +802,8 @@ export type SwarmSettings = {
 	MaxMobs: number, -- sunucudaki canlı mob üst sınırı (havuz boyutu)
 	SpawnRadiusMin: number, -- oyuncudan bu kadar uzakta doğar (stud)
 	SpawnRadiusMax: number,
+	SpawnSafeDistance: number, -- hiçbir oyuncunun bu kadar yakınında mob doğmaz (stud)
+	SpawnContactGrace: number, -- dalga mobu doğduktan sonra bu kadar sn temas hasarı vermez
 	DespawnDistance: number, -- tüm oyunculardan bu kadar uzaklaşan mob geri yakına alınır
 	ContactRange: number, -- mob Hitbox'ına eklenen temas payı (stud)
 	ContactDamageInterval: number, -- aynı mobun iki temas hasarı arası (saniye)
