@@ -52,6 +52,16 @@ Kod, ekranları **adla** bulur. Yerleşim, boyut, renk, font, görsel ve animasy
 
 Kart sayısı `Config/Progression` `CardOptions` kadardır, şu an 3.
 
+İsteğe bağlı kart hakları (pasif ağaçtan, run başına; şablonda yoksa kod `CardPickFrame`'in altına yer tutucu düğme koyar):
+
+| Parça | Sınıf | Kod ne yapar |
+| --- | --- | --- |
+| `RerollButton` | GuiButton | "Yenile (2)": teklif yenilenir; hakkı yoksa gizli |
+| `SkipButton` | GuiButton | "Atla (1)": kart almadan geçer; hakkı yoksa gizli |
+| `BanishButton` | GuiButton | "Sürgün (1)": basınca "Sürgün edilecek kartı seç" yazar, sonraki kart tıklaması o kartı (yeni silah ya da pasif) run boyunca havuzdan çıkarır |
+
+Düğme TextButton değilse yazı içindeki ilk TextLabel'a yazılır.
+
 İsteğe bağlı nadirlik gösterimi:
 - Kartta `RarityStroke` adlı bir `UIStroke` varsa, kod onu nadirlik rengine boyar.
 - Kod ayrıca karta `Rarity` niteliğini yazar (`Common`, `Rare`, `Epic`, `Legendary`, `Mythic`). Kendi renk veya çerçevenizi bu niteliğe göre seçebilirsiniz.
@@ -173,7 +183,7 @@ Mağaza. Satırlar `Config/Shop`'tan koddan çizilir (önce ürünler, sonra Gam
 
 ### TreeGui (sadece lobide açık)
 
-Pasif ağaç. Düğümler `Config/PassiveTree`'den koddan çizilir (Column/Row konumunda), önkoşullar çizgiyle bağlanır.
+Pasif ağaç. Düğümler `Config/PassiveTree` dallarından koddan üretilir ve çizilir: ortada "Yetenek Ağacı", solda Can, sağda Hasar, aşağıda Hız, yukarıda Şans kolu, yan dallar çapraz. Konum Column/Row (ortası 0,0; eksi olabilir), önkoşullar çizgiyle bağlanır (açılmış yol altın rengi). Ağaç başta küçüktür: sadece açılmış, açılabilir ve onların bir sonrası (`?`) görünür, açtıkça genişler. 383 düğüm olduğu için `NodesFrame` ScrollingFrame olmalı; kod tuval boyutunu verir, açılınca ortaya kaydırır, fareyle sürükleyerek gezilir.
 
 | Parça | Sınıf | Kod ne yapar |
 | --- | --- | --- |
@@ -190,10 +200,12 @@ Pasif ağaç. Düğümler `Config/PassiveTree`'den koddan çizilir (Column/Row k
 
 | Parça | Sınıf | Kod ne yapar |
 | --- | --- | --- |
-| `NameLabel` | TextLabel | düğüm adı |
-| `CostLabel` | TextLabel | "500 altın" |
+| `NameLabel` | TextLabel | düğüm adı ve kademe ("Hasar VII"); bir sonraki adımda `?` |
+| `CostLabel` | TextLabel | "500 altın" (sadece açılabilir düğümde) |
 
-Düğümün `State` niteliği `Owned` / `Available` / `Locked`; şablon kullanılınca renkleri tasarım verir (kod sadece yer tutucuyu boyar).
+Düğümün `State` niteliği `Owned` / `Available` / `Teaser` (`?`) / `Hidden` (gizli); `Branch` niteliği dalın Key'i (`damage`, `max_health`, `card_reroll` ...; ikon seçmek için), `Tier` kademe. Şablon kullanılınca renkleri tasarım verir (kod sadece yer tutucuyu boyar).
+
+İsteğe bağlı orta düğüm `TreeFrame/NodesFrame/CenterTemplate` (GuiObject): ortadaki "Yetenek Ağacı" görseli; yoksa yer tutucu.
 
 ### RunGui (sadece run'da açık)
 

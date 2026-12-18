@@ -16,6 +16,8 @@
 --   v11 TutorialStep (yeni oyuncu rehberi adımı, Progression/Onboarding)
 --   v12 Daily (giriş serisi ve günlük görevler, UTC gün numarası)
 --   v13 Stats (hesap ömrü sayaçları), Achievements (ödülü alınan başarımlar), SeenSouls (Soul dex)
+--   v14 taban silah yuvası 2 (node_weapon_slot_2 kalktı)
+--   v15 LastOnline (çevrimdışı altın için son çevrimiçi zamanı)
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
@@ -23,7 +25,7 @@ local Types = require(ReplicatedStorage.Shared.Types)
 
 local Schema = {}
 
-Schema.SCHEMA_VERSION = 14
+Schema.SCHEMA_VERSION = 15
 
 -- Item kısa formatı: ID + nadirlik + seviye + stat tohumu (statlar tohumdan yeniden üretilir).
 -- Profilde en fazla Config.Account.MaxItems item tutulur.
@@ -80,6 +82,9 @@ export type Profile = {
 	Achievements: { string }, -- ödülü alınmış başarım ID'leri (Config/Achievements)
 	-- Soul dex: run'da takım arkadaşında görülen ama sahip olunmayan Soul ID'leri (sahip olunanlar Souls'ta)
 	SeenSouls: { string },
+	-- Son çevrimiçi zamanı (sunucunun os.time(), sn; 0 = hiç). Oyundayken dakikada bir yazılır; lobiye
+	-- girince aradaki süre pasif ağaç "Çevrimdışı Altın"ı verir (DailyService).
+	LastOnline: number,
 }
 
 function Schema.Default(): Profile
@@ -112,6 +117,7 @@ function Schema.Default(): Profile
 		Stats = {},
 		Achievements = {},
 		SeenSouls = {},
+		LastOnline = 0,
 	}
 end
 

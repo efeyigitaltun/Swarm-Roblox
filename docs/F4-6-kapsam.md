@@ -14,6 +14,17 @@ Tarih: 2026-12-11. Bu belgeden sonra kapalı betaya (Faz 5) kadar **yeni sistem 
 | Para | Mağaza (Developer Product, Game Pass), idempotent ProcessReceipt |
 | Altyapı | ProfileStore (şema v13, migration'lar), hile koruması (remote hız sınırı, hız kontrolü), analitik (ekonomi, funnel, özel olaylar), İngilizce + Türkçe |
 
+## 1b. Kapsama eklenenler (Efe onayı, 2026-12-18; ekip onayı bekliyor)
+
+Pasif ağaç büyütüldü (28 dal, 383 düğüm; çoğu stat dalı 20 kademe). Ağaçla birlikte gelen yeni küçük sistemler:
+
+| Sistem | Nerede |
+| --- | --- |
+| Kart ekranında Yenile / Atla / Sürgün (run başına hak, ağaçtan) | `ProgressionService`, `Remotes.CardAction`, `UIController` |
+| Run sonu +1 sandık şansı ("Ganimet") | `MatchService.grantRewards` |
+| Arkadaşla oynayınca run altınına oran ("Arkadaş Bonusu") | `MatchService` (`IsFriendsWith`, run'a girişte bir kez) |
+| Çevrimdışı altın (lobiye girişte, saat başı, tavanlı) ve günlük girişe ek altın | `DailyService`, şema v15 `LastOnline` |
+
 ## 2. Yayın öncesi yapılması gerekenler (engelleyici)
 
 | # | İş | Kim | Durum |

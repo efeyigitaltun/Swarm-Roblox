@@ -8,6 +8,9 @@
 --   * İstemci sadece "kaçıncı kartı seçtim" gönderir; seçenekler, nadirlik ve etkiler sunucuda.
 --   * Pasif kart bonusları StatService'e "Cards" kaynağı olarak verilir (tavanlar orada).
 --   * Tüm statları tavandaki pasif kart artık teklif edilmez.
+--   * Kart ekranı hakları (pasif ağaç, run başına, oyuncuya özel): Yenile (yeni teklif), Atla (kart
+--     almadan geçer), Sürgün (yeni silah ya da pasif kartı bu run boyunca havuzdan çıkarır, teklif yenilenir).
+--     Kalan haklar CardOffer'ın üçüncü argümanıyla istemciye gider (Types.CardCharges).
 --
 -- İstemcinin okuduğu durum ReplicatedStorage.RunState attribute'larında:
 --   Level, Xp, XpToNext, Paused, PickDeadline (workspace:GetServerTimeNow() cinsinden)
@@ -36,7 +39,10 @@ type PassiveState = {
 type PlayerState = {
 	Passives: { [string]: PassiveState },
 	Offer: { Types.CardOption }?,
+	OfferLevel: number, -- açık teklifin seviyesi (yenilemede aynı seviyeyle yeniden kurulur)
 	Resolved: boolean,
+	Used: Types.CardCharges, -- bu run'da harcanan kart ekranı hakları
+	Banished: { [string]: boolean }, -- sürgün edilen silah / pasif ID'leri (bu run)
 }
 
 local ProgressionService = {
@@ -69,11 +75,29 @@ local function stateOf(player: Player): PlayerState
 		state = {
 			Passives = {},
 			Offer = nil,
+			OfferLevel = 1,
 			Resolved = true,
+			Used = { Rerolls = 0, Skips = 0, Banishes = 0 },
+			Banished = {},
 		}
 		states[player] = state
 	end
 	return state :: PlayerState
+end
+
+-- Kalan kart ekranı hakları: pasif ağaçtaki toplam - bu run'da harcanan.
+local function charges(player: Player, state: PlayerState): Types.CardCharges
+	local data = DataService:GetData(player)
+	local nodes: { string } = if data then data.TreeNodes else {}
+	return {
+		Rerolls = math.max(Tree.Perk(nodes, "CardRerolls") - state.Used.Rerolls, 0),
+		Skips = math.max(Tree.Perk(nodes, "CardSkips") - state.Used.Skips, 0),
+		Banishes = math.max(Tree.Perk(nodes, "CardBanishes") - state.Used.Banishes, 0),
+	}
+end
+
+local function sendOffer(player: Player, state: PlayerState)
+	Remotes.CardOffer:FireClient(player, state.Offer, SETTINGS.PickTimeout, charges(player, state))
 end
 
 -- Tüm pasif kartların toplam bonusu StatService'e "Cards" kaynağı olarak gider.
@@ -191,7 +215,7 @@ local function buildOffer(player: Player, offerLevel: number): { Types.CardOptio
 	local weaponSlots = if data then Tree.Slots(data.UnlockedSlots, data.TreeNodes) else 2
 	if #weapons < weaponSlots then
 		for id, config in Config.Weapons do
-			if not owned[id] and not config.IsEvolution then
+			if not owned[id] and not config.IsEvolution and not state.Banished[id] then
 				table.insert(candidates, { Kind = "NewWeapon", Id = id, Level = 1 })
 			end
 		end
@@ -200,6 +224,9 @@ local function buildOffer(player: Player, offerLevel: number): { Types.CardOptio
 	local stats = StatService:Get(player)
 	for id, config in Config.Passives do
 		local passive = state.Passives[id]
+		if state.Banished[id] then
+			continue -- bu run'da sürgün edildi
+		end
 		if StatCalculator.AllCapped(stats, config.StatPerLevel) then
 			continue -- statları tavanda: kart işe yaramaz, havuzdan çıkar
 		end
@@ -354,6 +381,52 @@ local function choose(player: Player, index: number)
 	Remotes.CardOffer:FireClient(player, nil)
 end
 
+-- Kart ekranı hakkı: "Reroll" | "Skip" | ("Banish", kartın sırası). Hak yoksa ya da teklif yoksa yok sayılır.
+local function act(player: Player, action: string, index: number?)
+	local state = states[player]
+	if not roundActive or state == nil or state.Resolved or state.Offer == nil then
+		return
+	end
+	local offer = state.Offer :: { Types.CardOption }
+	local left = charges(player, state)
+	if action == "Reroll" then
+		if left.Rerolls <= 0 then
+			return
+		end
+		state.Used.Rerolls += 1
+	elseif action == "Skip" then
+		if left.Skips <= 0 then
+			return
+		end
+		state.Used.Skips += 1
+		state.Resolved = true
+		Remotes.CardOffer:FireClient(player, nil)
+		return
+	elseif action == "Banish" then
+		local option = if index then offer[index] else nil
+		if left.Banishes <= 0 or option == nil then
+			return
+		end
+		-- Sahip olunan silahın yükseltmesi ve evrim sürgün edilemez (silah donup kalmasın).
+		if option.Kind ~= "NewWeapon" and option.Kind ~= "Passive" then
+			return
+		end
+		state.Used.Banishes += 1
+		state.Banished[option.Id] = true
+	else
+		return
+	end
+	local fresh = buildOffer(player, state.OfferLevel)
+	if #fresh == 0 then
+		state.Offer = nil
+		state.Resolved = true
+		Remotes.CardOffer:FireClient(player, nil)
+		return
+	end
+	state.Offer = fresh
+	sendOffer(player, state)
+end
+
 startRound = function()
 	pendingLevelUps -= 1
 	local offerLevel = level - pendingLevelUps -- bu turun seviyesi (sıradaki turlar daha yüksek)
@@ -374,8 +447,9 @@ startRound = function()
 			state.Resolved = true
 		else
 			state.Offer = offer
+			state.OfferLevel = offerLevel
 			state.Resolved = false
-			Remotes.CardOffer:FireClient(player, offer, SETTINGS.PickTimeout)
+			sendOffer(player, state)
 		end
 	end
 
@@ -501,6 +575,23 @@ function ProgressionService:Init()
 			return
 		end
 		choose(player, index)
+		checkRound()
+	end)
+	SecurityService:Guard(Remotes.CardAction, "CardAction", function(player: Player, action: unknown, index: unknown)
+		if action ~= "Reroll" and action ~= "Skip" and action ~= "Banish" then
+			return
+		end
+		local slot: number? = nil
+		if action == "Banish" then
+			if type(index) ~= "number" or index ~= index or index % 1 ~= 0 then
+				return
+			end
+			if index < 1 or index > SETTINGS.CardOptions then
+				return
+			end
+			slot = index
+		end
+		act(player, action :: string, slot)
 		checkRound()
 	end)
 end

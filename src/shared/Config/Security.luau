@@ -7,6 +7,7 @@ local Types = require(script.Parent.Parent.Types)
 local settings: Types.SecuritySettings = {
 	Remotes = {
 		CardPick = { Rate = 2, Burst = 4 }, -- kart seçimi: seviye başına 1
+		CardAction = { Rate = 3, Burst = 6 }, -- kart yenileme / atlama / sürgün (haklar pasif ağaçtan, sayılı)
 		PartyRequest = { Rate = 3, Burst = 8 }, -- parti düğmeleri (PartyService ayrıca sınırlar)
 		ReviveRequest = { Rate = 1, Burst = 2 }, -- diriltme: taş kullan ya da taş satın alma penceresi
 		RollRequest = { Rate = 2, Burst = 4 }, -- Soul roll (çoklu roll tek istek)
