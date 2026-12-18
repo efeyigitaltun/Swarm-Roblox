@@ -430,7 +430,7 @@
         <Properties>
           <string name="Name">Idle</string>
           <Content name="AnimationContent">
-            <uri>rbxassetid://97955138305402</uri>
+            <uri>rbxassetid://81606668853084</uri>
           </Content>
         </Properties>
       </Item>
@@ -462,7 +462,7 @@
         <Properties>
           <string name="Name">moonfall</string>
           <Content name="AnimationContent">
-            <uri>rbxassetid://132647171354664</uri>
+            <uri>rbxassetid://76409849605853</uri>
           </Content>
         </Properties>
       </Item>
@@ -482,7 +482,7 @@
           <Properties>
             <string name="Name">Idle</string>
             <Content name="AnimationContent">
-              <uri>rbxassetid://105674137473468</uri>
+              <uri>rbxassetid://76443702072930</uri>
             </Content>
           </Properties>
         </Item>
