@@ -1,6 +1,7 @@
 --!strict
 -- Quincy Arrow: Range içindeki en yüksek canlı düşmana (boss her zaman önce) tek, delmeyen bir ok.
--- ProjectileCount statı aynı hedefe hafif yelpazeyle ek ok ekler.
+-- Ok sadece hedefine çarpar, yoldaki diğer moblardan geçer (Ekin). ProjectileCount statı aynı hedefe hafif
+-- yelpazeyle ek ok ekler.
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local WeaponBase = require(ServerScriptService.Server.Core.WeaponBase)
@@ -50,6 +51,7 @@ return WeaponBase.define({
 				Damage = level.Damage, -- taban hasar; Damage statı ve krit DealDamage'de
 				HitRadius = HIT_RADIUS,
 				VisualId = "QuincyArrow",
+				OnlyTargetUid = target.Uid,
 			}, weapon.Source)
 		end
 		return true

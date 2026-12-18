@@ -34,6 +34,7 @@ export type Projectile = {
 	BounceCount: number, -- şimdiye kadar yapılan sekme sayısı
 	Lifetime: number, -- kalan ömür (sn); math.huge = sadece menzil bitirir
 	NoHit: boolean, -- mobla çarpışmaz (sadece görsel)
+	OnlyTargetUid: number, -- 0 değilse sadece bu Uid'li moba çarpar
 	BossHitLimit: number, -- aynı atıştan aynı bossa en fazla vuruş (math.huge = sınırsız)
 	VolleyHits: { [number]: number }?, -- atışın ortak sayacı: boss Uid -> vuruş
 }
@@ -94,6 +95,7 @@ local function blank(): Projectile
 		BounceCount = 0,
 		Lifetime = math.huge,
 		NoHit = false,
+		OnlyTargetUid = 0,
 		BossHitLimit = math.huge,
 		VolleyHits = nil,
 	}
@@ -155,6 +157,7 @@ function ProjectileSystem.Spawn(
 	p.BounceCount = 0
 	p.Lifetime = if spec.Lifetime and spec.Lifetime > 0 then spec.Lifetime else math.huge
 	p.NoHit = spec.NoHit == true
+	p.OnlyTargetUid = spec.OnlyTargetUid or 0
 	p.BossHitLimit = spec.BossHitLimit or math.huge
 	p.VolleyHits = spec.VolleyHits
 
@@ -257,7 +260,7 @@ function ProjectileSystem.Step(
 		local hits = 0
 		for k = 1, n do
 			local mob = candidates[k]
-			if mob.Alive and not alreadyHit(p, mob.Uid) then
+			if mob.Alive and (p.OnlyTargetUid == 0 or mob.Uid == p.OnlyTargetUid) and not alreadyHit(p, mob.Uid) then
 				local mx, mz = mob.Position.X - x0, mob.Position.Z - z0
 				local t = math.clamp(mx * p.DirX + mz * p.DirZ, 0, travel)
 				local cx, cz = mx - p.DirX * t, mz - p.DirZ * t

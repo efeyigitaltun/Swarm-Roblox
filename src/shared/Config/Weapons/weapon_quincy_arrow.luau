@@ -1,6 +1,7 @@
 --!strict
 -- Quincy Arrow (Epic, Ekin): bosslara burst için tek hedefli yüksek hasar. Cooldown sn'de bir Range içindeki
--- en yüksek canlı düşmana (boss varsa her zaman boss) hızlı bir ok atar. Ok delmez, sekmez.
+-- en yüksek canlı düşmana (boss varsa her zaman boss) hızlı bir ok atar. Ok yoldaki
+-- diğer moblardan geçer, sadece hedefine vurur; sekmez.
 -- ProjectileCount statı aynı hedefe ek ok ekler. Evrimi sonra belirlenecek.
 -- Denge (tek hedef DPS, Sv1-5): ~36, 50, 67, 93, 130.
 local Types = require(script.Parent.Parent.Parent.Types)
