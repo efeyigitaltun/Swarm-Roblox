@@ -7,6 +7,11 @@ local settings: Types.SwarmSettings = {
 	MaxMobs = 150,
 	SpawnRadiusMin = 45,
 	SpawnRadiusMax = 60,
+	-- Hiçbir oyuncunun bu kadar (stud) yakınında mob doğmaz; co-op'ta herkese bakılır. Oyuncu duvar dibinde
+	-- ya da köşedeyken halka noktası alana kırpılıp dibine düşmesin diye.
+	SpawnSafeDistance = 35,
+	-- Dalga mobu doğduktan sonra bu kadar sn temas hasarı vermez.
+	SpawnContactGrace = 1,
 	DespawnDistance = 110,
 	ContactRange = 1.5,
 	ContactDamageInterval = 1,
