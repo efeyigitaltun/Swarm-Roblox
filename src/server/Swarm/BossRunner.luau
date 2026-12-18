@@ -173,6 +173,17 @@ local function showAction(boss: Types.Mob, attackId: string)
 	ReplicatedStorage:SetAttribute("BossAction", `{boss.Uid}:{boss.State.VisualPhase or 1}:{attackId}:{actionSeq}`)
 end
 
+-- Bekleyen faz görünümü sadece fazın giriş saldırısı (dönüşüm) bitince açılır; faz eşiği başka bir
+-- saldırının ortasında geçilirse o saldırının bitişi görünümü değiştirmez.
+local function finishVisualPhase(boss: Types.Mob, finished: Types.BossAttack)
+	local state = boss.State
+	if state.NextVisualPhase and state.TransformStarted and finished.Id == state.NextVisualAttack then
+		state.VisualPhase, state.NextVisualPhase, state.NextVisualAttack = state.NextVisualPhase, nil, nil
+		state.TransformStarted = nil
+		showAction(boss, "")
+	end
+end
+
 local function setRegenState(state: { [string]: any }, value: string)
 	if state.RegenShown ~= value then
 		state.RegenShown = value
@@ -311,6 +322,7 @@ function BossRunner.Tick(
 		if entered.EnterAttack then
 			state.Forced = attacksOf[config][entered.EnterAttack]
 			state.NextVisualPhase = phaseIndex
+			state.NextVisualAttack = entered.EnterAttack
 		else
 			state.VisualPhase = phaseIndex
 			showAction(boss, "")
@@ -385,6 +397,7 @@ function BossRunner.Tick(
 		local target: Player? = state.Target
 		if target == nil or target.Parent == nil then
 			state.Pending, state.Target = nil, nil
+			finishVisualPhase(boss, pending)
 			return
 		end
 		if pending.DashSpeed then
@@ -415,10 +428,7 @@ function BossRunner.Tick(
 			return
 		end
 		state.Pending, state.Target, state.HitsLeft = nil, nil, nil
-		if state.NextVisualPhase then
-			state.VisualPhase, state.NextVisualPhase = state.NextVisualPhase, nil
-			showAction(boss, "")
-		end
+		finishVisualPhase(boss, pending)
 		if pending.Recovery then
 			state.RecoverUntil = now + pending.Recovery -- toparlanma: bu süre yeni saldırı başlamaz
 		end
@@ -429,6 +439,8 @@ function BossRunner.Tick(
 	local forced: Types.BossAttack? = state.Forced
 	if forced and target then
 		state.Forced = nil
+		-- Faz görünümü bu (zorunlu giriş) saldırısı bitince açılır; araya giren eski saldırı sayılmaz.
+		state.TransformStarted = state.NextVisualPhase ~= nil
 		startAttack(boss, forced, target, definition, ctx, now)
 		return
 	end
