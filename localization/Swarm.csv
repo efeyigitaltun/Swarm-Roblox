@@ -393,6 +393,10 @@ Weapon.BlossomRing.Desc,Two rings of petal blades spin in opposite directions ar
 Weapon.BlossomRing.Name,Blossom Ring,,,Çiçek Halkası
 Weapon.DesertStorm.Desc,"Three huge tornadoes circle around you forever, hitting and heavily slowing enemies.",,,"Üç dev hortum etrafında hiç durmadan döner, düşmanlara vurup onları çok yavaşlatır."
 Weapon.DesertStorm.Name,Desert Storm,,,Çöl Fırtınası
+Weapon.EchoArrow.Desc,"A mighty arrow for the toughest enemy, bosses first. Moments later an echo strikes the target again for half the damage.",,,"En dayanıklı düşmana, önce bosslara, güçlü bir ok atar. Kısa süre sonra bir yankı hedefe hasarın yarısıyla tekrar vurur."
+Weapon.EchoArrow.Name,Echo Arrow,,,Yankı Oku
+Weapon.Eruption.Desc,"Lava balls explode on impact, leave burning lava and scatter shards that explode around them.",,,"Lav topları çarpınca patlar, yanan lav bırakır ve çevrede patlayan parçalar saçar."
+Weapon.Eruption.Name,Eruption,,,Lav Patlaması
 Weapon.IceAge.Desc,Leaves an ice trail behind you and throws three icicles ahead that pierce enemies.,,,Arkanda buz izi bırakır ve önüne düşmanları delip geçen üç buz sarkıtı fırlatır.
 Weapon.IceAge.Name,Ice Age,,,Buz Çağı
 Weapon.IceWalker.Desc,Leaves a trail of ice behind you that damages and slows enemies.,,,Arkanda düşmanlara hasar veren ve onları yavaşlatan bir buz izi bırakır.

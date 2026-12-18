@@ -96,6 +96,8 @@ export type WeaponLevel = {
 	VolleyInterval: number?, -- ikinci saldırının (ör. Ice Age sarkıtları) aralığı (sn)
 	VolleyDamage: number?, -- ikinci saldırının hasarı
 	Spread: number?, -- yelpaze atışında iki mermi arası açı (derece)
+	SplitCount: number?, -- patlayınca saçılan parça sayısı (Eruption)
+	SplitArea: number?, -- parçanın patlama yarıçapı (stud)
 }
 
 export type WeaponConfig = {
@@ -877,6 +879,7 @@ export type ProjectileSpec = {
 	Lifetime: number?, -- saniye; dolunca mermi biter (yoksa sadece menzil bitirir)
 	NoHit: boolean?, -- true: mobla çarpışmaz, sadece görsel uçar (hasarı silah kendisi verir; Lava Staff topu)
 	OnlyTargetUid: number?, -- varsa mermi sadece bu Uid'li moba çarpar, diğerlerinin içinden geçer (Quincy Arrow)
+	OnHit: ((mob: Mob) -> ())?, -- vuruştan (hasardan) sonra çağrılır (Echo Arrow yankısı)
 }
 
 -- Mobun oyuncuya attığı mermi (EnemyProjectiles). Yarıçapı içine giren ilk oyuncuya hasar verip biter.

@@ -73,7 +73,7 @@ local config: Types.WeaponConfig = {
 			Duration = 1.5,
 		},
 	},
-	EvolvesInto = nil,
+	EvolvesInto = "weapon_eruption",
 }
 
 return config

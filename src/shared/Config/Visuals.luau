@@ -17,6 +17,8 @@ local visuals: Types.VisualSettings = {
 		"BossFist", -- Upper Moon Warrior yumruk yağmuru mermisi (~4 stud çap)
 		"QuincyArrow", -- Quincy Arrow oku
 		"LavaBall", -- Lava Staff lav topu (hedef noktaya uçar, orada patlar)
+		"EchoArrow", -- Echo Arrow oku
+		"LavaShard", -- Eruption lav parçası (küçük top)
 	},
 	Effects = {
 		"SpiritPulse", -- silah kaldırıldı; sıra kaymasın diye ad listede kalıyor
@@ -37,6 +39,7 @@ local visuals: Types.VisualSettings = {
 		"BloodNova", -- Supernova patlaması (Radius = patlama alanı)
 		"LavaBurst", -- Lava Staff topunun patlaması (Radius = patlama alanı)
 		"LavaPool", -- Lava Staff yanan lav birikintisi (Radius = birikinti alanı)
+		"ArrowEcho", -- Echo Arrow yankı vuruşu (Position = hedef)
 	},
 }
 
