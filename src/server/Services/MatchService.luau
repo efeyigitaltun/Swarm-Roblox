@@ -40,6 +40,7 @@ local Chests = require(ReplicatedStorage.Shared.Progression.Chests)
 local Difficulty = require(ReplicatedStorage.Shared.Progression.Difficulty)
 local Maps = require(ReplicatedStorage.Shared.Progression.Maps)
 local Onboarding = require(ReplicatedStorage.Shared.Progression.Onboarding)
+local Tree = require(ReplicatedStorage.Shared.Progression.PassiveTree)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local Types = require(ReplicatedStorage.Shared.Types)
 local Analytics = require(ServerScriptService.Server.Core.Analytics)
@@ -627,6 +628,22 @@ type RunResult = "Victory" | "Defeat" | "Complete" | "Escaped" | "Fallen"
 -- miktarlar (Gold, Chests puanı); multiplier: Endless Night çarpanı (normal run'da 1).
 -- endRun'da StopRun'dan önce okunan GoldGain (oyuncu başına), grantRewards tüketir.
 local goldGainAtEnd: { [Player]: number } = {}
+-- Bu sunucuda Roblox arkadaşı da olan oyuncular (pasif ağaç "Arkadaş Bonusu"; katılınca bir kez bakılır).
+local friendInRun: { [Player]: boolean } = {}
+
+local function checkFriends(player: Player)
+	for _, other in Players:GetPlayers() do
+		if other ~= player and not (friendInRun[player] and friendInRun[other]) then
+			local ok, friends = pcall(function()
+				return player:IsFriendsWith(other.UserId)
+			end)
+			if ok and friends and player.Parent and other.Parent then
+				friendInRun[player] = true
+				friendInRun[other] = true
+			end
+		end
+	end
+end
 
 local function grantRewards(
 	player: Player,
@@ -643,8 +660,18 @@ local function grantRewards(
 	-- Run bitince kart statları silinir; endRun bonusu StopRun'dan önce saklar.
 	local goldGain = math.max(goldGainAtEnd[player] or SwarmService.Context.GetStats(player).GoldGain or 0, 0)
 	goldGainAtEnd[player] = nil
-	local gold = math.floor((rewards.Gold or 0) * multiplier * difficulty.Gold * (1 + passBonus) * (1 + goldGain) + 0.5)
+	local data = DataService:GetData(player)
+	local treeNodes: { string } = if data then data.TreeNodes else {}
+	-- Pasif ağaç "Arkadaş Bonusu": run'da Roblox arkadaşı varsa run altınına oran.
+	local friendBonus = if friendInRun[player] then Tree.Perk(treeNodes, "FriendGoldBonus") else 0
+	local gold = math.floor(
+		(rewards.Gold or 0) * multiplier * difficulty.Gold * (1 + passBonus) * (1 + goldGain) * (1 + friendBonus) + 0.5
+	)
 	local chestCount = Chests.Count((rewards.Chests or 0) * multiplier, difficulty.Chests)
+	-- Pasif ağaç "Ganimet": run sonunda +1 chest ihtimali.
+	if chestRandom:NextNumber() < Tree.Perk(treeNodes, "BonusChestChance") then
+		chestCount += 1
+	end
 	local chests: { [string]: number } = {}
 	for _ = 1, chestCount do
 		local id = Chests.Roll(chestRandom)
@@ -656,7 +683,6 @@ local function grantRewards(
 		chests[id] = (chests[id] or 0) + 1
 		chestCount += 1
 	end
-	local data = DataService:GetData(player)
 	-- Yeni oyuncu rehberinin ilk run'ı: ne olursa olsun en az 1 chest, sonra "chest aç" adımı.
 	local firstRun = data ~= nil and data.TutorialStep <= Onboarding.Steps.Run
 	if firstRun and chestCount == 0 then
@@ -1147,6 +1173,7 @@ local function activate()
 	Players.CharacterAutoLoads = false
 	for _, player in Players:GetPlayers() do
 		task.spawn(admit, player)
+		task.spawn(checkFriends, player)
 	end
 	onPlayersChanged()
 end
@@ -1387,6 +1414,11 @@ function MatchService:Start()
 		Analytics.OnboardingStep(player, data, Analytics.Onboarding.Joined)
 	end)
 	Players.PlayerAdded:Connect(onPlayersChanged)
+	Players.PlayerAdded:Connect(function(player)
+		if active then
+			checkFriends(player)
+		end
+	end)
 	-- Run sürerken (yeniden) katılan oyuncunun karakteri otomatik yüklenmez: elle yükle.
 	Players.PlayerAdded:Connect(function(player)
 		if not active then
@@ -1423,6 +1455,7 @@ function MatchService:Start()
 		reviving[player] = nil
 		recovering[player] = nil
 		runFunnelStep[player] = nil
+		friendInRun[player] = nil
 		task.defer(onPlayersChanged)
 		task.defer(checkDefeat)
 	end)

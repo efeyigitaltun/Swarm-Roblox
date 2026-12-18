@@ -14,6 +14,8 @@ local DEFINITIONS: { [string]: "RemoteEvent" | "UnreliableRemoteEvent" } = {
 	OrbEvents = "RemoteEvent", -- XP orb'u doğumu / toplanması (sadece görsel)
 	CardOffer = "RemoteEvent", -- sunucu -> istemci: seçilecek kartlar (nil = ekranı kapat)
 	CardPick = "RemoteEvent", -- istemci -> sunucu: seçilen kartın sırası (1..CardOptions), başka değer yok
+	-- istemci -> sunucu: kart ekranı hakkı ("Reroll" | "Skip") | ("Banish", kartın sırası); haklar pasif ağaçtan
+	CardAction = "RemoteEvent",
 	PartyRequest = "RemoteEvent", -- istemci -> sunucu: (eylem adı, hedef UserId?) parti isteği
 	PartyState = "RemoteEvent", -- sunucu -> istemci: parti üyeleri, lider, bekleyen davetler
 	RunEnded = "RemoteEvent", -- sunucu -> istemci: run sonu özeti (Types.RunSummary)
@@ -84,6 +86,7 @@ return {
 	OrbEvents = get("OrbEvents") :: RemoteEvent,
 	CardOffer = get("CardOffer") :: RemoteEvent,
 	CardPick = get("CardPick") :: RemoteEvent,
+	CardAction = get("CardAction") :: RemoteEvent,
 	PartyRequest = get("PartyRequest") :: RemoteEvent,
 	PartyState = get("PartyState") :: RemoteEvent,
 	RunEnded = get("RunEnded") :: RemoteEvent,

@@ -6,6 +6,8 @@
 --     (WeaponIcon, SlotLevelLabel), SoulAbilitiesFrame > SkillButton (CooldownLabel, CooldownOverlay)
 --   HudGui sadece run sunucusunda görünür (ReplicatedStorage "ServerRole" niteliği).
 --   CardPickGui > CardPickFrame, TitleLabel, TimerLabel, Card1Button.. (NameLabel, KindLabel, DescLabel)
+--     isteğe bağlı: RerollButton, SkipButton, BanishButton (pasif ağaçtan gelen run başına haklar; şablonda
+--     yoksa CardPickFrame'in altına yer tutucu düğme konur, hakkı olmayana gizli)
 --   NoticeGui > NoticeLabel (Remotes.Notice ile gelen "UI.Notice.*" metni birkaç saniye görünür)
 --   GoldGui > GoldLabel (lobide profildeki altın, run'da bu run'da toplanan altın; sağ üst)
 -- Sunucuya sadece istek gider: "kaçıncı kartı seçtim". Değer göndermez.
@@ -52,6 +54,13 @@ local goldLabel: TextLabel
 local noticeToken = 0
 local offerOpen = false
 local picked = false
+local actionButtons: { [string]: GuiButton } = {}
+local cardCharges: Types.CardCharges = { Rerolls = 0, Skips = 0, Banishes = 0 }
+local currentOffer: { Types.CardOption }? = nil
+local banishMode = false -- Sürgün'e basıldı: sıradaki kart tıklaması sürgün eder
+local timerToken = 0
+local ACTIONS = { "Reroll", "Skip", "Banish" }
+local ACTION_CHARGE: { [string]: string } = { Reroll = "Rerolls", Skip = "Skips", Banish = "Banishes" }
 
 local make, label = UiBuild.make, UiBuild.label
 
@@ -129,7 +138,7 @@ local function placeholderCardPick(gui: ScreenGui)
 		BorderSizePixel = 0,
 	}, gui) :: Frame
 	make("UICorner", { CornerRadius = UDim.new(0, 12) }, frame)
-	make("UISizeConstraint", { MaxSize = Vector2.new(760, 340) }, frame)
+	make("UISizeConstraint", { MaxSize = Vector2.new(760, 380) }, frame)
 	label("TitleLabel", frame, {
 		Position = UDim2.fromScale(0.05, 0.03),
 		Size = UDim2.fromScale(0.7, 0.12),
@@ -142,8 +151,8 @@ local function placeholderCardPick(gui: ScreenGui)
 	})
 	local cards = make("Frame", {
 		Name = "CardsFrame",
-		Position = UDim2.fromScale(0.03, 0.2),
-		Size = UDim2.fromScale(0.94, 0.75),
+		Position = UDim2.fromScale(0.03, 0.18),
+		Size = UDim2.fromScale(0.94, 0.68),
 		BackgroundTransparency = 1,
 	}, frame)
 	make("UIListLayout", {
@@ -458,6 +467,69 @@ local function bindRunHud(hud: ScreenGui)
 	end
 end
 
+local function setButtonText(button: GuiButton, text: string)
+	if button:IsA("TextButton") then
+		button.Text = text
+	else
+		local textLabel = button:FindFirstChildWhichIsA("TextLabel", true)
+		if textLabel then
+			textLabel.Text = text
+		end
+	end
+end
+
+-- Kart ekranı hakları: kalan hakkı olan düğme görünür ("Yenile (2)").
+local function updateActions()
+	for _, action in ACTIONS do
+		local button = actionButtons[action]
+		local left = (cardCharges :: any)[ACTION_CHARGE[action]] or 0
+		if button then
+			button.Visible = offerOpen and not picked and left > 0
+			local text = if action == "Banish" and banishMode
+				then Text.Get("UI.CardPick.BanishPick")
+				else Text.Format(`UI.CardPick.{action}`, left)
+			setButtonText(button, text)
+		end
+	end
+end
+
+local function bindCardActions()
+	local frame = UiBuild.get(pickGui, "CardPickFrame") :: GuiObject
+	for i, action in ACTIONS do
+		local found = UiBuild.find(pickGui, `{action}Button`)
+		local button: GuiButton
+		if found and found:IsA("GuiButton") then
+			button = found
+		else
+			button = UiBuild.button(`{action}Button`, frame, "", {
+				AnchorPoint = Vector2.new(0.5, 1),
+				Position = UDim2.new(0.5 + (i - 2) * 0.25, 0, 0.97, 0),
+				Size = UDim2.fromScale(0.22, 0.09),
+				Visible = false,
+			})
+		end
+		actionButtons[action] = button
+		button.Activated:Connect(function()
+			local left = (cardCharges :: any)[ACTION_CHARGE[action]] or 0
+			if not offerOpen or picked or left <= 0 then
+				return
+			end
+			if action == "Banish" then
+				banishMode = not banishMode
+			elseif action == "Skip" then
+				picked = true
+				banishMode = false
+				fadeCards(0)
+				Remotes.CardAction:FireServer("Skip")
+			else
+				banishMode = false
+				Remotes.CardAction:FireServer("Reroll")
+			end
+			updateActions()
+		end)
+	end
+end
+
 local function bind()
 	hudGui = UiBuild.screen("HudGui", HUD_SPEC, placeholderHud)
 	hideUnused(hudGui)
@@ -478,14 +550,25 @@ local function bind()
 	for i = 1, Config.Progression.CardOptions do
 		local button = UiBuild.get(pickGui, `Card{i}Button`) :: GuiButton
 		button.Activated:Connect(function()
-			if offerOpen and not picked then
-				picked = true
-				fadeCards(i)
-				Remotes.CardPick:FireServer(i)
+			if not offerOpen or picked then
+				return
 			end
+			if banishMode then
+				-- Sadece yeni silah ve pasif kart sürgün edilebilir (sunucu da kontrol eder).
+				local option = currentOffer and currentOffer[i]
+				if option and (option.Kind == "NewWeapon" or option.Kind == "Passive") then
+					banishMode = false
+					Remotes.CardAction:FireServer("Banish", i)
+				end
+				return
+			end
+			picked = true
+			fadeCards(i)
+			Remotes.CardPick:FireServer(i)
 		end)
 		cardButtons[i] = button
 	end
+	bindCardActions()
 
 	noticeGui = UiBuild.screen("NoticeGui", NOTICE_SPEC, placeholderNotice, { DisplayOrder = 10 })
 	noticeLabel = UiBuild.get(noticeGui, "NoticeLabel")
@@ -593,8 +676,6 @@ local function describe(option: Types.CardOption): (string, string, string)
 		Text.Get(weapon.DescriptionKey)
 end
 
-local currentOffer: { Types.CardOption }? = nil
-
 -- Kart yazıları (dil değişince de yeniden yazılır).
 local function writeCards(offer: { Types.CardOption })
 	for i, button in cardButtons do
@@ -608,14 +689,17 @@ local function writeCards(offer: { Types.CardOption })
 	end
 end
 
-local function showOffer(offer: { Types.CardOption }?)
+local function showOffer(offer: { Types.CardOption }?, charges: Types.CardCharges?)
 	currentOffer = offer
+	banishMode = false
 	if offer == nil or #offer == 0 then
 		offerOpen = false
 		pickGui.Enabled = false
 		updateWaiting()
+		updateActions()
 		return
 	end
+	cardCharges = charges or { Rerolls = 0, Skips = 0, Banishes = 0 }
 	offerOpen, picked = true, false
 	fadeCards(nil)
 	for i, button in cardButtons do
@@ -655,10 +739,13 @@ local function showOffer(offer: { Types.CardOption }?)
 	writeCards(offer)
 	pickGui.Enabled = true
 	updateWaiting()
+	updateActions()
 
-	-- Geri sayım: saniyede bir güncelle (her kare değil).
+	-- Geri sayım: saniyede bir güncelle (her kare değil). Yenilenen teklif eski döngüyü bitirir.
+	timerToken += 1
+	local token = timerToken
 	task.spawn(function()
-		while pickGui.Enabled do
+		while pickGui.Enabled and token == timerToken do
 			local remaining = (runState:GetAttribute("PickDeadline") or 0) - workspace:GetServerTimeNow()
 			timerLabel.Text = Text.Format("UI.CardPick.Timer", math.max(math.ceil(remaining), 0))
 			task.wait(0.25)
@@ -709,11 +796,19 @@ function UIController:Init()
 	end
 	runState:GetAttributeChangedSignal("Paused"):Connect(updateWaiting)
 	runState:GetAttributeChangedSignal("PickWaiting"):Connect(updateWaiting)
-	Remotes.CardOffer.OnClientEvent:Connect(function(offer: any)
+	Remotes.CardOffer.OnClientEvent:Connect(function(offer: any, _timeout: any, charges: any)
 		if offer ~= nil and type(offer) ~= "table" then
 			return
 		end
-		showOffer(offer)
+		local left: Types.CardCharges? = nil
+		if type(charges) == "table" then
+			left = {
+				Rerolls = tonumber(charges.Rerolls) or 0,
+				Skips = tonumber(charges.Skips) or 0,
+				Banishes = tonumber(charges.Banishes) or 0,
+			}
+		end
+		showOffer(offer, left)
 	end)
 	for _, attribute in { "ServerRole", "RunWaiting", "RunExpected" } do
 		ReplicatedStorage:GetAttributeChangedSignal(attribute):Connect(updateRole)
@@ -729,6 +824,7 @@ function UIController:Init()
 		updateGold()
 		updateRole()
 		updateWaiting()
+		updateActions()
 		local offer = currentOffer
 		if offer and pickGui.Enabled then
 			writeCards(offer)
