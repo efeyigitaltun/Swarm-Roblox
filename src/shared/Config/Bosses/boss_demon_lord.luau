@@ -34,7 +34,7 @@ local config: Types.BossConfig = {
 		-- Oyuncuların altında halkalar (Range = kullanma mesafesi; halka yarıçapı Width).
 		{ Id = "blood_spikes", Cooldown = 4.1, Damage = 33, Range = 60, Telegraph = 1.0, Width = 6, Count = 3 },
 		{ Id = "blood_spikes_p2", Cooldown = 4.1, Damage = 33, Range = 60, Telegraph = 1.0, Width = 6, Count = 5 },
-		-- Yere vurur: 18 yarıçaplı halkadakilere 25 hasar + 0,8 sn sersemletme, sonra 6 Tiny + 1 Bloated Spider çağırır.
+		-- Yere vurur: 18 yarıçaplı halkadakilere 25 hasar + 0,8 sn sersemletme, sonra 15 Tiny + 3 Bloated Spider çağırır.
 		{
 			Id = "summon",
 			Cooldown = 9.75,
@@ -88,10 +88,17 @@ local config: Types.BossConfig = {
 			Attacks = { "summon", "tentacles", "blood_dash", "blood_spikes_p2", "blood_wave" },
 		},
 	},
-	-- Hard ve Insane: diken halkaları 1. fazda 4, 2. fazda 6.
+	-- Hard ve Insane: diken halkaları 1. fazda 4, 2. fazda 6; taban can Hard'da 2, Insane'de 2.5 katı (Ekin: Hard'da 3 kişiyle 12 sn'de
+	-- düşüyordu).
 	DifficultyOverrides = {
-		Hard = { Attacks = { blood_spikes = { Count = 4 }, blood_spikes_p2 = { Count = 6 } } },
-		Insane = { Attacks = { blood_spikes = { Count = 4 }, blood_spikes_p2 = { Count = 6 } } },
+		Hard = {
+			HealthMultiplier = 2,
+			Attacks = { blood_spikes = { Count = 4 }, blood_spikes_p2 = { Count = 6 } },
+		},
+		Insane = {
+			HealthMultiplier = 2.5,
+			Attacks = { blood_spikes = { Count = 4 }, blood_spikes_p2 = { Count = 6 } },
+		},
 	},
 }
 

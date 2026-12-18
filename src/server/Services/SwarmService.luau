@@ -723,7 +723,9 @@ local function spawnBoss(bossId: string): boolean
 	end
 	local anchor = runPlayers[random:NextInteger(1, #runPlayers)]
 	local config = BOSSES[bossId]
-	local health = config.MaxHealth * SCALING.BossHealth[playerCount()] * difficultyBossHealth * endlessHealth
+	local override = config.DifficultyOverrides and config.DifficultyOverrides[difficultyId]
+	local baseHealth = config.MaxHealth * (override and override.HealthMultiplier or 1)
+	local health = baseHealth * SCALING.BossHealth[playerCount()] * difficultyBossHealth * endlessHealth
 	local boss = pool:Spawn(bossId, bossSpawn or spawnPosition(playerPositions[anchor]), health, runTime)
 	if boss == nil then
 		return false

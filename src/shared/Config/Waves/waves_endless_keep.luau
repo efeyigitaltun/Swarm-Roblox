@@ -50,7 +50,7 @@ local config: Types.WaveSetConfig = {
 		{
 			StartTime = 27,
 			EndTime = 126,
-			SpawnsPerSecond = 0.4,
+			SpawnsPerSecond = 0.3, -- Ekin: Cannon Demon %25 seyrek (0.4)
 			MaxAlive = 4,
 			Mobs = { { MobId = "mob_cannon_demon", Weight = 1 } },
 		},
@@ -96,7 +96,7 @@ local config: Types.WaveSetConfig = {
 		{
 			StartTime = 126,
 			EndTime = 171,
-			SpawnsPerSecond = 0.5,
+			SpawnsPerSecond = 0.38, -- Ekin: Cannon Demon %25 seyrek (0.5)
 			MaxAlive = 5,
 			Mobs = { { MobId = "mob_cannon_demon", Weight = 1 } },
 		},
@@ -104,7 +104,7 @@ local config: Types.WaveSetConfig = {
 		{
 			StartTime = 153,
 			EndTime = 159,
-			SpawnsPerSecond = 1.3,
+			SpawnsPerSecond = 1, -- Ekin: Cannon Demon %25 seyrek (1.3)
 			MaxAlive = 4,
 			Mobs = { { MobId = "mob_cannon_demon", Weight = 1 } },
 		},
@@ -123,7 +123,7 @@ local config: Types.WaveSetConfig = {
 		{
 			StartTime = 180,
 			EndTime = 216,
-			SpawnsPerSecond = 0.7,
+			SpawnsPerSecond = 0.5, -- Ekin: Cannon Demon %25 seyrek (0.7)
 			MaxAlive = 6,
 			Mobs = { { MobId = "mob_cannon_demon", Weight = 1 } },
 		},
@@ -131,7 +131,7 @@ local config: Types.WaveSetConfig = {
 		{
 			StartTime = 216,
 			EndTime = 270,
-			SpawnsPerSecond = 1.3,
+			SpawnsPerSecond = 1, -- Ekin: Cannon Demon %25 seyrek (1.3)
 			MaxAlive = 10,
 			Mobs = { { MobId = "mob_cannon_demon", Weight = 1 } },
 		},
@@ -178,7 +178,7 @@ local config: Types.WaveSetConfig = {
 		{
 			StartTime = 270,
 			EndTime = 351,
-			SpawnsPerSecond = 2,
+			SpawnsPerSecond = 1.5, -- Ekin: Cannon Demon %25 seyrek (2)
 			MaxAlive = 15,
 			Mobs = { { MobId = "mob_cannon_demon", Weight = 1 } },
 		},

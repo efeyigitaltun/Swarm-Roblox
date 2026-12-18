@@ -258,6 +258,7 @@ export type BossAttackPatch = {
 export type BossDifficultyOverride = {
 	Attacks: { [string]: BossAttackPatch }?, -- saldırı ID'si -> değişen alanlar
 	Phases: { BossPhase }?, -- verilirse fazların tamamı bu listeyle değişir
+	HealthMultiplier: number?, -- bu zorlukta bossun taban canı bununla çarpılır (Difficulty.BossHealth'e ek)
 }
 
 export type BossRegen = {
