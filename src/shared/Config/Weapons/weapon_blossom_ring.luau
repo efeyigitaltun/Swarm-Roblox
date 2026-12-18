@@ -26,7 +26,7 @@ local config: Types.WeaponConfig = {
 			HitInterval = 0.5,
 			OrbitRadius = 10.5,
 			SecondOrbitRadius = 5.5,
-			OrbitSpeed = 0.7,
+			OrbitSpeed = 0.8,
 		},
 	},
 }

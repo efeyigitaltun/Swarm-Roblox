@@ -25,7 +25,7 @@ local config: Types.WeaponConfig = {
 			Area = 2,
 			HitInterval = 0.5,
 			OrbitRadius = 6,
-			OrbitSpeed = 0.5,
+			OrbitSpeed = 0.6,
 		},
 		{
 			Damage = 8.1,
@@ -35,7 +35,7 @@ local config: Types.WeaponConfig = {
 			Area = 2,
 			HitInterval = 0.5,
 			OrbitRadius = 6,
-			OrbitSpeed = 0.5,
+			OrbitSpeed = 0.6,
 		},
 		{
 			Damage = 11,
@@ -45,7 +45,7 @@ local config: Types.WeaponConfig = {
 			Area = 2,
 			HitInterval = 0.5,
 			OrbitRadius = 6.5,
-			OrbitSpeed = 0.5,
+			OrbitSpeed = 0.6,
 		},
 		{
 			Damage = 12.1,
@@ -55,7 +55,7 @@ local config: Types.WeaponConfig = {
 			Area = 2,
 			HitInterval = 0.5,
 			OrbitRadius = 6.5,
-			OrbitSpeed = 0.7,
+			OrbitSpeed = 0.8,
 		},
 		{
 			Damage = 15.1,
@@ -65,7 +65,7 @@ local config: Types.WeaponConfig = {
 			Area = 2,
 			HitInterval = 0.5,
 			OrbitRadius = 7.5,
-			OrbitSpeed = 0.7,
+			OrbitSpeed = 0.8,
 		},
 	},
 	EvolvesInto = "weapon_blossom_ring",
