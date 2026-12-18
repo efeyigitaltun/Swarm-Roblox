@@ -28,7 +28,7 @@ local config: Types.WeaponConfig = {
 			OrbitSpeed = 0.5,
 		},
 		{
-			Damage = 8,
+			Damage = 8.1,
 			Cooldown = 0.1,
 			Projectiles = 4,
 			Range = 0,
