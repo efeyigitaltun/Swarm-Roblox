@@ -18,7 +18,7 @@ local config: Types.WeaponConfig = {
 	MaxLevel = 1,
 	Levels = {
 		{
-			Damage = 32,
+			Damage = 36.8,
 			Cooldown = 0.1, -- bulut güncelleme aralığı; asıl saldırı hızı StrikeInterval
 			Projectiles = 4, -- bulut sayısı
 			Range = 9, -- bulut hedefin bu kadar yakınına gelince çakar

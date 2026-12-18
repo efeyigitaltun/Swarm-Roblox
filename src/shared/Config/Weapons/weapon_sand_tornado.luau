@@ -18,7 +18,7 @@ local config: Types.WeaponConfig = {
 	-- Range bu silahta kullanılmaz.
 	Levels = {
 		{
-			Damage = 5,
+			Damage = 5.8,
 			Cooldown = 4,
 			Projectiles = 1,
 			Range = 0,
@@ -31,7 +31,7 @@ local config: Types.WeaponConfig = {
 			OrbitSpeed = 0.5,
 		},
 		{
-			Damage = 6,
+			Damage = 6.9,
 			Cooldown = 4,
 			Projectiles = 1,
 			Range = 0,
@@ -44,7 +44,7 @@ local config: Types.WeaponConfig = {
 			OrbitSpeed = 0.5,
 		},
 		{
-			Damage = 5,
+			Damage = 5.8,
 			Cooldown = 4,
 			Projectiles = 2,
 			Range = 0,
@@ -57,7 +57,7 @@ local config: Types.WeaponConfig = {
 			OrbitSpeed = 0.5,
 		},
 		{
-			Damage = 6,
+			Damage = 6.9,
 			Cooldown = 4,
 			Projectiles = 2,
 			Range = 0,
@@ -70,7 +70,7 @@ local config: Types.WeaponConfig = {
 			OrbitSpeed = 0.5,
 		},
 		{
-			Damage = 5,
+			Damage = 5.8,
 			Cooldown = 4,
 			Projectiles = 3,
 			Range = 0,
