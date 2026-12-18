@@ -73,12 +73,12 @@
 								<Z>0</Z>
 							</Vector3>
 							<Content name="MeshContent">
-								<uri>rbxassetid://100845751919379</uri>
+								<uri>rbxassetid://124239908575160</uri>
 							</Content>
 							<BinaryString name="PhysicsData"></BinaryString>
 							<token name="RenderFidelity">0</token>
 							<Content name="TextureContent">
-								<uri>rbxassetid://108072187103531</uri>
+								<uri>rbxassetid://135371447238136</uri>
 							</Content>
 							<int name="VertexCount">15225</int>
 							<SharedString name="AeroMeshData">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
@@ -1593,7 +1593,7 @@
 						<Item class="Animation" referent="RBXBA4D772085944E979C5DB678076A547B">
 							<Properties>
 								<Content name="AnimationContent">
-									<uri>rbxassetid://130783240440892</uri>
+									<uri>rbxassetid://128110825274142</uri>
 								</Content>
 								<BinaryString name="AttributesSerialize"></BinaryString>
 								<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
@@ -1609,7 +1609,7 @@
 						<Item class="Animation" referent="RBXC8E686B0307C45169B4FD69BA8256BBE">
 							<Properties>
 								<Content name="AnimationContent">
-									<uri>rbxassetid://130851148036855</uri>
+									<uri>rbxassetid://138949327708804</uri>
 								</Content>
 								<BinaryString name="AttributesSerialize"></BinaryString>
 								<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
@@ -1625,7 +1625,7 @@
 						<Item class="Animation" referent="RBX67ADB7D6FF58402EAA95F8496C9AE20D">
 							<Properties>
 								<Content name="AnimationContent">
-									<uri>rbxassetid://91972454570342</uri>
+									<uri>rbxassetid://92676102352318</uri>
 								</Content>
 								<BinaryString name="AttributesSerialize"></BinaryString>
 								<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
@@ -1641,7 +1641,7 @@
 						<Item class="Animation" referent="RBX2220A445872544A1BA4F70939C7448CA">
 							<Properties>
 								<Content name="AnimationContent">
-									<uri>rbxassetid://131646008121270</uri>
+									<uri>rbxassetid://117208533578670</uri>
 								</Content>
 								<BinaryString name="AttributesSerialize"></BinaryString>
 								<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
@@ -1657,7 +1657,7 @@
 						<Item class="Animation" referent="RBX534B7538444C4176B84F726F233CEDA6">
 							<Properties>
 								<Content name="AnimationContent">
-									<uri>rbxassetid://76917882855007</uri>
+									<uri>rbxassetid://112021174427278</uri>
 								</Content>
 								<BinaryString name="AttributesSerialize"></BinaryString>
 								<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
@@ -1673,7 +1673,7 @@
 						<Item class="Animation" referent="RBX79809EF951904976A669A454F9F83257">
 							<Properties>
 								<Content name="AnimationContent">
-									<uri>rbxassetid://112209454115085</uri>
+									<uri>rbxassetid://99340544967239</uri>
 								</Content>
 								<BinaryString name="AttributesSerialize"></BinaryString>
 								<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>

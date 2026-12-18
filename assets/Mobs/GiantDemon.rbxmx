@@ -73,12 +73,12 @@
 								<Z>0</Z>
 							</Vector3>
 							<Content name="MeshContent">
-								<uri>rbxassetid://133698492405304</uri>
+								<uri>rbxassetid://117918689300258</uri>
 							</Content>
 							<BinaryString name="PhysicsData"></BinaryString>
 							<token name="RenderFidelity">0</token>
 							<Content name="TextureContent">
-								<uri>rbxassetid://134768024017996</uri>
+								<uri>rbxassetid://83503223269502</uri>
 							</Content>
 							<int name="VertexCount">11864</int>
 							<SharedString name="AeroMeshData">yuZpQdnvvUBOTYh1jqZ2cA==</SharedString>
@@ -1453,7 +1453,7 @@
 						<Item class="Animation" referent="RBXD79C3401A54C44F5A4AC8D51FF536D50">
 							<Properties>
 								<Content name="AnimationContent">
-									<uri>rbxassetid://111606427987491</uri>
+									<uri>rbxassetid://109380397787076</uri>
 								</Content>
 								<BinaryString name="AttributesSerialize"></BinaryString>
 								<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
