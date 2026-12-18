@@ -201,7 +201,7 @@ local Security = require(script.Security) :: Types.SecuritySettings
 local Gacha = require(script.Gacha) :: Types.GachaSettings
 local Chests = require(script.Chests) :: Types.ChestSettings
 local Equipment = require(script.Equipment) :: Types.EquipmentSettings
-local PassiveTree = require(script.PassiveTree) :: Types.PassiveTreeSettings
+local PassiveTreeRaw = require(script.PassiveTree) :: Types.PassiveTreeConfig
 local Shop = require(script.Shop) :: Types.ShopSettings
 local Onboarding = require(script.Onboarding) :: Types.OnboardingSettings
 local EndlessNight = require(script.EndlessNight) :: Types.EndlessSettings
@@ -483,32 +483,114 @@ end
 if next(Items) == nil then
 	fail("Equipment", "chest'ten çıkacak en az bir item olmalı (Config/Items)")
 end
+-- Pasif ağaç: dallar düğümlere açılır (her kademe bir düğüm), konumlar yönden hesaplanır.
+local TREE_STEPS: { [string]: Vector2 } = {
+	Left = Vector2.new(-1, 0),
+	Right = Vector2.new(1, 0),
+	Up = Vector2.new(0, -1),
+	Down = Vector2.new(0, 1),
+	UpLeft = Vector2.new(-1, -1),
+	UpRight = Vector2.new(1, -1),
+	DownLeft = Vector2.new(-1, 1),
+	DownRight = Vector2.new(1, 1),
+}
+local treeNodes: { Types.PassiveTreeNode } = {}
 local treeSeen: { [string]: boolean } = {}
-local treeCells: { [string]: string } = {}
-for _, node in PassiveTree.Nodes do
-	if string.sub(node.Id, 1, 5) ~= "node_" or treeSeen[node.Id] then
-		fail(node.Id, `düğüm ID'si "node_" ile başlamalı ve tekil olmalı`)
+local treeCells: { [string]: string } = { ["0,0"] = "Yetenek Ağacı (orta)" }
+local branchNodes: { [string]: { Types.PassiveTreeNode } } = {}
+local function treeCost(branch: Types.PassiveTreeBranch, tier: number): number
+	local costs = branch.Costs
+	if costs then
+		return costs[tier] or costs[#costs]
 	end
-	for _, required in node.Requires do
-		if not treeSeen[required] then
-			fail(node.Id, `Requires "{required}" yok ya da listede bu düğümden sonra yazılmış`)
-		end
-	end
-	if node.Cost < 0 or node.Column < 0 or node.Row < 0 then
-		fail(node.Id, "Cost, Column ve Row negatif olamaz")
-	end
-	local cell = `{node.Column},{node.Row}`
-	if treeCells[cell] then
-		fail(node.Id, `{treeCells[cell]} ile aynı yerde (Column {node.Column}, Row {node.Row})`)
-	end
-	for stat in node.Stats or {} do
-		if (PlayerStats :: any)[stat] == nil then
-			fail(node.Id, `bilinmeyen stat "{stat}"`)
-		end
-	end
-	treeSeen[node.Id] = true
-	treeCells[cell] = node.Id
+	local raw = branch.BaseCost * branch.CostGrowth ^ (tier - 1)
+	local step = if raw >= 1000 then 50 else 10
+	return math.max(math.floor(raw / step + 0.5) * step, 0)
 end
+for _, branch in PassiveTreeRaw.Branches do
+	local key = branch.Key
+	if branchNodes[key] or string.find(key, "^[a-z0-9_]+$") == nil then
+		fail(`tree:{key}`, "dal Key'i tekil ve küçük harf/rakam/_ olmalı")
+	end
+	if TREE_STEPS[branch.Direction] == nil then
+		fail(`tree:{key}`, `bilinmeyen Direction "{branch.Direction}"`)
+	end
+	local step = TREE_STEPS[branch.Direction] :: Vector2
+	if branch.Tiers < 1 or branch.Tiers % 1 ~= 0 then
+		fail(`tree:{key}`, "Tiers 1 ya da daha büyük tam sayı olmalı")
+	end
+	if branch.Costs and #branch.Costs < branch.Tiers then
+		fail(`tree:{key}`, `Costs'ta {branch.Tiers} kademe için fiyat olmalı`)
+	end
+	for stat in branch.Stats or {} do
+		if (PlayerStats :: any)[stat] == nil then
+			fail(`tree:{key}`, `bilinmeyen stat "{stat}"`)
+		end
+	end
+	local origin = Vector2.zero
+	local parentId: string? = nil
+	if branch.From then
+		local parent = branchNodes[branch.From]
+		local fromNode = parent and parent[branch.FromTier or 1]
+		if fromNode == nil then
+			fail(`tree:{key}`, `From "{branch.From}" kademe {branch.FromTier or 1} yok ya da o dal listede sonra`)
+		end
+		local from = fromNode :: Types.PassiveTreeNode
+		origin = Vector2.new(from.Column, from.Row)
+		parentId = from.Id
+	end
+	local list: { Types.PassiveTreeNode } = {}
+	branchNodes[key] = list
+	for tier = 1, branch.Tiers do
+		local id = (branch.Ids and branch.Ids[tier]) or `node_{key}_{tier}`
+		local requires: { string } = {}
+		if tier > 1 then
+			table.insert(requires, list[tier - 1].Id)
+		elseif parentId then
+			table.insert(requires, parentId)
+		end
+		local position = origin + step * tier
+		local node: Types.PassiveTreeNode = {
+			Id = id,
+			NameKey = branch.NameKey,
+			Branch = key,
+			Tier = tier,
+			Number = tier + (branch.NumberOffset or 0),
+			Cost = treeCost(branch, tier),
+			Requires = requires,
+			Column = position.X,
+			Row = position.Y,
+			Stats = branch.Stats,
+			Perks = branch.Perks,
+			WeaponSlots = branch.WeaponSlots,
+			SoulSlots = branch.SoulSlots,
+		}
+		if string.sub(id, 1, 5) ~= "node_" or treeSeen[id] then
+			fail(id, `düğüm ID'si "node_" ile başlamalı ve tekil olmalı`)
+		end
+		if node.Cost < 0 then
+			fail(id, "Cost negatif olamaz")
+		end
+		local cell = `{node.Column},{node.Row}`
+		if treeCells[cell] then
+			fail(
+				id,
+				`{treeCells[cell]} ile aynı yerde (Column {node.Column}, Row {node.Row}); dalın yönünü ya da FromTier'ı değiştirin`
+			)
+		end
+		treeSeen[id] = true
+		treeCells[cell] = id
+		table.insert(list, node)
+		table.insert(treeNodes, node)
+	end
+end
+local PassiveTree: Types.PassiveTreeSettings = {
+	Branches = PassiveTreeRaw.Branches,
+	MaxSoulSlots = PassiveTreeRaw.MaxSoulSlots,
+	OfflineMaxHours = PassiveTreeRaw.OfflineMaxHours,
+	OfflineMinMinutes = PassiveTreeRaw.OfflineMinMinutes,
+	Nodes = treeNodes,
+}
 local shopKeys: { [string]: boolean } = {}
 local shopIds: { [number]: string } = {}
 for _, product in Shop.Products do

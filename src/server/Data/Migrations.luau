@@ -124,6 +124,13 @@ local Migrations: { [number]: Step } = {
 			end
 		end
 	end,
+	-- v14 -> v15: çevrimdışı altın için son çevrimiçi zamanı. Eski hesaplar 0 başlar (ilk girişte
+	-- geçmişe dönük altın verilmez, sadece bundan sonraki aralar sayılır).
+	[14] = function(profile)
+		if type(profile.LastOnline) ~= "number" then
+			profile.LastOnline = 0
+		end
+	end,
 }
 
 -- Profili yerinde günceller. steps/target sadece test içindir (varsayılan: gerçek adımlar ve

@@ -655,20 +655,60 @@ export type Item = {
 }
 
 -- Pasif ağaç (Config/PassiveTree).
+-- Stat dışı ağaç ödülleri (düğüm başına; toplam = açılmış düğümlerin toplamı).
+export type TreePerk =
+	"CardRerolls" -- run başına kart yenileme hakkı (kart ekranında "Yenile")
+	| "CardSkips" -- run başına kart atlama hakkı (kart almadan geçer)
+	| "CardBanishes" -- run başına kartı havuzdan çıkarma hakkı (o run boyunca bir daha çıkmaz)
+	| "BonusChestChance" -- run sonunda +1 chest ihtimali (0.05 = %5)
+	| "OfflineGoldPerHour" -- oyunda değilken saatte kazanılan altın (lobiye girince verilir)
+	| "DailyLoginGold" -- günlük giriş ödülüne eklenen altın
+	| "FriendGoldBonus" -- run'da Roblox arkadaşın varsa run altınına oran (0.05 = +%5)
+export type TreeDirection = "Left" | "Right" | "Up" | "Down" | "UpLeft" | "UpRight" | "DownLeft" | "DownRight"
+-- Bir dal: aynı ödülü veren art arda düğümler (Hasar I, Hasar II ...). Config/init dalları düğümlere açar.
+export type PassiveTreeBranch = {
+	Key: string, -- düğüm ID'leri "node_<Key>_<kademe>"; Key ve kademe yayınlandıktan sonra değişmez
+	NameKey: string, -- dalın adı; ekranda sonuna kademe numarası (I, II ...) eklenir
+	Tiers: number, -- kaç kademe
+	NumberOffset: number?, -- görünen numaraya eklenen (Silah Yuvası III'ten başlar: 2)
+	From: string?, -- hangi dalın Key'inden çıkar (nil = ortadaki Yetenek Ağacı); o dal listede önce yazılır
+	FromTier: number?, -- From dalının kaçıncı kademesinden çıkar (varsayılan 1)
+	Direction: TreeDirection, -- ekranda hangi yöne uzar (her kademe bir hücre)
+	BaseCost: number, -- 1. kademenin altın fiyatı
+	CostGrowth: number, -- her kademede fiyat çarpanı (1.2 = %20 pahalanır)
+	Costs: { number }?, -- kademe fiyatları elle (verilirse BaseCost/CostGrowth yerine)
+	Stats: StatBonuses?, -- kademe başına stat bonusu
+	Perks: { [TreePerk]: number }?, -- kademe başına stat dışı ödül
+	WeaponSlots: number?, -- kademe başına ek silah yuvası
+	SoulSlots: number?, -- kademe başına ek Soul slotu
+	Ids: { [number]: string }?, -- eski (yayınlanmış) düğüm ID'leri: kademe -> ID
+}
+-- Açılmış düğüm (Config/init üretir; dalın bir kademesi).
 export type PassiveTreeNode = {
 	Id: string, -- "node_xxx"; kayıtta bu tutulur, asla değişmez
 	NameKey: string,
+	Branch: string, -- dalın Key'i
+	Tier: number, -- daldaki kademe (1..)
+	Number: number, -- görünen numara (Tier + NumberOffset)
 	Cost: number, -- altın
 	Requires: { string }, -- önce açılması gereken düğümler (listede bundan önce)
-	Column: number, -- ekrandaki sütun (0..)
-	Row: number, -- ekrandaki satır (0..)
+	Column: number, -- ekrandaki sütun (ortası 0, sola eksi)
+	Row: number, -- ekrandaki satır (ortası 0, yukarı eksi)
 	Stats: StatBonuses?, -- kalıcı stat bonusu
+	Perks: { [TreePerk]: number }?,
 	WeaponSlots: number?, -- ek silah yuvası
 	SoulSlots: number?, -- ek Soul slotu
 }
-export type PassiveTreeSettings = {
-	Nodes: { PassiveTreeNode },
+-- Config/PassiveTree dosyasının kendisi.
+export type PassiveTreeConfig = {
+	Branches: { PassiveTreeBranch },
 	MaxSoulSlots: number, -- Soul slotu tavanı (ağaç + satın alma)
+	OfflineMaxHours: number, -- çevrimdışı altının en fazla kaç saati sayılır
+	OfflineMinMinutes: number, -- bundan kısa aralar sayılmaz (run'a gidip gelmek gibi)
+}
+-- Config.PassiveTree (dallar düğümlere açılmış hali).
+export type PassiveTreeSettings = PassiveTreeConfig & {
+	Nodes: { PassiveTreeNode },
 }
 
 -- Mağaza (Config/Shop).
@@ -779,6 +819,7 @@ export type SwarmSettings = {
 	QualityCheckInterval: number, -- sn; FPS bu aralıkla ölçülür
 	RenderRefreshInterval: number, -- hangi mobların çizileceği kaç saniyede bir yeniden seçilir
 	AnimationDistance: number, -- bu mesafeden (stud) uzaktaki moblarda animasyon kapalı
+	MobModelScale: number, -- normal mob modellerinin görsel büyütmesi (bosslar ve vuruş alanı hariç)
 	-- Kemik animasyonu aynı anda en fazla bu kadar (en yakın) mobda oynar. Kalite ayarı çizilen mob
 	-- sayısını düşürünce bu sınır da aynı oranda düşer.
 	MaxAnimatedMobs: number,
@@ -853,6 +894,8 @@ export type CardOption = {
 	Level: number, -- seçilirse ulaşılacak seviye
 	Rarity: Rarity?, -- sadece pasif kartlarda (bonus çarpanı); silah kartının rengi Config.Weapons[id].Rarity
 }
+-- Kart ekranındaki kalan haklar (pasif ağaçtan; run başına). CardOffer ile istemciye gider.
+export type CardCharges = { Rerolls: number, Skips: number, Banishes: number }
 
 -- Hasarın kaynağı: analitik, krit hesabı ve ödül paylaşımı için.
 export type DamageSource = {
