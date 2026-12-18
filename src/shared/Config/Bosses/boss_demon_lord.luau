@@ -34,7 +34,7 @@ local config: Types.BossConfig = {
 		-- Oyuncuların altında halkalar (Range = kullanma mesafesi; halka yarıçapı Width).
 		{ Id = "blood_spikes", Cooldown = 4.1, Damage = 33, Range = 60, Telegraph = 1.0, Width = 6, Count = 3 },
 		{ Id = "blood_spikes_p2", Cooldown = 4.1, Damage = 33, Range = 60, Telegraph = 1.0, Width = 6, Count = 5 },
-		-- Yere vurur: 18 yarıçaplı halkadakilere 25 hasar + 0,8 sn sersemletme, sonra 6 Tiny + 1 Bloated Spider çağırır.
+		-- Yere vurur: 18 yarıçaplı halkadakilere 25 hasar + 0,8 sn sersemletme, sonra 15 Tiny + 3 Bloated Spider çağırır.
 		{
 			Id = "summon",
 			Cooldown = 9.75,
