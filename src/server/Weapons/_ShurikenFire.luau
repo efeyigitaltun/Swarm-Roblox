@@ -67,7 +67,6 @@ local function fire(weapon: WeaponBase.Weapon, ctx, level, stats): boolean
 			VisualId = "Shuriken",
 			Bounces = bounces,
 			BounceRange = level.BounceRange or level.Range,
-			BounceDamageMultiplier = level.BounceDamageMultiplier,
 			Lifetime = level.Duration,
 		}, weapon.Source)
 	end

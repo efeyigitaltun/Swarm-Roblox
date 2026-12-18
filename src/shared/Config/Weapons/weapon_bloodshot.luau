@@ -16,7 +16,7 @@ local config: Types.WeaponConfig = {
 	MaxLevel = 5,
 	Levels = {
 		{
-			Damage = 7,
+			Damage = 8.4,
 			Cooldown = 1.5,
 			Projectiles = 4,
 			Range = 35,
@@ -27,7 +27,7 @@ local config: Types.WeaponConfig = {
 			LifeStealPerSecond = 4,
 		},
 		{
-			Damage = 8,
+			Damage = 9.6,
 			Cooldown = 1.5,
 			Projectiles = 5,
 			Range = 35,
@@ -38,7 +38,7 @@ local config: Types.WeaponConfig = {
 			LifeStealPerSecond = 4,
 		},
 		{
-			Damage = 9,
+			Damage = 10.8,
 			Cooldown = 1.4,
 			Projectiles = 5,
 			Range = 35,
@@ -49,7 +49,7 @@ local config: Types.WeaponConfig = {
 			LifeStealPerSecond = 4,
 		},
 		{
-			Damage = 11,
+			Damage = 13.2,
 			Cooldown = 1.3,
 			Projectiles = 6,
 			Range = 35,
@@ -60,7 +60,7 @@ local config: Types.WeaponConfig = {
 			LifeStealPerSecond = 4,
 		},
 		{
-			Damage = 12.5,
+			Damage = 15,
 			Cooldown = 1.2,
 			Projectiles = 7,
 			Range = 35,

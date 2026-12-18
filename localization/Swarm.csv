@@ -403,12 +403,16 @@ Weapon.Kunai.Desc,Throws kunai at the nearest enemy.,,,En yakın düşmana kunai
 Weapon.Kunai.Name,Kunai,,,Kunai
 Weapon.KunaiStorm.Desc,Rains kunai in every direction around you.,,,Etrafına her yöne kunai yağdırır.
 Weapon.KunaiStorm.Name,Kunai Storm,,,Kunai Fırtınası
+Weapon.LavaStaff.Desc,Hurls lava balls at enemies that explode on impact and leave burning lava behind.,,,Düşmanlara çarpınca patlayan ve arkasında yanan lav bırakan lav topları fırlatır.
+Weapon.LavaStaff.Name,Lava Staff,,,Lav Asası
 Weapon.MoonSlash.Desc,"Spins in a full circle, slashing enemies in every direction.",,,"Tam bir tur döner, her yöndeki düşmanları keser."
 Weapon.MoonSlash.Name,Moon Slash,,,Ay Kesiği
 Weapon.PetalBlades.Desc,Petal blades constantly spin around you and cut enemies they touch.,,,Etrafında sürekli dönen yaprak bıçaklar değdiği düşmanları keser.
 Weapon.PetalBlades.Name,Petal Blades,,,Çiçek Bıçakları
 Weapon.PrideAxe.Desc,Throws a long line of fire that explodes along its length and leaves a burning trail.,,,Boydan boya patlayan ve yanan bir iz bırakan uzun bir ateş çizgisi atar.
 Weapon.PrideAxe.Name,Pride Axe,,,Gurur Baltası
+Weapon.QuincyArrow.Desc,"Fires a powerful arrow at the toughest enemy in range, bosses first.",,,"Menzildeki en dayanıklı düşmana, önce bosslara, güçlü bir ok atar."
+Weapon.QuincyArrow.Name,Quincy Arrow,,,Quincy Oku
 Weapon.SandTornado.Desc,"Summons sand tornadoes that circle around you, hitting and slowing enemies.",,,"Etrafında dönen, düşmanlara vurup onları yavaşlatan kum hortumları çağırır."
 Weapon.SandTornado.Name,Sand Tornado,,,Kum Hortumu
 Weapon.Shuriken.Desc,Throws a shuriken that bounces to the nearest enemy it hasn't hit yet.,,,Henüz vurmadığı en yakın düşmana seken bir shuriken fırlatır.

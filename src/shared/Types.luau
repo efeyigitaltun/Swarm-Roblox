@@ -51,7 +51,8 @@ export type StatRules = {
 	LifeStealPerSecond: number, -- LifeSteal statının saniyedeki iyileşme sınırı (can)
 	ReflectRadius: number, -- DamageReflect'in vurduğu yarıçap (stud)
 	BounceRange: number, -- Bounces statıyla eklenen sekmenin hedef arama yarıçapı (silah kendi vermediyse)
-	BounceDamageMultiplier: number, -- Bounces statıyla eklenen her sekmede hasar bununla çarpılır
+	BounceFirstMultiplier: number, -- bütün sekme/zincirlerde 1. sekmenin hasarı (taban hasarın katı)
+	BounceRestMultiplier: number, -- sonraki sekmelerin hasarı (taban hasarın katı)
 }
 
 ------------------------------------------------------------------------
@@ -69,14 +70,12 @@ export type WeaponLevel = {
 	Area: number?, -- alan hasarı yarıçapı (stud)
 	Chains: number?, -- zincirleme vuruşta ilk hedeften sonra kaç kez atlar
 	ChainRange: number?, -- zincirin bir sonraki hedefi arama yarıçapı (stud)
-	ChainDamageMultiplier: number?, -- her zincir atlamasında hasar bununla çarpılır (yoksa 1)
 	StrikeInterval: number?, -- bulut silahlarında her bulutun iki yıldırımı arası (sn)
 	WanderRadius: number?, -- bulutların oyuncu çevresinde dolaştığı alanın yarıçapı (stud)
 	CloudSpeed: number?, -- bulutların dolaşma hızı (stud/sn)
 	Angle: number?, -- yay vuruşunun açısı (derece, oyuncunun baktığı yöne ortalı); 360 = her yön
 	Bounces: number?, -- mermi vurduktan sonra kaç kez sekebilir; -1 = Duration dolana kadar sınırsız
 	BounceRange: number?, -- sekme hedefi arama yarıçapı (stud)
-	BounceDamageMultiplier: number?, -- her sekmede hasar bununla çarpılır (yoksa 1 = azalmaz)
 	Duration: number?, -- merminin en uzun ömrü (sn)
 	MaxActive: number?, -- Duration'lı silahlarda aynı anda en fazla kaç atış uçabilir (yoksa 1)
 	BossHitLimit: number?, -- bir atıştaki mermilerden aynı bossa en fazla kaçı hasar verir (yoksa sınırsız)
@@ -788,6 +787,8 @@ export type SwarmSettings = {
 	-- Ara boss doğduktan sonra Duration sn (run saati) dalga mobu doğuş hızı RateMultiplier, dalga sınırı
 	-- (MaxAlive) MaxAliveMultiplier ile çarpılır.
 	MidBossSpawnSlowdown: { Duration: number, RateMultiplier: number, MaxAliveMultiplier: number },
+	MinBossGap: number, -- bir boss öldükten sonra sıradakinin en erken gelişi (sn)
+	BossWaveHold: number, -- sıradaki boss gelemiyorsa dalga saati Time'ından bu kadar sn önce bekler
 	PlayerScaling: PlayerScaling,
 }
 
@@ -871,12 +872,11 @@ export type ProjectileSpec = {
 	VisualId: string, -- istemcinin çizeceği görsel (Assets/Projectiles/<VisualId>)
 	Bounces: number?, -- delme hakkı bitince en yakın vurulmamış moba kaç kez seker (math.huge = süre dolana kadar)
 	BounceRange: number?, -- sekme hedefi arama yarıçapı (stud); sekmeden sonraki uçuş menzili de bu
-	BounceDamageMultiplier: number?, -- her sekmede hasar bununla çarpılır (0.85 = sekme başı %15 düşüş; yoksa 1)
-	ExtraBounces: number?, -- Bounces'a eklenen ek sekmeler (Bounces statı); silahın kendi sekmelerinden sonra harcanır
-	ExtraBounceMultiplier: number?, -- ek sekmelerde hasar bununla çarpılır (yoksa 1)
 	BossHitLimit: number?, -- aynı atıştan aynı bossa en fazla kaç mermi hasar verir (VolleyHits ile birlikte)
 	VolleyHits: { [number]: number }?, -- aynı atıştaki mermilerin paylaştığı sayaç: boss Uid -> vuruş
 	Lifetime: number?, -- saniye; dolunca mermi biter (yoksa sadece menzil bitirir)
+	NoHit: boolean?, -- true: mobla çarpışmaz, sadece görsel uçar (hasarı silah kendisi verir; Lava Staff topu)
+	OnlyTargetUid: number?, -- varsa mermi sadece bu Uid'li moba çarpar, diğerlerinin içinden geçer (Quincy Arrow)
 }
 
 -- Mobun oyuncuya attığı mermi (EnemyProjectiles). Yarıçapı içine giren ilk oyuncuya hasar verip biter.
