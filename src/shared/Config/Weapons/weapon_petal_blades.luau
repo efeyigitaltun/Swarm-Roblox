@@ -3,6 +3,7 @@
 -- yarıçap, OrbitSpeed tur/sn). Yaprağın Area alanına giren mob Damage alır; aynı mob HitInterval sn'de bir vurulur.
 -- Cooldown sadece güncelleme aralığıdır; saldırı hızı statı dönüşü hızlandırır.
 -- Denge hedefi: Sv5 sürü DPS ~200 (Area 2 ile ölçüldü: 200).
+-- Ekin: Petal Blades ve Blossom Ring hasarı +%15.
 local Types = require(script.Parent.Parent.Parent.Types)
 
 local config: Types.WeaponConfig = {
@@ -17,7 +18,7 @@ local config: Types.WeaponConfig = {
 	-- Range bu silahta kullanılmaz.
 	Levels = {
 		{
-			Damage = 6.2,
+			Damage = 7.1,
 			Cooldown = 0.1,
 			Projectiles = 3,
 			Range = 0,
@@ -27,7 +28,7 @@ local config: Types.WeaponConfig = {
 			OrbitSpeed = 0.5,
 		},
 		{
-			Damage = 7,
+			Damage = 8,
 			Cooldown = 0.1,
 			Projectiles = 4,
 			Range = 0,
@@ -37,7 +38,7 @@ local config: Types.WeaponConfig = {
 			OrbitSpeed = 0.5,
 		},
 		{
-			Damage = 9.6,
+			Damage = 11,
 			Cooldown = 0.1,
 			Projectiles = 5,
 			Range = 0,
@@ -47,7 +48,7 @@ local config: Types.WeaponConfig = {
 			OrbitSpeed = 0.5,
 		},
 		{
-			Damage = 10.5,
+			Damage = 12.1,
 			Cooldown = 0.1,
 			Projectiles = 6,
 			Range = 0,
@@ -57,7 +58,7 @@ local config: Types.WeaponConfig = {
 			OrbitSpeed = 0.7,
 		},
 		{
-			Damage = 13.1,
+			Damage = 15.1,
 			Cooldown = 0.1,
 			Projectiles = 7,
 			Range = 0,
