@@ -35,6 +35,7 @@ export type Projectile = {
 	Lifetime: number, -- kalan ömür (sn); math.huge = sadece menzil bitirir
 	NoHit: boolean, -- mobla çarpışmaz (sadece görsel)
 	OnlyTargetUid: number, -- 0 değilse sadece bu Uid'li moba çarpar
+	OnHit: ((mob: Types.Mob) -> ())?, -- vuruştan sonra (SwarmService çağırır)
 	BossHitLimit: number, -- aynı atıştan aynı bossa en fazla vuruş (math.huge = sınırsız)
 	VolleyHits: { [number]: number }?, -- atışın ortak sayacı: boss Uid -> vuruş
 }
@@ -96,6 +97,7 @@ local function blank(): Projectile
 		Lifetime = math.huge,
 		NoHit = false,
 		OnlyTargetUid = 0,
+		OnHit = nil,
 		BossHitLimit = math.huge,
 		VolleyHits = nil,
 	}
@@ -158,6 +160,7 @@ function ProjectileSystem.Spawn(
 	p.Lifetime = if spec.Lifetime and spec.Lifetime > 0 then spec.Lifetime else math.huge
 	p.NoHit = spec.NoHit == true
 	p.OnlyTargetUid = spec.OnlyTargetUid or 0
+	p.OnHit = spec.OnHit
 	p.BossHitLimit = spec.BossHitLimit or math.huge
 	p.VolleyHits = spec.VolleyHits
 

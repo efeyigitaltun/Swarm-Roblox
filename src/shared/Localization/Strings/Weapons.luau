@@ -47,4 +47,8 @@ return {
 	["Weapon.QuincyArrow.Desc"] = "Fires a powerful arrow at the toughest enemy in range, bosses first.",
 	["Weapon.LavaStaff.Name"] = "Lava Staff",
 	["Weapon.LavaStaff.Desc"] = "Hurls lava balls at enemies that explode on impact and leave burning lava behind.",
+	["Weapon.EchoArrow.Name"] = "Echo Arrow",
+	["Weapon.EchoArrow.Desc"] = "A mighty arrow for the toughest enemy, bosses first. Moments later an echo strikes the target again for half the damage.",
+	["Weapon.Eruption.Name"] = "Eruption",
+	["Weapon.Eruption.Desc"] = "Lava balls explode on impact, leave burning lava and scatter shards that explode around them.",
 } :: { [string]: string }

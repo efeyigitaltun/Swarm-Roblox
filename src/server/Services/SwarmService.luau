@@ -839,6 +839,10 @@ end
 -- Mermiler ve silahlar -------------------------------------------------------------------
 local function onProjectileHit(p: ProjectileSystem.Projectile, mob: Types.Mob)
 	ctx.DealDamage(mob, p.Damage, p.Source)
+	local onHit = p.OnHit
+	if onHit then
+		onHit(mob)
+	end
 end
 
 local function onProjectileEarlyEnd(p: ProjectileSystem.Projectile)

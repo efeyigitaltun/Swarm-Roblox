@@ -22,7 +22,7 @@ local config: Types.WeaponConfig = {
 		{ Damage = 200, Cooldown = 2.15, Projectiles = 1, Range = 60, Pierce = 1, ProjectileSpeed = 140 },
 		{ Damage = 260, Cooldown = 2.0, Projectiles = 1, Range = 60, Pierce = 1, ProjectileSpeed = 140 },
 	},
-	EvolvesInto = nil,
+	EvolvesInto = "weapon_echo_arrow",
 }
 
 return config

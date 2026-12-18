@@ -47,4 +47,8 @@ return {
 	["Weapon.QuincyArrow.Desc"] = "Menzildeki en dayanıklı düşmana, önce bosslara, güçlü bir ok atar.",
 	["Weapon.LavaStaff.Name"] = "Lav Asası",
 	["Weapon.LavaStaff.Desc"] = "Düşmanlara çarpınca patlayan ve arkasında yanan lav bırakan lav topları fırlatır.",
+	["Weapon.EchoArrow.Name"] = "Yankı Oku",
+	["Weapon.EchoArrow.Desc"] = "En dayanıklı düşmana, önce bosslara, güçlü bir ok atar. Kısa süre sonra bir yankı hedefe hasarın yarısıyla tekrar vurur.",
+	["Weapon.Eruption.Name"] = "Lav Patlaması",
+	["Weapon.Eruption.Desc"] = "Lav topları çarpınca patlar, yanan lav bırakır ve çevrede patlayan parçalar saçar.",
 } :: { [string]: string }
