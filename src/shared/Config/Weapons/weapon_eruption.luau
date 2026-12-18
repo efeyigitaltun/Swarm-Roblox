@@ -17,18 +17,18 @@ local config: Types.WeaponConfig = {
 	MaxLevel = 1,
 	Levels = {
 		{
-			Damage = 20,
+			Damage = 22,
 			Cooldown = 1.3,
 			Projectiles = 3,
 			Range = 30,
 			Area = 5.5,
 			ProjectileSpeed = 45,
-			BurnDamage = 2.5,
+			BurnDamage = 2.8,
 			HitInterval = 0.5,
 			Duration = 1.5,
 			SplitCount = 4,
 			SplitArea = 3,
-			VolleyDamage = 10, -- parça başına
+			VolleyDamage = 11, -- parça başına
 			Delay = 0.4, -- parçanın uçuş süresi (sn)
 		},
 	},

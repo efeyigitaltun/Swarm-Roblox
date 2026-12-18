@@ -18,7 +18,7 @@ local config: Types.WeaponConfig = {
 	MaxLevel = 1,
 	Levels = {
 		{
-			Damage = 55.2,
+			Damage = 60.7,
 			Cooldown = 1.5,
 			Projectiles = 3,
 			Range = 25,

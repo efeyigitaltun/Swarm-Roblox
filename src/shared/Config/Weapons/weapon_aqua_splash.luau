@@ -16,11 +16,11 @@ local config: Types.WeaponConfig = {
 	IsStarter = false,
 	MaxLevel = 5,
 	Levels = {
-		{ Damage = 11.5, Cooldown = 2.4, Projectiles = 1, Range = 18, Width = 5, Knockback = 5, ProjectileSpeed = 30 },
-		{ Damage = 12.6, Cooldown = 2.4, Projectiles = 1, Range = 18, Width = 6, Knockback = 5, ProjectileSpeed = 30 },
-		{ Damage = 13.8, Cooldown = 2.4, Projectiles = 2, Range = 18, Width = 6, Knockback = 5, ProjectileSpeed = 30 },
-		{ Damage = 16.1, Cooldown = 2.2, Projectiles = 2, Range = 20, Width = 6, Knockback = 5, ProjectileSpeed = 30 },
-		{ Damage = 19.5, Cooldown = 2.2, Projectiles = 2, Range = 20, Width = 7, Knockback = 8, ProjectileSpeed = 30 },
+		{ Damage = 12.7, Cooldown = 2.4, Projectiles = 1, Range = 18, Width = 5, Knockback = 5, ProjectileSpeed = 30 },
+		{ Damage = 13.9, Cooldown = 2.4, Projectiles = 1, Range = 18, Width = 6, Knockback = 5, ProjectileSpeed = 30 },
+		{ Damage = 15.2, Cooldown = 2.4, Projectiles = 2, Range = 18, Width = 6, Knockback = 5, ProjectileSpeed = 30 },
+		{ Damage = 17.7, Cooldown = 2.2, Projectiles = 2, Range = 20, Width = 6, Knockback = 5, ProjectileSpeed = 30 },
+		{ Damage = 21.5, Cooldown = 2.2, Projectiles = 2, Range = 20, Width = 7, Knockback = 8, ProjectileSpeed = 30 },
 	},
 	EvolvesInto = "weapon_tsunami",
 }

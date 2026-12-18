@@ -17,7 +17,7 @@ local config: Types.WeaponConfig = {
 	IsEvolution = true,
 	MaxLevel = 1,
 	Levels = {
-		{ Damage = 47.3, Cooldown = 0.95, Projectiles = 1, Range = 6.3, Angle = 360 },
+		{ Damage = 52, Cooldown = 0.95, Projectiles = 1, Range = 6.3, Angle = 360 },
 	},
 }
 

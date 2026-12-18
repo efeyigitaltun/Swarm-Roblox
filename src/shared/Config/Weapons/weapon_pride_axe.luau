@@ -17,13 +17,13 @@ local config: Types.WeaponConfig = {
 	MaxLevel = 1,
 	Levels = {
 		{
-			Damage = 96,
+			Damage = 105.6,
 			Cooldown = 2.0,
 			Projectiles = 1,
 			Range = 20,
 			Width = 4,
 			Delay = 0.5,
-			BurnDamage = 14.4,
+			BurnDamage = 15.8,
 			Duration = 3,
 			HitInterval = 0.5,
 		},

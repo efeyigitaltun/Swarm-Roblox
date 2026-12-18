@@ -81,9 +81,10 @@ local config: Types.BossConfig = {
 			HealthPercent = 0.5,
 			MoveSpeedMultiplier = 1.25,
 			CooldownMultiplier = 0.75,
-			RegenMultiplier = 1.5,
+			RegenMultiplier = 2, -- Ekin: 1.5 -> 2
 			EnterAttack = "counter",
 			EnterInvulnerable = 3, -- faza girerken 3 sn hasar almaz (karşı saldırı uyarısını kapsar)
+			EnterHealTo = 0.75, -- Ekin: bu 3 sn içinde can %50'den %75'e dolar
 			-- Seçim en uzun süredir bekleyene göre (BossRunner); eşitlikte bu liste sırası.
 			Attacks = { "summon", "tentacles", "blood_dash", "blood_spikes_p2", "blood_wave" },
 		},
