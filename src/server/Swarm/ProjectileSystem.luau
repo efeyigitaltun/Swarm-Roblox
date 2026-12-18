@@ -33,6 +33,7 @@ export type Projectile = {
 	BaseDamage: number, -- atıştaki taban hasar (sekme hasarı buna göre)
 	BounceCount: number, -- şimdiye kadar yapılan sekme sayısı
 	Lifetime: number, -- kalan ömür (sn); math.huge = sadece menzil bitirir
+	NoHit: boolean, -- mobla çarpışmaz (sadece görsel)
 	BossHitLimit: number, -- aynı atıştan aynı bossa en fazla vuruş (math.huge = sınırsız)
 	VolleyHits: { [number]: number }?, -- atışın ortak sayacı: boss Uid -> vuruş
 }
@@ -92,6 +93,7 @@ local function blank(): Projectile
 		BaseDamage = 0,
 		BounceCount = 0,
 		Lifetime = math.huge,
+		NoHit = false,
 		BossHitLimit = math.huge,
 		VolleyHits = nil,
 	}
@@ -152,6 +154,7 @@ function ProjectileSystem.Spawn(
 	p.BaseDamage = spec.Damage
 	p.BounceCount = 0
 	p.Lifetime = if spec.Lifetime and spec.Lifetime > 0 then spec.Lifetime else math.huge
+	p.NoHit = spec.NoHit == true
 	p.BossHitLimit = spec.BossHitLimit or math.huge
 	p.VolleyHits = spec.VolleyHits
 
@@ -248,7 +251,7 @@ function ProjectileSystem.Step(
 		local x0, z0 = p.X, p.Z
 		local midX, midZ = x0 + p.DirX * travel * 0.5, z0 + p.DirZ * travel * 0.5
 		local reach = travel * 0.5 + p.HitRadius + MAX_MOB_RADIUS
-		local n = query(Vector3.new(midX, p.Y, midZ), reach, candidates)
+		local n = if p.NoHit then 0 else query(Vector3.new(midX, p.Y, midZ), reach, candidates)
 
 		-- Parça üstündeki vuruşları yol sırasına göre topla (küçük liste: ekleme sıralaması).
 		local hits = 0

@@ -43,4 +43,8 @@ return {
 	["Weapon.Bloodshot.Desc"] = "Fires a rapid burst of blood bullets at the nearest enemy. Each hit heals you a little.",
 	["Weapon.Supernova.Name"] = "Supernova",
 	["Weapon.Supernova.Desc"] = "Spawns blood stars near enemies that soon explode, damaging everything around them and healing you.",
+	["Weapon.QuincyArrow.Name"] = "Quincy Arrow",
+	["Weapon.QuincyArrow.Desc"] = "Fires a powerful arrow at the toughest enemy in range, bosses first.",
+	["Weapon.LavaStaff.Name"] = "Lava Staff",
+	["Weapon.LavaStaff.Desc"] = "Hurls lava balls at enemies that explode on impact and leave burning lava behind.",
 } :: { [string]: string }

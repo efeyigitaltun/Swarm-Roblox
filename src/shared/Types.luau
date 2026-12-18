@@ -875,6 +875,7 @@ export type ProjectileSpec = {
 	BossHitLimit: number?, -- aynı atıştan aynı bossa en fazla kaç mermi hasar verir (VolleyHits ile birlikte)
 	VolleyHits: { [number]: number }?, -- aynı atıştaki mermilerin paylaştığı sayaç: boss Uid -> vuruş
 	Lifetime: number?, -- saniye; dolunca mermi biter (yoksa sadece menzil bitirir)
+	NoHit: boolean?, -- true: mobla çarpışmaz, sadece görsel uçar (hasarı silah kendisi verir; Lava Staff topu)
 }
 
 -- Mobun oyuncuya attığı mermi (EnemyProjectiles). Yarıçapı içine giren ilk oyuncuya hasar verip biter.

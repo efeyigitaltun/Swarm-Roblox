@@ -1,0 +1,27 @@
+--!strict
+-- Quincy Arrow (Epic, Ekin): bosslara burst için tek hedefli yüksek hasar. Cooldown sn'de bir Range içindeki
+-- en yüksek canlı düşmana (boss varsa her zaman boss) hızlı bir ok atar. Ok delmez, sekmez.
+-- ProjectileCount statı aynı hedefe ek ok ekler. Evrimi sonra belirlenecek.
+-- Denge (tek hedef DPS, Sv1-5): ~36, 50, 67, 93, 130.
+local Types = require(script.Parent.Parent.Parent.Types)
+
+local config: Types.WeaponConfig = {
+	Id = "weapon_quincy_arrow",
+	DisplayNameKey = "Weapon.QuincyArrow.Name",
+	DescriptionKey = "Weapon.QuincyArrow.Desc",
+	ModelName = "QuincyArrow",
+	IconAssetId = "rbxassetid://0",
+	Rarity = "Epic", -- kart çerçevesinin rengi (Common, Uncommon, Rare, Epic)
+	IsStarter = false,
+	MaxLevel = 5,
+	Levels = {
+		{ Damage = 90, Cooldown = 2.5, Projectiles = 1, Range = 60, Pierce = 1, ProjectileSpeed = 140 },
+		{ Damage = 120, Cooldown = 2.4, Projectiles = 1, Range = 60, Pierce = 1, ProjectileSpeed = 140 },
+		{ Damage = 155, Cooldown = 2.3, Projectiles = 1, Range = 60, Pierce = 1, ProjectileSpeed = 140 },
+		{ Damage = 200, Cooldown = 2.15, Projectiles = 1, Range = 60, Pierce = 1, ProjectileSpeed = 140 },
+		{ Damage = 260, Cooldown = 2.0, Projectiles = 1, Range = 60, Pierce = 1, ProjectileSpeed = 140 },
+	},
+	EvolvesInto = nil,
+}
+
+return config
