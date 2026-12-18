@@ -20,6 +20,15 @@ local config: Types.BossConfig = {
 	XpDrop = 60,
 	GoldDrop = 30,
 	ChestDrops = 2,
+	-- Can yenileme (Ekin: Upper Moon < Crescent < Demon Lord). Kurallar Demon Lord ile aynı (BossRunner).
+	Regen = {
+		Rate = 0.001, -- saniyede canın %0.1'i
+		FastMultiplier = 2,
+		Window = 3,
+		ThresholdPerPlayer = 100,
+		PauseTime = 5,
+		MaxPerPhase = 0.1,
+	},
 	Attacks = {
 		{ Id = "shockwave", Cooldown = 6, Damage = 25, Range = 16, Telegraph = 1.0, Shape = "Circle" },
 		{

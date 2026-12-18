@@ -1,5 +1,5 @@
 --!strict
--- F2-6 Alan: her kart +%5 silah alanı (yarıçap ve genişlik); tavan +%100.
+-- F2-6 Alan: her kart +%12 silah alanı (yarıçap ve genişlik); tavan +%100.
 local Types = require(script.Parent.Parent.Parent.Types)
 
 local config: Types.PassiveCardConfig = {
@@ -7,7 +7,7 @@ local config: Types.PassiveCardConfig = {
 	DisplayNameKey = "Passive.Expanse.Name",
 	DescriptionKey = "Passive.Expanse.Desc",
 	IconAssetId = "rbxassetid://0",
-	StatPerLevel = { Area = 0.05 },
+	StatPerLevel = { Area = 0.12 }, -- Ekin: 0.05 neredeyse işlevsizdi; tavan +%100 (StatRules), 9 kartta dolar
 }
 
 return config

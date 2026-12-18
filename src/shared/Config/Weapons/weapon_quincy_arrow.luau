@@ -16,11 +16,11 @@ local config: Types.WeaponConfig = {
 	IsStarter = false,
 	MaxLevel = 5,
 	Levels = {
-		{ Damage = 90, Cooldown = 2.5, Projectiles = 1, Range = 60, Pierce = 1, ProjectileSpeed = 140 },
-		{ Damage = 120, Cooldown = 2.4, Projectiles = 1, Range = 60, Pierce = 1, ProjectileSpeed = 140 },
-		{ Damage = 155, Cooldown = 2.3, Projectiles = 1, Range = 60, Pierce = 1, ProjectileSpeed = 140 },
-		{ Damage = 200, Cooldown = 2.15, Projectiles = 1, Range = 60, Pierce = 1, ProjectileSpeed = 140 },
-		{ Damage = 260, Cooldown = 2.0, Projectiles = 1, Range = 60, Pierce = 1, ProjectileSpeed = 140 },
+		{ Damage = 99, Cooldown = 2.5, Projectiles = 1, Range = 60, Pierce = 1, ProjectileSpeed = 140 },
+		{ Damage = 132, Cooldown = 2.4, Projectiles = 1, Range = 60, Pierce = 1, ProjectileSpeed = 140 },
+		{ Damage = 170.5, Cooldown = 2.3, Projectiles = 1, Range = 60, Pierce = 1, ProjectileSpeed = 140 },
+		{ Damage = 220, Cooldown = 2.15, Projectiles = 1, Range = 60, Pierce = 1, ProjectileSpeed = 140 },
+		{ Damage = 286, Cooldown = 2.0, Projectiles = 1, Range = 60, Pierce = 1, ProjectileSpeed = 140 },
 	},
 	EvolvesInto = "weapon_echo_arrow",
 }

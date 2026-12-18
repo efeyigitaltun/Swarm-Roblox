@@ -18,52 +18,57 @@ local config: Types.WeaponConfig = {
 	-- Range bu silahta kullanılmaz.
 	Levels = {
 		{
-			Damage = 7.1,
+			Damage = 7.8,
 			Cooldown = 0.1,
 			Projectiles = 3,
 			Range = 0,
 			Area = 2,
 			HitInterval = 0.5,
+			Knockback = 1, -- Ekin: çok az itme
 			OrbitRadius = 6,
 			OrbitSpeed = 0.6,
 		},
 		{
-			Damage = 8.1,
+			Damage = 8.9,
 			Cooldown = 0.1,
 			Projectiles = 4,
 			Range = 0,
 			Area = 2,
 			HitInterval = 0.5,
+			Knockback = 1, -- Ekin: çok az itme
 			OrbitRadius = 6,
-			OrbitSpeed = 0.6,
-		},
-		{
-			Damage = 11,
-			Cooldown = 0.1,
-			Projectiles = 5,
-			Range = 0,
-			Area = 2,
-			HitInterval = 0.5,
-			OrbitRadius = 6.5,
 			OrbitSpeed = 0.6,
 		},
 		{
 			Damage = 12.1,
 			Cooldown = 0.1,
+			Projectiles = 5,
+			Range = 0,
+			Area = 2,
+			HitInterval = 0.5,
+			Knockback = 1, -- Ekin: çok az itme
+			OrbitRadius = 6.5,
+			OrbitSpeed = 0.6,
+		},
+		{
+			Damage = 13.3,
+			Cooldown = 0.1,
 			Projectiles = 6,
 			Range = 0,
 			Area = 2,
 			HitInterval = 0.5,
+			Knockback = 1, -- Ekin: çok az itme
 			OrbitRadius = 6.5,
 			OrbitSpeed = 0.8,
 		},
 		{
-			Damage = 15.1,
+			Damage = 16.6,
 			Cooldown = 0.1,
 			Projectiles = 7,
 			Range = 0,
 			Area = 2,
 			HitInterval = 0.5,
+			Knockback = 1, -- Ekin: çok az itme
 			OrbitRadius = 7.5,
 			OrbitSpeed = 0.8,
 		},

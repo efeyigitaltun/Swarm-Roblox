@@ -36,6 +36,7 @@ local attacksOf: { [Types.BossConfig]: { [string]: Types.BossAttack } } = {}
 local resolved: { [string]: { [string]: Types.BossConfig } } = {}
 local difficultyId = "Normal"
 local difficultyCooldown = 1
+local difficultySpeed = 1 -- Difficulty.BossSpeed: hareket hızı (atılma hızları değişmez)
 
 local function indexAttacks(config: Types.BossConfig)
 	local byId = {}
@@ -89,6 +90,7 @@ end
 function BossRunner.SetDifficulty(mode: Types.DifficultyMode)
 	difficultyId = mode.Id
 	difficultyCooldown = mode.BossCooldown or 1
+	difficultySpeed = mode.BossSpeed or 1
 end
 
 local function nearestPlayer(position: Vector3, ctx: Types.Context): (Player?, number)
@@ -318,6 +320,8 @@ function BossRunner.Tick(
 		local entered = config.Phases[phaseIndex]
 		if entered.EnterInvulnerable then
 			state.InvulnerableUntil = now + entered.EnterInvulnerable
+			state.InvulnerableFrom = now
+			state.HealFrom = boss.Health
 		end
 		if entered.EnterAttack then
 			state.Forced = attacksOf[config][entered.EnterAttack]
@@ -333,6 +337,16 @@ function BossRunner.Tick(
 		-- Faz geçişi dokunulmazlığı: hasar alınmaz (SwarmService DealDamage), yenileme bekler.
 		state.Invulnerable = true
 		setRegenState(state, "Invulnerable")
+		-- EnterHealTo: dokunulmazlık boyunca can kademeli hedef orana dolar (eksik can; hedef altındaysa).
+		local healTo = phase.EnterHealTo
+		local from: number? = state.HealFrom
+		if healTo and from and phase.EnterInvulnerable then
+			local t = math.clamp((now - state.InvulnerableFrom) / phase.EnterInvulnerable, 0, 1)
+			local target = boss.MaxHealth * healTo
+			if target > from then
+				boss.Health = math.max(boss.Health, from + (target - from) * t)
+			end
+		end
 		state.LastHealth = boss.Health
 	else
 		state.Invulnerable = nil
@@ -385,7 +399,7 @@ function BossRunner.Tick(
 			local moveMultiplier = pending.MoveMultiplier
 			if moveMultiplier and (state.HitsLeft or 1) < (pending.Hits or 1) then
 				-- Vuruşlar arasında yavaşça kovalar (alan bossla birlikte gider).
-				chase(boss, config.MoveSpeed * phase.MoveSpeedMultiplier * moveMultiplier, dt)
+				chase(boss, config.MoveSpeed * phase.MoveSpeedMultiplier * difficultySpeed * moveMultiplier, dt)
 			end
 			return -- uyarı sürüyor: boss yerinde durur (zıplamada havada)
 		end
@@ -445,7 +459,7 @@ function BossRunner.Tick(
 		return
 	end
 
-	chase(boss, config.MoveSpeed * phase.MoveSpeedMultiplier, dt)
+	chase(boss, config.MoveSpeed * phase.MoveSpeedMultiplier * difficultySpeed, dt)
 	if target == nil or now < (state.RecoverUntil or 0) then
 		return
 	end

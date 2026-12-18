@@ -213,6 +213,7 @@ export type BossPhase = {
 	MoveSpeedMultiplier: number,
 	CooldownMultiplier: number?, -- bu fazda saldırı bekleme süreleri çarpanı (yoksa 1); uyarı süresi değişmez
 	EnterInvulnerable: number?, -- faza girerken bu kadar sn hasar almaz (boss çubuğunda gösterilir)
+	EnterHealTo: number?, -- faza girerken dokunulmazlık boyunca can kademeli bu orana dolar (0.75 = max canın %75'i)
 	EnterAttack: string?, -- faza girerken bir kez, beklemeden yapılan saldırı (ör. faz geçişi karşı saldırısı)
 	RegenMultiplier: number?, -- bu fazda can yenileme çarpanı (BossConfig.Regen varsa; yoksa 1)
 	Attacks: { string }, -- bu fazda kullanılan BossAttack ID'leri
@@ -543,6 +544,7 @@ export type DifficultyMode = {
 	BossDamage: number?, -- bosslardan oyuncuya gelen hasar (yoksa MobDamage)
 	BossHealth: number?, -- boss canı (yoksa MobHealth)
 	BossCooldown: number?, -- boss saldırı bekleme süreleri çarpanı (yoksa 1); uyarı süreleri değişmez
+	BossSpeed: number?, -- boss hareket hızı çarpanı (yoksa 1)
 	Gold: number, -- run altını
 	Chests: number, -- chest sayısı (F3-4)
 }

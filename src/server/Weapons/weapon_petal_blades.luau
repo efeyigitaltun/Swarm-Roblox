@@ -60,6 +60,7 @@ return WeaponBase.define({
 			angle += 2 * math.pi * index / ringCount
 			return origin + Vector3.new(math.cos(angle) * radius, 0, math.sin(angle) * radius)
 		end
+		local knockback = level.Knockback or 0
 		for p = 0, base - 1 do
 			local n = ctx.FindMobsInRadius(petalPosition(p, base), hitRadius, found)
 			for i = 1, n do
@@ -67,6 +68,13 @@ return WeaponBase.define({
 				found[i] = nil :: any
 				if MobHitTimer.Ready(state.Hits, mob, now, interval) then
 					ctx.DealDamage(mob, damage, weapon.Source)
+					-- Hafif itme: oyuncudan dışarı doğru (bosslar ve itilemez moblar etkilenmez, PushMob).
+					if knockback > 0 and mob.Alive then
+						local away = Vector3.new(mob.Position.X - origin.X, 0, mob.Position.Z - origin.Z)
+						if away.Magnitude > 1e-3 then
+							ctx.PushMob(mob, away.Unit * knockback)
+						end
+					end
 				end
 			end
 		end

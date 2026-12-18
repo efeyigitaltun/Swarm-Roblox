@@ -19,7 +19,7 @@ local config: Types.WeaponConfig = {
 	-- Range = ilk atış menzili, BounceRange = sekme hedefi arama yarıçapı, Bounces = sekme sayısı.
 	Levels = {
 		{
-			Damage = 7.7,
+			Damage = 8.5,
 			Cooldown = 1.2,
 			Projectiles = 1,
 			Range = 35,
@@ -28,7 +28,7 @@ local config: Types.WeaponConfig = {
 			BounceRange = 12,
 		},
 		{
-			Damage = 9.9,
+			Damage = 10.9,
 			Cooldown = 1.1,
 			Projectiles = 1,
 			Range = 35,
@@ -37,7 +37,7 @@ local config: Types.WeaponConfig = {
 			BounceRange = 12,
 		},
 		{
-			Damage = 12.1,
+			Damage = 13.3,
 			Cooldown = 1.0,
 			Projectiles = 1,
 			Range = 38,
@@ -46,7 +46,7 @@ local config: Types.WeaponConfig = {
 			BounceRange = 13,
 		},
 		{
-			Damage = 14.3,
+			Damage = 15.7,
 			Cooldown = 0.9,
 			Projectiles = 1,
 			Range = 38,
@@ -55,7 +55,7 @@ local config: Types.WeaponConfig = {
 			BounceRange = 13,
 		},
 		{
-			Damage = 16.5,
+			Damage = 18.2,
 			Cooldown = 0.8,
 			Projectiles = 1,
 			Range = 40,
