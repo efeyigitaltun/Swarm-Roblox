@@ -22,6 +22,9 @@ local settings: Types.SwarmSettings = {
 	QualityCheckInterval = 2,
 	RenderRefreshInterval = 0.2,
 	AnimationDistance = 30,
+	-- Normal mob modelleri (assets/Mobs) istemcide bu kadar büyütülür. Sadece görsel: vuruş alanı
+	-- (HitboxRadius) değişmez, bosslar hariç (Osman: moblar 1.5 kat).
+	MobModelScale = 1.5,
 	MaxAnimatedMobs = 16,
 	MaxProjectiles = 300,
 	DefaultWeapon = "weapon_kunai",

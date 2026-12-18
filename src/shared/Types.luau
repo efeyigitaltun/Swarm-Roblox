@@ -817,6 +817,7 @@ export type SwarmSettings = {
 	QualityCheckInterval: number, -- sn; FPS bu aralıkla ölçülür
 	RenderRefreshInterval: number, -- hangi mobların çizileceği kaç saniyede bir yeniden seçilir
 	AnimationDistance: number, -- bu mesafeden (stud) uzaktaki moblarda animasyon kapalı
+	MobModelScale: number, -- normal mob modellerinin görsel büyütmesi (bosslar ve vuruş alanı hariç)
 	-- Kemik animasyonu aynı anda en fazla bu kadar (en yakın) mobda oynar. Kalite ayarı çizilen mob
 	-- sayısını düşürünce bu sınır da aynı oranda düşer.
 	MaxAnimatedMobs: number,

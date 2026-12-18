@@ -164,6 +164,26 @@ local function phaseIndexOf(boss: Types.Mob, config: Types.BossConfig): number
 	return index
 end
 
+-- İstemciye bossun görsel durumu (sadece animasyon): ReplicatedStorage "BossAction" = "uid:faz:saldırı:sıra".
+-- Faz, modelin hangi görünümü (Kişi 3: Phase2 parçası) kullanacağıdır; saldırı boşsa sadece faz değişir.
+-- EnterAttack'li faz geçişinde görünüm giriş saldırısı bitince değişir (dönüşüm animasyonu eski fazda oynar).
+local actionSeq = 0
+local function showAction(boss: Types.Mob, attackId: string)
+	actionSeq = (actionSeq + 1) % 1000
+	ReplicatedStorage:SetAttribute("BossAction", `{boss.Uid}:{boss.State.VisualPhase or 1}:{attackId}:{actionSeq}`)
+end
+
+-- Bekleyen faz görünümü sadece fazın giriş saldırısı (dönüşüm) bitince açılır; faz eşiği başka bir
+-- saldırının ortasında geçilirse o saldırının bitişi görünümü değiştirmez.
+local function finishVisualPhase(boss: Types.Mob, finished: Types.BossAttack)
+	local state = boss.State
+	if state.NextVisualPhase and state.TransformStarted and finished.Id == state.NextVisualAttack then
+		state.VisualPhase, state.NextVisualPhase, state.NextVisualAttack = state.NextVisualPhase, nil, nil
+		state.TransformStarted = nil
+		showAction(boss, "")
+	end
+end
+
 local function setRegenState(state: { [string]: any }, value: string)
 	if state.RegenShown ~= value then
 		state.RegenShown = value
@@ -252,6 +272,7 @@ local function startAttack(
 	state.Target = target
 	state.HitsLeft = attack.Hits or 1
 	state.FireTime = now + attack.Telegraph
+	showAction(boss, attack.Id)
 	local prepare = definition.Prepare and definition.Prepare[attack.Id]
 	if attack.LeapTime then
 		-- Zıplama: iniş noktası şimdi kilitlenir, halka oraya çizilir.
@@ -290,6 +311,7 @@ function BossRunner.Tick(
 	local phaseIndex = phaseIndexOf(boss, config)
 	if state.PhaseIndex == nil then
 		state.PhaseIndex = phaseIndex
+		state.VisualPhase = phaseIndex
 	elseif phaseIndex > state.PhaseIndex then
 		state.PhaseIndex = phaseIndex
 		state.RegenGained = 0
@@ -299,6 +321,11 @@ function BossRunner.Tick(
 		end
 		if entered.EnterAttack then
 			state.Forced = attacksOf[config][entered.EnterAttack]
+			state.NextVisualPhase = phaseIndex
+			state.NextVisualAttack = entered.EnterAttack
+		else
+			state.VisualPhase = phaseIndex
+			showAction(boss, "")
 		end
 	end
 	local phase = config.Phases[state.PhaseIndex]
@@ -370,6 +397,7 @@ function BossRunner.Tick(
 		local target: Player? = state.Target
 		if target == nil or target.Parent == nil then
 			state.Pending, state.Target = nil, nil
+			finishVisualPhase(boss, pending)
 			return
 		end
 		if pending.DashSpeed then
@@ -400,6 +428,7 @@ function BossRunner.Tick(
 			return
 		end
 		state.Pending, state.Target, state.HitsLeft = nil, nil, nil
+		finishVisualPhase(boss, pending)
 		if pending.Recovery then
 			state.RecoverUntil = now + pending.Recovery -- toparlanma: bu süre yeni saldırı başlamaz
 		end
@@ -410,6 +439,8 @@ function BossRunner.Tick(
 	local forced: Types.BossAttack? = state.Forced
 	if forced and target then
 		state.Forced = nil
+		-- Faz görünümü bu (zorunlu giriş) saldırısı bitince açılır; araya giren eski saldırı sayılmaz.
+		state.TransformStarted = state.NextVisualPhase ~= nil
 		startAttack(boss, forced, target, definition, ctx, now)
 		return
 	end

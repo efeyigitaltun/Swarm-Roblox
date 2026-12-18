@@ -14,6 +14,7 @@ local ProjectileProtocol = require(ReplicatedStorage.Shared.Net.ProjectileProtoc
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local ModelTemplate = require(script.Parent.Parent.Util.ModelTemplate)
 local TelegraphRenderer = require(script.Parent.Parent.Util.TelegraphRenderer)
+local MobRenderer = require(script.Parent.MobRenderer)
 
 type Pool = {
 	Free: { BasePart },
@@ -254,9 +255,14 @@ local function spawnEffect(
 	effects[effectCount] = rec
 end
 
+local CANNON_BALL = table.find(Config.Visuals.Projectiles, "CannonBall")
+
 local handlers: ProjectileProtocol.Handlers = {
 	Spawn = function(id, visual, x, y, z, dirX, dirZ, speed, range)
 		stats.Spawned += 1
+		if visual == CANNON_BALL then
+			MobRenderer:OnEnemyShot(x, z) -- topu atan mobun Attack animasyonu
+		end
 		local pool = shotPools[visual] or shotPools[0]
 		local root = take(pool)
 		if root == nil then
