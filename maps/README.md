@@ -4,10 +4,11 @@ Haritalar (Kişi 3). Bu klasör `default.project.json` ağacında **değil**: Un
 
 ## KasumiLobby.rbxm (+ `_Meshes`, `_Lighting`)
 
-Osman'ın lobi haritası, Kasumi (sakura bahçesi, avlu, bölge binaları, Hydra ve Ryujin ejderhaları, uzak adalar). **Henüz oyun koduna bağlı değil**: `Workspace.Lobby.Portals` / `Zones` adları ayrıca eşlenmeli.
+Osman'ın lobi haritası, Kasumi (sakura bahçesi, avlu, bölge binaları, Hydra kapısı, Ryujin ejderhalı ada ve 3 uzak ada). **Henüz oyun koduna bağlı değil**: `Workspace.Lobby.Portals` / `Zones` adları ayrıca eşlenmeli.
 
-- **15.763 part** (2026-12-20 tıraşı: 18.623 → 15.763). Sakura dalları ve düşen yapraklar, koi göleti, pınar, ufuk dağları ve uçurum süsleri bölge bölge Union'lara birleştirildi (`Birlesik`). Çarpışan parçalara (yollar) ve Grass malzemeli parçalara dokunulmadı.
+- **14.706 part** (2026-12-20 tıraşı: 18.623 → 15.763; sonra 6 uzak ada çıkarıldı → 14.706). Sakura dalları ve düşen yapraklar, koi göleti, pınar, ufuk dağları ve uçurum süsleri bölge bölge Union'lara birleştirildi (`Birlesik`). Çarpışan parçalara (yollar) ve Grass malzemeli parçalara dokunulmadı.
 - Oyuncuda çizilen parça ~2.550: binalar, ejderhalar, adalar, sakura taçları ve yollar istemcide `HanamiGeometry` ile EditableMesh'ten kurulur, eski parçalar yedek olarak gizlenir (mesh kurulamazsa parçalar görünür kalır).
+- Uzak adalar: Citadel, Windward, Observatory, Harbour, Gate ve Orchard'ın mesh'inde gövde üçgenleri eksikti (Play'de gövdeleri kayboluyordu); parçaları ve mesh verileri çıkarıldı, yeniden çıkarılınca geri eklenebilir. Ryujin ejderhası ve adası (Orrery) Hydra kapısının (Run portalı) arkasına, kuzeye (0, 29, -340) taşındı ve lobiye bakacak şekilde döndürüldü. Falls, Shrine ve Spires yerinde.
 - Kaynak: `Kasumi_Ryujin_Local.rbxlx` (Osman'ın yerel dosyası).
 
 Kurulum (var olan place'e):
