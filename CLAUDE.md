@@ -81,7 +81,7 @@ src/
     Util/                  ModelTemplate (havuz için model hazırlama), UiBuild (UI bağlama: Kişi 3'ün şablonu ya da yer tutucu), LobbyZones (lobi bölgeleri: girince ekran açılır, menü düğmesi ışınlar), TelegraphRenderer (boss saldırı uyarıları, havuzlu)
     Dev/                   sadece Studio'da çalışan istemci hata ayıklama araçları
 assets/                    -> ReplicatedStorage.Assets (Kişi 3'ün .rbxm modelleri)
-maps/                      harita .rbxm'leri (EndlessKeep); Rojo ağacında değil, elle ya da build.project.json ile girer (maps/README.md)
+maps/                      harita .rbxm'leri (EndlessKeep, KasumiLobby); Rojo ağacında değil, elle ya da build.project.json ile girer (maps/README.md)
 art/                       kaynak görseller (kart çerçeveleri, silah ikonları, gökyüzü, UI kiti); Rojo ağacında değil, Roblox'a yüklenip asset ID ile girer (art/README.md)
 docs/                      UI sözleşmesi, performans ölçümleri, kapsam belgesi, art stili
 tools/                     CI kontrolleri (belirsiz çağrı, lokalizasyon) ve lokalizasyon CSV dışa aktarımı
