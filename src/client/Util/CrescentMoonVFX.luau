@@ -18,6 +18,7 @@ local ModelTemplate = require(script.Parent.ModelTemplate)
 export type BossHandle = {
 	Pose: () -> (Vector3?, number?),
 	Sword: () -> Bone?,
+	Bone: (name: string) -> Bone?,
 }
 
 local PURPLE = Color3.fromRGB(130, 70, 255)

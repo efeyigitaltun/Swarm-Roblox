@@ -21,12 +21,14 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Maps = require(ReplicatedStorage.Shared.Progression.Maps)
 local ModelTemplate = require(script.Parent.Parent.Util.ModelTemplate)
 local CrescentMoonVFX = require(script.Parent.Parent.Util.CrescentMoonVFX)
+local DemonLordVFX = require(script.Parent.Parent.Util.DemonLordVFX)
 local MobSyncController = require(script.Parent.MobSyncController)
 local Types = require(ReplicatedStorage.Shared.Types)
 
 -- Boss tipi -> saldırı efekti modülü (BossAction ile tetiklenir, sadece görsel).
 local BOSS_VFX = {
 	boss_crescent_moon_demon = CrescentMoonVFX,
+	boss_demon_lord = DemonLordVFX,
 }
 
 type ClientMob = MobSyncController.ClientMob
@@ -876,7 +878,7 @@ local function render(frameDt: number)
 	end
 end
 
--- Boss efektleri (Util/<Boss>VFX) için bossun o anki görünümü: ayak konumu, yönü ve kılıç kemiği.
+-- Boss efektleri (Util/<Boss>VFX) için bossun o anki görünümü: ayak konumu, yönü, kılıç ve diğer kemikler.
 -- Boss görünmüyorsa (havuza döndü) nil döner; efekt kendini kapatır.
 local function visualOf(uid: number): Visual?
 	for i = 1, renderedCount do
@@ -907,6 +909,17 @@ local function bossHandle(uid: number): CrescentMoonVFX.BossHandle
 			local part = rig.PhaseParts[math.min(rig.Phase, #rig.PhaseParts)]
 			local sword = part:FindFirstChild("Sword", true)
 			return if sword and sword:IsA("Bone") then sword else nil
+		end,
+		Bone = function(name: string): Bone?
+			local visual = visualOf(uid)
+			local rigs = visual and visual.Pool.Rigs
+			local rig = visual and rigs and rigs[visual.Root]
+			if rig == nil then
+				return nil
+			end
+			local part = rig.PhaseParts[math.min(rig.Phase, #rig.PhaseParts)]
+			local bone = part:FindFirstChild(name, true)
+			return if bone and bone:IsA("Bone") then bone else nil
 		end,
 	}
 end
@@ -990,6 +1003,7 @@ function MobRenderer:Init()
 	folder.Parent = workspace
 	modelsFolder = folder
 	CrescentMoonVFX.Init()
+	DemonLordVFX.Init()
 	syncPools()
 	ReplicatedStorage:GetAttributeChangedSignal("Map"):Connect(syncPools)
 	ReplicatedStorage:GetAttributeChangedSignal("EndlessWave"):Connect(syncPools)
