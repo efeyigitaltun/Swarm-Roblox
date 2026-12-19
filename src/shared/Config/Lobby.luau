@@ -4,25 +4,34 @@
 -- Değerler başlangıç değeridir.
 local Types = require(script.Parent.Parent.Types)
 
--- Yerleşim Osman'ın lobi haritasına göre (2026-12-14). Kuzey = -Z (kale içi, run), güney = +Z (giriş).
--- Ortada Merkez Avlu (0, 0, 0); kuzeyde Run Portalı ve önünde oda pedleri, güneyde doğma noktası,
--- güney yolunun iki yanında iki liderlik tablosu (Config/Leaderboard), batıda ve doğuda dörder bölge.
+-- Yerleşim Osman'ın Kasumi lobi haritasına göre (maps/KasumiLobby.rbxm, 2026-12-19). Kuzey = -Z (Run
+-- kapısı), güney = +Z (Shoji giriş kapısı). Ortada Merkez Avlu (0, 0, 0); kuzeyde kapının önünde haritanın
+-- çizili üç oda pedi, güneyde doğma noktası, batıda ve doğuda binalar (bölgeler). Bölge yerleri Osman'ın
+-- haritadaki "Use | ..." işaretleri (binaların önü).
 local settings: Types.LobbySettings = {
+	-- Lobi haritası: Workspace kökündeki bu adlı Model (Kişi 3, elle konur). Lobide içindeki SpawnLocation'lar
+	-- Workspace.Lobby'dekiler gibi lobi doğma noktası sayılır. Run sunucusunda harita ve istemci mesh modülü
+	-- açılışta silinir (14.700 parça run'da yüklü kalmasın).
+	MapModelName = "Kasumi",
+	-- İstemcide haritanın binalarını EditableMesh ile kuran ModuleScript (ReplicatedStorage.<ad>; Osman'ın
+	-- KasumiLobby_Meshes.rbxm). Yoksa harita parçalarla görünür.
+	MapClientModule = "HanamiGeometry",
 	-- Lobide doğma noktası (güney, Shoji kapı). Workspace.Lobby içinde bir SpawnLocation (Kişi 3'ün
 	-- modeli) varsa o kullanılır; yoksa burada yer tutucu "LobbySpawn" kurulur. Lobideyken
 	-- Workspace.Lobby dışındaki SpawnLocation'lar kapatılır (oyuncu hep güneyden girer, run'dan da buraya döner).
-	SpawnPosition = Vector3.new(0, 0, 80),
+	SpawnPosition = Vector3.new(0, 0.4, 150), -- haritanın KasumiSpawn'ı; harita yoksa yer tutucu burada
 	-- Run Portalı'nın önündeki oda pedleri (soldan sağa Normal, Hard, Insane). Her ped bir odadır:
 	-- boş pede giren odanın sahibi olur, zorluğu ve haritayı oda penceresinde seçer (Easy dahil,
 	-- odadakilerin hepsinin açtığı modlar). Difficulty sadece pedin varsayılanıdır: modu açmamış
 	-- oyuncu pede girince oda açtığı en yüksek moda düşer.
-	-- Kuzeydeki büyük kapı (Osman'ın modeli, bölge zone_run_gate) sadece görseldir.
+	-- Kuzeydeki büyük kapı (Osman'ın modeli, bölge zone_run_gate) sadece görseldir. Pedler haritada çizili
+	-- (çap ~7.9, aralık 12.3): yarıçap 4'ten büyük olursa odalar üst üste biner.
 	Portals = {
-		{ Id = "portal_1", Position = Vector3.new(-23, 0, -36), Difficulty = "Normal" },
-		{ Id = "portal_2", Position = Vector3.new(0, 0, -36), Difficulty = "Hard" },
-		{ Id = "portal_3", Position = Vector3.new(23, 0, -36), Difficulty = "Insane" },
+		{ Id = "portal_1", Position = Vector3.new(-12.3, 0.4, -125), Difficulty = "Normal" },
+		{ Id = "portal_2", Position = Vector3.new(0, 0.4, -125), Difficulty = "Hard" },
+		{ Id = "portal_3", Position = Vector3.new(12.3, 0.4, -125), Difficulty = "Insane" },
 	},
-	PortalRadius = 7,
+	PortalRadius = 4,
 	-- Lobideki bölgeler: oyuncu yuvarlağın içine girince bağlı ekran açılır, çıkınca kapanır. Kişi 3'ün
 	-- modeli Workspace.Lobby.Zones.<Id> (Model ise kökü "Root") varsa yeri oradan alınır; yoksa
 	-- Position'da yer tutucu disk çizilir. Ekranı olmayan bölgeler (dojo, heykeller, bahçe, kapı) şimdilik
@@ -32,57 +41,57 @@ local settings: Types.LobbySettings = {
 		{
 			Id = "zone_run_gate",
 			NameKey = "UI.Lobby.Zone.RunGate",
-			Position = Vector3.new(0, 0, -60),
+			Position = Vector3.new(0, 0.4, -140),
 			Color = Color3.fromRGB(255, 110, 80),
 		},
 		-- Batı, kuzeyden güneye
 		{
 			Id = "zone_dojo",
 			NameKey = "UI.Lobby.Zone.Dojo",
-			Position = Vector3.new(-78, 0, -56),
+			Position = Vector3.new(-117, 0.7, -74.8),
 			Color = Color3.fromRGB(90, 215, 200),
 		},
 		{
 			Id = "zone_gacha",
 			NameKey = "UI.Gacha.Open",
-			Position = Vector3.new(-78, 0, -13),
+			Position = Vector3.new(-124.3, 0.6, -0.9),
 			Color = Color3.fromRGB(140, 90, 255),
 		},
 		{
 			Id = "zone_inventory",
 			NameKey = "UI.Lobby.Zone.Inventory",
-			Position = Vector3.new(-78, 0, 45),
+			Position = Vector3.new(-115.6, 0.6, 75.3),
 			Color = Color3.fromRGB(60, 170, 255),
 		},
 		{
 			Id = "zone_statues",
 			NameKey = "UI.Lobby.Zone.Statues",
-			Position = Vector3.new(-78, 0, 86),
+			Position = Vector3.new(-75, 0.4, 115),
 			Color = Color3.fromRGB(120, 120, 120),
 		},
 		-- Doğu, kuzeyden güneye
 		{
 			Id = "zone_rewards",
 			NameKey = "UI.Lobby.Zone.Rewards",
-			Position = Vector3.new(78, 0, -56),
+			Position = Vector3.new(119.8, 0.6, -75.8),
 			Color = Color3.fromRGB(245, 80, 200),
 		},
 		{
 			Id = "zone_shop",
 			NameKey = "UI.Shop.Open",
-			Position = Vector3.new(78, 0, -13),
+			Position = Vector3.new(122.1, 0.7, -0.8),
 			Color = Color3.fromRGB(240, 200, 70),
 		},
 		{
 			Id = "zone_chests",
 			NameKey = "UI.Lobby.Zone.Chests",
-			Position = Vector3.new(78, 0, 45),
+			Position = Vector3.new(117, 0.6, 75.5),
 			Color = Color3.fromRGB(255, 160, 60),
 		},
 		{
 			Id = "zone_afk",
 			NameKey = "UI.Lobby.Zone.Afk",
-			Position = Vector3.new(78, 0, 86),
+			Position = Vector3.new(71.4, 0.4, 160.7),
 			Color = Color3.fromRGB(215, 215, 215),
 		},
 	},

@@ -18,6 +18,8 @@
 -- menü düğmesi ZoneTeleport ile oyuncuyu bölgeye ışınlar. Doğma noktası güneyde (Config.Lobby.SpawnPosition).
 -- Portal görseli: Workspace.Lobby.Portals.<Id> (Kişi 3'ün modeli; kökü "Root" olan Model ya da Part).
 -- Yoksa yer tutucu bir disk yaratılır. Durum yazısı portalın üstündeki "StatusLabel"a yazılır.
+-- Lobi haritası (Config.Lobby.MapModelName, Workspace kökünde): lobide içindeki SpawnLocation doğma noktasıdır;
+-- run sunucusunda harita ve istemci mesh modülü (MapClientModule) açılışta silinir.
 local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -215,11 +217,38 @@ local function buildZone(parent: Instance, config: Types.LobbyZone): Vector3
 	return config.Position
 end
 
--- Lobi doğma noktası (güney): Workspace.Lobby içinde SpawnLocation yoksa yer tutucu kurulur.
+-- Lobi haritası modeli (Workspace kökünde; yoksa nil).
+local function lobbyMap(): Instance?
+	local name = SETTINGS.MapModelName
+	return if name then workspace:FindFirstChild(name) else nil
+end
+
+-- Lobi doğma noktalarının durduğu yerler: Workspace.Lobby ve lobi haritası.
+local function spawnContainers(lobby: Instance): { Instance }
+	local list = { lobby }
+	local map = lobbyMap()
+	if map then
+		table.insert(list, map)
+	end
+	return list
+end
+
+local function isInside(object: Instance, containers: { Instance }): boolean
+	for _, container in containers do
+		if object:IsDescendantOf(container) then
+			return true
+		end
+	end
+	return false
+end
+
+-- Lobi doğma noktası (güney): Workspace.Lobby'de ya da lobi haritasında SpawnLocation yoksa yer tutucu kurulur.
 local function buildSpawn(lobby: Instance)
-	for _, object in lobby:GetDescendants() do
-		if object:IsA("SpawnLocation") then
-			return
+	for _, container in spawnContainers(lobby) do
+		for _, object in container:GetDescendants() do
+			if object:IsA("SpawnLocation") then
+				return
+			end
 		end
 	end
 	local point = Instance.new("SpawnLocation")
@@ -234,23 +263,44 @@ local function buildSpawn(lobby: Instance)
 	point.Parent = lobby
 end
 
--- Lobideyken sadece Workspace.Lobby içindeki doğma noktaları açık: oyuncu hep güneyden girer.
+-- Lobideyken sadece Workspace.Lobby ve lobi haritası içindeki doğma noktaları açık: oyuncu hep güneyden girer.
 -- (Studio'da run bitip sunucu lobiye dönünce de çağrılır; run haritasının PlayerSpawn'ı kapanır.)
 local function useLobbySpawns(lobby: Instance)
+	local containers = spawnContainers(lobby)
 	local hasOwn = false
-	for _, object in lobby:GetDescendants() do
-		if object:IsA("SpawnLocation") then
-			object.Enabled = true
-			hasOwn = true
+	for _, container in containers do
+		for _, object in container:GetDescendants() do
+			if object:IsA("SpawnLocation") then
+				object.Enabled = true
+				hasOwn = true
+			end
 		end
 	end
 	if not hasOwn then
 		return
 	end
 	for _, object in workspace:GetDescendants() do
-		if object:IsA("SpawnLocation") and not object:IsDescendantOf(lobby) then
+		if object:IsA("SpawnLocation") and not isInside(object, containers) then
 			object.Enabled = false
 		end
+	end
+end
+
+-- Run sunucusu: lobi haritası ve istemci mesh modülü gerekmez (binlerce parça ve MB'larca veri
+-- oyunculara yüklenmesin). Init'te, oyuncular gelmeden silinir.
+local function removeLobbyMap()
+	local map = lobbyMap()
+	if map then
+		map:Destroy()
+	end
+	local moduleName = SETTINGS.MapClientModule
+	local module = if moduleName then ReplicatedStorage:FindFirstChild(moduleName) else nil
+	if module then
+		module:Destroy()
+	end
+	local lobby = workspace:FindFirstChild("Lobby")
+	if lobby then
+		lobby:Destroy()
 	end
 end
 
@@ -723,6 +773,7 @@ end
 
 function LobbyService:Init()
 	if ServerRole.Get() ~= "Lobby" then
+		removeLobbyMap()
 		return
 	end
 	local lobby = workspace:FindFirstChild("Lobby")
@@ -823,6 +874,7 @@ function LobbyService:Start()
 	-- Studio benzetiminde lobi run'a dönüşünce portallar gizlenir; run bitip lobiye
 	-- dönülünce geri gelir ve sıralar boşalır.
 	local hiddenLobby: Instance? = nil
+	local hiddenMap: Instance? = nil
 	ServerRole.Changed:Connect(function(role)
 		if role == "Run" then
 			local lobby = workspace:FindFirstChild("Lobby")
@@ -830,7 +882,16 @@ function LobbyService:Start()
 				hiddenLobby = lobby
 				lobby.Parent = nil
 			end
+			local map = lobbyMap()
+			if map then
+				hiddenMap = map
+				map.Parent = nil
+			end
 		elseif hiddenLobby then
+			if hiddenMap then
+				hiddenMap.Parent = workspace
+				hiddenMap = nil
+			end
 			hiddenLobby.Parent = workspace
 			useLobbySpawns(hiddenLobby)
 			hiddenLobby = nil

@@ -343,7 +343,7 @@ Lobi odası penceresi. Controller: `RoomController`. Boş odaya giren lider ya d
 
 ### Lobi yerleşimi ve bölgeleri (Kişi 3)
 
-Yerleşim Osman'ın lobi haritasına göre (kuzey = -Z, güney = +Z, Merkez Avlu (0, 0, 0)); sayılar `Config/Lobby`'de. Kuzeyde Run Portalı kapısı ve önünde üç oda pedi (`Workspace.Lobby.Portals.portal_1..3`, varsayılan zorluk Normal / Hard / Insane; Easy oda penceresinden seçilir), güneyde doğma noktası (`Workspace.Lobby` içinde bir `SpawnLocation`; yoksa `SpawnPosition`'da yer tutucu `LobbySpawn`. Lobideyken `Workspace.Lobby` dışındaki SpawnLocation'lar kapatılır).
+Yerleşim Osman'ın Kasumi lobi haritasına göre (`maps/KasumiLobby.rbxm`, Workspace kökünde `Kasumi`; kuzey = -Z, güney = +Z, Merkez Avlu (0, 0, 0)); sayılar `Config/Lobby`'de. Haritanın içindeki `SpawnLocation` (`KasumiSpawn`) lobi doğma noktası sayılır; run sunucusunda harita ve `ReplicatedStorage.HanamiGeometry` açılışta silinir. Oda pedleri ve liderlik panoları haritada çizili; kod yer tutucu diski ve panoyu onların üstüne koyar. Kuzeyde Run Portalı kapısı ve önünde üç oda pedi (`Workspace.Lobby.Portals.portal_1..3`, varsayılan zorluk Normal / Hard / Insane; Easy oda penceresinden seçilir), güneyde doğma noktası (`Workspace.Lobby` içinde bir `SpawnLocation`; yoksa `SpawnPosition`'da yer tutucu `LobbySpawn`. Lobideyken `Workspace.Lobby` dışındaki SpawnLocation'lar kapatılır).
 
 Bölgeler `Config/Lobby` `Zones` (yarıçap `ZoneRadius`). Model `Workspace.Lobby.Zones.<Id>`; Model ise kökü `Root` (BasePart), bölgenin merkezi onun konumudur. Yoksa `Position`'da yer tutucu renkli disk ve üstünde adı çizilir.
 

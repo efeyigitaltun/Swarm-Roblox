@@ -562,6 +562,8 @@ export type LobbyZone = {
 }
 
 export type LobbySettings = {
+	MapModelName: string?, -- lobi haritası: Workspace kökündeki Model (run sunucusunda silinir)
+	MapClientModule: string?, -- ReplicatedStorage'daki istemci mesh modülü (lobide bir kez çağrılır; run'da silinir)
 	SpawnPosition: Vector3, -- lobi doğma noktası (Workspace.Lobby'de SpawnLocation yoksa yer tutucu burada)
 	Portals: { LobbyPortal },
 	Zones: { LobbyZone }, -- lobideki bölgeler (Soul Tapınağı, Mağaza, Envanter, Sandık, Ödül ...)
