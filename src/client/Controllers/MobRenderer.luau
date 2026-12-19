@@ -736,7 +736,42 @@ local function updateQuality(frameDt: number)
 	end
 end
 
+-- Duraklama (seviye atlama vb., RunState "Paused"): bütün animasyon izleri yerinde donar, çizim beklemeye
+-- alınır; devam edince izler kaldıkları hızla sürer.
+local paused = false
+local frozenTracks: { [AnimationTrack]: number } = {}
+
+local function setPaused(value: boolean)
+	if value == paused then
+		return
+	end
+	paused = value
+	if value then
+		for _, pool in pools do
+			local rigs = pool.Rigs
+			if rigs then
+				for _, rig in rigs do
+					for _, track in rig.Tracks do
+						if track.IsPlaying then
+							frozenTracks[track] = track.Speed
+							track:AdjustSpeed(0)
+						end
+					end
+				end
+			end
+		end
+	else
+		for track, speed in frozenTracks do
+			track:AdjustSpeed(speed)
+		end
+		table.clear(frozenTracks)
+	end
+end
+
 local function render(frameDt: number)
+	if paused then
+		return
+	end
 	updateQuality(frameDt)
 	local focus = focusPosition()
 	refreshTimer += frameDt
@@ -916,6 +951,11 @@ function MobRenderer:Init()
 end
 
 function MobRenderer:Start()
+	local runState = ReplicatedStorage:WaitForChild("RunState")
+	setPaused(runState:GetAttribute("Paused") == true)
+	runState:GetAttributeChangedSignal("Paused"):Connect(function()
+		setPaused(runState:GetAttribute("Paused") == true)
+	end)
 	-- MicroProfiler'da "Swarm.MobRenderer" olarak görünür.
 	RunService.PreRender:Connect(function(dt)
 		debug.profilebegin("Swarm.MobRenderer")
