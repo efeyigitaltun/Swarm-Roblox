@@ -2,6 +2,23 @@
 
 Haritalar (Kişi 3). Bu klasör `default.project.json` ağacında **değil**: Union geometrisi `rojo serve` ile canlı senkronlanamaz ve binlerce part ReplicatedStorage'a kopyalanmamalı. Harita `build.project.json` ile ya da elle içe aktarılır.
 
+## KasumiLobby.rbxm (+ `_Meshes`, `_Lighting`)
+
+Osman'ın lobi haritası, Kasumi (sakura bahçesi, avlu, bölge binaları, Hydra ve Ryujin ejderhaları, uzak adalar). **Henüz oyun koduna bağlı değil**: `Workspace.Lobby.Portals` / `Zones` adları ayrıca eşlenmeli.
+
+- **15.763 part** (2026-12-20 tıraşı: 18.623 → 15.763). Sakura dalları ve düşen yapraklar, koi göleti, pınar, ufuk dağları ve uçurum süsleri bölge bölge Union'lara birleştirildi (`Birlesik`). Çarpışan parçalara (yollar) ve Grass malzemeli parçalara dokunulmadı.
+- Oyuncuda çizilen parça ~2.550: binalar, ejderhalar, adalar, sakura taçları ve yollar istemcide `HanamiGeometry` ile EditableMesh'ten kurulur, eski parçalar yedek olarak gizlenir (mesh kurulamazsa parçalar görünür kalır).
+- Kaynak: `Kasumi_Ryujin_Local.rbxlx` (Osman'ın yerel dosyası).
+
+Kurulum (var olan place'e):
+
+1. **Workspace**'e Insert from File: `KasumiLobby.rbxm`. Model adı `Kasumi` kalmalı.
+2. **ReplicatedStorage**'a Insert from File: `KasumiLobby_Meshes.rbxm` (ModuleScript `HanamiGeometry`, içinde mesh verisi).
+3. İstemcide bir kez çalıştırın (ör. StarterPlayerScripts'te LocalScript):
+   `require(game:GetService("ReplicatedStorage"):WaitForChild("HanamiGeometry"))()`
+4. İsteğe bağlı ışık: `KasumiLobby_Lighting.rbxm` bir `KasumiLighting` klasörüdür (Sky, ColorGrading, Bloom, Atmosphere); içindekileri Lighting'e taşıyın. Rojo'daki `Lighting` ayarlarıyla çakışır, birini seçin.
+5. Yayınlanmış oyunda EditableMesh'in çalıştığını kontrol edin (Game Settings > Security'deki mesh/görüntü API izni). Çalışmazsa lobi parçalarla, daha ağır ama aynı görünümle açılır.
+
 ## EndlessKeep.rbxm
 
 Ana arena, Endless Keep (eski çalışma adı Infinity Castle). **Ön çalışma**, test geri bildirimi için.
