@@ -144,7 +144,7 @@ local config: Types.WaveSetConfig = {
 			Mobs = {
 				{ MobId = "mob_tiny_spider", Weight = 70 },
 				{ MobId = "mob_bloated_spider", Weight = 20 },
-				{ MobId = "mob_giant_demon", Weight = 3 },
+				{ MobId = "mob_giant_demon", Weight = 2 }, -- Ekin: Giant daha seyrek (3 -> 2)
 			},
 		},
 		-- S4 4:12-4:21: 3 Giant + örümcek sürüsü.
@@ -152,7 +152,7 @@ local config: Types.WaveSetConfig = {
 			StartTime = 252,
 			EndTime = 261,
 			SpawnsPerSecond = 0.7,
-			MaxAlive = 2, -- Ekin: Giant Demon daha seyrek (3 -> 2)
+			MaxAlive = 1, -- Ekin: Giant Demon daha seyrek (3 -> 2 -> 1)
 			Mobs = { { MobId = "mob_giant_demon", Weight = 1 } },
 		},
 		{
@@ -171,7 +171,7 @@ local config: Types.WaveSetConfig = {
 			Mobs = {
 				{ MobId = "mob_tiny_spider", Weight = 68 },
 				{ MobId = "mob_bloated_spider", Weight = 18 },
-				{ MobId = "mob_giant_demon", Weight = 4 },
+				{ MobId = "mob_giant_demon", Weight = 2 }, -- Ekin: Giant daha seyrek (4 -> 2)
 			},
 		},
 		-- C5 4:30-5:51 (en fazla 15).
@@ -191,7 +191,7 @@ local config: Types.WaveSetConfig = {
 			Mobs = {
 				{ MobId = "mob_tiny_spider", Weight = 66 },
 				{ MobId = "mob_bloated_spider", Weight = 19 },
-				{ MobId = "mob_giant_demon", Weight = 5 },
+				{ MobId = "mob_giant_demon", Weight = 3 }, -- Ekin: Giant daha seyrek (5 -> 3)
 			},
 		},
 		-- W8 5:24-5:51 zirve: toplam 150. 5:51-6:00 doğuş yok, sonra ana boss.
@@ -203,7 +203,7 @@ local config: Types.WaveSetConfig = {
 			Mobs = {
 				{ MobId = "mob_tiny_spider", Weight = 68 },
 				{ MobId = "mob_bloated_spider", Weight = 18 },
-				{ MobId = "mob_giant_demon", Weight = 4 },
+				{ MobId = "mob_giant_demon", Weight = 2 }, -- Ekin: Giant daha seyrek (4 -> 2)
 			},
 		},
 	},
