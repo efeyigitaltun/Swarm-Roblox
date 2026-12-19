@@ -3,7 +3,6 @@
 --   shockwave: etrafında büyüyen halka, sonra şok dalgası.
 --   combo: önündeki koniye 3'lü yumruk (ilk vuruş 0.6 sn uyarıdan sonra, sonra 0.35 sn arayla).
 --   dash: hedefe doğru kırmızı şerit, sonra şerit boyunca gerçekten koşarak atılır.
---   great_slash: tek, çok büyük yarım ay kesik (mermi). slash_barrage: art arda 8 yatay geniş hilal (mermi).
 -- Zıplama en uzaktaki oyuncuya iner (mesafe sınırı yok).
 -- Hard/Insane: atılma art arda 2 kez; hasar ve bekleme zorluk çarpanlarıyla (Config/Difficulty).
 -- Hedef: 4 kişide 60-90 sn'de ölmesi (oyuncu sayısı çarpanı Config.Swarm.PlayerScaling.BossHealth).
@@ -84,36 +83,6 @@ local config: Types.BossConfig = {
 			Width = 22, -- iniş halkasının yarıçapı
 			LeapTime = 0.8,
 		},
-		-- Great Slash: boss durur, önüne geniş şerit uyarısı; sonra tek, çok büyük yarım ay kesik uçar.
-		-- Range = kullanma mesafesi, şerit boyu = ProjectileRange.
-		{
-			Id = "great_slash",
-			Cooldown = 10,
-			Damage = 40,
-			Range = 35,
-			Telegraph = 1.2,
-			Shape = "Line",
-			Width = 24, -- kesiğin genişliği (vuruş yarıçapı 12)
-			ProjectileSpeed = 45,
-			ProjectileRange = 55,
-		},
-		-- Slash Barrage: en yakın oyuncuya kilitlenir, 2 sn'de 8 yatay geniş hilal; her hilal kilitli yöndeki
-		-- 30°'lik koninin içine rastgele açıyla çıkar (yumruk yağmuru gibi tek koni uyarısı).
-		{
-			Id = "slash_barrage",
-			Cooldown = 9,
-			Damage = 10, -- hilal başına
-			Range = 40,
-			Telegraph = 0.8,
-			Shape = "Cone",
-			Angle = 30, -- ±15°
-			Hits = 8,
-			HitInterval = 0.25, -- motor 15 Hz: ~0,27 sn
-			Persist = true,
-			ProjectileSpeed = 55,
-			ProjectileRange = 50,
-			ProjectileRadius = 6, -- hilal 12 stud genişliğinde
-		},
 	},
 	-- Tek faz (Ekin: ilk ara bossun tek fazı var). Seçim: hazır ve menzildeki saldırılardan en uzun süredir
 	-- bekleyen (BossRunner); eşitlikte bu liste sırası.
@@ -121,7 +90,7 @@ local config: Types.BossConfig = {
 		{
 			HealthPercent = 1,
 			MoveSpeedMultiplier = 1,
-			Attacks = { "shockwave", "combo", "fist_barrage", "leap_slam", "dash", "great_slash", "slash_barrage" },
+			Attacks = { "shockwave", "combo", "fist_barrage", "leap_slam", "dash" },
 		},
 	},
 	-- Hard ve Insane: atılma art arda 2 kez (ikincisinden önce 0,5 sn yön uyarısı).

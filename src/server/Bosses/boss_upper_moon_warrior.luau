@@ -8,10 +8,6 @@ local Behaviors = require(ServerScriptService.Server.Core.Behaviors)
 local PLAYER_RADIUS = 1.5 -- oyuncu gövdesi: kenarı alana değen oyuncu da vurulur
 local FIST_RADIUS = 1.2 -- Config'te ProjectileRadius yoksa yumruk mermisinin yarıçapı (stud)
 local FIST_VISUAL = "BossFist" -- Kişi 3: Assets/Projectiles/BossFist, ~4 stud çap (yoksa yer tutucu top)
--- Kişi 3: Assets/Projectiles/UpperMoonGreatSlash (~24 stud) ve UpperMoonSlash (~12 stud). Yoksa istemci
--- Crescent modelini büyütüp kullanır (ProjectileRenderer).
-local GREAT_SLASH_VISUAL = "UpperMoonGreatSlash"
-local SLASH_VISUAL = "UpperMoonSlash"
 
 local function flatOffset(from: Vector3, to: Vector3): (number, number, number)
 	local dx, dz = to.X - from.X, to.Z - from.Z
@@ -81,37 +77,6 @@ return Behaviors.boss({
 					VisualId = FIST_VISUAL,
 				}, source)
 			end
-		end,
-		-- Tek büyük kesik: kilitli yöne, Width genişliğinde.
-		great_slash = function(boss, attack, target, ctx, source)
-			local pos = ctx.GetPlayerPosition(target)
-			local y = if pos then pos.Y else boss.Position.Y
-			ctx.SpawnEnemyProjectile({
-				Origin = Vector3.new(boss.Position.X, y, boss.Position.Z),
-				Direction = boss.State.AimDir,
-				Speed = attack.ProjectileSpeed or 45,
-				Range = attack.ProjectileRange or attack.Range,
-				Damage = attack.Damage,
-				HitRadius = (attack.Width or 24) / 2,
-				VisualId = GREAT_SLASH_VISUAL,
-			}, source)
-		end,
-		-- Her vuruş: kilitli yöndeki koninin (Angle) içine rastgele açıyla bir geniş hilal.
-		slash_barrage = function(boss, attack, target, ctx, source)
-			local pos = ctx.GetPlayerPosition(target)
-			local aim: Vector3 = boss.State.AimDir
-			local half = math.rad((attack.Angle or 30) / 2)
-			local angle = math.atan2(aim.Z, aim.X) + (math.random() * 2 - 1) * half
-			local y = if pos then pos.Y else boss.Position.Y
-			ctx.SpawnEnemyProjectile({
-				Origin = Vector3.new(boss.Position.X, y, boss.Position.Z),
-				Direction = Vector3.new(math.cos(angle), 0, math.sin(angle)),
-				Speed = attack.ProjectileSpeed or 55,
-				Range = attack.ProjectileRange or attack.Range,
-				Damage = attack.Damage,
-				HitRadius = attack.ProjectileRadius or 6,
-				VisualId = SLASH_VISUAL,
-			}, source)
 		end,
 		-- Atılma boyunca her tick: boss'un değdiği oyuncu bir kez hasar alır.
 		dash = function(boss, attack, _target, ctx, source)
