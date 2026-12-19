@@ -466,6 +466,22 @@
           </Content>
         </Properties>
       </Item>
+      <Item class="Animation" referent="901">
+        <Properties>
+          <string name="Name">great_slash</string>
+          <Content name="AnimationContent">
+            <uri>rbxassetid://115125621390186</uri>
+          </Content>
+        </Properties>
+      </Item>
+      <Item class="Animation" referent="902">
+        <Properties>
+          <string name="Name">slash_barrage</string>
+          <Content name="AnimationContent">
+            <uri>rbxassetid://132946611450977</uri>
+          </Content>
+        </Properties>
+      </Item>
       <Item class="Animation" referent="26">
         <Properties>
           <string name="Name">Death</string>
@@ -547,6 +563,22 @@
             <string name="Name">PhaseTwo</string>
             <Content name="AnimationContent">
               <uri>rbxassetid://78323343545616</uri>
+            </Content>
+          </Properties>
+        </Item>
+        <Item class="Animation" referent="921">
+          <Properties>
+            <string name="Name">great_slash</string>
+            <Content name="AnimationContent">
+              <uri>rbxassetid://115125621390186</uri>
+            </Content>
+          </Properties>
+        </Item>
+        <Item class="Animation" referent="922">
+          <Properties>
+            <string name="Name">slash_barrage</string>
+            <Content name="AnimationContent">
+              <uri>rbxassetid://132946611450977</uri>
             </Content>
           </Properties>
         </Item>

@@ -20,7 +20,7 @@ export type BossHandle = {
 	Sword: () -> Bone?,
 }
 
-local PURPLE = Color3.fromRGB(150, 60, 255)
+local PURPLE = Color3.fromRGB(130, 70, 255)
 local PURPLE_DEEP = Color3.fromRGB(70, 10, 140)
 local PALE = Color3.fromRGB(225, 200, 255)
 local MOON = Color3.fromRGB(240, 225, 255)
@@ -32,7 +32,7 @@ local FLAT = CFrame.Angles(0, 0, math.pi / 2) -- silindiri yere yatır
 
 -- Kılıç kemiği: bıçak kemiğin YZ düzleminde, +Y'den -Z'ye ~25° yatık uzanır (Studio'da işaretlerle ölçüldü).
 local BLADE_AXIS = Vector3.new(0, math.cos(math.rad(25)), -math.sin(math.rad(25)))
-local BLADE_FROM = 1.5 -- kabzanın hemen üstü (stud)
+local BLADE_FROM = 3 -- bıçağın ortasından uca (iz ince kalsın)
 local BLADE_TO = 10 -- uç
 local TRAIL_TAIL = 0.6 -- sn; son vuruştan sonra iz bu kadar daha açık
 
@@ -47,11 +47,12 @@ local ORBIT_RADIUS = 7
 local ORBIT_SPEED = 2.6 -- radyan/sn
 
 local POOL_SIZES: { [string]: number } = {
-	Block = CRACKS * 4 + 4,
-	Ball = 3,
-	Cylinder = 6,
-	Crescent = 14,
+	Block = CRACKS * 4 + 8,
+	Ball = 4,
+	Cylinder = 8,
+	Crescent = 16,
 }
+local CHARGE_RADIUS = 9 -- Great Slash kurulurken mor enerjinin toplandığı küre yarıçapı
 
 local SLASH_ATTACKS: { [string]: boolean } = {
 	crescent_slash = true,
@@ -62,6 +63,8 @@ local SLASH_ATTACKS: { [string]: boolean } = {
 	lunar_execution = true,
 	crescent_barrage = true,
 	moon_wheel = true,
+	great_slash = true,
+	slash_barrage = true,
 }
 
 type Pooled = {
@@ -92,6 +95,13 @@ local wisps: ParticleEmitter
 local blades: { BasePart } = {}
 local bladeTrails: { Trail } = {}
 local orbitConnection: RBXScriptConnection? = nil
+-- Great Slash ve Slash Barrage: kılıçta toplanan enerji ve vuruş kıvılcımları
+local chargeAnchor: BasePart
+local chargeLight: PointLight
+local chargeIn: ParticleEmitter
+local slashSparks: ParticleEmitter
+local sparkAnchor: BasePart
+local chargeToken = 0
 
 local rayParams = RaycastParams.new()
 rayParams.FilterType = Enum.RaycastFilterType.Exclude
@@ -258,15 +268,15 @@ local function trailOf(sword: Bone): Trail?
 		ColorSequenceKeypoint.new(1, PURPLE_DEEP),
 	})
 	trail.Transparency = NumberSequence.new({
-		NumberSequenceKeypoint.new(0, 0.05),
-		NumberSequenceKeypoint.new(0.6, 0.45),
+		NumberSequenceKeypoint.new(0, 0.35),
+		NumberSequenceKeypoint.new(0.5, 0.7),
 		NumberSequenceKeypoint.new(1, 1),
 	})
 	trail.WidthScale = NumberSequence.new({
 		NumberSequenceKeypoint.new(0, 1),
 		NumberSequenceKeypoint.new(1, 0.35),
 	})
-	trail.Lifetime = 0.22
+	trail.Lifetime = 0.16
 	trail.MinLength = 0.05
 	trail.LightEmission = 1
 	trail.LightInfluence = 0
@@ -332,7 +342,7 @@ local function moonfallImpact(position: Vector3, radius: number)
 	local base = CFrame.new(ground)
 
 	impactAnchor.CFrame = base + Vector3.new(0, 0.5, 0)
-	impactLight.Brightness = 12
+	impactLight.Brightness = 5
 	impactLight.Range = radius * 2.5
 	tween(impactLight, 0.7, { Brightness = 0 })
 
@@ -416,6 +426,144 @@ local function moonfallImpact(position: Vector3, radius: number)
 	rocks:Emit(18)
 end
 
+-- Great Slash / Slash Barrage kurulması: bossun çevresinden mor enerji içe toplanır, ışık giderek parlar.
+-- `duration` sn sürer; boss görünmezse erken söner.
+local function charge(boss: BossHandle, duration: number, strength: number)
+	chargeToken += 1
+	local token = chargeToken
+	local start = os.clock()
+	chargeAnchor.Size = Vector3.one * CHARGE_RADIUS * 2 * strength
+	chargeIn.Rate = 110 * strength
+	chargeIn.Enabled = true
+	task.spawn(function()
+		while chargeToken == token do
+			local t = os.clock() - start
+			local pos = boss.Pose()
+			if pos == nil or t >= duration then
+				break
+			end
+			chargeAnchor.CFrame = CFrame.new(pos + Vector3.new(0, 4, 0))
+			local p = t / duration
+			chargeLight.Brightness = 0.5 + 3 * p * (0.6 + 0.4 * math.sin(t * (10 + 25 * p)))
+			chargeLight.Range = 8 + 8 * p * strength
+			task.wait()
+		end
+		if chargeToken == token then
+			chargeIn.Enabled = false
+			chargeLight.Brightness = 0
+		end
+	end)
+end
+
+local function forwardOf(boss: BossHandle): (Vector3?, Vector3)
+	local pos, yaw = boss.Pose()
+	if pos == nil or yaw == nil then
+		return nil, Vector3.new(0, 0, -1)
+	end
+	return pos, Vector3.new(-math.sin(yaw), 0, -math.cos(yaw))
+end
+
+-- Great Slash'ın bırakılışı: dev çapraz hilal, parlama, halka ve yerde kesiğin yönünde uzanan iz.
+local function greatSlashRelease(boss: BossHandle, length: number, width: number)
+	local pos, forward = forwardOf(boss)
+	if pos == nil then
+		return
+	end
+	local scale = width / crescentSize.X
+	local center = pos + Vector3.new(0, 4, 0) + forward * 4
+	local look = CFrame.lookAlong(center, forward) * CFrame.Angles(0, 0, math.rad(35))
+	local size = crescentSize * scale
+	local arc = place("Crescent", 0.6, size, look, MOON, 0)
+	if arc then
+		if arc.Light then
+			arc.Light.Brightness = 5
+			arc.Light.Range = width * 0.8
+		end
+		tween(arc, 0.5, {
+			CFrame = look * CFrame.new(0, 0, -10) * crescentOffset,
+			Size = size * 1.25,
+			Transparency = 1,
+			Color = PURPLE,
+		})
+		tweenLight(arc, 0.5, { Brightness = 0 })
+	end
+	local ghost = place("Crescent", 0.55, size * 0.9, look * CFrame.new(0, 0, 1.2), PURPLE, 0.25)
+	if ghost then
+		tween(ghost, 0.45, { CFrame = look * CFrame.new(0, 0, -7) * crescentOffset, Transparency = 1 })
+	end
+
+	local ground = groundAt(pos)
+	local flash = place("Ball", 0.4, Vector3.one * 3, CFrame.new(center), MOON, 0.5)
+	if flash then
+		tween(
+			flash,
+			0.35,
+			{ Size = Vector3.one * width * 0.5, Transparency = 1, Color = PURPLE },
+			Enum.EasingStyle.Exponential
+		)
+	end
+	local ring =
+		place("Cylinder", 0.7, Vector3.new(0.3, 2, 2), CFrame.new(ground) * FLAT + Vector3.new(0, 0.25, 0), PURPLE, 0)
+	if ring then
+		tween(ring, 0.5, { Size = Vector3.new(0.05, width * 1.6, width * 1.6), Transparency = 1 })
+	end
+	-- Yerdeki kesik izi: bossun önünden kesiğin uçtuğu yöne uzanan mor yarık ve koyu kenarı
+	local scarCenter = Vector3.new(ground.X, ground.Y + 0.12, ground.Z) + forward * (length / 2 + 2)
+	local scarCf = CFrame.lookAlong(scarCenter, forward)
+	local scar = place("Block", 2.4, Vector3.new(1.1, 0.08, 0.1), scarCf - forward * (length / 2), CRACK, 0)
+	if scar then
+		tween(scar, length / 45, { Size = Vector3.new(1.1, 0.08, length), CFrame = scarCf }, Enum.EasingStyle.Linear)
+		task.delay(1.1, function()
+			tween(scar, 1.2, { Transparency = 1, Color = PURPLE_DEEP }, Enum.EasingStyle.Sine, Enum.EasingDirection.In)
+		end)
+	end
+	local edge = place(
+		"Block",
+		2.4,
+		Vector3.new(2.6, 0.06, 0.1),
+		scarCf - forward * (length / 2) - Vector3.new(0, 0.02, 0),
+		CRACK_EDGE,
+		0.25
+	)
+	if edge then
+		edge.Part.Material = Enum.Material.SmoothPlastic
+		tween(
+			edge,
+			length / 45,
+			{ Size = Vector3.new(2.6, 0.06, length), CFrame = scarCf - Vector3.new(0, 0.02, 0) },
+			Enum.EasingStyle.Linear
+		)
+		task.delay(1.3, function()
+			tween(edge, 1, { Transparency = 1 })
+		end)
+	end
+	sparkAnchor.CFrame = CFrame.lookAlong(center, forward)
+	slashSparks:Emit(45)
+end
+
+-- Slash Barrage'ın tek vuruşu: sağa sola gidip gelen yatay hilal ve kıvılcım.
+local function barrageHit(boss: BossHandle, index: number)
+	local pos, forward = forwardOf(boss)
+	if pos == nil then
+		return
+	end
+	local tilt = if index % 2 == 0 then math.rad(-14) else math.rad(14)
+	local center = pos + Vector3.new(0, 3.6, 0) + forward * 3
+	local look = CFrame.lookAlong(center, forward) * CFrame.Angles(0, 0, tilt)
+	local size = crescentSize * 1.2
+	local arc = place("Crescent", 0.35, size, look, PURPLE, 0.05)
+	if arc then
+		if arc.Light then
+			arc.Light.Brightness = 3
+			arc.Light.Range = 12
+		end
+		tween(arc, 0.28, { CFrame = look * CFrame.new(0, 0, -6) * crescentOffset, Size = size * 1.3, Transparency = 1 })
+		tweenLight(arc, 0.28, { Brightness = 0 })
+	end
+	sparkAnchor.CFrame = CFrame.lookAlong(center, forward)
+	slashSparks:Emit(12)
+end
+
 -- Faz 2 geçişi: dönen ay bıçakları ---------------------------------------------------------------
 local function phaseTwoBlades(boss: BossHandle)
 	local pos = boss.Pose()
@@ -439,7 +587,7 @@ local function phaseTwoBlades(boss: BossHandle)
 		tween(ring, 0.8, { Size = Vector3.new(0.05, 40, 40), Transparency = 1 })
 	end
 	auraAnchor.CFrame = CFrame.new(pos + Vector3.new(0, 4, 0))
-	auraLight.Brightness = 6
+	auraLight.Brightness = 2.5
 	wisps.Enabled = true
 	wisps:Emit(40)
 	for i, blade in blades do
@@ -604,6 +752,38 @@ function CrescentMoonVFX.Init()
 		RotSpeed = NumberRange.new(-300, 300),
 	})
 
+	chargeAnchor = newAnchor("SlashCharge")
+	chargeLight = newLight(chargeAnchor)
+	chargeIn = newEmitter(chargeAnchor, {
+		Color = ColorSequence.new(PURPLE_DEEP, PALE),
+		Size = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 0.4),
+			NumberSequenceKeypoint.new(0.7, 1.2),
+			NumberSequenceKeypoint.new(1, 0),
+		}),
+		Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 1),
+			NumberSequenceKeypoint.new(0.3, 0.2),
+			NumberSequenceKeypoint.new(1, 0),
+		}),
+		Lifetime = NumberRange.new(0.45, 0.6),
+		Speed = NumberRange.new(14, 18),
+		Shape = Enum.ParticleEmitterShape.Sphere,
+		ShapeInOut = Enum.ParticleEmitterShapeInOut.Inward,
+		ShapeStyle = Enum.ParticleEmitterShapeStyle.Surface,
+		Enabled = false,
+	})
+	sparkAnchor = newAnchor("SlashSparks")
+	slashSparks = newEmitter(sparkAnchor, {
+		Color = ColorSequence.new(MOON, PURPLE),
+		Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.4), NumberSequenceKeypoint.new(1, 0) }),
+		Lifetime = NumberRange.new(0.25, 0.5),
+		Speed = NumberRange.new(25, 45),
+		Drag = 5,
+		SpreadAngle = Vector2.new(35, 15),
+		EmissionDirection = Enum.NormalId.Front,
+	})
+
 	auraAnchor = newAnchor("PhaseTwoAura")
 	auraLight = newLight(auraAnchor)
 	auraLight.Range = 24
@@ -680,6 +860,21 @@ function CrescentMoonVFX.OnAction(
 				local reach = if final then attack.FinalRange or attack.Range else attack.Range
 				local tilt = if final then 0 elseif i % 2 == 0 then math.rad(-30) else math.rad(30)
 				slashArc(boss, reach, if final then 1.5 else 0.9, tilt)
+			end)
+		end
+	elseif attackId == "great_slash" then
+		charge(boss, telegraph, 1)
+		local length = attack.ProjectileRange or attack.Range
+		local width = attack.Width or 24
+		task.delay(telegraph, function()
+			greatSlashRelease(boss, length, width)
+		end)
+	elseif attackId == "slash_barrage" then
+		charge(boss, telegraph, 0.6)
+		local hits = attack.Hits or 1
+		for i = 1, hits do
+			task.delay(telegraph + (i - 1) * (attack.HitInterval or FOLLOW_UP), function()
+				barrageHit(boss, i)
 			end)
 		end
 	elseif attackId == "crescent_slash" or attackId == "lunar_execution" then
