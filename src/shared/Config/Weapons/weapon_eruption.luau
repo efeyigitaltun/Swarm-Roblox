@@ -28,7 +28,7 @@ local config: Types.WeaponConfig = {
 			Duration = 1.5,
 			SplitCount = 4,
 			SplitArea = 3,
-			VolleyDamage = 11, -- parça başına
+			VolleyDamage = 6.6, -- parça başına (Ekin: 10 -> 6; +%10 silah artışıyla 6.6)
 			Delay = 0.4, -- parçanın uçuş süresi (sn)
 		},
 	},
