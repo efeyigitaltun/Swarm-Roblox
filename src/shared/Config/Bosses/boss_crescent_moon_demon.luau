@@ -4,6 +4,7 @@
 -- 1. faz: hilal kesik, ay dansı (3 hızlı darbe + geniş kesik), delici atılma, ay düşüşü (rastgele oyuncuya iner).
 -- 2. faz (%50): hız x1.25, bekleme x0.8. Delici atılmanın yerini 3'lü takip atılması, ay düşüşünün yerini
 -- gecikmeli infaz kesiği alır; hilal yağmuru ve dönen kılıç eklenir.
+-- İki fazda da: büyük yarım ay kesik (great_slash) ve 8 yatay hilallik kesik barajı (slash_barrage).
 -- Hasar ve bekleme ayrıca zorluk çarpanlarıyla (Config/Difficulty: Hard x1.2, Insane x1.4).
 local Types = require(script.Parent.Parent.Parent.Types)
 
@@ -127,13 +128,43 @@ local config: Types.BossConfig = {
 			Hits = 3,
 			HitInterval = 0.5,
 		},
+		-- Great Slash: boss durur, önüne geniş şerit uyarısı; sonra tek, çok büyük yarım ay kesik uçar.
+		-- Range = kullanma mesafesi, şerit boyu = ProjectileRange.
+		{
+			Id = "great_slash",
+			Cooldown = 10,
+			Damage = 40,
+			Range = 35,
+			Telegraph = 1.2,
+			Shape = "Line",
+			Width = 24, -- kesiğin genişliği (vuruş yarıçapı 12)
+			ProjectileSpeed = 45,
+			ProjectileRange = 55,
+		},
+		-- Slash Barrage: en yakın oyuncuya kilitlenir, 2 sn'de 8 yatay geniş hilal; her hilal kilitli yöndeki
+		-- 30°'lik koninin içine rastgele açıyla çıkar (yumruk yağmuru gibi tek koni uyarısı).
+		{
+			Id = "slash_barrage",
+			Cooldown = 9,
+			Damage = 10, -- hilal başına
+			Range = 40,
+			Telegraph = 0.8,
+			Shape = "Cone",
+			Angle = 30, -- ±15°
+			Hits = 8,
+			HitInterval = 0.25, -- motor 15 Hz: ~0,27 sn
+			Persist = true,
+			ProjectileSpeed = 55,
+			ProjectileRange = 50,
+			ProjectileRadius = 6, -- hilal 12 stud genişliğinde
+		},
 	},
 	-- Seçim: hazır ve menzildeki saldırılardan en uzun süredir bekleyen (BossRunner); eşitlikte bu liste sırası.
 	Phases = {
 		{
 			HealthPercent = 1,
 			MoveSpeedMultiplier = 1,
-			Attacks = { "crescent_slash", "moon_dance", "piercing_moon", "moonfall" },
+			Attacks = { "crescent_slash", "moon_dance", "piercing_moon", "moonfall", "great_slash", "slash_barrage" },
 		},
 		{
 			HealthPercent = 0.5,
@@ -146,6 +177,8 @@ local config: Types.BossConfig = {
 				"lunar_execution",
 				"crescent_barrage",
 				"moon_wheel",
+				"great_slash",
+				"slash_barrage",
 			},
 		},
 	},
