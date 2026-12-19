@@ -470,7 +470,7 @@
         <Properties>
           <string name="Name">great_slash</string>
           <Content name="AnimationContent">
-            <uri>rbxassetid://115125621390186</uri>
+            <uri>rbxassetid://82743926934097</uri>
           </Content>
         </Properties>
       </Item>
@@ -478,7 +478,7 @@
         <Properties>
           <string name="Name">slash_barrage</string>
           <Content name="AnimationContent">
-            <uri>rbxassetid://132946611450977</uri>
+            <uri>rbxassetid://83841463434080</uri>
           </Content>
         </Properties>
       </Item>
@@ -570,7 +570,7 @@
           <Properties>
             <string name="Name">great_slash</string>
             <Content name="AnimationContent">
-              <uri>rbxassetid://115125621390186</uri>
+              <uri>rbxassetid://82743926934097</uri>
             </Content>
           </Properties>
         </Item>
@@ -578,7 +578,7 @@
           <Properties>
             <string name="Name">slash_barrage</string>
             <Content name="AnimationContent">
-              <uri>rbxassetid://132946611450977</uri>
+              <uri>rbxassetid://83841463434080</uri>
             </Content>
           </Properties>
         </Item>
