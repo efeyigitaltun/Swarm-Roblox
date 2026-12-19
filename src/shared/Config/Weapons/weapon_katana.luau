@@ -16,11 +16,11 @@ local config: Types.WeaponConfig = {
 	MaxLevel = 5,
 	-- Projectiles bu silahta kullanılmaz; Range = yayın yarıçapı (stud), Angle = yayın açısı (derece).
 	Levels = {
-		{ Damage = 14.3, Cooldown = 1.3, Projectiles = 1, Range = 7.5, Angle = 110 },
-		{ Damage = 17.6, Cooldown = 1.25, Projectiles = 1, Range = 7.5, Angle = 110 },
-		{ Damage = 22, Cooldown = 1.2, Projectiles = 1, Range = 8, Angle = 110 },
-		{ Damage = 27.5, Cooldown = 1.1, Projectiles = 1, Range = 8, Angle = 110 },
-		{ Damage = 33, Cooldown = 1.0, Projectiles = 1, Range = 8.5, Angle = 110 },
+		{ Damage = 15.7, Cooldown = 1.3, Projectiles = 1, Range = 7.5, Angle = 110 },
+		{ Damage = 19.4, Cooldown = 1.25, Projectiles = 1, Range = 7.5, Angle = 110 },
+		{ Damage = 24.2, Cooldown = 1.2, Projectiles = 1, Range = 8, Angle = 110 },
+		{ Damage = 30.3, Cooldown = 1.1, Projectiles = 1, Range = 8, Angle = 110 },
+		{ Damage = 36.3, Cooldown = 1.0, Projectiles = 1, Range = 8.5, Angle = 110 },
 	},
 	EvolvesInto = "weapon_moon_slash",
 }

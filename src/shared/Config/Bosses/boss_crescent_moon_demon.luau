@@ -19,6 +19,15 @@ local config: Types.BossConfig = {
 	XpDrop = 100,
 	GoldDrop = 60,
 	ChestDrops = 2,
+	-- Can yenileme (Ekin: Upper Moon < Crescent < Demon Lord). Kurallar Demon Lord ile aynı (BossRunner).
+	Regen = {
+		Rate = 0.0015, -- saniyede canın %0.15'i
+		FastMultiplier = 2,
+		Window = 3,
+		ThresholdPerPlayer = 100,
+		PauseTime = 5,
+		MaxPerPhase = 0.12,
+	},
 	Attacks = {
 		-- Crescent Slash: hedefe doğru 10 stud genişliğinde hilal, 45 stud uçar. Range = kullanma mesafesi.
 		{

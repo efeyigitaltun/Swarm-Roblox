@@ -17,13 +17,13 @@ local config: Types.WeaponConfig = {
 	MaxLevel = 1,
 	Levels = {
 		{
-			Damage = 300,
+			Damage = 330,
 			Cooldown = 1.8,
 			Projectiles = 1,
 			Range = 65,
 			Pierce = 1,
 			ProjectileSpeed = 160,
-			VolleyDamage = 150, -- yankı vuruşu
+			VolleyDamage = 165, -- yankı vuruşu
 			Delay = 0.6, -- isabetten yankıya (sn)
 		},
 	},
