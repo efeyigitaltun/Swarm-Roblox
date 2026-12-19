@@ -39,7 +39,7 @@ local settings: Types.DifficultySettings = {
 			MobDamage = 1.9,
 			BossDamage = 1.55, -- Ekin: 1.35 -> 1.55
 			BossSpeed = 1.2,
-			BossCooldown = 0.75,
+			BossCooldown = 0.7, -- Ekin: skiller biraz daha sık (0.75 -> 0.7)
 			Gold = 2.2,
 			Chests = 2,
 		},
