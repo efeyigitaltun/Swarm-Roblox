@@ -19,6 +19,8 @@ local visuals: Types.VisualSettings = {
 		"LavaBall", -- Lava Staff lav topu (hedef noktaya uçar, orada patlar)
 		"EchoArrow", -- Echo Arrow oku
 		"LavaShard", -- Eruption lav parçası (küçük top)
+		"UpperMoonGreatSlash", -- Upper Moon Warrior tek büyük yarım ay kesik (~24 stud; yoksa büyütülmüş Crescent)
+		"UpperMoonSlash", -- Upper Moon Warrior kesik barajı hilali (~12 stud; yoksa büyütülmüş Crescent)
 	},
 	Effects = {
 		"SpiritPulse", -- silah kaldırıldı; sıra kaymasın diye ad listede kalıyor

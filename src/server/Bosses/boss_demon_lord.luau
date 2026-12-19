@@ -157,7 +157,7 @@ return Behaviors.boss({
 				end
 			end
 			for _, entry in SUMMONS do
-				for _ = 1, entry.Count do
+				for _ = 1, entry.Count * (attack.Count or 1) do
 					local angle = random:NextNumber() * math.pi * 2
 					local r = random:NextNumber(SUMMON_RADIUS_MIN, SUMMON_RADIUS_MAX)
 					ctx.SpawnMob(entry.Id, boss.Position + Vector3.new(math.cos(angle) * r, 0, math.sin(angle) * r))
