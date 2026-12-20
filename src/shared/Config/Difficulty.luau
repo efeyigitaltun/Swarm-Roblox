@@ -23,11 +23,11 @@ local settings: Types.DifficultySettings = {
 			Id = "Hard",
 			NameKey = "Difficulty.Hard.Name",
 			MobHealth = 1.5,
-			BossHealth = 1.4, -- Ekin: 1.2 -> 1.4
+			BossHealth = 1.6, -- Ekin: 1.2 -> 1.4 -> 1.6
 			MobDamage = 1.3,
 			BossDamage = 1.3, -- Ekin: 1.15 -> 1.3
 			BossSpeed = 1.1, -- boss hareket hızı (saldırı beklemeleri BossCooldown'da)
-			BossCooldown = 0.85,
+			BossCooldown = 0.8, -- Ekin: 0.85 -> 0.8
 			Gold = 1.5,
 			Chests = 1.5,
 		},
@@ -35,11 +35,11 @@ local settings: Types.DifficultySettings = {
 			Id = "Insane",
 			NameKey = "Difficulty.Insane.Name",
 			MobHealth = 2.35,
-			BossHealth = 2.2, -- Ekin: 1.9 -> 2.2
+			BossHealth = 2.5, -- Ekin: 1.9 -> 2.2 -> 2.5
 			MobDamage = 1.9,
 			BossDamage = 1.55, -- Ekin: 1.35 -> 1.55
 			BossSpeed = 1.2,
-			BossCooldown = 0.7, -- Ekin: skiller biraz daha sık (0.75 -> 0.7)
+			BossCooldown = 0.65, -- Ekin: skiller daha sık (0.75 -> 0.7 -> 0.65)
 			Gold = 2.2,
 			Chests = 2,
 		},
