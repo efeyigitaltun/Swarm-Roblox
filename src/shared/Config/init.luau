@@ -824,6 +824,26 @@ do
 			fail("Sounds", `HurtVoiceWords: {voice} HurtVoices içinde yok ya da boş`)
 		end
 	end
+	for weaponId, events in Sounds.WeaponSounds do
+		if Weapons[weaponId] == nil then
+			fail("Sounds", `WeaponSounds: bilinmeyen silah {weaponId}`)
+		end
+		for _, names in events do
+			for _, name in names do
+				check(name)
+			end
+		end
+	end
+	local count = 0
+	for _ in Sounds.Sounds do
+		count += 1
+	end
+	if count > 255 then
+		fail("Sounds", "en fazla 255 ses olabilir (ağda u8 numara)")
+	end
+	if Sounds.TeammateVolume < 0 or Sounds.TeammateVolume > 1 or Sounds.ChargeLead < 0 then
+		fail("Sounds", "TeammateVolume 0..1, ChargeLead 0 ya da büyük olmalı")
+	end
 end
 
 -- Haritalar.

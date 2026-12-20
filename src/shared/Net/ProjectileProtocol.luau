@@ -13,6 +13,8 @@
 --   (oyuncuya bağlı efekt: konum, sahibinin konumuna göre fark; istemci efekti ekranda kaldığı sürece
 --   o oyuncunun karakterine göre çizer, böylece yürürken geride kalmaz; spin rad/sn: efekt sahibinin
 --   etrafında bu hızla döner, yörüngedeki görseller sıçramadan akar)
+--   SOUND  u8 6, u8 sound, f64 userId                                                                    (10 bayt)
+--   (silah sesi; sound = Config.Sounds.Sounds adlarının alfabetik sırası, userId = silahın sahibi)
 -- Konum MobProtocol ile aynı ölçekte (1/8 stud). Görsel/efekt numarası Config.Visuals listesindeki sıradır.
 -- Menzil sonuna gelen mermi için END gönderilmez: istemci aynı menzili kendisi bilir.
 -- END sadece mermi menzilden önce biterse (delme hakkı dolunca) gider.
@@ -28,11 +30,13 @@ ProjectileProtocol.END = 2
 ProjectileProtocol.EFFECT = 3
 ProjectileProtocol.TELEGRAPH = 4
 ProjectileProtocol.ATTACHED = 5
+ProjectileProtocol.SOUND = 6
 ProjectileProtocol.SPAWN_SIZE = 18
 ProjectileProtocol.END_SIZE = 3
 ProjectileProtocol.EFFECT_SIZE = 10
 ProjectileProtocol.TELEGRAPH_SIZE = 20
 ProjectileProtocol.ATTACHED_SIZE = 20
+ProjectileProtocol.SOUND_SIZE = 10
 
 -- Uyarı şekilleri (ağda numara olarak gider).
 ProjectileProtocol.SHAPE_CIRCLE = 1
@@ -56,6 +60,25 @@ for i, name in Config.Visuals.Projectiles do
 end
 for i, name in Config.Visuals.Effects do
 	effectIndex[name] = i
+end
+
+-- Ses adı <-> numara: iki tarafta da aynı Config'ten alfabetik sıra (1'den başlar; 0 = bilinmeyen).
+local soundNames: { string } = {}
+local soundIndex: { [string]: number } = {}
+for name in Config.Sounds.Sounds do
+	table.insert(soundNames, name)
+end
+table.sort(soundNames)
+for i, name in soundNames do
+	soundIndex[name] = i
+end
+
+function ProjectileProtocol.SoundIndex(name: string): number
+	return soundIndex[name] or 0
+end
+
+function ProjectileProtocol.SoundName(index: number): string?
+	return soundNames[index]
 end
 
 function ProjectileProtocol.ProjectileIndex(name: string): number
@@ -151,6 +174,13 @@ function ProjectileProtocol.WriteAttachedEffect(
 	return offset + ProjectileProtocol.ATTACHED_SIZE
 end
 
+function ProjectileProtocol.WriteSound(b: buffer, offset: number, sound: number, userId: number): number
+	buffer.writeu8(b, offset, ProjectileProtocol.SOUND)
+	buffer.writeu8(b, offset + 1, sound)
+	buffer.writef64(b, offset + 2, userId)
+	return offset + ProjectileProtocol.SOUND_SIZE
+end
+
 function ProjectileProtocol.WriteTelegraph(
 	b: buffer,
 	offset: number,
@@ -213,6 +243,7 @@ export type Handlers = {
 		width: number,
 		duration: number
 	) -> (),
+	Sound: (sound: number, userId: number) -> (),
 }
 
 -- Paketi çözer. Bozuk/bilinmeyen kayıtta durur ve false döner (hata fırlatmaz).
@@ -285,6 +316,12 @@ function ProjectileProtocol.Decode(b: buffer, handlers: Handlers): boolean
 				buffer.readu16(b, offset + 16) / 100
 			)
 			offset += ProjectileProtocol.TELEGRAPH_SIZE
+		elseif kind == ProjectileProtocol.SOUND then
+			if offset + ProjectileProtocol.SOUND_SIZE > length then
+				return false
+			end
+			handlers.Sound(buffer.readu8(b, offset + 1), buffer.readf64(b, offset + 2))
+			offset += ProjectileProtocol.SOUND_SIZE
 		else
 			return false
 		end

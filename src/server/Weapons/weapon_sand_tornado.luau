@@ -60,6 +60,7 @@ return WeaponBase.define({
 			for i = 0, count - 1 do
 				table.insert(tornadoes, { Angle = base + 2 * math.pi * i / count, Until = now + (level.Duration or 3) })
 			end
+			weapon:Sound(ctx, "Fire")
 			state.NextCast = now + level.Cooldown / math.max(1 + (stats.AttackSpeed or 0), 0.1)
 		end
 		if #tornadoes == 0 then

@@ -45,6 +45,26 @@ function WeaponBase.register(definition: Definition)
 	definitions[definition.Id] = definition
 end
 
+-- Silah sesleri: silah -> an -> sıradaki ses numarası (birden çok ses sırayla çalar).
+local soundTurns: { [any]: { [string]: number } } = setmetatable({}, { __mode = "k" }) :: any
+
+-- Silahın bu andaki sesini çalar (Config/Sounds WeaponSounds; tanımlı değilse hiçbir şey yapmaz).
+function WeaponBase.Sound(self: Weapon, ctx: Types.Context, event: string)
+	local events = Config.Sounds.WeaponSounds[self.Id]
+	local names = events and events[event]
+	if names == nil or #names == 0 then
+		return
+	end
+	local turns = soundTurns[self]
+	if turns == nil then
+		turns = {}
+		soundTurns[self] = turns
+	end
+	local turn = (turns[event] or 0) % #names + 1
+	turns[event] = turn
+	ctx.PlaySound(self.Owner, names[turn])
+end
+
 function WeaponBase.new(id: string, owner: Player, level: number?): Weapon
 	local definition = definitions[id]
 	assert(definition, `Silah davranışı kayıtlı değil: {id}`)
@@ -69,7 +89,14 @@ function WeaponBase.GetLevelData(self: Weapon): Types.WeaponLevel
 end
 
 function WeaponBase.Tick(self: Weapon, dt: number, ctx: Types.Context)
-	self.Cooldown = math.max(self.Cooldown - dt, 0)
+	local before = self.Cooldown
+	self.Cooldown = math.max(before - dt, 0)
+	-- Bekleme süresiyle ateşleyen silahın Charge sesi atıştan ChargeLead sn önce (kendi zamanlayıcısını
+	-- tutan silahlar bunu kendileri yapar).
+	local lead = Config.Sounds.ChargeLead
+	if before > lead and self.Cooldown <= lead then
+		self:Sound(ctx, "Charge")
+	end
 	if self.Cooldown > 0 then
 		return
 	end
@@ -78,6 +105,9 @@ function WeaponBase.Tick(self: Weapon, dt: number, ctx: Types.Context)
 	if self.Definition.Fire(self, ctx, level, stats) then
 		local attackSpeed = 1 + (stats.AttackSpeed or 0)
 		self.Cooldown = level.Cooldown / math.max(attackSpeed, 0.1)
+		if self.Cooldown <= Config.Sounds.ChargeLead then
+			self:Sound(ctx, "Charge") -- bekleme ChargeLead'den kısa: sıradaki atışın sesi hemen başlar
+		end
 	end
 end
 

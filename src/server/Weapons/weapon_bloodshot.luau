@@ -57,6 +57,7 @@ return WeaponBase.define({
 				HitRadius = HIT_RADIUS,
 				VisualId = "BloodShot",
 			}, weapon.Source)
+			weapon:Sound(ctx, "Fire")
 			state.Remaining -= 1
 			state.NextShot += level.BurstInterval or 0.08
 		end

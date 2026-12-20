@@ -113,6 +113,10 @@ return WeaponBase.define({
 				end
 				table.insert(zones, zone)
 				drawLine(ctx, zone)
+				weapon:Sound(ctx, "Fire")
+				if zone.ExplodeAt == nil then
+					weapon:Sound(ctx, "Burn")
+				end
 				state.NextCast = now + level.Cooldown / math.max(1 + (stats.AttackSpeed or 0), 0.1)
 			end
 		end
@@ -129,6 +133,7 @@ return WeaponBase.define({
 				zone.ExplodeAt = nil
 				damageLine(ctx, zone, level.Damage, weapon.Source)
 				drawLine(ctx, zone, "FireBurst")
+				weapon:Sound(ctx, "Burn")
 			end
 			while now >= zone.NextTick and zone.NextTick <= zone.Until + 1e-3 do
 				zone.NextTick += interval

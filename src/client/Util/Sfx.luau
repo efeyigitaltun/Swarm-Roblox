@@ -1,5 +1,6 @@
 --!strict
--- Arayüz seslerini çalar: Sfx.Play("LevelUp"). Ses listesi ve ayarlar Config/Sounds'ta.
+-- Arayüz ve silah seslerini çalar: Sfx.Play("LevelUp"), Sfx.Play("KunaiThrow", 0.35) (ikinci değer
+-- yükseklik çarpanı, takım arkadaşının silahı için). Ses listesi ve ayarlar Config/Sounds'ta.
 -- Her sesin AudioPlayer kopyaları bir kez kurulur (oyun sırasında Instance yaratılmaz); hepsi tek bir
 -- AudioFader üzerinden oyuncunun hoparlörüne gider. Sadece bu istemcide duyulur.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -79,7 +80,7 @@ local function fadeOut(player: AudioPlayer, duration: number)
 	end)
 end
 
-function Sfx.Play(name: string)
+function Sfx.Play(name: string, volumeScale: number?)
 	local config = SETTINGS.Sounds[name]
 	local channel = channels[name]
 	if config == nil or channel == nil then
@@ -107,11 +108,12 @@ function Sfx.Play(name: string)
 	end
 	player.PlaybackSpeed = speed
 	local startAt = config.StartAt or 0
+	local volume = config.Volume * (volumeScale or 1)
 	if config.EndAt then
 		fades[player]:Cancel()
-		player.Volume = config.Volume
 		fadeOut(player, (config.EndAt - startAt) / speed)
 	end
+	player.Volume = volume
 	player.TimePosition = startAt
 	player:Play()
 end

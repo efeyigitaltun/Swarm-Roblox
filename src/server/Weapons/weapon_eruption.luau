@@ -77,6 +77,7 @@ return WeaponBase.define({
 						NoHit = true,
 					}, weapon.Source)
 					table.insert(state.Balls, { Position = target, LandAt = now + distance / speed, Shard = false })
+					weapon:Sound(ctx, "Fire")
 				end
 				state.NextCast = now + level.Cooldown / math.max(1 + (stats.AttackSpeed or 0), 0.1)
 			end
@@ -119,6 +120,8 @@ return WeaponBase.define({
 					)
 				end
 				ctx.SpawnEffect({ EffectId = "LavaBurst", Position = ball.Position, Radius = radius })
+				weapon:Sound(ctx, "Land")
+				weapon:Sound(ctx, "Burn")
 				table.insert(pools, {
 					Position = ball.Position,
 					EndsAt = now + (level.Duration or 2),

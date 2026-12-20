@@ -437,6 +437,9 @@ export type SoundSettings = {
 	HurtVoices: { [string]: { string } },
 	HurtVoiceWords: { [string]: { string } }, -- HurtVoices anahtarı -> karakter parçasının adındaki kelimeler
 	HurtMinInterval: number, -- sn
+	TeammateVolume: number, -- takım arkadaşının silah seslerinin çarpanı (0..1)
+	WeaponSounds: { [string]: { [string]: { string } } }, -- silah ID'si -> an -> sırayla çalan sesler
+	ChargeLead: number, -- sn; Charge sesi atıştan bu kadar önce
 }
 
 -- Mobların üstünde uçan hasar sayıları (Config/DamageNumbers). Sadece görsel; denge değil.
@@ -1043,6 +1046,8 @@ export type Context = {
 	SpawnEffect: (spec: EffectSpec) -> (),
 	-- Boss saldırısı uyarısı (yerde, Duration boyunca dolan şekil). Hasar vermez.
 	SpawnTelegraph: (spec: TelegraphSpec) -> (),
+	-- Silah sesi (Config.Sounds.Sounds adı): herkese gider, istemci sahibine göre yüksekliği seçer. Sadece ses.
+	PlaySound: (owner: Player, name: string) -> (),
 	-- Boss'un mob çağırması: konumda (harita alanına kırpılır) dalga dışı bir mob doğurur. Havuz doluysa false.
 	SpawnMob: (mobId: string, position: Vector3) -> boolean,
 	-- Mobun oyuncuya attığı mermi (sunucuda simüle edilir, istemciye sadece görsel gider).
