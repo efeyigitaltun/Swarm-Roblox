@@ -7,6 +7,8 @@
 --   Limit      bir hesabın en fazla kaç kez alabileceği (nil = sınırsız)
 --   Requires   önce alınması gereken ürün (Key)
 --   PaidRandom ücretli rastgele ürün: oranlar gösterilir; PolicyService kısıtlı oyuncuya gösterilmez
+--   IconAssetId mağaza kartındaki ikon (512x512, grup hesabına yüklü); "rbxassetid://0" = henüz yok, ikon gizli.
+--              Sandık veren üründe boş bırakılırsa sandığın ikonu (Config/Chests) görünür.
 --   BlockedByPass bu Game Pass'e sahip olan alamaz (ve bu ürünü alan o pass'i alamaz: ikisi aynı yuvayı verir)
 -- Game Pass etkileri: GoldBonus (run altınına oran), SoulSlots (ek Soul slotu), AutoRoll (otomatik roll)
 local Types = require(script.Parent.Parent.Types)
@@ -16,6 +18,7 @@ local settings: Types.ShopSettings = {
 	Products = {
 		{
 			Key = "tickets_1",
+			IconAssetId = "rbxassetid://0",
 			ProductId = 3747289603,
 			NameKey = "Shop.Tickets1.Name",
 			DescKey = "Shop.Tickets.Desc",
@@ -24,6 +27,7 @@ local settings: Types.ShopSettings = {
 		},
 		{
 			Key = "tickets_10",
+			IconAssetId = "rbxassetid://0",
 			ProductId = 3747289758,
 			NameKey = "Shop.Tickets10.Name",
 			DescKey = "Shop.Tickets.Desc",
@@ -40,6 +44,7 @@ local settings: Types.ShopSettings = {
 		},
 		{
 			Key = "revive_stone",
+			IconAssetId = "rbxassetid://0",
 			ProductId = 3747289999,
 			NameKey = "Shop.ReviveStone.Name",
 			DescKey = "Shop.ReviveStone.Desc",
@@ -47,6 +52,7 @@ local settings: Types.ShopSettings = {
 		},
 		{
 			Key = "soul_slot_4",
+			IconAssetId = "rbxassetid://0",
 			ProductId = 3747290081,
 			NameKey = "Shop.SoulSlot4.Name",
 			DescKey = "Shop.SoulSlot.Desc",
@@ -56,6 +62,7 @@ local settings: Types.ShopSettings = {
 		},
 		{
 			Key = "soul_slot_5",
+			IconAssetId = "rbxassetid://0",
 			ProductId = 3747290177,
 			NameKey = "Shop.SoulSlot5.Name",
 			DescKey = "Shop.SoulSlot.Desc",
@@ -66,9 +73,17 @@ local settings: Types.ShopSettings = {
 		},
 	},
 	GamePasses = {
-		{ Key = "vip", GamePassId = 2130620321, NameKey = "Shop.Vip.Name", DescKey = "Shop.Vip.Desc", GoldBonus = 0.2 },
+		{
+			Key = "vip",
+			GamePassId = 2130620321,
+			NameKey = "Shop.Vip.Name",
+			DescKey = "Shop.Vip.Desc",
+			GoldBonus = 0.2,
+			IconAssetId = "rbxassetid://0",
+		},
 		{
 			Key = "soul_slots",
+			IconAssetId = "rbxassetid://0",
 			GamePassId = 2130032341,
 			NameKey = "Shop.SoulSlotPass.Name",
 			DescKey = "Shop.SoulSlotPass.Desc",
@@ -76,6 +91,7 @@ local settings: Types.ShopSettings = {
 		},
 		{
 			Key = "auto_roll",
+			IconAssetId = "rbxassetid://0",
 			GamePassId = 2129628366,
 			NameKey = "Shop.AutoRoll.Name",
 			DescKey = "Shop.AutoRoll.Desc",
