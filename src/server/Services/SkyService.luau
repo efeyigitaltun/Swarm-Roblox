@@ -1,7 +1,8 @@
 --!strict
--- Gökyüzü (Config/Skies). Lobi ve run aynı place'te, Lighting ortak: Rojo'daki Lighting.Sky tek bir
--- gökyüzü taşır. Bu servis lobide lobinin mavi gökyüzünü, run'da etkin haritanınkini (Endless Keep'te
--- Infinity Castle panoraması) Lighting.Sky'a yazar. Sky Lighting'de olduğu için istemcilere kendiliğinden gider.
+-- Gökyüzü ve gün saati (Config/Skies). Lobi ve run aynı place'te, Lighting ortak: Rojo'daki Lighting tek
+-- bir ayar taşır (Endless Keep). Bu servis lobide lobinin gece gökyüzünü, run'da etkin haritanınkini
+-- (Endless Keep'te Infinity Castle panoraması) Lighting.Sky'a, Lighting'in saat/ortam ışığına ve
+-- Lighting.Atmosphere'e yazar. Lighting istemcilere kendiliğinden gider.
 -- Rol (Studio'da lobi <-> run) ya da etkin harita (ReplicatedStorage "Map" niteliği, MapService) değişince
 -- yeniden yazılır.
 local Lighting = game:GetService("Lighting")
@@ -18,15 +19,15 @@ local SkyService = {
 	Name = "SkyService",
 }
 
-local function getSky(): Sky
-	local existing = Lighting:FindFirstChildOfClass("Sky")
+local function child<T>(className: string): T
+	local existing = Lighting:FindFirstChildOfClass(className)
 	if existing then
-		return existing
+		return (existing :: any) :: T
 	end
-	local sky = Instance.new("Sky")
-	sky.Name = "Sky"
-	sky.Parent = Lighting
-	return sky
+	local object = Instance.new(className)
+	object.Name = className
+	object.Parent = Lighting
+	return (object :: any) :: T
 end
 
 local function currentProfile(): Types.SkyProfile
@@ -42,19 +43,38 @@ end
 
 local function apply()
 	local profile = currentProfile()
-	local sky = getSky()
-	sky.SkyboxFt = profile.SkyboxFt
-	sky.SkyboxBk = profile.SkyboxBk
-	sky.SkyboxLf = profile.SkyboxLf
-	sky.SkyboxRt = profile.SkyboxRt
-	sky.SkyboxUp = profile.SkyboxUp
-	sky.SkyboxDn = profile.SkyboxDn
-	sky.SunTextureId = profile.SunTextureId
-	sky.MoonTextureId = profile.MoonTextureId
-	sky.CelestialBodiesShown = profile.CelestialBodiesShown
-	sky.StarCount = profile.StarCount
-	sky.SunAngularSize = profile.SunAngularSize
-	sky.MoonAngularSize = profile.MoonAngularSize
+
+	local box = profile.Sky
+	local sky = child("Sky") :: Sky
+	sky.SkyboxFt = box.SkyboxFt
+	sky.SkyboxBk = box.SkyboxBk
+	sky.SkyboxLf = box.SkyboxLf
+	sky.SkyboxRt = box.SkyboxRt
+	sky.SkyboxUp = box.SkyboxUp
+	sky.SkyboxDn = box.SkyboxDn
+	sky.SunTextureId = box.SunTextureId
+	sky.MoonTextureId = box.MoonTextureId
+	sky.CelestialBodiesShown = box.CelestialBodiesShown
+	sky.StarCount = box.StarCount
+	sky.SunAngularSize = box.SunAngularSize
+	sky.MoonAngularSize = box.MoonAngularSize
+
+	local light = profile.Lighting
+	Lighting.ClockTime = light.ClockTime
+	Lighting.Brightness = light.Brightness
+	Lighting.ExposureCompensation = light.ExposureCompensation
+	Lighting.Ambient = light.Ambient
+	Lighting.OutdoorAmbient = light.OutdoorAmbient
+	Lighting.ColorShift_Top = light.ColorShift_Top
+
+	local air = profile.Atmosphere
+	local atmosphere = child("Atmosphere") :: Atmosphere
+	atmosphere.Color = air.Color
+	atmosphere.Decay = air.Decay
+	atmosphere.Density = air.Density
+	atmosphere.Haze = air.Haze
+	atmosphere.Glare = air.Glare
+	atmosphere.Offset = air.Offset
 end
 
 function SkyService:Init()
