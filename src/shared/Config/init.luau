@@ -85,6 +85,11 @@ local function validateBoss(b: Types.BossConfig)
 	local attackIds: { [string]: boolean } = {}
 	for _, attack in b.Attacks do
 		attackIds[attack.Id] = true
+	end
+	for _, attack in b.Attacks do
+		if attack.FollowUp ~= nil and (attack.FollowUp == attack.Id or not attackIds[attack.FollowUp]) then
+			fail(b.Id, `"{attack.Id}" FollowUp bilinmeyen bir saldırı ya da kendisi: "{attack.FollowUp}"`)
+		end
 		local shape = attack.Shape
 		if shape ~= nil and shape ~= "Circle" and shape ~= "Line" and shape ~= "Cone" then
 			fail(b.Id, `"{attack.Id}" geçersiz Shape "{shape}"`)
