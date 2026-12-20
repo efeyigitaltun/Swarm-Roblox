@@ -510,6 +510,27 @@ export type MapConfig = {
 	ModelPivot: Vector3?,
 }
 
+-- Config/Skies: SkyService'in Lighting.Sky'a yazdığı özellikler.
+export type SkyProfile = {
+	SkyboxFt: string,
+	SkyboxBk: string,
+	SkyboxLf: string,
+	SkyboxRt: string,
+	SkyboxUp: string,
+	SkyboxDn: string,
+	SunTextureId: string,
+	MoonTextureId: string,
+	CelestialBodiesShown: boolean,
+	StarCount: number,
+	SunAngularSize: number,
+	MoonAngularSize: number,
+}
+
+export type SkySettings = {
+	Lobby: SkyProfile, -- lobide ve gökyüzü verilmemiş run haritalarında
+	Maps: { [string]: SkyProfile }, -- Config/Maps Id -> o haritanın run'ındaki gökyüzü
+}
+
 export type MapSettings = {
 	Default: string, -- seçim yapılmamışsa
 	StorageName: string, -- kullanılmayan harita modellerinin durduğu ServerStorage klasörü

@@ -16,7 +16,7 @@ Kurulum (var olan place'e):
 1. **Workspace** köküne Insert from File: `KasumiLobby.rbxm`. Model adı `Kasumi` kalmalı, taşımayın (pivotu döndürülmüş; `PivotTo` kullanmayın) ve `Workspace.Lobby` içine koymayın (`HanamiGeometry` onu Workspace kökünde adıyla arar).
 2. **ReplicatedStorage**'a Insert from File: `KasumiLobby_Meshes.rbxm` (ModuleScript `HanamiGeometry`, içinde mesh verisi). Çağırmak için script eklemeyin: `LobbyMapController` lobide bir kez çağırır (iki kez çağrılırsa her şeyi iki kez kurar).
 3. Place'teki `Baseplate`'i kaldırın: üst yüzü (Y=0) haritanın çimiyle aynı yükseklikte, titrer. Eski `SpawnLocation` kalabilir; lobide haritanın `KasumiSpawn`'ı dışındakiler kapatılır.
-4. Işık: `KasumiLobby_Lighting.rbxm` bir `KasumiLighting` klasörüdür (Sky, ColorGrading, Bloom, Atmosphere). Şimdilik kullanılmıyor: lobi ve run aynı place'te, ışık ikisinde ortak (Rojo'daki `Lighting`).
+4. Işık: `KasumiLobby_Lighting.rbxm` bir `KasumiLighting` klasörüdür (Sky, ColorGrading, Bloom, Atmosphere). Place'e konmaz: lobi ve run aynı place'te, ışık ikisinde ortak (Rojo'daki `Lighting`). Gökyüzü ise ayrılır: `SkyService` lobide bu dosyadaki mavi Sky'ı, Endless Keep run'ında Infinity Castle panoramasını `Lighting.Sky`'a yazar (`Config/Skies`).
 5. Yayınlanmış oyunda EditableMesh'in çalıştığını kontrol edin (Game Settings > Security'deki mesh/görüntü API izni). Çalışmazsa konsolda `Kasumi fallback` uyarısı çıkar ve lobi parçalarla, daha ağır ama aynı görünümle açılır.
 
 ## EndlessKeep.rbxm
