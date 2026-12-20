@@ -41,6 +41,7 @@ return WeaponBase.define({
 				VisualId = "Kunai",
 			}, weapon.Source)
 		end
+		weapon:Sound(ctx, "Fire")
 		return true
 	end,
 })

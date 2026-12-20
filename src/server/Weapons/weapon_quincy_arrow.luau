@@ -40,6 +40,9 @@ return WeaponBase.define({
 		end
 		local baseAngle = math.atan2(flat.Z, flat.X)
 		local arrows = level.Projectiles + (stats.ProjectileCount or 0)
+		local function onHit(_mob: Types.Mob)
+			weapon:Sound(ctx, "Hit")
+		end
 		for i = 1, arrows do
 			local angle = baseAngle + (i - (arrows + 1) / 2) * SPREAD
 			ctx.SpawnProjectile({
@@ -52,8 +55,10 @@ return WeaponBase.define({
 				HitRadius = HIT_RADIUS,
 				VisualId = "QuincyArrow",
 				OnlyTargetUid = target.Uid,
+				OnHit = onHit,
 			}, weapon.Source)
 		end
+		weapon:Sound(ctx, "Fire")
 		return true
 	end,
 })
