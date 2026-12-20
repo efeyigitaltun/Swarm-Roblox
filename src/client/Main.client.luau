@@ -16,6 +16,7 @@ local CONTROLLER_ORDER = {
 	"DailyController", -- günlük ödül ve görevler (lobi)
 	"AchievementController", -- başarımlar ve Soul dex ekranı (lobi)
 	"LeaderboardController", -- lobideki haftalık Endless Night tablosu
+	"LobbyMapController", -- lobi haritasının binalarını istemcide mesh'le kurar (Kasumi)
 	"RoomController", -- lobi odası penceresi (oda sahibi harita ve zorluk seçer)
 	"OnboardingController", -- yeni oyuncu rehberi ve silah seçimi (lobi)
 	"TestController",
