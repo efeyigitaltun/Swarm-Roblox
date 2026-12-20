@@ -44,6 +44,14 @@ type Telegraph = {
 
 local TelegraphRenderer = {}
 
+-- Boss efektleri (Util/<Boss>VFX) çizilen uyarıları dinleyebilir: şekil, zemindeki merkez, boy, süre.
+export type Listener = (shape: number, origin: Vector3, length: number, duration: number) -> ()
+local listeners: { Listener } = {}
+
+function TelegraphRenderer.AddListener(listener: Listener)
+	table.insert(listeners, listener)
+end
+
 local freeBlocks: { BasePart } = {}
 local freeDiscs: { BasePart } = {}
 local active: { Telegraph } = {}
@@ -223,6 +231,9 @@ function TelegraphRenderer.Spawn(
 		end
 	end
 	table.insert(active, t)
+	for _, listener in listeners do
+		listener(shape, origin, length, duration)
+	end
 end
 
 -- Her karede: içi süreyle dolar, süre bitince parçalar havuza döner.

@@ -22,7 +22,18 @@ local RunService = game:GetService("RunService")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Maps = require(ReplicatedStorage.Shared.Progression.Maps)
 local ModelTemplate = require(script.Parent.Parent.Util.ModelTemplate)
+local CrescentMoonVFX = require(script.Parent.Parent.Util.CrescentMoonVFX)
+local DemonLordVFX = require(script.Parent.Parent.Util.DemonLordVFX)
+local UpperMoonVFX = require(script.Parent.Parent.Util.UpperMoonVFX)
 local MobSyncController = require(script.Parent.MobSyncController)
+local Types = require(ReplicatedStorage.Shared.Types)
+
+-- Boss tipi -> saldırı efekti modülü (BossAction ile tetiklenir, sadece görsel).
+local BOSS_VFX = {
+	boss_crescent_moon_demon = CrescentMoonVFX,
+	boss_demon_lord = DemonLordVFX,
+	boss_upper_moon_warrior = UpperMoonVFX,
+}
 
 type ClientMob = MobSyncController.ClientMob
 
@@ -156,9 +167,10 @@ local function buildTemplate(typeId: string): (Instance, CFrame)
 	local assetFolder = if Config.Bosses[typeId] then "Bosses" else "Mobs"
 	local model, root, offset = ModelTemplate.FromAssets(assetFolder, config.ModelName, "MobRenderer")
 	if model then
-		if model:IsA("Model") and root and assetFolder == "Mobs" and SETTINGS.MobModelScale ~= 1 then
+		local scale = if assetFolder == "Mobs" then SETTINGS.MobModelScale else SETTINGS.BossModelScale
+		if model:IsA("Model") and root and scale ~= 1 then
 			-- Pivot (ayak) yerinde kalır; animasyonlar da modelin ölçeğiyle büyür.
-			model:ScaleTo(model:GetScale() * SETTINGS.MobModelScale)
+			model:ScaleTo(model:GetScale() * scale)
 			offset = model:GetPivot():ToObjectSpace(root.CFrame)
 		end
 		if model:IsA("Model") then
@@ -569,23 +581,31 @@ local function animateRig(
 	end
 end
 
--- Boss saldırısının toplam süresi (uyarı + ek vuruşlar + atılma); animasyon buna yakın hızda oynar.
-local function attackDuration(typeId: string, attackId: string): number?
+local function attackConfig(typeId: string, attackId: string): Types.BossAttack?
 	local config = Config.Bosses[typeId]
 	if config == nil then
 		return nil
 	end
 	for _, attack in config.Attacks do
 		if attack.Id == attackId then
-			local duration = attack.Telegraph + ((attack.Hits or 1) - 1) * (attack.HitInterval or 0.35)
-			local dashSpeed = attack.DashSpeed
-			if dashSpeed and dashSpeed > 0 then
-				duration += attack.Range / dashSpeed
-			end
-			return duration
+			return attack
 		end
 	end
 	return nil
+end
+
+-- Boss saldırısının toplam süresi (uyarı + ek vuruşlar + atılma); animasyon buna yakın hızda oynar.
+local function attackDuration(typeId: string, attackId: string): number?
+	local attack = attackConfig(typeId, attackId)
+	if attack == nil then
+		return nil
+	end
+	local duration = attack.Telegraph + ((attack.Hits or 1) - 1) * (attack.HitInterval or 0.35)
+	local dashSpeed = attack.DashSpeed
+	if dashSpeed and dashSpeed > 0 then
+		duration += attack.Range / dashSpeed
+	end
+	return duration
 end
 
 -- Boss saldırısı: o fazın "<saldırı ID>" animasyonu, varsa "<saldırı ID>_extra" de birlikte.
@@ -937,7 +957,49 @@ local function render(frameDt: number)
 	end
 end
 
--- Boss saldırısı geldi: o bossun modeli fazına geçer ve saldırının animasyonunu oynar.
+-- Boss efektleri (Util/<Boss>VFX) için bossun o anki görünümü: ayak konumu, yönü, kılıç ve diğer kemikler.
+-- Boss görünmüyorsa (havuza döndü) nil döner; efekt kendini kapatır.
+local function visualOf(uid: number): Visual?
+	for i = 1, renderedCount do
+		local visual = rendered[i]
+		if visual.Uid == uid and isCurrent(visual) then
+			return visual
+		end
+	end
+	return nil
+end
+
+local function boneOf(uid: number, name: string): Bone?
+	local visual = visualOf(uid)
+	local rigs = visual and visual.Pool.Rigs
+	local rig = visual and rigs and rigs[visual.Root]
+	if rig == nil then
+		return nil
+	end
+	local part = rig.PhaseParts[math.min(rig.Phase, #rig.PhaseParts)]
+	local bone = part:FindFirstChild(name, true)
+	return if bone and bone:IsA("Bone") then bone else nil
+end
+
+local function bossHandle(uid: number): CrescentMoonVFX.BossHandle
+	return {
+		Pose = function(): (Vector3?, number?)
+			local visual = visualOf(uid)
+			if visual == nil then
+				return nil, nil
+			end
+			return visual.Root.CFrame * visual.Pool.Offset:Inverse().Position, visual.Yaw
+		end,
+		Sword = function(): Bone?
+			return boneOf(uid, "Sword")
+		end,
+		Bone = function(name: string): Bone?
+			return boneOf(uid, name)
+		end,
+	}
+end
+
+-- Boss saldırısı geldi: o bossun modeli fazına geçer, saldırının animasyonunu ve varsa efektini oynar.
 function onBossAction()
 	local value = ReplicatedStorage:GetAttribute("BossAction")
 	if type(value) ~= "string" then
@@ -948,6 +1010,7 @@ function onBossAction()
 	if uid == nil or phase == nil or attackId == nil then
 		return
 	end
+	local previousPhase = bossPhaseOf[uid]
 	bossPhaseOf[uid] = phase
 	for i = 1, renderedCount do
 		local visual = rendered[i]
@@ -959,6 +1022,10 @@ function onBossAction()
 				if attackId ~= "" and rig.Active then
 					playAction(rig, visual.Mob.TypeId, attackId)
 				end
+			end
+			local vfx = BOSS_VFX[visual.Mob.TypeId]
+			if vfx then
+				vfx.OnAction(bossHandle(uid), attackId, attackConfig(visual.Mob.TypeId, attackId), phase, previousPhase)
 			end
 			return
 		end
@@ -1010,6 +1077,9 @@ function MobRenderer:Init()
 	folder.Name = "MobModels"
 	folder.Parent = workspace
 	modelsFolder = folder
+	CrescentMoonVFX.Init()
+	DemonLordVFX.Init()
+	UpperMoonVFX.Init()
 	syncPools()
 	ReplicatedStorage:GetAttributeChangedSignal("Map"):Connect(syncPools)
 	ReplicatedStorage:GetAttributeChangedSignal("EndlessWave"):Connect(syncPools)
