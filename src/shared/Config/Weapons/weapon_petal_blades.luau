@@ -4,7 +4,7 @@
 -- Cooldown sadece güncelleme aralığıdır; saldırı hızı statı dönüşü hızlandırır.
 -- Denge hedefi: Sv5 sürü DPS ~200 (Area 2 ile ölçüldü: 200).
 -- Ekin: Petal Blades ve Blossom Ring hasarı +%15.
--- Ekin: dönme hızı 2 katı. Aynı mob HitInterval'de bir vurulduğu için DPS neredeyse değişmez (Sv5 zaten sınırda).
+-- Ekin: dönme hızı 2 katı; aynı mob 0.5 yerine 0.4 sn'de bir vurulur (kalabalıkta ~%25 daha fazla hasar).
 local Types = require(script.Parent.Parent.Parent.Types)
 
 local config: Types.WeaponConfig = {
@@ -24,7 +24,7 @@ local config: Types.WeaponConfig = {
 			Projectiles = 3,
 			Range = 0,
 			Area = 2,
-			HitInterval = 0.5,
+			HitInterval = 0.4, -- Ekin: 0.5 -> 0.4
 			Knockback = 1, -- Ekin: çok az itme
 			OrbitRadius = 6,
 			OrbitSpeed = 1.2, -- Ekin: dönme hızı x2 (0.6)
@@ -35,7 +35,7 @@ local config: Types.WeaponConfig = {
 			Projectiles = 4,
 			Range = 0,
 			Area = 2,
-			HitInterval = 0.5,
+			HitInterval = 0.4, -- Ekin: 0.5 -> 0.4
 			Knockback = 1, -- Ekin: çok az itme
 			OrbitRadius = 6,
 			OrbitSpeed = 1.2, -- Ekin: dönme hızı x2 (0.6)
@@ -46,7 +46,7 @@ local config: Types.WeaponConfig = {
 			Projectiles = 5,
 			Range = 0,
 			Area = 2,
-			HitInterval = 0.5,
+			HitInterval = 0.4, -- Ekin: 0.5 -> 0.4
 			Knockback = 1, -- Ekin: çok az itme
 			OrbitRadius = 6.5,
 			OrbitSpeed = 1.2, -- Ekin: dönme hızı x2 (0.6)
@@ -57,7 +57,7 @@ local config: Types.WeaponConfig = {
 			Projectiles = 6,
 			Range = 0,
 			Area = 2,
-			HitInterval = 0.5,
+			HitInterval = 0.4, -- Ekin: 0.5 -> 0.4
 			Knockback = 1, -- Ekin: çok az itme
 			OrbitRadius = 6.5,
 			OrbitSpeed = 1.6, -- Ekin: dönme hızı x2 (0.8)
@@ -68,7 +68,7 @@ local config: Types.WeaponConfig = {
 			Projectiles = 7,
 			Range = 0,
 			Area = 2,
-			HitInterval = 0.5,
+			HitInterval = 0.4, -- Ekin: 0.5 -> 0.4
 			Knockback = 1, -- Ekin: çok az itme
 			OrbitRadius = 7.5,
 			OrbitSpeed = 1.6, -- Ekin: dönme hızı x2 (0.8)
