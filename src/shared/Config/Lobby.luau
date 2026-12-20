@@ -107,6 +107,11 @@ local settings: Types.LobbySettings = {
 	FallRecoverDepth = 40, -- run'da doğma noktasının bu kadar altına düşen oyuncu arenaya geri konur
 	-- Herkes düşünce run hemen bitmez: bu kadar sn içinde biri dirilirse devam eder (tek kişilik run'da da).
 	ReviveWindow = 8,
+	-- Ölü oyuncunun diriltme taşı satın alma penceresi açıkken diriltme / yenilgi ekranı sayacı durur:
+	-- en fazla bu kadar sn (pencere açık unutulursa run sonsuza kadar beklemesin).
+	RevivePromptHold = 60,
+	-- Satın aldıktan sonra makbuz gelip oyuncu dirilene kadar sayaç en fazla bu kadar sn daha durur.
+	ReviveReceiptWait = 15,
 	-- Run arenası: haritadaki bu adlı parça (ör. Workspace.Map.EndlessKeep.Spawns.PlayerSpawn). Run başında
 	-- oyuncular buraya konur; lobide doğulmasın diye SpawnLocation ise kapatılır. Yoksa dünya merkezi.
 	RunSpawnName = "PlayerSpawn",

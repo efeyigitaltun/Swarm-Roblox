@@ -111,6 +111,8 @@ local function bindPlayer()
 			end
 		elseif localPlayer:GetAttribute("RunWeapons") ~= nil then
 			-- Run bitince de "OutOfRun" silinir ama silahlar da silinmiştir; dirilende dururlar.
+			-- Ölüm sesi bitmeden dirilen: ölüm sesi yarıda kesilir.
+			Sfx.Stop("Death")
 			Sfx.Play("Revive")
 		end
 	end)

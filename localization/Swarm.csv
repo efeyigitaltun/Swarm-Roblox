@@ -260,6 +260,8 @@ UI.Hud.EndlessFastActive,x{1} speed: on,,,x{1} hız: açık
 UI.Hud.EndlessFastVote,x{1} speed {2}/{3},,,x{1} hız {2}/{3}
 UI.Hud.Gold,Gold: {1},,,Altın: {1}
 UI.Hud.Level,{1} lvl,,,Sv {1}
+UI.Hud.NightBanner,Night {1},,,Gece {1}
+UI.Hud.Round,Round {1},,,Raund {1}
 UI.Hud.WeaponLevel,Lv {1},,,Sv {1}
 UI.Lobby.PortalCountdown,"{4} · {5}
 {1}/{2} players
@@ -335,6 +337,7 @@ UI.Run.Level,Level: {1},,,Seviye: {1}
 UI.Run.Map,Map: {1},,,Harita: {1}
 UI.Run.ReturnButton,Return to lobby,,,Lobiye dön
 UI.Run.Returning,Returning to the lobby in {1}s,,,{1} sn içinde lobiye dönülüyor
+UI.Run.ReturningHeld,Timer paused while you buy ({1}s left),,,Satın alırken süre durdu ({1} sn kaldı)
 UI.Run.ReturningNow,Returning to the lobby...,,,Lobiye dönülüyor...
 UI.Run.Reward,REWARD,,,ÖDÜL
 UI.Run.Time,Time: {1},,,Süre: {1}
@@ -365,6 +368,7 @@ UI.Soul.Title,Souls,,,Soul'lar
 UI.Soul.Unslot,Unslot,,,Yuvadan çıkar
 UI.Soul.Upgrade,Upgrade ({1} shards),,,Yükselt ({1} parça)
 UI.Spectate.Countdown,Your team has fallen! The run ends in {1}s unless you revive,,,Takımın düştü! Dirilmezsen run {1} sn sonra biter
+UI.Spectate.CountdownHeld,Your team has fallen! Timer paused while you buy ({1}s left),,,Takımın düştü! Satın alırken süre durdu ({1} sn kaldı)
 UI.Spectate.Dead,You fell! Spectating your team,,,Düştün! Takımını izliyorsun
 UI.Spectate.Next,>,,,>
 UI.Spectate.NoOne,No one left to watch,,,İzlenecek kimse kalmadı
