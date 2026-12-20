@@ -56,6 +56,7 @@ return WeaponBase.define({
 					local rotated = Vector3.new(dir.X * c - dir.Z * s, 0, dir.X * s + dir.Z * c)
 					table.insert(state.Waves, { Origin = origin, Dir = rotated, Traveled = 0, Hit = {} })
 				end
+				weapon:Sound(ctx, "Fire")
 				state.NextCast = now + level.Cooldown / math.max(1 + (stats.AttackSpeed or 0), 0.1)
 			end
 		end

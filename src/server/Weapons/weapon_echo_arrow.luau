@@ -13,7 +13,7 @@ local HIT_RADIUS = 1
 local found = {} -- FindMobsInRadius sonuç tablosu (tekrar kullanılır)
 
 type Echo = { Mob: Types.Mob, Uid: number, At: number }
-type State = { Echoes: { Echo }, NextCast: number }
+type State = { Echoes: { Echo }, NextCast: number, Charged: boolean }
 local states: { [any]: State } = setmetatable({}, { __mode = "k" }) :: any
 
 return WeaponBase.define({
@@ -26,7 +26,7 @@ return WeaponBase.define({
 		local now = ctx.Now()
 		local state = states[weapon]
 		if state == nil then
-			state = { Echoes = {}, NextCast = now }
+			state = { Echoes = {}, NextCast = now, Charged = true }
 			states[weapon] = state
 		end
 		-- Yankılar: isabetten Delay sn sonra aynı moba (havuzdan tekrar çıkmış başka mob değilse).
@@ -38,9 +38,15 @@ return WeaponBase.define({
 				if mob.Alive and mob.Uid == echo.Uid then
 					ctx.DealDamage(mob, level.VolleyDamage or 0, weapon.Source)
 					ctx.SpawnEffect({ EffectId = "ArrowEcho", Position = mob.Position, Radius = 3 })
+					weapon:Sound(ctx, "Hit")
 				end
 				table.remove(echoes, e)
 			end
+		end
+		-- Charge sesi atıştan ChargeLead sn önce (bekleme daha kısaysa atışın hemen ardından).
+		if not state.Charged and now >= state.NextCast - Config.Sounds.ChargeLead then
+			state.Charged = true
+			weapon:Sound(ctx, "Charge")
 		end
 		if now < state.NextCast then
 			return false
@@ -69,6 +75,7 @@ return WeaponBase.define({
 		local delay = level.Delay or 0.6
 		local function onHit(mob: Types.Mob)
 			table.insert(echoes, { Mob = mob, Uid = mob.Uid, At = ctx.Now() + delay })
+			weapon:Sound(ctx, "Hit")
 		end
 		for i = 1, arrows do
 			local angle = baseAngle + (i - (arrows + 1) / 2) * SPREAD
@@ -86,6 +93,8 @@ return WeaponBase.define({
 			}, weapon.Source)
 		end
 		state.NextCast = now + level.Cooldown / math.max(1 + (stats.AttackSpeed or 0), 0.1)
+		state.Charged = false
+		weapon:Sound(ctx, "Fire")
 		return false
 	end,
 })

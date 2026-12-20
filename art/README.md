@@ -22,6 +22,14 @@ Kart ortasındaki silah ikonları. Dosya adı = içerik ID'si (`weapon_kunai.png
 
 Kart ortasındaki pasif ikonları, 21 pasifin hepsi (Efe, 2026-12-16; Swift Feet 2026-12-17'de oyundan çıkarıldı, 20 kaldı). Dosya adı = içerik ID'si (`passive_damage.png`). Boyut 512x512, şeffaf arka plan; silahlarla aynı şekilde beyaz zeminli JPG kaynaklardan üretildi. ID'ler `Config/CardImages` `PassiveIcons`'ta.
 
+## magaza/
+
+Mağaza kartlarındaki ürün ve Game Pass ikonları (Efe, 2026-12-20). Dosya adı = `Config/Shop` `Key` (`tickets_1.png`, `vip.png`). Boyut 512x512, şeffaf arka plan, yazı yok.
+
+- Kaynaklar siyah zeminli 2720x1530 JPG'ydi: zemin silindi (saydamlık parlaklıktan, koyu gövdeler opak), içerik ortalanıp karenin ~%93'üne sığdırıldı.
+- 8 ikon var: `tickets_1`, `tickets_10`, `revive_stone`, `soul_slot_4`, `soul_slot_5`, `vip`, `soul_slots`, `auto_roll`. `chest_mythic` ikonu yok.
+- Hidora Games grubuna yüklü; ID'ler `Config/Shop` `IconAssetId` alanlarında.
+
 ## Doku sınırı
 
 Ekip kararı 1024x1024 (UI hariç); sürü moblarında 512x512 ve altı. CLAUDE.md bütçe tablosu bununla aynı.

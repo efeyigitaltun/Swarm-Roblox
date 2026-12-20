@@ -1,5 +1,6 @@
 --!strict
--- Arayüz seslerini çalar: Sfx.Play("LevelUp"). Ses listesi ve ayarlar Config/Sounds'ta.
+-- Arayüz ve silah seslerini çalar: Sfx.Play("LevelUp"), Sfx.PlayWeapon("KunaiThrow", kendi silahım mı).
+-- Ses listesi ve ayarlar Config/Sounds'ta.
 -- Her sesin AudioPlayer kopyaları bir kez kurulur (oyun sırasında Instance yaratılmaz); hepsi tek bir
 -- AudioFader üzerinden oyuncunun hoparlörüne gider. Sadece bu istemcide duyulur.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -24,6 +25,18 @@ local channels: { [string]: Channel } = {}
 local lastReplacing = -math.huge
 local playIds: { [AudioPlayer]: number } = {} -- ses yeniden çaldıysa eski kısılma iptal olur
 local fades: { [AudioPlayer]: Tween } = {}
+-- Silah sesleri (Config/Sounds WeaponSounds'ta geçenler): aynı anda çalan sayısı MaxWeaponSounds ile sınırlı.
+local weaponSoundNames: { [string]: boolean } = {}
+for _, events in SETTINGS.WeaponSounds do
+	for _, names in events do
+		for _, name in names do
+			weaponSoundNames[name] = true
+		end
+	end
+end
+local weaponPlayers: { AudioPlayer } = {}
+local teammatePlayer: { [AudioPlayer]: boolean } = {} -- son çalışı takım arkadaşının silahından mı
+local startedAt: { [AudioPlayer]: number } = {}
 
 local function wire(source: Instance, target: Instance)
 	local link = Instance.new("Wire")
@@ -54,6 +67,9 @@ local function build()
 				player.Parent = folder
 				wire(player, fader)
 				channel.Players[i] = player
+				if weaponSoundNames[name] then
+					table.insert(weaponPlayers, player)
+				end
 				if config.EndAt then
 					fades[player] = TweenService:Create(player, TweenInfo.new(FADE_TIME), { Volume = 0 })
 				end
@@ -79,17 +95,18 @@ local function fadeOut(player: AudioPlayer, duration: number)
 	end)
 end
 
-function Sfx.Play(name: string)
+-- Sesi çalar; çalan AudioPlayer'ı döner (bekleme süresi dolmadıysa ya da Id boşsa nil).
+local function play(name: string, volumeScale: number?): AudioPlayer?
 	local config = SETTINGS.Sounds[name]
 	local channel = channels[name]
 	if config == nil or channel == nil then
 		warn(`[Sfx] Bilinmeyen ses: {name}`)
-		return
+		return nil
 	end
 	local player = channel.Players[channel.Next]
 	local now = os.clock()
 	if now - channel.LastPlayed < (config.MinInterval or 0) then
-		return
+		return nil
 	end
 	channel.LastPlayed = now
 	channel.Count += 1
@@ -97,7 +114,7 @@ function Sfx.Play(name: string)
 		lastReplacing = now
 	end
 	if player == nil then
-		return -- Id henüz boş
+		return nil -- Id henüz boş
 	end
 	channel.Next = channel.Next % #channel.Players + 1
 	local speed = config.Speed or 1
@@ -107,13 +124,57 @@ function Sfx.Play(name: string)
 	end
 	player.PlaybackSpeed = speed
 	local startAt = config.StartAt or 0
+	local volume = config.Volume * (volumeScale or 1)
 	if config.EndAt then
 		fades[player]:Cancel()
-		player.Volume = config.Volume
 		fadeOut(player, (config.EndAt - startAt) / speed)
 	end
+	player.Volume = volume
 	player.TimePosition = startAt
 	player:Play()
+	return player
+end
+
+function Sfx.Play(name: string, volumeScale: number?)
+	play(name, volumeScale)
+end
+
+-- Silah sesi: kendi silahın tam, takım arkadaşınınki TeammateVolume kadar. Aynı anda MaxWeaponSounds'tan
+-- fazla silah sesi çalmaz. Doluysa takım arkadaşının yeni sesi atlanır; kendi yeni sesin önce takım
+-- arkadaşının, o yoksa kendinin en eski sesini keser (uzun kuyruklar yeni atışı susturmasın).
+function Sfx.PlayWeapon(name: string, own: boolean)
+	local playing = 0
+	local oldestMate: AudioPlayer? = nil
+	local oldestOwn: AudioPlayer? = nil
+	local mateAt, ownAt = math.huge, math.huge
+	for _, player in weaponPlayers do
+		if player.IsPlaying then
+			playing += 1
+			local at = startedAt[player] or 0
+			if teammatePlayer[player] then
+				if at < mateAt then
+					oldestMate, mateAt = player, at
+				end
+			elseif at < ownAt then
+				oldestOwn, ownAt = player, at
+			end
+		end
+	end
+	if playing >= SETTINGS.MaxWeaponSounds then
+		if not own then
+			return
+		end
+		local victim = oldestMate or oldestOwn
+		if victim then
+			playIds[victim] = (playIds[victim] or 0) + 1 -- bekleyen kısılma iptal
+			victim:Stop()
+		end
+	end
+	local player = play(name, if own then 1 else SETTINGS.TeammateVolume)
+	if player then
+		teammatePlayer[player] = not own
+		startedAt[player] = os.clock()
+	end
 end
 
 -- Sesi hemen keser (ör. dirilince ölüm sesi yarıda kalır); bekleyen kısılma da iptal olur.
