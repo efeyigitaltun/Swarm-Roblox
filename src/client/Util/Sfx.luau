@@ -116,10 +116,16 @@ function Sfx.Play(name: string)
 	player:Play()
 end
 
+-- Sesi hemen keser (ör. dirilince ölüm sesi yarıda kalır); bekleyen kısılma da iptal olur.
 function Sfx.Stop(name: string)
 	local channel = channels[name]
 	if channel then
 		for _, player in channel.Players do
+			playIds[player] = (playIds[player] or 0) + 1
+			local fade = fades[player]
+			if fade then
+				fade:Cancel()
+			end
 			player:Stop()
 		end
 	end

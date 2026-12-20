@@ -39,7 +39,7 @@ local settings: Types.SoundSettings = {
 		-- Run
 		XpPickup = {
 			Id = "rbxassetid://108471773626241",
-			Volume = 0.5,
+			Volume = 0.4, -- Efe: %20 kısıldı (0.5 -> 0.4)
 			MinInterval = 0.07,
 			Voices = 3,
 			PitchVariance = 0.08,
@@ -47,7 +47,8 @@ local settings: Types.SoundSettings = {
 		RoundStart = { Id = "rbxassetid://134382998595451", Volume = 0.7, MinInterval = 2 }, -- raund başlama
 		BossAlarm = { Id = "rbxassetid://129241049035766", Volume = 0.7, MinInterval = 2 }, -- boss alarm
 		Death = { Id = "rbxassetid://117363451346325", Volume = 0.8, StartAt = 0.5, EndAt = 3.2 }, -- deathsound (başı sessiz, sonu uzun)
-		Revive = { Id = "rbxassetid://107760035034499", Volume = 1.6 }, -- revivesound
+		-- Efe: %20 kısıldı (1.6 -> 1.28); dosyanın başındaki sessizlik atlanır (geç geliyordu, StartAt tahmini)
+		Revive = { Id = "rbxassetid://107760035034499", Volume = 1.28, StartAt = 0.3 }, -- revivesound
 		Victory = { Id = "rbxassetid://138875179924603", Volume = 0.4 }, -- victory
 		Defeat = { Id = "rbxassetid://123721824269821", Volume = 0.4 }, -- lose
 		HurtMale1 = { Id = "rbxassetid://75386205231857", Volume = 0.6 }, -- hasaryeme1

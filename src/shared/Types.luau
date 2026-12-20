@@ -524,6 +524,9 @@ export type RunSummary = {
 	Map: string?, -- oynanan harita ID'si
 	Unlocked: string?, -- bu run'la açılan yeni zorluk modu ID'si (varsa)
 	Chests: { [string]: number }, -- bu oyuncunun kazandığı chest'ler (tip ID -> adet), profile yazıldı
+	-- Yenilgi ekranı (takım düştü): ödül gösterilir ama henüz yazılmadı; biri dirilirse run sürer.
+	-- Kalan süre ReplicatedStorage "DefeatAt" / "DefeatHeld" niteliklerinde.
+	Pending: boolean?,
 }
 
 -- Swarm motorunun genel ayarları (src/shared/Config/Swarm.luau).
@@ -612,7 +615,9 @@ export type LobbySettings = {
 	SpawnShieldTime: number, -- sn; arenaya konan oyuncu bu süre hasar almaz (harita yüklenirken)
 	-- stud; run'da oyuncu doğma noktasının bu kadar altına düşerse (zeminden geçti) arenaya geri konur
 	FallRecoverDepth: number,
-	ReviveWindow: number, -- sn; herkes düşünce yenilgiden önce diriltme için beklenen süre (0 = hemen biter)
+	ReviveWindow: number, -- sn; herkes düşünce yenilgi ekranından önce diriltme için beklenen süre
+	RevivePromptHold: number, -- sn; diriltme taşı satın alma penceresi açıkken sayacın en fazla durduğu süre
+	ReviveReceiptWait: number, -- sn; satın aldıktan sonra dirilene kadar sayacın en fazla durduğu süre
 	RunSpawnName: string, -- run başında oyuncuların konduğu haritadaki parça (Kişi 3 ile sözleşme)
 }
 

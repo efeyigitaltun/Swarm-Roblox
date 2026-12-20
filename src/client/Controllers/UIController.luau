@@ -3,7 +3,8 @@
 -- assets/UI/<ScreenGui adı> altındaysa o kullanılır, yoksa yer tutucu (Util/UiBuild). Sözleşme:
 --   HudGui > XpBarFrame > XpFillFrame, LevelLabel, WaitingLabel, TeamWaitLabel, TimerLabel (run süresi)
 --     isteğe bağlı: HealthBarFrame/HealthFillFrame + HealthLabel, WeaponSlotsFrame > WeaponSlot_1..
---     (WeaponIcon, SlotLevelLabel), SoulAbilitiesFrame > SkillButton (CooldownLabel, CooldownOverlay)
+--     (WeaponIcon, SlotLevelLabel), SoulAbilitiesFrame > SkillButton (CooldownLabel, CooldownOverlay),
+--     RoundLabel ("Raund 3", süre yazısının altında), RoundBannerLabel (yeni raundda ortada kısa yazı)
 --   HudGui sadece run sunucusunda görünür (ReplicatedStorage "ServerRole" niteliği).
 --   CardPickGui > CardPickFrame, TitleLabel, TimerLabel, Card1Button.. (NameLabel, KindLabel, DescLabel)
 --     isteğe bağlı: RerollButton, SkipButton, BanishButton (pasif ağaçtan gelen run başına haklar; şablonda
@@ -101,6 +102,7 @@ local ERROR_NOTICES: { [string]: boolean } = {
 	["UI.Notice.ShopRequires"] = true,
 }
 local NOTICE_TIME = 3 -- sn; bildirim yazısının ekranda kalma süresi (görsel)
+local ROUND_BANNER_TIME = 2 -- sn; yeni raund yazısının ortada kalma süresi (görsel)
 
 -- Yer tutucular --------------------------------------------------------------------------
 local function placeholderHud(hud: ScreenGui)
@@ -358,6 +360,82 @@ local function bindRunHud(hud: ScreenGui)
 	end
 	Text.OnChanged(updateEndless)
 	updateEndless()
+
+	-- Raund: run süresi Config/Chests RoundLength'lik parçalardır (sandık puanı da raund başına).
+	-- Süre yazısının altında "Raund 3" (Endless Night'ta yerine EndlessLabel); yeni raund başlayınca
+	-- ekranın ortasında kısa bir an büyük yazı. Şablonda RoundLabel / RoundBannerLabel yoksa yer tutucu.
+	local roundPart = UiBuild.find(hud, "RoundLabel")
+	local roundLabel: TextLabel
+	if roundPart and roundPart:IsA("TextLabel") then
+		roundLabel = roundPart
+	else
+		roundLabel = label("RoundLabel", endlessLabel.Parent :: Instance, {
+			AnchorPoint = Vector2.new(0.5, 0),
+			Position = endlessLabel.Position,
+			Size = endlessLabel.Size,
+			TextColor3 = Color3.fromRGB(255, 228, 154),
+			TextStrokeTransparency = 0.4,
+		})
+	end
+	local bannerPart = UiBuild.find(hud, "RoundBannerLabel")
+	local banner: TextLabel
+	if bannerPart and bannerPart:IsA("TextLabel") then
+		banner = bannerPart
+	else
+		banner = label("RoundBannerLabel", hud, {
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(0.5, 0.28),
+			Size = UDim2.new(0.6, 0, 0, 56),
+			TextScaled = true,
+			TextColor3 = Color3.fromRGB(255, 228, 154),
+			TextStrokeTransparency = 0.2,
+		})
+	end
+	banner.Visible = false
+	local function roundNow(): number
+		local seconds = tonumber(ReplicatedStorage:GetAttribute("RunTime")) or 0
+		return if seconds > 0 then seconds // Config.Chests.RoundLength + 1 else 0
+	end
+	local shownRound = roundNow()
+	local shownWave = ReplicatedStorage:GetAttribute("EndlessWave")
+	local bannerToken = 0
+	local function showBanner(text: string)
+		bannerToken += 1
+		local token = bannerToken
+		banner.Text = text
+		banner.Visible = true
+		task.delay(ROUND_BANNER_TIME, function()
+			if token == bannerToken then
+				banner.Visible = false
+			end
+		end)
+	end
+	local function updateRound()
+		local round = roundNow()
+		local wave = ReplicatedStorage:GetAttribute("EndlessWave")
+		local inEndless = typeof(wave) == "number"
+		roundLabel.Visible = round > 0 and not inEndless
+		if round > 0 then
+			roundLabel.Text = Text.Format("UI.Hud.Round", round)
+		end
+		-- Aynı anı SoundController'daki raund sesi de kullanır.
+		if inEndless and wave ~= shownWave then
+			showBanner(Text.Format("UI.Hud.NightBanner", wave))
+		elseif not inEndless and round > shownRound then
+			showBanner(Text.Format("UI.Hud.Round", round))
+		end
+		if round == 0 then
+			banner.Visible = false
+		end
+		shownRound, shownWave = round, wave
+	end
+	ReplicatedStorage:GetAttributeChangedSignal("RunTime"):Connect(updateRound)
+	ReplicatedStorage:GetAttributeChangedSignal("EndlessWave"):Connect(updateRound)
+	Text.OnChanged(function()
+		shownWave = ReplicatedStorage:GetAttribute("EndlessWave")
+		updateRound()
+	end)
+	updateRound()
 
 	-- Endless Night x2 hız düğmesi: basınca oyuncunun oyu açılır/kapanır (sunucu sayar ve karar verir).
 	-- Şablonda EndlessSpeedButton yoksa Endless yazısının altına bir tane eklenir.
