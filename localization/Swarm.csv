@@ -354,6 +354,10 @@ UI.Shop.Pass,Permanent (Game Pass),,,Kalıcı (Game Pass)
 UI.Shop.Price,{1} R$,,,{1} R$
 UI.Shop.Soon,Coming soon,,,Yakında
 UI.Shop.Status,Revive stones: {1},,,Diriltme taşı: {1}
+UI.Shop.Tab.Chests,Chests,,,Sandıklar
+UI.Shop.Tab.Extras,Extras,,,Ekstralar
+UI.Shop.Tab.Passes,Game Passes,,,Game Pass
+UI.Shop.Tab.Tickets,Roll Tickets,,,Roll Biletleri
 UI.Shop.Title,Shop,,,Mağaza
 UI.Soul.Empty,You don't have any Souls yet. Summon one from Soul Summon.,,,Henüz hiç Soul'un yok. Soul Çağırma'dan bir tane çağır.
 UI.Soul.Equip,Equip,,,Kuşan
