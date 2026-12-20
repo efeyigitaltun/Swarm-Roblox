@@ -621,6 +621,8 @@ export type LobbySettings = {
 	ReviveSafeRadius: number, -- stud; dirilme yeri seçilirken bu yarıçaptaki mob sayısı en aza indirilir
 	ReviveSearchRings: { number }, -- stud; çapanın çevresinde denenen halkaların yarıçapları
 	ReviveSearchGrid: number, -- mob alanına yayılan aday ızgarasının bir kenarı (1 = ızgara yok)
+	ReviveEdgeMargin: number, -- stud; mob alanının kenarına bundan yakın yerde dirilinmez
+	ReviveCenterWeight: number, -- alanın kenarındaki aday bu kadar mob varmış gibi cezalanır (orta 0)
 	RunSpawnName: string, -- run başında oyuncuların konduğu haritadaki parça (Kişi 3 ile sözleşme)
 }
 
