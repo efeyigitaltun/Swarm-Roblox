@@ -151,7 +151,8 @@ local function showTelegraph(boss: Types.Mob, attack: Types.BossAttack, ctx: Typ
 		Shape = shape,
 		Position = boss.Position,
 		Direction = boss.State.AimDir or Vector3.new(0, 0, 1),
-		Length = attack.ProjectileRange or attack.Range,
+		-- Zıplamanın halkası iniş yarıçapı (Width); Range orada kullanma mesafesidir.
+		Length = if attack.LeapTime then attack.Width or 1 else attack.ProjectileRange or attack.Range,
 		Width = if shape == "Cone" then attack.Angle or 90 else attack.Width or 4,
 		Duration = duration,
 	})
@@ -394,7 +395,8 @@ function BossRunner.Tick(
 
 	local pending: Types.BossAttack? = state.Pending
 	if pending then
-		local leapTime = pending.LeapTime
+		-- Zıplama sadece ilk vuruşta; çok vuruşlu zıplamada (Hits > 1) sonraki vuruşlar indiği yerde.
+		local leapTime = if (state.HitsLeft or 1) == (pending.Hits or 1) then pending.LeapTime else nil
 		if now < state.FireTime then
 			if leapTime and now >= state.FireTime - leapTime then
 				-- Havada: iniş noktasına süzülür, temas hasarı vermez.
