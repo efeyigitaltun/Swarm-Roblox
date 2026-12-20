@@ -176,15 +176,16 @@ Kartın arka plan rengi nadirliğe göre boyanır (kartın `KeepColor = true` ni
 
 ### ShopGui (sadece lobide açık)
 
-Mağaza. Satırlar `Config/Shop`'tan koddan çizilir (önce ürünler, sonra Game Pass'ler); fiyat Roblox'tan okunur. Ücretli rastgele ürünlerin (roll bileti, Mitik sandık, otomatik roll) satırı PolicyService kısıtlı oyuncuda gizlenir.
+Mağaza. Düzen: üstte para göstergesi (`StatusLabel`), altında sekmeler ve sağda Kapat, ortada büyük başlık (seçili sekmenin adı), altında ürün kartları ızgarası (ad, büyük ikon, açıklama, altın fiyat düğmesi). Kartlar `Config/Shop`'tan koddan çizilir (önce ürünler, sonra Game Pass'ler); fiyat Roblox'tan okunur. Sekme üründen çıkar: sandık veren ürün Sandıklar, bilet veren Roll Biletleri, diğerleri Ekstralar, Game Pass'ler Game Pass sekmesinde; boş kalan sekme gizlenir. Ücretli rastgele ürünlerin (roll bileti, Mitik sandık, otomatik roll) satırı PolicyService kısıtlı oyuncuda gizlenir.
 
 | Parça | Sınıf | Kod ne yapar |
 | --- | --- | --- |
 | `OpenButton` | GuiButton | ekranı açar/kapar |
 | `ShopFrame` | GuiObject | ana panel |
-| `ShopFrame/TitleLabel` | TextLabel | başlık |
+| `ShopFrame/TitleLabel` | TextLabel | seçili sekmenin adı (sekme yoksa "Mağaza") |
+| `ShopFrame/TabsFrame` (isteğe bağlı) | GuiObject | içinde `Tab_Chests`, `Tab_Tickets`, `Tab_Extras`, `Tab_Passes` (GuiButton): sekmeyi seçer, boşsa gizlenir. Yoksa bütün ürünler tek listede |
 | `ShopFrame/StatusLabel` | TextLabel | "Diriltme taşı: 1" |
-| `ShopFrame/ListFrame` | GuiObject | satırların konduğu yer (ScrollingFrame + UIListLayout önerilir; satırlar LayoutOrder alır) |
+| `ShopFrame/ListFrame` | GuiObject | kartların konduğu yer (ScrollingFrame + UIGridLayout önerilir; kartlar LayoutOrder alır) |
 | `ShopFrame/CloseButton` | GuiButton | kapatır |
 
 İsteğe bağlı satır şablonu `ShopFrame/ListFrame/EntryTemplate` (GuiObject; gizlenir, her ürün için kopyalanır):
