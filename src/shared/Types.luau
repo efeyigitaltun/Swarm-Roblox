@@ -414,6 +414,9 @@ export type SoundConfig = {
 	MinInterval: number?, -- sn
 	Voices: number?,
 	PitchVariance: number?,
+	Speed: number?, -- çalma hızı (varsayılan 1)
+	StartAt: number?, -- sn; dosyanın bu anından başlar
+	EndAt: number?, -- sn; dosyanın bu anında kısılarak biter
 	ReplacesClick: boolean?,
 }
 

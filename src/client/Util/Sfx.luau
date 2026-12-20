@@ -4,6 +4,7 @@
 -- AudioFader üzerinden oyuncunun hoparlörüne gider. Sadece bu istemcide duyulur.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local SoundService = game:GetService("SoundService")
+local TweenService = game:GetService("TweenService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 
@@ -15,11 +16,14 @@ type Channel = {
 }
 
 local SETTINGS = Config.Sounds
+local FADE_TIME = 0.6 -- sn; EndAt verilen sesin sonundaki kısılma
 
 local Sfx = {}
 
 local channels: { [string]: Channel } = {}
 local lastReplacing = -math.huge
+local playIds: { [AudioPlayer]: number } = {} -- ses yeniden çaldıysa eski kısılma iptal olur
+local fades: { [AudioPlayer]: Tween } = {}
 
 local function wire(source: Instance, target: Instance)
 	local link = Instance.new("Wire")
@@ -50,10 +54,29 @@ local function build()
 				player.Parent = folder
 				wire(player, fader)
 				channel.Players[i] = player
+				if config.EndAt then
+					fades[player] = TweenService:Create(player, TweenInfo.new(FADE_TIME), { Volume = 0 })
+				end
 			end
 		end
 	end
 	folder.Parent = SoundService
+end
+
+-- Sesi duration sn sonra bitecek şekilde kısar.
+local function fadeOut(player: AudioPlayer, duration: number)
+	local id = (playIds[player] or 0) + 1
+	playIds[player] = id
+	task.delay(math.max(duration - FADE_TIME, 0), function()
+		if playIds[player] ~= id then
+			return
+		end
+		fades[player]:Play()
+		task.wait(FADE_TIME)
+		if playIds[player] == id then
+			player:Stop()
+		end
+	end)
 end
 
 function Sfx.Play(name: string)
@@ -77,11 +100,19 @@ function Sfx.Play(name: string)
 		return -- Id henüz boş
 	end
 	channel.Next = channel.Next % #channel.Players + 1
+	local speed = config.Speed or 1
 	local variance = config.PitchVariance
 	if variance then
-		player.PlaybackSpeed = 1 + (math.random() * 2 - 1) * variance
+		speed *= 1 + (math.random() * 2 - 1) * variance
 	end
-	player.TimePosition = 0
+	player.PlaybackSpeed = speed
+	local startAt = config.StartAt or 0
+	if config.EndAt then
+		fades[player]:Cancel()
+		player.Volume = config.Volume
+		fadeOut(player, (config.EndAt - startAt) / speed)
+	end
+	player.TimePosition = startAt
 	player:Play()
 end
 

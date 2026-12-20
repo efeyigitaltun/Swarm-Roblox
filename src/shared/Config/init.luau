@@ -788,6 +788,13 @@ do
 		if sound.Volume < 0 or sound.Volume > 10 or (sound.Voices or 1) < 1 then
 			fail("Sounds", `{name}: Volume 0..10, Voices en az 1 olmalı`)
 		end
+		if
+			(sound.Speed or 1) <= 0
+			or (sound.StartAt or 0) < 0
+			or (sound.EndAt or math.huge) <= (sound.StartAt or 0)
+		then
+			fail("Sounds", `{name}: Speed 0'dan büyük, EndAt StartAt'tan büyük olmalı`)
+		end
 		if sound.Id ~= "" and string.match(sound.Id, "^rbxassetid://%d+$") == nil then
 			fail("Sounds", `{name}: Id "rbxassetid://<sayı>" ya da boş olmalı`)
 		end
