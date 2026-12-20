@@ -148,7 +148,7 @@ local function placeholder(screen: ScreenGui)
 		})
 		goldStroke(tabButton, 1)
 	end
-	local close = button("CloseButton", panel, "", {
+	button("CloseButton", panel, "", {
 		AnchorPoint = Vector2.new(1, 0),
 		Position = UDim2.new(1, -14, 0, 52),
 		Size = UDim2.fromOffset(90, 36),
