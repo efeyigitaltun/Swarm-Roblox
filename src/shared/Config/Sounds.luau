@@ -107,6 +107,7 @@ local settings: Types.SoundSettings = {
 		},
 		Thunder2 = {
 			Id = "rbxassetid://92090867642655",
+			StartAt = 0.4, -- başı 0.45 sn sessiz
 			Volume = 0.55,
 			MinInterval = 0.08,
 			Voices = 3,
@@ -116,11 +117,24 @@ local settings: Types.SoundSettings = {
 		StormCloud2 = { Id = "rbxassetid://138634141575642", Volume = 0.26, MinInterval = 0.12, Voices = 3 },
 		AquaSplash = { Id = "rbxassetid://83673781452193", Volume = 0.41, MinInterval = 0.2, Voices = 2 },
 		Tsunami = { Id = "rbxassetid://126832940372429", Volume = 0.28, MinInterval = 0.3, Voices = 2 },
-		-- Ice Walker izi: parça 0.3 sn'de bir düşer, ses 1.2 sn'de bir ve dosyanın (4.9 sn) ilk 1.4 sn'si
-		IceTrail = { Id = "rbxassetid://103076518786222", Volume = 1, MinInterval = 1.2, Voices = 2, EndAt = 1.4 },
+		-- Ice Walker izi: parça 0.3 sn'de bir düşer, ses 1.2 sn'de bir, dosyanın (4.9 sn) sessiz başı atlanıp 1.4 sn'si
+		IceTrail = {
+			Id = "rbxassetid://103076518786222",
+			Volume = 1,
+			MinInterval = 1.2,
+			Voices = 2,
+			StartAt = 0.55, -- başı 0.58 sn sessiz
+			EndAt = 1.95,
+		},
 		IcicleThrow = { Id = "rbxassetid://123727968316364", Volume = 0.19, MinInterval = 0.2, Voices = 2 },
 		SandTornado = { Id = "rbxassetid://138466406484615", Volume = 0.58, MinInterval = 0.3, Voices = 2 },
-		DesertStorm = { Id = "rbxassetid://2440672174", Volume = 0.9, MinInterval = 0.3, Voices = 2 },
+		DesertStorm = {
+			Id = "rbxassetid://2440672174",
+			StartAt = 0.33, -- başı 0.36 sn sessiz
+			Volume = 0.9,
+			MinInterval = 0.3,
+			Voices = 2,
+		},
 		BloodShot1 = {
 			Id = "rbxassetid://180083298",
 			Volume = 0.19,
