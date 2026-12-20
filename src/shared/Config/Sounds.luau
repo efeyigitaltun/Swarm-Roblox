@@ -2,7 +2,8 @@
 -- Arayüz sesleri (Efe'nin paketi). Sadece istemcide çalınır (client/Util/Sfx); oyun mantığını etkilemez.
 -- Sesler oyunun sahibi olan Hidora Games grubuna yüklüdür: kişisel hesaptan yüklenen ses oyunda çalmaz.
 -- Id boşsa ("") o ses sessizce atlanır. Silah ve savaş sesleri bu dosyada değildir.
---   Volume          dosyaların kendi yüksekliği farklı, burada dengelenir (0..10)
+--   Volume          dosyaların kendi yüksekliği farklı, burada dengelenir (0..10); tiz sesler (2 kHz üstü
+--                   ağırlıklı) kulağa daha yüksek gelir, bilerek ~8 dB kısık tutulur
 --   MinInterval     sn; aynı ses bundan sık çalmaz (kalabalıkta üst üste binmesin)
 --   Voices          aynı anda en fazla kaç kopya (varsayılan 1; dolunca en eskisi baştan başlar)
 --   PitchVariance   her çalışta hız 1 ± bu kadar rastgele (tekrar eden sesler tekdüze olmasın)
@@ -14,8 +15,8 @@ local settings: Types.SoundSettings = {
 
 	Sounds = {
 		-- Genel arayüz
-		ButtonClick = { Id = "rbxassetid://87308094499826", Volume = 0.8, Voices = 2 }, -- Düğme Tıklama
-		ButtonHover = { Id = "rbxassetid://114541984971195", Volume = 1, MinInterval = 0.05, Voices = 2 }, -- Düğme Üstüne Gelme (PC)
+		ButtonClick = { Id = "rbxassetid://87308094499826", Volume = 0.35, Voices = 2 }, -- Düğme Tıklama
+		ButtonHover = { Id = "rbxassetid://114541984971195", Volume = 0.4, MinInterval = 0.05, Voices = 2 }, -- Düğme Üstüne Gelme (PC)
 		PanelOpen = { Id = "rbxassetid://93774782096605", Volume = 1.2, ReplacesClick = true }, -- Panelaçılma
 		PanelClose = { Id = "rbxassetid://121110060542548", Volume = 0.8, ReplacesClick = true }, -- PanelKapanma
 		Error = { Id = "rbxassetid://115571036971630", Volume = 1, MinInterval = 0.2 }, -- Hata-Yetersiz Altın
@@ -23,8 +24,8 @@ local settings: Types.SoundSettings = {
 
 		-- Kart ekranı
 		LevelUp = { Id = "rbxassetid://121822190048935", Volume = 0.9, MinInterval = 0.5 }, -- levelup
-		CardPick = { Id = "rbxassetid://94270253646198", Volume = 0.7, ReplacesClick = true }, -- kartseçme
-		CardReroll = { Id = "rbxassetid://121489354395634", Volume = 1.4, ReplacesClick = true }, -- reroll
+		CardPick = { Id = "rbxassetid://94270253646198", Volume = 0.3, ReplacesClick = true }, -- kartseçme
+		CardReroll = { Id = "rbxassetid://121489354395634", Volume = 0.6, ReplacesClick = true }, -- reroll
 		CardBanish = { Id = "rbxassetid://137185960030485", Volume = 0.8, ReplacesClick = true }, -- banish
 
 		-- Run
@@ -35,8 +36,6 @@ local settings: Types.SoundSettings = {
 			Voices = 3,
 			PitchVariance = 0.08,
 		}, -- XP Toplama
-		-- Altın neredeyse her öldürmede gelir: seyrek ve kısık.
-		GoldPickup = { Id = "rbxassetid://125634896685182", Volume = 0.8, MinInterval = 1.5, PitchVariance = 0.05 }, -- altıntoplama
 		RoundStart = { Id = "rbxassetid://134382998595451", Volume = 0.7, MinInterval = 2 }, -- raund başlama
 		BossAlarm = { Id = "rbxassetid://129241049035766", Volume = 0.7, MinInterval = 2 }, -- boss alarm
 		Death = { Id = "rbxassetid://117363451346325", Volume = 1.6 }, -- deathsound
@@ -54,17 +53,17 @@ local settings: Types.SoundSettings = {
 
 		-- Lobi
 		ChestOpen = { Id = "rbxassetid://88971948707098", Volume = 0.7 }, -- chestopen
-		ChestOpenRare = { Id = "rbxassetid://103496536325211", Volume = 0.7 }, -- chestopenrare
+		ChestOpenRare = { Id = "rbxassetid://103496536325211", Volume = 0.3 }, -- chestopenrare
 		ChestOpenMythic = { Id = "rbxassetid://98589232452364", Volume = 0.7 }, -- mythicchest open
-		SoulRoll = { Id = "rbxassetid://116427590346373", Volume = 2.5 }, -- Soul Çekme (Dönüş)
-		SoulRare = { Id = "rbxassetid://138462801460432", Volume = 0.9 }, -- soulrare
+		SoulRoll = { Id = "rbxassetid://116427590346373", Volume = 1 }, -- Soul Çekme (Dönüş)
+		SoulRare = { Id = "rbxassetid://138462801460432", Volume = 0.35 }, -- soulrare
 		SoulMythic = { Id = "rbxassetid://112465655734814", Volume = 0.8 }, -- soulmythic
-		EquipItem = { Id = "rbxassetid://87368139555015", Volume = 0.8 }, -- Ekipman Kuşanma
+		EquipItem = { Id = "rbxassetid://87368139555015", Volume = 0.32 }, -- Ekipman Kuşanma
 		EquipArmor = { Id = "rbxassetid://100930679753853", Volume = 1 }, -- armorkuşanma
-		EquipmentUpgrade = { Id = "rbxassetid://129119728732469", Volume = 0.8 }, -- ekipmangeliştirme
+		EquipmentUpgrade = { Id = "rbxassetid://129119728732469", Volume = 0.32 }, -- ekipmangeliştirme
 		TreeUnlock = { Id = "rbxassetid://80105743257810", Volume = 1 }, -- Yetenek Ağacı Düğümü
 		PurchaseSuccess = { Id = "rbxassetid://105095616706898", Volume = 0.8 }, -- satınalmabaşarılı
-		DailyReward = { Id = "rbxassetid://82936857136907", Volume = 1 }, -- günlüködülalma
+		DailyReward = { Id = "rbxassetid://82936857136907", Volume = 0.4 }, -- günlüködülalma
 	},
 
 	-- Açılan sandıkların en yükseğinin nadirliği -> ses (listede olmayan: ChestOpen).

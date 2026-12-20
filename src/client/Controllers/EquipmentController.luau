@@ -393,10 +393,6 @@ local function playChange(old: State, new: State, opened: boolean)
 			return
 		end
 	end
-	if #new.Items < #old.Items then
-		Sfx.Play("GoldPickup") -- satıldı
-		return
-	end
 	local levels: { [number]: number } = {}
 	for _, item in old.Items do
 		levels[item.Seed] = item.Level
