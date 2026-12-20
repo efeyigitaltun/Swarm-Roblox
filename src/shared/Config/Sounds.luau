@@ -1,7 +1,7 @@
 --!strict
--- Arayüz sesleri (Efe'nin paketi). Sadece istemcide çalınır (client/Util/Sfx); oyun mantığını etkilemez.
--- Sesler oyunun sahibi olan Hidora Games grubuna yüklüdür: kişisel hesaptan yüklenen ses oyunda çalmaz.
--- Id boşsa ("") o ses sessizce atlanır. Silah ve savaş sesleri bu dosyada değildir.
+-- Arayüz ve silah sesleri (arayüz: Efe'nin paketi). Sadece istemcide çalınır (client/Util/Sfx); oyun mantığını etkilemez.
+-- Arayüz sesleri Hidora Games grubuna yüklüdür (kişisel hesaptan yüklenen ses oyunda çalmaz); silah sesleri Creator Store'da herkese açık.
+-- Id boşsa ("") o ses sessizce atlanır. Silah sesleri de burada (WeaponSounds; ağda ProjectileProtocol SOUND).
 --   Volume          dosyaların kendi yüksekliği farklı, burada dengelenir (0..10); tiz sesler (2 kHz üstü
 --                   ağırlıklı) kulağa daha yüksek gelir, bilerek ~8 dB kısık tutulur
 --   MinInterval     sn; aynı ses bundan sık çalmaz (kalabalıkta üst üste binmesin)
@@ -73,6 +73,127 @@ local settings: Types.SoundSettings = {
 		TreeUnlock = { Id = "rbxassetid://80105743257810", Volume = 1 }, -- Yetenek Ağacı Düğümü
 		PurchaseSuccess = { Id = "rbxassetid://105095616706898", Volume = 0.8 }, -- satınalmabaşarılı
 		DailyReward = { Id = "rbxassetid://82936857136907", Volume = 0.4 }, -- günlüködülalma
+
+		-- Silahlar (Ekin'in listesi, Creator Store). Volume ölçülen yükseklikten: hepsi aynı seviyeye (-20 dB RMS
+		-- x 0.6) çekildi; mermi başına çalan sık sesler ve yerde kalan ateş/iz bunun da x0.7'si.
+		KunaiThrow = {
+			Id = "rbxassetid://137951817204948",
+			Volume = 0.75,
+			MinInterval = 0.06,
+			Voices = 3,
+			PitchVariance = 0.06,
+		},
+		ShurikenThrow = {
+			Id = "rbxassetid://119868279005714",
+			Volume = 0.68,
+			MinInterval = 0.1,
+			Voices = 2,
+			PitchVariance = 0.05,
+		},
+		KatanaSlash1 = { Id = "rbxassetid://140180249061198", Volume = 0.95, MinInterval = 0.1, Voices = 2 },
+		KatanaSlash2 = { Id = "rbxassetid://77402320934458", Volume = 0.83, MinInterval = 0.1, Voices = 2 },
+		MoonSlash1 = { Id = "rbxassetid://121493335012459", Volume = 0.52, MinInterval = 0.1, Voices = 2 },
+		MoonSlash2 = { Id = "rbxassetid://74215939319319", Volume = 0.76, MinInterval = 0.1, Voices = 2 },
+		SunAxeSwing = { Id = "rbxassetid://126128891354871", Volume = 0.21, MinInterval = 0.15, Voices = 2 },
+		PrideAxeSwing = { Id = "rbxassetid://126340427970736", Volume = 0.23, MinInterval = 0.15, Voices = 2 },
+		-- Yerde kalan ateş (Sun/Pride Axe, Lava Staff, Eruption): dosya 5 sn, ilk 1.6 sn'si çalar
+		FireBurn = { Id = "rbxassetid://82555625627924", Volume = 0.51, MinInterval = 0.4, Voices = 2, EndAt = 1.6 },
+		Thunder1 = {
+			Id = "rbxassetid://113194639309225",
+			Volume = 0.3,
+			MinInterval = 0.08,
+			Voices = 3,
+			PitchVariance = 0.05,
+		},
+		Thunder2 = {
+			Id = "rbxassetid://92090867642655",
+			StartAt = 0.4, -- başı 0.45 sn sessiz
+			Volume = 0.55,
+			MinInterval = 0.08,
+			Voices = 3,
+			PitchVariance = 0.05,
+		},
+		StormCloud1 = { Id = "rbxassetid://116644751820648", Volume = 0.22, MinInterval = 0.12, Voices = 3 },
+		StormCloud2 = { Id = "rbxassetid://138634141575642", Volume = 0.26, MinInterval = 0.12, Voices = 3 },
+		AquaSplash = { Id = "rbxassetid://83673781452193", Volume = 0.41, MinInterval = 0.2, Voices = 2 },
+		Tsunami = { Id = "rbxassetid://126832940372429", Volume = 0.28, MinInterval = 0.3, Voices = 2 },
+		-- Ice Walker izi: parça 0.3 sn'de bir düşer, ses 1.2 sn'de bir, dosyanın (4.9 sn) sessiz başı atlanıp 1.4 sn'si
+		IceTrail = {
+			Id = "rbxassetid://103076518786222",
+			Volume = 1,
+			MinInterval = 1.2,
+			Voices = 2,
+			StartAt = 0.55, -- başı 0.58 sn sessiz
+			EndAt = 1.95,
+		},
+		IcicleThrow = { Id = "rbxassetid://123727968316364", Volume = 0.19, MinInterval = 0.2, Voices = 2 },
+		SandTornado = { Id = "rbxassetid://138466406484615", Volume = 0.58, MinInterval = 0.3, Voices = 2 },
+		DesertStorm = {
+			Id = "rbxassetid://2440672174",
+			StartAt = 0.33, -- başı 0.36 sn sessiz
+			Volume = 0.9,
+			MinInterval = 0.3,
+			Voices = 2,
+		},
+		BloodShot1 = {
+			Id = "rbxassetid://180083298",
+			Volume = 0.19,
+			MinInterval = 0.06,
+			Voices = 3,
+			PitchVariance = 0.05,
+		},
+		BloodShot2 = {
+			Id = "rbxassetid://7837535984",
+			Volume = 0.2,
+			MinInterval = 0.06,
+			Voices = 3,
+			PitchVariance = 0.05,
+		},
+		BloodStar1 = {
+			Id = "rbxassetid://83125886062897",
+			Volume = 0.22,
+			MinInterval = 0.08,
+			Voices = 3,
+			PitchVariance = 0.05,
+		},
+		BloodStar2 = {
+			Id = "rbxassetid://74832258407043",
+			Volume = 0.26,
+			MinInterval = 0.08,
+			Voices = 3,
+			PitchVariance = 0.05,
+		},
+		LavaBall1 = {
+			Id = "rbxassetid://113831670560719",
+			Volume = 0.26,
+			MinInterval = 0.08,
+			Voices = 3,
+			PitchVariance = 0.05,
+		},
+		LavaBall2 = {
+			Id = "rbxassetid://118217695193917",
+			Volume = 0.33,
+			MinInterval = 0.08,
+			Voices = 3,
+			PitchVariance = 0.05,
+		},
+		LavaLand1 = {
+			Id = "rbxassetid://106071477740392",
+			Volume = 0.14,
+			MinInterval = 0.08,
+			Voices = 3,
+			PitchVariance = 0.05,
+		},
+		LavaLand2 = {
+			Id = "rbxassetid://93339719982251",
+			Volume = 0.12,
+			MinInterval = 0.08,
+			Voices = 3,
+			PitchVariance = 0.05,
+		},
+		ArrowCharge = { Id = "rbxassetid://88501033211897", Volume = 0.29, MinInterval = 0.5 },
+		ArrowRelease = { Id = "rbxassetid://138837782673055", Volume = 0.25, MinInterval = 0.1, Voices = 2 },
+		ArrowHit = { Id = "rbxassetid://127230566810747", Volume = 0.28, MinInterval = 0.1, Voices = 2 },
 	},
 
 	-- Açılan sandıkların en yükseğinin nadirliği -> ses (listede olmayan: ChestOpen).
@@ -112,6 +233,60 @@ local settings: Types.SoundSettings = {
 		Female = { "woman", "women", "girl", "girls", "female", "lady", "kadın", "kız", "kızı" },
 	},
 	HurtMinInterval = 0.6,
+
+	-- Silah sesleri: silah ID'si -> an -> sırayla çalan sesler (birden çoksa her çalışta sıradaki).
+	-- Sunucu anı bildirir, herkes duyar; takım arkadaşının silahı TeammateVolume kadar kısık.
+	--   Fire     atış (mermi başına ya da atış başına, silaha göre)
+	--   Burn     yerde kalan ateş başlar      Land  lav topu yere düşer      Icicle  Ice Age sarkıtları
+	--   Charge   atıştan ChargeLead sn önce   Hit   okun isabeti (Echo Arrow'da yankı vuruşunda da)
+	--   Star     Supernova kan yıldızı patlar
+	TeammateVolume = 0.2,
+	-- Aynı anda en fazla bu kadar silah sesi (istemci). Doluysa takım arkadaşının yeni sesi çalmaz; kendi
+	-- silahının sesi takım arkadaşının en eski sesini keserek çalar.
+	MaxWeaponSounds = 8,
+	-- Hızlı silahlar: aynı silahın aynı anı bundan sık çalmaz (sn; sunucuda, her mermide değil).
+	WeaponSoundGap = {
+		weapon_kunai_storm = 0.25,
+		weapon_bloodshot = 0.25,
+		weapon_supernova = 0.25,
+		weapon_thunderbolt = 0.25,
+		weapon_lava_staff = 0.25,
+		weapon_eruption = 0.25,
+	},
+	WeaponSounds = {
+		weapon_kunai = { Fire = { "KunaiThrow" } },
+		weapon_kunai_storm = { Fire = { "KunaiThrow" } },
+		weapon_shuriken = { Fire = { "ShurikenThrow" } },
+		weapon_shuriken_barrage = { Fire = { "ShurikenThrow" } },
+		weapon_katana = { Fire = { "KatanaSlash1", "KatanaSlash2" } },
+		weapon_moon_slash = { Fire = { "MoonSlash1", "MoonSlash2" } },
+		weapon_sun_axe = { Fire = { "SunAxeSwing" }, Burn = { "FireBurn" } },
+		weapon_pride_axe = { Fire = { "PrideAxeSwing" }, Burn = { "FireBurn" } },
+		weapon_thunderbolt = { Fire = { "Thunder1", "Thunder2" } },
+		weapon_storm_cloud = { Fire = { "StormCloud1", "StormCloud2" } },
+		weapon_aqua_splash = { Fire = { "AquaSplash" } },
+		weapon_tsunami = { Fire = { "Tsunami" } },
+		weapon_ice_walker = { Fire = { "IceTrail" } },
+		weapon_ice_age = { Fire = { "IceTrail" }, Icicle = { "IcicleThrow" } },
+		weapon_sand_tornado = { Fire = { "SandTornado" } },
+		weapon_desert_storm = { Fire = { "DesertStorm" } },
+		weapon_bloodshot = { Fire = { "BloodShot1", "BloodShot2" } },
+		weapon_supernova = { Fire = { "BloodShot1", "BloodShot2" }, Star = { "BloodStar1", "BloodStar2" } },
+		weapon_lava_staff = {
+			Fire = { "LavaBall1", "LavaBall2" },
+			Land = { "LavaLand1", "LavaLand2" },
+			Burn = { "FireBurn" },
+		},
+		weapon_eruption = {
+			Fire = { "LavaBall1", "LavaBall2" },
+			Land = { "LavaLand1", "LavaLand2" },
+			Burn = { "FireBurn" },
+		},
+		weapon_quincy_arrow = { Charge = { "ArrowCharge" }, Fire = { "ArrowRelease" }, Hit = { "ArrowHit" } },
+		weapon_echo_arrow = { Charge = { "ArrowCharge" }, Fire = { "ArrowRelease" }, Hit = { "ArrowHit" } },
+	},
+	-- Charge sesi atıştan bu kadar sn önce başlar (ArrowCharge dosyası 1.6 sn).
+	ChargeLead = 1.5,
 }
 
 return settings

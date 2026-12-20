@@ -73,6 +73,7 @@ local function fire(weapon: WeaponBase.Weapon, ctx, level, stats): boolean
 	if level.Duration then
 		table.insert(slotEnds[weapon], ctx.Now() + level.Duration)
 	end
+	weapon:Sound(ctx, "Fire")
 	return true
 end
 

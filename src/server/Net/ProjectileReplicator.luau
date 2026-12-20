@@ -122,6 +122,20 @@ function ProjectileReplicator.OnTelegraph(
 	)
 end
 
+-- Silah sesi (Config.Sounds.Sounds adı); istemci sahibine göre ses yüksekliğini seçer.
+function ProjectileReplicator.OnSound(name: string, userId: number)
+	local sound = ProjectileProtocol.SoundIndex(name)
+	if sound == 0 then
+		if not warned["Ses" .. name] then
+			warned["Ses" .. name] = true
+			warn(`[Projectile] Ses "{name}" Config.Sounds listesinde yok; çalınmayacak`)
+		end
+		return
+	end
+	reserve(ProjectileProtocol.SOUND_SIZE)
+	offset = ProjectileProtocol.WriteSound(work, offset, sound, userId)
+end
+
 function ProjectileReplicator.Flush()
 	send()
 end
