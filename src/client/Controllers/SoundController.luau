@@ -1,6 +1,6 @@
 --!strict
 -- Arayüz seslerinin genel kısmı: düğmeler, paneller, oyuncunun durumu (ölüm, diriltme, hasar) ve run
--- olayları (seviye, altın, raund, boss). Ekrana özel sesler (kart seçme, sandık, Soul, ekipman ...)
+-- olayları (seviye, raund, boss). Ekrana özel sesler (kart seçme, sandık, Soul, ekipman ...)
 -- olayın bilindiği controller'da Sfx.Play ile çalınır. Sesler: Config/Sounds.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -113,15 +113,6 @@ local function bindPlayer()
 			-- Run bitince de "OutOfRun" silinir ama silahlar da silinmiştir; dirilende dururlar.
 			Sfx.Play("Revive")
 		end
-	end)
-
-	local lastGold = tonumber(localPlayer:GetAttribute("RunGold")) or 0
-	localPlayer:GetAttributeChangedSignal("RunGold"):Connect(function()
-		local gold = tonumber(localPlayer:GetAttribute("RunGold")) or 0
-		if gold > lastGold then
-			Sfx.Play("GoldPickup")
-		end
-		lastGold = gold
 	end)
 end
 
