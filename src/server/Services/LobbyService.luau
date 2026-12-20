@@ -43,6 +43,8 @@ local Types = require(ReplicatedStorage.Shared.Types)
 local SETTINGS = Config.Lobby
 local UPDATE_INTERVAL = 0.25 -- sn; portal alanı kontrolü (her kare gerekmez)
 local TELEPORT_TIMEOUT = 20 -- sn; bu sürede sunucudan çıkmayan oyuncular için portal yeniden açılır
+local PORTAL_LABEL_HEIGHT = 6.5 -- stud; oda durum yazısının portal merkezinden yüksekliği
+local PORTAL_LABEL_SIZE = UDim2.fromScale(11, 3.5) -- stud; pedler 12.3 aralıklı, yazılar birbirine girmesin
 
 type PortalState = "Idle" | "Countdown" | "Teleporting"
 
@@ -143,10 +145,16 @@ local function buildPortal(parent: Instance, config: Types.LobbyPortal): (TextLa
 	if label and label:IsA("TextLabel") then
 		return label, root, position
 	end
+	-- Yazı portalın üstündeki bir Attachment'a bağlanır (bölgelerdeki gibi): yer tutucu disk yan yatırıldığı
+	-- için StudsOffset diskin ekseninde yana kayıyor, yazılar yerde ve üst üste duruyordu.
+	local anchor = Instance.new("Attachment")
+	anchor.Name = "StatusAttachment"
+	anchor.Parent = root
+	anchor.WorldPosition = position + Vector3.new(0, PORTAL_LABEL_HEIGHT, 0)
 	local billboard = Instance.new("BillboardGui")
 	billboard.Name = "StatusGui"
-	billboard.Size = UDim2.fromOffset(220, 70)
-	billboard.StudsOffsetWorldSpace = Vector3.new(0, 6, 0)
+	billboard.Size = PORTAL_LABEL_SIZE
+	billboard.Adornee = anchor
 	billboard.AlwaysOnTop = true
 	billboard.MaxDistance = 80
 	billboard.Parent = root
@@ -231,6 +239,24 @@ local function spawnContainers(lobby: Instance): { Instance }
 		table.insert(list, map)
 	end
 	return list
+end
+
+-- Lobi haritası istemcide tam gelsin: mesh modülü parçaları gizlerken yarısı daha gelmemişse gelenler
+-- gizlenmeden kalıyordu (StreamingEnabled). Harita kalıcı (Persistent) akar; istemci parça sayısı
+-- "PartCount"a ulaşınca modülü çağırır (LobbyMapController).
+local function prepareLobbyMap()
+	local map = lobbyMap()
+	if map == nil or not map:IsA("Model") then
+		return
+	end
+	map.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
+	local count = 0
+	for _, object in map:GetDescendants() do
+		if object:IsA("BasePart") then
+			count += 1
+		end
+	end
+	map:SetAttribute("PartCount", count)
 end
 
 local function isInside(object: Instance, containers: { Instance }): boolean
@@ -799,6 +825,7 @@ function LobbyService:Init()
 		zonePositions[config.Id] = position
 		ReplicatedStorage:SetAttribute(`LobbyZone_{config.Id}`, position)
 	end
+	prepareLobbyMap()
 	buildSpawn(lobby :: Instance)
 	useLobbySpawns(lobby :: Instance)
 	for _, config in SETTINGS.Portals do

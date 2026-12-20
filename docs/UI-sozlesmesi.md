@@ -349,7 +349,6 @@ Bölgeler `Config/Lobby` `Zones` (yarıçap `ZoneRadius`). Model `Workspace.Lobb
 
 | Bölge | Yer | Girince |
 | --- | --- | --- |
-| `zone_run_gate` | kuzey | (sadece işaret; odalar önündeki pedlerde) |
 | `zone_dojo` | kuzeybatı | (şimdilik işaret; kukla mob yok) |
 | `zone_gacha` | batı | `GachaGui` açılır; menü düğmesi buraya ışınlar |
 | `zone_inventory` | güneybatı | `EquipmentGui` açılır (menü düğmesi her yerde açar) |

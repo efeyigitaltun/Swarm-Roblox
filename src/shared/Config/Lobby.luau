@@ -24,7 +24,7 @@ local settings: Types.LobbySettings = {
 	-- boş pede giren odanın sahibi olur, zorluğu ve haritayı oda penceresinde seçer (Easy dahil,
 	-- odadakilerin hepsinin açtığı modlar). Difficulty sadece pedin varsayılanıdır: modu açmamış
 	-- oyuncu pede girince oda açtığı en yüksek moda düşer.
-	-- Kuzeydeki büyük kapı (Osman'ın modeli, bölge zone_run_gate) sadece görseldir. Pedler haritada çizili
+	-- Kuzeydeki büyük kapı (Osman'ın Hydra kapısı) sadece görseldir; bölgesi yok (yazısı orta pedin yazısıyla çakışıyordu). Pedler haritada çizili
 	-- (çap ~7.9, aralık 12.3): yarıçap 4'ten büyük olursa odalar üst üste biner.
 	Portals = {
 		{ Id = "portal_1", Position = Vector3.new(-12.3, 0.4, -125), Difficulty = "Normal" },
@@ -37,13 +37,6 @@ local settings: Types.LobbySettings = {
 	-- Position'da yer tutucu disk çizilir. Ekranı olmayan bölgeler (dojo, heykeller, bahçe, kapı) şimdilik
 	-- sadece işarettir.
 	Zones = {
-		-- Kuzey: Run Portalı (kapı). Ekranı yok; odalar önündeki pedlerde.
-		{
-			Id = "zone_run_gate",
-			NameKey = "UI.Lobby.Zone.RunGate",
-			Position = Vector3.new(0, 0.4, -140),
-			Color = Color3.fromRGB(255, 110, 80),
-		},
 		-- Batı, kuzeyden güneye
 		{
 			Id = "zone_dojo",

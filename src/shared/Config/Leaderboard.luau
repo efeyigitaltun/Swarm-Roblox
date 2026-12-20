@@ -23,8 +23,8 @@ local settings: Types.LeaderboardSettings = {
 			-- Position'a yer tutucu konur; ön yüzü Facing yönüne bakar (yola ve doğma noktasına).
 			BoardName = "EndlessBoard",
 			GuiName = "EndlessBoardGui", -- assets/UI şablonu (SurfaceGui)
-			-- Kasumi'deki "HAYATTA KALMA" panosunun hemen önü (haritanın sabit yazısının üstüne çizilir).
-			Position = Vector3.new(-66.35, 5.8, 92.35),
+			-- Kasumi'deki "HAYATTA KALMA" panosunun önü (haritanın sabit yazısının ve başlığının önüne çizilir).
+			Position = Vector3.new(-66.204, 5.8, 92.612),
 			Facing = Vector3.new(0.5, 0, 0.9),
 			TitleKey = "UI.Board.Title",
 			ValueKey = "UI.Board.Wave",
@@ -40,7 +40,7 @@ local settings: Types.LeaderboardSettings = {
 			BoardName = "KillsBoard",
 			GuiName = "KillsBoardGui",
 			-- Kasumi'deki "MOB AVLAMA" panosunun hemen önü.
-			Position = Vector3.new(66.35, 5.8, 92.35),
+			Position = Vector3.new(66.204, 5.8, 92.612),
 			Facing = Vector3.new(-0.5, 0, 0.9),
 			TitleKey = "UI.Board.Kills.Title",
 			ValueKey = "UI.Board.Kills.Value",
