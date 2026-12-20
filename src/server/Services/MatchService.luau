@@ -1414,6 +1414,83 @@ local function uprightSpot(spot: CFrame): CFrame
 	return CFrame.lookAt(position, position + look.Unit)
 end
 
+-- Dirilme yeri: takım arkadaşının (yoksa düşülen yerin) çevresinde ve haritanın mob alanında
+-- aday noktalar denenir, ReviveSafeRadius içinde en az mob olan seçilir (eşitlikte en yakın moba
+-- en uzak olan). Zemini olmayan ya da çapadan çok farklı yükseklikteki aday atlanır.
+local SPOT_RAY = Vector3.new(0, -120, 0)
+local SPOT_MAX_RISE = 15 -- stud; adayın zemini çapadan bu kadar yukarı/aşağı olabilir
+local spotCandidates: { Vector3 } = {}
+
+local function quietestSpot(near: Vector3): Vector3
+	table.clear(spotCandidates)
+	table.insert(spotCandidates, near)
+	for _, radius in SETTINGS.ReviveSearchRings do
+		for i = 0, 7 do
+			local angle = i * math.pi / 4
+			table.insert(spotCandidates, near + Vector3.new(math.cos(angle) * radius, 0, math.sin(angle) * radius))
+		end
+	end
+	local area = MapService:GetMobArea()
+	local grid = SETTINGS.ReviveSearchGrid
+	if area and grid > 1 then
+		-- Kenarlardan biraz içeride (duvar dibinde sıkışmasın).
+		local span = area.Size * 0.8
+		for ix = 0, grid - 1 do
+			for iz = 0, grid - 1 do
+				local x = area.Center.X - span.X / 2 + span.X * ix / (grid - 1)
+				local z = area.Center.Z - span.Z / 2 + span.Z * iz / (grid - 1)
+				table.insert(spotCandidates, Vector3.new(x, near.Y, z))
+			end
+		end
+	end
+
+	local ignore: { Instance } = {}
+	for _, other in Players:GetPlayers() do
+		if other.Character then
+			table.insert(ignore, other.Character)
+		end
+	end
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = ignore
+
+	local mobs, count = SwarmService:GetActiveMobs()
+	local radiusSq = SETTINGS.ReviveSafeRadius * SETTINGS.ReviveSafeRadius
+	local half = if area then area.Size / 2 else nil
+	local best, bestCount, bestNearest = near, math.huge, -1
+	for _, candidate in spotCandidates do
+		if area and half then
+			local offset = candidate - area.Center
+			if math.abs(offset.X) > half.X or math.abs(offset.Z) > half.Z then
+				continue
+			end
+		end
+		local hit = workspace:Raycast(candidate + Vector3.new(0, 60, 0), SPOT_RAY, params)
+		if hit == nil or math.abs(hit.Position.Y - near.Y) > SPOT_MAX_RISE then
+			continue
+		end
+		local inside, nearestSq = 0, math.huge
+		for i = 1, count do
+			local mob = mobs[i]
+			if mob.Alive then
+				local d = mob.Position - candidate
+				local distSq = d.X * d.X + d.Z * d.Z
+				if distSq < radiusSq then
+					inside += 1
+				end
+				if distSq < nearestSq then
+					nearestSq = distSq
+				end
+			end
+		end
+		if inside < bestCount or (inside == bestCount and nearestSq > bestNearest) then
+			best = Vector3.new(candidate.X, hit.Position.Y + 3, candidate.Z)
+			bestCount, bestNearest = inside, nearestSq
+		end
+	end
+	return best
+end
+
 local function revive(player: Player): boolean
 	if
 		ended
@@ -1448,7 +1525,8 @@ local function revive(player: Player): boolean
 	player:LoadCharacter()
 	local character = player.Character
 	if character then
-		local spot = uprightSpot(anchor * CFrame.new(4, 0, 0))
+		local base = anchor * CFrame.new(4, 0, 0)
+		local spot = uprightSpot(CFrame.new(quietestSpot(base.Position)) * base.Rotation)
 		SecurityService:AllowTeleport(player, spot.Position)
 		character:PivotTo(spot)
 		shield(player, character, SETTINGS.ReviveShieldTime)

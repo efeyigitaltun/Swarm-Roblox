@@ -112,6 +112,12 @@ local settings: Types.LobbySettings = {
 	RevivePromptHold = 60,
 	-- Satın aldıktan sonra makbuz gelip oyuncu dirilene kadar sayaç en fazla bu kadar sn daha durur.
 	ReviveReceiptWait = 15,
+	-- Dirilme yeri: mob kalabalığının içinde doğulmasın. Takım arkadaşının (yoksa düşülen yerin)
+	-- çevresindeki halkalarda (stud) ve mob alanına yayılmış GridxGrid noktada aranır; bu yarıçap
+	-- (stud) içinde en az mob olan nokta seçilir.
+	ReviveSafeRadius = 30,
+	ReviveSearchRings = { 25, 50, 80 },
+	ReviveSearchGrid = 7,
 	-- Run arenası: haritadaki bu adlı parça (ör. Workspace.Map.EndlessKeep.Spawns.PlayerSpawn). Run başında
 	-- oyuncular buraya konur; lobide doğulmasın diye SpawnLocation ise kapatılır. Yoksa dünya merkezi.
 	RunSpawnName = "PlayerSpawn",
