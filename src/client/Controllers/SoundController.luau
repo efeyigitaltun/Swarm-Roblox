@@ -83,7 +83,9 @@ local function watchHealth(character: Model)
 		local now = os.clock()
 		if hurt and inRun() and now - lastHurt >= Config.Sounds.HurtMinInterval then
 			lastHurt = now
-			local voices = Config.Sounds.HurtVoices[Config.Sounds.HurtVoice]
+			-- Sunucu karaktere göre seçer (AvatarVoiceService); gelene kadar varsayılan.
+			local voice = tostring(localPlayer:GetAttribute("HurtVoice"))
+			local voices = Config.Sounds.HurtVoices[voice] or Config.Sounds.HurtVoices[Config.Sounds.HurtVoice]
 			Sfx.Play(voices[math.random(#voices)])
 		end
 	end)

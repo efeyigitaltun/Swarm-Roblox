@@ -424,8 +424,9 @@ export type SoundSettings = {
 	SoulSounds: { [string]: string }, -- Soul nadirliği -> ses
 	SoulRevealDelay: number, -- sn
 	EquipSounds: { [string]: string }, -- ekipman yuvası -> ses
-	HurtVoice: string, -- HurtVoices anahtarı
+	HurtVoice: string, -- varsayılan HurtVoices anahtarı
 	HurtVoices: { [string]: { string } },
+	HurtVoiceWords: { [string]: { string } }, -- HurtVoices anahtarı -> karakter parçasının adındaki kelimeler
 	HurtMinInterval: number, -- sn
 }
 

@@ -806,6 +806,11 @@ do
 	if voices == nil or #voices == 0 then
 		fail("Sounds", "HurtVoice, HurtVoices içindeki dolu bir liste olmalı")
 	end
+	for voice in Sounds.HurtVoiceWords do
+		if Sounds.HurtVoices[voice] == nil or #Sounds.HurtVoices[voice] == 0 then
+			fail("Sounds", `HurtVoiceWords: {voice} HurtVoices içinde yok ya da boş`)
+		end
+	end
 end
 
 -- Haritalar.

@@ -90,12 +90,18 @@ local settings: Types.SoundSettings = {
 		Hands = "EquipArmor",
 		Feet = "EquipArmor",
 	},
-	-- Oyuncu hasar yiyince bu listeden rastgele biri. Roblox oyuncunun cinsiyetini vermez; herkes aynı
-	-- seti duyar ("Male" ya da "Female").
+	-- Oyuncu hasar yiyince kendi setinden rastgele bir ses. Seti Roblox karakterindeki parçaların katalog
+	-- adları belirler (server AvatarVoiceService, HurtVoiceWords); ipucu yoksa HurtVoice.
 	HurtVoice = "Male",
 	HurtVoices = {
 		Male = { "HurtMale1", "HurtMale2", "HurtMale3", "HurtMale4" },
 		Female = { "HurtFemale1", "HurtFemale2", "HurtFemale3", "HurtFemale4" },
+	},
+	-- Set -> parça adında aranan kelimeler (tam kelime, küçük harf). Türkçeler Studio için: orada adlar
+	-- Studio'nun dilinde gelir.
+	HurtVoiceWords = {
+		Male = { "man", "men", "boy", "boys", "male", "guy", "erkek", "erkeğin" },
+		Female = { "woman", "women", "girl", "girls", "female", "lady", "kadın", "kız", "kızı" },
 	},
 	HurtMinInterval = 0.6,
 }
