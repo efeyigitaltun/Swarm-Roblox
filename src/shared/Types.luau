@@ -438,6 +438,8 @@ export type SoundSettings = {
 	HurtVoiceWords: { [string]: { string } }, -- HurtVoices anahtarı -> karakter parçasının adındaki kelimeler
 	HurtMinInterval: number, -- sn
 	TeammateVolume: number, -- takım arkadaşının silah seslerinin çarpanı (0..1)
+	MaxWeaponSounds: number, -- aynı anda çalan en fazla silah sesi
+	WeaponSoundGap: { [string]: number }, -- silah ID'si -> aynı anın en kısa tekrar aralığı (sn)
 	WeaponSounds: { [string]: { [string]: { string } } }, -- silah ID'si -> an -> sırayla çalan sesler
 	ChargeLead: number, -- sn; Charge sesi atıştan bu kadar önce
 }

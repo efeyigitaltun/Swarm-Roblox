@@ -342,8 +342,7 @@ local handlers: ProjectileProtocol.Handlers = {
 	Sound = function(sound, userId)
 		local name = ProjectileProtocol.SoundName(sound)
 		if name then
-			local own = userId == Players.LocalPlayer.UserId
-			Sfx.Play(name, if own then 1 else Config.Sounds.TeammateVolume)
+			Sfx.PlayWeapon(name, userId == Players.LocalPlayer.UserId)
 		end
 	end,
 }

@@ -240,7 +240,19 @@ local settings: Types.SoundSettings = {
 	--   Burn     yerde kalan ateş başlar      Land  lav topu yere düşer      Icicle  Ice Age sarkıtları
 	--   Charge   atıştan ChargeLead sn önce   Hit   okun isabeti (Echo Arrow'da yankı vuruşunda da)
 	--   Star     Supernova kan yıldızı patlar
-	TeammateVolume = 0.35,
+	TeammateVolume = 0.2,
+	-- Aynı anda en fazla bu kadar silah sesi (istemci). Doluysa takım arkadaşının yeni sesi çalmaz; kendi
+	-- silahının sesi takım arkadaşının en eski sesini keserek çalar.
+	MaxWeaponSounds = 8,
+	-- Hızlı silahlar: aynı silahın aynı anı bundan sık çalmaz (sn; sunucuda, her mermide değil).
+	WeaponSoundGap = {
+		weapon_kunai_storm = 0.25,
+		weapon_bloodshot = 0.25,
+		weapon_supernova = 0.25,
+		weapon_thunderbolt = 0.25,
+		weapon_lava_staff = 0.25,
+		weapon_eruption = 0.25,
+	},
 	WeaponSounds = {
 		weapon_kunai = { Fire = { "KunaiThrow" } },
 		weapon_kunai_storm = { Fire = { "KunaiThrow" } },

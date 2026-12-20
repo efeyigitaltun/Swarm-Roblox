@@ -45,8 +45,9 @@ function WeaponBase.register(definition: Definition)
 	definitions[definition.Id] = definition
 end
 
--- Silah sesleri: silah -> an -> sıradaki ses numarası (birden çok ses sırayla çalar).
+-- Silah sesleri: silah -> an -> sıradaki ses numarası (birden çok ses sırayla çalar) ve son çalma anı.
 local soundTurns: { [any]: { [string]: number } } = setmetatable({}, { __mode = "k" }) :: any
+local soundTimes: { [any]: { [string]: number } } = setmetatable({}, { __mode = "k" }) :: any
 
 -- Silahın bu andaki sesini çalar (Config/Sounds WeaponSounds; tanımlı değilse hiçbir şey yapmaz).
 function WeaponBase.Sound(self: Weapon, ctx: Types.Context, event: string)
@@ -54,6 +55,19 @@ function WeaponBase.Sound(self: Weapon, ctx: Types.Context, event: string)
 	local names = events and events[event]
 	if names == nil or #names == 0 then
 		return
+	end
+	local gap = Config.Sounds.WeaponSoundGap[self.Id]
+	if gap then
+		local times = soundTimes[self]
+		if times == nil then
+			times = {}
+			soundTimes[self] = times
+		end
+		local now = ctx.Now()
+		if now - (times[event] or -math.huge) < gap then
+			return
+		end
+		times[event] = now
 	end
 	local turns = soundTurns[self]
 	if turns == nil then
