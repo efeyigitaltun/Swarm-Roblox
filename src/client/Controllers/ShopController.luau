@@ -16,6 +16,7 @@ local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local Text = require(ReplicatedStorage.Shared.Localization.Text)
 local Types = require(ReplicatedStorage.Shared.Types)
 local LobbyZones = require(script.Parent.Parent.Util.LobbyZones)
+local Sfx = require(script.Parent.Parent.Util.Sfx)
 local UiBuild = require(script.Parent.Parent.Util.UiBuild)
 
 local make, label, button = UiBuild.make, UiBuild.label, UiBuild.button
@@ -56,6 +57,7 @@ local entryTemplate: GuiObject? = nil
 local entries: { Entry } = {}
 local purchases: { [string]: number } = {}
 local passes: { [string]: boolean } = {}
+local requestedPasses: { [string]: boolean } = {} -- bu oturumda satın alma penceresi istenen pass'ler
 local reviveStones = 0
 
 local function placeholder(screen: ScreenGui)
@@ -240,6 +242,9 @@ local function addEntry(key: string, order: number): Entry
 	local entry: Entry = { Key = key, Frame = row, Buy = buy, NameLabel = nameLabel, DescLabel = descLabel }
 	buy.Activated:Connect(function()
 		if blockedText(entry) == nil then
+			if entry.Pass then
+				requestedPasses[key] = true
+			end
 			Remotes.ShopRequest:FireServer(key)
 		end
 	end)
@@ -265,16 +270,37 @@ local function buildEntries()
 	end
 end
 
+local function purchaseCount(): number
+	local count = 0
+	for _, bought in purchases do
+		count += tonumber(bought) or 0
+	end
+	return count
+end
+
+local loaded = false -- ilk durum geldi mi (o ana kadar ses yok)
+
 local function onState(payload: any)
 	if type(payload) ~= "table" then
 		return
 	end
+	local before = purchaseCount()
 	purchases = if type(payload.Purchases) == "table" then payload.Purchases else {}
 	reviveStones = tonumber(payload.ReviveStones) or 0
 	passes = {}
+	local bought = false
 	for _, key in if type(payload.Passes) == "table" then payload.Passes else {} do
 		passes[key] = true
+		-- Sahip olunan pass'ler girişten sonra da gelebilir: sadece bu oturumda istenen pass satın almadır.
+		if requestedPasses[key] then
+			requestedPasses[key] = nil
+			bought = true
+		end
 	end
+	if bought or (loaded and purchaseCount() > before) then
+		Sfx.Play("PurchaseSuccess")
+	end
+	loaded = true
 	render()
 end
 

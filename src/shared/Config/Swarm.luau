@@ -31,13 +31,22 @@ local settings: Types.SwarmSettings = {
 	-- (HitboxRadius) değişmez, bosslar hariç (Osman: moblar 1.5 kat).
 	MobModelScale = 1.5,
 	MaxAnimatedMobs = 16,
+	-- Büyük moblar (istemcideki model boyu bu kadar stud ve üstü; şu an Giant Demon ~9.8): uzaktan da göründüğü
+	-- için animasyonları LargeAnimationDistance'a kadar oynar ve küçük mobların bütçesinden ayrı, en fazla
+	-- MaxAnimatedLargeMobs tanesinde. Bütçe dışında kalan büyük mobun pozu donar, T-poza dönmez.
+	LargeMobHeight = 7,
+	LargeAnimationDistance = 90,
+	MaxAnimatedLargeMobs = 6,
+	-- İstemci: sunucuda bir tick'te bundan (stud) fazla yer değiştiren mob kaydırılmaz, yerine konur (geride
+	-- kalıp oyuncunun yanına alınan mob haritada süzülerek geçmesin). En hızlı atılma ~6 stud/tick.
+	InterpolationSnapDistance = 15,
 	MaxProjectiles = 300,
 	DefaultWeapon = "weapon_kunai",
 	MainBossStopsWaves = true,
-	-- Ara boss doğunca en az Duration sn, ara boss canlı olduğu sürece de dalga mobu doğuş hızı RateMultiplier,
-	-- sahadaki dalga mobu sınırı MaxAliveMultiplier ile çarpılır (Ekin: 45 sn, ikisi de yarıya).
+	-- Ara boss canlı olduğu sürece (ve doğduktan sonra en az Duration sn) dalga mobu doğuş hızı RateMultiplier,
+	-- sahadaki dalga mobu sınırı MaxAliveMultiplier ile çarpılır (Ekin: sadece boss yaşarken, ikisi de yarıya).
 	-- Önceden doğmuş moblar silinmez. Bir boss ölmeden sıradaki boss gelmez.
-	MidBossSpawnSlowdown = { Duration = 45, RateMultiplier = 0.5, MaxAliveMultiplier = 0.5 },
+	MidBossSpawnSlowdown = { Duration = 0, RateMultiplier = 0.5, MaxAliveMultiplier = 0.5 },
 	-- Bir boss öldükten sonra sıradaki boss en erken bu kadar sn sonra gelir (Ekin: en az 1 dk).
 	MinBossGap = 60,
 	-- Sıradaki boss gelemiyorsa (önceki boss canlı ya da MinBossGap dolmadı) dalga saati bossun Time'ından

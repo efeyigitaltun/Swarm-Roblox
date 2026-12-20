@@ -14,7 +14,7 @@ Tarih: 2026-12-11. Bu belgeden sonra kapalı betaya (Faz 5) kadar **yeni sistem 
 | Para | Mağaza (Developer Product, Game Pass), idempotent ProcessReceipt |
 | Altyapı | ProfileStore (şema v13, migration'lar), hile koruması (remote hız sınırı, hız kontrolü), analitik (ekonomi, funnel, özel olaylar), İngilizce + Türkçe |
 
-## 1b. Kapsama eklenenler (Efe onayı, 2026-12-18; ekip onayı bekliyor)
+## 1b. Kapsama eklenenler (Efe onayı 2026-12-18, ekip onayı 2026-12-19)
 
 Pasif ağaç büyütüldü (28 dal, 383 düğüm; çoğu stat dalı 20 kademe). Ağaçla birlikte gelen yeni küçük sistemler:
 

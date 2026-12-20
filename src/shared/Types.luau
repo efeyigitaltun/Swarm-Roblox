@@ -98,6 +98,12 @@ export type WeaponLevel = {
 	Spread: number?, -- yelpaze atışında iki mermi arası açı (derece)
 	SplitCount: number?, -- patlayınca saçılan parça sayısı (Eruption)
 	SplitArea: number?, -- parçanın patlama yarıçapı (stud)
+	-- Evonun ikinci saldırısı olarak seri atış (Supernova: Bloodshot'ın serisi). Pierce, ProjectileSpeed ve
+	-- BurstInterval seri mermilerine uygulanır.
+	BurstDamage: number?, -- seri mermisinin hasarı
+	BurstCount: number?, -- serideki mermi sayısı (ProjectileCount statı ekler)
+	BurstCooldown: number?, -- seri bitince sonraki seriye kadar (sn)
+	BurstRange: number?, -- seri menzili (stud)
 }
 
 export type WeaponConfig = {
@@ -407,6 +413,32 @@ export type LeaderboardEntry = {
 	Value: number,
 }
 
+-- Arayüz sesleri (Config/Sounds). Sadece istemci; alanların açıklaması Config dosyasında.
+export type SoundConfig = {
+	Id: string, -- "rbxassetid://..."; boşsa ses atlanır
+	Volume: number,
+	MinInterval: number?, -- sn
+	Voices: number?,
+	PitchVariance: number?,
+	Speed: number?, -- çalma hızı (varsayılan 1)
+	StartAt: number?, -- sn; dosyanın bu anından başlar
+	EndAt: number?, -- sn; dosyanın bu anında kısılarak biter
+	ReplacesClick: boolean?,
+}
+
+export type SoundSettings = {
+	MasterVolume: number,
+	Sounds: { [string]: SoundConfig },
+	ChestSounds: { [string]: string }, -- sandık nadirliği -> ses
+	SoulSounds: { [string]: string }, -- Soul nadirliği -> ses
+	SoulRevealDelay: number, -- sn
+	EquipSounds: { [string]: string }, -- ekipman yuvası -> ses
+	HurtVoice: string, -- varsayılan HurtVoices anahtarı
+	HurtVoices: { [string]: { string } },
+	HurtVoiceWords: { [string]: { string } }, -- HurtVoices anahtarı -> karakter parçasının adındaki kelimeler
+	HurtMinInterval: number, -- sn
+}
+
 -- Mobların üstünde uçan hasar sayıları (Config/DamageNumbers). Sadece görsel; denge değil.
 export type DamageNumberSettings = {
 	Enabled: boolean,
@@ -498,6 +530,9 @@ export type RunSummary = {
 	Map: string?, -- oynanan harita ID'si
 	Unlocked: string?, -- bu run'la açılan yeni zorluk modu ID'si (varsa)
 	Chests: { [string]: number }, -- bu oyuncunun kazandığı chest'ler (tip ID -> adet), profile yazıldı
+	-- Yenilgi ekranı (takım düştü): ödül gösterilir ama henüz yazılmadı; biri dirilirse run sürer.
+	-- Kalan süre ReplicatedStorage "DefeatAt" / "DefeatHeld" niteliklerinde.
+	Pending: boolean?,
 }
 
 -- Swarm motorunun genel ayarları (src/shared/Config/Swarm.luau).
@@ -562,6 +597,8 @@ export type LobbyZone = {
 }
 
 export type LobbySettings = {
+	MapModelName: string?, -- lobi haritası: Workspace kökündeki Model (run sunucusunda silinir)
+	MapClientModule: string?, -- ReplicatedStorage'daki istemci mesh modülü (lobide bir kez çağrılır; run'da silinir)
 	SpawnPosition: Vector3, -- lobi doğma noktası (Workspace.Lobby'de SpawnLocation yoksa yer tutucu burada)
 	Portals: { LobbyPortal },
 	Zones: { LobbyZone }, -- lobideki bölgeler (Soul Tapınağı, Mağaza, Envanter, Sandık, Ödül ...)
@@ -584,7 +621,14 @@ export type LobbySettings = {
 	SpawnShieldTime: number, -- sn; arenaya konan oyuncu bu süre hasar almaz (harita yüklenirken)
 	-- stud; run'da oyuncu doğma noktasının bu kadar altına düşerse (zeminden geçti) arenaya geri konur
 	FallRecoverDepth: number,
-	ReviveWindow: number, -- sn; herkes düşünce yenilgiden önce diriltme için beklenen süre (0 = hemen biter)
+	ReviveWindow: number, -- sn; herkes düşünce yenilgi ekranından önce diriltme için beklenen süre
+	RevivePromptHold: number, -- sn; diriltme taşı satın alma penceresi açıkken sayacın en fazla durduğu süre
+	ReviveReceiptWait: number, -- sn; satın aldıktan sonra dirilene kadar sayacın en fazla durduğu süre
+	ReviveSafeRadius: number, -- stud; dirilme yeri seçilirken bu yarıçaptaki mob sayısı en aza indirilir
+	ReviveSearchRings: { number }, -- stud; çapanın çevresinde denenen halkaların yarıçapları
+	ReviveSearchGrid: number, -- mob alanına yayılan aday ızgarasının bir kenarı (1 = ızgara yok)
+	ReviveEdgeMargin: number, -- stud; mob alanının kenarına bundan yakın yerde dirilinmez
+	ReviveCenterWeight: number, -- alanın kenarındaki aday bu kadar mob varmış gibi cezalanır (orta 0)
 	RunSpawnName: string, -- run başında oyuncuların konduğu haritadaki parça (Kişi 3 ile sözleşme)
 }
 
@@ -828,6 +872,10 @@ export type SwarmSettings = {
 	-- Kemik animasyonu aynı anda en fazla bu kadar (en yakın) mobda oynar. Kalite ayarı çizilen mob
 	-- sayısını düşürünce bu sınır da aynı oranda düşer.
 	MaxAnimatedMobs: number,
+	LargeMobHeight: number, -- istemci model boyu (stud) bu ve üstüyse mob büyük sayılır (aşağıdaki iki ayar)
+	LargeAnimationDistance: number, -- büyük mobların animasyonu bu mesafeye (stud) kadar oynar
+	MaxAnimatedLargeMobs: number, -- aynı anda animasyonlu en fazla büyük mob (küçüklerin bütçesinden ayrı)
+	InterpolationSnapDistance: number, -- istemci: tick'te bundan uzun sıçrayan mob kaydırılmaz, yerine konur
 	-- Mermiler
 	MaxProjectiles: number, -- sunucuda aynı anda uçan en fazla mermi (havuz boyutu)
 	DefaultWeapon: string, -- profilde kuşanılmış silah yoksa run başında verilen silah
