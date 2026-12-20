@@ -40,9 +40,9 @@ local MAX_LIGHT_RANGE = 20
 local MAX_BRIGHTNESS = 3
 
 local POOL_SIZES: { [string]: number } = {
-	Block = 120,
+	Block = 240,
 	Ball = 16,
-	Cylinder = 12,
+	Cylinder = 40,
 }
 
 type Pooled = {
@@ -255,36 +255,106 @@ local function groundBar(
 	releaseAfter(item, (grow or 0) + hold + fade + 0.05)
 end
 
--- Yıldız patlaması: merkezden 8 parlak şok çizgisi (uzun/kısa sırayla) ve iç sekizgen; yerde açılır ve söner.
-local function starburst(center: Vector3, radius: number, yaw: number)
-	local c = center + Vector3.new(0, 0.18, 0)
-	for i = 0, 7 do
-		local angle = yaw + i * math.pi / 4 + math.pi / 8
-		local dir = Vector3.new(math.sin(angle), 0, math.cos(angle))
-		local long = i % 2 == 0
+-- Yerden yükselen ince ışık sütunu.
+local function lightPillar(base: Vector3, height: number, duration: number)
+	local item = take("Block")
+	if item == nil then
+		return
+	end
+	local part = item.Part
+	part.Color = ICE
+	part.Size = Vector3.new(0.3, 0.2, 0.3)
+	part.CFrame = CFrame.new(base + Vector3.new(0, 0.1, 0))
+	part.Transparency = 0.25
+	tween(item, duration, {
+		Size = Vector3.new(0.12, height, 0.12),
+		CFrame = CFrame.new(base + Vector3.new(0, height / 2, 0)),
+		Transparency = 1,
+	})
+	releaseAfter(item, duration + 0.05)
+end
+
+-- Yerde düz, sabit boyutlu disk (nokta veya hale): hold kadar durur, fade içinde söner.
+local function groundDisc(
+	center: Vector3,
+	diameter: number,
+	color: Color3,
+	transparency: number,
+	hold: number,
+	fade: number
+)
+	local item = take("Cylinder")
+	if item == nil then
+		return
+	end
+	local part = item.Part
+	part.Color = color
+	part.Size = Vector3.new(0.1, diameter, diameter)
+	part.CFrame = CFrame.new(center) * FLAT
+	part.Transparency = transparency
+	local token = item.Token
+	task.delay(hold, function()
+		if item.Token == token then
+			tween(item, fade, { Transparency = 1 })
+		end
+	end)
+	releaseAfter(item, hold + fade + 0.05)
+end
+
+-- Yerde küçük altıgen çerçeve (kolların üstündeki levhalar). angle: altıgenin dönüşü.
+local function groundHex(center: Vector3, size: number, angle: number, hold: number, fade: number, grow: number)
+	for i = 0, 5 do
+		local a1 = angle + i * math.pi / 3
+		local a2 = a1 + math.pi / 3
 		groundBar(
-			c,
-			c + dir * radius * (if long then 1 else 0.65),
-			if long then 0.5 else 0.35,
-			if long then ICE else CYAN,
-			0.3,
-			0.45,
-			0.12
+			center + Vector3.new(math.sin(a1), 0, math.cos(a1)) * size,
+			center + Vector3.new(math.sin(a2), 0, math.cos(a2)) * size,
+			0.22,
+			ICE,
+			hold,
+			fade,
+			grow
 		)
 	end
-	local inner = radius * 0.3
-	for i = 0, 7 do
-		local a1 = yaw + i * math.pi / 4
-		local a2 = yaw + (i + 1) * math.pi / 4
-		groundBar(
-			c + Vector3.new(math.sin(a1), 0, math.cos(a1)) * inner,
-			c + Vector3.new(math.sin(a2), 0, math.cos(a2)) * inner,
-			0.3,
-			ICE,
-			0.3,
-			0.45,
-			0.1
-		)
+end
+
+-- Buz mührü (Osman'ın referans görseli): yerde parlayan kar tanesi. Altı ana kol (V dallı) ve
+-- aralarında altı ince kol; her kolda altıgen levha, ucunda sap ve yuvarlak düğüm; ortada disk,
+-- altta geniş mavi hale, etrafta yükselen ışık sütunları. Kollar merkezden dışa doğru uzar.
+local function frostSigil(center: Vector3, radius: number, yaw: number)
+	local c = center + Vector3.new(0, 0.18, 0)
+	local hold, fade = 0.6, 0.5
+	local hub = radius * 0.12
+	groundDisc(center + Vector3.new(0, 0.08, 0), radius * 2.3, CYAN, 0.82, hold, fade + 0.2)
+	ring(center, radius * 1.2, 0.9, DEEP, radius * 0.95, 0.55)
+	for i = 0, 11 do
+		local main = i % 2 == 0
+		local angle = yaw + i * math.pi / 6
+		local dir = Vector3.new(math.sin(angle), 0, math.cos(angle))
+		local side = Vector3.new(dir.Z, 0, -dir.X)
+		local reach = radius * (if main then 1 else 0.82)
+		local plaque = reach * (if main then 0.72 else 0.66)
+		local hexSize = radius * (if main then 0.09 else 0.075)
+		groundBar(c + dir * hub, c + dir * (plaque - hexSize), if main then 0.42 else 0.26, ICE, hold, fade, 0.12)
+		if main then
+			for _, branch in { { 0.3, 0.2 }, { 0.48, 0.15 } } do
+				local root = c + dir * radius * branch[1]
+				local out = dir * radius * branch[2] * 0.75
+				local wide = side * radius * branch[2] * 0.75
+				groundBar(root, root + out + wide, 0.24, CYAN, hold, fade, 0.1)
+				groundBar(root, root + out - wide, 0.24, CYAN, hold, fade, 0.1)
+			end
+		end
+		groundHex(c + dir * plaque, hexSize, angle + math.pi / 6, hold, fade, 0.14)
+		local knob = reach - radius * 0.05
+		groundBar(c + dir * (plaque + hexSize), c + dir * knob, 0.2, ICE, hold, fade, 0.16)
+		groundDisc(c + dir * (knob + radius * 0.04) + Vector3.new(0, 0.02, 0), radius * 0.09, ICE, 0.1, hold, fade)
+	end
+	groundDisc(c + Vector3.new(0, 0.02, 0), hub * 2.2, ICE, 0.35, hold, fade)
+	for i = 0, 9 do
+		local angle = yaw + i * math.pi / 5 + math.pi / 10
+		local offset = radius * (0.5 + 0.45 * ((i % 3) / 2))
+		lightPillar(center + Vector3.new(math.sin(angle), 0, math.cos(angle)) * offset, 5 + (i % 3) * 1.5, 0.8)
 	end
 end
 
@@ -402,10 +472,12 @@ end
 -- Saldırılar -------------------------------------------------------------------------------------
 local function groundImpact(center: Vector3, radius: number, yaw: number, big: boolean)
 	local g = groundAt(center)
-	starburst(g, radius * 0.85, yaw)
+	frostSigil(g, radius * 0.85, yaw)
 	ring(g, radius, 0.45, CYAN)
 	ring(g, radius * 0.6, 0.3, ICE)
-	cracks(g, radius * 0.7, if big then 9 else 7)
+	if big then
+		cracks(g, radius * 0.7, 9)
+	end
 	flash(g + Vector3.new(0, 1.2, 0), if big then 7 else 5, 0.3)
 	emitSparks(g + Vector3.new(0, 1, 0), if big then 45 else 30)
 	emitDust(g + Vector3.new(0, 0.5, 0), if big then 30 else 20)
