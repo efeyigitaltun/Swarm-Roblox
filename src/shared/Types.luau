@@ -98,6 +98,12 @@ export type WeaponLevel = {
 	Spread: number?, -- yelpaze atışında iki mermi arası açı (derece)
 	SplitCount: number?, -- patlayınca saçılan parça sayısı (Eruption)
 	SplitArea: number?, -- parçanın patlama yarıçapı (stud)
+	-- Evonun ikinci saldırısı olarak seri atış (Supernova: Bloodshot'ın serisi). Pierce, ProjectileSpeed ve
+	-- BurstInterval seri mermilerine uygulanır.
+	BurstDamage: number?, -- seri mermisinin hasarı
+	BurstCount: number?, -- serideki mermi sayısı (ProjectileCount statı ekler)
+	BurstCooldown: number?, -- seri bitince sonraki seriye kadar (sn)
+	BurstRange: number?, -- seri menzili (stud)
 }
 
 export type WeaponConfig = {

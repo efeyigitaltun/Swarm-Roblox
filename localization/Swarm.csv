@@ -464,7 +464,7 @@ Weapon.StormCloud.Desc,Summons storm clouds that roam around you and strike enem
 Weapon.StormCloud.Name,Storm Cloud,,,Fırtına Bulutu
 Weapon.SunAxe.Desc,Throws a line of fire ahead that leaves a burning trail.,,,Önüne yanan bir iz bırakan düz bir ateş çizgisi atar.
 Weapon.SunAxe.Name,Sun Axe,,,Güneş Baltası
-Weapon.Supernova.Desc,"Spawns blood stars near enemies that soon explode, damaging everything around them and healing you.",,,Düşmanların yanında kısa süre sonra patlayan kan yıldızları çıkarır; patlama çevresine hasar verir ve seni iyileştirir.
+Weapon.Supernova.Desc,"Keeps firing Bloodshot's blood bullet bursts and spawns blood stars near enemies that quickly explode, damaging everything around them. Every hit heals you.",,,Bloodshot'ın kan mermisi serisini atmaya devam eder ve düşmanların yanında hızla patlayan kan yıldızları çıkarır; patlama çevresine hasar verir. Her isabet seni iyileştirir.
 Weapon.Supernova.Name,Supernova,,,Süpernova
 Weapon.Thunderbolt.Desc,Calls lightning down on a random enemy that chains to nearby foes.,,,"Rastgele bir düşmana yıldırım düşürür, yıldırım yakındaki düşmanlara sıçrar."
 Weapon.Thunderbolt.Name,Thunderbolt,,,Yıldırım
