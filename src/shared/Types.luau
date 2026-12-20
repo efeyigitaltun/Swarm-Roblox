@@ -775,6 +775,7 @@ export type ShopProduct = {
 	Requires: string?,
 	PaidRandom: boolean?,
 	BlockedByPass: string?,
+	IconAssetId: string?, -- mağaza kartındaki ikon; yoksa sandık veren üründe sandığın ikonu ("rbxassetid://0" = gizli)
 }
 export type ShopGamePass = {
 	Key: string,
@@ -784,6 +785,7 @@ export type ShopGamePass = {
 	GoldBonus: number?,
 	SoulSlots: number?,
 	AutoRoll: boolean?,
+	IconAssetId: string?, -- mağaza kartındaki ikon ("rbxassetid://0" = gizli)
 }
 export type ShopSettings = {
 	ReviveProduct: string, -- run'da ölüp taşı olmayana açılan ürün (Grant.ReviveStones vermeli)

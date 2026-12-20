@@ -396,14 +396,18 @@ local function buildEntries()
 		local entry = addEntry(product.Key, index)
 		entry.Product = product
 		entry.Category = if product.Grant.Chests then "Chests" elseif product.Grant.Tickets then "Tickets" else "Extras"
-		-- Sandık veren üründe sandığın ikonu.
+		-- Ürünün kendi ikonu; yoksa sandık veren üründe sandığın ikonu.
 		local chestId = next(product.Grant.Chests or {})
-		UiBuild.setIcon(entry.Frame, if chestId then Config.Chests.Types[chestId].IconAssetId else nil)
+		UiBuild.setIcon(
+			entry.Frame,
+			product.IconAssetId or (if chestId then Config.Chests.Types[chestId].IconAssetId else nil)
+		)
 	end
 	for index, pass in Config.Shop.GamePasses do
 		local entry = addEntry(pass.Key, 100 + index)
 		entry.Pass = pass
 		entry.Category = "Passes"
+		UiBuild.setIcon(entry.Frame, pass.IconAssetId)
 	end
 	for _, entry in entries do
 		writeEntry(entry)
