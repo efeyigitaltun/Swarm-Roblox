@@ -143,6 +143,9 @@ end
 -- fazla silah sesi çalmaz. Doluysa takım arkadaşının yeni sesi atlanır; kendi yeni sesin önce takım
 -- arkadaşının, o yoksa kendinin en eski sesini keser (uzun kuyruklar yeni atışı susturmasın).
 function Sfx.PlayWeapon(name: string, own: boolean)
+	if not own and SETTINGS.TeammateVolume <= 0 then
+		return -- takım arkadaşının silah sesleri kapalı
+	end
 	local playing = 0
 	local oldestMate: AudioPlayer? = nil
 	local oldestOwn: AudioPlayer? = nil
