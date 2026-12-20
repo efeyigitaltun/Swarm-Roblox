@@ -213,16 +213,21 @@ UI.Dex.Unknown,???,,,???
 UI.Dex.UnknownHint,{1} · Not discovered yet,,,{1} · Henüz keşfedilmedi
 UI.Endless.PortalLeave,Leave,,,Çık
 UI.Endless.PortalName,Exit portal,,,Çıkış portalı
+UI.Equipment.All,All,,,Tümü
 UI.Equipment.AutoSell,Auto-sell: below {1},,,Otomatik sat: {1} altı
 UI.Equipment.AutoSellOff,Auto-sell: off,,,Otomatik sat: kapalı
 UI.Equipment.AutoSold,{1} items turned into gold (+{2} gold),,,{1} eşya altına çevrildi (+{2} altın)
 UI.Equipment.Chests,Chests: {1},,,Sandıklar: {1}
 UI.Equipment.Count,{1} items,,,{1} eşya
+UI.Equipment.DetailLevel,Level {1} · {2} · {3},,,Seviye {1} · {2} · {3}
 UI.Equipment.Equip,Equip,,,Kuşan
 UI.Equipment.Equipped,Equipped,,,Kuşanıldı
 UI.Equipment.ItemName,{1} +{2} · {3},,,{1} +{2} · {3}
+UI.Equipment.Level,Level {1},,,Seviye {1}
 UI.Equipment.MaxLevel,Max level,,,En yüksek seviye
+UI.Equipment.NoBonus,Nothing equipped,,,Kuşanılan ekipman yok
 UI.Equipment.NoChests,No unopened chests,,,Açılmamış sandık yok
+UI.Equipment.NothingSelected,Nothing selected,,,Hiçbir şey seçilmedi
 UI.Equipment.Open,Inventory,,,Envanter
 UI.Equipment.OpenAll,Open all,,,Hepsini aç
 UI.Equipment.OpenOne,Open 1 chest,,,1 sandık aç
@@ -231,6 +236,8 @@ UI.Equipment.Sell,Sell ({1}),,,Sat ({1})
 UI.Equipment.SlotEmpty,{1}: empty,,,{1}: boş
 UI.Equipment.SlotItem,{1}: {2},,,{1}: {2}
 UI.Equipment.Title,Inventory,,,Envanter
+UI.Equipment.TotalTitle,Equipment bonus,,,Ekipman bonusu
+UI.Equipment.Unequip,Unequip,,,Çıkar
 UI.Equipment.Upgrade,Upgrade ({1}),,,Yükselt ({1})
 UI.Errors.Empty,No errors recorded,,,Kayıtlı hata yok
 UI.Errors.Global,All servers,,,Tüm sunucular
@@ -354,6 +361,10 @@ UI.Shop.Pass,Permanent (Game Pass),,,Kalıcı (Game Pass)
 UI.Shop.Price,{1} R$,,,{1} R$
 UI.Shop.Soon,Coming soon,,,Yakında
 UI.Shop.Status,Revive stones: {1},,,Diriltme taşı: {1}
+UI.Shop.Tab.Chests,Chests,,,Sandıklar
+UI.Shop.Tab.Extras,Extras,,,Ekstralar
+UI.Shop.Tab.Passes,Game Passes,,,Game Pass
+UI.Shop.Tab.Tickets,Roll Tickets,,,Roll Biletleri
 UI.Shop.Title,Shop,,,Mağaza
 UI.Soul.Empty,You don't have any Souls yet. Summon one from Soul Summon.,,,Henüz hiç Soul'un yok. Soul Çağırma'dan bir tane çağır.
 UI.Soul.Equip,Equip,,,Kuşan
@@ -451,7 +462,7 @@ Weapon.PetalBlades.Name,Petal Blades,,,Çiçek Bıçakları
 Weapon.PrideAxe.Desc,Throws a long line of fire that explodes along its length and leaves a burning trail.,,,Boydan boya patlayan ve yanan bir iz bırakan uzun bir ateş çizgisi atar.
 Weapon.PrideAxe.Name,Pride Axe,,,Gurur Baltası
 Weapon.QuincyArrow.Desc,"Fires a powerful arrow at the toughest enemy in range, bosses first.",,,"Menzildeki en dayanıklı düşmana, önce bosslara, güçlü bir ok atar."
-Weapon.QuincyArrow.Name,Quincy Arrow,,,Quincy Oku
+Weapon.QuincyArrow.Name,Lichtpfeil,,,Lichtpfeil
 Weapon.SandTornado.Desc,"Summons sand tornadoes that circle around you, hitting and slowing enemies.",,,"Etrafında dönen, düşmanlara vurup onları yavaşlatan kum hortumları çağırır."
 Weapon.SandTornado.Name,Sand Tornado,,,Kum Hortumu
 Weapon.Shuriken.Desc,Throws a shuriken that bounces to the nearest enemy it hasn't hit yet.,,,Henüz vurmadığı en yakın düşmana seken bir shuriken fırlatır.

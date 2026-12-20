@@ -85,6 +85,11 @@ local function validateBoss(b: Types.BossConfig)
 	local attackIds: { [string]: boolean } = {}
 	for _, attack in b.Attacks do
 		attackIds[attack.Id] = true
+	end
+	for _, attack in b.Attacks do
+		if attack.FollowUp ~= nil and (attack.FollowUp == attack.Id or not attackIds[attack.FollowUp]) then
+			fail(b.Id, `"{attack.Id}" FollowUp bilinmeyen bir saldırı ya da kendisi: "{attack.FollowUp}"`)
+		end
 		local shape = attack.Shape
 		if shape ~= nil and shape ~= "Circle" and shape ~= "Line" and shape ~= "Cone" then
 			fail(b.Id, `"{attack.Id}" geçersiz Shape "{shape}"`)
@@ -822,6 +827,40 @@ do
 	for voice in Sounds.HurtVoiceWords do
 		if Sounds.HurtVoices[voice] == nil or #Sounds.HurtVoices[voice] == 0 then
 			fail("Sounds", `HurtVoiceWords: {voice} HurtVoices içinde yok ya da boş`)
+		end
+	end
+	for weaponId, events in Sounds.WeaponSounds do
+		if Weapons[weaponId] == nil then
+			fail("Sounds", `WeaponSounds: bilinmeyen silah {weaponId}`)
+		end
+		for _, names in events do
+			for _, name in names do
+				check(name)
+			end
+		end
+	end
+	local count = 0
+	for _ in Sounds.Sounds do
+		count += 1
+	end
+	if count > 255 then
+		fail("Sounds", "en fazla 255 ses olabilir (ağda u8 numara)")
+	end
+	if
+		Sounds.TeammateVolume < 0
+		or Sounds.TeammateVolume > 1
+		or Sounds.WeaponVolume < 0
+		or Sounds.WeaponVolume > 1
+		or Sounds.ChargeLead < 0
+	then
+		fail("Sounds", "TeammateVolume ve WeaponVolume 0..1, ChargeLead 0 ya da büyük olmalı")
+	end
+	if Sounds.MaxWeaponSounds < 1 or Sounds.MaxWeaponSounds % 1 ~= 0 then
+		fail("Sounds", "MaxWeaponSounds pozitif tam sayı olmalı")
+	end
+	for weaponId, gap in Sounds.WeaponSoundGap do
+		if Weapons[weaponId] == nil or gap < 0 then
+			fail("Sounds", `WeaponSoundGap: {weaponId} bilinmeyen silah ya da negatif süre`)
 		end
 	end
 end
