@@ -12,6 +12,7 @@ local WeaponBase = require(ServerScriptService.Server.Core.WeaponBase)
 local MobHitTimer = require(script.Parent._MobHitTimer)
 
 local EFFECT_EVERY = 0.2 -- hortum görselinin yenilenme aralığı (sn; istemcide efekt 0.35 sn yaşar)
+local PERMANENT_SOUND_EVERY = 4.8 -- sn; kalıcı hortum sesinin tekrarı (Desert Storm dosyası sessiz başı atlanınca ~4.9 sn)
 
 type Tornado = { Angle: number, Until: number }
 type State = {
@@ -54,12 +55,18 @@ return WeaponBase.define({
 					table.insert(tornadoes, { Angle = base + 2 * math.pi * i / count, Until = math.huge })
 				end
 			end
+			-- Kalıcı hortumların sesi: dosya bitince yeniden (rüzgâr hiç susmaz ama üst üste binmez).
+			if now >= state.NextCast then
+				weapon:Sound(ctx, "Fire")
+				state.NextCast = now + PERMANENT_SOUND_EVERY
+			end
 		elseif now >= state.NextCast then
 			local count = level.Projectiles + (stats.ProjectileCount or 0)
 			local base = rng:NextNumber() * 2 * math.pi
 			for i = 0, count - 1 do
 				table.insert(tornadoes, { Angle = base + 2 * math.pi * i / count, Until = now + (level.Duration or 3) })
 			end
+			weapon:Sound(ctx, "Fire")
 			state.NextCast = now + level.Cooldown / math.max(1 + (stats.AttackSpeed or 0), 0.1)
 		end
 		if #tornadoes == 0 then
