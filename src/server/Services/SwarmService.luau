@@ -440,6 +440,11 @@ local function killMob(mob: Types.Mob, source: Types.DamageSource)
 		table.remove(activeBosses, bossIndex)
 		lastBossDeath = runTime
 		playCinematic("Death", mob)
+		removeMob(mob)
+		-- Ölüm istemciye hemen gitsin: tick dışında (ör. hata ayıklama komutu) öldüyse run sinematikte
+		-- durduğu için bir sonraki Flush sinematik bitince olur ve ölüm animasyonu kamera dönünce oynardı.
+		MobReplicator.Flush(pool.Active, pool.ActiveCount)
+		return
 	end
 	removeMob(mob)
 end
