@@ -1,5 +1,5 @@
 --!strict
--- Quincy Arrow (Epic, Ekin): bosslara burst için tek hedefli yüksek hasar. Cooldown sn'de bir Range içindeki
+-- Lichtpfeil / Işık Oku (Epic, Ekin; eski adı Quincy Arrow, iç kimlik aynı kaldı): bosslara burst için tek hedefli yüksek hasar. Cooldown sn'de bir Range içindeki
 -- en yüksek canlı düşmana (boss varsa her zaman boss) hızlı bir ok atar. Ok yoldaki
 -- diğer moblardan geçer, sadece hedefine vurur; sekmez.
 -- ProjectileCount statı aynı hedefe ek ok ekler. Evrimi sonra belirlenecek.
