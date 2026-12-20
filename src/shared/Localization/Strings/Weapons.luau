@@ -22,7 +22,7 @@ return {
 	["Weapon.AquaSplash.Name"] = "Aqua Splash",
 	["Weapon.AquaSplash.Desc"] = "Sends a water wave toward the nearest enemy that pierces and pushes back every enemy it hits.",
 	["Weapon.SunAxe.Name"] = "Sun Axe",
-	["Weapon.SunAxe.Desc"] = "Throws a line of fire ahead that leaves a burning trail.",
+	["Weapon.SunAxe.Desc"] = "Throws a line of fire ahead that leaves a burning trail. Grows stronger with every kill (up to +10% damage).",
 	["Weapon.SandTornado.Name"] = "Sand Tornado",
 	["Weapon.SandTornado.Desc"] = "Summons sand tornadoes that circle around you, hitting and slowing enemies.",
 	["Weapon.PetalBlades.Name"] = "Petal Blades",

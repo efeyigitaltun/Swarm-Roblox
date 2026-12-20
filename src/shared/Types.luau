@@ -104,6 +104,8 @@ export type WeaponLevel = {
 	BurstCount: number?, -- serideki mermi sayısı (ProjectileCount statı ekler)
 	BurstCooldown: number?, -- seri bitince sonraki seriye kadar (sn)
 	BurstRange: number?, -- seri menzili (stud)
+	KillDamageBonus: number?, -- silahın öldürdüğü mob başına hasar artışı (0.0003 = %0.03; Pride Axe)
+	KillDamageBonusMax: number?, -- KillDamageBonus'un tavanı (0.1 = %10)
 }
 
 export type WeaponConfig = {

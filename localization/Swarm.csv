@@ -459,7 +459,7 @@ Weapon.MoonSlash.Desc,"Spins in a full circle, slashing enemies in every directi
 Weapon.MoonSlash.Name,Moon Slash,,,Ay Kesiği
 Weapon.PetalBlades.Desc,Petal blades constantly spin around you and cut enemies they touch.,,,Etrafında sürekli dönen yaprak bıçaklar değdiği düşmanları keser.
 Weapon.PetalBlades.Name,Petal Blades,,,Çiçek Bıçakları
-Weapon.PrideAxe.Desc,Throws a long line of fire that explodes along its length and leaves a burning trail.,,,Boydan boya patlayan ve yanan bir iz bırakan uzun bir ateş çizgisi atar.
+Weapon.PrideAxe.Desc,Throws a long line of fire that explodes along its length and leaves a burning trail.,,,Boydan boya patlayan ve yanan bir iz bırakan uzun bir ateş çizgisi atar. Her öldürmede güçlenir (en fazla +%10 hasar).
 Weapon.PrideAxe.Name,Pride Axe,,,Gurur Baltası
 Weapon.QuincyArrow.Desc,"Fires a powerful arrow at the toughest enemy in range, bosses first.",,,"Menzildeki en dayanıklı düşmana, önce bosslara, güçlü bir ok atar."
 Weapon.QuincyArrow.Name,Lichtpfeil,,,Lichtpfeil
@@ -473,7 +473,7 @@ Weapon.SpiritPulse.Desc,Releases a wave of spirit energy that hits all nearby en
 Weapon.SpiritPulse.Name,Spirit Pulse,,,Ruh Dalgası
 Weapon.StormCloud.Desc,Summons storm clouds that roam around you and strike enemies below with chaining lightning.,,,Etrafında dolaşan ve altındaki düşmanlara sıçrayan yıldırımlar düşüren fırtına bulutları çağırır.
 Weapon.StormCloud.Name,Storm Cloud,,,Fırtına Bulutu
-Weapon.SunAxe.Desc,Throws a line of fire ahead that leaves a burning trail.,,,Önüne yanan bir iz bırakan düz bir ateş çizgisi atar.
+Weapon.SunAxe.Desc,Throws a line of fire ahead that leaves a burning trail. Grows stronger with every kill (up to +10% damage).,,,Önüne yanan bir iz bırakan düz bir ateş çizgisi atar.
 Weapon.SunAxe.Name,Sun Axe,,,Güneş Baltası
 Weapon.Supernova.Desc,"Keeps firing Bloodshot's blood bullet bursts and spawns blood stars near enemies that quickly explode, damaging everything around them. Every hit heals you.",,,Bloodshot'ın kan mermisi serisini atmaya devam eder ve düşmanların yanında hızla patlayan kan yıldızları çıkarır; patlama çevresine hasar verir. Her isabet seni iyileştirir.
 Weapon.Supernova.Name,Supernova,,,Süpernova
