@@ -146,6 +146,22 @@ return Behaviors.boss({
 				VisualId = SLASH_VISUAL,
 			}, source)
 		end,
+		-- Yarım ay savuruşu: önündeki Angle'lık yarım dairede Range içindeki herkes bir kez vurulur.
+		half_moon_sweep = function(boss, attack, _target, ctx, source)
+			local aim: Vector3 = boss.State.AimDir
+			local minDot = math.cos(math.rad((attack.Angle or 180) / 2))
+			for _, player in ctx.GetPlayers() do
+				local pos = ctx.GetPlayerPosition(player)
+				if pos then
+					local dx, dz, d = flatOffset(boss.Position, pos)
+					if d <= attack.Range + PLAYER_RADIUS then
+						if d <= PLAYER_RADIUS * 2 or (dx * aim.X + dz * aim.Z) / d >= minDot - 1e-6 then
+							ctx.DamagePlayer(player, attack.Damage, source)
+						end
+					end
+				end
+			end
+		end,
 		-- Kombo: ilk vuruşlar dar koni, son vuruş (HitsLeft == 1) geniş yatay kesik.
 		moon_dance = function(boss, attack, _target, ctx, source)
 			local final = (boss.State.HitsLeft or 1) == 1
@@ -187,7 +203,7 @@ return Behaviors.boss({
 					Speed = attack.ProjectileSpeed or 40,
 					Range = attack.ProjectileRange or attack.Range,
 					Damage = attack.Damage,
-					HitRadius = BARRAGE_HIT_RADIUS,
+					HitRadius = attack.ProjectileRadius or BARRAGE_HIT_RADIUS,
 					VisualId = CRESCENT_VISUAL,
 					HitGroup = group,
 				}, source)
