@@ -140,25 +140,35 @@ function Sfx.Play(name: string, volumeScale: number?)
 end
 
 -- Silah sesi: kendi silahın tam, takım arkadaşınınki TeammateVolume kadar. Aynı anda MaxWeaponSounds'tan
--- fazla silah sesi çalmaz: doluysa takım arkadaşının sesi atlanır, kendi sesin onun en eskisini keser.
+-- fazla silah sesi çalmaz. Doluysa takım arkadaşının yeni sesi atlanır; kendi yeni sesin önce takım
+-- arkadaşının, o yoksa kendinin en eski sesini keser (uzun kuyruklar yeni atışı susturmasın).
 function Sfx.PlayWeapon(name: string, own: boolean)
 	local playing = 0
-	local oldest: AudioPlayer? = nil
-	local oldestAt = math.huge
+	local oldestMate: AudioPlayer? = nil
+	local oldestOwn: AudioPlayer? = nil
+	local mateAt, ownAt = math.huge, math.huge
 	for _, player in weaponPlayers do
 		if player.IsPlaying then
 			playing += 1
 			local at = startedAt[player] or 0
-			if teammatePlayer[player] and at < oldestAt then
-				oldest, oldestAt = player, at
+			if teammatePlayer[player] then
+				if at < mateAt then
+					oldestMate, mateAt = player, at
+				end
+			elseif at < ownAt then
+				oldestOwn, ownAt = player, at
 			end
 		end
 	end
 	if playing >= SETTINGS.MaxWeaponSounds then
-		if not own or oldest == nil then
+		if not own then
 			return
 		end
-		oldest:Stop()
+		local victim = oldestMate or oldestOwn
+		if victim then
+			playIds[victim] = (playIds[victim] or 0) + 1 -- bekleyen kısılma iptal
+			victim:Stop()
+		end
 	end
 	local player = play(name, if own then 1 else SETTINGS.TeammateVolume)
 	if player then
