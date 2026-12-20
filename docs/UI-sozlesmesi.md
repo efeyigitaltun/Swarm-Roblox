@@ -129,7 +129,7 @@ Satırın `SoulId` niteliği ve Soul'un nadirliği tasarımda renk için kullan�
 
 ### EquipmentGui (sadece lobide açık)
 
-Envanter: açılmamış sandıklar, sandık açma, otomatik altına çevirme, 6 ekipman yuvası ve item listesi. Satırlar koddan çoğaltılır; en fazla 100 item gösterilir (kuşanılanlar ve en iyiler önce).
+Envanter. Düzen (yer tutucu): üstte sandıklar ve sandık düğmeleri; solda yuva filtreleri ve item kartları (ızgara); ortada 6 ekipman yuvası ve kuşanılanların toplam bonusu; sağda seçili item'ın ayrıntısı. Karta ya da yuvaya tıklamak item'ı seçer; kuşan/çıkar, yükselt ve sat düğmeleri sağdaki panelde. Kartlar koddan çoğaltılır; en fazla 100 item gösterilir (kuşanılanlar ve en iyiler önce).
 
 | Parça | Sınıf | Kod ne yapar |
 | --- | --- | --- |
@@ -140,25 +140,39 @@ Envanter: açılmamış sandıklar, sandık açma, otomatik altına çevirme, 6 
 | `EquipmentFrame/OpenOneButton` | GuiButton | 1 sandık açar |
 | `EquipmentFrame/OpenAllButton` | GuiButton | hepsini açar |
 | `EquipmentFrame/AutoSellButton` | GuiButton | otomatik satışı değiştirir: kapalı → Nadir altı → Epik altı → Efsanevi altı |
-| `EquipmentFrame/SlotsLabel` | TextLabel | 6 yuva ve kuşanılan item'lar |
 | `EquipmentFrame/ResultLabel` | TextLabel | son açılışın sonucu |
-| `EquipmentFrame/ListFrame` | GuiObject | satırların konduğu yer (ScrollingFrame önerilir, içine UIListLayout koyun) |
+| `EquipmentFrame/ListFrame` | GuiObject | kartların konduğu yer (ScrollingFrame + UIGridLayout önerilir; kartlar LayoutOrder alır) |
+| `EquipmentFrame/SlotsFrame` | GuiObject | 6 yuva kartının durduğu yer |
+| `EquipmentFrame/TotalLabel` | TextLabel | kuşanılanların toplam bonusu, alt alta |
+| `EquipmentFrame/DetailFrame` | GuiObject | seçili item paneli |
+| `EquipmentFrame/DetailFrame/NameLabel` | TextLabel | item adı (panelin arka planı nadirlik rengine boyanır; `KeepColor = true` kapatır) |
+| `EquipmentFrame/DetailFrame/LevelLabel` | TextLabel | "Seviye 3 · Destansı · Eller" |
+| `EquipmentFrame/DetailFrame/StatsLabel` | TextLabel | statlar alt alta; `ValuesLabel` varsa sadece stat adları |
+| `EquipmentFrame/DetailFrame/EmptyLabel` | TextLabel | "Hiçbir şey seçilmedi" (seçim yokken tek görünen) |
+| `EquipmentFrame/DetailFrame/EquipButton` | GuiButton | "Kuşan" / "Çıkar" |
+| `EquipmentFrame/DetailFrame/UpgradeButton` | GuiButton | "Yükselt (120)" / "En yüksek seviye" |
+| `EquipmentFrame/DetailFrame/SellButton` | GuiButton | "Sat (15)"; kuşanılan item'da gizli |
 | `EquipmentFrame/CloseButton` | GuiButton | kapatır |
 
-İsteğe bağlı `EquipmentFrame/ChestIconsFrame`: içinde her sandık tipi için `chest_common` ... `chest_mythic` adlı GuiObject (`IconImage`, `CountLabel`); sadece sahip olunan ve ikonu olan tip görünür.
+İsteğe bağlı:
+- `EquipmentFrame/DetailFrame/IconImage`: seçili item'ın ikonu.
+- `EquipmentFrame/DetailFrame/ValuesLabel`: stat değerleri alt alta (sağa yaslı ikinci sütun: "Can … +120").
+- `EquipmentFrame/SlotsFrame/Slot_<yuva>` (`Slot_Head`, `Slot_Body`, `Slot_Hands`, `Slot_Feet`, `Slot_Ring`, `Slot_Amulet`): yuva kartı (`NameLabel`, `LevelLabel`, `IconImage`); boşsa yuvanın adı yazılır. Tıklayınca kuşanılan item seçilir ve liste o yuvaya süzülür.
+- `EquipmentFrame/FilterFrame/Filter_All` ve `Filter_<yuva>`: liste süzgeci (seçili olanın `SelectedStroke` UIStroke'u açılır).
+- `EquipmentFrame/TotalTitleLabel`: "Ekipman bonusu" başlığı.
+- `EquipmentFrame/ChestIconsFrame`: içinde her sandık tipi için `chest_common` ... `chest_mythic` adlı GuiObject (`IconImage`, `CountLabel`); sadece sahip olunan ve ikonu olan tip görünür.
 
-İsteğe bağlı satır şablonu `EquipmentFrame/ListFrame/EntryTemplate` (gizlenir, her item için kopyalanır):
+İsteğe bağlı kart şablonu `EquipmentFrame/ListFrame/EntryTemplate` (gizlenir, her item için kopyalanır; GuiButton değilse üstüne görünmez bir düğme konur):
 
 | Parça | Sınıf | Kod ne yapar |
 | --- | --- | --- |
-| `NameLabel` | TextLabel | "Kor Eldiven +3 · Epik" |
-| `StatsLabel` | TextLabel | "Hasar +%6.1, Kritik şansı +%2.4" |
-| `EquipButton` | GuiButton | "Kuşan" / "Kuşanıldı" |
-| `UpgradeButton` | GuiButton | "Yükselt (120)" / "En üst seviye" |
-| `SellButton` | GuiButton | "Sat (15)"; kuşanılan item'da gizli |
+| `NameLabel` | TextLabel | "Kor Eldiven" |
+| `LevelLabel` (isteğe bağlı) | TextLabel | "Seviye 3" |
+| `EquippedLabel` (isteğe bağlı) | GuiObject | kuşanılan item'da görünür |
 | `IconImage` (isteğe bağlı) | ImageLabel | ekipman ikonu (`Config/Items` `IconAssetId`); ikon yüklenmemişse gizli |
+| `SelectedStroke` (isteğe bağlı) | UIStroke | seçili kartta açılır |
 
-Satırın `Seed` ve `Rarity` nitelikleri tasarımda (ör. nadirlik rengi) kullanılabilir.
+Kartın arka plan rengi nadirliğe göre boyanır (kartın `KeepColor = true` niteliği bunu kapatır); `Seed` ve `Rarity` nitelikleri de tasarımda kullanılabilir.
 
 ### ShopGui (sadece lobide açık)
 
