@@ -28,7 +28,7 @@ Mağaza kartlarındaki ürün ve Game Pass ikonları (Efe, 2026-12-20). Dosya ad
 
 - Kaynaklar siyah zeminli 2720x1530 JPG'ydi: zemin silindi (saydamlık parlaklıktan, koyu gövdeler opak), içerik ortalanıp karenin ~%93'üne sığdırıldı.
 - 8 ikon var: `tickets_1`, `tickets_10`, `revive_stone`, `soul_slot_4`, `soul_slot_5`, `vip`, `soul_slots`, `auto_roll`. `chest_mythic` ikonu yok.
-- Hidora Games grubuna yüklenir; ID'ler `Config/Shop` `IconAssetId` alanlarına yazılır.
+- Hidora Games grubuna yüklü; ID'ler `Config/Shop` `IconAssetId` alanlarında.
 
 ## Doku sınırı
 

@@ -18,7 +18,7 @@ local settings: Types.ShopSettings = {
 	Products = {
 		{
 			Key = "tickets_1",
-			IconAssetId = "rbxassetid://0",
+			IconAssetId = "rbxassetid://100150892526196",
 			ProductId = 3747289603,
 			NameKey = "Shop.Tickets1.Name",
 			DescKey = "Shop.Tickets.Desc",
@@ -27,7 +27,7 @@ local settings: Types.ShopSettings = {
 		},
 		{
 			Key = "tickets_10",
-			IconAssetId = "rbxassetid://0",
+			IconAssetId = "rbxassetid://98319581641512",
 			ProductId = 3747289758,
 			NameKey = "Shop.Tickets10.Name",
 			DescKey = "Shop.Tickets.Desc",
@@ -44,7 +44,7 @@ local settings: Types.ShopSettings = {
 		},
 		{
 			Key = "revive_stone",
-			IconAssetId = "rbxassetid://0",
+			IconAssetId = "rbxassetid://88357792160733",
 			ProductId = 3747289999,
 			NameKey = "Shop.ReviveStone.Name",
 			DescKey = "Shop.ReviveStone.Desc",
@@ -52,7 +52,7 @@ local settings: Types.ShopSettings = {
 		},
 		{
 			Key = "soul_slot_4",
-			IconAssetId = "rbxassetid://0",
+			IconAssetId = "rbxassetid://139046961326018",
 			ProductId = 3747290081,
 			NameKey = "Shop.SoulSlot4.Name",
 			DescKey = "Shop.SoulSlot.Desc",
@@ -62,7 +62,7 @@ local settings: Types.ShopSettings = {
 		},
 		{
 			Key = "soul_slot_5",
-			IconAssetId = "rbxassetid://0",
+			IconAssetId = "rbxassetid://105581101165952",
 			ProductId = 3747290177,
 			NameKey = "Shop.SoulSlot5.Name",
 			DescKey = "Shop.SoulSlot.Desc",
@@ -79,11 +79,11 @@ local settings: Types.ShopSettings = {
 			NameKey = "Shop.Vip.Name",
 			DescKey = "Shop.Vip.Desc",
 			GoldBonus = 0.2,
-			IconAssetId = "rbxassetid://0",
+			IconAssetId = "rbxassetid://137220890309788",
 		},
 		{
 			Key = "soul_slots",
-			IconAssetId = "rbxassetid://0",
+			IconAssetId = "rbxassetid://94704773864230",
 			GamePassId = 2130032341,
 			NameKey = "Shop.SoulSlotPass.Name",
 			DescKey = "Shop.SoulSlotPass.Desc",
@@ -91,7 +91,7 @@ local settings: Types.ShopSettings = {
 		},
 		{
 			Key = "auto_roll",
-			IconAssetId = "rbxassetid://0",
+			IconAssetId = "rbxassetid://94846799979181",
 			GamePassId = 2129628366,
 			NameKey = "Shop.AutoRoll.Name",
 			DescKey = "Shop.AutoRoll.Desc",
