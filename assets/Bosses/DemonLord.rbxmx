@@ -5013,7 +5013,7 @@
 						<Item class="Animation" referent="RBX077B39F22AA448299D7851CFF66295E6">
 							<Properties>
 								<Content name="AnimationContent">
-									<uri>rbxassetid://74793459219165</uri>
+									<uri>rbxassetid://124904755125373</uri>
 								</Content>
 								<BinaryString name="AttributesSerialize"></BinaryString>
 								<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
@@ -5029,7 +5029,7 @@
 						<Item class="Animation" referent="RBXB44E69C988284D76984E73A1002CB628">
 							<Properties>
 								<Content name="AnimationContent">
-									<uri>rbxassetid://97976859082800</uri>
+									<uri>rbxassetid://119634156220242</uri>
 								</Content>
 								<BinaryString name="AttributesSerialize"></BinaryString>
 								<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
@@ -5045,7 +5045,7 @@
 						<Item class="Animation" referent="RBXACCF60DAD4534EFB85063A2704624486">
 							<Properties>
 								<Content name="AnimationContent">
-									<uri>rbxassetid://77178547566883</uri>
+									<uri>rbxassetid://92485219430963</uri>
 								</Content>
 								<BinaryString name="AttributesSerialize"></BinaryString>
 								<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
@@ -5061,7 +5061,7 @@
 						<Item class="Animation" referent="RBX58CE100604844CDBB1F35123A60B1783">
 							<Properties>
 								<Content name="AnimationContent">
-									<uri>rbxassetid://80931029566491</uri>
+									<uri>rbxassetid://84418503367966</uri>
 								</Content>
 								<BinaryString name="AttributesSerialize"></BinaryString>
 								<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
@@ -5077,7 +5077,7 @@
 						<Item class="Animation" referent="RBXD4B363284F9D4D9B824685DDE54A3ADD">
 							<Properties>
 								<Content name="AnimationContent">
-									<uri>rbxassetid://134937851902055</uri>
+									<uri>rbxassetid://92078925503237</uri>
 								</Content>
 								<BinaryString name="AttributesSerialize"></BinaryString>
 								<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
@@ -5093,7 +5093,7 @@
 						<Item class="Animation" referent="RBX9205FB9117424482BFD47D5D5AA8149E">
 							<Properties>
 								<Content name="AnimationContent">
-									<uri>rbxassetid://93949044016384</uri>
+									<uri>rbxassetid://79834089890573</uri>
 								</Content>
 								<BinaryString name="AttributesSerialize"></BinaryString>
 								<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
@@ -5109,7 +5109,7 @@
 						<Item class="Animation" referent="RBXMUZANP1DEATH000000000000000001">
 							<Properties>
 								<Content name="AnimationContent">
-									<uri>rbxassetid://87071941183103</uri>
+									<uri>rbxassetid://71755919844066</uri>
 								</Content>
 								<BinaryString name="AttributesSerialize"></BinaryString>
 								<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
@@ -5145,7 +5145,7 @@
 							<Item class="Animation" referent="RBXFA827E3ADCA9495B9F136FEA76E7C5E1">
 								<Properties>
 									<Content name="AnimationContent">
-										<uri>rbxassetid://124418943454530</uri>
+										<uri>rbxassetid://122660549646376</uri>
 									</Content>
 									<BinaryString name="AttributesSerialize"></BinaryString>
 									<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
@@ -5161,7 +5161,7 @@
 							<Item class="Animation" referent="RBXD6D4E16065604C638ABFC76AD40D1ACF">
 								<Properties>
 									<Content name="AnimationContent">
-										<uri>rbxassetid://128805231661317</uri>
+										<uri>rbxassetid://122388090468595</uri>
 									</Content>
 									<BinaryString name="AttributesSerialize"></BinaryString>
 									<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
@@ -5177,7 +5177,7 @@
 							<Item class="Animation" referent="RBX281CBD941F41497A9A4536C11566D09E">
 								<Properties>
 									<Content name="AnimationContent">
-										<uri>rbxassetid://121231608500810</uri>
+										<uri>rbxassetid://95684272543641</uri>
 									</Content>
 									<BinaryString name="AttributesSerialize"></BinaryString>
 									<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
@@ -5193,7 +5193,7 @@
 							<Item class="Animation" referent="RBXAD36085FEEB74887AAB7D016B0533124">
 								<Properties>
 									<Content name="AnimationContent">
-										<uri>rbxassetid://79012127088624</uri>
+										<uri>rbxassetid://111958772027933</uri>
 									</Content>
 									<BinaryString name="AttributesSerialize"></BinaryString>
 									<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
@@ -5209,7 +5209,7 @@
 							<Item class="Animation" referent="RBX382C65D0160741EFB5E2DC2C7A26B2E2">
 								<Properties>
 									<Content name="AnimationContent">
-										<uri>rbxassetid://138385770513889</uri>
+										<uri>rbxassetid://98536771520871</uri>
 									</Content>
 									<BinaryString name="AttributesSerialize"></BinaryString>
 									<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
@@ -5225,7 +5225,7 @@
 							<Item class="Animation" referent="RBXC500FDF3746C4A4DB9BF42FA56F2F57F">
 								<Properties>
 									<Content name="AnimationContent">
-										<uri>rbxassetid://113270755183414</uri>
+										<uri>rbxassetid://86619127712970</uri>
 									</Content>
 									<BinaryString name="AttributesSerialize"></BinaryString>
 									<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
@@ -5257,7 +5257,7 @@
 							<Item class="Animation" referent="RBXDE17EC505DC64749A841405F191BB68D">
 								<Properties>
 									<Content name="AnimationContent">
-										<uri>rbxassetid://104363279410048</uri>
+										<uri>rbxassetid://140323675816410</uri>
 									</Content>
 									<BinaryString name="AttributesSerialize"></BinaryString>
 									<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
@@ -5273,7 +5273,7 @@
 							<Item class="Animation" referent="RBX443BCBFBA9144404ADF4594A9344400B">
 								<Properties>
 									<Content name="AnimationContent">
-										<uri>rbxassetid://85577478992278</uri>
+										<uri>rbxassetid://96183353863827</uri>
 									</Content>
 									<BinaryString name="AttributesSerialize"></BinaryString>
 									<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
@@ -5289,7 +5289,7 @@
 							<Item class="Animation" referent="RBX720011449FCA4E239251B47F6DE82F5A">
 								<Properties>
 									<Content name="AnimationContent">
-										<uri>rbxassetid://96898061504933</uri>
+										<uri>rbxassetid://137420838185147</uri>
 									</Content>
 									<BinaryString name="AttributesSerialize"></BinaryString>
 									<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
