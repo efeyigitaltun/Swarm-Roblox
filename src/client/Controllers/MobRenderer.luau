@@ -482,6 +482,21 @@ local function freezeRig(rig: Rig)
 	rig.Active = false
 end
 
+-- Hiç yürümemiş büyük mob (havuzdan bütçe dışında çıktı): bağlama pozunda (T-poz) kalmasın diye Walk'un
+-- rastgele bir anında donmuş durur. Bütçeye girince animateRig izi oradan yürütür.
+local function poseRig(rig: Rig, phase: number)
+	local walk = setOf(rig).Walk
+	if walk == nil then
+		return
+	end
+	local track = trackOf(rig, walk, true, Enum.AnimationPriority.Movement)
+	track:Play(0, 1, 0)
+	if track.Length > 0 then
+		track.TimePosition = phase * track.Length
+	end
+	rig.Base = track
+end
+
 local function stopRig(rig: Rig)
 	stopTrack(rig.Base, 0)
 	stopTrack(rig.Action, 0)
@@ -894,6 +909,9 @@ local function render(frameDt: number)
 			else
 				stopRig(rig)
 			end
+		end
+		if rig and pool.Large and rig.Base == nil and not rig.Active then
+			poseRig(rig, visual.Phase)
 		end
 
 		n += 1
