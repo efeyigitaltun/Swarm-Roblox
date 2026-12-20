@@ -108,12 +108,13 @@ local config: Types.WaveSetConfig = {
 			MaxAlive = 4,
 			Mobs = { { MobId = "mob_cannon_demon", Weight = 1 } },
 		},
-		-- 2:51-3:00 doğuş yok. W5 3:00-3:36 ara boss sırasında hafif kalabalık (~60).
+		-- 2:51-3:00 doğuş yok. W5 3:00-3:36 (~95): W4 ile W6 arası. Ara boss sırasındaki hafifletme sadece
+		-- Config.Swarm.MidBossSpawnSlowdown (Ekin: özel hafif dalga kalktı).
 		{
 			StartTime = 180,
 			EndTime = 216,
-			SpawnsPerSecond = 7.5,
-			MaxAlive = 60,
+			SpawnsPerSecond = 12,
+			MaxAlive = 95,
 			Mobs = {
 				{ MobId = "mob_tiny_spider", Weight = 85 },
 				{ MobId = "mob_bloated_spider", Weight = 14 },

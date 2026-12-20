@@ -43,10 +43,10 @@ local settings: Types.SwarmSettings = {
 	MaxProjectiles = 300,
 	DefaultWeapon = "weapon_kunai",
 	MainBossStopsWaves = true,
-	-- Ara boss doğunca en az Duration sn, ara boss canlı olduğu sürece de dalga mobu doğuş hızı RateMultiplier,
-	-- sahadaki dalga mobu sınırı MaxAliveMultiplier ile çarpılır (Ekin: 45 sn, ikisi de yarıya).
+	-- Ara boss canlı olduğu sürece (ve doğduktan sonra en az Duration sn) dalga mobu doğuş hızı RateMultiplier,
+	-- sahadaki dalga mobu sınırı MaxAliveMultiplier ile çarpılır (Ekin: sadece boss yaşarken, ikisi de yarıya).
 	-- Önceden doğmuş moblar silinmez. Bir boss ölmeden sıradaki boss gelmez.
-	MidBossSpawnSlowdown = { Duration = 45, RateMultiplier = 0.5, MaxAliveMultiplier = 0.5 },
+	MidBossSpawnSlowdown = { Duration = 0, RateMultiplier = 0.5, MaxAliveMultiplier = 0.5 },
 	-- Bir boss öldükten sonra sıradaki boss en erken bu kadar sn sonra gelir (Ekin: en az 1 dk).
 	MinBossGap = 60,
 	-- Sıradaki boss gelemiyorsa (önceki boss canlı ya da MinBossGap dolmadı) dalga saati bossun Time'ından
