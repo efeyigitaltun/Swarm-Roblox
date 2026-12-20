@@ -866,6 +866,10 @@ export type SwarmSettings = {
 	-- Kemik animasyonu aynı anda en fazla bu kadar (en yakın) mobda oynar. Kalite ayarı çizilen mob
 	-- sayısını düşürünce bu sınır da aynı oranda düşer.
 	MaxAnimatedMobs: number,
+	LargeMobHeight: number, -- istemci model boyu (stud) bu ve üstüyse mob büyük sayılır (aşağıdaki iki ayar)
+	LargeAnimationDistance: number, -- büyük mobların animasyonu bu mesafeye (stud) kadar oynar
+	MaxAnimatedLargeMobs: number, -- aynı anda animasyonlu en fazla büyük mob (küçüklerin bütçesinden ayrı)
+	InterpolationSnapDistance: number, -- istemci: tick'te bundan uzun sıçrayan mob kaydırılmaz, yerine konur
 	-- Mermiler
 	MaxProjectiles: number, -- sunucuda aynı anda uçan en fazla mermi (havuz boyutu)
 	DefaultWeapon: string, -- profilde kuşanılmış silah yoksa run başında verilen silah

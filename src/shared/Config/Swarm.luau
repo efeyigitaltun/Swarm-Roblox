@@ -31,6 +31,15 @@ local settings: Types.SwarmSettings = {
 	-- (HitboxRadius) değişmez, bosslar hariç (Osman: moblar 1.5 kat).
 	MobModelScale = 1.5,
 	MaxAnimatedMobs = 16,
+	-- Büyük moblar (istemcideki model boyu bu kadar stud ve üstü; şu an Giant Demon ~9.8): uzaktan da göründüğü
+	-- için animasyonları LargeAnimationDistance'a kadar oynar ve küçük mobların bütçesinden ayrı, en fazla
+	-- MaxAnimatedLargeMobs tanesinde. Bütçe dışında kalan büyük mobun pozu donar, T-poza dönmez.
+	LargeMobHeight = 7,
+	LargeAnimationDistance = 90,
+	MaxAnimatedLargeMobs = 6,
+	-- İstemci: sunucuda bir tick'te bundan (stud) fazla yer değiştiren mob kaydırılmaz, yerine konur (geride
+	-- kalıp oyuncunun yanına alınan mob haritada süzülerek geçmesin). En hızlı atılma ~6 stud/tick.
+	InterpolationSnapDistance = 15,
 	MaxProjectiles = 300,
 	DefaultWeapon = "weapon_kunai",
 	MainBossStopsWaves = true,

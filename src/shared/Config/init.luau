@@ -294,6 +294,12 @@ end
 if Swarm.RenderRefreshInterval <= 0 then
 	fail("Swarm", "RenderRefreshInterval 0'dan büyük olmalı")
 end
+if Swarm.MaxAnimatedLargeMobs < 0 or Swarm.MaxAnimatedLargeMobs % 1 ~= 0 then
+	fail("Swarm", "MaxAnimatedLargeMobs 0 veya pozitif tam sayı olmalı")
+end
+if Swarm.LargeMobHeight <= 0 or Swarm.LargeAnimationDistance <= 0 or Swarm.InterpolationSnapDistance <= 0 then
+	fail("Swarm", "LargeMobHeight, LargeAnimationDistance ve InterpolationSnapDistance 0'dan büyük olmalı")
+end
 for listName, list in { Caps = StatRules.Caps, Floors = StatRules.Floors } do
 	for stat in list do
 		if (PlayerStats :: any)[stat] == nil then
