@@ -195,7 +195,14 @@ local function flash(position: Vector3, size: number, duration: number, color: C
 end
 
 -- Yerde büyüyen şok halkası (yassı silindir).
-local function ring(center: Vector3, radius: number, duration: number, color: Color3?, startRadius: number?)
+local function ring(
+	center: Vector3,
+	radius: number,
+	duration: number,
+	color: Color3?,
+	startRadius: number?,
+	startTransparency: number?
+)
 	local item = take("Cylinder")
 	if item == nil then
 		return
@@ -205,7 +212,7 @@ local function ring(center: Vector3, radius: number, duration: number, color: Co
 	part.Color = color or CYAN
 	part.Size = Vector3.new(0.25, r0 * 2, r0 * 2)
 	part.CFrame = CFrame.new(center + Vector3.new(0, 0.15, 0)) * FLAT
-	part.Transparency = 0.2
+	part.Transparency = startTransparency or 0.2
 	tween(item, duration, { Size = Vector3.new(0.12, radius * 2, radius * 2), Transparency = 1 })
 	releaseAfter(item, duration + 0.05)
 end
@@ -515,7 +522,7 @@ local function leapSlam(boss: BossHandle, attack: Types.BossAttack)
 		end
 		groundImpact(pos, attack.Width or 16, yaw, true)
 		task.delay(0.12, function()
-			ring(groundAt(pos), (attack.Width or 16) * 1.15, 0.55, DEEP)
+			ring(groundAt(pos), (attack.Width or 16) * 1.15, 0.55, DEEP, nil, 0.65)
 		end)
 	end)
 end
