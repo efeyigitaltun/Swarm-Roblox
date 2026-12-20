@@ -6,6 +6,8 @@
 -- Sözleşme (docs/UI-sozlesmesi.md):
 --   ShopGui > OpenButton, ShopFrame > TitleLabel, StatusLabel, ListFrame, CloseButton.
 --   İsteğe bağlı: ShopFrame/ListFrame/EntryTemplate (GuiObject; NameLabel, DescLabel, BuyButton).
+--   İsteğe bağlı: ShopFrame/TabsFrame > Tab_Chests, Tab_Tickets, Tab_Extras, Tab_Passes (GuiButton);
+--   yoksa sekme yok, bütün ürünler tek listede ve başlık "Mağaza".
 local MarketplaceService = game:GetService("MarketplaceService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -42,6 +44,7 @@ type Entry = {
 	Product: Types.ShopProduct?,
 	Pass: Types.ShopGamePass?,
 	Price: number?,
+	Category: string,
 	NameLabel: TextLabel,
 	DescLabel: TextLabel,
 }
@@ -59,7 +62,40 @@ local purchases: { [string]: number } = {}
 local passes: { [string]: boolean } = {}
 local requestedPasses: { [string]: boolean } = {} -- bu oturumda satın alma penceresi istenen pass'ler
 local reviveStones = 0
+local titleLabel: TextLabel
+local tabButtons: { [string]: GuiButton } = {}
+local currentTab: string? = nil -- nil = sekme yok (şablonda TabsFrame yoksa)
+local tabPicked = false -- oyuncu sekme seçti mi (seçmediyse ilk dolu sekme gösterilir)
 
+-- Görsel sabitler (yer tutucu; Kişi 3'ün şablonu kendi renklerini kullanır).
+local PANEL_COLOR = Color3.fromRGB(40, 22, 22)
+local CARD_COLOR = Color3.fromRGB(105, 38, 32)
+local GOLD = Color3.fromRGB(235, 185, 70)
+local GOLD_TEXT = Color3.fromRGB(255, 215, 110)
+local DARK_TEXT = Color3.fromRGB(60, 35, 10)
+local BLOCKED_COLOR = Color3.fromRGB(90, 80, 75)
+local TAB_COLOR = Color3.fromRGB(70, 40, 35)
+local TAB_ACTIVE = Color3.fromRGB(150, 95, 40)
+
+-- Sekmeler: ürün ne veriyorsa o sekmede durur (sırayla).
+local TABS: { string } = { "Chests", "Tickets", "Extras", "Passes" }
+local TAB_KEYS: { [string]: string } = {
+	Chests = "UI.Shop.Tab.Chests",
+	Tickets = "UI.Shop.Tab.Tickets",
+	Extras = "UI.Shop.Tab.Extras",
+	Passes = "UI.Shop.Tab.Passes",
+}
+
+local function goldStroke(parent: Instance, thickness: number)
+	make("UIStroke", {
+		Thickness = thickness,
+		Color = GOLD,
+		ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+	}, parent)
+end
+
+-- Düzen (örnek ekran): üstte para göstergesi, altında sekmeler ve sağda X; ortada büyük altın başlık
+-- (seçili sekme); altında ürün kartları ızgarası.
 local function placeholder(screen: ScreenGui)
 	local menuButton = button("OpenButton", screen, "", {
 		BackgroundColor3 = Color3.fromRGB(150, 110, 30),
@@ -69,69 +105,142 @@ local function placeholder(screen: ScreenGui)
 		Name = "ShopFrame",
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.5),
-		Size = UDim2.fromOffset(560, 520),
-		BackgroundColor3 = UiBuild.PANEL,
-		BackgroundTransparency = 0.1,
+		Size = UDim2.fromOffset(860, 560),
+		BackgroundColor3 = PANEL_COLOR,
+		BackgroundTransparency = 0.05,
 		Visible = false,
 	}, screen) :: Frame
 	make("UICorner", { CornerRadius = UDim.new(0, 10) }, panel)
+	goldStroke(panel, 2)
 	UiBuild.fitPanel(panel)
-	label("TitleLabel", panel, { Position = UDim2.fromOffset(10, 8), Size = UDim2.new(1, -20, 0, 30) })
-	label("StatusLabel", panel, {
-		Position = UDim2.fromOffset(16, 42),
-		Size = UDim2.new(1, -32, 0, 20),
+	-- Para göstergesi (diriltme taşı).
+	local status = label("StatusLabel", panel, {
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.new(0.5, 0, 0, 10),
+		Size = UDim2.fromOffset(240, 30),
+		BackgroundColor3 = Color3.fromRGB(25, 15, 15),
+		BackgroundTransparency = 0,
 		TextScaled = false,
-		TextSize = 15,
-		Font = Enum.Font.GothamMedium,
+		TextSize = 18,
+		TextColor3 = GOLD_TEXT,
+		Font = Enum.Font.GothamBold,
 	})
+	make("UICorner", { CornerRadius = UDim.new(0, 15) }, status)
+	-- Sekmeler.
+	local tabs = make("Frame", {
+		Name = "TabsFrame",
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.new(0.5, -40, 0, 50),
+		Size = UDim2.new(1, -100, 0, 40),
+		BackgroundTransparency = 1,
+	}, panel)
+	make("UIListLayout", {
+		FillDirection = Enum.FillDirection.Horizontal,
+		HorizontalAlignment = Enum.HorizontalAlignment.Center,
+		Padding = UDim.new(0, 10),
+		SortOrder = Enum.SortOrder.LayoutOrder,
+	}, tabs)
+	for index, tab in TABS do
+		local tabButton = button(`Tab_{tab}`, tabs, "", {
+			Size = UDim2.fromOffset(160, 38),
+			BackgroundColor3 = TAB_COLOR,
+			LayoutOrder = index,
+		})
+		goldStroke(tabButton, 1)
+	end
+	button("CloseButton", panel, "", {
+		AnchorPoint = Vector2.new(1, 0),
+		Position = UDim2.new(1, -14, 0, 52),
+		Size = UDim2.fromOffset(90, 36),
+		BackgroundColor3 = Color3.fromRGB(150, 50, 50),
+	})
+	-- Başlık: seçili sekmenin adı, iki yanında altın çizgi.
+	label("TitleLabel", panel, {
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.new(0.5, 0, 0, 100),
+		Size = UDim2.fromOffset(360, 40),
+		TextColor3 = GOLD_TEXT,
+		TextStrokeTransparency = 0.4,
+		Font = Enum.Font.GothamBlack,
+	})
+	for _, side in { -1, 1 } do
+		make("Frame", {
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.new(0.5, side * 270, 0, 120),
+			Size = UDim2.fromOffset(150, 3),
+			BackgroundColor3 = GOLD,
+			BorderSizePixel = 0,
+		}, panel)
+	end
 	local list = make("ScrollingFrame", {
 		Name = "ListFrame",
-		Position = UDim2.fromOffset(12, 70),
-		Size = UDim2.new(1, -24, 1, -126),
+		Position = UDim2.fromOffset(16, 150),
+		Size = UDim2.new(1, -32, 1, -166),
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		ScrollBarThickness = 6,
 		AutomaticCanvasSize = Enum.AutomaticSize.Y,
 		CanvasSize = UDim2.new(),
 	}, panel)
-	make("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }, list)
-	button("CloseButton", panel, "", {
-		AnchorPoint = Vector2.new(0.5, 1),
-		Position = UDim2.new(0.5, 0, 1, -12),
-		Size = UDim2.fromOffset(140, 34),
-	})
+	make("UIGridLayout", {
+		CellSize = UDim2.fromOffset(260, 380),
+		CellPadding = UDim2.fromOffset(12, 12),
+		HorizontalAlignment = Enum.HorizontalAlignment.Center,
+		SortOrder = Enum.SortOrder.LayoutOrder,
+	}, list)
 end
 
+-- Ürün kartı: üstte ad, ortada büyük ikon, altında açıklama, en altta altın fiyat düğmesi.
 local function placeholderEntry(): GuiObject
-	local row = make("Frame", {
-		Size = UDim2.new(1, -10, 0, 72),
-		BackgroundColor3 = Color3.fromRGB(45, 45, 58),
+	local card = make("Frame", {
+		BackgroundColor3 = CARD_COLOR,
 		BorderSizePixel = 0,
 	}) :: Frame
-	make("UICorner", { CornerRadius = UDim.new(0, 8) }, row)
-	label("NameLabel", row, {
-		Position = UDim2.fromOffset(10, 4),
-		Size = UDim2.new(1, -150, 0, 24),
-		TextXAlignment = Enum.TextXAlignment.Left,
+	make("UICorner", { CornerRadius = UDim.new(0, 6) }, card)
+	goldStroke(card, 2)
+	label("NameLabel", card, {
+		Position = UDim2.fromOffset(8, 8),
+		Size = UDim2.new(1, -16, 0, 30),
+		TextColor3 = GOLD_TEXT,
+		TextStrokeTransparency = 0.5,
+		Font = Enum.Font.GothamBlack,
 	})
-	label("DescLabel", row, {
-		Position = UDim2.fromOffset(10, 28),
-		Size = UDim2.new(1, -150, 0, 40),
+	local iconBack = make("Frame", {
+		Name = "IconBack",
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.new(0.5, 0, 0, 44),
+		Size = UDim2.fromOffset(150, 150),
+		BackgroundColor3 = Color3.fromRGB(140, 60, 40),
+		BorderSizePixel = 0,
+	}, card)
+	make("UICorner", { CornerRadius = UDim.new(1, 0) }, iconBack)
+	make("ImageLabel", {
+		Name = "IconImage",
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.new(0.5, 0, 0, 34),
+		Size = UDim2.fromOffset(170, 170),
+		BackgroundTransparency = 1,
+		ScaleType = Enum.ScaleType.Fit,
+		Visible = false,
+	}, card)
+	label("DescLabel", card, {
+		Position = UDim2.fromOffset(10, 206),
+		Size = UDim2.new(1, -20, 1, -262),
 		TextScaled = false,
 		TextSize = 13,
 		TextWrapped = true,
-		TextXAlignment = Enum.TextXAlignment.Left,
 		TextYAlignment = Enum.TextYAlignment.Top,
 		Font = Enum.Font.Gotham,
 	})
-	button("BuyButton", row, "", {
-		AnchorPoint = Vector2.new(1, 0.5),
-		Position = UDim2.new(1, -10, 0.5, 0),
-		Size = UDim2.fromOffset(120, 36),
-		BackgroundColor3 = UiBuild.ACCENT,
+	local buy = button("BuyButton", card, "", {
+		AnchorPoint = Vector2.new(0.5, 1),
+		Position = UDim2.new(0.5, 0, 1, -8),
+		Size = UDim2.new(1, -16, 0, 42),
+		BackgroundColor3 = GOLD,
+		TextColor3 = DARK_TEXT,
 	})
-	UiBuild.iconSlot(row, 60, { "NameLabel", "DescLabel" })
-	return row
+	goldStroke(buy, 1)
+	return card
 end
 
 -- Ücretli rastgele ürünün oranları (toplam %100; CLAUDE.md kural 7).
@@ -201,13 +310,42 @@ local function render()
 	statusLabel.Text = Text.Format("UI.Shop.Status", reviveStones)
 	-- Nitelik gelene kadar kısıtlı say (sunucu da öyle sayar).
 	local restricted = localPlayer:GetAttribute("PaidRandomItemsRestricted") ~= false
-	for _, entry in entries do
+	local function allowed(entry: Entry): boolean
 		local paidRandom = (entry.Product and entry.Product.PaidRandom) or (entry.Pass and entry.Pass.AutoRoll)
-		entry.Frame.Visible = not (restricted and paidRandom)
+		return not (restricted and paidRandom)
+	end
+	-- Boş kalan sekme gizlenir; seçili sekme boşaldıysa ilk dolu sekmeye geçilir.
+	if next(tabButtons) then
+		local filled: { [string]: boolean } = {}
+		for _, entry in entries do
+			if allowed(entry) then
+				filled[entry.Category] = true
+			end
+		end
+		if not tabPicked or currentTab == nil or not filled[currentTab] then
+			currentTab = nil
+			for _, tab in TABS do
+				if filled[tab] then
+					currentTab = tab
+					break
+				end
+			end
+		end
+		for tab, tabButton in tabButtons do
+			tabButton.Visible = filled[tab] == true
+			tabButton.BackgroundColor3 = if tab == currentTab then TAB_ACTIVE else TAB_COLOR
+		end
+	end
+	titleLabel.Text = Text.Get(if currentTab then TAB_KEYS[currentTab] else "UI.Shop.Title")
+	for _, entry in entries do
+		entry.Frame.Visible = allowed(entry) and (currentTab == nil or entry.Category == currentTab)
 		local blocked = blockedText(entry)
 		entry.Buy.Text = blocked
 			or if entry.Price then Text.Format("UI.Shop.Price", entry.Price) else Text.Get("UI.Shop.Buy")
 		entry.Buy.AutoButtonColor = blocked == nil
+		if entryTemplate == nil then
+			entry.Buy.BackgroundColor3 = if blocked then BLOCKED_COLOR else GOLD
+		end
 		entry.Buy:SetAttribute("Blocked", blocked ~= nil)
 	end
 end
@@ -239,7 +377,8 @@ local function addEntry(key: string, order: number): Entry
 	local descLabel = UiBuild.get(row, "DescLabel") :: TextLabel
 	local buy = UiBuild.get(row, "BuyButton") :: TextButton
 	row.Parent = listFrame
-	local entry: Entry = { Key = key, Frame = row, Buy = buy, NameLabel = nameLabel, DescLabel = descLabel }
+	local entry: Entry =
+		{ Key = key, Frame = row, Buy = buy, NameLabel = nameLabel, DescLabel = descLabel, Category = "Extras" }
 	buy.Activated:Connect(function()
 		if blockedText(entry) == nil then
 			if entry.Pass then
@@ -256,13 +395,19 @@ local function buildEntries()
 	for index, product in Config.Shop.Products do
 		local entry = addEntry(product.Key, index)
 		entry.Product = product
-		-- Sandık veren üründe sandığın ikonu.
+		entry.Category = if product.Grant.Chests then "Chests" elseif product.Grant.Tickets then "Tickets" else "Extras"
+		-- Ürünün kendi ikonu; yoksa sandık veren üründe sandığın ikonu.
 		local chestId = next(product.Grant.Chests or {})
-		UiBuild.setIcon(entry.Frame, if chestId then Config.Chests.Types[chestId].IconAssetId else nil)
+		UiBuild.setIcon(
+			entry.Frame,
+			product.IconAssetId or (if chestId then Config.Chests.Types[chestId].IconAssetId else nil)
+		)
 	end
 	for index, pass in Config.Shop.GamePasses do
 		local entry = addEntry(pass.Key, 100 + index)
 		entry.Pass = pass
+		entry.Category = "Passes"
+		UiBuild.setIcon(entry.Frame, pass.IconAssetId)
 	end
 	for _, entry in entries do
 		writeEntry(entry)
@@ -317,6 +462,23 @@ local function bind()
 	frame = UiBuild.get(gui, "ShopFrame")
 	listFrame = UiBuild.get(gui, "ShopFrame/ListFrame")
 	statusLabel = UiBuild.get(gui, "ShopFrame/StatusLabel")
+	titleLabel = UiBuild.get(gui, "ShopFrame/TitleLabel")
+	-- Sekmeler (isteğe bağlı).
+	local tabsFrame = frame:FindFirstChild("TabsFrame")
+	if tabsFrame then
+		for _, tab in TABS do
+			local tabButton = tabsFrame:FindFirstChild(`Tab_{tab}`)
+			if tabButton and tabButton:IsA("GuiButton") then
+				tabButtons[tab] = tabButton
+				UiBuild.setText(tabButton, TAB_KEYS[tab])
+				tabButton.Activated:Connect(function()
+					currentTab = tab
+					tabPicked = true
+					render()
+				end)
+			end
+		end
+	end
 	local template = listFrame:FindFirstChild("EntryTemplate")
 	if template and template:IsA("GuiObject") then
 		local missing = UiBuild.missing(template, ENTRY_SPEC)
@@ -329,7 +491,6 @@ local function bind()
 	end
 	UiBuild.setTexts(gui, {
 		OpenButton = "UI.Shop.Open",
-		["ShopFrame/TitleLabel"] = "UI.Shop.Title",
 		["ShopFrame/CloseButton"] = "UI.Gacha.Close",
 	})
 	local openButton = UiBuild.get(gui, "OpenButton") :: GuiButton

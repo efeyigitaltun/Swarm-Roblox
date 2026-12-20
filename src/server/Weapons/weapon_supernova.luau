@@ -83,6 +83,7 @@ return WeaponBase.define({
 						HitRadius = SHOT_HIT_RADIUS,
 						VisualId = "BloodShot",
 					}, weapon.Source)
+					weapon:Sound(ctx, "Fire")
 					state.Remaining -= 1
 					state.NextShot += level.BurstInterval or 0.08
 				end
@@ -142,6 +143,7 @@ return WeaponBase.define({
 					found[i] = nil :: any
 				end
 				ctx.SpawnEffect({ EffectId = "BloodNova", Position = star.Position, Radius = radius })
+				weapon:Sound(ctx, "Star")
 				table.remove(stars, s)
 			elseif drawEffect then
 				ctx.SpawnEffect({ EffectId = "BloodStar", Position = star.Position, Radius = radius })

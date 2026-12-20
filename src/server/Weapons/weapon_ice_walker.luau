@@ -56,6 +56,7 @@ return WeaponBase.define({
 			if last == nil or dx * dx + dz * dz >= MOVE_MIN * MOVE_MIN then
 				table.insert(patches, { Position = origin, Until = now + (level.Duration or 2) })
 				state.LastDrop = origin
+				weapon:Sound(ctx, "Fire")
 			end
 			state.NextDrop = now + level.Cooldown / attackSpeed
 		end
@@ -111,6 +112,7 @@ return WeaponBase.define({
 					VisualId = "Icicle",
 				}, weapon.Source)
 			end
+			weapon:Sound(ctx, "Icicle")
 			state.NextVolley = now + volleyInterval / attackSpeed
 		end
 		return false

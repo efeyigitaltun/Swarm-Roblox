@@ -13,6 +13,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local ProjectileProtocol = require(ReplicatedStorage.Shared.Net.ProjectileProtocol)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local ModelTemplate = require(script.Parent.Parent.Util.ModelTemplate)
+local Sfx = require(script.Parent.Parent.Util.Sfx)
 local TelegraphRenderer = require(script.Parent.Parent.Util.TelegraphRenderer)
 local MobRenderer = require(script.Parent.MobRenderer)
 
@@ -337,6 +338,12 @@ local handlers: ProjectileProtocol.Handlers = {
 	end,
 	Telegraph = function(shape, x, y, z, dirX, dirZ, length, width, duration)
 		TelegraphRenderer.Spawn(simTime, shape, x, y, z, dirX, dirZ, length, width, duration)
+	end,
+	Sound = function(sound, userId)
+		local name = ProjectileProtocol.SoundName(sound)
+		if name then
+			Sfx.PlayWeapon(name, userId == Players.LocalPlayer.UserId)
+		end
 	end,
 }
 
