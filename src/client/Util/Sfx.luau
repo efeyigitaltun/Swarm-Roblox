@@ -173,7 +173,7 @@ function Sfx.PlayWeapon(name: string, own: boolean)
 			victim:Stop()
 		end
 	end
-	local player = play(name, if own then 1 else SETTINGS.TeammateVolume)
+	local player = play(name, SETTINGS.WeaponVolume * (if own then 1 else SETTINGS.TeammateVolume))
 	if player then
 		teammatePlayer[player] = not own
 		startedAt[player] = os.clock()

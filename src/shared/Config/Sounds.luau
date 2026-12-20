@@ -240,6 +240,7 @@ local settings: Types.SoundSettings = {
 	--   Burn     yerde kalan ateş başlar      Land  lav topu yere düşer      Icicle  Ice Age sarkıtları
 	--   Charge   atıştan ChargeLead sn önce   Hit   okun isabeti (Echo Arrow'da yankı vuruşunda da)
 	--   Star     Supernova kan yıldızı patlar
+	WeaponVolume = 0.5, -- tüm silah seslerinin çarpanı (Ekin: %50 kısıldı); sesler arası denge Volume'larda
 	TeammateVolume = 0, -- Ekin: oyuncu takım arkadaşlarının silah seslerini duymaz (0 = hiç çalmaz)
 	-- Aynı anda en fazla bu kadar silah sesi (istemci). Doluysa takım arkadaşının yeni sesi çalmaz; kendi
 	-- silahının sesi takım arkadaşının en eski sesini keserek çalar.

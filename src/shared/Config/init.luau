@@ -841,8 +841,14 @@ do
 	if count > 255 then
 		fail("Sounds", "en fazla 255 ses olabilir (ağda u8 numara)")
 	end
-	if Sounds.TeammateVolume < 0 or Sounds.TeammateVolume > 1 or Sounds.ChargeLead < 0 then
-		fail("Sounds", "TeammateVolume 0..1, ChargeLead 0 ya da büyük olmalı")
+	if
+		Sounds.TeammateVolume < 0
+		or Sounds.TeammateVolume > 1
+		or Sounds.WeaponVolume < 0
+		or Sounds.WeaponVolume > 1
+		or Sounds.ChargeLead < 0
+	then
+		fail("Sounds", "TeammateVolume ve WeaponVolume 0..1, ChargeLead 0 ya da büyük olmalı")
 	end
 	if Sounds.MaxWeaponSounds < 1 or Sounds.MaxWeaponSounds % 1 ~= 0 then
 		fail("Sounds", "MaxWeaponSounds pozitif tam sayı olmalı")
