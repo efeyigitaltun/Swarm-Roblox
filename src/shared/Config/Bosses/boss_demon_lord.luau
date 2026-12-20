@@ -3,14 +3,22 @@
 -- Can yenileme takımı birlikte saldırmaya zorlar: son 3 sn'deki hasar oyuncu başına 100'ü geçerse yenileme
 -- 5 sn durur, 50'nin altındaysa iki kat hızlanır, arada normal yeniler. Bir fazda en fazla canın %15'i
 -- geri kazanılır (yavaş vuran takım da sonunda öldürür).
--- 1. faz: kan dalgası, kan dikenleri (3 halka), çağırma. %50'de karşı saldırı.
--- 2. faz: hız x1.25, bekleme x0.75, yenileme x1.5; dokunaç alanı, kan atılması, kan dalgası, 5 halka diken, çağırma.
+-- Doğuşta kükreme: tüm oyunculara 2 sn sersemletme (Ekin).
+-- 1. faz: kan dalgası, kan dikenleri (3 halka), çağırma, kırbaç saplaması (3 ince çizgi). %50'de karşı saldırı.
+-- 2. faz: hız x1.25, bekleme x0.75, yenileme x1.5; dokunaç alanı, kan atılması, kan dalgası, 5 halka diken, çağırma,
+-- kırbaç mızrağı (tek kalın çizgi).
+-- Dikenler 1 sn sersemletir; Demon Lord hemen sersemleyen en yakın oyuncuya atılır (Ekin).
 -- Hard: diken halkaları 4 / 6. Insane: 6 / 8, çağırma iki katı, 1. faz bekleme x0,8. Hasar ve bekleme zorluk çarpanlarıyla (Config/Difficulty).
 local Types = require(script.Parent.Parent.Parent.Types)
 
 -- Sıra önceliktir: menzildeki ve beklemesi dolmuş ilk saldırı yapılır.
 local PHASES: { Types.BossPhase } = {
-	{ HealthPercent = 1, MoveSpeedMultiplier = 1, Attacks = { "blood_wave", "blood_spikes", "summon" } },
+	{
+		HealthPercent = 1,
+		MoveSpeedMultiplier = 1,
+		EnterAttack = "entry_roar", -- doğuşta bir kez
+		Attacks = { "blood_wave", "blood_spikes", "summon", "whip_lash" },
+	},
 	{
 		HealthPercent = 0.5,
 		MoveSpeedMultiplier = 1.25,
@@ -20,7 +28,7 @@ local PHASES: { Types.BossPhase } = {
 		EnterInvulnerable = 3, -- faza girerken 3 sn hasar almaz (karşı saldırı uyarısını kapsar)
 		EnterHealTo = 0.75, -- Ekin: bu 3 sn içinde can %50'den %75'e dolar
 		-- Seçim en uzun süredir bekleyene göre (BossRunner); eşitlikte bu liste sırası.
-		Attacks = { "summon", "tentacles", "blood_dash", "blood_spikes_p2", "blood_wave" },
+		Attacks = { "summon", "tentacles", "blood_dash", "blood_spikes_p2", "blood_wave", "whip_spear" },
 	},
 }
 
@@ -53,8 +61,57 @@ local config: Types.BossConfig = {
 		-- Önündeki koniye dalga.
 		{ Id = "blood_wave", Cooldown = 5.25, Damage = 39, Range = 25, Telegraph = 0.8, Shape = "Cone", Angle = 60 },
 		-- Oyuncuların altında halkalar (Range = kullanma mesafesi; halka yarıçapı Width).
-		{ Id = "blood_spikes", Cooldown = 4.1, Damage = 33, Range = 60, Telegraph = 1.0, Width = 6, Count = 3 },
-		{ Id = "blood_spikes_p2", Cooldown = 4.1, Damage = 33, Range = 60, Telegraph = 1.0, Width = 6, Count = 5 },
+		-- Ekin: dikene basan Stun sn sersemler, boss FollowUp ile sersemleyen en yakın oyuncuya atılır.
+		{
+			Id = "blood_spikes",
+			Cooldown = 4.1,
+			Damage = 33,
+			Range = 60,
+			Telegraph = 1.0,
+			Width = 6,
+			Count = 3,
+			Stun = 1,
+			FollowUp = "spike_pounce",
+		},
+		{
+			Id = "blood_spikes_p2",
+			Cooldown = 4.1,
+			Damage = 33,
+			Range = 60,
+			Telegraph = 1.0,
+			Width = 6,
+			Count = 5,
+			Stun = 1,
+			FollowUp = "spike_pounce",
+		},
+		-- Dikenden sonra sersemleyene atılma (fazın listesinde değil, sadece FollowUp). Range = atılma yolu.
+		{
+			Id = "spike_pounce",
+			Cooldown = 0,
+			Damage = 30,
+			Range = 50,
+			Telegraph = 0.6, -- en kısa okunabilir uyarı (Config kuralı: en az 0.6)
+			Shape = "Line",
+			Width = 8,
+			DashSpeed = 90,
+		},
+		-- Doğuşta kükreme: uzaklığa bakmadan tüm oyunculara Stun sn sersemletme, hasar yok. Width = uyarı halkası.
+		{ Id = "entry_roar", Cooldown = 0, Damage = 0, Range = 999, Telegraph = 0.6, Width = 14, Stun = 2 },
+		-- Ekin: kırbaç saplaması. 1. faz: önüne Count ince çizgi (aralarında Angle derece), her çizgi Range boyunda
+		-- Width genişliğinde, delici (çizgideki herkes, oyuncu başına bir kez).
+		{
+			Id = "whip_lash",
+			Cooldown = 7,
+			Damage = 30,
+			Range = 45,
+			Telegraph = 1.0,
+			Shape = "Line",
+			Width = 3,
+			Count = 3,
+			Angle = 15,
+		},
+		-- 2. faz: kırbaçlar birleşir, tek kalın çizgi.
+		{ Id = "whip_spear", Cooldown = 7, Damage = 45, Range = 50, Telegraph = 0.9, Shape = "Line", Width = 10 },
 		-- Yere vurur: 18 yarıçaplı halkadakilere 25 hasar + 0,8 sn sersemletme, sonra 15 Tiny + 3 Bloated Spider çağırır.
 		{
 			Id = "summon",
