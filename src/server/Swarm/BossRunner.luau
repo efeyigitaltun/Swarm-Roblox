@@ -166,13 +166,20 @@ local function phaseIndexOf(boss: Types.Mob, config: Types.BossConfig): number
 	return index
 end
 
--- İstemciye bossun görsel durumu (sadece animasyon): ReplicatedStorage "BossAction" = "uid:faz:saldırı:sıra".
+-- İstemciye bossun görsel durumu (sadece animasyon): ReplicatedStorage "BossAction" = "uid:faz:saldırı:sıra:yön".
+-- Yön, saldırının kilitli yönü (State.AimDir) derece cinsinden (istemcinin yaw'ı: atan2(-x, -z)); model saldırı
+-- boyunca o yöne döner.
 -- Faz, modelin hangi görünümü (Kişi 3: Phase2 parçası) kullanacağıdır; saldırı boşsa sadece faz değişir.
 -- EnterAttack'li faz geçişinde görünüm giriş saldırısı bitince değişir (dönüşüm animasyonu eski fazda oynar).
 local actionSeq = 0
 local function showAction(boss: Types.Mob, attackId: string)
 	actionSeq = (actionSeq + 1) % 1000
-	ReplicatedStorage:SetAttribute("BossAction", `{boss.Uid}:{boss.State.VisualPhase or 1}:{attackId}:{actionSeq}`)
+	local aim: Vector3 = boss.State.AimDir or Vector3.new(0, 0, 1)
+	local yaw = math.round(math.deg(math.atan2(-aim.X, -aim.Z)))
+	ReplicatedStorage:SetAttribute(
+		"BossAction",
+		`{boss.Uid}:{boss.State.VisualPhase or 1}:{attackId}:{actionSeq}:{yaw}`
+	)
 end
 
 -- Bekleyen faz görünümü sadece fazın giriş saldırısı (dönüşüm) bitince açılır; faz eşiği başka bir

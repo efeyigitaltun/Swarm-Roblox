@@ -96,6 +96,8 @@ type Visual = {
 	Pool: TypePool,
 	Index: number, -- rendered dizisindeki yeri
 	Yaw: number,
+	AimYaw: number, -- boss saldırısının kilitli yönü (BossAction)
+	AimUntil: number, -- bu ana kadar (os.clock) duran boss AimYaw'a döner
 	Phase: number,
 	Animate: boolean, -- kemik animasyonu bütçesinde mi (refreshSelection'da en yakınlara verilir)
 }
@@ -106,6 +108,7 @@ local WALK_RATE_EPSILON = 0.08 -- animasyon hızı bundan az değişecekse Adjus
 local PARK = CFrame.new(0, 5000, 0)
 local ROOT_HEIGHT = 3 -- sunucudaki mob Y'si oyuncu kök parçası yüksekliğinde; modeli yere indir
 local TURN_SPEED = 12 -- yönelme yumuşatması (1/sn)
+local AIM_HOLD = 0.4 -- boss saldırı bittikten sonra da bu kadar sn saldırı yönünde kalır
 local BOB_HEIGHT = 0.35
 local BOB_SPEED = 9
 -- Model bu varsayılanları niteliklerle değiştirebilir (Kişi 3): BobHeight, BobSpeed, WobbleDeg.
@@ -706,6 +709,8 @@ local function assign(mob: ClientMob)
 			Pool = pool,
 			Index = renderedCount,
 			Yaw = yaw,
+			AimYaw = yaw,
+			AimUntil = 0,
 			Phase = 0,
 			Animate = false,
 		}
@@ -718,6 +723,7 @@ local function assign(mob: ClientMob)
 	v.Pool = pool
 	v.Index = renderedCount
 	v.Yaw = yaw
+	v.AimUntil = 0
 	v.Phase = (mob.Uid * 0.618) % 1
 	v.Animate = false
 	local rigs = pool.Rigs
@@ -901,7 +907,19 @@ local function render(frameDt: number)
 		if retreating and focus then
 			dx, dz = focus.X - x, focus.Z - z
 		end
-		if dx * dx + dz * dz > 1e-4 then
+		-- Duran boss saldırı boyunca saldırının yönüne, saldırı yokken yerel oyuncuya döner.
+		local aimed = false
+		if pool.Boss and not moving then
+			if now < visual.AimUntil then
+				aimed = true
+			elseif focus then
+				dx, dz = focus.X - x, focus.Z - z
+			end
+		end
+		if aimed then
+			local diff = (visual.AimYaw - visual.Yaw + math.pi) % (2 * math.pi) - math.pi
+			visual.Yaw += diff * turn
+		elseif dx * dx + dz * dz > 1e-4 then
 			local target = math.atan2(-dx, -dz)
 			local diff = (target - visual.Yaw + math.pi) % (2 * math.pi) - math.pi
 			visual.Yaw += diff * turn
@@ -1005,7 +1023,7 @@ function onBossAction()
 	if type(value) ~= "string" then
 		return
 	end
-	local uidText, phaseText, attackId = string.match(value, "^(%d+):(%d+):([%w_]*):")
+	local uidText, phaseText, attackId, yawText = string.match(value, "^(%d+):(%d+):([%w_]*):%d+:?(-?%d*)$")
 	local uid, phase = tonumber(uidText), tonumber(phaseText)
 	if uid == nil or phase == nil or attackId == nil then
 		return
@@ -1015,6 +1033,11 @@ function onBossAction()
 	for i = 1, renderedCount do
 		local visual = rendered[i]
 		if visual.Uid == uid then
+			local aimDeg = tonumber(yawText)
+			if attackId ~= "" and aimDeg then
+				visual.AimYaw = math.rad(aimDeg)
+				visual.AimUntil = os.clock() + (attackDuration(visual.Mob.TypeId, attackId) or 1) + AIM_HOLD
+			end
 			local rigs = visual.Pool.Rigs
 			local rig = rigs and rigs[visual.Root]
 			if rig then
