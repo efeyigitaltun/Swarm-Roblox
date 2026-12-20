@@ -14,51 +14,57 @@ local settings: Types.SoundSettings = {
 
 	Sounds = {
 		-- Genel arayüz
-		ButtonClick = { Id = "", Volume = 0.8, Voices = 2 }, -- Düğme Tıklama
-		ButtonHover = { Id = "", Volume = 0.6, MinInterval = 0.05, Voices = 2 }, -- Düğme Üstüne Gelme (PC)
-		PanelOpen = { Id = "", Volume = 0.8, ReplacesClick = true }, -- Panelaçılma
-		PanelClose = { Id = "", Volume = 0.8, ReplacesClick = true }, -- PanelKapanma
-		Error = { Id = "", Volume = 1, MinInterval = 0.2 }, -- Hata-Yetersiz Altın
-		Notification = { Id = "", Volume = 0.8, MinInterval = 0.2 }, -- Bildirim Toast
+		ButtonClick = { Id = "rbxassetid://87308094499826", Volume = 0.8, Voices = 2 }, -- Düğme Tıklama
+		ButtonHover = { Id = "rbxassetid://114541984971195", Volume = 1, MinInterval = 0.05, Voices = 2 }, -- Düğme Üstüne Gelme (PC)
+		PanelOpen = { Id = "rbxassetid://93774782096605", Volume = 1.2, ReplacesClick = true }, -- Panelaçılma
+		PanelClose = { Id = "rbxassetid://121110060542548", Volume = 0.8, ReplacesClick = true }, -- PanelKapanma
+		Error = { Id = "rbxassetid://115571036971630", Volume = 1, MinInterval = 0.2 }, -- Hata-Yetersiz Altın
+		Notification = { Id = "rbxassetid://92220283991305", Volume = 0.8, MinInterval = 0.2 }, -- Bildirim Toast
 
 		-- Kart ekranı
-		LevelUp = { Id = "", Volume = 0.9, MinInterval = 0.5 }, -- levelup
-		CardPick = { Id = "", Volume = 0.7, ReplacesClick = true }, -- kartseçme
-		CardReroll = { Id = "", Volume = 0.8, ReplacesClick = true }, -- reroll
-		CardBanish = { Id = "", Volume = 0.8, ReplacesClick = true }, -- banish
+		LevelUp = { Id = "rbxassetid://121822190048935", Volume = 0.9, MinInterval = 0.5 }, -- levelup
+		CardPick = { Id = "rbxassetid://94270253646198", Volume = 0.7, ReplacesClick = true }, -- kartseçme
+		CardReroll = { Id = "rbxassetid://121489354395634", Volume = 1.4, ReplacesClick = true }, -- reroll
+		CardBanish = { Id = "rbxassetid://137185960030485", Volume = 0.8, ReplacesClick = true }, -- banish
 
 		-- Run
-		XpPickup = { Id = "", Volume = 0.5, MinInterval = 0.07, Voices = 3, PitchVariance = 0.08 }, -- XP Toplama
+		XpPickup = {
+			Id = "rbxassetid://108471773626241",
+			Volume = 0.5,
+			MinInterval = 0.07,
+			Voices = 3,
+			PitchVariance = 0.08,
+		}, -- XP Toplama
 		-- Altın neredeyse her öldürmede gelir: seyrek ve kısık.
-		GoldPickup = { Id = "", Volume = 0.4, MinInterval = 1.5, PitchVariance = 0.05 }, -- altıntoplama
-		RoundStart = { Id = "", Volume = 0.7, MinInterval = 2 }, -- raund başlama
-		BossAlarm = { Id = "", Volume = 0.7, MinInterval = 2 }, -- boss alarm
-		Death = { Id = "", Volume = 0.8 }, -- deathsound
-		Revive = { Id = "", Volume = 0.8 }, -- revivesound
-		Victory = { Id = "", Volume = 0.8 }, -- victory
-		Defeat = { Id = "", Volume = 0.8 }, -- lose
-		HurtMale1 = { Id = "", Volume = 0.6 }, -- hasaryeme1
-		HurtMale2 = { Id = "", Volume = 0.45 }, -- hasaryeme2
-		HurtMale3 = { Id = "", Volume = 0.55 }, -- hasaryeme3
-		HurtMale4 = { Id = "", Volume = 0.6 }, -- hasaryeme4
-		HurtFemale1 = { Id = "", Volume = 0.6 }, -- kadınhasaryeme
-		HurtFemale2 = { Id = "", Volume = 0.5 }, -- kadınhasaryeme2
-		HurtFemale3 = { Id = "", Volume = 0.6 }, -- kadınhasaryeme3
-		HurtFemale4 = { Id = "", Volume = 0.5 }, -- kadınhasaryeme4
+		GoldPickup = { Id = "rbxassetid://125634896685182", Volume = 0.8, MinInterval = 1.5, PitchVariance = 0.05 }, -- altıntoplama
+		RoundStart = { Id = "rbxassetid://134382998595451", Volume = 0.7, MinInterval = 2 }, -- raund başlama
+		BossAlarm = { Id = "rbxassetid://129241049035766", Volume = 0.7, MinInterval = 2 }, -- boss alarm
+		Death = { Id = "rbxassetid://117363451346325", Volume = 1.6 }, -- deathsound
+		Revive = { Id = "rbxassetid://107760035034499", Volume = 1.6 }, -- revivesound
+		Victory = { Id = "rbxassetid://138875179924603", Volume = 0.8 }, -- victory
+		Defeat = { Id = "rbxassetid://123721824269821", Volume = 0.8 }, -- lose
+		HurtMale1 = { Id = "rbxassetid://75386205231857", Volume = 0.6 }, -- hasaryeme1
+		HurtMale2 = { Id = "rbxassetid://118024279004032", Volume = 0.45 }, -- hasaryeme2
+		HurtMale3 = { Id = "rbxassetid://74728262635768", Volume = 0.55 }, -- hasaryeme3
+		HurtMale4 = { Id = "rbxassetid://107912044730788", Volume = 0.6 }, -- hasaryeme4
+		HurtFemale1 = { Id = "rbxassetid://127822642640956", Volume = 0.6 }, -- kadınhasaryeme
+		HurtFemale2 = { Id = "rbxassetid://83118184734590", Volume = 0.5 }, -- kadınhasaryeme2
+		HurtFemale3 = { Id = "rbxassetid://124092395428306", Volume = 0.6 }, -- kadınhasaryeme3
+		HurtFemale4 = { Id = "rbxassetid://85191224273951", Volume = 0.5 }, -- kadınhasaryeme4
 
 		-- Lobi
-		ChestOpen = { Id = "", Volume = 0.7 }, -- chestopen
-		ChestOpenRare = { Id = "", Volume = 0.7 }, -- chestopenrare
-		ChestOpenMythic = { Id = "", Volume = 0.7 }, -- mythicchest open
-		SoulRoll = { Id = "", Volume = 0.8 }, -- Soul Çekme (Dönüş)
-		SoulRare = { Id = "", Volume = 0.9 }, -- soulrare
-		SoulMythic = { Id = "", Volume = 0.8 }, -- soulmythic
-		EquipItem = { Id = "", Volume = 0.8 }, -- Ekipman Kuşanma
-		EquipArmor = { Id = "", Volume = 1 }, -- armorkuşanma
-		EquipmentUpgrade = { Id = "", Volume = 0.8 }, -- ekipmangeliştirme
-		TreeUnlock = { Id = "", Volume = 1 }, -- Yetenek Ağacı Düğümü
-		PurchaseSuccess = { Id = "", Volume = 0.8 }, -- satınalmabaşarılı
-		DailyReward = { Id = "", Volume = 1 }, -- günlüködülalma
+		ChestOpen = { Id = "rbxassetid://88971948707098", Volume = 0.7 }, -- chestopen
+		ChestOpenRare = { Id = "rbxassetid://103496536325211", Volume = 0.7 }, -- chestopenrare
+		ChestOpenMythic = { Id = "rbxassetid://98589232452364", Volume = 0.7 }, -- mythicchest open
+		SoulRoll = { Id = "rbxassetid://116427590346373", Volume = 2.5 }, -- Soul Çekme (Dönüş)
+		SoulRare = { Id = "rbxassetid://138462801460432", Volume = 0.9 }, -- soulrare
+		SoulMythic = { Id = "rbxassetid://112465655734814", Volume = 0.8 }, -- soulmythic
+		EquipItem = { Id = "rbxassetid://87368139555015", Volume = 0.8 }, -- Ekipman Kuşanma
+		EquipArmor = { Id = "rbxassetid://100930679753853", Volume = 1 }, -- armorkuşanma
+		EquipmentUpgrade = { Id = "rbxassetid://129119728732469", Volume = 0.8 }, -- ekipmangeliştirme
+		TreeUnlock = { Id = "rbxassetid://80105743257810", Volume = 1 }, -- Yetenek Ağacı Düğümü
+		PurchaseSuccess = { Id = "rbxassetid://105095616706898", Volume = 0.8 }, -- satınalmabaşarılı
+		DailyReward = { Id = "rbxassetid://82936857136907", Volume = 1 }, -- günlüködülalma
 	},
 
 	-- Açılan sandıkların en yükseğinin nadirliği -> ses (listede olmayan: ChestOpen).
