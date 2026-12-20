@@ -24,6 +24,7 @@ local Maps = require(ReplicatedStorage.Shared.Progression.Maps)
 local ModelTemplate = require(script.Parent.Parent.Util.ModelTemplate)
 local CrescentMoonVFX = require(script.Parent.Parent.Util.CrescentMoonVFX)
 local DemonLordVFX = require(script.Parent.Parent.Util.DemonLordVFX)
+local UpperMoonVFX = require(script.Parent.Parent.Util.UpperMoonVFX)
 local MobSyncController = require(script.Parent.MobSyncController)
 local Types = require(ReplicatedStorage.Shared.Types)
 
@@ -31,6 +32,7 @@ local Types = require(ReplicatedStorage.Shared.Types)
 local BOSS_VFX = {
 	boss_crescent_moon_demon = CrescentMoonVFX,
 	boss_demon_lord = DemonLordVFX,
+	boss_upper_moon_warrior = UpperMoonVFX,
 }
 
 type ClientMob = MobSyncController.ClientMob
@@ -165,9 +167,10 @@ local function buildTemplate(typeId: string): (Instance, CFrame)
 	local assetFolder = if Config.Bosses[typeId] then "Bosses" else "Mobs"
 	local model, root, offset = ModelTemplate.FromAssets(assetFolder, config.ModelName, "MobRenderer")
 	if model then
-		if model:IsA("Model") and root and assetFolder == "Mobs" and SETTINGS.MobModelScale ~= 1 then
+		local scale = if assetFolder == "Mobs" then SETTINGS.MobModelScale else SETTINGS.BossModelScale
+		if model:IsA("Model") and root and scale ~= 1 then
 			-- Pivot (ayak) yerinde kalır; animasyonlar da modelin ölçeğiyle büyür.
-			model:ScaleTo(model:GetScale() * SETTINGS.MobModelScale)
+			model:ScaleTo(model:GetScale() * scale)
 			offset = model:GetPivot():ToObjectSpace(root.CFrame)
 		end
 		if model:IsA("Model") then
@@ -966,6 +969,18 @@ local function visualOf(uid: number): Visual?
 	return nil
 end
 
+local function boneOf(uid: number, name: string): Bone?
+	local visual = visualOf(uid)
+	local rigs = visual and visual.Pool.Rigs
+	local rig = visual and rigs and rigs[visual.Root]
+	if rig == nil then
+		return nil
+	end
+	local part = rig.PhaseParts[math.min(rig.Phase, #rig.PhaseParts)]
+	local bone = part:FindFirstChild(name, true)
+	return if bone and bone:IsA("Bone") then bone else nil
+end
+
 local function bossHandle(uid: number): CrescentMoonVFX.BossHandle
 	return {
 		Pose = function(): (Vector3?, number?)
@@ -976,26 +991,10 @@ local function bossHandle(uid: number): CrescentMoonVFX.BossHandle
 			return visual.Root.CFrame * visual.Pool.Offset:Inverse().Position, visual.Yaw
 		end,
 		Sword = function(): Bone?
-			local visual = visualOf(uid)
-			local rigs = visual and visual.Pool.Rigs
-			local rig = visual and rigs and rigs[visual.Root]
-			if rig == nil then
-				return nil
-			end
-			local part = rig.PhaseParts[math.min(rig.Phase, #rig.PhaseParts)]
-			local sword = part:FindFirstChild("Sword", true)
-			return if sword and sword:IsA("Bone") then sword else nil
+			return boneOf(uid, "Sword")
 		end,
 		Bone = function(name: string): Bone?
-			local visual = visualOf(uid)
-			local rigs = visual and visual.Pool.Rigs
-			local rig = visual and rigs and rigs[visual.Root]
-			if rig == nil then
-				return nil
-			end
-			local part = rig.PhaseParts[math.min(rig.Phase, #rig.PhaseParts)]
-			local bone = part:FindFirstChild(name, true)
-			return if bone and bone:IsA("Bone") then bone else nil
+			return boneOf(uid, name)
 		end,
 	}
 end
@@ -1080,6 +1079,7 @@ function MobRenderer:Init()
 	modelsFolder = folder
 	CrescentMoonVFX.Init()
 	DemonLordVFX.Init()
+	UpperMoonVFX.Init()
 	syncPools()
 	ReplicatedStorage:GetAttributeChangedSignal("Map"):Connect(syncPools)
 	ReplicatedStorage:GetAttributeChangedSignal("EndlessWave"):Connect(syncPools)
