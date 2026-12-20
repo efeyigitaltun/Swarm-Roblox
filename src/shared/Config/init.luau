@@ -211,6 +211,7 @@ local ErrorLog = require(script.ErrorLog) :: Types.ErrorLogSettings
 local Achievements = require(script.Achievements) :: Types.AchievementSettings
 local Daily = require(script.Daily) :: Types.DailySettings
 local DamageNumbers = require(script.DamageNumbers) :: Types.DamageNumberSettings
+local Sounds = require(script.Sounds) :: Types.SoundSettings
 
 for _, w in Weapons do
 	validateWeapon(w)
@@ -776,6 +777,42 @@ if DamageNumbers.MaxVisible < 1 or DamageNumbers.MaxVisible % 1 ~= 0 or DamageNu
 	fail("DamageNumbers", "MaxVisible pozitif tam sayı, Lifetime 0'dan büyük olmalı")
 end
 
+-- Arayüz sesleri: adı geçen her ses listede olmalı.
+do
+	local function check(name: string)
+		if Sounds.Sounds[name] == nil then
+			fail("Sounds", `bilinmeyen ses: {name}`)
+		end
+	end
+	for name, sound in Sounds.Sounds do
+		if sound.Volume < 0 or sound.Volume > 10 or (sound.Voices or 1) < 1 then
+			fail("Sounds", `{name}: Volume 0..10, Voices en az 1 olmalı`)
+		end
+		if sound.Id ~= "" and string.match(sound.Id, "^rbxassetid://%d+$") == nil then
+			fail("Sounds", `{name}: Id "rbxassetid://<sayı>" ya da boş olmalı`)
+		end
+	end
+	for _, map in { Sounds.ChestSounds, Sounds.SoulSounds, Sounds.EquipSounds } do
+		for _, name in map do
+			check(name)
+		end
+	end
+	for _, voices in Sounds.HurtVoices do
+		for _, name in voices do
+			check(name)
+		end
+	end
+	local voices = Sounds.HurtVoices[Sounds.HurtVoice]
+	if voices == nil or #voices == 0 then
+		fail("Sounds", "HurtVoice, HurtVoices içindeki dolu bir liste olmalı")
+	end
+	for voice in Sounds.HurtVoiceWords do
+		if Sounds.HurtVoices[voice] == nil or #Sounds.HurtVoices[voice] == 0 then
+			fail("Sounds", `HurtVoiceWords: {voice} HurtVoices içinde yok ya da boş`)
+		end
+	end
+end
+
 -- Haritalar.
 do
 	local seen: { [string]: boolean } = {}
@@ -963,6 +1000,7 @@ local Config = {
 	Achievements = Achievements,
 	Daily = Daily,
 	DamageNumbers = DamageNumbers,
+	Sounds = Sounds,
 	PlayerStats = PlayerStats,
 }
 

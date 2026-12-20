@@ -20,6 +20,7 @@ local StatText = require(ReplicatedStorage.Shared.Stats.StatText)
 local Text = require(ReplicatedStorage.Shared.Localization.Text)
 local Tree = require(ReplicatedStorage.Shared.Progression.PassiveTree)
 local Types = require(ReplicatedStorage.Shared.Types)
+local Sfx = require(script.Parent.Parent.Util.Sfx)
 local UiBuild = require(script.Parent.Parent.Util.UiBuild)
 
 local make, label, button = UiBuild.make, UiBuild.label, UiBuild.button
@@ -403,10 +404,16 @@ local function buildNodes()
 	end
 end
 
+local loaded = false -- ilk durum geldi mi (o ana kadar ses yok)
+
 local function onState(payload: any)
 	if type(payload) ~= "table" or type(payload.Nodes) ~= "table" then
 		return
 	end
+	if loaded and #payload.Nodes > #unlocked then
+		Sfx.Play("TreeUnlock")
+	end
+	loaded = true
 	unlocked = payload.Nodes
 	weaponSlots = tonumber(payload.WeaponSlots) or 1
 	soulSlots = tonumber(payload.SoulSlots) or 1

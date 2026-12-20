@@ -25,6 +25,7 @@ local CONTROLLER_ORDER = {
 	"DamageNumberRenderer", -- mobların üstündeki hasar sayıları (MobRenderer'dan model yüksekliğini okur)
 	"ProjectileRenderer",
 	"OrbRenderer",
+	"SoundController", -- en son: bütün ekranların düğme ve panellerine ses bağlar
 }
 
 -- Bir controller hata verirse diğerleri yine başlar (ör. bir UI hatası mob çizimini durdurmasın).

@@ -24,6 +24,7 @@ local ShopController = require(script.Parent.Parent.Controllers.ShopController)
 local OnboardingController = require(script.Parent.Parent.Controllers.OnboardingController)
 local DailyController = require(script.Parent.Parent.Controllers.DailyController)
 local ProjectileRenderer = require(script.Parent.Parent.Controllers.ProjectileRenderer)
+local Sfx = require(script.Parent.Parent.Util.Sfx)
 
 local command = Instance.new("BindableFunction")
 command.Name = "MobSyncDebugCommand"
@@ -105,6 +106,8 @@ command.OnInvoke = function(action: string, ...: any): any
 	elseif action == "pick" then
 		require(game:GetService("ReplicatedStorage").Shared.Net.Remotes).CardPick:FireServer(...)
 		return true
+	elseif action == "sounds" then
+		return Sfx.GetCounts() -- ses -> kaç kez çaldı
 	elseif action == "projectiles" then
 		return ProjectileRenderer:TakeStats()
 	end

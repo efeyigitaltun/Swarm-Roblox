@@ -31,6 +31,7 @@ local Chests = require(ReplicatedStorage.Shared.Progression.Chests)
 local Difficulty = require(ReplicatedStorage.Shared.Progression.Difficulty)
 local Maps = require(ReplicatedStorage.Shared.Progression.Maps)
 local Text = require(ReplicatedStorage.Shared.Localization.Text)
+local Sfx = require(script.Parent.Parent.Util.Sfx)
 local UiBuild = require(script.Parent.Parent.Util.UiBuild)
 
 local make, label, button = UiBuild.make, UiBuild.label, UiBuild.button
@@ -247,6 +248,7 @@ local function showResult(summary: any)
 		return
 	end
 	lastSummary = summary
+	Sfx.Play(if summary.Result == "Defeat" then "Defeat" else "Victory")
 	writeResult(summary)
 	resultFrame.Visible = true
 	bossFrame.Visible = false

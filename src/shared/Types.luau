@@ -407,6 +407,29 @@ export type LeaderboardEntry = {
 	Value: number,
 }
 
+-- Arayüz sesleri (Config/Sounds). Sadece istemci; alanların açıklaması Config dosyasında.
+export type SoundConfig = {
+	Id: string, -- "rbxassetid://..."; boşsa ses atlanır
+	Volume: number,
+	MinInterval: number?, -- sn
+	Voices: number?,
+	PitchVariance: number?,
+	ReplacesClick: boolean?,
+}
+
+export type SoundSettings = {
+	MasterVolume: number,
+	Sounds: { [string]: SoundConfig },
+	ChestSounds: { [string]: string }, -- sandık nadirliği -> ses
+	SoulSounds: { [string]: string }, -- Soul nadirliği -> ses
+	SoulRevealDelay: number, -- sn
+	EquipSounds: { [string]: string }, -- ekipman yuvası -> ses
+	HurtVoice: string, -- varsayılan HurtVoices anahtarı
+	HurtVoices: { [string]: { string } },
+	HurtVoiceWords: { [string]: { string } }, -- HurtVoices anahtarı -> karakter parçasının adındaki kelimeler
+	HurtMinInterval: number, -- sn
+}
+
 -- Mobların üstünde uçan hasar sayıları (Config/DamageNumbers). Sadece görsel; denge değil.
 export type DamageNumberSettings = {
 	Enabled: boolean,
