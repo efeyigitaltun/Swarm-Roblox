@@ -57,18 +57,29 @@ local function spikes(
 		return
 	end
 	local radius = attack.Width or 6
+	-- Sersemleyenlerden bossa en yakını: BossRunner FollowUp (atılma) ile ona gelir.
+	local pounce: Player? = nil
+	local pounceDistance = math.huge
 	for _, player in ctx.GetPlayers() do
 		local pos = ctx.GetPlayerPosition(player)
 		if pos then
 			for _, point in points do
 				if flatDistance(point, pos) <= radius + PLAYER_RADIUS then
 					ctx.DamagePlayer(player, attack.Damage, source) -- üst üste halkada bir kez
+					if attack.Stun then
+						ctx.StunPlayer(player, attack.Stun)
+						local d = flatDistance(boss.Position, pos)
+						if d < pounceDistance then
+							pounce, pounceDistance = player, d
+						end
+					end
 					break
 				end
 			end
 		end
 	end
 	boss.State.SpikePoints = nil
+	boss.State.FollowUpTarget = pounce
 end
 
 -- Halkalar: önce her oyuncunun altına birer tane, kalanlar rastgele oyuncuların yakınına.
@@ -116,12 +127,99 @@ local function prepareSummon(boss: Types.Mob, attack: Types.BossAttack, _target:
 	})
 end
 
+-- Kırbaç saplaması (1. faz): kilitli yönün çevresinde Count çizgi, aralarında Angle derece.
+local function whipDirections(boss: Types.Mob, attack: Types.BossAttack): { Vector3 }
+	local aim: Vector3 = boss.State.AimDir or Vector3.new(0, 0, 1)
+	local base = math.atan2(aim.Z, aim.X)
+	local count = attack.Count or 3
+	local spread = math.rad(attack.Angle or 15)
+	local dirs: { Vector3 } = {}
+	for i = 1, count do
+		local angle = base + (i - (count + 1) / 2) * spread
+		dirs[i] = Vector3.new(math.cos(angle), 0, math.sin(angle))
+	end
+	return dirs
+end
+
+local function prepareWhipLash(boss: Types.Mob, attack: Types.BossAttack, _target: Player, ctx: Types.Context)
+	for _, dir in whipDirections(boss, attack) do
+		ctx.SpawnTelegraph({
+			Shape = "Line",
+			Position = boss.Position,
+			Direction = dir,
+			Length = attack.Range,
+			Width = attack.Width or 3,
+			Duration = attack.Telegraph,
+		})
+	end
+end
+
+-- Kükreme uyarısı: bossun çevresinde halka (sersemletme uzaklığa bakmaz).
+local function prepareRoar(boss: Types.Mob, attack: Types.BossAttack, _target: Player, ctx: Types.Context)
+	ctx.SpawnTelegraph({
+		Shape = "Circle",
+		Position = boss.Position,
+		Direction = Vector3.new(0, 0, 1),
+		Length = attack.Width or 14,
+		Width = 0,
+		Duration = attack.Telegraph,
+	})
+end
+
+-- Çizgi boyunca delici vuruş: [from, from + dir * length] parçasına değen her oyuncu bir kez.
+local function damageLines(
+	from: Vector3,
+	dirs: { Vector3 },
+	length: number,
+	width: number,
+	damage: number,
+	ctx: Types.Context,
+	source: Types.DamageSource
+)
+	local reach = width / 2 + PLAYER_RADIUS
+	for _, player in ctx.GetPlayers() do
+		local pos = ctx.GetPlayerPosition(player)
+		if pos then
+			for _, dir in dirs do
+				if segmentDistance(pos, from, from + dir * length) <= reach then
+					ctx.DamagePlayer(player, damage, source)
+					break
+				end
+			end
+		end
+	end
+end
+
+-- Atılma boyunca her tick: bu tick'te alınan yol parçasına değen oyuncu bir kez hasar alır.
+local function dash(
+	boss: Types.Mob,
+	attack: Types.BossAttack,
+	_target: Player,
+	ctx: Types.Context,
+	source: Types.DamageSource
+)
+	local hit: { [Player]: boolean } = boss.State.DashHit
+	local from: Vector3 = boss.State.DashFrom or boss.Position
+	local reach = (attack.Width or 8) / 2 + PLAYER_RADIUS
+	for _, player in ctx.GetPlayers() do
+		if not hit[player] then
+			local pos = ctx.GetPlayerPosition(player)
+			if pos and segmentDistance(pos, from, boss.Position) <= reach then
+				hit[player] = true
+				ctx.DamagePlayer(player, attack.Damage, source)
+			end
+		end
+	end
+end
+
 return Behaviors.boss({
 	Id = "boss_demon_lord",
 	Prepare = {
 		blood_spikes = prepareSpikes,
 		blood_spikes_p2 = prepareSpikes,
 		summon = prepareSummon,
+		whip_lash = prepareWhipLash,
+		entry_roar = prepareRoar,
 	},
 	Attacks = {
 		blood_wave = function(boss, attack, _target, ctx, source)
@@ -171,20 +269,27 @@ return Behaviors.boss({
 			-- Alan bossun o anki yeri: boss vuruşlar arasında MoveMultiplier hızıyla kovalar, alan onunla gider.
 			damageInRadius(boss.Position, attack.Range, attack.Damage, ctx, source)
 		end,
-		-- Atılma boyunca her tick: bu tick'te alınan yol parçasına değen oyuncu bir kez hasar alır.
-		blood_dash = function(boss, attack, _target, ctx, source)
-			local hit: { [Player]: boolean } = boss.State.DashHit
-			local from: Vector3 = boss.State.DashFrom or boss.Position
-			local reach = (attack.Width or 8) / 2 + PLAYER_RADIUS
+		blood_dash = dash,
+		-- Dikenden sersemleyene atılma (bosslar oyuncuyu itmez, içinden geçer).
+		spike_pounce = dash,
+		-- Doğuşta kükreme: herkese sersemletme.
+		entry_roar = function(_boss, attack, _target, ctx, source)
 			for _, player in ctx.GetPlayers() do
-				if not hit[player] then
-					local pos = ctx.GetPlayerPosition(player)
-					if pos and segmentDistance(pos, from, boss.Position) <= reach then
-						hit[player] = true
-						ctx.DamagePlayer(player, attack.Damage, source)
-					end
+				if attack.Damage > 0 then
+					ctx.DamagePlayer(player, attack.Damage, source)
+				end
+				if attack.Stun then
+					ctx.StunPlayer(player, attack.Stun)
 				end
 			end
+		end,
+		whip_lash = function(boss, attack, _target, ctx, source)
+			local dirs = whipDirections(boss, attack)
+			damageLines(boss.Position, dirs, attack.Range, attack.Width or 3, attack.Damage, ctx, source)
+		end,
+		whip_spear = function(boss, attack, _target, ctx, source)
+			local aim: Vector3 = boss.State.AimDir or Vector3.new(0, 0, 1)
+			damageLines(boss.Position, { aim }, attack.Range, attack.Width or 10, attack.Damage, ctx, source)
 		end,
 	},
 })

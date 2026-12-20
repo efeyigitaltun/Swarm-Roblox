@@ -48,6 +48,7 @@ return WeaponBase.define({
 			Radius = radius * 0.5,
 			Anchor = weapon.Owner,
 		})
+		weapon:Sound(ctx, "Fire")
 		return true
 	end,
 })

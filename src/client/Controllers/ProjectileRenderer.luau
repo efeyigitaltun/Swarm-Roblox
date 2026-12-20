@@ -13,6 +13,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local ProjectileProtocol = require(ReplicatedStorage.Shared.Net.ProjectileProtocol)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local ModelTemplate = require(script.Parent.Parent.Util.ModelTemplate)
+local Sfx = require(script.Parent.Parent.Util.Sfx)
 local TelegraphRenderer = require(script.Parent.Parent.Util.TelegraphRenderer)
 local MobRenderer = require(script.Parent.MobRenderer)
 
@@ -128,8 +129,8 @@ local PLACEHOLDER_BALLS: { [string]: number } = {
 -- Kendi modeli henüz yoksa başka bir modelin büyütülmüş kopyasıyla çizilen mermiler (Kişi 3 modeli gelince
 -- Assets'teki model kullanılır). Crescent modeli ~10 stud genişliğinde.
 local SCALED_FALLBACKS: { [string]: { Base: string, Scale: number } } = {
-	CrescentGreatSlash = { Base = "Crescent", Scale = 2.4 }, -- 24 stud
-	CrescentSlash = { Base = "Crescent", Scale = 1.2 }, -- 12 stud
+	CrescentGreatSlash = { Base = "Crescent", Scale = 3 }, -- 30 stud
+	CrescentSlash = { Base = "Crescent", Scale = 1.5 }, -- 15 stud
 }
 
 local function projectilePlaceholder(name: string): BasePart
@@ -337,6 +338,12 @@ local handlers: ProjectileProtocol.Handlers = {
 	end,
 	Telegraph = function(shape, x, y, z, dirX, dirZ, length, width, duration)
 		TelegraphRenderer.Spawn(simTime, shape, x, y, z, dirX, dirZ, length, width, duration)
+	end,
+	Sound = function(sound, userId)
+		local name = ProjectileProtocol.SoundName(sound)
+		if name then
+			Sfx.PlayWeapon(name, userId == Players.LocalPlayer.UserId)
+		end
 	end,
 }
 

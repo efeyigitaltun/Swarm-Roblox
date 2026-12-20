@@ -40,6 +40,7 @@ local function strike(
 		end
 	end
 
+	weapon:Sound(ctx, "Fire")
 	table.clear(hitUids)
 	local damage = level.Damage -- taban hasar; Damage statı ve krit DealDamage'de
 	local chainRange = level.ChainRange or 10

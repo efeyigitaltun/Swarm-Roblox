@@ -584,6 +584,9 @@ local ctx: Types.Context = {
 	SpawnMob = function(mobId, position)
 		return spawnSummon(mobId, position)
 	end,
+	PlaySound = function(owner, name)
+		ProjectileReplicator.OnSound(name, owner.UserId)
+	end,
 	SpawnTelegraph = function(spec)
 		ProjectileReplicator.OnTelegraph(
 			spec.Shape,

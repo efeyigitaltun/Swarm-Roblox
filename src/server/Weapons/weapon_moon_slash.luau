@@ -42,6 +42,7 @@ return WeaponBase.define({
 			ctx.DealDamage(hits[i], level.Damage, weapon.Source)
 		end
 		ctx.SpawnEffect({ EffectId = "MoonSlash", Position = origin, Radius = radius, Anchor = weapon.Owner })
+		weapon:Sound(ctx, "Fire")
 		return true
 	end,
 })

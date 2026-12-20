@@ -212,6 +212,9 @@ export type BossAttack = {
 	ProjectileRadius: number?, -- mermi saldırılarında tek merminin yarıçapı (stud; vuruş genişliği)
 	Stun: number?, -- vurulan oyuncu bu kadar sn hareket edemez (sersemletme)
 	Recovery: number?, -- saldırı bitince boss bu kadar sn yeni saldırı başlatmaz (kovalamaya devam eder)
+	-- Bu saldırı bitince davranış State.FollowUpTarget'a bir oyuncu yazdıysa o oyuncuya hemen bu saldırı
+	-- (bekleme süresine bakılmaz; ör. Demon Lord dikenden sersemleyene atılır). Fazın listesinde olması gerekmez.
+	FollowUp: string?,
 }
 
 export type BossPhase = {
@@ -220,7 +223,7 @@ export type BossPhase = {
 	CooldownMultiplier: number?, -- bu fazda saldırı bekleme süreleri çarpanı (yoksa 1); uyarı süresi değişmez
 	EnterInvulnerable: number?, -- faza girerken bu kadar sn hasar almaz (boss çubuğunda gösterilir)
 	EnterHealTo: number?, -- faza girerken dokunulmazlık boyunca can kademeli bu orana dolar (0.75 = max canın %75'i)
-	EnterAttack: string?, -- faza girerken bir kez, beklemeden yapılan saldırı (ör. faz geçişi karşı saldırısı)
+	EnterAttack: string?, -- faza girerken bir kez, beklemeden yapılan saldırı (ör. faz geçişi karşı saldırısı); ilk fazda doğuşta
 	RegenMultiplier: number?, -- bu fazda can yenileme çarpanı (BossConfig.Regen varsa; yoksa 1)
 	Attacks: { string }, -- bu fazda kullanılan BossAttack ID'leri
 }
@@ -437,6 +440,12 @@ export type SoundSettings = {
 	HurtVoices: { [string]: { string } },
 	HurtVoiceWords: { [string]: { string } }, -- HurtVoices anahtarı -> karakter parçasının adındaki kelimeler
 	HurtMinInterval: number, -- sn
+	WeaponVolume: number, -- tüm silah seslerinin çarpanı (0..1)
+	TeammateVolume: number, -- takım arkadaşının silah seslerinin çarpanı (0..1)
+	MaxWeaponSounds: number, -- aynı anda çalan en fazla silah sesi
+	WeaponSoundGap: { [string]: number }, -- silah ID'si -> aynı anın en kısa tekrar aralığı (sn)
+	WeaponSounds: { [string]: { [string]: { string } } }, -- silah ID'si -> an -> sırayla çalan sesler
+	ChargeLead: number, -- sn; Charge sesi atıştan bu kadar önce
 }
 
 -- Mobların üstünde uçan hasar sayıları (Config/DamageNumbers). Sadece görsel; denge değil.
@@ -775,6 +784,7 @@ export type ShopProduct = {
 	Requires: string?,
 	PaidRandom: boolean?,
 	BlockedByPass: string?,
+	IconAssetId: string?, -- mağaza kartındaki ikon; yoksa sandık veren üründe sandığın ikonu ("rbxassetid://0" = gizli)
 }
 export type ShopGamePass = {
 	Key: string,
@@ -784,6 +794,7 @@ export type ShopGamePass = {
 	GoldBonus: number?,
 	SoulSlots: number?,
 	AutoRoll: boolean?,
+	IconAssetId: string?, -- mağaza kartındaki ikon ("rbxassetid://0" = gizli)
 }
 export type ShopSettings = {
 	ReviveProduct: string, -- run'da ölüp taşı olmayana açılan ürün (Grant.ReviveStones vermeli)
@@ -1041,6 +1052,8 @@ export type Context = {
 	SpawnEffect: (spec: EffectSpec) -> (),
 	-- Boss saldırısı uyarısı (yerde, Duration boyunca dolan şekil). Hasar vermez.
 	SpawnTelegraph: (spec: TelegraphSpec) -> (),
+	-- Silah sesi (Config.Sounds.Sounds adı): herkese gider, istemci sahibine göre yüksekliği seçer. Sadece ses.
+	PlaySound: (owner: Player, name: string) -> (),
 	-- Boss'un mob çağırması: konumda (harita alanına kırpılır) dalga dışı bir mob doğurur. Havuz doluysa false.
 	SpawnMob: (mobId: string, position: Vector3) -> boolean,
 	-- Mobun oyuncuya attığı mermi (sunucuda simüle edilir, istemciye sadece görsel gider).

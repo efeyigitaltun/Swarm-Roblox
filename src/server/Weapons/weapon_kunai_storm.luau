@@ -37,6 +37,7 @@ return WeaponBase.define({
 				BossHitLimit = level.BossHitLimit,
 				VolleyHits = volleyHits,
 			}, weapon.Source)
+			weapon:Sound(ctx, "Fire")
 		end
 
 		local focus = 0

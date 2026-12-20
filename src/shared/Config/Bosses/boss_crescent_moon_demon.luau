@@ -2,9 +2,10 @@
 -- İkinci ara boss: The Demon of the Crescent Moon (kılıççı). Sadece Hard ve Insane'de 4:30'da gelir
 -- (Config/Waves). Saldırı şeması Ekin'in, değerler Ekin'in onayıyla. İki faz:
 -- 1. faz: hilal kesik, ay dansı (3 hızlı darbe + geniş kesik), delici atılma, ay düşüşü (rastgele oyuncuya iner).
--- 2. faz (%50): hız x1.25, bekleme x0.8. Delici atılmanın yerini 3'lü takip atılması, ay düşüşünün yerini
+-- 2. faz (%50): hız x1.25, bekleme x0.8 (x0.85 ile 0.68). Delici atılmanın yerini 3'lü takip atılması, ay düşüşünün yerini
 -- gecikmeli infaz kesiği alır; hilal yağmuru ve dönen kılıç eklenir.
--- İki fazda da: büyük yarım ay kesik (great_slash) ve 8 yatay hilallik kesik barajı (slash_barrage).
+-- İki fazda da: büyük yarım ay kesik (great_slash), 8 yatay hilallik kesik barajı (slash_barrage) ve 180°'lik
+-- geniş kılıç savuruşu (half_moon_sweep). Ekin: bekleme x0.85, alanlar x1.25, atılmalar x1.7, hız x1.2.
 -- Hasar ve bekleme ayrıca zorluk çarpanlarıyla (Config/Difficulty: Hard x1.2, Insane x1.4).
 local Types = require(script.Parent.Parent.Parent.Types)
 
@@ -14,7 +15,7 @@ local config: Types.BossConfig = {
 	ModelName = "CrescentMoonDemon",
 	Kind = "MidBoss",
 	MaxHealth = 7000,
-	MoveSpeed = 10,
+	MoveSpeed = 12, -- Ekin: x1.2 (10 -> 12)
 	ContactDamage = 20,
 	HitboxRadius = 4.5,
 	XpDrop = 100,
@@ -30,7 +31,7 @@ local config: Types.BossConfig = {
 		MaxPerPhase = 0.12,
 	},
 	Attacks = {
-		-- Crescent Slash: hedefe doğru 10 stud genişliğinde hilal, 45 stud uçar. Range = kullanma mesafesi.
+		-- Crescent Slash: hedefe doğru 12,5 stud genişliğinde hilal, 45 stud uçar. Range = kullanma mesafesi.
 		{
 			Id = "crescent_slash",
 			Cooldown = 4,
@@ -38,7 +39,7 @@ local config: Types.BossConfig = {
 			Range = 35,
 			Telegraph = 0.8,
 			Shape = "Line",
-			Width = 10,
+			Width = 12.5, -- Ekin: alan x1.25
 			ProjectileSpeed = 50,
 			ProjectileRange = 45,
 		},
@@ -47,7 +48,7 @@ local config: Types.BossConfig = {
 			Id = "moon_dance",
 			Cooldown = 5.5,
 			Damage = 12, -- ilk 3 darbe, vuruş başına
-			Range = 12,
+			Range = 15, -- Ekin: alan x1.25
 			Telegraph = 0.7,
 			Shape = "Cone",
 			Angle = 90,
@@ -55,20 +56,20 @@ local config: Types.BossConfig = {
 			HitInterval = 0.3,
 			FinalDamage = 24,
 			FinalAngle = 180,
-			FinalRange = 18,
+			FinalRange = 22.5, -- Ekin: alan x1.25
 		},
-		-- Piercing Moon: hedefe doğru 35 stud ani atılma.
+		-- Piercing Moon: hedefe doğru 59,5 stud ani atılma.
 		{
 			Id = "piercing_moon",
 			Cooldown = 5,
 			Damage = 30,
-			Range = 35,
+			Range = 59.5, -- Ekin: atılma mesafesi x1.7
 			Telegraph = 0.8,
 			Shape = "Line",
 			Width = 5,
 			DashSpeed = 70,
 		},
-		-- Moonfall: rastgele bir oyuncunun yerine sıçrar, 12 stud alana dikey vuruş.
+		-- Moonfall: rastgele bir oyuncunun yerine sıçrar, 15 stud alana dikey vuruş.
 		{
 			Id = "moonfall",
 			Cooldown = 9,
@@ -76,7 +77,7 @@ local config: Types.BossConfig = {
 			Range = 60,
 			Telegraph = 1.6,
 			Shape = "Circle",
-			Width = 12, -- iniş halkasının yarıçapı
+			Width = 15, -- iniş halkasının yarıçapı (Ekin: alan x1.25)
 			LeapTime = 0.6,
 			TargetRandom = true,
 		},
@@ -91,20 +92,21 @@ local config: Types.BossConfig = {
 			Count = 16,
 			ProjectileSpeed = 40,
 			ProjectileRange = 50,
+			ProjectileRadius = 2.5, -- Ekin: alan x1.25 (2 -> 2.5)
 		},
-		-- Moon Wheel: dönerek kovalar (oyuncudan yavaş), 3 sn boyunca 0,5 sn'de bir 9 stud alana vurur.
+		-- Moon Wheel: dönerek kovalar (oyuncudan yavaş), 3 sn boyunca 0,5 sn'de bir 11 stud alana vurur.
 		{
 			Id = "moon_wheel",
 			Cooldown = 10,
 			Damage = 9, -- vuruş başına
-			Range = 9, -- alan yarıçapı (ve kullanma mesafesi)
+			Range = 11, -- alan yarıçapı (ve kullanma mesafesi; Ekin: 9 -> 11)
 			Telegraph = 0.9,
 			Shape = "Circle",
 			Hits = 6,
 			HitInterval = 0.5,
 			MoveMultiplier = 1,
 		},
-		-- Lunar Execution: her oyuncunun durduğu yere 40 x 14 stud gecikmeli kesik.
+		-- Lunar Execution: her oyuncunun durduğu yere 40 x 17,5 stud gecikmeli kesik.
 		{
 			Id = "lunar_execution",
 			Cooldown = 10,
@@ -112,7 +114,7 @@ local config: Types.BossConfig = {
 			Range = 60,
 			Telegraph = 1.8,
 			Shape = "Line",
-			Width = 14,
+			Width = 17.5, -- Ekin: alan x1.25
 			ProjectileRange = 40, -- kesiğin boyu
 		},
 		-- Moon Pursuit: art arda 3 atılma, her birinde yeniden nişan.
@@ -120,7 +122,7 @@ local config: Types.BossConfig = {
 			Id = "moon_pursuit",
 			Cooldown = 8,
 			Damage = 22, -- atılma başına
-			Range = 30,
+			Range = 51, -- Ekin: atılma mesafesi x1.7
 			Telegraph = 0.8,
 			Shape = "Line",
 			Width = 6,
@@ -137,7 +139,7 @@ local config: Types.BossConfig = {
 			Range = 35,
 			Telegraph = 1.2,
 			Shape = "Line",
-			Width = 24, -- kesiğin genişliği (vuruş yarıçapı 12)
+			Width = 30, -- kesiğin genişliği (vuruş yarıçapı 15; Ekin: 24 -> 30)
 			ProjectileSpeed = 45,
 			ProjectileRange = 55,
 		},
@@ -156,7 +158,18 @@ local config: Types.BossConfig = {
 			Persist = true,
 			ProjectileSpeed = 55,
 			ProjectileRange = 50,
-			ProjectileRadius = 6, -- hilal 12 stud genişliğinde
+			ProjectileRadius = 7.5, -- hilal 15 stud genişliğinde (Ekin: 12 -> 15)
+		},
+		-- Half Moon Sweep: boss durur, önündeki 180°'lik yarım daireye uyarı; sonra tek, geniş yatay kılıç
+		-- savuruşu (mermi değil, anında vurur).
+		{
+			Id = "half_moon_sweep",
+			Cooldown = 8,
+			Damage = 35,
+			Range = 24, -- yarım dairenin yarıçapı (ve kullanma mesafesi)
+			Telegraph = 1.0,
+			Shape = "Cone",
+			Angle = 180,
 		},
 	},
 	-- Seçim: hazır ve menzildeki saldırılardan en uzun süredir bekleyen (BossRunner); eşitlikte bu liste sırası.
@@ -164,12 +177,21 @@ local config: Types.BossConfig = {
 		{
 			HealthPercent = 1,
 			MoveSpeedMultiplier = 1,
-			Attacks = { "crescent_slash", "moon_dance", "piercing_moon", "moonfall", "great_slash", "slash_barrage" },
+			CooldownMultiplier = 0.85, -- Ekin: skiller daha sık
+			Attacks = {
+				"crescent_slash",
+				"moon_dance",
+				"piercing_moon",
+				"moonfall",
+				"great_slash",
+				"slash_barrage",
+				"half_moon_sweep",
+			},
 		},
 		{
 			HealthPercent = 0.5,
 			MoveSpeedMultiplier = 1.25,
-			CooldownMultiplier = 0.8,
+			CooldownMultiplier = 0.68, -- 0.8 x 0.85 (Ekin: skiller daha sık)
 			Attacks = {
 				"crescent_slash",
 				"moon_dance",
@@ -179,6 +201,7 @@ local config: Types.BossConfig = {
 				"moon_wheel",
 				"great_slash",
 				"slash_barrage",
+				"half_moon_sweep",
 			},
 		},
 	},

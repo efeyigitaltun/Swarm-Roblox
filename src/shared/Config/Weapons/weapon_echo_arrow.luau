@@ -2,7 +2,7 @@
 -- Quincy Arrow evrimi Echo Arrow (Epic, Ekin): Quincy Arrow gibi en yüksek canlı düşmana (boss önce) tek ok;
 -- ok sadece hedefine vurur. İsabetten Delay sn sonra aynı hedefe VolleyDamage kadar yankı vuruşu iner
 -- (hasarın yarısı; hedef o arada öldüyse boşa gider).
--- Evrim tek seviyedir (IsEvolution = true, MaxLevel = 1). Denge: tek hedef DPS ~250 (Quincy Sv5 ~130-139).
+-- Evrim tek seviyedir (IsEvolution = true, MaxLevel = 1). Denge: tek hedef DPS ~250, vuruş başına ~705 (Quincy Sv5 ~143).
 local Types = require(script.Parent.Parent.Parent.Types)
 
 local config: Types.WeaponConfig = {
@@ -17,13 +17,13 @@ local config: Types.WeaponConfig = {
 	MaxLevel = 1,
 	Levels = {
 		{
-			Damage = 330,
-			Cooldown = 1.8,
+			Damage = 470, -- Ekin: yavaş ama sert (330 -> 470)
+			Cooldown = 2.8, -- 1.8 -> 2.8
 			Projectiles = 1,
 			Range = 65,
 			Pierce = 1,
 			ProjectileSpeed = 160,
-			VolleyDamage = 165, -- yankı vuruşu
+			VolleyDamage = 235, -- yankı vuruşu (165 -> 235)
 			Delay = 0.6, -- isabetten yankıya (sn)
 		},
 	},
