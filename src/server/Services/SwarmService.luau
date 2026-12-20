@@ -141,6 +141,7 @@ local bossCallbacks: { (bossId: string) -> () } = {}
 local director: WaveDirector.WaveDirector? = nil
 local wavesStopped = false -- ana boss geldi (MainBossStopsWaves): yeni dalga mobu doğmaz
 local midBossSlowUntil = 0 -- run saati: bu ana kadar dalga doğuş hızı yavaş (MidBossSpawnSlowdown)
+local lastBossDeath = -math.huge -- run saati: son boss ölümü (MinBossGap)
 local waveOf: { [Types.Mob]: number } = {}
 local runTime = 0
 -- Dalga saati: dalga tablosunun zamanları buna göre (tablo başında 0). waveSpeed ile hızlanır
@@ -232,7 +233,7 @@ end
 -- Haritanın mob alanı (MapService / Config/Maps MobArea): moblar dışında doğmaz, dışına çıkamaz.
 local hasArea = false
 local areaMinX, areaMaxX, areaMinZ, areaMaxZ = 0, 0, 0, 0
-local RING_TRIES = 8
+local RING_TRIES = 16
 
 local function inArea(x: number, z: number): boolean
 	return not hasArea or (x >= areaMinX and x <= areaMaxX and z >= areaMinZ and z <= areaMaxZ)
@@ -250,18 +251,57 @@ local function confine(position: Vector3): Vector3
 	)
 end
 
+-- Noktanın (XZ) en yakın canlı oyuncuya uzaklığı; tablo yaratmaz.
+local function nearestPlayerDistance(x: number, z: number): number
+	local best = math.huge
+	for _, player in runPlayers do
+		local pos = playerPositions[player]
+		if pos then
+			local dx, dz = pos.X - x, pos.Z - z
+			local d = math.sqrt(dx * dx + dz * dz)
+			if d < best then
+				best = d
+			end
+		end
+	end
+	return best
+end
+
+-- Doğuş güvenli mesafesi: hiçbir oyuncunun bu kadar yakınında mob doğmaz (co-op'ta herkese bakılır).
+local SAFE_DISTANCE = SETTINGS.SpawnSafeDistance
+
 local function ringPosition(center: Vector3): Vector3
-	local x, z = center.X, center.Z
+	-- Alanın içinde, tüm oyunculardan güvenli uzaklıkta bir halka noktası ara. Bulunamazsa (oyuncu köşede,
+	-- takım dağınık) denenenler içinde oyunculara en uzak olanı al: alana kırpılmış nokta oyuncunun
+	-- dibine düşmesin.
+	local bestX, bestZ, bestDistance = center.X, center.Z, -1
 	for _ = 1, RING_TRIES do
 		local angle = random:NextNumber() * math.pi * 2
 		local radius = random:NextNumber(SETTINGS.SpawnRadiusMin, SETTINGS.SpawnRadiusMax)
-		x, z = center.X + math.cos(angle) * radius, center.Z + math.sin(angle) * radius
-		if inArea(x, z) then
-			break
+		local x, z = center.X + math.cos(angle) * radius, center.Z + math.sin(angle) * radius
+		if hasArea then
+			x, z = math.clamp(x, areaMinX, areaMaxX), math.clamp(z, areaMinZ, areaMaxZ)
+		end
+		local d = nearestPlayerDistance(x, z)
+		if d >= SAFE_DISTANCE then
+			return Vector3.new(x, center.Y, z)
+		end
+		if d > bestDistance then
+			bestX, bestZ, bestDistance = x, z, d
 		end
 	end
-	-- Alanın içinde halkadan yer bulunamadı (oyuncu köşede): son denemeyi alana kırp.
-	return confine(Vector3.new(x, center.Y, z))
+	if bestDistance < SAFE_DISTANCE and hasArea then
+		-- Halka işe yaramadı: alanın dört köşesinden oyunculara en uzak olanı dene.
+		for corner = 1, 4 do
+			local x = if corner <= 2 then areaMinX else areaMaxX
+			local z = if corner % 2 == 1 then areaMinZ else areaMaxZ
+			local d = nearestPlayerDistance(x, z)
+			if d > bestDistance then
+				bestX, bestZ, bestDistance = x, z, d
+			end
+		end
+	end
+	return Vector3.new(bestX, center.Y, bestZ)
 end
 
 -- Haritanın mob doğma noktaları (Config/Maps; MapService run başında okur). Boşsa halka kullanılır.
@@ -276,7 +316,8 @@ local function distanceXZ(a: Vector3, b: Vector3): number
 	return math.sqrt(dx * dx + dz * dz)
 end
 
--- Oyuncunun (center) uzağında ama çok uzağında olmayan bir doğma noktası; tablo yaratmaz.
+-- Oyuncunun (center) uzağında ama çok uzağında olmayan, hiçbir oyuncunun dibinde olmayan bir doğma
+-- noktası; tablo yaratmaz.
 local function spawnPoint(center: Vector3): Vector3
 	local count = #mobSpawns
 	if count == 0 then
@@ -285,7 +326,11 @@ local function spawnPoint(center: Vector3): Vector3
 	for _ = 1, SPAWN_TRIES do
 		local point = mobSpawns[random:NextInteger(1, count)]
 		local d = distanceXZ(point, center)
-		if d >= SETTINGS.SpawnRadiusMin and d <= SPAWN_MAX then
+		if
+			d >= SETTINGS.SpawnRadiusMin
+			and d <= SPAWN_MAX
+			and nearestPlayerDistance(point.X, point.Z) >= SAFE_DISTANCE + SPAWN_JITTER
+		then
 			return point
 				+ Vector3.new(
 					random:NextNumber(-SPAWN_JITTER, SPAWN_JITTER),
@@ -294,17 +339,18 @@ local function spawnPoint(center: Vector3): Vector3
 				)
 		end
 	end
-	-- Rastgele denemeler tutmadı: oyuncuya en uzak olmayan, yeterince uzak nokta (yoksa en uzak).
+	-- Rastgele denemeler tutmadı: güvenli noktalardan oyuncuya en yakını (yoksa oyunculara en uzak nokta).
 	local best, bestDistance = mobSpawns[1], math.huge
 	local far, farDistance = mobSpawns[1], -1
 	for i = 1, count do
 		local point = mobSpawns[i]
+		local safe = nearestPlayerDistance(point.X, point.Z)
 		local d = distanceXZ(point, center)
-		if d >= SETTINGS.SpawnRadiusMin and d < bestDistance then
+		if d >= SETTINGS.SpawnRadiusMin and safe >= SAFE_DISTANCE and d < bestDistance then
 			best, bestDistance = point, d
 		end
-		if d > farDistance then
-			far, farDistance = point, d
+		if safe > farDistance then
+			far, farDistance = point, safe
 		end
 	end
 	return if bestDistance < math.huge then best else far
@@ -337,6 +383,7 @@ local function killMob(mob: Types.Mob, source: Types.DamageSource)
 	local bossIndex = table.find(activeBosses, mob)
 	if bossIndex then
 		table.remove(activeBosses, bossIndex)
+		lastBossDeath = runTime
 	end
 	removeMob(mob)
 end
@@ -368,8 +415,18 @@ local spawnSummon: (mobId: string, position: Vector3) -> boolean
 local reflectDamage: (mob: Types.Mob, baseDamage: number, source: Types.DamageSource) -> number
 
 local ctx: Types.Context = {
+	-- Silahlar önce menzildeki bossu hedefler (Ekin), boss yoksa en yakın mob.
 	FindNearestMob = function(position, range)
-		return grid:FindNearest(position, range)
+		local best: Types.Mob? = nil
+		local bestDistance = range
+		for _, boss in activeBosses do
+			local distance = (boss.Position - position).Magnitude
+			if boss.Alive and not boss.State.Invulnerable and distance <= bestDistance then
+				best = boss
+				bestDistance = distance
+			end
+		end
+		return best or grid:FindNearest(position, range)
 	end,
 	FindMobsInRadius = function(position, radius, out)
 		return grid:QueryRadius(position, radius, out)
@@ -478,13 +535,14 @@ local ctx: Types.Context = {
 	end,
 	SpawnProjectile = function(spec, source)
 		-- Bounces statı: oyuncu mermilerine ek sekme (silahın kendi sekmesine eklenir).
+		-- Area statı (Expanse kartı): oyuncu mermilerinin vuruş yarıçapı da büyür (Ekin). Görsel boyu değişmez.
 		local owner = source.Owner
 		if owner then
-			local extra = math.floor(getStats(owner).Bounces or 0)
+			local ownerStats = getStats(owner)
+			spec.HitRadius *= 1 + (ownerStats.Area or 0)
+			local extra = math.floor(ownerStats.Bounces or 0)
 			if extra > 0 then
 				spec.Bounces = (spec.Bounces or 0) + extra
-				spec.ExtraBounces = extra
-				spec.ExtraBounceMultiplier = Config.StatRules.BounceDamageMultiplier
 				if (spec.BounceRange or 0) <= 0 then
 					spec.BounceRange = Config.StatRules.BounceRange
 				end
@@ -590,7 +648,12 @@ local function mobSpawnPosition(config: Types.MobConfig, anchorPos: Vector3): Ve
 		return spawnPosition(anchorPos)
 	end
 	local pack = packs[config.Id]
-	if pack == nil or pack.Left <= 0 then
+	-- Sürünün noktası bu arada bir oyuncunun dibine düştüyse yeni nokta seç.
+	if
+		pack == nil
+		or pack.Left <= 0
+		or nearestPlayerDistance(pack.Center.X, pack.Center.Z) < SAFE_DISTANCE + PACK_JITTER
+	then
 		pack = { Center = spawnPosition(anchorPos), Left = size }
 		packs[config.Id] = pack
 	end
@@ -617,6 +680,8 @@ local function spawnFromWave(mobId: string, waveIndex: number): boolean
 		return false
 	end
 	waveOf[mob] = waveIndex
+	-- Doğar doğmaz temas hasarı yok: oyuncu yeni mobu görüp kaçabilsin.
+	mob.NextContactTime = runTime + SETTINGS.SpawnContactGrace
 	MobReplicator.OnSpawn(mob)
 	return true
 end
@@ -644,8 +709,8 @@ local function spawnBoss(bossId: string): boolean
 	if #runPlayers == 0 then
 		return false
 	end
-	if #activeBosses > 0 then
-		return false -- bir boss ölmeden sıradaki gelmez (Ekin); WaveDirector sonraki tick'lerde tekrar dener
+	if #activeBosses > 0 or runTime < lastBossDeath + SETTINGS.MinBossGap then
+		return false -- bir boss ölmeden ve ölümünden MinBossGap sn geçmeden sıradaki gelmez (Ekin)
 	end
 	if pool:IsFull() then
 		local active = pool.Active
@@ -658,7 +723,9 @@ local function spawnBoss(bossId: string): boolean
 	end
 	local anchor = runPlayers[random:NextInteger(1, #runPlayers)]
 	local config = BOSSES[bossId]
-	local health = config.MaxHealth * SCALING.BossHealth[playerCount()] * difficultyBossHealth * endlessHealth
+	local override = config.DifficultyOverrides and config.DifficultyOverrides[difficultyId]
+	local baseHealth = config.MaxHealth * (override and override.HealthMultiplier or 1)
+	local health = baseHealth * SCALING.BossHealth[playerCount()] * difficultyBossHealth * endlessHealth
 	local boss = pool:Spawn(bossId, bossSpawn or spawnPosition(playerPositions[anchor]), health, runTime)
 	if boss == nil then
 		return false
@@ -826,6 +893,10 @@ end
 -- Mermiler ve silahlar -------------------------------------------------------------------
 local function onProjectileHit(p: ProjectileSystem.Projectile, mob: Types.Mob)
 	ctx.DealDamage(mob, p.Damage, p.Source)
+	local onHit = p.OnHit
+	if onHit then
+		onHit(mob)
+	end
 end
 
 local function onProjectileEarlyEnd(p: ProjectileSystem.Projectile)
@@ -932,7 +1003,13 @@ end
 
 local function tick(dt: number)
 	runTime += dt
-	waveTime += dt * waveSpeed
+	-- Sıradaki boss gelemiyorsa dalga saati bossun BossWaveHold sn öncesinde bekler (Config.Swarm).
+	local upcoming = director and director.Bosses[director.NextBoss]
+	-- Saat, MinBossGap bitmeden BossWaveHold sn önce yürümeye başlar: boss tam MinBossGap'te gelir.
+	local bossBlocked = #activeBosses > 0 or runTime < lastBossDeath + SETTINGS.MinBossGap - SETTINGS.BossWaveHold
+	if not (upcoming and bossBlocked and waveTime >= upcoming.Time - SETTINGS.BossWaveHold) then
+		waveTime += dt * waveSpeed
+	end
 	local shownTime = math.floor(runTime)
 	if shownTime ~= shownRunTime then
 		shownRunTime = shownTime
@@ -946,7 +1023,7 @@ local function tick(dt: number)
 	local activeDirector = director
 	if activeDirector and not wavesStopped then
 		local n = playerCount()
-		-- Ara boss canlıyken de yavaş (Ekin: boss dövüşünde oyuncu moblarla uğraşmasın), en az Duration sn.
+		-- Ara boss canlıyken de yavaş (Ekin: boss dövüşünde oyuncu moblarla uğraşmasın); doğduktan sonra en az Duration sn.
 		local slowed = runTime < midBossSlowUntil
 		if not slowed then
 			for _, boss in activeBosses do
@@ -1072,6 +1149,7 @@ function SwarmService.StartRun(self: typeof(SwarmService), waveSetId: string?)
 	director = WaveDirector.new(waveSetId or SETTINGS.DefaultWaveSet, nil, difficultyId)
 	waveTime = 0
 	waveSpeed = 1
+	lastBossDeath = -math.huge
 	endlessHealth, endlessDamage, endlessRate = 1, 1, 1
 	xpScale = 1
 	wavesStopped = false

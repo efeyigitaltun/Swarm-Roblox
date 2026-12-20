@@ -14,6 +14,7 @@ local ProjectileProtocol = require(ReplicatedStorage.Shared.Net.ProjectileProtoc
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local ModelTemplate = require(script.Parent.Parent.Util.ModelTemplate)
 local TelegraphRenderer = require(script.Parent.Parent.Util.TelegraphRenderer)
+local MobRenderer = require(script.Parent.MobRenderer)
 
 type Pool = {
 	Free: { BasePart },
@@ -124,6 +125,13 @@ local PLACEHOLDER_BALLS: { [string]: number } = {
 	BossFist = 4, -- Upper Moon yumruğu: çap = 2 x ProjectileRadius (Config)
 }
 
+-- Kendi modeli henüz yoksa başka bir modelin büyütülmüş kopyasıyla çizilen mermiler (Kişi 3 modeli gelince
+-- Assets'teki model kullanılır). Crescent modeli ~10 stud genişliğinde.
+local SCALED_FALLBACKS: { [string]: { Base: string, Scale: number } } = {
+	CrescentGreatSlash = { Base = "Crescent", Scale = 2.4 }, -- 24 stud
+	CrescentSlash = { Base = "Crescent", Scale = 1.2 }, -- 12 stud
+}
+
 local function projectilePlaceholder(name: string): BasePart
 	local part = Instance.new("Part")
 	part.Name = "Root"
@@ -162,6 +170,14 @@ local function buildPool(
 	makePlaceholder: (string) -> BasePart
 ): Pool
 	local model, _, offset = ModelTemplate.FromAssets(category, name, "ProjectileRenderer")
+	local fallback = SCALED_FALLBACKS[name]
+	if model == nil and fallback and category == "Projectiles" then
+		local base, baseRoot = ModelTemplate.FromAssets(category, fallback.Base, "ProjectileRenderer")
+		if base and base:IsA("Model") and baseRoot then
+			base:ScaleTo(base:GetScale() * fallback.Scale)
+			model, offset = base, base:GetPivot():ToObjectSpace(baseRoot.CFrame)
+		end
+	end
 	local template: Instance = model or makePlaceholder(name)
 	local pool: Pool = { Free = {}, FreeCount = 0, Offset = offset, Placeholder = model == nil }
 	local sub = Instance.new("Folder")
@@ -254,9 +270,14 @@ local function spawnEffect(
 	effects[effectCount] = rec
 end
 
+local CANNON_BALL = table.find(Config.Visuals.Projectiles, "CannonBall")
+
 local handlers: ProjectileProtocol.Handlers = {
 	Spawn = function(id, visual, x, y, z, dirX, dirZ, speed, range)
 		stats.Spawned += 1
+		if visual == CANNON_BALL then
+			MobRenderer:OnEnemyShot(x, z) -- topu atan mobun Attack animasyonu
+		end
 		local pool = shotPools[visual] or shotPools[0]
 		local root = take(pool)
 		if root == nil then

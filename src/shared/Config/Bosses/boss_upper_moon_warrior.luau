@@ -20,6 +20,15 @@ local config: Types.BossConfig = {
 	XpDrop = 60,
 	GoldDrop = 30,
 	ChestDrops = 2,
+	-- Can yenileme (Ekin: Upper Moon < Crescent < Demon Lord). Kurallar Demon Lord ile aynı (BossRunner).
+	Regen = {
+		Rate = 0.001, -- saniyede canın %0.1'i
+		FastMultiplier = 2,
+		Window = 3,
+		ThresholdPerPlayer = 100,
+		PauseTime = 5,
+		MaxPerPhase = 0.1,
+	},
 	Attacks = {
 		{ Id = "shockwave", Cooldown = 6, Damage = 25, Range = 16, Telegraph = 1.0, Shape = "Circle" },
 		{
@@ -55,7 +64,7 @@ local config: Types.BossConfig = {
 			Angle = 50, -- mermiler kilitli yöndeki bu koninin içine rastgele dağılır
 			Hits = 12,
 			HitInterval = 0.2, -- motor 15 Hz: 0,15 zaten 0,2'ye yuvarlanıyordu; uyarı konisi süreyle eşleşsin
-			Count = 2, -- yumruk başına mermi
+			Count = 3, -- yumruk başına mermi (Ekin: baraj daha sık; 2 -> 3)
 			Persist = true, -- tek koni uyarısı, yumruk başına ayrı uyarı yok
 			ProjectileSpeed = 60,
 			ProjectileRange = 60,

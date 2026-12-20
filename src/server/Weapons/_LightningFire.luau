@@ -2,11 +2,13 @@
 -- Thunderbolt ve evrimi Storm Cloud'un ortak yıldırımı ("_" ile başladığı için Content bunu silah saymaz).
 -- Oyuncunun çevresinde (Range) rastgele bir moba yıldırım düşer, sonra her atlamada ChainRange içindeki
 -- en yakın vurulmamış moba zincirlenir (en fazla Chains atlama). Her atlamada hasar
--- ChainDamageMultiplier ile çarpılır. Aynı yıldırım bir mobu iki kez vurmaz.
+-- seken silahların ortak kuralıyla: 1. atlama %70, sonrakiler %50 (StatRules.Bounce*). Aynı yıldırım bir mobu
+-- iki kez vurmaz.
 -- Mermi yok, vuruş anlıktır; istemciye her vuruş noktası için "Lightning" efekti gider.
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local WeaponBase = require(ServerScriptService.Server.Core.WeaponBase)
+local Config = require(game:GetService("ReplicatedStorage").Shared.Config)
 local Types = require(game:GetService("ReplicatedStorage").Shared.Types)
 
 local STRIKE_EFFECT_RADIUS = 3 -- görsel boyut (denge değeri değil)
@@ -41,7 +43,9 @@ local function strike(
 	table.clear(hitUids)
 	local damage = level.Damage -- taban hasar; Damage statı ve krit DealDamage'de
 	local chainRange = level.ChainRange or 10
-	local multiplier = math.clamp(level.ChainDamageMultiplier or 1, 0, 1)
+	local baseDamage = damage
+	local chainIndex = 0
+	local rules = Config.StatRules
 	local jumps = level.Chains or 0
 	while true do
 		-- Mob ölünce havuza döner; konumu hasardan önce alınır.
@@ -71,7 +75,8 @@ local function strike(
 		end
 		mob = best
 		jumps -= 1
-		damage *= multiplier
+		chainIndex += 1
+		damage = baseDamage * (if chainIndex == 1 then rules.BounceFirstMultiplier else rules.BounceRestMultiplier)
 	end
 	return true
 end

@@ -16,7 +16,7 @@ local config: Types.WeaponConfig = {
 	IsEvolution = true,
 	MaxLevel = 1,
 	Levels = {
-		{ Damage = 15, Cooldown = 3, Projectiles = 1, Range = 35, Width = 40, Knockback = 15, ProjectileSpeed = 30 },
+		{ Damage = 18.9, Cooldown = 3, Projectiles = 1, Range = 35, Width = 40, Knockback = 15, ProjectileSpeed = 30 },
 	},
 }
 

@@ -13,6 +13,7 @@ local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local Text = require(ReplicatedStorage.Shared.Localization.Text)
 local Types = require(ReplicatedStorage.Shared.Types)
 local LobbyZones = require(script.Parent.Parent.Util.LobbyZones)
+local Sfx = require(script.Parent.Parent.Util.Sfx)
 local UiBuild = require(script.Parent.Parent.Util.UiBuild)
 
 local make, label, button = UiBuild.make, UiBuild.label, UiBuild.button
@@ -227,16 +228,35 @@ local function render()
 	updateReset()
 end
 
+-- Az önce bir ödül alındı mı (giriş ödülü ya da görev).
+local function claimedNow(old: State, new: State): boolean
+	if new.LoginClaimed and not old.LoginClaimed then
+		return true
+	end
+	for index, quest in new.Quests do
+		local before = old.Quests[index]
+		if quest.Claimed and before and before.Id == quest.Id and not before.Claimed then
+			return true
+		end
+	end
+	return false
+end
+
 local function onState(payload: any)
 	if type(payload) ~= "table" or type(payload.Quests) ~= "table" or type(payload.Streak) ~= "number" then
 		return
 	end
-	state = {
+	local old = state
+	local new: State = {
 		LoginClaimed = payload.LoginClaimed == true,
 		Streak = payload.Streak,
 		Quests = payload.Quests,
 		ResetAt = tonumber(payload.ResetAt) or 0,
 	}
+	if old and claimedNow(old, new) then
+		Sfx.Play("DailyReward")
+	end
+	state = new
 	render()
 end
 

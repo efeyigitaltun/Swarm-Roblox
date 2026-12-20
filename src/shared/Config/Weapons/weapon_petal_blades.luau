@@ -3,6 +3,7 @@
 -- yarıçap, OrbitSpeed tur/sn). Yaprağın Area alanına giren mob Damage alır; aynı mob HitInterval sn'de bir vurulur.
 -- Cooldown sadece güncelleme aralığıdır; saldırı hızı statı dönüşü hızlandırır.
 -- Denge hedefi: Sv5 sürü DPS ~200 (Area 2 ile ölçüldü: 200).
+-- Ekin: Petal Blades ve Blossom Ring hasarı +%15.
 local Types = require(script.Parent.Parent.Parent.Types)
 
 local config: Types.WeaponConfig = {
@@ -17,54 +18,59 @@ local config: Types.WeaponConfig = {
 	-- Range bu silahta kullanılmaz.
 	Levels = {
 		{
-			Damage = 5,
+			Damage = 7.8,
 			Cooldown = 0.1,
 			Projectiles = 3,
 			Range = 0,
 			Area = 2,
 			HitInterval = 0.5,
+			Knockback = 1, -- Ekin: çok az itme
 			OrbitRadius = 6,
-			OrbitSpeed = 0.5,
+			OrbitSpeed = 0.6,
 		},
 		{
-			Damage = 5.6,
+			Damage = 8.9,
 			Cooldown = 0.1,
 			Projectiles = 4,
 			Range = 0,
 			Area = 2,
 			HitInterval = 0.5,
+			Knockback = 1, -- Ekin: çok az itme
 			OrbitRadius = 6,
-			OrbitSpeed = 0.5,
+			OrbitSpeed = 0.6,
 		},
 		{
-			Damage = 7.7,
+			Damage = 12.1,
 			Cooldown = 0.1,
 			Projectiles = 5,
 			Range = 0,
 			Area = 2,
 			HitInterval = 0.5,
+			Knockback = 1, -- Ekin: çok az itme
 			OrbitRadius = 6.5,
-			OrbitSpeed = 0.5,
+			OrbitSpeed = 0.6,
 		},
 		{
-			Damage = 8.4,
+			Damage = 13.3,
 			Cooldown = 0.1,
 			Projectiles = 6,
 			Range = 0,
 			Area = 2,
 			HitInterval = 0.5,
+			Knockback = 1, -- Ekin: çok az itme
 			OrbitRadius = 6.5,
-			OrbitSpeed = 0.7,
+			OrbitSpeed = 0.8,
 		},
 		{
-			Damage = 10.5,
+			Damage = 16.6,
 			Cooldown = 0.1,
 			Projectiles = 7,
 			Range = 0,
 			Area = 2,
 			HitInterval = 0.5,
+			Knockback = 1, -- Ekin: çok az itme
 			OrbitRadius = 7.5,
-			OrbitSpeed = 0.7,
+			OrbitSpeed = 0.8,
 		},
 	},
 	EvolvesInto = "weapon_blossom_ring",

@@ -9,7 +9,8 @@ local Types = require(ReplicatedStorage.Shared.Types)
 
 local PLAYER_RADIUS = 1.5
 local SPIKE_SCATTER = 8 -- oyuncu sayısından fazla halka: rastgele bir oyuncunun bu kadar yakınına
-local SUMMONS = { { Id = "mob_tiny_spider", Count = 6 }, { Id = "mob_bloated_spider", Count = 1 } }
+-- Ekin: çağrılan mob sayısı 2.5 katı (6 + 1 -> 15 + 3).
+local SUMMONS = { { Id = "mob_tiny_spider", Count = 15 }, { Id = "mob_bloated_spider", Count = 3 } }
 local SUMMON_RADIUS_MIN, SUMMON_RADIUS_MAX = 7, 11
 
 local random = Random.new()
@@ -156,7 +157,7 @@ return Behaviors.boss({
 				end
 			end
 			for _, entry in SUMMONS do
-				for _ = 1, entry.Count do
+				for _ = 1, entry.Count * (attack.Count or 1) do
 					local angle = random:NextNumber() * math.pi * 2
 					local r = random:NextNumber(SUMMON_RADIUS_MIN, SUMMON_RADIUS_MAX)
 					ctx.SpawnMob(entry.Id, boss.Position + Vector3.new(math.cos(angle) * r, 0, math.sin(angle) * r))

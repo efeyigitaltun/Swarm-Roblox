@@ -15,6 +15,7 @@ local Gacha = require(ReplicatedStorage.Shared.Progression.Gacha)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local Text = require(ReplicatedStorage.Shared.Localization.Text)
 local LobbyZones = require(script.Parent.Parent.Util.LobbyZones)
+local Sfx = require(script.Parent.Parent.Util.Sfx)
 local UiBuild = require(script.Parent.Parent.Util.UiBuild)
 
 local make, label, button = UiBuild.make, UiBuild.label, UiBuild.button
@@ -199,6 +200,28 @@ local function updateRole()
 	end
 end
 
+-- Dönüş sesi, ardından en iyi Soul'un nadirliğine göre ses (Config/Sounds SoulSounds).
+local function playRollSound(soulIds: { string })
+	local best: string? = nil
+	for _, soulId in soulIds do
+		local rarity = Config.Souls[soulId].Rarity
+		if best == nil or Gacha.Rank(rarity) > Gacha.Rank(best :: any) then
+			best = rarity
+		end
+	end
+	if best == nil then
+		return
+	end
+	Sfx.Play("SoulRoll")
+	local reveal = Config.Sounds.SoulSounds[best]
+	if reveal then
+		task.delay(Config.Sounds.SoulRevealDelay, function()
+			Sfx.Stop("SoulRoll")
+			Sfx.Play(reveal)
+		end)
+	end
+end
+
 local function showResults(payload: any)
 	if type(payload) ~= "table" or type(payload.Results) ~= "table" then
 		return
@@ -231,6 +254,7 @@ local function showResults(payload: any)
 		end
 	end
 	resultLabel.Text = table.concat(lines, "\n")
+	playRollSound(order)
 end
 
 local function bind()

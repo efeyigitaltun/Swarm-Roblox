@@ -18,7 +18,7 @@ local config: Types.WeaponConfig = {
 	-- Projectiles ve Range bu silahta kullanılmaz; Cooldown = iki buz parçası arası.
 	Levels = {
 		{
-			Damage = 3,
+			Damage = 3.7,
 			Cooldown = 0.3,
 			Projectiles = 1,
 			Range = 0,
@@ -29,7 +29,7 @@ local config: Types.WeaponConfig = {
 			SlowDuration = 1,
 		},
 		{
-			Damage = 4,
+			Damage = 5.1,
 			Cooldown = 0.3,
 			Projectiles = 1,
 			Range = 0,
@@ -40,7 +40,7 @@ local config: Types.WeaponConfig = {
 			SlowDuration = 1,
 		},
 		{
-			Damage = 4,
+			Damage = 5.1,
 			Cooldown = 0.3,
 			Projectiles = 1,
 			Range = 0,
@@ -51,7 +51,7 @@ local config: Types.WeaponConfig = {
 			SlowDuration = 1,
 		},
 		{
-			Damage = 5,
+			Damage = 6.4,
 			Cooldown = 0.3,
 			Projectiles = 1,
 			Range = 0,
@@ -62,7 +62,7 @@ local config: Types.WeaponConfig = {
 			SlowDuration = 1,
 		},
 		{
-			Damage = 5.5,
+			Damage = 6.9,
 			Cooldown = 0.3,
 			Projectiles = 1,
 			Range = 0,

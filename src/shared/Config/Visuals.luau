@@ -15,6 +15,12 @@ local visuals: Types.VisualSettings = {
 		"Icicle", -- Ice Age buz sarkıtı
 		"Crescent", -- The Demon of the Crescent Moon hilal kesiği (boss mermisi)
 		"BossFist", -- Upper Moon Warrior yumruk yağmuru mermisi (~4 stud çap)
+		"QuincyArrow", -- Quincy Arrow oku
+		"LavaBall", -- Lava Staff lav topu (hedef noktaya uçar, orada patlar)
+		"EchoArrow", -- Echo Arrow oku
+		"LavaShard", -- Eruption lav parçası (küçük top)
+		"CrescentGreatSlash", -- The Demon of the Crescent Moon tek büyük yarım ay kesik (~24 stud; yoksa büyütülmüş Crescent)
+		"CrescentSlash", -- The Demon of the Crescent Moon kesik barajı hilali (~12 stud; yoksa büyütülmüş Crescent)
 	},
 	Effects = {
 		"SpiritPulse", -- silah kaldırıldı; sıra kaymasın diye ad listede kalıyor
@@ -33,6 +39,9 @@ local visuals: Types.VisualSettings = {
 		"IceTrail", -- Ice Walker buz izi parçası (Radius = parça yarıçapı)
 		"BloodStar", -- Supernova kan yıldızı, patlamadan önce (Radius = patlama alanı)
 		"BloodNova", -- Supernova patlaması (Radius = patlama alanı)
+		"LavaBurst", -- Lava Staff topunun patlaması (Radius = patlama alanı)
+		"LavaPool", -- Lava Staff yanan lav birikintisi (Radius = birikinti alanı)
+		"ArrowEcho", -- Echo Arrow yankı vuruşu (Position = hedef)
 	},
 }
 

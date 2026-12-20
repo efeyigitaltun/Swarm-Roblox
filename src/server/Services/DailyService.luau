@@ -7,6 +7,9 @@
 --   * Görevler: her gün QuestsPerDay tane, oyuncu + gün tohumuyla havuzdan çekilir (aynı gün
 --     yeniden girince aynı görevler). İlerleme run sonu, chest açma ve Soul roll'dan gelir.
 --     Hedefe ulaşan görevin ödülü "ClaimQuest" ile alınır.
+--   * Pasif ağaç: "Günlük Altın" giriş ödülüne altın ekler; "Çevrimdışı Altın" lobiye girişte aradaki
+--     süre için saatte OfflineGoldPerHour verir (en fazla Config/PassiveTree OfflineMaxHours, OfflineMinMinutes'tan
+--     kısa aralar sayılmaz). Son çevrimiçi zamanı profilde LastOnline, oyundayken dakikada bir yazılır.
 -- Profilde Daily (Data/Schema). İstemci sadece istek gönderir: DailyRequest ("ClaimLogin" |
 -- "ClaimQuest", görev sırası).
 local Players = game:GetService("Players")
@@ -17,7 +20,9 @@ local ServerScriptService = game:GetService("ServerScriptService")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local Types = require(ReplicatedStorage.Shared.Types)
+local Tree = require(ReplicatedStorage.Shared.Progression.PassiveTree)
 local Analytics = require(ServerScriptService.Server.Core.Analytics)
+local ServerRole = require(ServerScriptService.Server.Core.ServerRole)
 local DataService = require(ServerScriptService.Server.Services.DataService)
 local EquipmentService = require(ServerScriptService.Server.Services.EquipmentService)
 local GachaService = require(ServerScriptService.Server.Services.GachaService)
@@ -146,6 +151,10 @@ local function claimLogin(player: Player, data: any)
 	daily.LastLoginDay = day
 	local rewards = Config.Daily.LoginRewards
 	DailyService:Grant(player, data, rewards[(daily.Streak - 1) % #rewards + 1], "DailyLogin")
+	local treeGold = Tree.Perk(data.TreeNodes, "DailyLoginGold")
+	if treeGold > 0 then
+		DailyService:Grant(player, data, { Gold = treeGold }, "DailyTreeGold")
+	end
 	Analytics.Custom(player, "DailyLogin", daily.Streak)
 end
 
@@ -191,12 +200,58 @@ function DailyService.ShiftDay(self: typeof(DailyService), days: number): number
 	return dayOffset
 end
 
+-- Çevrimdışı altın: sadece lobide (run'a gidip gelmek çevrimdışı sayılmaz; o sürede LastOnline yazılır).
+local function grantOffline(player: Player, data: any)
+	local now = os.time()
+	local last = tonumber(data.LastOnline) or 0
+	data.LastOnline = now
+	if last <= 0 or ServerRole.Get() ~= "Lobby" then
+		return
+	end
+	local perHour = Tree.Perk(data.TreeNodes, "OfflineGoldPerHour")
+	local seconds = now - last
+	if perHour <= 0 or seconds < Config.PassiveTree.OfflineMinMinutes * 60 then
+		return
+	end
+	local hours = math.min(seconds / 3600, Config.PassiveTree.OfflineMaxHours)
+	local gold = math.floor(perHour * hours)
+	if gold <= 0 then
+		return
+	end
+	data.Gold += gold
+	Analytics.GoldSource(player, gold, data.Gold, "OfflineGold")
+	DataService:PublishCurrency(player)
+	-- İstemcinin bildirim ekranı yüklenene kadar bekle.
+	task.delay(5, function()
+		if player.Parent then
+			Remotes.Notice:FireClient(player, "UI.Notice.OfflineGold", gold)
+		end
+	end)
+end
+
 function DailyService:Init() end
 
 function DailyService:Start()
 	SecurityService:Guard(Remotes.DailyRequest, "DailyRequest", onRequest)
 	DataService:OnLoaded(function(player)
+		local data = DataService:GetData(player)
+		if data then
+			grantOffline(player, data)
+		end
 		DailyService:Publish(player)
+	end)
+	-- Son çevrimiçi zamanı (çevrimdışı altın için): dakikada bir.
+	task.spawn(function()
+		while true do
+			task.wait(60)
+			local now = os.time()
+			for _, player in Players:GetPlayers() do
+				local data = DataService:GetData(player)
+				if data then
+					data.LastOnline = now
+				end
+			end
+		end
 	end)
 	MatchService:OnRunEnded(function(player, _result, time, kills)
 		DailyService:AddProgress(player, "Runs", 1)

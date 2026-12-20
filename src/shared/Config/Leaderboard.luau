@@ -11,7 +11,7 @@ local settings: Types.LeaderboardSettings = {
 	RefreshInterval = 60, -- lobi tabloları kaç sn'de bir yeniler
 	-- false: lobide pano çizilmez (skorlar yine yazılır; kesme sırası).
 	ShowBoard = true,
-	BoardSize = Vector3.new(16, 12, 1), -- yer tutucu pano boyutu (stud)
+	BoardSize = Vector3.new(12.5, 8.3, 0.4), -- yer tutucu pano boyutu (stud); Kasumi'nin pano yüzüyle aynı
 	Boards = {
 		{
 			Id = "Survival",
@@ -23,8 +23,9 @@ local settings: Types.LeaderboardSettings = {
 			-- Position'a yer tutucu konur; ön yüzü Facing yönüne bakar (yola ve doğma noktasına).
 			BoardName = "EndlessBoard",
 			GuiName = "EndlessBoardGui", -- assets/UI şablonu (SurfaceGui)
-			Position = Vector3.new(-28, 7, 45),
-			Facing = Vector3.new(1, 0, 1),
+			-- Kasumi'deki "HAYATTA KALMA" panosunun önü (haritanın sabit yazısının ve başlığının önüne çizilir).
+			Position = Vector3.new(-66.204, 5.8, 92.612),
+			Facing = Vector3.new(0.5, 0, 0.9),
 			TitleKey = "UI.Board.Title",
 			ValueKey = "UI.Board.Wave",
 			EmptyKey = "UI.Board.Empty",
@@ -38,8 +39,9 @@ local settings: Types.LeaderboardSettings = {
 			MaxValue = 1000000,
 			BoardName = "KillsBoard",
 			GuiName = "KillsBoardGui",
-			Position = Vector3.new(28, 7, 45),
-			Facing = Vector3.new(-1, 0, 1),
+			-- Kasumi'deki "MOB AVLAMA" panosunun hemen önü.
+			Position = Vector3.new(66.204, 5.8, 92.612),
+			Facing = Vector3.new(-0.5, 0, 0.9),
 			TitleKey = "UI.Board.Kills.Title",
 			ValueKey = "UI.Board.Kills.Value",
 			EmptyKey = "UI.Board.Kills.Empty",

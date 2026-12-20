@@ -11,6 +11,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local Text = require(ReplicatedStorage.Shared.Localization.Text)
 local Types = require(ReplicatedStorage.Shared.Types)
+local Sfx = require(script.Parent.Parent.Util.Sfx)
 local UiBuild = require(script.Parent.Parent.Util.UiBuild)
 
 local make, label, button = UiBuild.make, UiBuild.label, UiBuild.button
@@ -301,7 +302,12 @@ local function onState(payload: any)
 	then
 		return
 	end
-	state = payload :: State
+	local old = state
+	local new = payload :: State
+	if old and #new.Claimed > #old.Claimed then
+		Sfx.Play("DailyReward")
+	end
+	state = new
 	render()
 end
 

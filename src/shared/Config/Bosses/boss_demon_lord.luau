@@ -5,8 +5,29 @@
 -- geri kazanılır (yavaş vuran takım da sonunda öldürür).
 -- 1. faz: kan dalgası, kan dikenleri (3 halka), çağırma. %50'de karşı saldırı.
 -- 2. faz: hız x1.25, bekleme x0.75, yenileme x1.5; dokunaç alanı, kan atılması, kan dalgası, 5 halka diken, çağırma.
--- Hard/Insane: diken halkaları 4 / 6; hasar ve bekleme zorluk çarpanlarıyla (Config/Difficulty).
+-- Hard: diken halkaları 4 / 6. Insane: 6 / 8, çağırma iki katı, 1. faz bekleme x0,8. Hasar ve bekleme zorluk çarpanlarıyla (Config/Difficulty).
 local Types = require(script.Parent.Parent.Parent.Types)
+
+-- Sıra önceliktir: menzildeki ve beklemesi dolmuş ilk saldırı yapılır.
+local PHASES: { Types.BossPhase } = {
+	{ HealthPercent = 1, MoveSpeedMultiplier = 1, Attacks = { "blood_wave", "blood_spikes", "summon" } },
+	{
+		HealthPercent = 0.5,
+		MoveSpeedMultiplier = 1.25,
+		CooldownMultiplier = 0.75,
+		RegenMultiplier = 2, -- Ekin: 1.5 -> 2
+		EnterAttack = "counter",
+		EnterInvulnerable = 3, -- faza girerken 3 sn hasar almaz (karşı saldırı uyarısını kapsar)
+		EnterHealTo = 0.75, -- Ekin: bu 3 sn içinde can %50'den %75'e dolar
+		-- Seçim en uzun süredir bekleyene göre (BossRunner); eşitlikte bu liste sırası.
+		Attacks = { "summon", "tentacles", "blood_dash", "blood_spikes_p2", "blood_wave" },
+	},
+}
+
+-- Insane: 1. faz skilleri ayrıca x0,8 bekleme (Ekin: faz 1'de kayda değer hızlansın); 2. faz diğer bosslar gibi.
+local INSANE_PHASES: { Types.BossPhase } = table.clone(PHASES)
+INSANE_PHASES[1] = table.clone(PHASES[1])
+INSANE_PHASES[1].CooldownMultiplier = 0.8
 
 local config: Types.BossConfig = {
 	Id = "boss_demon_lord",
@@ -34,7 +55,7 @@ local config: Types.BossConfig = {
 		-- Oyuncuların altında halkalar (Range = kullanma mesafesi; halka yarıçapı Width).
 		{ Id = "blood_spikes", Cooldown = 4.1, Damage = 33, Range = 60, Telegraph = 1.0, Width = 6, Count = 3 },
 		{ Id = "blood_spikes_p2", Cooldown = 4.1, Damage = 33, Range = 60, Telegraph = 1.0, Width = 6, Count = 5 },
-		-- Yere vurur: 18 yarıçaplı halkadakilere 25 hasar + 0,8 sn sersemletme, sonra 6 Tiny + 1 Bloated Spider çağırır.
+		-- Yere vurur: 18 yarıçaplı halkadakilere 25 hasar + 0,8 sn sersemletme, sonra 15 Tiny + 3 Bloated Spider çağırır.
 		{
 			Id = "summon",
 			Cooldown = 9.75,
@@ -44,6 +65,7 @@ local config: Types.BossConfig = {
 			Shape = "Circle",
 			Width = 18,
 			Stun = 0.8,
+			Count = 1, -- çağırma katı (sunucudaki SUMMONS sayıları bununla çarpılır)
 			Recovery = 0.8, -- vuruştan sonra 0,8 sn yeni saldırı yok: sersemleyen oyuncu sonraki saldırıdan kaçabilsin
 		},
 		-- %50'de bir kez: karşı saldırı.
@@ -74,24 +96,20 @@ local config: Types.BossConfig = {
 			HitInterval = 0.5, -- sonraki atılmalardan önceki kısa uyarı
 		},
 	},
-	-- Sıra önceliktir: menzildeki ve beklemesi dolmuş ilk saldırı yapılır.
-	Phases = {
-		{ HealthPercent = 1, MoveSpeedMultiplier = 1, Attacks = { "blood_wave", "blood_spikes", "summon" } },
-		{
-			HealthPercent = 0.5,
-			MoveSpeedMultiplier = 1.25,
-			CooldownMultiplier = 0.75,
-			RegenMultiplier = 1.5,
-			EnterAttack = "counter",
-			EnterInvulnerable = 3, -- faza girerken 3 sn hasar almaz (karşı saldırı uyarısını kapsar)
-			-- Seçim en uzun süredir bekleyene göre (BossRunner); eşitlikte bu liste sırası.
-			Attacks = { "summon", "tentacles", "blood_dash", "blood_spikes_p2", "blood_wave" },
-		},
-	},
-	-- Hard ve Insane: diken halkaları 1. fazda 4, 2. fazda 6.
+	Phases = PHASES,
+	-- Hard ve Insane: diken halkaları 1. fazda 4, 2. fazda 6; taban can Hard'da 2, Insane'de 2.5 katı (Ekin: Hard'da 3 kişiyle 12 sn'de
+	-- düşüyordu).
 	DifficultyOverrides = {
-		Hard = { Attacks = { blood_spikes = { Count = 4 }, blood_spikes_p2 = { Count = 6 } } },
-		Insane = { Attacks = { blood_spikes = { Count = 4 }, blood_spikes_p2 = { Count = 6 } } },
+		Hard = {
+			HealthMultiplier = 2,
+			Attacks = { blood_spikes = { Count = 4 }, blood_spikes_p2 = { Count = 6 } },
+		},
+		-- Insane (Ekin): dikenler 6 / 8, çağırma iki katı (30 Tiny + 6 Bloated), 1. faz daha sık.
+		Insane = {
+			HealthMultiplier = 2.5,
+			Attacks = { blood_spikes = { Count = 6 }, blood_spikes_p2 = { Count = 8 }, summon = { Count = 2 } },
+			Phases = INSANE_PHASES,
+		},
 	},
 }
 

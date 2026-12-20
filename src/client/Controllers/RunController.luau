@@ -7,6 +7,8 @@
 --   RunGui > ResultFrame > ResultTitleLabel, ResultStatsLabel, ReturnLabel, ReturnButton
 --            Remotes.RunEnded ile gelen özet (Types.RunSummary); lobiye dönüşe geri sayar.
 --            ReturnButton: beklemeden lobiye dön (basılmazsa süre bitince otomatik).
+--            İsteğe bağlı ResultReviveButton: takım düşünce açılan yenilgi ekranında (özet Pending)
+--            diril ve run'a devam et; şablonda yoksa ReturnButton kopyalanır, ikisi yan yana durur.
 --   RunGui > SpectateFrame > DeadLabel, WatchingLabel, PrevButton, NextButton, ReviveButton
 --            Oyuncunun "OutOfRun" niteliği true iken: kamera yaşayan bir takım arkadaşını izler.
 --            ReviveButton: diriltme taşı varsa "Diril (N taş)", yoksa "Diriltme taşı al" (satın alma
@@ -20,10 +22,17 @@
 -- altındaki zemin akışla yüklenene kadar karakter yerinde sabit tutulur; yoksa telefonda zemin
 -- gelmeden karakter zeminden geçip aşağı (lobiye) düşüyordu.
 --
+-- Hasar hissi: yerel karakterin canı düşünce (run'da) ekran kısa bir an kızarır ve kamera hafifçe
+-- yana yatar. Roblox'un kendi hasar kızarması (CoreGui Health) sadece büyük darbelerde çıkıyordu;
+-- kapatılır, her darbede bizimki çıkar (can çubuğu HUD'da).
+--
 -- Değerler sadece gösterilir; hepsi sunucuda hesaplanır.
 local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local StarterGui = game:GetService("StarterGui")
+local TweenService = game:GetService("TweenService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
@@ -31,6 +40,7 @@ local Chests = require(ReplicatedStorage.Shared.Progression.Chests)
 local Difficulty = require(ReplicatedStorage.Shared.Progression.Difficulty)
 local Maps = require(ReplicatedStorage.Shared.Progression.Maps)
 local Text = require(ReplicatedStorage.Shared.Localization.Text)
+local Sfx = require(script.Parent.Parent.Util.Sfx)
 local UiBuild = require(script.Parent.Parent.Util.UiBuild)
 
 local make, label, button = UiBuild.make, UiBuild.label, UiBuild.button
@@ -48,6 +58,8 @@ local resultTitle: TextLabel
 local resultStats: TextLabel
 local returnLabel: TextLabel
 local returnButton: GuiButton
+local resultReviveButton: GuiButton
+local returnLayout: { Position: UDim2, Size: UDim2 }
 local returning = false
 local rewardGoldLabel: TextLabel? = nil
 local grayEffect: ColorCorrectionEffect
@@ -242,11 +254,48 @@ local function writeResult(summary: any)
 	end
 end
 
+-- Yenilgi ekranında (özet Pending) "Lobiye dön" ile "Diril" yan yana; normal sonuçta sadece dönüş.
+local function layoutResultButtons(pending: boolean)
+	resultReviveButton.Visible = pending
+	if not pending then
+		returnButton.Position = returnLayout.Position
+		returnButton.Size = returnLayout.Size
+		return
+	end
+	local width = returnLayout.Size.X
+	local half = UDim.new(width.Scale / 2, width.Offset / 2 - 4)
+	local quarter = UDim.new(width.Scale / 4, width.Offset / 4 + 2)
+	local y = returnLayout.Position.Y
+	returnButton.Size = UDim2.new(half, returnLayout.Size.Y)
+	returnButton.Position = UDim2.new(returnLayout.Position.X - quarter, y)
+	resultReviveButton.Size = returnButton.Size
+	resultReviveButton.Position = UDim2.new(returnLayout.Position.X + quarter, y)
+end
+
+-- Yenilgi ekranının kalan süresi (sunucu "DefeatAt" ya da satın alma sürerken "DefeatHeld").
+local function writeDefeatCountdown()
+	local held = ReplicatedStorage:GetAttribute("DefeatHeld")
+	local defeatAt = ReplicatedStorage:GetAttribute("DefeatAt")
+	if returning then
+		returnLabel.Text = Text.Get("UI.Run.ReturningNow")
+	elseif type(held) == "number" then
+		returnLabel.Text = Text.Format("UI.Run.ReturningHeld", held)
+	elseif type(defeatAt) == "number" then
+		returnLabel.Text =
+			Text.Format("UI.Run.Returning", math.max(0, math.ceil(defeatAt - workspace:GetServerTimeNow())))
+	end
+end
+
 local function showResult(summary: any)
 	if type(summary) ~= "table" then
 		return
 	end
+	-- Yenilgi ekranından sonra gelen kesin özet aynı ekranı günceller (ses tekrar çalmaz).
+	local wasShowing = resultFrame.Visible and lastSummary ~= nil and lastSummary.Pending == true
 	lastSummary = summary
+	if not wasShowing then
+		Sfx.Play(if summary.Result == "Defeat" then "Defeat" else "Victory")
+	end
 	writeResult(summary)
 	resultFrame.Visible = true
 	bossFrame.Visible = false
@@ -254,19 +303,130 @@ local function showResult(summary: any)
 
 	resultToken += 1
 	local token = resultToken
-	returning = false
-	returnButton.Visible = true
-	returnButton.Active = true
+	local pending = summary.Pending == true
 	local remaining = math.max(math.floor(tonumber(summary.ReturnIn) or 0), 0)
+	returning = not pending and remaining <= 0 and wasShowing
+	returnButton.Visible = not returning
+	returnButton.Active = true
+	layoutResultButtons(pending)
 	task.spawn(function()
-		while token == resultToken and remaining >= 0 do
-			returnLabel.Text = if returning
-				then Text.Get("UI.Run.ReturningNow")
-				else Text.Format("UI.Run.Returning", remaining)
-			task.wait(1)
-			remaining -= 1
+		while token == resultToken and (pending or remaining >= 0) do
+			if pending then
+				writeDefeatCountdown()
+				task.wait(0.25)
+			else
+				returnLabel.Text = if returning
+					then Text.Get("UI.Run.ReturningNow")
+					else Text.Format("UI.Run.Returning", remaining)
+				task.wait(1)
+				remaining -= 1
+			end
 		end
 	end)
+end
+
+-- Yenilgi ekranındayken biri dirildi: run sürüyor, ekran kapanır (ölüler izlemeye döner).
+local function onDefeatResumed()
+	if lastSummary == nil or lastSummary.Pending ~= true then
+		return
+	end
+	resultToken += 1
+	lastSummary = nil
+	resultFrame.Visible = false
+	returning = false
+	layoutResultButtons(false)
+	updateSpectate()
+	updateBoss()
+end
+
+-- Hasar hissi ------------------------------------------------------------------------------
+-- Görsel sabitler (Kişi 3 değiştirebilir).
+local HURT_TINT = Color3.fromRGB(255, 110, 110) -- darbe anında ekranın rengi
+local HURT_FLASH_TIME = 0.35 -- sn; kızarmanın sönmesi
+local HURT_TILT = math.rad(2.5) -- kameranın en fazla yatma açısı
+local HURT_TILT_TIME = 0.3 -- sn; yatıp geri dönme süresi
+local HURT_MIN_INTERVAL = 0.1 -- sn; daha sık gelen darbeler efekti yeniden başlatmaz
+
+local hurtEffect: ColorCorrectionEffect
+local hurtFade: Tween
+local tiltStart = -math.huge
+local tiltSign = 1
+local lastHurtAt = -math.huge
+
+local function inRun(): boolean
+	return ReplicatedStorage:GetAttribute("ServerRole") == "Run"
+end
+
+local function playHurt()
+	local now = os.clock()
+	if now - lastHurtAt < HURT_MIN_INTERVAL then
+		return
+	end
+	lastHurtAt = now
+	hurtFade:Cancel()
+	hurtEffect.TintColor = HURT_TINT
+	hurtEffect.Enabled = true
+	hurtFade:Play()
+	tiltSign = if math.random() < 0.5 then -1 else 1
+	tiltStart = now
+end
+
+-- Kamera betiği kendi CFrame'ini yazdıktan sonra çalışır; sadece bakış ekseni etrafında döndürür.
+local function applyTilt()
+	local t = (os.clock() - tiltStart) / HURT_TILT_TIME
+	if t >= 1 then
+		return
+	end
+	local camera = workspace.CurrentCamera
+	camera.CFrame *= CFrame.Angles(0, 0, tiltSign * HURT_TILT * math.sin(t * math.pi))
+end
+
+local function watchHurt(character: Model)
+	local humanoid = character:WaitForChild("Humanoid", 10)
+	if not (humanoid and humanoid:IsA("Humanoid")) then
+		return
+	end
+	local last = humanoid.Health
+	humanoid.HealthChanged:Connect(function(health)
+		if health < last and inRun() then
+			playHurt()
+		end
+		last = health
+	end)
+end
+
+local function bindHurt()
+	hurtEffect = make("ColorCorrectionEffect", {
+		Name = "SwarmHurtTint",
+		Enabled = false,
+	}, Lighting) :: ColorCorrectionEffect
+	hurtFade = TweenService:Create(
+		hurtEffect,
+		TweenInfo.new(HURT_FLASH_TIME, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+		{ TintColor = Color3.new(1, 1, 1) }
+	)
+	hurtFade.Completed:Connect(function(state)
+		if state == Enum.PlaybackState.Completed then
+			hurtEffect.Enabled = false
+		end
+	end)
+	-- Roblox'un hasar kızarması bizimkiyle üst üste binmesin (SetCore hazır olana kadar denenir).
+	task.spawn(function()
+		for _ = 1, 10 do
+			local ok = pcall(function()
+				StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Health, false)
+			end)
+			if ok then
+				break
+			end
+			task.wait(1)
+		end
+	end)
+	RunService:BindToRenderStep("SwarmHurtTilt", Enum.RenderPriority.Camera.Value + 1, applyTilt)
+	localPlayer.CharacterAdded:Connect(watchHurt)
+	if localPlayer.Character then
+		task.spawn(watchHurt, localPlayer.Character)
+	end
 end
 
 -- Sersemleme ------------------------------------------------------------------------------
@@ -526,6 +686,18 @@ local function bind()
 	resultStats = get(gui, "ResultFrame/ResultStatsLabel")
 	returnLabel = get(gui, "ResultFrame/ReturnLabel")
 	returnButton = get(gui, "ResultFrame/ReturnButton")
+	returnLayout = { Position = returnButton.Position, Size = returnButton.Size }
+	-- Yenilgi ekranındaki "Diril": şablonda yoksa dönüş düğmesinin kopyası (aynı görünüm).
+	local revivePart = UiBuild.find(resultFrame, "ResultReviveButton")
+	if revivePart and revivePart:IsA("GuiButton") then
+		resultReviveButton = revivePart
+	else
+		resultReviveButton = returnButton:Clone()
+		resultReviveButton.Name = "ResultReviveButton"
+		resultReviveButton.BackgroundColor3 = UiBuild.ACCENT
+		resultReviveButton.Parent = returnButton.Parent
+	end
+	resultReviveButton.Visible = false
 	spectateFrame = get(gui, "SpectateFrame")
 	watchingLabel = get(gui, "SpectateFrame/WatchingLabel")
 	reviveButton = get(gui, "SpectateFrame/ReviveButton")
@@ -541,22 +713,29 @@ local function bind()
 	spectateFrame.Visible = false
 	local function updateRevive()
 		local stones = tonumber(localPlayer:GetAttribute("ReviveStones")) or 0
-		if reviveButton:IsA("TextButton") then
-			reviveButton.Text = if stones > 0
-				then Text.Format("UI.Spectate.Revive", stones)
-				else Text.Get("UI.Spectate.ReviveBuy")
+		local text = if stones > 0 then Text.Format("UI.Spectate.Revive", stones) else Text.Get("UI.Spectate.ReviveBuy")
+		for _, target in { reviveButton, resultReviveButton } do
+			if target:IsA("TextButton") then
+				target.Text = text
+			end
 		end
 	end
 	localPlayer:GetAttributeChangedSignal("ReviveStones"):Connect(updateRevive)
 	updateRevive()
 
-	-- Herkes düşünce: "Takım düştü! 8 sn içinde dirilmezsen run biter" geri sayımı (sunucu "DefeatAt").
+	-- Herkes düşünce: "Takım düştü! 8 sn içinde dirilmezsen run biter" geri sayımı (sunucu "DefeatAt");
+	-- diriltme taşı satın alma penceresi açıkken sayaç durur (sunucu "DefeatHeld" = kalan sn).
 	local deadLabel = get(gui, "SpectateFrame/DeadLabel") :: TextLabel
 	local countdownToken = 0
 	local function updateCountdown()
 		countdownToken += 1
 		local token = countdownToken
 		local defeatAt = ReplicatedStorage:GetAttribute("DefeatAt")
+		local held = ReplicatedStorage:GetAttribute("DefeatHeld")
+		if type(held) == "number" then
+			deadLabel.Text = Text.Format("UI.Spectate.CountdownHeld", held)
+			return
+		end
 		if type(defeatAt) ~= "number" then
 			deadLabel.Text = Text.Get("UI.Spectate.Dead")
 			return
@@ -570,6 +749,8 @@ local function bind()
 		end)
 	end
 	ReplicatedStorage:GetAttributeChangedSignal("DefeatAt"):Connect(updateCountdown)
+	ReplicatedStorage:GetAttributeChangedSignal("DefeatHeld"):Connect(updateCountdown)
+	ReplicatedStorage:GetAttributeChangedSignal("DefeatResumed"):Connect(onDefeatResumed)
 	updateCountdown()
 	Text.OnChanged(function()
 		updateRevive()
@@ -595,6 +776,11 @@ local function bind()
 	reviveButton.Activated:Connect(function()
 		Remotes.ReviveRequest:FireServer()
 	end)
+	resultReviveButton.Activated:Connect(function()
+		if resultFrame.Visible and lastSummary and lastSummary.Pending == true then
+			Remotes.ReviveRequest:FireServer()
+		end
+	end)
 end
 
 -- Test için: ekranların görünen hali.
@@ -612,6 +798,8 @@ function RunController.GetState(_self: typeof(RunController)): { [string]: any }
 		Watching = watchingLabel.Text,
 		ReviveVisible = reviveButton.Visible,
 		ReviveText = if reviveButton:IsA("TextButton") then reviveButton.Text else "",
+		ResultReviveVisible = resultReviveButton.Visible,
+		HurtTint = hurtEffect.Enabled,
 		DeadText = (spectateFrame:FindFirstChild("DeadLabel") :: TextLabel).Text,
 		CameraSubject = (function()
 			local subject = workspace.CurrentCamera.CameraSubject
@@ -628,6 +816,7 @@ end
 
 function RunController:Init()
 	bind()
+	bindHurt()
 	for _, attribute in { "BossId", "BossHealth", "BossHP", "BossMaxHP", "BossRegen" } do
 		ReplicatedStorage:GetAttributeChangedSignal(attribute):Connect(updateBoss)
 	end

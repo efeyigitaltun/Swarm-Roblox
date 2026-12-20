@@ -12,6 +12,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local OrbProtocol = require(ReplicatedStorage.Shared.Net.OrbProtocol)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local ModelTemplate = require(script.Parent.Parent.Util.ModelTemplate)
+local Sfx = require(script.Parent.Parent.Util.Sfx)
 
 type Orb = {
 	Id: number,
@@ -123,6 +124,9 @@ local handlers: OrbProtocol.Handlers = {
 			return
 		end
 		orb.Target = Players:GetPlayerByUserId(userId)
+		if orb.Target == Players.LocalPlayer then
+			Sfx.Play("XpPickup")
+		end
 		orb.Flying = true
 		orb.FlyStart = os.clock()
 		flyingCount += 1

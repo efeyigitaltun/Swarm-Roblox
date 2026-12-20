@@ -13,6 +13,7 @@ print("[Server] İçerik yüklendi")
 local SERVICE_ORDER = {
 	"DataService", -- önce veri: diğer servisler profile ihtiyaç duyar
 	"PlayerCollisionService", -- oyuncular birbirinin içinden geçer (çarpışma grubu)
+	"AvatarVoiceService", -- hasar sesi: oyuncunun Roblox karakterine göre
 	"ComplianceService", -- PolicyService: ücretli rastgele ürün kısıtı (Gacha ve mağaza okur)
 	"ShopService",
 	"GachaService",

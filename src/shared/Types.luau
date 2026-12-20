@@ -51,7 +51,8 @@ export type StatRules = {
 	LifeStealPerSecond: number, -- LifeSteal statının saniyedeki iyileşme sınırı (can)
 	ReflectRadius: number, -- DamageReflect'in vurduğu yarıçap (stud)
 	BounceRange: number, -- Bounces statıyla eklenen sekmenin hedef arama yarıçapı (silah kendi vermediyse)
-	BounceDamageMultiplier: number, -- Bounces statıyla eklenen her sekmede hasar bununla çarpılır
+	BounceFirstMultiplier: number, -- bütün sekme/zincirlerde 1. sekmenin hasarı (taban hasarın katı)
+	BounceRestMultiplier: number, -- sonraki sekmelerin hasarı (taban hasarın katı)
 }
 
 ------------------------------------------------------------------------
@@ -69,14 +70,12 @@ export type WeaponLevel = {
 	Area: number?, -- alan hasarı yarıçapı (stud)
 	Chains: number?, -- zincirleme vuruşta ilk hedeften sonra kaç kez atlar
 	ChainRange: number?, -- zincirin bir sonraki hedefi arama yarıçapı (stud)
-	ChainDamageMultiplier: number?, -- her zincir atlamasında hasar bununla çarpılır (yoksa 1)
 	StrikeInterval: number?, -- bulut silahlarında her bulutun iki yıldırımı arası (sn)
 	WanderRadius: number?, -- bulutların oyuncu çevresinde dolaştığı alanın yarıçapı (stud)
 	CloudSpeed: number?, -- bulutların dolaşma hızı (stud/sn)
 	Angle: number?, -- yay vuruşunun açısı (derece, oyuncunun baktığı yöne ortalı); 360 = her yön
 	Bounces: number?, -- mermi vurduktan sonra kaç kez sekebilir; -1 = Duration dolana kadar sınırsız
 	BounceRange: number?, -- sekme hedefi arama yarıçapı (stud)
-	BounceDamageMultiplier: number?, -- her sekmede hasar bununla çarpılır (yoksa 1 = azalmaz)
 	Duration: number?, -- merminin en uzun ömrü (sn)
 	MaxActive: number?, -- Duration'lı silahlarda aynı anda en fazla kaç atış uçabilir (yoksa 1)
 	BossHitLimit: number?, -- bir atıştaki mermilerden aynı bossa en fazla kaçı hasar verir (yoksa sınırsız)
@@ -97,6 +96,14 @@ export type WeaponLevel = {
 	VolleyInterval: number?, -- ikinci saldırının (ör. Ice Age sarkıtları) aralığı (sn)
 	VolleyDamage: number?, -- ikinci saldırının hasarı
 	Spread: number?, -- yelpaze atışında iki mermi arası açı (derece)
+	SplitCount: number?, -- patlayınca saçılan parça sayısı (Eruption)
+	SplitArea: number?, -- parçanın patlama yarıçapı (stud)
+	-- Evonun ikinci saldırısı olarak seri atış (Supernova: Bloodshot'ın serisi). Pierce, ProjectileSpeed ve
+	-- BurstInterval seri mermilerine uygulanır.
+	BurstDamage: number?, -- seri mermisinin hasarı
+	BurstCount: number?, -- serideki mermi sayısı (ProjectileCount statı ekler)
+	BurstCooldown: number?, -- seri bitince sonraki seriye kadar (sn)
+	BurstRange: number?, -- seri menzili (stud)
 }
 
 export type WeaponConfig = {
@@ -212,6 +219,7 @@ export type BossPhase = {
 	MoveSpeedMultiplier: number,
 	CooldownMultiplier: number?, -- bu fazda saldırı bekleme süreleri çarpanı (yoksa 1); uyarı süresi değişmez
 	EnterInvulnerable: number?, -- faza girerken bu kadar sn hasar almaz (boss çubuğunda gösterilir)
+	EnterHealTo: number?, -- faza girerken dokunulmazlık boyunca can kademeli bu orana dolar (0.75 = max canın %75'i)
 	EnterAttack: string?, -- faza girerken bir kez, beklemeden yapılan saldırı (ör. faz geçişi karşı saldırısı)
 	RegenMultiplier: number?, -- bu fazda can yenileme çarpanı (BossConfig.Regen varsa; yoksa 1)
 	Attacks: { string }, -- bu fazda kullanılan BossAttack ID'leri
@@ -257,6 +265,7 @@ export type BossAttackPatch = {
 export type BossDifficultyOverride = {
 	Attacks: { [string]: BossAttackPatch }?, -- saldırı ID'si -> değişen alanlar
 	Phases: { BossPhase }?, -- verilirse fazların tamamı bu listeyle değişir
+	HealthMultiplier: number?, -- bu zorlukta bossun taban canı bununla çarpılır (Difficulty.BossHealth'e ek)
 }
 
 export type BossRegen = {
@@ -404,6 +413,32 @@ export type LeaderboardEntry = {
 	Value: number,
 }
 
+-- Arayüz sesleri (Config/Sounds). Sadece istemci; alanların açıklaması Config dosyasında.
+export type SoundConfig = {
+	Id: string, -- "rbxassetid://..."; boşsa ses atlanır
+	Volume: number,
+	MinInterval: number?, -- sn
+	Voices: number?,
+	PitchVariance: number?,
+	Speed: number?, -- çalma hızı (varsayılan 1)
+	StartAt: number?, -- sn; dosyanın bu anından başlar
+	EndAt: number?, -- sn; dosyanın bu anında kısılarak biter
+	ReplacesClick: boolean?,
+}
+
+export type SoundSettings = {
+	MasterVolume: number,
+	Sounds: { [string]: SoundConfig },
+	ChestSounds: { [string]: string }, -- sandık nadirliği -> ses
+	SoulSounds: { [string]: string }, -- Soul nadirliği -> ses
+	SoulRevealDelay: number, -- sn
+	EquipSounds: { [string]: string }, -- ekipman yuvası -> ses
+	HurtVoice: string, -- varsayılan HurtVoices anahtarı
+	HurtVoices: { [string]: { string } },
+	HurtVoiceWords: { [string]: { string } }, -- HurtVoices anahtarı -> karakter parçasının adındaki kelimeler
+	HurtMinInterval: number, -- sn
+}
+
 -- Mobların üstünde uçan hasar sayıları (Config/DamageNumbers). Sadece görsel; denge değil.
 export type DamageNumberSettings = {
 	Enabled: boolean,
@@ -495,6 +530,9 @@ export type RunSummary = {
 	Map: string?, -- oynanan harita ID'si
 	Unlocked: string?, -- bu run'la açılan yeni zorluk modu ID'si (varsa)
 	Chests: { [string]: number }, -- bu oyuncunun kazandığı chest'ler (tip ID -> adet), profile yazıldı
+	-- Yenilgi ekranı (takım düştü): ödül gösterilir ama henüz yazılmadı; biri dirilirse run sürer.
+	-- Kalan süre ReplicatedStorage "DefeatAt" / "DefeatHeld" niteliklerinde.
+	Pending: boolean?,
 }
 
 -- Swarm motorunun genel ayarları (src/shared/Config/Swarm.luau).
@@ -541,6 +579,7 @@ export type DifficultyMode = {
 	BossDamage: number?, -- bosslardan oyuncuya gelen hasar (yoksa MobDamage)
 	BossHealth: number?, -- boss canı (yoksa MobHealth)
 	BossCooldown: number?, -- boss saldırı bekleme süreleri çarpanı (yoksa 1); uyarı süreleri değişmez
+	BossSpeed: number?, -- boss hareket hızı çarpanı (yoksa 1)
 	Gold: number, -- run altını
 	Chests: number, -- chest sayısı (F3-4)
 }
@@ -558,6 +597,8 @@ export type LobbyZone = {
 }
 
 export type LobbySettings = {
+	MapModelName: string?, -- lobi haritası: Workspace kökündeki Model (run sunucusunda silinir)
+	MapClientModule: string?, -- ReplicatedStorage'daki istemci mesh modülü (lobide bir kez çağrılır; run'da silinir)
 	SpawnPosition: Vector3, -- lobi doğma noktası (Workspace.Lobby'de SpawnLocation yoksa yer tutucu burada)
 	Portals: { LobbyPortal },
 	Zones: { LobbyZone }, -- lobideki bölgeler (Soul Tapınağı, Mağaza, Envanter, Sandık, Ödül ...)
@@ -580,7 +621,14 @@ export type LobbySettings = {
 	SpawnShieldTime: number, -- sn; arenaya konan oyuncu bu süre hasar almaz (harita yüklenirken)
 	-- stud; run'da oyuncu doğma noktasının bu kadar altına düşerse (zeminden geçti) arenaya geri konur
 	FallRecoverDepth: number,
-	ReviveWindow: number, -- sn; herkes düşünce yenilgiden önce diriltme için beklenen süre (0 = hemen biter)
+	ReviveWindow: number, -- sn; herkes düşünce yenilgi ekranından önce diriltme için beklenen süre
+	RevivePromptHold: number, -- sn; diriltme taşı satın alma penceresi açıkken sayacın en fazla durduğu süre
+	ReviveReceiptWait: number, -- sn; satın aldıktan sonra dirilene kadar sayacın en fazla durduğu süre
+	ReviveSafeRadius: number, -- stud; dirilme yeri seçilirken bu yarıçaptaki mob sayısı en aza indirilir
+	ReviveSearchRings: { number }, -- stud; çapanın çevresinde denenen halkaların yarıçapları
+	ReviveSearchGrid: number, -- mob alanına yayılan aday ızgarasının bir kenarı (1 = ızgara yok)
+	ReviveEdgeMargin: number, -- stud; mob alanının kenarına bundan yakın yerde dirilinmez
+	ReviveCenterWeight: number, -- alanın kenarındaki aday bu kadar mob varmış gibi cezalanır (orta 0)
 	RunSpawnName: string, -- run başında oyuncuların konduğu haritadaki parça (Kişi 3 ile sözleşme)
 }
 
@@ -654,20 +702,60 @@ export type Item = {
 }
 
 -- Pasif ağaç (Config/PassiveTree).
+-- Stat dışı ağaç ödülleri (düğüm başına; toplam = açılmış düğümlerin toplamı).
+export type TreePerk =
+	"CardRerolls" -- run başına kart yenileme hakkı (kart ekranında "Yenile")
+	| "CardSkips" -- run başına kart atlama hakkı (kart almadan geçer)
+	| "CardBanishes" -- run başına kartı havuzdan çıkarma hakkı (o run boyunca bir daha çıkmaz)
+	| "BonusChestChance" -- run sonunda +1 chest ihtimali (0.05 = %5)
+	| "OfflineGoldPerHour" -- oyunda değilken saatte kazanılan altın (lobiye girince verilir)
+	| "DailyLoginGold" -- günlük giriş ödülüne eklenen altın
+	| "FriendGoldBonus" -- run'da Roblox arkadaşın varsa run altınına oran (0.05 = +%5)
+export type TreeDirection = "Left" | "Right" | "Up" | "Down" | "UpLeft" | "UpRight" | "DownLeft" | "DownRight"
+-- Bir dal: aynı ödülü veren art arda düğümler (Hasar I, Hasar II ...). Config/init dalları düğümlere açar.
+export type PassiveTreeBranch = {
+	Key: string, -- düğüm ID'leri "node_<Key>_<kademe>"; Key ve kademe yayınlandıktan sonra değişmez
+	NameKey: string, -- dalın adı; ekranda sonuna kademe numarası (I, II ...) eklenir
+	Tiers: number, -- kaç kademe
+	NumberOffset: number?, -- görünen numaraya eklenen (Silah Yuvası III'ten başlar: 2)
+	From: string?, -- hangi dalın Key'inden çıkar (nil = ortadaki Yetenek Ağacı); o dal listede önce yazılır
+	FromTier: number?, -- From dalının kaçıncı kademesinden çıkar (varsayılan 1)
+	Direction: TreeDirection, -- ekranda hangi yöne uzar (her kademe bir hücre)
+	BaseCost: number, -- 1. kademenin altın fiyatı
+	CostGrowth: number, -- her kademede fiyat çarpanı (1.2 = %20 pahalanır)
+	Costs: { number }?, -- kademe fiyatları elle (verilirse BaseCost/CostGrowth yerine)
+	Stats: StatBonuses?, -- kademe başına stat bonusu
+	Perks: { [TreePerk]: number }?, -- kademe başına stat dışı ödül
+	WeaponSlots: number?, -- kademe başına ek silah yuvası
+	SoulSlots: number?, -- kademe başına ek Soul slotu
+	Ids: { [number]: string }?, -- eski (yayınlanmış) düğüm ID'leri: kademe -> ID
+}
+-- Açılmış düğüm (Config/init üretir; dalın bir kademesi).
 export type PassiveTreeNode = {
 	Id: string, -- "node_xxx"; kayıtta bu tutulur, asla değişmez
 	NameKey: string,
+	Branch: string, -- dalın Key'i
+	Tier: number, -- daldaki kademe (1..)
+	Number: number, -- görünen numara (Tier + NumberOffset)
 	Cost: number, -- altın
 	Requires: { string }, -- önce açılması gereken düğümler (listede bundan önce)
-	Column: number, -- ekrandaki sütun (0..)
-	Row: number, -- ekrandaki satır (0..)
+	Column: number, -- ekrandaki sütun (ortası 0, sola eksi)
+	Row: number, -- ekrandaki satır (ortası 0, yukarı eksi)
 	Stats: StatBonuses?, -- kalıcı stat bonusu
+	Perks: { [TreePerk]: number }?,
 	WeaponSlots: number?, -- ek silah yuvası
 	SoulSlots: number?, -- ek Soul slotu
 }
-export type PassiveTreeSettings = {
-	Nodes: { PassiveTreeNode },
+-- Config/PassiveTree dosyasının kendisi.
+export type PassiveTreeConfig = {
+	Branches: { PassiveTreeBranch },
 	MaxSoulSlots: number, -- Soul slotu tavanı (ağaç + satın alma)
+	OfflineMaxHours: number, -- çevrimdışı altının en fazla kaç saati sayılır
+	OfflineMinMinutes: number, -- bundan kısa aralar sayılmaz (run'a gidip gelmek gibi)
+}
+-- Config.PassiveTree (dallar düğümlere açılmış hali).
+export type PassiveTreeSettings = PassiveTreeConfig & {
+	Nodes: { PassiveTreeNode },
 }
 
 -- Mağaza (Config/Shop).
@@ -761,6 +849,8 @@ export type SwarmSettings = {
 	MaxMobs: number, -- sunucudaki canlı mob üst sınırı (havuz boyutu)
 	SpawnRadiusMin: number, -- oyuncudan bu kadar uzakta doğar (stud)
 	SpawnRadiusMax: number,
+	SpawnSafeDistance: number, -- hiçbir oyuncunun bu kadar yakınında mob doğmaz (stud)
+	SpawnContactGrace: number, -- dalga mobu doğduktan sonra bu kadar sn temas hasarı vermez
 	DespawnDistance: number, -- tüm oyunculardan bu kadar uzaklaşan mob geri yakına alınır
 	ContactRange: number, -- mob Hitbox'ına eklenen temas payı (stud)
 	ContactDamageInterval: number, -- aynı mobun iki temas hasarı arası (saniye)
@@ -778,9 +868,14 @@ export type SwarmSettings = {
 	QualityCheckInterval: number, -- sn; FPS bu aralıkla ölçülür
 	RenderRefreshInterval: number, -- hangi mobların çizileceği kaç saniyede bir yeniden seçilir
 	AnimationDistance: number, -- bu mesafeden (stud) uzaktaki moblarda animasyon kapalı
+	MobModelScale: number, -- normal mob modellerinin görsel büyütmesi (bosslar ve vuruş alanı hariç)
 	-- Kemik animasyonu aynı anda en fazla bu kadar (en yakın) mobda oynar. Kalite ayarı çizilen mob
 	-- sayısını düşürünce bu sınır da aynı oranda düşer.
 	MaxAnimatedMobs: number,
+	LargeMobHeight: number, -- istemci model boyu (stud) bu ve üstüyse mob büyük sayılır (aşağıdaki iki ayar)
+	LargeAnimationDistance: number, -- büyük mobların animasyonu bu mesafeye (stud) kadar oynar
+	MaxAnimatedLargeMobs: number, -- aynı anda animasyonlu en fazla büyük mob (küçüklerin bütçesinden ayrı)
+	InterpolationSnapDistance: number, -- istemci: tick'te bundan uzun sıçrayan mob kaydırılmaz, yerine konur
 	-- Mermiler
 	MaxProjectiles: number, -- sunucuda aynı anda uçan en fazla mermi (havuz boyutu)
 	DefaultWeapon: string, -- profilde kuşanılmış silah yoksa run başında verilen silah
@@ -788,6 +883,8 @@ export type SwarmSettings = {
 	-- Ara boss doğduktan sonra Duration sn (run saati) dalga mobu doğuş hızı RateMultiplier, dalga sınırı
 	-- (MaxAlive) MaxAliveMultiplier ile çarpılır.
 	MidBossSpawnSlowdown: { Duration: number, RateMultiplier: number, MaxAliveMultiplier: number },
+	MinBossGap: number, -- bir boss öldükten sonra sıradakinin en erken gelişi (sn)
+	BossWaveHold: number, -- sıradaki boss gelemiyorsa dalga saati Time'ından bu kadar sn önce bekler
 	PlayerScaling: PlayerScaling,
 }
 
@@ -850,6 +947,8 @@ export type CardOption = {
 	Level: number, -- seçilirse ulaşılacak seviye
 	Rarity: Rarity?, -- sadece pasif kartlarda (bonus çarpanı); silah kartının rengi Config.Weapons[id].Rarity
 }
+-- Kart ekranındaki kalan haklar (pasif ağaçtan; run başına). CardOffer ile istemciye gider.
+export type CardCharges = { Rerolls: number, Skips: number, Banishes: number }
 
 -- Hasarın kaynağı: analitik, krit hesabı ve ödül paylaşımı için.
 export type DamageSource = {
@@ -871,12 +970,12 @@ export type ProjectileSpec = {
 	VisualId: string, -- istemcinin çizeceği görsel (Assets/Projectiles/<VisualId>)
 	Bounces: number?, -- delme hakkı bitince en yakın vurulmamış moba kaç kez seker (math.huge = süre dolana kadar)
 	BounceRange: number?, -- sekme hedefi arama yarıçapı (stud); sekmeden sonraki uçuş menzili de bu
-	BounceDamageMultiplier: number?, -- her sekmede hasar bununla çarpılır (0.85 = sekme başı %15 düşüş; yoksa 1)
-	ExtraBounces: number?, -- Bounces'a eklenen ek sekmeler (Bounces statı); silahın kendi sekmelerinden sonra harcanır
-	ExtraBounceMultiplier: number?, -- ek sekmelerde hasar bununla çarpılır (yoksa 1)
 	BossHitLimit: number?, -- aynı atıştan aynı bossa en fazla kaç mermi hasar verir (VolleyHits ile birlikte)
 	VolleyHits: { [number]: number }?, -- aynı atıştaki mermilerin paylaştığı sayaç: boss Uid -> vuruş
 	Lifetime: number?, -- saniye; dolunca mermi biter (yoksa sadece menzil bitirir)
+	NoHit: boolean?, -- true: mobla çarpışmaz, sadece görsel uçar (hasarı silah kendisi verir; Lava Staff topu)
+	OnlyTargetUid: number?, -- varsa mermi sadece bu Uid'li moba çarpar, diğerlerinin içinden geçer (Quincy Arrow)
+	OnHit: ((mob: Mob) -> ())?, -- vuruştan (hasardan) sonra çağrılır (Echo Arrow yankısı)
 }
 
 -- Mobun oyuncuya attığı mermi (EnemyProjectiles). Yarıçapı içine giren ilk oyuncuya hasar verip biter.

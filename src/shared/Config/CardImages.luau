@@ -43,6 +43,11 @@ local cardImages: CardImageSettings = {
 		weapon_ice_age = "rbxassetid://119197391019388",
 		weapon_bloodshot = "rbxassetid://104561786453862",
 		weapon_supernova = "rbxassetid://102663104123617",
+		-- Aşağıdaki dördü Hidora Games grubuna yüklü.
+		weapon_quincy_arrow = "rbxassetid://74372988118167",
+		weapon_echo_arrow = "rbxassetid://109719463451393",
+		weapon_lava_staff = "rbxassetid://96512107930093",
+		weapon_eruption = "rbxassetid://138881942119721",
 	},
 	-- Kart ortasındaki pasif ikonu, anahtar = pasif kart ID'si (art/pasifler/<id>.png). Olmayan pasifte ikon gizlenir.
 	PassiveIcons = {

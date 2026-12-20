@@ -6,10 +6,12 @@
 --     Endless Night başlarken Endless dalgalarındaki eksik tipler eklenir. Lobide model kurulmaz.
 --     Çizim sırasında Instance yaratılmaz/silinmez; boştaki modeller PARK konumunda bekler.
 --   * En yakınlar önce: RenderRefreshInterval'da bir, oyuncuya en yakın MaxRenderedMobs mob seçilir.
---   * İnterpolasyon: sunucu 15 Hz gönderir; her mob son iki konumu arasında bir tick gecikmeyle
---     yumuşakça kaydırılır.
+--   * İnterpolasyon: sunucu 15 Hz gönderir; her mob ekranda durduğu yerden son konumuna, ölçülen snapshot
+--     aralığı boyunca (MobSyncController) yumuşakça kaydırılır.
 --   * Animasyon sadece AnimationDistance içindeki moblarda; kemik animasyonu ayrıca en yakın
 --     MaxAnimatedMobs mobla sınırlı (deri kaplı mesh + Animator mob başına pahalı, özellikle mobilde).
+--     Büyük moblar (LargeMobHeight) LargeAnimationDistance'a kadar, ayrı MaxAnimatedLargeMobs bütçesiyle;
+--     Walk hızı mobun gerçek hızına uyar (ayak kayması yok).
 --
 -- Model sözleşmesi (Kişi 3): ReplicatedStorage.Assets.Mobs.<ModelName>, kök parça adı "Root",
 -- pivot ayak hizasında. Model yoksa tip için basit bir yer tutucu top kullanılır.
@@ -37,18 +39,41 @@ type TypePool = {
 	AttackRepeat: boolean, -- true: temas sürdükçe tekrar; false: mob başına bir kez (ör. patlayan)
 	AttackSpeed: number, -- Attack hızı; vuruş anı sunucudaki fitil süresine (Params.FuseTime) denk gelsin diye
 	WalkSpeed: number, -- Walk hızı: MoveSpeed / modelin WalkMoveSpeed niteliği (adımlar kaymasın)
+	AttackOnShot: boolean, -- Attack, düşman mermisi çıkınca oynar (modelin AttackOnShot niteliği)
+	AnimDistanceSq: number, -- animasyonun oynadığı en uzak mesafe² (boss: sınırsız; model niteliği AnimationDistance)
+	Boss: boolean, -- boss: animasyon bütçesine girmez, her zaman oynar
+	-- Büyük mob (model boyu LargeMobHeight ve üstü): uzaktan görünür, animasyonu LargeAnimationDistance'a
+	-- kadar ve kendi bütçesiyle (MaxAnimatedLargeMobs) oynar; bütçe dışında poz donar (T-poz yok).
+	Large: boolean,
+	MoveSpeed: number, -- Config'teki yürüme hızı; Walk animasyonu gerçek hıza göre hızlanır/yavaşlar
 }
 
--- Havuzdaki tek bir modelin animasyon izleri. Animator ilk kullanımda yüklenir (Init'te değil:
+-- Bir görünümün (faz) animasyonları. Faz 1: "Animations" klasörü; faz 2: "Animations/Phase2".
+type AnimSet = {
+	Walk: Animation?,
+	Idle: Animation?, -- dururken (yoksa Walk sürer)
+	Retreat: Animation?, -- yerel oyuncudan geri geri uzaklaşırken (yüz oyuncuya döner)
+	Attack: Animation?, -- yakınlık saldırısı ya da atış anı (OnEnemyShot)
+	Death: Animation?, -- boss ölünce
+	Actions: { [string]: Animation }, -- boss saldırı ID'si -> animasyon ("<ID>_extra" eşlik eder)
+}
+
+-- Havuzdaki tek bir modelin animasyon izleri. İzler ilk kullanımda yüklenir (Init'te değil:
 -- model o sırada henüz workspace'te değil).
 type Rig = {
+	Model: Instance,
 	Animator: Animator,
-	WalkAnim: Animation?,
-	AttackAnim: Animation?,
-	Walk: AnimationTrack?,
-	Attack: AnimationTrack?,
-	Loaded: boolean,
-	Walking: boolean,
+	Sets: { AnimSet }, -- faz -> animasyonlar (eksik fazda bir öncekine düşülür)
+	PhaseParts: { BasePart }, -- faz -> görünen parça (Root, Phase2); diğerleri gizli
+	Tracks: { [Animation]: AnimationTrack },
+	Phase: number,
+	Base: AnimationTrack?, -- şu an dönen Walk / Idle / Retreat
+	Action: AnimationTrack?, -- boss saldırısı
+	Extra: AnimationTrack?, -- saldırıya eşlik eden (ör. dokunaçlar)
+	ExtraPart: BasePart?, -- Extra sürerken görünen parça (Animation niteliği ShowPart)
+	Attack: AnimationTrack?, -- yakınlık saldırısı
+	Active: boolean, -- animasyon oynuyor mu (yakında ve bütçede)
+	Dying: boolean, -- ölüm animasyonu sürüyor (havuza dönmedi)
 	NextAttack: number, -- os.clock(); math.huge = bu mob için bitti
 }
 
@@ -65,6 +90,8 @@ type Visual = {
 }
 
 -- Görsel sabitler (denge değil).
+local WALK_RATE_MIN, WALK_RATE_MAX = 0.35, 1.6 -- Walk hızı gerçek hız / MoveSpeed oranıyla bu aralıkta
+local WALK_RATE_EPSILON = 0.08 -- animasyon hızı bundan az değişecekse AdjustSpeed çağrılmaz
 local PARK = CFrame.new(0, 5000, 0)
 local ROOT_HEIGHT = 3 -- sunucudaki mob Y'si oyuncu kök parçası yüksekliğinde; modeli yere indir
 local TURN_SPEED = 12 -- yönelme yumuşatması (1/sn)
@@ -77,9 +104,9 @@ local BOB_SPEED = 9
 -- AttackImpactTime (sn, Attack animasyonunda vuruş/patlama anı). Config'te Params.TriggerRange varsa
 -- menzil odur; Params.FuseTime ve AttackImpactTime varsa Attack patlama anı fitille eşleşecek hızda oynar.
 -- Animasyonlar sadece AnimationDistance içindeki en yakın MaxAnimatedMobs mobda oynar; diğerlerinde durur.
+-- Bosslar bütçeye girmez, her mesafede oynar. Uzaktan saldıran mob için model niteliği AnimationDistance (stud).
 
 local SETTINGS = Config.Swarm
-local STEP = 1 / SETTINGS.TickRate
 local MAX_RENDERED = math.min(SETTINGS.MaxRenderedMobs, SETTINGS.MaxMobs)
 local MIN_RENDERED = math.min(SETTINGS.MinRenderedMobs, MAX_RENDERED)
 local BOSS_COPIES = 2 -- boss tipi başına havuzdaki model
@@ -87,8 +114,10 @@ local COPIES_PER_FRAME = 30 -- havuz kurulurken karede klonlanan model
 -- Kalite ayarı: anlık üst sınır. Havuz MAX_RENDERED kadar; FPS düşükse daha azı çizilir.
 local renderCap = MAX_RENDERED
 local qualityTimer, qualityFrames = 0, 0
-local ANIM_DISTANCE_SQ = SETTINGS.AnimationDistance * SETTINGS.AnimationDistance
 local MAX_ANIMATED = SETTINGS.MaxAnimatedMobs
+local MAX_ANIMATED_LARGE = SETTINGS.MaxAnimatedLargeMobs
+local MOVE_EPSILON_SQ = 0.05 * 0.05 -- iki sunucu konumu arası bundan azsa mob duruyor sayılır (Idle)
+local SHOT_MATCH_RADIUS = 3 -- düşman mermisinin çıktığı nokta ile atan mob arası en fazla (stud)
 
 local MobRenderer = {
 	Name = "MobRenderer",
@@ -97,6 +126,8 @@ local MobRenderer = {
 local pools: { [string]: TypePool } = {}
 local topHeights: { [string]: number } = {} -- tip -> modelin tepesinin ayaktan yüksekliği (hasar sayıları için)
 local visualsBySlot: { [number]: Visual } = {} -- şu an çizilen slotlar
+local bossPhaseOf: { [number]: number } = {} -- boss uid -> görünüm fazı (BossAction)
+local onBossAction: () -> ()
 local recordOf: { [number]: Visual } = {}
 local rendered: { Visual } = {}
 local renderedCount = 0
@@ -123,8 +154,13 @@ local function buildTemplate(typeId: string): (Instance, CFrame)
 	local config = Config.Units[typeId]
 	-- Boss modelleri assets/Bosses/<ModelName> altında.
 	local assetFolder = if Config.Bosses[typeId] then "Bosses" else "Mobs"
-	local model, _, offset = ModelTemplate.FromAssets(assetFolder, config.ModelName, "MobRenderer")
+	local model, root, offset = ModelTemplate.FromAssets(assetFolder, config.ModelName, "MobRenderer")
 	if model then
+		if model:IsA("Model") and root and assetFolder == "Mobs" and SETTINGS.MobModelScale ~= 1 then
+			-- Pivot (ayak) yerinde kalır; animasyonlar da modelin ölçeğiyle büyür.
+			model:ScaleTo(model:GetScale() * SETTINGS.MobModelScale)
+			offset = model:GetPivot():ToObjectSpace(root.CFrame)
+		end
 		if model:IsA("Model") then
 			local boxCFrame, boxSize = model:GetBoundingBox()
 			topHeights[typeId] = boxCFrame.Y + boxSize.Y / 2 - model:GetPivot().Y
@@ -154,6 +190,79 @@ local buildQueue: { BuildJob } = {}
 local building = false
 local warnedMissing: { [string]: boolean } = {}
 
+local function readSet(folder: Instance?): AnimSet?
+	if folder == nil then
+		return nil
+	end
+	local set: AnimSet = { Actions = {} }
+	for _, child in folder:GetChildren() do
+		if child:IsA("Animation") then
+			local name = child.Name
+			if name == "Walk" then
+				set.Walk = child
+			elseif name == "Idle" then
+				set.Idle = child
+			elseif name == "Retreat" then
+				set.Retreat = child
+			elseif name == "Attack" then
+				set.Attack = child
+			elseif name == "Death" then
+				set.Death = child
+			else
+				set.Actions[name] = child
+			end
+		end
+	end
+	return set
+end
+
+-- Görünen parça adı (Animation niteliği ShowPart) -> modeldeki parça.
+local function showPartOf(model: Instance, anim: Animation): BasePart?
+	local partName = anim:GetAttribute("ShowPart")
+	local part = if type(partName) == "string" then model:FindFirstChild(partName) else nil
+	return if part and part:IsA("BasePart") then part else nil
+end
+
+local function buildRig(copy: Instance, root: BasePart): Rig
+	local anims = copy:FindFirstChild("Animations")
+	local sets: { AnimSet } = { readSet(anims) :: AnimSet }
+	local phaseParts = { root }
+	local phase2 = copy:FindFirstChild("Phase2")
+	if phase2 and phase2:IsA("BasePart") then
+		phaseParts[2] = phase2
+		phase2.Transparency = 1
+	end
+	local set2 = readSet(anims and anims:FindFirstChild("Phase2"))
+	if set2 then
+		sets[2] = set2
+	end
+	-- Saldırıyla görünen parçalar (ShowPart) başta gizli.
+	for _, set in sets do
+		for _, anim in set.Actions do
+			local part = showPartOf(copy, anim)
+			if part then
+				part.Transparency = 1
+			end
+		end
+	end
+	return {
+		Model = copy,
+		Animator = copy:FindFirstChildWhichIsA("Animator", true) :: Animator,
+		Sets = sets,
+		PhaseParts = phaseParts,
+		Tracks = {},
+		Phase = 1,
+		Base = nil,
+		Action = nil,
+		Extra = nil,
+		ExtraPart = nil,
+		Attack = nil,
+		Active = false,
+		Dying = false,
+		NextAttack = 0,
+	}
+end
+
 local function addCopy(job: BuildJob)
 	local pool = job.Pool
 	job.Made += 1
@@ -167,17 +276,7 @@ local function addCopy(job: BuildJob)
 	copy.Parent = job.Folder
 	local rigs = pool.Rigs
 	if rigs then
-		local anims = copy:FindFirstChild("Animations")
-		rigs[root] = {
-			Animator = copy:FindFirstChildWhichIsA("Animator", true) :: Animator,
-			WalkAnim = anims and anims:FindFirstChild("Walk") :: Animation?,
-			AttackAnim = anims and anims:FindFirstChild("Attack") :: Animation?,
-			Walk = nil,
-			Attack = nil,
-			Loaded = false,
-			Walking = false,
-			NextAttack = 0,
-		}
+		rigs[root] = buildRig(copy, root)
 	end
 	pool.FreeCount += 1
 	pool.Free[pool.FreeCount] = root
@@ -207,7 +306,17 @@ local function ensurePool(typeId: string)
 	end
 	local template, offset = buildTemplate(typeId)
 	-- Aynı anda en fazla birkaç boss olur.
-	local copies = if Config.Bosses[typeId] then BOSS_COPIES else MAX_RENDERED
+	local isBoss = Config.Bosses[typeId] ~= nil
+	local copies = if isBoss then BOSS_COPIES else MAX_RENDERED
+	local animDistance = if isBoss then math.huge else SETTINGS.AnimationDistance
+	-- Büyük mob uzaktan da görünür: yakın mobların 30 stud sınırında poz donmuş "kayan dev" kalmasın.
+	local large = not isBoss and (topHeights[typeId] or 0) >= SETTINGS.LargeMobHeight
+	if large then
+		animDistance = SETTINGS.LargeAnimationDistance
+	end
+	if not isBoss and template:IsA("Model") then
+		animDistance = tonumber(template:GetAttribute("AnimationDistance")) or animDistance
+	end
 	local bobHeight, bobSpeed, wobbleDeg = BOB_HEIGHT, BOB_SPEED, 0
 	if template:IsA("Model") then
 		bobHeight = tonumber(template:GetAttribute("BobHeight")) or bobHeight
@@ -235,7 +344,7 @@ local function ensurePool(typeId: string)
 		end
 		local anims = template:FindFirstChild("Animations")
 		animated = anims ~= nil
-			and anims:FindFirstChild("Walk") ~= nil
+			and (anims:FindFirstChild("Walk") ~= nil or anims:FindFirstChild("Idle") ~= nil)
 			and template:FindFirstChildWhichIsA("Animator", true) ~= nil
 	end
 	local pool: TypePool = {
@@ -250,6 +359,11 @@ local function ensurePool(typeId: string)
 		AttackRepeat = attackRepeat,
 		AttackSpeed = attackSpeed,
 		WalkSpeed = walkSpeed,
+		AttackOnShot = template:GetAttribute("AttackOnShot") == true,
+		AnimDistanceSq = animDistance * animDistance,
+		Boss = isBoss,
+		Large = large and animated,
+		MoveSpeed = (Config.Units[typeId] :: any).MoveSpeed or 0,
 	}
 	pools[typeId] = pool
 	local typeFolder = Instance.new("Folder")
@@ -315,72 +429,234 @@ local function requestMissing(typeId: string)
 end
 
 -- Kemik animasyonu ------------------------------------------------------------------------
-local function loadRig(rig: Rig)
-	rig.Loaded = true
-	local walk = rig.WalkAnim
-	if walk then
-		local track = rig.Animator:LoadAnimation(walk)
-		track.Looped = true
-		track.Priority = Enum.AnimationPriority.Movement
-		rig.Walk = track
+local function trackOf(rig: Rig, anim: Animation, looped: boolean, priority: Enum.AnimationPriority): AnimationTrack
+	local track = rig.Tracks[anim]
+	if track == nil then
+		track = rig.Animator:LoadAnimation(anim)
+		track.Looped = looped
+		track.Priority = priority
+		rig.Tracks[anim] = track
 	end
-	local attack = rig.AttackAnim
-	if attack then
-		local track = rig.Animator:LoadAnimation(attack)
-		track.Looped = false
-		track.Priority = Enum.AnimationPriority.Action
-		rig.Attack = track
+	return track
+end
+
+-- Bu fazın animasyonları (fazın kendi klasörü yoksa bir öncekininki).
+local function setOf(rig: Rig): AnimSet
+	local sets = rig.Sets
+	for phase = rig.Phase, 1, -1 do
+		local set = sets[phase]
+		if set then
+			return set
+		end
 	end
+	return sets[1]
+end
+
+local function stopTrack(track: AnimationTrack?, fade: number)
+	if track and track.IsPlaying then
+		track:Stop(fade)
+	end
+end
+
+local function stopExtra(rig: Rig)
+	stopTrack(rig.Extra, 0.1)
+	rig.Extra = nil
+	local part = rig.ExtraPart
+	if part then
+		part.Transparency = 1
+		rig.ExtraPart = nil
+	end
+end
+
+-- Büyük mob bütçe ya da mesafe dışına çıkınca: Walk/Idle o anki pozunda donar (durdurulursa model bağlama
+-- pozuna, çoğu zaman T-poza döner ve uzaktan kayıyormuş gibi görünür). Yeniden yakınlaşınca kaldığı yerden sürer.
+local function freezeRig(rig: Rig)
+	local base = rig.Base
+	if base and base.IsPlaying then
+		base:AdjustSpeed(0)
+	end
+	stopTrack(rig.Action, 0)
+	stopTrack(rig.Attack, 0)
+	stopExtra(rig)
+	rig.Action = nil
+	rig.Active = false
+end
+
+-- Hiç yürümemiş büyük mob (havuzdan bütçe dışında çıktı): bağlama pozunda (T-poz) kalmasın diye Walk'un
+-- rastgele bir anında donmuş durur. Bütçeye girince animateRig izi oradan yürütür.
+local function poseRig(rig: Rig, phase: number)
+	local walk = setOf(rig).Walk
+	if walk == nil then
+		return
+	end
+	local track = trackOf(rig, walk, true, Enum.AnimationPriority.Movement)
+	track:Play(0, 1, 0)
+	if track.Length > 0 then
+		track.TimePosition = phase * track.Length
+	end
+	rig.Base = track
 end
 
 local function stopRig(rig: Rig)
-	local walk, attack = rig.Walk, rig.Attack
-	if walk and walk.IsPlaying then
-		walk:Stop(0)
-	end
-	if attack and attack.IsPlaying then
-		attack:Stop(0)
-	end
-	rig.Walking = false
+	stopTrack(rig.Base, 0)
+	stopTrack(rig.Action, 0)
+	stopTrack(rig.Attack, 0)
+	stopExtra(rig)
+	rig.Base, rig.Action = nil, nil
+	rig.Active = false
 end
 
--- Yakındaki mob: Walk döner; yerel oyuncu AttackRange içindeyse Attack oynar.
-local function animateRig(rig: Rig, pool: TypePool, distSq: number, now: number)
-	if not rig.Loaded then
-		loadRig(rig)
+-- Görünüm (faz) değişir: o fazın parçası görünür, diğerleri gizlenir; izler yeni fazdan yüklenir.
+local function setPhase(rig: Rig, phase: number)
+	if rig.Phase == phase then
+		return
 	end
-	local walk = rig.Walk
-	if walk and not rig.Walking then
-		rig.Walking = true
-		walk:Play(0.1, 1, pool.WalkSpeed)
+	rig.Phase = phase
+	local shown = math.min(phase, #rig.PhaseParts)
+	for i, part in rig.PhaseParts do
+		part.Transparency = if i == shown then 0 else 1
 	end
-	local attack = rig.Attack
+	stopRig(rig)
+end
+
+-- Yakındaki mob: hareket ediyorsa Walk (yerel oyuncudan geri geri uzaklaşıyorsa Retreat), duruyorsa
+-- Idle döner; yerel oyuncu AttackRange içindeyse Attack oynar.
+-- groundSpeed: mobun ekrandaki gerçek hızı (stud/sn). Walk ve Retreat buna göre hızlanır/yavaşlar: yavaşlatılan,
+-- itilen ya da kalabalıkta sıkışan mobun ayakları yerde kaymaz.
+local function animateRig(
+	rig: Rig,
+	pool: TypePool,
+	distSq: number,
+	now: number,
+	moving: boolean,
+	retreating: boolean,
+	groundSpeed: number
+)
+	rig.Active = true
+	local set = setOf(rig)
+	local base: Animation? = set.Walk
+	local speed = pool.WalkSpeed
+	local walking = true
+	if retreating and set.Retreat then
+		base, speed = set.Retreat, 1
+	elseif not moving and set.Idle then
+		base, speed, walking = set.Idle, 1, false
+	end
+	if walking and pool.MoveSpeed > 0 then
+		speed *= math.clamp(groundSpeed / pool.MoveSpeed, WALK_RATE_MIN, WALK_RATE_MAX)
+	end
+	if base then
+		local track = trackOf(rig, base, true, Enum.AnimationPriority.Movement)
+		if rig.Base ~= track then
+			stopTrack(rig.Base, 0.15)
+			track:Play(0.15, 1, speed)
+			rig.Base = track
+		elseif math.abs(track.Speed - speed) > WALK_RATE_EPSILON then
+			-- Donmuş (freezeRig) izi de buradan yeniden yürür.
+			track:AdjustSpeed(speed)
+		end
+	end
+	local extra = rig.Extra
+	if extra and not extra.IsPlaying then
+		stopExtra(rig)
+	end
+	local attack = set.Attack
 	if attack and distSq <= pool.AttackRangeSq and now >= rig.NextAttack then
-		attack:Play(0.05, 1, pool.AttackSpeed)
-		rig.NextAttack = if pool.AttackRepeat then now + math.max(attack.Length, 0.3) + 0.2 else math.huge
+		local track = trackOf(rig, attack, false, Enum.AnimationPriority.Action)
+		rig.Attack = track
+		track:Play(0.05, 1, pool.AttackSpeed)
+		rig.NextAttack = if pool.AttackRepeat then now + math.max(track.Length, 0.3) + 0.2 else math.huge
+	end
+end
+
+-- Boss saldırısının toplam süresi (uyarı + ek vuruşlar + atılma); animasyon buna yakın hızda oynar.
+local function attackDuration(typeId: string, attackId: string): number?
+	local config = Config.Bosses[typeId]
+	if config == nil then
+		return nil
+	end
+	for _, attack in config.Attacks do
+		if attack.Id == attackId then
+			local duration = attack.Telegraph + ((attack.Hits or 1) - 1) * (attack.HitInterval or 0.35)
+			local dashSpeed = attack.DashSpeed
+			if dashSpeed and dashSpeed > 0 then
+				duration += attack.Range / dashSpeed
+			end
+			return duration
+		end
+	end
+	return nil
+end
+
+-- Boss saldırısı: o fazın "<saldırı ID>" animasyonu, varsa "<saldırı ID>_extra" de birlikte.
+local function playAction(rig: Rig, typeId: string, attackId: string)
+	local set = setOf(rig)
+	local anim = set.Actions[attackId]
+	if anim == nil then
+		return
+	end
+	local track = trackOf(rig, anim, false, Enum.AnimationPriority.Action)
+	stopTrack(rig.Action, 0.1)
+	stopExtra(rig)
+	local speed = 1
+	local duration = attackDuration(typeId, attackId)
+	if duration and duration > 0 and track.Length > 0 then
+		speed = math.clamp(track.Length / duration, 0.6, 1.6)
+	end
+	track:Play(0.1, 1, speed)
+	rig.Action = track
+	local extraAnim = set.Actions[attackId .. "_extra"]
+	if extraAnim then
+		local extra = trackOf(rig, extraAnim, false, Enum.AnimationPriority.Action2)
+		extra:Play(0.1, 1, speed)
+		rig.Extra = extra
+		local part = showPartOf(rig.Model, extraAnim)
+		if part then
+			part.Transparency = 0
+			rig.ExtraPart = part
+		end
 	end
 end
 
 -- Atama -------------------------------------------------------------------------------
-local function release(visual: Visual)
+local function returnToPool(pool: TypePool, root: BasePart)
+	pool.FreeCount += 1
+	pool.Free[pool.FreeCount] = root
+	parkCount += 1
+	parkQueue[parkCount] = root
+end
+
+-- dying: boss ölüm animasyonu (Death) varsa model yerinde kalır, animasyon bitince havuza döner.
+local function release(visual: Visual, dying: boolean?)
 	-- rendered dizisinden swap-remove
 	local last = rendered[renderedCount]
 	rendered[visual.Index] = last
 	last.Index = visual.Index
 	rendered[renderedCount] = nil
 	renderedCount -= 1
+	visualsBySlot[visual.Slot] = nil
 
 	local pool = visual.Pool
+	local root = visual.Root
 	local rigs = pool.Rigs
-	local rig = rigs and rigs[visual.Root]
-	if rig and rig.Loaded then
+	local rig = rigs and rigs[root]
+	local death = if dying and rig and rig.Active then setOf(rig).Death else nil
+	if rig and death then
+		stopRig(rig)
+		rig.Dying = true
+		local track = trackOf(rig, death, false, Enum.AnimationPriority.Action4)
+		track:Play(0.1)
+		task.delay(math.max(track.Length, 1) + 0.5, function()
+			rig.Dying = false
+			stopRig(rig)
+			returnToPool(pool, root)
+		end)
+		return
+	end
+	if rig then
 		stopRig(rig)
 	end
-	pool.FreeCount += 1
-	pool.Free[pool.FreeCount] = visual.Root
-	parkCount += 1
-	parkQueue[parkCount] = visual.Root
-	visualsBySlot[visual.Slot] = nil
+	returnToPool(pool, root)
 end
 
 local function assign(mob: ClientMob)
@@ -428,6 +704,7 @@ local function assign(mob: ClientMob)
 	local rig = rigs and rigs[root]
 	if rig then
 		rig.NextAttack = 0
+		setPhase(rig, bossPhaseOf[mob.Uid] or 1)
 	end
 	visual = v
 	rendered[renderedCount] = visual
@@ -482,7 +759,9 @@ local function refreshSelection(focus: Vector3)
 	end
 	-- Kalite ayarı çizilen mob sınırını düşürdüyse animasyon bütçesi de aynı oranda düşer.
 	local animBudget = math.floor(MAX_ANIMATED * renderCap / MAX_RENDERED)
-	local animated = 0
+	local largeBudget =
+		math.max(math.min(1, MAX_ANIMATED_LARGE), math.floor(MAX_ANIMATED_LARGE * renderCap / MAX_RENDERED))
+	local animated, animatedLarge = 0, 0
 	for k = 1, math.min(n, renderCap) do
 		local mob = candidates[k]
 		local visual = visualsBySlot[mob.Slot]
@@ -491,9 +770,16 @@ local function refreshSelection(focus: Vector3)
 			visual = visualsBySlot[mob.Slot]
 		end
 		if visual then
-			local animate = visual.Pool.Rigs ~= nil and animated < animBudget and distanceOf[mob] < ANIM_DISTANCE_SQ
-			if animate then
-				animated += 1
+			local pool = visual.Pool
+			local animate = pool.Rigs ~= nil
+				and distanceOf[mob] < pool.AnimDistanceSq
+				and (pool.Boss or (if pool.Large then animatedLarge < largeBudget else animated < animBudget))
+			if animate and not pool.Boss then
+				if pool.Large then
+					animatedLarge += 1
+				else
+					animated += 1
+				end
 			end
 			visual.Animate = animate
 		end
@@ -517,7 +803,42 @@ local function updateQuality(frameDt: number)
 	end
 end
 
+-- Duraklama (seviye atlama vb., RunState "Paused"): bütün animasyon izleri yerinde donar, çizim beklemeye
+-- alınır; devam edince izler kaldıkları hızla sürer.
+local paused = false
+local frozenTracks: { [AnimationTrack]: number } = {}
+
+local function setPaused(value: boolean)
+	if value == paused then
+		return
+	end
+	paused = value
+	if value then
+		for _, pool in pools do
+			local rigs = pool.Rigs
+			if rigs then
+				for _, rig in rigs do
+					for _, track in rig.Tracks do
+						if track.IsPlaying then
+							frozenTracks[track] = track.Speed
+							track:AdjustSpeed(0)
+						end
+					end
+				end
+			end
+		end
+	else
+		for track, speed in frozenTracks do
+			track:AdjustSpeed(speed)
+		end
+		table.clear(frozenTracks)
+	end
+end
+
 local function render(frameDt: number)
+	if paused then
+		return
+	end
 	updateQuality(frameDt)
 	local focus = focusPosition()
 	refreshTimer += frameDt
@@ -538,40 +859,59 @@ local function render(frameDt: number)
 			continue
 		end
 		local mob = visual.Mob
-		local alpha = math.clamp((now - mob.UpdateTime) / STEP, 0, 1)
+		local alpha = math.clamp((now - mob.UpdateTime) / mob.Duration, 0, 1)
 		local previous, current = mob.PreviousPosition, mob.Position
 		local x = previous.X + (current.X - previous.X) * alpha
 		local y = previous.Y + (current.Y - previous.Y) * alpha - ROOT_HEIGHT
 		local z = previous.Z + (current.Z - previous.Z) * alpha
 
-		-- Hareket yönüne dön (kısa yoldan).
+		local pool = visual.Pool
+		local rigs = pool.Rigs
+		local rig = rigs and rigs[visual.Root]
+
+		-- Hareket yönüne dön (kısa yoldan). Geri çekilme animasyonu olan mob yerel oyuncudan
+		-- uzaklaşırken yüzünü oyuncuya döner (geri geri yürür).
 		local dx, dz = current.X - previous.X, current.Z - previous.Z
+		local stepSq = dx * dx + dz * dz
+		local moving = stepSq > MOVE_EPSILON_SQ
+		local retreating = false
+		if moving and focus and rig and rig.Sets[1].Retreat then
+			retreating = dx * (focus.X - x) + dz * (focus.Z - z) < 0
+		end
+		if retreating and focus then
+			dx, dz = focus.X - x, focus.Z - z
+		end
 		if dx * dx + dz * dz > 1e-4 then
 			local target = math.atan2(-dx, -dz)
 			local diff = (target - visual.Yaw + math.pi) % (2 * math.pi) - math.pi
 			visual.Yaw += diff * turn
 		end
 
-		local pool = visual.Pool
-		local rigs = pool.Rigs
-		local rig = rigs and rigs[visual.Root]
 		local roll = 0
 		local near = false
 		if focus then
 			local fx, fz = x - focus.X, z - focus.Z
 			local distSq = fx * fx + fz * fz
-			if distSq < ANIM_DISTANCE_SQ then
+			if distSq < pool.AnimDistanceSq then
 				near = true
 				local wave = math.sin((now + visual.Phase) * pool.BobSpeed)
 				y += math.abs(wave) * pool.BobHeight
 				roll = wave * pool.Wobble
 				if rig and visual.Animate then
-					animateRig(rig, pool, distSq, now)
+					local groundSpeed = math.sqrt(stepSq) / mob.Duration
+					animateRig(rig, pool, distSq, now, moving, retreating, groundSpeed)
 				end
 			end
 		end
-		if rig and rig.Walking and not (near and visual.Animate) then
-			stopRig(rig)
+		if rig and rig.Active and not (near and visual.Animate) then
+			if pool.Large then
+				freezeRig(rig)
+			else
+				stopRig(rig)
+			end
+		end
+		if rig and pool.Large and rig.Base == nil and not rig.Active then
+			poseRig(rig, visual.Phase)
 		end
 
 		n += 1
@@ -597,7 +937,64 @@ local function render(frameDt: number)
 	end
 end
 
+-- Boss saldırısı geldi: o bossun modeli fazına geçer ve saldırının animasyonunu oynar.
+function onBossAction()
+	local value = ReplicatedStorage:GetAttribute("BossAction")
+	if type(value) ~= "string" then
+		return
+	end
+	local uidText, phaseText, attackId = string.match(value, "^(%d+):(%d+):([%w_]*):")
+	local uid, phase = tonumber(uidText), tonumber(phaseText)
+	if uid == nil or phase == nil or attackId == nil then
+		return
+	end
+	bossPhaseOf[uid] = phase
+	for i = 1, renderedCount do
+		local visual = rendered[i]
+		if visual.Uid == uid then
+			local rigs = visual.Pool.Rigs
+			local rig = rigs and rigs[visual.Root]
+			if rig then
+				setPhase(rig, phase)
+				if attackId ~= "" and rig.Active then
+					playAction(rig, visual.Mob.TypeId, attackId)
+				end
+			end
+			return
+		end
+	end
+end
+
 -- Herkese açık API -------------------------------------------------------------------------
+
+-- Bir düşman mermisi çıktı (ProjectileRenderer): atış noktasındaki mobun Attack animasyonu oynar
+-- (ör. Cannon Demon top atınca). Sadece Attack'ı olan ve AttackOnShot niteliği verilmiş tipler.
+function MobRenderer.OnEnemyShot(_self: typeof(MobRenderer), x: number, z: number)
+	local best: Visual? = nil
+	local bestSq = SHOT_MATCH_RADIUS * SHOT_MATCH_RADIUS
+	for i = 1, renderedCount do
+		local visual = rendered[i]
+		if visual.Pool.AttackOnShot and visual.Animate then
+			local p = visual.Mob.Position
+			local dx, dz = p.X - x, p.Z - z
+			local d = dx * dx + dz * dz
+			if d < bestSq then
+				best, bestSq = visual, d
+			end
+		end
+	end
+	if best == nil then
+		return
+	end
+	local rigs = best.Pool.Rigs
+	local rig = rigs and rigs[best.Root]
+	local attack = rig and rig.Active and setOf(rig).Attack
+	if rig and attack then
+		local track = trackOf(rig, attack, false, Enum.AnimationPriority.Action)
+		rig.Attack = track
+		track:Play(0.05, 1, best.Pool.AttackSpeed)
+	end
+end
 
 function MobRenderer.GetStats(_self: typeof(MobRenderer))
 	return { Rendered = renderedCount, Max = MAX_RENDERED, Cap = renderCap, Alive = MobSyncController:GetAliveCount() }
@@ -621,12 +1018,20 @@ function MobRenderer:Init()
 	MobSyncController:OnDespawn(function(mob)
 		local visual = visualsBySlot[mob.Slot]
 		if visual and visual.Uid == mob.Uid then
-			release(visual)
+			release(visual, Config.Bosses[mob.TypeId] ~= nil)
 		end
 	end)
+
+	-- Boss saldırı animasyonu ve görünüm fazı (sunucu: BossRunner "BossAction" = "uid:faz:saldırı:sıra").
+	ReplicatedStorage:GetAttributeChangedSignal("BossAction"):Connect(onBossAction)
 end
 
 function MobRenderer:Start()
+	local runState = ReplicatedStorage:WaitForChild("RunState")
+	setPaused(runState:GetAttribute("Paused") == true)
+	runState:GetAttributeChangedSignal("Paused"):Connect(function()
+		setPaused(runState:GetAttribute("Paused") == true)
+	end)
 	-- MicroProfiler'da "Swarm.MobRenderer" olarak görünür.
 	RunService.PreRender:Connect(function(dt)
 		debug.profilebegin("Swarm.MobRenderer")

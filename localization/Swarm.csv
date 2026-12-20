@@ -134,17 +134,34 @@ Stat.MaxHealth,Health,,,Can
 Stat.MoveSpeed,Move speed,,,Hareket hızı
 Stat.PickupRange,Pickup range,,,Toplama menzili
 Stat.ProjectileCount,Projectiles,,,Mermi
-Tree.Fortune.Name,Fortune,,,Talih
-Tree.Power.Name,Power,,,Güç
-Tree.SharpEye.Name,Sharp Eye,,,Keskin Göz
-Tree.SoulSlot1.Name,Soul Slot II,,,Soul Yuvası II
-Tree.SoulSlot2.Name,Soul Slot III,,,Soul Yuvası III
-Tree.Swift.Name,Agility,,,Çeviklik
-Tree.Vigor.Name,Vigor,,,Dinçlik
-Tree.WeaponSlot3.Name,Weapon Slot III,,,Silah Yuvası III
-Tree.WeaponSlot4.Name,Weapon Slot IV,,,Silah Yuvası IV
-Tree.WeaponSlot5.Name,Weapon Slot V,,,Silah Yuvası V
-Tree.WeaponSlot6.Name,Weapon Slot VI,,,Silah Yuvası VI
+Tree.Area.Name,Area,,,Alan
+Tree.Armor.Name,Armor,,,Zırh
+Tree.AttackSpeed.Name,Attack Speed,,,Saldırı Hızı
+Tree.BonusChest.Name,Loot,,,Ganimet
+Tree.BossDamage.Name,Boss Damage,,,Boss Hasarı
+Tree.Bounce.Name,Ricochet,,,Sekme
+Tree.CardBanish.Name,Banish,,,Sürgün
+Tree.CardReroll.Name,Card Reroll,,,Kart Yenileme
+Tree.CardSkip.Name,Card Skip,,,Kart Atlama
+Tree.CritChance.Name,Crit Chance,,,Kritik Şans
+Tree.CritDamage.Name,Crit Damage,,,Kritik Hasar
+Tree.DailyGold.Name,Daily Gold,,,Günlük Altın
+Tree.Damage.Name,Damage,,,Hasar
+Tree.Dodge.Name,Dodge,,,Kaçınma
+Tree.FriendBonus.Name,Friend Bonus,,,Arkadaş Bonusu
+Tree.GoldGain.Name,Gold Gain,,,Altın Kazanımı
+Tree.LifeSteal.Name,Life Steal,,,Can Çalma
+Tree.Luck.Name,Luck,,,Şans
+Tree.MaxHealth.Name,Max Health,,,Maksimum Can
+Tree.MoveSpeed.Name,Move Speed,,,Hareket Hızı
+Tree.Multishot.Name,Multishot,,,Çoklu Atış
+Tree.OfflineGold.Name,Offline Gold,,,Çevrimdışı Altın
+Tree.PickupRange.Name,Magnet,,,Mıknatıs
+Tree.Regen.Name,Health Regen,,,Can Yenileme
+Tree.SoulSlot.Name,Soul Slot,,,Soul Yuvası
+Tree.Thorns.Name,Thorns,,,Dikenler
+Tree.WeaponSlot.Name,Weapon Slot,,,Silah Yuvası
+Tree.XpGain.Name,XP Gain,,,XP Kazanımı
 UI.Achievements.Count,{1}/{2} claimed,,,{1}/{2} alındı
 UI.Achievements.Open,Achievements,,,Başarımlar
 UI.Achievements.OpenReady,Achievements (!),,,Başarımlar (!)
@@ -166,6 +183,10 @@ UI.Boss.Regen,Regenerating,,,Yeniliyor
 UI.Boss.RegenFast,Regenerating fast!,,,Hızlı yeniliyor!
 UI.Boss.RegenOff,Regeneration exhausted,,,Yenileme tükendi
 UI.Boss.RegenPaused,Regeneration stopped,,,Yenileme durdu
+UI.CardPick.Banish,Banish ({1}),,,Sürgün ({1})
+UI.CardPick.BanishPick,Pick a card to banish,,,Sürgün edilecek kartı seç
+UI.CardPick.Reroll,Reroll ({1}),,,Yenile ({1})
+UI.CardPick.Skip,Skip ({1}),,,Atla ({1})
 UI.CardPick.Timer,{1}s,,,{1} sn
 UI.CardPick.Title,Level up! Choose a card,,,Seviye atladın! Bir kart seç
 UI.CardPick.Waiting,Waiting for other players...,,,Diğer oyuncular bekleniyor...
@@ -239,6 +260,8 @@ UI.Hud.EndlessFastActive,x{1} speed: on,,,x{1} hız: açık
 UI.Hud.EndlessFastVote,x{1} speed {2}/{3},,,x{1} hız {2}/{3}
 UI.Hud.Gold,Gold: {1},,,Altın: {1}
 UI.Hud.Level,{1} lvl,,,Sv {1}
+UI.Hud.NightBanner,Night {1},,,Gece {1}
+UI.Hud.Round,Round {1},,,Raund {1}
 UI.Hud.WeaponLevel,Lv {1},,,Sv {1}
 UI.Lobby.PortalCountdown,"{4} · {5}
 {1}/{2} players
@@ -274,6 +297,7 @@ UI.Notice.InventoryFull,Inventory full ({1} items): turn some into gold first,,,
 UI.Notice.NotEnoughGold,Not enough gold ({1} needed),,,Yeterli altın yok ({1} gerekli)
 UI.Notice.NotEnoughShards,Not enough {1} shards ({2} needed),,,Yeterli {1} parçası yok ({2} gerekli)
 UI.Notice.NotEnoughTickets,Not enough roll tickets ({1} needed),,,Yeterli çağırma bileti yok ({1} gerekli)
+UI.Notice.OfflineGold,You earned {1} gold while you were away,,,Yokken {1} altın kazandın
 UI.Notice.PartyDifficultyLocked,Someone in your party hasn't unlocked {1},,,Partindeki biri {1} modunu henüz açmadı
 UI.Notice.ShopOwned,You already own this,,,Buna zaten sahipsin
 UI.Notice.ShopRequires,Buy the previous item first,,,Önce bir önceki ürünü al
@@ -313,6 +337,7 @@ UI.Run.Level,Level: {1},,,Seviye: {1}
 UI.Run.Map,Map: {1},,,Harita: {1}
 UI.Run.ReturnButton,Return to lobby,,,Lobiye dön
 UI.Run.Returning,Returning to the lobby in {1}s,,,{1} sn içinde lobiye dönülüyor
+UI.Run.ReturningHeld,Timer paused while you buy ({1}s left),,,Satın alırken süre durdu ({1} sn kaldı)
 UI.Run.ReturningNow,Returning to the lobby...,,,Lobiye dönülüyor...
 UI.Run.Reward,REWARD,,,ÖDÜL
 UI.Run.Time,Time: {1},,,Süre: {1}
@@ -343,6 +368,7 @@ UI.Soul.Title,Souls,,,Soul'lar
 UI.Soul.Unslot,Unslot,,,Yuvadan çıkar
 UI.Soul.Upgrade,Upgrade ({1} shards),,,Yükselt ({1} parça)
 UI.Spectate.Countdown,Your team has fallen! The run ends in {1}s unless you revive,,,Takımın düştü! Dirilmezsen run {1} sn sonra biter
+UI.Spectate.CountdownHeld,Your team has fallen! Timer paused while you buy ({1}s left),,,Takımın düştü! Satın alırken süre durdu ({1} sn kaldı)
 UI.Spectate.Dead,You fell! Spectating your team,,,Düştün! Takımını izliyorsun
 UI.Spectate.Next,>,,,>
 UI.Spectate.NoOne,No one left to watch,,,İzlenecek kimse kalmadı
@@ -360,11 +386,20 @@ UI.Test.ReviveStones,+3 revive stones,,,+3 diriltme taşı
 UI.Test.Shards,+20 shards,,,+20 parça
 UI.Test.Tickets,+10 tickets,,,+10 bilet
 UI.Test.Title,Test,,,Test
+UI.Tree.Center,Skill Tree,,,Yetenek Ağacı
 UI.Tree.Cost,{1} gold,,,{1} altın
 UI.Tree.Locked,Locked,,,Kilitli
 UI.Tree.Open,Passive Tree,,,Pasif Ağaç
 UI.Tree.Owned,Unlocked,,,Açık
+UI.Tree.Perk.BonusChestChance,+{1}% chance of an extra chest after a run,,,Run sonunda +%{1} ekstra sandık şansı
+UI.Tree.Perk.CardBanishes,+{1} banish per run,,,Run başına +{1} sürgün
+UI.Tree.Perk.CardRerolls,+{1} card reroll per run,,,Run başına +{1} kart yenileme
+UI.Tree.Perk.CardSkips,+{1} card skip per run,,,Run başına +{1} kart atlama
+UI.Tree.Perk.DailyLoginGold,+{1} gold on daily login,,,Günlük girişte +{1} altın
+UI.Tree.Perk.FriendGoldBonus,+{1}% run gold when playing with a friend,,,Arkadaşla oynayınca run altınına +%{1}
+UI.Tree.Perk.OfflineGoldPerHour,+{1} gold per hour while offline,,,Çevrimdışıyken saatte +{1} altın
 UI.Tree.Pick,Pick a node,,,Bir düğüm seç
+UI.Tree.Progress,Tier {1}/{2} · total: {3},,,Kademe {1}/{2} · toplam: {3}
 UI.Tree.Requires,Requires: {1},,,Gerekli: {1}
 UI.Tree.Slots,Weapon slots: {1} · Soul slots: {2},,,Silah yuvası: {1} · Soul yuvası: {2}
 UI.Tree.SoulSlots,+{1} Soul slot,,,+{1} Soul yuvası
@@ -393,6 +428,10 @@ Weapon.BlossomRing.Desc,Two rings of petal blades spin in opposite directions ar
 Weapon.BlossomRing.Name,Blossom Ring,,,Çiçek Halkası
 Weapon.DesertStorm.Desc,"Three huge tornadoes circle around you forever, hitting and heavily slowing enemies.",,,"Üç dev hortum etrafında hiç durmadan döner, düşmanlara vurup onları çok yavaşlatır."
 Weapon.DesertStorm.Name,Desert Storm,,,Çöl Fırtınası
+Weapon.EchoArrow.Desc,"A mighty arrow for the toughest enemy, bosses first. Moments later an echo strikes the target again for half the damage.",,,"En dayanıklı düşmana, önce bosslara, güçlü bir ok atar. Kısa süre sonra bir yankı hedefe hasarın yarısıyla tekrar vurur."
+Weapon.EchoArrow.Name,Echo Arrow,,,Yankı Oku
+Weapon.Eruption.Desc,"Lava balls explode on impact, leave burning lava and scatter shards that explode around them.",,,"Lav topları çarpınca patlar, yanan lav bırakır ve çevrede patlayan parçalar saçar."
+Weapon.Eruption.Name,Eruption,,,Lav Patlaması
 Weapon.IceAge.Desc,Leaves an ice trail behind you and throws three icicles ahead that pierce enemies.,,,Arkanda buz izi bırakır ve önüne düşmanları delip geçen üç buz sarkıtı fırlatır.
 Weapon.IceAge.Name,Ice Age,,,Buz Çağı
 Weapon.IceWalker.Desc,Leaves a trail of ice behind you that damages and slows enemies.,,,Arkanda düşmanlara hasar veren ve onları yavaşlatan bir buz izi bırakır.
@@ -403,12 +442,16 @@ Weapon.Kunai.Desc,Throws kunai at the nearest enemy.,,,En yakın düşmana kunai
 Weapon.Kunai.Name,Kunai,,,Kunai
 Weapon.KunaiStorm.Desc,Rains kunai in every direction around you.,,,Etrafına her yöne kunai yağdırır.
 Weapon.KunaiStorm.Name,Kunai Storm,,,Kunai Fırtınası
+Weapon.LavaStaff.Desc,Hurls lava balls at enemies that explode on impact and leave burning lava behind.,,,Düşmanlara çarpınca patlayan ve arkasında yanan lav bırakan lav topları fırlatır.
+Weapon.LavaStaff.Name,Lava Staff,,,Lav Asası
 Weapon.MoonSlash.Desc,"Spins in a full circle, slashing enemies in every direction.",,,"Tam bir tur döner, her yöndeki düşmanları keser."
 Weapon.MoonSlash.Name,Moon Slash,,,Ay Kesiği
 Weapon.PetalBlades.Desc,Petal blades constantly spin around you and cut enemies they touch.,,,Etrafında sürekli dönen yaprak bıçaklar değdiği düşmanları keser.
 Weapon.PetalBlades.Name,Petal Blades,,,Çiçek Bıçakları
 Weapon.PrideAxe.Desc,Throws a long line of fire that explodes along its length and leaves a burning trail.,,,Boydan boya patlayan ve yanan bir iz bırakan uzun bir ateş çizgisi atar.
 Weapon.PrideAxe.Name,Pride Axe,,,Gurur Baltası
+Weapon.QuincyArrow.Desc,"Fires a powerful arrow at the toughest enemy in range, bosses first.",,,"Menzildeki en dayanıklı düşmana, önce bosslara, güçlü bir ok atar."
+Weapon.QuincyArrow.Name,Quincy Arrow,,,Quincy Oku
 Weapon.SandTornado.Desc,"Summons sand tornadoes that circle around you, hitting and slowing enemies.",,,"Etrafında dönen, düşmanlara vurup onları yavaşlatan kum hortumları çağırır."
 Weapon.SandTornado.Name,Sand Tornado,,,Kum Hortumu
 Weapon.Shuriken.Desc,Throws a shuriken that bounces to the nearest enemy it hasn't hit yet.,,,Henüz vurmadığı en yakın düşmana seken bir shuriken fırlatır.
@@ -421,7 +464,7 @@ Weapon.StormCloud.Desc,Summons storm clouds that roam around you and strike enem
 Weapon.StormCloud.Name,Storm Cloud,,,Fırtına Bulutu
 Weapon.SunAxe.Desc,Throws a line of fire ahead that leaves a burning trail.,,,Önüne yanan bir iz bırakan düz bir ateş çizgisi atar.
 Weapon.SunAxe.Name,Sun Axe,,,Güneş Baltası
-Weapon.Supernova.Desc,"Spawns blood stars near enemies that soon explode, damaging everything around them and healing you.",,,Düşmanların yanında kısa süre sonra patlayan kan yıldızları çıkarır; patlama çevresine hasar verir ve seni iyileştirir.
+Weapon.Supernova.Desc,"Keeps firing Bloodshot's blood bullet bursts and spawns blood stars near enemies that quickly explode, damaging everything around them. Every hit heals you.",,,Bloodshot'ın kan mermisi serisini atmaya devam eder ve düşmanların yanında hızla patlayan kan yıldızları çıkarır; patlama çevresine hasar verir. Her isabet seni iyileştirir.
 Weapon.Supernova.Name,Supernova,,,Süpernova
 Weapon.Thunderbolt.Desc,Calls lightning down on a random enemy that chains to nearby foes.,,,"Rastgele bir düşmana yıldırım düşürür, yıldırım yakındaki düşmanlara sıçrar."
 Weapon.Thunderbolt.Name,Thunderbolt,,,Yıldırım
