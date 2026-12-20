@@ -491,7 +491,8 @@ local function onXp(amount: number, collector: Player?)
 		need = xpToNext()
 	end
 	publish()
-	if pendingLevelUps > 0 and not roundActive then
+	-- Boss sinematiği sürerken kart ekranı açılmaz; tur sinematik bitince başlar (OnCinematicEnded).
+	if pendingLevelUps > 0 and not roundActive and not SwarmService:InCinematic() then
 		startRound()
 	end
 end
@@ -561,6 +562,11 @@ function ProgressionService:Init()
 
 	SwarmService:OnXpCollected(onXp)
 	SwarmService:OnBossSpawned(onBossSpawned)
+	SwarmService:OnCinematicEnded(function()
+		if SwarmService.Running and pendingLevelUps > 0 and not roundActive then
+			startRound()
+		end
+	end)
 	SwarmService:OnRunChanged(function()
 		resetRun()
 	end)

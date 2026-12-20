@@ -426,6 +426,22 @@ export type SoundConfig = {
 	ReplacesClick: boolean?,
 }
 
+-- Boss giriş/ölüm sinematiği (Config/BossCinematics). Süreler denge değildir ama run'ı durdurur.
+export type BossCinematicBoss = {
+	IntroAnimation: string?, -- modelde "Intro" animasyonu yoksa oynayan saldırı animasyonu (Animations içindeki ad)
+	Color: Color3?, -- VFX ve isim yazısının rengi
+	SkipIntro: boolean?, -- true: bu bossta giriş sinematiği yok
+	SkipDeath: boolean?, -- true: bu bossta ölüm sinematiği yok
+}
+
+export type BossCinematicSettings = {
+	Enabled: boolean,
+	IntroDuration: number, -- sn; run bu kadar durur
+	DeathDuration: number,
+	DefaultColor: Color3,
+	Bosses: { [string]: BossCinematicBoss }, -- boss ID -> ayar; listede olmayan boss varsayılanla oynar
+}
+
 export type SoundSettings = {
 	MasterVolume: number,
 	Sounds: { [string]: SoundConfig },

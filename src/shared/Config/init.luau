@@ -212,6 +212,7 @@ local Achievements = require(script.Achievements) :: Types.AchievementSettings
 local Daily = require(script.Daily) :: Types.DailySettings
 local DamageNumbers = require(script.DamageNumbers) :: Types.DamageNumberSettings
 local Sounds = require(script.Sounds) :: Types.SoundSettings
+local BossCinematics = require(script.BossCinematics) :: Types.BossCinematicSettings
 
 for _, w in Weapons do
 	validateWeapon(w)
@@ -860,6 +861,18 @@ do
 	end
 end
 
+-- Boss sinematiği.
+do
+	if BossCinematics.IntroDuration < 0 or BossCinematics.DeathDuration < 0 then
+		fail("BossCinematics", "IntroDuration ve DeathDuration 0 ya da büyük olmalı")
+	end
+	for bossId in BossCinematics.Bosses do
+		if Bosses[bossId] == nil then
+			fail("BossCinematics", `Bosses: {bossId} diye bir boss yok`)
+		end
+	end
+end
+
 -- Haritalar.
 do
 	local seen: { [string]: boolean } = {}
@@ -1048,6 +1061,7 @@ local Config = {
 	Daily = Daily,
 	DamageNumbers = DamageNumbers,
 	Sounds = Sounds,
+	BossCinematics = BossCinematics,
 	PlayerStats = PlayerStats,
 }
 
