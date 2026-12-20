@@ -30,6 +30,9 @@ local settings: Types.SwarmSettings = {
 	-- Normal mob modelleri (assets/Mobs) istemcide bu kadar büyütülür. Sadece görsel: vuruş alanı
 	-- (HitboxRadius) değişmez, bosslar hariç (Osman: moblar 1.5 kat).
 	MobModelScale = 1.5,
+	-- Boss modelleri (assets/Bosses) istemcide bu kadar büyütülür. Sadece görsel: vuruş alanı ve saldırı
+	-- menzilleri değişmez (Osman: bosslar büyüsün).
+	BossModelScale = 1.5,
 	MaxAnimatedMobs = 16,
 	MaxProjectiles = 300,
 	DefaultWeapon = "weapon_kunai",

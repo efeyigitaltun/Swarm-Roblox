@@ -14,6 +14,7 @@ local TweenService = game:GetService("TweenService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Types = require(ReplicatedStorage.Shared.Types)
+local Config = require(ReplicatedStorage.Shared.Config)
 local ModelTemplate = require(script.Parent.ModelTemplate)
 
 -- MobRenderer'ın verdiği boss görünümü: ayak konumu ve yön, kemikler.
@@ -34,7 +35,7 @@ local FLAT = CFrame.Angles(0, 0, math.pi / 2) -- silindiri yere yatır
 local RAY_UP = 6
 local RAY_DOWN = 40
 local FOLLOW_UP = 0.35 -- HitInterval yoksa (BossRunner ile aynı varsayılan)
-local ARM_REACH = 2.1 -- kol kemiğinden yumruğa (stud, kemiğin +Y yönünde)
+local ARM_REACH = 2.1 * Config.Swarm.BossModelScale -- kol kemiğinden yumruğa (model ölçeğinde, kemiğin +Y yönünde)
 local MAX_LIGHT_RANGE = 20
 local MAX_BRIGHTNESS = 3
 

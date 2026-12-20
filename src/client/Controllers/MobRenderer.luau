@@ -155,9 +155,10 @@ local function buildTemplate(typeId: string): (Instance, CFrame)
 	local assetFolder = if Config.Bosses[typeId] then "Bosses" else "Mobs"
 	local model, root, offset = ModelTemplate.FromAssets(assetFolder, config.ModelName, "MobRenderer")
 	if model then
-		if model:IsA("Model") and root and assetFolder == "Mobs" and SETTINGS.MobModelScale ~= 1 then
+		local scale = if assetFolder == "Mobs" then SETTINGS.MobModelScale else SETTINGS.BossModelScale
+		if model:IsA("Model") and root and scale ~= 1 then
 			-- Pivot (ayak) yerinde kalır; animasyonlar da modelin ölçeğiyle büyür.
-			model:ScaleTo(model:GetScale() * SETTINGS.MobModelScale)
+			model:ScaleTo(model:GetScale() * scale)
 			offset = model:GetPivot():ToObjectSpace(root.CFrame)
 		end
 		if model:IsA("Model") then
