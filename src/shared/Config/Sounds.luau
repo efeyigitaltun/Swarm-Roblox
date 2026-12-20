@@ -117,11 +117,11 @@ local settings: Types.SoundSettings = {
 		StormCloud2 = { Id = "rbxassetid://138634141575642", Volume = 0.26, MinInterval = 0.12, Voices = 3 },
 		AquaSplash = { Id = "rbxassetid://83673781452193", Volume = 0.41, MinInterval = 0.2, Voices = 2 },
 		Tsunami = { Id = "rbxassetid://126832940372429", Volume = 0.28, MinInterval = 0.3, Voices = 2 },
-		-- Ice Walker izi: parça 0.3 sn'de bir düşer, ses 1.2 sn'de bir, dosyanın (4.9 sn) sessiz başı atlanıp 1.4 sn'si
+		-- Ice Walker izi: parça 0.3 sn'de bir düşer, ses 3 sn'de bir, dosyanın (4.9 sn) sessiz başı atlanıp 1.4 sn'si
 		IceTrail = {
 			Id = "rbxassetid://103076518786222",
 			Volume = 1,
-			MinInterval = 1.2,
+			MinInterval = 3, -- Ekin: 1.2 sn'de bir çok sık tekrar ediyordu
 			Voices = 2,
 			StartAt = 0.55, -- başı 0.58 sn sessiz
 			EndAt = 1.95,

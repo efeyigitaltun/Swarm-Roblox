@@ -212,6 +212,9 @@ export type BossAttack = {
 	ProjectileRadius: number?, -- mermi saldırılarında tek merminin yarıçapı (stud; vuruş genişliği)
 	Stun: number?, -- vurulan oyuncu bu kadar sn hareket edemez (sersemletme)
 	Recovery: number?, -- saldırı bitince boss bu kadar sn yeni saldırı başlatmaz (kovalamaya devam eder)
+	-- Bu saldırı bitince davranış State.FollowUpTarget'a bir oyuncu yazdıysa o oyuncuya hemen bu saldırı
+	-- (bekleme süresine bakılmaz; ör. Demon Lord dikenden sersemleyene atılır). Fazın listesinde olması gerekmez.
+	FollowUp: string?,
 }
 
 export type BossPhase = {
@@ -220,7 +223,7 @@ export type BossPhase = {
 	CooldownMultiplier: number?, -- bu fazda saldırı bekleme süreleri çarpanı (yoksa 1); uyarı süresi değişmez
 	EnterInvulnerable: number?, -- faza girerken bu kadar sn hasar almaz (boss çubuğunda gösterilir)
 	EnterHealTo: number?, -- faza girerken dokunulmazlık boyunca can kademeli bu orana dolar (0.75 = max canın %75'i)
-	EnterAttack: string?, -- faza girerken bir kez, beklemeden yapılan saldırı (ör. faz geçişi karşı saldırısı)
+	EnterAttack: string?, -- faza girerken bir kez, beklemeden yapılan saldırı (ör. faz geçişi karşı saldırısı); ilk fazda doğuşta
 	RegenMultiplier: number?, -- bu fazda can yenileme çarpanı (BossConfig.Regen varsa; yoksa 1)
 	Attacks: { string }, -- bu fazda kullanılan BossAttack ID'leri
 }

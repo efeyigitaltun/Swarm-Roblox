@@ -8,7 +8,9 @@
 --      saldırı fonksiyonu çağrılır (hasar anı). Hits > 1 ise HitInterval arayla tekrar vurur.
 --   3a. Hits > 1 olan atılma art arda atılır; MoveMultiplier'lı çoklu vuruşta boss vuruşlar arasında yavaşça kovalar.
 --   3b. Zıplamada (LeapTime) uyarının son kısmında boss havadadır, iniş noktasına süzülür ve orada vurur.
---   0. Can yenileme (Config Regen varsa) ve faz geçişi: yeni fazın EnterAttack'i beklemeden sıraya girer.
+--   0. Can yenileme (Config Regen varsa) ve faz geçişi: yeni fazın EnterAttack'i beklemeden sıraya girer
+--      (ilk fazın EnterAttack'i bossun doğuşunda). FollowUp'lı saldırıdan sonra davranışın seçtiği oyuncuya
+--      FollowUp saldırısı beklemeden gelir.
 --   Zorluk: Config DifficultyOverrides o modun saldırı alanlarını ve faz listesini değiştirir (Resolve),
 --      zorluğun BossCooldown'u bütün bekleme sürelerini çarpar (SetDifficulty).
 --   4. Yoksa en yakın oyuncuyu kovalar (faz hız çarpanıyla) ve bu fazın saldırılarından bekleme
@@ -314,6 +316,11 @@ function BossRunner.Tick(
 	if state.PhaseIndex == nil then
 		state.PhaseIndex = phaseIndex
 		state.VisualPhase = phaseIndex
+		-- Doğuş: ilk fazın giriş saldırısı (ör. Demon Lord'un kükremesi) beklemeden sıraya girer.
+		local first = config.Phases[phaseIndex].EnterAttack
+		if first then
+			state.Forced = attacksOf[config][first]
+		end
 	elseif phaseIndex > state.PhaseIndex then
 		state.PhaseIndex = phaseIndex
 		state.RegenGained = 0
@@ -443,6 +450,12 @@ function BossRunner.Tick(
 		end
 		state.Pending, state.Target, state.HitsLeft = nil, nil, nil
 		finishVisualPhase(boss, pending)
+		local followUp: Player? = state.FollowUpTarget
+		state.FollowUpTarget = nil
+		if pending.FollowUp and followUp and followUp.Parent then
+			state.Forced = attacksOf[config][pending.FollowUp]
+			state.ForcedTarget = followUp
+		end
 		if pending.Recovery then
 			state.RecoverUntil = now + pending.Recovery -- toparlanma: bu süre yeni saldırı başlamaz
 		end
@@ -453,9 +466,12 @@ function BossRunner.Tick(
 	local forced: Types.BossAttack? = state.Forced
 	if forced and target then
 		state.Forced = nil
+		local forcedTarget: Player? = state.ForcedTarget
+		state.ForcedTarget = nil
 		-- Faz görünümü bu (zorunlu giriş) saldırısı bitince açılır; araya giren eski saldırı sayılmaz.
 		state.TransformStarted = state.NextVisualPhase ~= nil
-		startAttack(boss, forced, target, definition, ctx, now)
+		local victim = if forcedTarget and forcedTarget.Parent then forcedTarget else target
+		startAttack(boss, forced, victim, definition, ctx, now)
 		return
 	end
 
