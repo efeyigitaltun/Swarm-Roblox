@@ -4,7 +4,7 @@
 -- Cooldown sadece güncelleme aralığıdır; saldırı hızı statı dönüşü hızlandırır.
 -- Denge hedefi: Sv5 sürü DPS ~200 (Area 2 ile ölçüldü: 200).
 -- Ekin: Petal Blades ve Blossom Ring hasarı +%15.
--- Ekin: dönme hızı 2 katı; aynı mob 0.5 yerine 0.4 sn'de bir vurulur ; hasar +%10 (itme yüzünden 0.4 aralığı tek başına sadece +%2-3 verdi).
+-- Ekin: dönme hızı 2 katı; aynı mob 0.5 yerine 0.4 sn'de bir vurulur; hasar +%10 (itme yüzünden 0.4 aralığı tek başına sadece +%2-3 verdi).
 local Types = require(script.Parent.Parent.Parent.Types)
 
 local config: Types.WeaponConfig = {
