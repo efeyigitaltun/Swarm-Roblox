@@ -2,6 +2,8 @@
 -- F4-4 evrimi Supernova: Cooldown sn'de bir, Range içindeki rastgele Projectiles + ProjectileCount kadar düşmanın
 -- yanında (STAR_OFFSET içinde) kan yıldızı çıkar. Yıldız Delay sn sonra patlar: Area yarıçapındaki (Area statı
 -- büyütür) moblar Damage alır. Can çalma DealDamage'de (DamageSource'a LifeSteal yazılır), Bloodshot gibi.
+-- Ayrıca Bloodshot'ın serisi (Burst* alanları): BurstCooldown dolunca BurstRange içinde düşman varsa
+-- BurstCount + ProjectileCount mermi, BurstInterval arayla en yakın düşmana; seri ve yıldız ayrı sayaçla.
 -- Düşman yıldızdan azsa kalan yıldızlar aynı düşmanlara çıkar. Menzilde düşman yoksa yıldız çıkmaz, bekleme başlamaz. İstemciye "BloodStar" ve "BloodNova" efekti gider.
 local ServerScriptService = game:GetService("ServerScriptService")
 
@@ -9,9 +11,18 @@ local WeaponBase = require(ServerScriptService.Server.Core.WeaponBase)
 
 local STAR_OFFSET = 2 -- yıldızın düşmandan en fazla uzaklığı (stud; görsel düzen)
 local EFFECT_EVERY = 0.2 -- yıldız görselinin yenilenme aralığı (sn)
+local SHOT_HIT_RADIUS = 1 -- seri mermisi (Bloodshot ile aynı)
 
 type Star = { Position: Vector3, ExplodeAt: number }
-type State = { Stars: { Star }, NextCast: number, NextEffect: number }
+type State = {
+	Stars: { Star },
+	NextCast: number,
+	NextEffect: number,
+	Bursting: boolean,
+	Remaining: number,
+	NextShot: number,
+	NextBurst: number,
+}
 
 local rng = Random.new()
 local states: { [any]: State } = setmetatable({}, { __mode = "k" }) :: any
@@ -27,11 +38,61 @@ return WeaponBase.define({
 		local now = ctx.Now()
 		local state = states[weapon]
 		if state == nil then
-			state = { Stars = {}, NextCast = now, NextEffect = now }
+			state = {
+				Stars = {},
+				NextCast = now,
+				NextEffect = now,
+				Bursting = false,
+				Remaining = 0,
+				NextShot = now,
+				NextBurst = now,
+			}
 			states[weapon] = state
 		end
 		weapon.Source.LifeSteal = level.LifeSteal
 		weapon.Source.LifeStealPerSecond = level.LifeStealPerSecond
+		local attackSpeed = math.max(1 + (stats.AttackSpeed or 0), 0.1)
+
+		-- Bloodshot serisi (weapon_bloodshot ile aynı kurallar).
+		local burstCount = level.BurstCount
+		if burstCount then
+			local burstRange = level.BurstRange or level.Range
+			if not state.Bursting and now >= state.NextBurst and ctx.FindNearestMob(origin, burstRange) then
+				state.Bursting = true
+				state.Remaining = burstCount + (stats.ProjectileCount or 0)
+				state.NextShot = now
+			end
+			if state.Bursting then
+				while state.Remaining > 0 and now >= state.NextShot do
+					local target = ctx.FindNearestMob(origin, burstRange)
+					if target == nil then
+						state.Remaining = 0
+						break
+					end
+					local flat = Vector3.new(target.Position.X - origin.X, 0, target.Position.Z - origin.Z)
+					if flat.Magnitude < 1e-3 then
+						flat = Vector3.xAxis
+					end
+					ctx.SpawnProjectile({
+						Origin = origin,
+						Direction = flat.Unit,
+						Speed = level.ProjectileSpeed or 90,
+						Range = burstRange,
+						Pierce = level.Pierce or 1,
+						Damage = level.BurstDamage or level.Damage,
+						HitRadius = SHOT_HIT_RADIUS,
+						VisualId = "BloodShot",
+					}, weapon.Source)
+					state.Remaining -= 1
+					state.NextShot += level.BurstInterval or 0.08
+				end
+				if state.Remaining <= 0 then
+					state.Bursting = false
+					state.NextBurst = now + (level.BurstCooldown or level.Cooldown) / attackSpeed
+				end
+			end
+		end
+
 		local stars = state.Stars
 		local radius = (level.Area or 6) * (1 + (stats.Area or 0))
 
@@ -61,7 +122,7 @@ return WeaponBase.define({
 						ExplodeAt = now + (level.Delay or 0.8),
 					})
 				end
-				state.NextCast = now + level.Cooldown / math.max(1 + (stats.AttackSpeed or 0), 0.1)
+				state.NextCast = now + level.Cooldown / attackSpeed
 			end
 			for i = 1, count do
 				found[i] = nil :: any

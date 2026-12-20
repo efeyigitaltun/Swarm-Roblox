@@ -16,6 +16,7 @@ Seviye atlama kartı çerçevesi, Seri A2 (tam renk), 5 nadirlik: `common`, `rar
 Kart ortasındaki silah ikonları. Dosya adı = içerik ID'si (`weapon_kunai.png`). Boyut 512x512, şeffaf arka plan, yazı yok (2026-12-11'de boş çerçevelerle birlikte yenilendi; eski 1200x875 sürüm git geçmişinde).
 
 - 2026-12-16: 20 silahın hepsinin ikonu var (Efe). Kaynaklar beyaz zeminli 2048 px JPG'ydi; zemin silindi, içerik ortalanıp karenin ~%94'üne sığdırıldı. Önceki üçlü kunai görseli yerine `weapon_kunai` tek kunai, `weapon_kunai_storm` üç kunai.
+- 2026-12-20: `weapon_quincy_arrow`, `weapon_echo_arrow`, `weapon_lava_staff`, `weapon_eruption` (Efe). Kaynaklar siyah zeminliydi, zemin silindi; iki evrim ikonu kareye otursun diye 14 derece döndürüldü.
 
 ## pasifler/
 
@@ -29,7 +30,7 @@ Ekip kararı 1024x1024 (UI hariç); sürü moblarında 512x512 ve altı. CLAUDE.
 
 UpgradeCard A2 · Alt1 Kompakt (açıklamalı). Şimdilik seçilen kart düzeni: çerçeve, ikon, nadirlik adı, stat değişimi ve kısa açıklama tek görselde.
 
-- 5 nadirlik: `kart_A2_alt1_<nadirlik>.png`, 528x756, şeffaf, kenarlarda 24 px gölge payı. `kart_A2_alt1_onizleme.png` beşi yan yana.
+- 6 nadirlik: `kart_A2_alt1_<nadirlik>.png` (`common`, `uncommon`, `rare`, `epic`, `legendary`, `mythic`), 528x756, şeffaf, kenarlarda 24 px gölge payı. `kart_A2_alt1_onizleme.png` altısı yan yana. Yeşil `uncommon` (Sıra Dışı) 2026-12-17'de eklendi.
 - Açıklama en fazla 3 satır (~70 karakter).
 - Sayı stili (eski değerin görünümü, ondalık "0,8" yazımı) henüz kesinleşmedi.
 - Bunlar **bitmiş kart taslağı**dır (içinde kunai ve Türkçe yazı var), oyunda çerçeve olarak kullanılmaz: her kartta kunai görünür ve yazılar oyunun metinleriyle üst üste biner. Oyun için `seri-A2-bos/` kullanılır.
@@ -38,7 +39,7 @@ UpgradeCard A2 · Alt1 Kompakt (açıklamalı). Şimdilik seçilen kart düzeni:
 
 Oyunda kullanılacak **boş kart çerçeveleri**: yazı ve silah resmi yok, nadirlik adı, kart adı, ikon ve açıklamayı oyun kendisi çizer.
 
-- 5 nadirlik: `frame_<nadirlik>.png` (`common`, `rare`, `epic`, `legendary`, `mythic`), 528x756, şeffaf, kenarlarda gölge payı. `onizleme.png` beşi yan yana.
+- 6 nadirlik: `frame_<nadirlik>.png` (`common`, `uncommon`, `rare`, `epic`, `legendary`, `mythic`), 528x756, şeffaf, kenarlarda gölge payı. `onizleme.png` altısı yan yana. Yeşil `frame_uncommon.png` 2026-12-17'de eklendi (mavi çerçeveden, parlaklığı eşit tutularak).
 - Silah ikonu ayrı: `art/silahlar/weapon_kunai.png` (512x512).
 - **Efe yükleyecek**: ekibin oyununun sahibi hesabıyla Roblox'a yükleyip ID'leri `src/shared/Config/CardImages.luau`'da `Frames` (nadirliğe göre) ve `WeaponIcons.weapon_kunai` alanlarına yazar. Şu anki ID'ler Alt1 taslaklarına ait ve değişmeli.
 

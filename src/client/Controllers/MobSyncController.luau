@@ -4,8 +4,13 @@
 -- Burada Instance yaratılmaz ve hiçbir şey çizilmez.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Config = require(ReplicatedStorage.Shared.Config)
 local MobProtocol = require(ReplicatedStorage.Shared.Net.MobProtocol)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
+
+local STEP = 1 / Config.Swarm.TickRate
+-- Sunucuda tek tick'te bundan uzun yer değiştiren mob (geri yakına alınma, ışınlanma) kaydırılmaz, yerine konur.
+local SNAP_DISTANCE_SQ = Config.Swarm.InterpolationSnapDistance ^ 2
 
 export type ClientMob = {
 	Slot: number,
@@ -16,6 +21,8 @@ export type ClientMob = {
 	Position: Vector3, -- en son gelen konum
 	PreviousTime: number,
 	UpdateTime: number, -- en son konumun geldiği an (os.clock)
+	-- PreviousPosition -> Position kaydırmasının süresi (sn): ölçülen snapshot aralığı.
+	Duration: number,
 }
 
 export type Listener = (mob: ClientMob) -> ()
@@ -62,6 +69,7 @@ local handlers: MobProtocol.EventHandlers = {
 				Position = position,
 				PreviousTime = now,
 				UpdateTime = now,
+				Duration = STEP,
 			}
 			mobsBySlot[slot] = mob
 		else
@@ -73,6 +81,7 @@ local handlers: MobProtocol.EventHandlers = {
 			mob.Position = position
 			mob.PreviousTime = now
 			mob.UpdateTime = now
+			mob.Duration = STEP
 		end
 		aliveCount += 1
 		notify(spawnListeners, mob :: ClientMob)
@@ -91,13 +100,25 @@ local handlers: MobProtocol.EventHandlers = {
 }
 
 local snapshotTime = 0
+-- Snapshot'lar arası ölçülen süre (yumuşatılmış). Telefonda paketler düzensiz gelir; kaydırma süresi buna
+-- uyar, böylece mob geç pakette durup erken pakette sıçramaz.
+local snapshotInterval = STEP
 local function onSnapshotEntry(slot: number, x: number, y: number, z: number)
 	local mob = mobsBySlot[slot]
 	if mob and mob.Alive then
-		mob.PreviousPosition = mob.Position
+		local target = Vector3.new(x, y, z)
+		-- Kaydırma mobun ekranda o an durduğu yerden başlar (paket erken ya da geç gelse de sıçrama yok).
+		local alpha = math.clamp((snapshotTime - mob.UpdateTime) / mob.Duration, 0, 1)
+		local from = mob.PreviousPosition:Lerp(mob.Position, alpha)
+		local jump = target - from
+		if jump.X * jump.X + jump.Z * jump.Z > SNAP_DISTANCE_SQ then
+			from = target
+		end
+		mob.PreviousPosition = from
+		mob.Position = target
 		mob.PreviousTime = mob.UpdateTime
-		mob.Position = Vector3.new(x, y, z)
 		mob.UpdateTime = snapshotTime
+		mob.Duration = snapshotInterval
 	end
 end
 
@@ -147,9 +168,17 @@ function MobSyncController:Init()
 			stats.Dropped += 1
 			return
 		end
+		local now = os.clock()
+		if seq ~= lastSeq then
+			-- Aynı seq'in ikinci parçası aralığı bozmasın; sadece yeni tick'te ölçülür.
+			if lastSeq ~= -1 then
+				local measured = math.clamp(now - snapshotTime, STEP * 0.5, STEP * 3)
+				snapshotInterval = math.clamp(snapshotInterval + (measured - snapshotInterval) * 0.1, STEP, STEP * 1.5)
+			end
+			snapshotTime = now
+		end
 		lastSeq = seq
 		stats.Snapshots += 1
-		snapshotTime = os.clock()
 		MobProtocol.DecodeSnapshot(packet, onSnapshotEntry)
 	end)
 end

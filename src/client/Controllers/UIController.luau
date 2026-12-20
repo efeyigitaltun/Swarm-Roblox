@@ -3,7 +3,8 @@
 -- assets/UI/<ScreenGui adı> altındaysa o kullanılır, yoksa yer tutucu (Util/UiBuild). Sözleşme:
 --   HudGui > XpBarFrame > XpFillFrame, LevelLabel, WaitingLabel, TeamWaitLabel, TimerLabel (run süresi)
 --     isteğe bağlı: HealthBarFrame/HealthFillFrame + HealthLabel, WeaponSlotsFrame > WeaponSlot_1..
---     (WeaponIcon, SlotLevelLabel), SoulAbilitiesFrame > SkillButton (CooldownLabel, CooldownOverlay)
+--     (WeaponIcon, SlotLevelLabel), SoulAbilitiesFrame > SkillButton (CooldownLabel, CooldownOverlay),
+--     RoundLabel ("Raund 3", süre yazısının altında), RoundBannerLabel (yeni raundda ortada kısa yazı)
 --   HudGui sadece run sunucusunda görünür (ReplicatedStorage "ServerRole" niteliği).
 --   CardPickGui > CardPickFrame, TitleLabel, TimerLabel, Card1Button.. (NameLabel, KindLabel, DescLabel)
 --     isteğe bağlı: RerollButton, SkipButton, BanishButton (pasif ağaçtan gelen run başına haklar; şablonda
@@ -20,6 +21,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local Text = require(ReplicatedStorage.Shared.Localization.Text)
 local Types = require(ReplicatedStorage.Shared.Types)
+local Sfx = require(script.Parent.Parent.Util.Sfx)
 local UiBuild = require(script.Parent.Parent.Util.UiBuild)
 
 -- Görsel sabitler (Kişi 3 değiştirecek).
@@ -86,7 +88,21 @@ for i = 1, Config.Progression.CardOptions do
 end
 local NOTICE_SPEC: UiBuild.Spec = { NoticeLabel = "TextLabel" }
 local GOLD_SPEC: UiBuild.Spec = { GoldLabel = "TextLabel" }
+-- Sesi "bildirim" yerine "hata" olan bildirimler (istek kabul edilmedi).
+local ERROR_NOTICES: { [string]: boolean } = {
+	["UI.Notice.DifficultyLocked"] = true,
+	["UI.Notice.PartyDifficultyLocked"] = true,
+	["UI.Notice.NotEnoughTickets"] = true,
+	["UI.Notice.NotEnoughGold"] = true,
+	["UI.Notice.NotEnoughShards"] = true,
+	["UI.Notice.SoulSlotsFull"] = true,
+	["UI.Notice.InventoryFull"] = true,
+	["UI.Notice.ShopUnavailable"] = true,
+	["UI.Notice.ShopOwned"] = true,
+	["UI.Notice.ShopRequires"] = true,
+}
 local NOTICE_TIME = 3 -- sn; bildirim yazısının ekranda kalma süresi (görsel)
+local ROUND_BANNER_TIME = 2 -- sn; yeni raund yazısının ortada kalma süresi (görsel)
 
 -- Yer tutucular --------------------------------------------------------------------------
 local function placeholderHud(hud: ScreenGui)
@@ -345,6 +361,82 @@ local function bindRunHud(hud: ScreenGui)
 	Text.OnChanged(updateEndless)
 	updateEndless()
 
+	-- Raund: run süresi Config/Chests RoundLength'lik parçalardır (sandık puanı da raund başına).
+	-- Süre yazısının altında "Raund 3" (Endless Night'ta yerine EndlessLabel); yeni raund başlayınca
+	-- ekranın ortasında kısa bir an büyük yazı. Şablonda RoundLabel / RoundBannerLabel yoksa yer tutucu.
+	local roundPart = UiBuild.find(hud, "RoundLabel")
+	local roundLabel: TextLabel
+	if roundPart and roundPart:IsA("TextLabel") then
+		roundLabel = roundPart
+	else
+		roundLabel = label("RoundLabel", endlessLabel.Parent :: Instance, {
+			AnchorPoint = Vector2.new(0.5, 0),
+			Position = endlessLabel.Position,
+			Size = endlessLabel.Size,
+			TextColor3 = Color3.fromRGB(255, 228, 154),
+			TextStrokeTransparency = 0.4,
+		})
+	end
+	local bannerPart = UiBuild.find(hud, "RoundBannerLabel")
+	local banner: TextLabel
+	if bannerPart and bannerPart:IsA("TextLabel") then
+		banner = bannerPart
+	else
+		banner = label("RoundBannerLabel", hud, {
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(0.5, 0.28),
+			Size = UDim2.new(0.6, 0, 0, 56),
+			TextScaled = true,
+			TextColor3 = Color3.fromRGB(255, 228, 154),
+			TextStrokeTransparency = 0.2,
+		})
+	end
+	banner.Visible = false
+	local function roundNow(): number
+		local seconds = tonumber(ReplicatedStorage:GetAttribute("RunTime")) or 0
+		return if seconds > 0 then seconds // Config.Chests.RoundLength + 1 else 0
+	end
+	local shownRound = roundNow()
+	local shownWave = ReplicatedStorage:GetAttribute("EndlessWave")
+	local bannerToken = 0
+	local function showBanner(text: string)
+		bannerToken += 1
+		local token = bannerToken
+		banner.Text = text
+		banner.Visible = true
+		task.delay(ROUND_BANNER_TIME, function()
+			if token == bannerToken then
+				banner.Visible = false
+			end
+		end)
+	end
+	local function updateRound()
+		local round = roundNow()
+		local wave = ReplicatedStorage:GetAttribute("EndlessWave")
+		local inEndless = typeof(wave) == "number"
+		roundLabel.Visible = round > 0 and not inEndless
+		if round > 0 then
+			roundLabel.Text = Text.Format("UI.Hud.Round", round)
+		end
+		-- Aynı anı SoundController'daki raund sesi de kullanır.
+		if inEndless and wave ~= shownWave then
+			showBanner(Text.Format("UI.Hud.NightBanner", wave))
+		elseif not inEndless and round > shownRound then
+			showBanner(Text.Format("UI.Hud.Round", round))
+		end
+		if round == 0 then
+			banner.Visible = false
+		end
+		shownRound, shownWave = round, wave
+	end
+	ReplicatedStorage:GetAttributeChangedSignal("RunTime"):Connect(updateRound)
+	ReplicatedStorage:GetAttributeChangedSignal("EndlessWave"):Connect(updateRound)
+	Text.OnChanged(function()
+		shownWave = ReplicatedStorage:GetAttribute("EndlessWave")
+		updateRound()
+	end)
+	updateRound()
+
 	-- Endless Night x2 hız düğmesi: basınca oyuncunun oyu açılır/kapanır (sunucu sayar ve karar verir).
 	-- Şablonda EndlessSpeedButton yoksa Endless yazısının altına bir tane eklenir.
 	local speedPart = UiBuild.find(hud, "EndlessSpeedButton")
@@ -523,6 +615,7 @@ local function bindCardActions()
 				Remotes.CardAction:FireServer("Skip")
 			else
 				banishMode = false
+				Sfx.Play("CardReroll")
 				Remotes.CardAction:FireServer("Reroll")
 			end
 			updateActions()
@@ -558,12 +651,14 @@ local function bind()
 				local option = currentOffer and currentOffer[i]
 				if option and (option.Kind == "NewWeapon" or option.Kind == "Passive") then
 					banishMode = false
+					Sfx.Play("CardBanish")
 					Remotes.CardAction:FireServer("Banish", i)
 				end
 				return
 			end
 			picked = true
 			fadeCards(i)
+			Sfx.Play("CardPick")
 			Remotes.CardPick:FireServer(i)
 		end)
 		cardButtons[i] = button
@@ -759,6 +854,11 @@ local function showNotice(key: any, ...: any)
 		return
 	end
 	-- Metin argümanları da anahtar olabilir ("Rarity.Rare" -> "Nadir"); anahtar değilse kendisi kalır.
+	if key == "UI.Notice.EndlessStart" then
+		Sfx.Play("Victory") -- ana boss yenildi; run Endless Night ile sürüyor
+	else
+		Sfx.Play(if ERROR_NOTICES[key] then "Error" else "Notification")
+	end
 	noticeLabel.Text = Text.FormatKeyed(key, ...)
 	noticeLabel.Visible = true
 	noticeToken += 1

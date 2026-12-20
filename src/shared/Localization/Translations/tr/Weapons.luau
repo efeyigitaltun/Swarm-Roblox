@@ -42,7 +42,7 @@ return {
 	["Weapon.Bloodshot.Name"] = "Kan Mermisi",
 	["Weapon.Bloodshot.Desc"] = "En yakın düşmana hızlı seri kan mermisi atar. Her isabet seni biraz iyileştirir.",
 	["Weapon.Supernova.Name"] = "Süpernova",
-	["Weapon.Supernova.Desc"] = "Düşmanların yanında kısa süre sonra patlayan kan yıldızları çıkarır; patlama çevresine hasar verir ve seni iyileştirir.",
+	["Weapon.Supernova.Desc"] = "Bloodshot'ın kan mermisi serisini atmaya devam eder ve düşmanların yanında hızla patlayan kan yıldızları çıkarır; patlama çevresine hasar verir. Her isabet seni iyileştirir.",
 	["Weapon.QuincyArrow.Name"] = "Quincy Oku",
 	["Weapon.QuincyArrow.Desc"] = "Menzildeki en dayanıklı düşmana, önce bosslara, güçlü bir ok atar.",
 	["Weapon.LavaStaff.Name"] = "Lav Asası",

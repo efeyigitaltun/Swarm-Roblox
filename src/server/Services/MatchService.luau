@@ -16,9 +16,10 @@
 --     olan herkese yazılır; ölü kalınan sürede yazılmaz, dirilince devam eder.
 --   * ResultScreenTime sn sonra herkes tek TeleportAsync ile lobiye (genel sunucu) döner;
 --     profil oyuncu ayrılınca kaydedilir. Studio'da teleport yok: sunucu lobiye geri döner.
---   * Ölen oyuncu yeniden doğmaz, run bitene kadar izleyicidir (istemci: RunController).
---     Diriltme şimdilik test düğmesiyle: sadece Studio'da ya da oyunun sahibine açık. Robux ile
---     diriltme taşı mağaza işinde bu isteğe bağlanacak.
+--   * Ölen oyuncu yeniden doğmaz, izleyicidir (istemci: RunController); diriltme taşıyla dirilir.
+--     Herkes düşünce: ReviveWindow sn diriltme penceresi, sonra run durur ve yenilgi ekranı açılır
+--     (ödül gösterilir, yazılmaz); orada da dirilen olursa run kaldığı yerden sürer. Taş satın alma
+--     penceresi açıkken sayaç durur (aşağıda "Yenilgi saati").
 --   * Zorluk modu: lobi TeleportData.Difficulty ile söyler (Studio: BeginLocalRun ya da Workspace
 --     "SwarmDifficulty"). İstemci join verisini değiştirebileceği için sunucu her oyuncunun profilinde
 --     modun açık olduğunu kontrol eder; değilse herkesin açtığı en yakın kolay moda düşer.
@@ -32,6 +33,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local ServerScriptService = game:GetService("ServerScriptService")
 local HttpService = game:GetService("HttpService")
+local MarketplaceService = game:GetService("MarketplaceService")
 local TeleportService = game:GetService("TeleportService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
@@ -220,13 +222,101 @@ local function publish(waiting: boolean)
 	ReplicatedStorage:SetAttribute("RunExpected", expected)
 end
 
--- Herkes düşünce ReviveWindow sn beklenir (ReplicatedStorage "DefeatAt" = bitiş anı, sunucu saati);
--- bu sürede biri dirilirse (taşla ya da satın alarak) run sürer, yoksa yenilgi (checkDefeat).
+-- Yenilgi saati: herkes düşünce run hemen bitmez, iki aşama vardır (checkDefeat başlatır):
+--   "Window": ReviveWindow sn diriltme penceresi (izleme ekranındaki geri sayım);
+--   "Result": run durur (SwarmService:SetPaused), yenilgi ekranı ResultScreenTime sn açık kalır. Ödül
+--             önceden hesaplanır ve gösterilir ama yazılmaz; bu sürede biri dirilirse ödül iptal olur ve
+--             run kaldığı yerden sürer, yoksa ödül yazılır ve herkes lobiye döner.
+-- Ölü bir oyuncunun diriltme taşı satın alma penceresi açıkken saat durur (en fazla RevivePromptHold
+-- sn; satın aldıysa makbuz gelene kadar en fazla ReviveReceiptWait sn).
+-- İstemciye ReplicatedStorage nitelikleri: "DefeatPhase" (aşama), "DefeatAt" (saat akarken bitiş anı,
+-- sunucu saati) ve "DefeatHeld" (saat dururken kalan sn).
+type RunResult = "Victory" | "Defeat" | "Complete" | "Escaped" | "Fallen"
+type PendingReward = {
+	Result: RunResult,
+	Gold: number,
+	Chests: { [string]: number },
+	ChestCount: number,
+	Multiplier: number,
+	Time: number,
+	Level: number,
+	Wave: number?,
+}
 local defeatToken = 0
+local defeatPhase: "Window" | "Result" | nil = nil
+local defeatLeft = 0 -- sn; aşamanın kalan süresi
+local revivePrompts: { [Player]: number } = {} -- satın alma penceresi açık: os.clock() cinsinden sınır
+local pendingRewards: { [Player]: PendingReward } = {} -- "Result" aşamasında gösterilen, yazılmamış ödül
 
-local function clearDefeatTimer()
+-- resumed: biri dirildi ve run sürüyor (istemci yenilgi ekranını kapatır: "DefeatResumed" sayacı).
+local function clearDefeatTimer(resumed: boolean?)
 	defeatToken += 1
+	if defeatPhase == "Result" then
+		SwarmService:SetPaused(false)
+		if resumed then
+			ReplicatedStorage:SetAttribute("DefeatResumed", (ReplicatedStorage:GetAttribute("DefeatResumed") or 0) + 1)
+		end
+	end
+	defeatPhase = nil
+	table.clear(pendingRewards)
+	ReplicatedStorage:SetAttribute("DefeatPhase", nil)
 	ReplicatedStorage:SetAttribute("DefeatAt", nil)
+	ReplicatedStorage:SetAttribute("DefeatHeld", nil)
+end
+
+-- Ölü bir oyuncunun diriltme taşı satın alma penceresi açık mı (yenilgi saati durur).
+local function revivePromptOpen(): boolean
+	local now = os.clock()
+	for player, untilTime in revivePrompts do
+		if now < untilTime and player.Parent == Players and player:GetAttribute("OutOfRun") == true then
+			return true
+		end
+	end
+	return false
+end
+
+local function publishDefeat(held: boolean)
+	ReplicatedStorage:SetAttribute("DefeatPhase", defeatPhase)
+	if held then
+		ReplicatedStorage:SetAttribute("DefeatAt", nil)
+		ReplicatedStorage:SetAttribute("DefeatHeld", math.max(math.ceil(defeatLeft), 0))
+	else
+		ReplicatedStorage:SetAttribute("DefeatHeld", nil)
+		ReplicatedStorage:SetAttribute("DefeatAt", workspace:GetServerTimeNow() + defeatLeft)
+	end
+end
+
+-- Aşamanın saatini başlatır; süre biterse onExpire (saat iptal edildiyse çağrılmaz).
+local function runDefeatClock(phase: "Window" | "Result", seconds: number, onExpire: () -> ())
+	defeatToken += 1
+	local token = defeatToken
+	defeatPhase = phase
+	defeatLeft = seconds
+	local held = revivePromptOpen()
+	publishDefeat(held)
+	task.spawn(function()
+		local last = os.clock()
+		while true do
+			task.wait(0.1)
+			if token ~= defeatToken then
+				return
+			end
+			local now = os.clock()
+			local nowHeld = revivePromptOpen()
+			if not nowHeld then
+				defeatLeft -= now - last
+			end
+			last = now
+			if nowHeld ~= held then
+				held = nowHeld
+				publishDefeat(held)
+			end
+			if defeatLeft <= 0 then
+				onExpire()
+				return
+			end
+		end
+	end)
 end
 
 -- Run arenasındaki doğma noktası (Config/Lobby RunSpawnName). Sadece run başında ve dirilmede aranır.
@@ -622,8 +712,6 @@ local function creditRounds()
 	end
 end
 
-type RunResult = "Victory" | "Defeat" | "Complete" | "Escaped" | "Fallen"
-
 -- Bir oyuncunun run ödülünü profile yazar ve sonuç ekranını gönderir. rewards: defterdeki ham
 -- miktarlar (Gold, Chests puanı); multiplier: Endless Night çarpanı (normal run'da 1).
 -- endRun'da StopRun'dan önce okunan GoldGain (oyuncu başına), grantRewards tüketir.
@@ -645,7 +733,9 @@ local function checkFriends(player: Player)
 	end
 end
 
-local function grantRewards(
+-- Ödülü hesaplar (altın, chest'ler zarla) ama yazmaz: commitRewards yazar. Yenilgi ekranında önceden
+-- hesaplanıp gösterilir; dirilen olursa atılır.
+local function rollRewards(
 	player: Player,
 	result: RunResult,
 	rewards: { [string]: number },
@@ -653,7 +743,7 @@ local function grantRewards(
 	time: number,
 	level: number,
 	wave: number?
-)
+): PendingReward
 	-- VIP Game Pass'i run altınına oran ekler (ShopService "PassGoldBonus" niteliği).
 	local passBonus = tonumber(player:GetAttribute("PassGoldBonus")) or 0
 	-- GoldGain statı (pasif kart): run sonu altınına oran ekler.
@@ -690,7 +780,42 @@ local function grantRewards(
 		chests[id] = (chests[id] or 0) + 1
 		chestCount += 1
 	end
-	local unlocked: string? = unlockedFor[player]
+	return {
+		Result = result,
+		Gold = gold,
+		Chests = chests,
+		ChestCount = chestCount,
+		Multiplier = multiplier,
+		Time = time,
+		Level = level,
+		Wave = wave,
+	}
+end
+
+local function summaryOf(player: Player, reward: PendingReward, unlocked: string?, returnIn: number): Types.RunSummary
+	return {
+		Result = reward.Result,
+		Time = reward.Time,
+		Kills = kills,
+		Level = reward.Level,
+		Gold = reward.Gold,
+		ReturnIn = returnIn,
+		Difficulty = difficulty.Id,
+		Map = map.Id,
+		Unlocked = unlocked or unlockedFor[player],
+		Chests = reward.Chests,
+		EndlessWave = reward.Wave,
+		Multiplier = if reward.Wave then reward.Multiplier else nil,
+	}
+end
+
+-- Hesaplanmış ödülü profile yazar ve sonuç ekranını gönderir.
+local function commitRewards(player: Player, reward: PendingReward, returnIn: number)
+	local result, gold, chests, chestCount = reward.Result, reward.Gold, reward.Chests, reward.ChestCount
+	local time, wave, multiplier = reward.Time, reward.Wave, reward.Multiplier
+	local data = DataService:GetData(player)
+	local firstRun = data ~= nil and data.TutorialStep <= Onboarding.Steps.Run
+	local unlocked: string? = nil
 	if result == "Victory" then
 		runStep(player, Analytics.RunStep.Victory)
 	end
@@ -746,24 +871,27 @@ local function grantRewards(
 	else
 		warn(`[Match] {player.Name} profili yüklü değil, {gold} altın ve {chestCount} chest yazılamadı`)
 	end
-	local summary: Types.RunSummary = {
-		Result = result,
-		Time = time,
-		Kills = kills,
-		Level = level,
-		Gold = gold,
-		ReturnIn = SETTINGS.ResultScreenTime,
-		Difficulty = difficulty.Id,
-		Map = map.Id,
-		Unlocked = unlocked,
-		Chests = chests,
-		EndlessWave = wave,
-		Multiplier = if wave then multiplier else nil,
-	}
+	local summary = summaryOf(player, reward, unlocked, returnIn)
 	Remotes.RunEnded:FireClient(player, summary)
 	for _, callback in runEndedCallbacks do
 		task.spawn(callback, player, result, time, kills)
 	end
+end
+
+local function grantRewards(
+	player: Player,
+	result: RunResult,
+	rewards: { [string]: number },
+	multiplier: number,
+	time: number,
+	level: number,
+	wave: number?
+)
+	commitRewards(
+		player,
+		rollRewards(player, result, rewards, multiplier, time, level, wave),
+		SETTINGS.ResultScreenTime
+	)
 end
 
 local function currentLevel(): number
@@ -772,10 +900,39 @@ local function currentLevel(): number
 	return if type(level) == "number" then level else 1
 end
 
+-- Oyuncunun run sonu ödülü (yazılmadan). Endless Night'ta düşen: son checkpoint'teki ödül, o
+-- checkpoint'in çarpanıyla; normal run'da defterdeki her şey.
+local function rollEnd(player: Player, result: RunResult, time: number, level: number): PendingReward
+	if endless then
+		local snap = snapshots[player] or { Gold = 0, Chests = 0, Multiplier = 1, Wave = 0 }
+		return rollRewards(
+			player,
+			"Fallen",
+			{ Gold = snap.Gold, Chests = snap.Chests },
+			snap.Multiplier,
+			time,
+			level,
+			endlessWave
+		)
+	end
+	return rollRewards(
+		player,
+		result,
+		{ Gold = ledger:Get(player, "Gold"), Chests = ledger:Get(player, "Chests") },
+		1,
+		time,
+		level,
+		nil
+	)
+end
+
 local function endRun(result: "Victory" | "Defeat" | "Complete")
 	if ended or not SwarmService.Running then
 		return
 	end
+	-- Yenilgi ekranı zaten gösterildiyse: oradaki ödül yazılır ve beklemeden lobiye dönülür.
+	local fromDefeatScreen = defeatPhase == "Result"
+	local pending = table.clone(pendingRewards)
 	clearDefeatTimer()
 	creditRounds() -- run tam raund sınırında bittiyse o raund da sayılır
 	ended = true
@@ -785,36 +942,68 @@ local function endRun(result: "Victory" | "Defeat" | "Complete")
 	for _, player in Players:GetPlayers() do
 		goldGainAtEnd[player] = SwarmService.Context.GetStats(player).GoldGain or 0
 	end
+	-- Ödüller StopRun'dan önce hesaplanır (kart statları o an duruyor).
+	local rewards: { [Player]: PendingReward } = {}
+	for _, player in Players:GetPlayers() do
+		if not finished[player] then -- portaldan çıktı, ödülünü aldı
+			rewards[player] = pending[player] or rollEnd(player, result, time, level)
+		end
+	end
 	SwarmService:StopRun()
 	print(`[Match] Run bitti: {result}, {math.floor(time)} sn, {kills} öldürme`)
 
-	for _, player in Players:GetPlayers() do
-		if finished[player] then
-			continue -- portaldan çıktı, ödülünü aldı
-		end
-		if endless then
-			-- Endless Night'ta düşen: son checkpoint'teki ödül, o checkpoint'in çarpanıyla.
-			local snapshot = snapshots[player] or { Gold = 0, Chests = 0, Multiplier = 1, Wave = 0 }
-			ledger:Remove(player)
-			grantRewards(
-				player,
-				"Fallen",
-				{ Gold = snapshot.Gold, Chests = snapshot.Chests },
-				snapshot.Multiplier,
-				time,
-				level,
-				endlessWave
-			)
-		else
-			grantRewards(player, result, ledger:Take(player), 1, time, level, nil)
-		end
+	local returnIn = if fromDefeatScreen then 0 else SETTINGS.ResultScreenTime
+	for player, reward in rewards do
+		ledger:Remove(player)
+		commitRewards(player, reward, returnIn)
 	end
 	hidePortal()
-	task.delay(SETTINGS.ResultScreenTime, function()
+	task.delay(returnIn, function()
 		if ServerRole.Get() == "Run" then -- Studio'da herkes "Lobiye dön"e bastıysa zaten döndü
 			returnToLobby()
 		end
 	end)
+end
+
+-- Yenilgi ekranı ("Result" aşaması): run durur, her oyuncunun ödülü hesaplanıp gösterilir.
+local function startDefeatScreen()
+	if ended or not SwarmService.Running then
+		return
+	end
+	creditRounds()
+	SwarmService:SetPaused(true)
+	local time = SwarmService:GetRunTime()
+	local level = currentLevel()
+	table.clear(pendingRewards)
+	for _, player in Players:GetPlayers() do
+		if not finished[player] then
+			local reward = rollEnd(player, "Defeat", time, level)
+			pendingRewards[player] = reward
+			local summary = summaryOf(player, reward, nil, SETTINGS.ResultScreenTime)
+			summary.Pending = true
+			Remotes.RunEnded:FireClient(player, summary)
+		end
+	end
+	print("[Match] Takım düştü: yenilgi ekranı, diriltme bekleniyor")
+	runDefeatClock("Result", SETTINGS.ResultScreenTime, function()
+		endRun("Defeat")
+	end)
+end
+
+-- Yenilgi ekranında "Lobiye dön": oyuncunun gösterilen ödülü yazılır, lobiye döner. Kimse kalmadıysa run biter.
+local function leaveDefeatScreen(player: Player)
+	local reward = pendingRewards[player]
+	if reward == nil or ended then
+		return
+	end
+	pendingRewards[player] = nil
+	finished[player] = true
+	ledger:Remove(player)
+	commitRewards(player, reward, 0)
+	if next(pendingRewards) == nil then
+		endRun("Defeat")
+	end
+	sendHome(player)
 end
 
 -- Endless Night ---------------------------------------------------------------------------
@@ -1077,8 +1266,8 @@ checkDefeat = function()
 		end
 	end
 	if anyoneInRun() then
-		if ReplicatedStorage:GetAttribute("DefeatAt") ~= nil then
-			clearDefeatTimer()
+		if defeatPhase ~= nil then
+			clearDefeatTimer(true) -- biri dirildi: run (yenilgi ekranından da) kaldığı yerden sürer
 		end
 		return
 	end
@@ -1086,25 +1275,14 @@ checkDefeat = function()
 	if RunService:IsStudio() and workspace:GetAttribute("SwarmNoDefeat") == true then
 		return
 	end
-	if #Players:GetPlayers() == 0 or ReplicatedStorage:GetAttribute("DefeatAt") ~= nil then
+	if #Players:GetPlayers() == 0 or defeatPhase ~= nil then
 		return
 	end
 	if SETTINGS.ReviveWindow <= 0 then
-		endRun("Defeat")
+		startDefeatScreen()
 		return
 	end
-	defeatToken += 1
-	local token = defeatToken
-	ReplicatedStorage:SetAttribute("DefeatAt", workspace:GetServerTimeNow() + SETTINGS.ReviveWindow)
-	task.delay(SETTINGS.ReviveWindow, function()
-		if token ~= defeatToken then
-			return
-		end
-		ReplicatedStorage:SetAttribute("DefeatAt", nil)
-		if not ended and SwarmService.Running and not anyoneInRun() and #Players:GetPlayers() > 0 then
-			endRun("Defeat")
-		end
-	end)
+	runDefeatClock("Window", SETTINGS.ReviveWindow, startDefeatScreen)
 end
 
 -- Oyuncunun run'a başladığı silah: profilde kuşandığı (sahip olduğu) silah.
@@ -1236,6 +1414,96 @@ local function uprightSpot(spot: CFrame): CFrame
 	return CFrame.lookAt(position, position + look.Unit)
 end
 
+-- Dirilme yeri: takım arkadaşının (yoksa düşülen yerin) çevresinde ve haritanın mob alanında
+-- aday noktalar denenir, ReviveSafeRadius içinde en az mob olan seçilir (eşitlikte en yakın moba
+-- en uzak olan). Mob alanının kenarına ReviveEdgeMargin'den yakın aday atlanır, ortadan uzaklık
+-- da ceza sayılır (köşede sıkışılmasın). Zemini olmayan ya da çapadan çok farklı yükseklikteki aday atlanır.
+local SPOT_RAY = Vector3.new(0, -120, 0)
+local SPOT_MAX_RISE = 15 -- stud; adayın zemini çapadan bu kadar yukarı/aşağı olabilir
+local spotCandidates: { Vector3 } = {}
+
+local function quietestSpot(near: Vector3): Vector3
+	table.clear(spotCandidates)
+	table.insert(spotCandidates, near)
+	for _, radius in SETTINGS.ReviveSearchRings do
+		for i = 0, 7 do
+			local angle = i * math.pi / 4
+			table.insert(spotCandidates, near + Vector3.new(math.cos(angle) * radius, 0, math.sin(angle) * radius))
+		end
+	end
+	local area = MapService:GetMobArea()
+	local grid = SETTINGS.ReviveSearchGrid
+	if area and grid > 1 then
+		-- Kenar payının içinde kalan kısım (köşede, duvar dibinde sıkışmasın).
+		local margin = Vector3.new(SETTINGS.ReviveEdgeMargin, 0, SETTINGS.ReviveEdgeMargin) * 2
+		local span = Vector3.new(math.max(area.Size.X - margin.X, 0), 0, math.max(area.Size.Z - margin.Z, 0))
+		for ix = 0, grid - 1 do
+			for iz = 0, grid - 1 do
+				local x = area.Center.X - span.X / 2 + span.X * ix / (grid - 1)
+				local z = area.Center.Z - span.Z / 2 + span.Z * iz / (grid - 1)
+				table.insert(spotCandidates, Vector3.new(x, near.Y, z))
+			end
+		end
+	end
+
+	local ignore: { Instance } = {}
+	for _, other in Players:GetPlayers() do
+		if other.Character then
+			table.insert(ignore, other.Character)
+		end
+	end
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = ignore
+
+	local mobs, count = SwarmService:GetActiveMobs()
+	local radiusSq = SETTINGS.ReviveSafeRadius * SETTINGS.ReviveSafeRadius
+	-- Kenar payı kadar içeride kalmayan aday atlanır; kalanlarda ortadan uzaklık da ceza sayılır
+	-- (köşe en fazla ReviveCenterWeight mob kadar kötü): kaçacak yer ortada.
+	local half = if area
+		then Vector3.new(
+			math.max(area.Size.X / 2 - SETTINGS.ReviveEdgeMargin, 1),
+			0,
+			math.max(area.Size.Z / 2 - SETTINGS.ReviveEdgeMargin, 1)
+		)
+		else nil
+	local best, bestScore, bestNearest = near, math.huge, -1
+	for _, candidate in spotCandidates do
+		local penalty = 0
+		if area and half then
+			local offset = candidate - area.Center
+			if math.abs(offset.X) > half.X or math.abs(offset.Z) > half.Z then
+				continue
+			end
+			penalty = SETTINGS.ReviveCenterWeight * math.max(math.abs(offset.X) / half.X, math.abs(offset.Z) / half.Z)
+		end
+		local hit = workspace:Raycast(candidate + Vector3.new(0, 60, 0), SPOT_RAY, params)
+		if hit == nil or math.abs(hit.Position.Y - near.Y) > SPOT_MAX_RISE then
+			continue
+		end
+		local inside, nearestSq = 0, math.huge
+		for i = 1, count do
+			local mob = mobs[i]
+			if mob.Alive then
+				local d = mob.Position - candidate
+				local distSq = d.X * d.X + d.Z * d.Z
+				if distSq < radiusSq then
+					inside += 1
+				end
+				if distSq < nearestSq then
+					nearestSq = distSq
+				end
+			end
+		end
+		local score = inside + penalty
+		if score < bestScore or (score == bestScore and nearestSq > bestNearest) then
+			best = Vector3.new(candidate.X, hit.Position.Y + 3, candidate.Z)
+			bestScore, bestNearest = score, nearestSq
+		end
+	end
+	return best
+end
+
 local function revive(player: Player): boolean
 	if
 		ended
@@ -1270,13 +1538,15 @@ local function revive(player: Player): boolean
 	player:LoadCharacter()
 	local character = player.Character
 	if character then
-		local spot = uprightSpot(anchor * CFrame.new(4, 0, 0))
+		local base = anchor * CFrame.new(4, 0, 0)
+		local spot = uprightSpot(CFrame.new(quietestSpot(base.Position)) * base.Rotation)
 		SecurityService:AllowTeleport(player, spot.Position)
 		character:PivotTo(spot)
 		shield(player, character, SETTINGS.ReviveShieldTime)
 		character:SetAttribute("SwarmPlaced", true)
 	end
 	reviving[player] = nil
+	revivePrompts[player] = nil
 	print(`[Match] {player.Name} dirildi`)
 	checkDefeat() -- bekleyen yenilgi sayacını iptal eder
 	return true
@@ -1355,13 +1625,25 @@ function MatchService.RequestRevive(_self: typeof(MatchService), player: Player)
 	if data and data.ReviveStones > 0 then
 		return "Failed"
 	end
-	return if ShopService:PromptProduct(player, Config.Shop.ReviveProduct) then "Prompted" else "Unavailable"
+	if ShopService:PromptProduct(player, Config.Shop.ReviveProduct) then
+		-- Pencere açıkken yenilgi saati durur (kapanınca PromptProductPurchaseFinished).
+		revivePrompts[player] = os.clock() + SETTINGS.RevivePromptHold
+		return "Prompted"
+	end
+	return "Unavailable"
 end
 
 function MatchService:Start()
 	-- Run sonu ekranındaki "Lobiye dön": sadece sonucunu almış oyuncu (run bitti ya da portaldan çıktı).
 	SecurityService:Guard(Remotes.ReturnToLobby, "ReturnToLobby", function(player)
-		if ServerRole.Get() ~= "Run" or not (ended or finished[player]) then
+		if ServerRole.Get() ~= "Run" then
+			return
+		end
+		if pendingRewards[player] and not ended then
+			leaveDefeatScreen(player) -- yenilgi ekranı: ödülünü alıp çıkar, takım hâlâ dirilebilir
+			return
+		end
+		if not (ended or finished[player]) then
 			return
 		end
 		sendHome(player)
@@ -1377,6 +1659,21 @@ function MatchService:Start()
 	end)
 	SecurityService:Guard(Remotes.ReviveRequest, "ReviveRequest", function(player)
 		MatchService:RequestRevive(player)
+	end)
+	-- Diriltme taşı penceresi kapandı: almadıysa yenilgi saati devam eder; aldıysa makbuz gelip
+	-- dirilene kadar (en fazla ReviveReceiptWait sn) durmaya devam eder.
+	local reviveProductId: number? = nil
+	for _, product in Config.Shop.Products do
+		if product.Key == Config.Shop.ReviveProduct then
+			reviveProductId = product.ProductId
+		end
+	end
+	MarketplaceService.PromptProductPurchaseFinished:Connect(function(userId, productId, isPurchased)
+		local player = Players:GetPlayerByUserId(userId)
+		if player == nil or productId ~= reviveProductId or revivePrompts[player] == nil then
+			return
+		end
+		revivePrompts[player] = if isPurchased then os.clock() + SETTINGS.ReviveReceiptWait else nil
 	end)
 	-- Ölüyken satın alınan taş hemen kullanılır (satın alımdan sonra 2 sn içinde dirilme).
 	ShopService:OnGranted(function(player, product)
@@ -1456,6 +1753,8 @@ function MatchService:Start()
 		recovering[player] = nil
 		runFunnelStep[player] = nil
 		friendInRun[player] = nil
+		pendingRewards[player] = nil
+		revivePrompts[player] = nil
 		task.defer(onPlayersChanged)
 		task.defer(checkDefeat)
 	end)

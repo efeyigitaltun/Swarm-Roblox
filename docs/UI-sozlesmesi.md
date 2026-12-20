@@ -31,7 +31,8 @@ Kod, ekranları **adla** bulur. Yerleşim, boyut, renk, font, görsel ve animasy
 
 İsteğe bağlı (varsa kod kullanır):
 
-- `HealthBarFrame/HealthFillFrame` genişliği ve `HealthLabel` ("140 / 200") yerel karakterin canından.
+- `HealthBarFrame/HealthFillFrame` genişliği ve `HealthLabel` ("140 / 200") yerel karakterin canından. Roblox'un kendi can göstergesi (CoreGui Health) run'da kapalıdır.
+- `RoundLabel` (TextLabel): "Raund 3", Endless Night'ta gizli (yerine Endless yazısı). `RoundBannerLabel` (TextLabel): yeni raund ya da gece başlayınca ekranın ortasında 2 sn "Raund 4" / "Gece 2". Yoksa ikisi için de yer tutucu çizilir (raund yazısı süre kutusunun altında).
 - `RootFrame > UIScale`: ScreenGui'nin `DesignHeight` niteliği (PC tasarımı 1080) varsa tasarım ekran yüksekliğine ölçeklenir. Ekran `PhoneMaxHeight` (500) ve altındaysa telefon yerleşimi: parçaların `PhonePosition`, `PhoneSize`, `PhoneAnchorPoint`, `PhoneTextSize`, `PhoneVisible` nitelikleri uygulanır ve ölçek `PhoneDesignHeight`a (390) göre hesaplanır.
 - `WeaponSlotsFrame > WeaponSlot_1..` (`WeaponIcon` ImageLabel, `SlotLevelLabel`): run'daki silahlar sırayla; boş yuvada ikon ve seviye gizli. İkon `Config/CardImages` `WeaponIcons`'tan, yoksa silahın `IconAssetId`'sinden. Silah slotu içindeki seviye yazısının adı `SlotLevelLabel`; `LevelLabel` adı HUD'da tek olmalı.
 - `SoulAbilitiesFrame > SkillButton` (`CooldownLabel` kalan saniye, `CooldownOverlay` yüksekliği kalan süre oranı): kuşanılan Soul'un yeteneği varsa görünür. Yetenek kendiliğinden çalışır, tuşu yoktur: `UltiButton`, `PassiveFrame` ve `KeyBadge`'ler gizlenir. `SkillButton` içinde `IconImage` (ImageLabel) varsa Soul'un ikonu konur.
@@ -220,13 +221,14 @@ Düğümün `State` niteliği `Owned` / `Available` / `Teaser` (`?`) / `Hidden` 
 | `ResultFrame/ResultStatsLabel` | TextLabel | zorluk, süre, öldürme, seviye, altın, açılan mod (6 satıra kadar) |
 | `ResultFrame/ReturnLabel` | TextLabel | lobiye dönüş geri sayımı |
 | `ResultFrame/ReturnButton` | GuiButton | "Lobiye dön": beklemeden döner (basılmazsa geri sayım bitince otomatik) |
+| `ResultFrame/ResultReviveButton` (isteğe bağlı) | GuiButton | takım düşünce açılan yenilgi ekranında "Diril": run kaldığı yerden sürer. Yoksa `ReturnButton` kopyalanır; yenilgi ekranında ikisi yan yana (yarım genişlik) durur |
 | `SpectateFrame` | GuiObject | ölünce görünür |
 | `SpectateFrame/DeadLabel` | TextLabel | "Düştün! Takımını izliyorsun" |
 | `SpectateFrame/WatchingLabel` | TextLabel | izlenen oyuncu |
 | `SpectateFrame/PrevButton`, `NextButton` | GuiButton | izlenen oyuncuyu değiştirir |
 | `SpectateFrame/ReviveButton` | GuiButton | diriltme: taş varsa "Diril (2 taş)", yoksa "Diriltme taşı al" (satın alma penceresi; alınan taş hemen kullanılır). TextButton ise yazıyı kod koyar |
 
-İsteğe bağlı: `RewardGoldLabel` (bu run'da kazanılan altın, "+19"), `RewardTitleLabel` ("ÖDÜL"), `StunLabel` (oyuncu sersemleyince "Sersemledin! 0.8 sn"; görünürlüğü kodda, yoksa ekranın ortasının üstünde yer tutucu). Sersemleyen her oyuncunun başında "SERSEMLEDİ" işareti çıkar (kod kurar, şablon gerekmez). Ölünce ekran gri olur (kod Lighting'e bir `ColorCorrectionEffect` koyar, şablon gerekmez). Ölçek/telefon yerleşimi HudGui ile aynı (`RootFrame > UIScale`, `Phone*` nitelikleri).
+İsteğe bağlı: `RewardGoldLabel` (bu run'da kazanılan altın, "+19"), `RewardTitleLabel` ("ÖDÜL"), `StunLabel` (oyuncu sersemleyince "Sersemledin! 0.8 sn"; görünürlüğü kodda, yoksa ekranın ortasının üstünde yer tutucu). Sersemleyen her oyuncunun başında "SERSEMLEDİ" işareti çıkar (kod kurar, şablon gerekmez). Ölünce ekran gri olur, hasar alınca kısa bir an kızarır ve kamera hafifçe yana yatar (kod Lighting'e `ColorCorrectionEffect` koyar, şablon gerekmez). Ölçek/telefon yerleşimi HudGui ile aynı (`RootFrame > UIScale`, `Phone*` nitelikleri).
 
 ### Lobi yer tutucuları (telefon)
 
@@ -343,13 +345,12 @@ Lobi odası penceresi. Controller: `RoomController`. Boş odaya giren lider ya d
 
 ### Lobi yerleşimi ve bölgeleri (Kişi 3)
 
-Yerleşim Osman'ın lobi haritasına göre (kuzey = -Z, güney = +Z, Merkez Avlu (0, 0, 0)); sayılar `Config/Lobby`'de. Kuzeyde Run Portalı kapısı ve önünde üç oda pedi (`Workspace.Lobby.Portals.portal_1..3`, varsayılan zorluk Normal / Hard / Insane; Easy oda penceresinden seçilir), güneyde doğma noktası (`Workspace.Lobby` içinde bir `SpawnLocation`; yoksa `SpawnPosition`'da yer tutucu `LobbySpawn`. Lobideyken `Workspace.Lobby` dışındaki SpawnLocation'lar kapatılır).
+Yerleşim Osman'ın Kasumi lobi haritasına göre (`maps/KasumiLobby.rbxm`, Workspace kökünde `Kasumi`; kuzey = -Z, güney = +Z, Merkez Avlu (0, 0, 0)); sayılar `Config/Lobby`'de. Haritanın içindeki `SpawnLocation` (`KasumiSpawn`) lobi doğma noktası sayılır; run sunucusunda harita ve `ReplicatedStorage.HanamiGeometry` açılışta silinir. Oda pedleri ve liderlik panoları haritada çizili; kod yer tutucu diski ve panoyu onların üstüne koyar. Kuzeyde Run Portalı kapısı ve önünde üç oda pedi (`Workspace.Lobby.Portals.portal_1..3`, varsayılan zorluk Normal / Hard / Insane; Easy oda penceresinden seçilir), güneyde doğma noktası (`Workspace.Lobby` içinde bir `SpawnLocation`; yoksa `SpawnPosition`'da yer tutucu `LobbySpawn`. Lobideyken `Workspace.Lobby` dışındaki SpawnLocation'lar kapatılır).
 
 Bölgeler `Config/Lobby` `Zones` (yarıçap `ZoneRadius`). Model `Workspace.Lobby.Zones.<Id>`; Model ise kökü `Root` (BasePart), bölgenin merkezi onun konumudur. Yoksa `Position`'da yer tutucu renkli disk ve üstünde adı çizilir.
 
 | Bölge | Yer | Girince |
 | --- | --- | --- |
-| `zone_run_gate` | kuzey | (sadece işaret; odalar önündeki pedlerde) |
 | `zone_dojo` | kuzeybatı | (şimdilik işaret; kukla mob yok) |
 | `zone_gacha` | batı | `GachaGui` açılır; menü düğmesi buraya ışınlar |
 | `zone_inventory` | güneybatı | `EquipmentGui` açılır (menü düğmesi her yerde açar) |

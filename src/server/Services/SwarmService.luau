@@ -1023,7 +1023,7 @@ local function tick(dt: number)
 	local activeDirector = director
 	if activeDirector and not wavesStopped then
 		local n = playerCount()
-		-- Ara boss canlıyken de yavaş (Ekin: boss dövüşünde oyuncu moblarla uğraşmasın), en az Duration sn.
+		-- Ara boss canlıyken de yavaş (Ekin: boss dövüşünde oyuncu moblarla uğraşmasın); doğduktan sonra en az Duration sn.
 		local slowed = runTime < midBossSlowUntil
 		if not slowed then
 			for _, boss in activeBosses do
