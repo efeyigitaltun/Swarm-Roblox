@@ -618,6 +618,9 @@ export type LobbySettings = {
 	ReviveWindow: number, -- sn; herkes düşünce yenilgi ekranından önce diriltme için beklenen süre
 	RevivePromptHold: number, -- sn; diriltme taşı satın alma penceresi açıkken sayacın en fazla durduğu süre
 	ReviveReceiptWait: number, -- sn; satın aldıktan sonra dirilene kadar sayacın en fazla durduğu süre
+	ReviveSafeRadius: number, -- stud; dirilme yeri seçilirken bu yarıçaptaki mob sayısı en aza indirilir
+	ReviveSearchRings: { number }, -- stud; çapanın çevresinde denenen halkaların yarıçapları
+	ReviveSearchGrid: number, -- mob alanına yayılan aday ızgarasının bir kenarı (1 = ızgara yok)
 	RunSpawnName: string, -- run başında oyuncuların konduğu haritadaki parça (Kişi 3 ile sözleşme)
 }
 
