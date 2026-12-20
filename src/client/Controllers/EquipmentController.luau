@@ -19,6 +19,7 @@ local StatText = require(ReplicatedStorage.Shared.Stats.StatText)
 local Text = require(ReplicatedStorage.Shared.Localization.Text)
 local Types = require(ReplicatedStorage.Shared.Types)
 local LobbyZones = require(script.Parent.Parent.Util.LobbyZones)
+local Sfx = require(script.Parent.Parent.Util.Sfx)
 local UiBuild = require(script.Parent.Parent.Util.UiBuild)
 
 local make, label, button = UiBuild.make, UiBuild.label, UiBuild.button
@@ -66,6 +67,7 @@ local resultLabel: TextLabel
 local autoSellButton: TextButton
 local entryTemplate: GuiObject? = nil
 local entries: { GuiObject } = {}
+local loaded = false -- ilk durum geldi mi (o ana kadar ses yok)
 local state: State = { Items = {}, Equipped = {}, Chests = {}, AutoSell = nil }
 
 local function placeholder(screen: ScreenGui)
@@ -373,16 +375,55 @@ local function describeOpened(opened: any): string
 	return table.concat(lines, "\n")
 end
 
+-- Yeni durumu eskisiyle karşılaştırıp olan işin sesini çalar (sunucu kabul ettiyse durum değişir).
+local function playChange(old: State, new: State, opened: boolean)
+	if opened then
+		local best: string? = nil
+		for _, id in Chests.Order() do -- düşük nadirlikten yükseğe
+			if (new.Chests[id] or 0) < (old.Chests[id] or 0) then
+				best = Config.Chests.Types[id].Rarity
+			end
+		end
+		Sfx.Play(best and Config.Sounds.ChestSounds[best] or "ChestOpen")
+		return
+	end
+	for slot, seed in new.Equipped do
+		if old.Equipped[slot] ~= seed then
+			Sfx.Play(Config.Sounds.EquipSounds[slot] or "EquipItem")
+			return
+		end
+	end
+	if #new.Items < #old.Items then
+		Sfx.Play("GoldPickup") -- satıldı
+		return
+	end
+	local levels: { [number]: number } = {}
+	for _, item in old.Items do
+		levels[item.Seed] = item.Level
+	end
+	for _, item in new.Items do
+		if item.Level > (levels[item.Seed] or item.Level) then
+			Sfx.Play("EquipmentUpgrade")
+			return
+		end
+	end
+end
+
 local function onState(payload: any)
 	if type(payload) ~= "table" or type(payload.Items) ~= "table" then
 		return
 	end
+	local old = state
 	state = {
 		Items = payload.Items,
 		Equipped = if type(payload.Equipped) == "table" then payload.Equipped else {},
 		Chests = if type(payload.Chests) == "table" then payload.Chests else {},
 		AutoSell = if type(payload.AutoSell) == "string" then payload.AutoSell else nil,
 	}
+	if loaded then
+		playChange(old, state, type(payload.Opened) == "table")
+	end
+	loaded = true
 	if type(payload.Opened) == "table" then
 		resultLabel.Text = describeOpened(payload.Opened)
 	end
