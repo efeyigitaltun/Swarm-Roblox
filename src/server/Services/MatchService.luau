@@ -1416,7 +1416,8 @@ end
 
 -- Dirilme yeri: takım arkadaşının (yoksa düşülen yerin) çevresinde ve haritanın mob alanında
 -- aday noktalar denenir, ReviveSafeRadius içinde en az mob olan seçilir (eşitlikte en yakın moba
--- en uzak olan). Zemini olmayan ya da çapadan çok farklı yükseklikteki aday atlanır.
+-- en uzak olan). Mob alanının kenarına ReviveEdgeMargin'den yakın aday atlanır, ortadan uzaklık
+-- da ceza sayılır (köşede sıkışılmasın). Zemini olmayan ya da çapadan çok farklı yükseklikteki aday atlanır.
 local SPOT_RAY = Vector3.new(0, -120, 0)
 local SPOT_MAX_RISE = 15 -- stud; adayın zemini çapadan bu kadar yukarı/aşağı olabilir
 local spotCandidates: { Vector3 } = {}
@@ -1433,8 +1434,9 @@ local function quietestSpot(near: Vector3): Vector3
 	local area = MapService:GetMobArea()
 	local grid = SETTINGS.ReviveSearchGrid
 	if area and grid > 1 then
-		-- Kenarlardan biraz içeride (duvar dibinde sıkışmasın).
-		local span = area.Size * 0.8
+		-- Kenar payının içinde kalan kısım (köşede, duvar dibinde sıkışmasın).
+		local margin = Vector3.new(SETTINGS.ReviveEdgeMargin, 0, SETTINGS.ReviveEdgeMargin) * 2
+		local span = Vector3.new(math.max(area.Size.X - margin.X, 0), 0, math.max(area.Size.Z - margin.Z, 0))
 		for ix = 0, grid - 1 do
 			for iz = 0, grid - 1 do
 				local x = area.Center.X - span.X / 2 + span.X * ix / (grid - 1)
@@ -1456,14 +1458,24 @@ local function quietestSpot(near: Vector3): Vector3
 
 	local mobs, count = SwarmService:GetActiveMobs()
 	local radiusSq = SETTINGS.ReviveSafeRadius * SETTINGS.ReviveSafeRadius
-	local half = if area then area.Size / 2 else nil
-	local best, bestCount, bestNearest = near, math.huge, -1
+	-- Kenar payı kadar içeride kalmayan aday atlanır; kalanlarda ortadan uzaklık da ceza sayılır
+	-- (köşe en fazla ReviveCenterWeight mob kadar kötü): kaçacak yer ortada.
+	local half = if area
+		then Vector3.new(
+			math.max(area.Size.X / 2 - SETTINGS.ReviveEdgeMargin, 1),
+			0,
+			math.max(area.Size.Z / 2 - SETTINGS.ReviveEdgeMargin, 1)
+		)
+		else nil
+	local best, bestScore, bestNearest = near, math.huge, -1
 	for _, candidate in spotCandidates do
+		local penalty = 0
 		if area and half then
 			local offset = candidate - area.Center
 			if math.abs(offset.X) > half.X or math.abs(offset.Z) > half.Z then
 				continue
 			end
+			penalty = SETTINGS.ReviveCenterWeight * math.max(math.abs(offset.X) / half.X, math.abs(offset.Z) / half.Z)
 		end
 		local hit = workspace:Raycast(candidate + Vector3.new(0, 60, 0), SPOT_RAY, params)
 		if hit == nil or math.abs(hit.Position.Y - near.Y) > SPOT_MAX_RISE then
@@ -1483,9 +1495,10 @@ local function quietestSpot(near: Vector3): Vector3
 				end
 			end
 		end
-		if inside < bestCount or (inside == bestCount and nearestSq > bestNearest) then
+		local score = inside + penalty
+		if score < bestScore or (score == bestScore and nearestSq > bestNearest) then
 			best = Vector3.new(candidate.X, hit.Position.Y + 3, candidate.Z)
-			bestCount, bestNearest = inside, nearestSq
+			bestScore, bestNearest = score, nearestSq
 		end
 	end
 	return best

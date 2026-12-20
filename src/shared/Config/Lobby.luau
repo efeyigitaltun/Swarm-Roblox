@@ -118,6 +118,11 @@ local settings: Types.LobbySettings = {
 	ReviveSafeRadius = 30,
 	ReviveSearchRings = { 25, 50, 80 },
 	ReviveSearchGrid = 7,
+	-- Mob alanının kenarına bu kadar stud'dan yakın yerde dirilinmez (köşede sıkışma, Efe).
+	ReviveEdgeMargin = 40,
+	-- Ortadan uzaklık cezası: alanın kenarı bu kadar mob sayılır (ortadaki 0); köşe yerine ortaya yakın
+	-- boş yer seçilir.
+	ReviveCenterWeight = 4,
 	-- Run arenası: haritadaki bu adlı parça (ör. Workspace.Map.EndlessKeep.Spawns.PlayerSpawn). Run başında
 	-- oyuncular buraya konur; lobide doğulmasın diye SpawnLocation ise kapatılır. Yoksa dünya merkezi.
 	RunSpawnName = "PlayerSpawn",
