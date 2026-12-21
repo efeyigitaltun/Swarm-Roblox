@@ -5,6 +5,8 @@
 -- Delay varsa (evrimi Pride Axe): çizgi önce yere düşer, Delay sn sonra boydan boya patlar (Damage, "FireBurst"
 -- efekti), yanma patlamadan sonra başlar. Bu modül weapon_pride_axe tarafından da kullanılır.
 -- Yanan izler sunucuda tutulur; istemciye çizgi boyunca birkaç "FireTrail" efekti gider.
+-- KillDamageBonus varsa (Pride Axe, Ekin): silahın öldürdüğü her mob hasarını bu kadar artırır (en fazla
+-- KillDamageBonusMax); run boyunca kalır.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
@@ -23,7 +25,7 @@ type Zone = {
 	NextTick: number,
 	ExplodeAt: number?, -- Delay'li atışta (Pride Axe) çizginin patlayacağı an; patlayınca nil
 }
-type State = { Zones: { Zone }, NextCast: number, NextEffect: number }
+type State = { Zones: { Zone }, NextCast: number, NextEffect: number, Kills: number }
 
 local states: { [any]: State } = setmetatable({}, { __mode = "k" }) :: any
 local found = {} -- FindMobsInRadius sonuç tablosu (tekrar kullanılır)
@@ -48,12 +50,20 @@ local function collect(ctx: Types.Context, start: Vector3, dir: Vector3, length:
 	return n
 end
 
-local function damageLine(ctx: Types.Context, zone: Zone, damage: number, source: Types.DamageSource)
+-- Vurur; öldürdüğü mob sayısını döner.
+local function hit(ctx: Types.Context, mob: Types.Mob, damage: number, source: Types.DamageSource): number
+	ctx.DealDamage(mob, damage, source)
+	return if mob.Alive then 0 else 1
+end
+
+local function damageLine(ctx: Types.Context, zone: Zone, damage: number, source: Types.DamageSource): number
 	local n = collect(ctx, zone.Start, zone.Dir, zone.Length, zone.HalfWidth)
+	local kills = 0
 	for i = 1, n do
-		ctx.DealDamage(inLine[i], damage, source)
+		kills += hit(ctx, inLine[i], damage, source)
 		inLine[i] = nil
 	end
+	return kills
 end
 
 local function drawLine(ctx: Types.Context, zone: Zone, effectId: string?)
@@ -79,10 +89,13 @@ return WeaponBase.define({
 		local now = ctx.Now()
 		local state = states[weapon]
 		if state == nil then
-			state = { Zones = {}, NextCast = now, NextEffect = now }
+			state = { Zones = {}, NextCast = now, NextEffect = now, Kills = 0 }
 			states[weapon] = state
 		end
 		local zones = state.Zones
+		local bonus = level.KillDamageBonus or 0
+		local power = 1 + math.min(state.Kills * bonus, level.KillDamageBonusMax or 0)
+		local kills = 0
 		local interval = level.HitInterval or 0.5
 
 		if now >= state.NextCast then
@@ -107,7 +120,7 @@ return WeaponBase.define({
 			if n > 0 then
 				for i = 1, n do
 					if zone.ExplodeAt == nil then
-						ctx.DealDamage(inLine[i], level.Damage, weapon.Source)
+						kills += hit(ctx, inLine[i], level.Damage * power, weapon.Source)
 					end
 					inLine[i] = nil
 				end
@@ -131,14 +144,14 @@ return WeaponBase.define({
 			local explodeAt = zone.ExplodeAt
 			if explodeAt ~= nil and now >= explodeAt then
 				zone.ExplodeAt = nil
-				damageLine(ctx, zone, level.Damage, weapon.Source)
+				kills += damageLine(ctx, zone, level.Damage * power, weapon.Source)
 				drawLine(ctx, zone, "FireBurst")
 				weapon:Sound(ctx, "Burn")
 			end
 			while now >= zone.NextTick and zone.NextTick <= zone.Until + 1e-3 do
 				zone.NextTick += interval
 				if burn > 0 then
-					damageLine(ctx, zone, burn, weapon.Source)
+					kills += damageLine(ctx, zone, burn * power, weapon.Source)
 				end
 			end
 			if zone.NextTick > zone.Until + 1e-3 then
@@ -146,6 +159,9 @@ return WeaponBase.define({
 			elseif drawEffect then
 				drawLine(ctx, zone)
 			end
+		end
+		if bonus > 0 then
+			state.Kills += kills
 		end
 		return false
 	end,

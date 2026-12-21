@@ -30,7 +30,7 @@ return {
 	["Weapon.Tsunami.Name"] = "Tsunami",
 	["Weapon.Tsunami.Desc"] = "Tüm ekranı süpüren ve düşmanları uzağa iten dev bir dalga gönderir.",
 	["Weapon.PrideAxe.Name"] = "Gurur Baltası",
-	["Weapon.PrideAxe.Desc"] = "Boydan boya patlayan ve yanan bir iz bırakan uzun bir ateş çizgisi atar.",
+	["Weapon.PrideAxe.Desc"] = "Boydan boya patlayan ve yanan bir iz bırakan uzun bir ateş çizgisi atar. Her öldürmede güçlenir (en fazla +%10 hasar).",
 	["Weapon.DesertStorm.Name"] = "Çöl Fırtınası",
 	["Weapon.DesertStorm.Desc"] = "Üç dev hortum etrafında hiç durmadan döner, düşmanlara vurup onları çok yavaşlatır.",
 	["Weapon.BlossomRing.Name"] = "Çiçek Halkası",
