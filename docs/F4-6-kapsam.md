@@ -25,6 +25,8 @@ Pasif ağaç büyütüldü (28 dal, 383 düğüm; çoğu stat dalı 20 kademe). 
 | Arkadaşla oynayınca run altınına oran ("Arkadaş Bonusu") | `MatchService` (`IsFriendsWith`, run'a girişte bir kez) |
 | Çevrimdışı altın (lobiye girişte, saat başı, tavanlı) ve günlük girişe ek altın | `DailyService`, şema v15 `LastOnline` |
 
+**Ekip onayı bekliyor (Osman'ın isteği, 2026-12-21):** boss giriş ve ölüm sinematiği. Boss gelince ve ölünce run kısa süre durur, bütün oyuncular aynı anı izler (kamera, sinema şeritleri, isim, animasyon, VFX); kart ekranı sinematikten sonra açılır. Ayarlar `Config/BossCinematics` (`Enabled = false` ile tamamen kapanır). Kod: `SwarmService` (duraklama sebepleri, `playCinematic`), `ProgressionService`, istemcide `BossCinematicController`, `MobRenderer`.
+
 ## 2. Yayın öncesi yapılması gerekenler (engelleyici)
 
 | # | İş | Kim | Durum |

@@ -178,6 +178,9 @@ UI.Board.Title,Longest survival: this week,,,En uzun hayatta kalma: bu hafta
 UI.Board.Wave,Wave {1},,,Dalga {1}
 UI.Board.You,Your best this week: wave {1},,,Bu haftaki en iyin: dalga {1}
 UI.Board.YouNone,Beat a main boss to enter the Endless Night,,,Sonsuz Gece'ye girmek için bir ana bossu yen
+UI.Boss.CinematicDefeated,Defeated,,,Yenildi
+UI.Boss.CinematicMain,Final Boss,,,Son Boss
+UI.Boss.CinematicMid,Boss,,,Boss
 UI.Boss.Invulnerable,Invulnerable,,,Hasar almıyor
 UI.Boss.Regen,Regenerating,,,Yeniliyor
 UI.Boss.RegenFast,Regenerating fast!,,,Hızlı yeniliyor!
