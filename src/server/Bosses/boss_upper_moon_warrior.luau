@@ -48,12 +48,16 @@ return Behaviors.boss({
 		-- İniş anı: boss iniş noktasında; Width yarıçaplı halkadaki herkes vurulur.
 		leap_slam = function(boss, attack, _target, ctx, source)
 			local radius = (attack.Width or attack.Range) + PLAYER_RADIUS
+			-- Çok vuruşta (Hits > 1) her vuruş HitMultipliers'taki payla (gitgide azalan).
+			local index = (attack.Hits or 1) - (boss.State.HitsLeft or 1) + 1
+			local multipliers = attack.HitMultipliers
+			local damage = attack.Damage * (if multipliers then multipliers[index] or 1 else 1)
 			for _, player in ctx.GetPlayers() do
 				local pos = ctx.GetPlayerPosition(player)
 				if pos then
 					local _, _, d = flatOffset(boss.Position, pos)
 					if d <= radius then
-						ctx.DamagePlayer(player, attack.Damage, source)
+						ctx.DamagePlayer(player, damage, source)
 					end
 				end
 			end

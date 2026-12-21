@@ -201,6 +201,7 @@ export type BossAttack = {
 	TargetRandom: boolean?, -- true: hedef rastgele bir oyuncu (menzil yine en yakın oyuncuya göre)
 	-- Kombonun son vuruşu (Hits > 1) farklıysa: son vuruşun hasarı, koni açısı ve menzili.
 	FinalDamage: number?,
+	HitMultipliers: { number }?, -- çok vuruşlu saldırıda vuruş sırasına göre hasar payı (ör. { 1, 0.6, 0.3 })
 	FinalAngle: number?,
 	FinalRange: number?,
 	-- true: hedef en uzaktaki oyuncu; Range da ona olan mesafeyle karşılaştırılır (uzakta durmayı cezalandırır).
