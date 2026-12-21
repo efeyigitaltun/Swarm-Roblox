@@ -438,7 +438,7 @@
         <Properties>
           <string name="Name">crescent_slash</string>
           <Content name="AnimationContent">
-            <uri>rbxassetid://110505849055546</uri>
+            <uri>rbxassetid://128955829545222</uri>
           </Content>
         </Properties>
       </Item>
@@ -446,7 +446,7 @@
         <Properties>
           <string name="Name">moon_dance</string>
           <Content name="AnimationContent">
-            <uri>rbxassetid://106272772255039</uri>
+            <uri>rbxassetid://136322668782353</uri>
           </Content>
         </Properties>
       </Item>
@@ -454,7 +454,7 @@
         <Properties>
           <string name="Name">piercing_moon</string>
           <Content name="AnimationContent">
-            <uri>rbxassetid://97950422815683</uri>
+            <uri>rbxassetid://93301407640391</uri>
           </Content>
         </Properties>
       </Item>
@@ -462,7 +462,7 @@
         <Properties>
           <string name="Name">moonfall</string>
           <Content name="AnimationContent">
-            <uri>rbxassetid://76409849605853</uri>
+            <uri>rbxassetid://89033005716917</uri>
           </Content>
         </Properties>
       </Item>
@@ -470,7 +470,7 @@
         <Properties>
           <string name="Name">great_slash</string>
           <Content name="AnimationContent">
-            <uri>rbxassetid://82743926934097</uri>
+            <uri>rbxassetid://124770756949820</uri>
           </Content>
         </Properties>
       </Item>
@@ -478,7 +478,7 @@
         <Properties>
           <string name="Name">slash_barrage</string>
           <Content name="AnimationContent">
-            <uri>rbxassetid://83841463434080</uri>
+            <uri>rbxassetid://126632602973891</uri>
           </Content>
         </Properties>
       </Item>
@@ -514,7 +514,7 @@
           <Properties>
             <string name="Name">crescent_slash</string>
             <Content name="AnimationContent">
-              <uri>rbxassetid://110352257038985</uri>
+              <uri>rbxassetid://128955829545222</uri>
             </Content>
           </Properties>
         </Item>
@@ -522,7 +522,7 @@
           <Properties>
             <string name="Name">moon_dance</string>
             <Content name="AnimationContent">
-              <uri>rbxassetid://114346623958098</uri>
+              <uri>rbxassetid://136322668782353</uri>
             </Content>
           </Properties>
         </Item>
@@ -530,7 +530,7 @@
           <Properties>
             <string name="Name">moon_pursuit</string>
             <Content name="AnimationContent">
-              <uri>rbxassetid://105471695972389</uri>
+              <uri>rbxassetid://132768715919516</uri>
             </Content>
           </Properties>
         </Item>
@@ -538,7 +538,7 @@
           <Properties>
             <string name="Name">lunar_execution</string>
             <Content name="AnimationContent">
-              <uri>rbxassetid://100050813033512</uri>
+              <uri>rbxassetid://140623454172727</uri>
             </Content>
           </Properties>
         </Item>
@@ -546,7 +546,7 @@
           <Properties>
             <string name="Name">crescent_barrage</string>
             <Content name="AnimationContent">
-              <uri>rbxassetid://123972280724901</uri>
+              <uri>rbxassetid://94139703529796</uri>
             </Content>
           </Properties>
         </Item>
@@ -554,7 +554,7 @@
           <Properties>
             <string name="Name">moon_wheel</string>
             <Content name="AnimationContent">
-              <uri>rbxassetid://73481904905333</uri>
+              <uri>rbxassetid://105034809884465</uri>
             </Content>
           </Properties>
         </Item>
@@ -570,7 +570,7 @@
           <Properties>
             <string name="Name">great_slash</string>
             <Content name="AnimationContent">
-              <uri>rbxassetid://82743926934097</uri>
+              <uri>rbxassetid://124770756949820</uri>
             </Content>
           </Properties>
         </Item>
@@ -578,7 +578,7 @@
           <Properties>
             <string name="Name">slash_barrage</string>
             <Content name="AnimationContent">
-              <uri>rbxassetid://83841463434080</uri>
+              <uri>rbxassetid://126632602973891</uri>
             </Content>
           </Properties>
         </Item>
