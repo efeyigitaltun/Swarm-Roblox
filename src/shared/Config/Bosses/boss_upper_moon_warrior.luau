@@ -61,14 +61,14 @@ local config: Types.BossConfig = {
 			Range = 40,
 			Telegraph = 0.8,
 			Shape = "Cone",
-			Angle = 50, -- mermiler kilitli yöndeki bu koninin içine rastgele dağılır
+			Angle = 75, -- mermiler kilitli yöndeki bu koninin içine rastgele dağılır (Ekin: 50 -> 75)
 			Hits = 12,
 			HitInterval = 0.2, -- motor 15 Hz: 0,15 zaten 0,2'ye yuvarlanıyordu; uyarı konisi süreyle eşleşsin
-			Count = 3, -- yumruk başına mermi (Ekin: baraj daha sık; 2 -> 3)
+			Count = 5, -- yumruk başına mermi (Ekin: baraj daha sık; 2 -> 3 -> 5)
 			Persist = true, -- tek koni uyarısı, yumruk başına ayrı uyarı yok
-			ProjectileSpeed = 60,
-			ProjectileRange = 60,
-			ProjectileRadius = 2, -- Ekin: yumruklar daha geniş (1.2 -> 2)
+			ProjectileSpeed = 80, -- Ekin: 60 -> 80
+			ProjectileRange = 70, -- Ekin: 60 -> 70
+			ProjectileRadius = 2.5, -- Ekin: yumruklar daha geniş (1.2 -> 2 -> 2.5)
 		},
 		-- Zıplayıp yere vurma: 1,1 sn çömelme + 0,8 sn havada, en uzaktaki oyuncunun yerine iner (Ekin: bosstan
 		-- kaçıp uzaktan vurmak güvenli olmasın). Mesafe sınırı yok.
