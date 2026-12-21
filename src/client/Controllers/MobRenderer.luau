@@ -4,7 +4,8 @@
 --   * Model havuzu: sadece run haritasının dalga tablosundaki tipler için, harita belli olunca
 --     MaxRenderedMobs kadar model (boss için BOSS_COPIES) birkaç kareye bölünerek bir kez klonlanır;
 --     Endless Night başlarken Endless dalgalarındaki eksik tipler eklenir. Lobide model kurulmaz.
---     Çizim sırasında Instance yaratılmaz/silinmez; boştaki modeller PARK konumunda bekler.
+--     Çizim sırasında Instance yaratılmaz/silinmez; boştaki modeller kendi park
+--     yerinde bekler (hepsi aynı noktada durursa her al/ver bütün yığının çizim verisini yeniden kurdurur).
 --   * En yakınlar önce: RenderRefreshInterval'da bir, oyuncuya en yakın MaxRenderedMobs mob seçilir.
 --   * İnterpolasyon: sunucu 15 Hz gönderir; her mob ekranda durduğu yerden son konumuna, ölçülen snapshot
 --     aralığı boyunca (MobSyncController) yumuşakça kaydırılır.
@@ -105,7 +106,12 @@ type Visual = {
 -- Görsel sabitler (denge değil).
 local WALK_RATE_MIN, WALK_RATE_MAX = 0.35, 1.6 -- Walk hızı gerçek hız / MoveSpeed oranıyla bu aralıkta
 local WALK_RATE_EPSILON = 0.08 -- animasyon hızı bundan az değişecekse AdjustSpeed çağrılmaz
-local PARK = CFrame.new(0, 5000, 0)
+-- Boştaki modellerin park ızgarası: her modelin kendi yeri var. Roblox deri kaplı mesh'leri konuma göre
+-- kümeler (FastCluster); hepsi aynı noktada beklerse bir modelin gidip gelmesi bütün kümeyi yeniden kurdurur
+-- (MicroProfiler: updateInvalidatedFastClusters, 60-90 ms'lik takılma).
+local PARK_HEIGHT = 5000
+local PARK_SPACING = 100 -- stud
+local PARK_COLUMNS = 32
 local ROOT_HEIGHT = 3 -- sunucudaki mob Y'si oyuncu kök parçası yüksekliğinde; modeli yere indir
 local TURN_SPEED = 12 -- yönelme yumuşatması (1/sn)
 local AIM_HOLD = 0.4 -- boss saldırı bittikten sonra da bu kadar sn saldırı yönünde kalır
@@ -152,6 +158,8 @@ local moveCFrames: { CFrame } = {}
 local lastMoveCount = 0
 local parkQueue: { BasePart } = {}
 local parkCount = 0
+local parkCFrameOf: { [BasePart]: CFrame } = {} -- modelin Root'u -> kendi park yeri (havuz kurulurken bir kez)
+local parkSpots = 0 -- verilen park yeri sayısı
 
 local candidates: { ClientMob } = {}
 local distanceOf: { [ClientMob]: number } = {}
@@ -278,15 +286,26 @@ local function buildRig(copy: Instance, root: BasePart): Rig
 	}
 end
 
+-- Sıradaki boş park yeri (haritanın çok üstünde, ortalanmış ızgara).
+local function nextParkCFrame(): CFrame
+	local column = parkSpots % PARK_COLUMNS
+	local row = parkSpots // PARK_COLUMNS
+	parkSpots += 1
+	local half = (PARK_COLUMNS - 1) / 2
+	return CFrame.new((column - half) * PARK_SPACING, PARK_HEIGHT, (row - half) * PARK_SPACING)
+end
+
 local function addCopy(job: BuildJob)
 	local pool = job.Pool
 	job.Made += 1
 	local copy, root = ModelTemplate.CloneWithRoot(job.Template)
 	copy.Name = `{job.TypeId}_{job.Made}`
+	local park = nextParkCFrame()
+	parkCFrameOf[root] = park
 	if copy:IsA("Model") then
-		copy:PivotTo(PARK)
+		copy:PivotTo(park)
 	else
-		root.CFrame = PARK
+		root.CFrame = park
 	end
 	copy.Parent = job.Folder
 	local rigs = pool.Rigs
@@ -966,8 +985,9 @@ local function render(frameDt: number)
 
 	for k = 1, parkCount do
 		n += 1
-		moveParts[n] = parkQueue[k]
-		moveCFrames[n] = PARK
+		local root = parkQueue[k]
+		moveParts[n] = root
+		moveCFrames[n] = parkCFrameOf[root]
 		parkQueue[k] = nil
 	end
 	parkCount = 0
