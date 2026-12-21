@@ -4,7 +4,7 @@
 -- Değerler başlangıç değeridir.
 local Types = require(script.Parent.Parent.Types)
 
--- Yerleşim Osman'ın Kasumi lobi haritasına göre (maps/KasumiLobby.rbxm, 2026-12-19). Kuzey = -Z (Run
+-- Yerleşim Osman'ın Kasumi lobi haritasına göre (maps/KasumiLobby.rbxm, 2026-12-21 güncellemesi). Kuzey = -Z (Run
 -- kapısı), güney = +Z (Shoji giriş kapısı). Ortada Merkez Avlu (0, 0, 0); kuzeyde kapının önünde haritanın
 -- çizili üç oda pedi, güneyde doğma noktası, batıda ve doğuda binalar (bölgeler). Bölge yerleri Osman'ın
 -- haritadaki "Use | ..." işaretleri (binaların önü).
@@ -19,17 +19,19 @@ local settings: Types.LobbySettings = {
 	-- Lobide doğma noktası (güney, Shoji kapı). Workspace.Lobby içinde bir SpawnLocation (Kişi 3'ün
 	-- modeli) varsa o kullanılır; yoksa burada yer tutucu "LobbySpawn" kurulur. Lobideyken
 	-- Workspace.Lobby dışındaki SpawnLocation'lar kapatılır (oyuncu hep güneyden girer, run'dan da buraya döner).
-	SpawnPosition = Vector3.new(0, 0.4, 150), -- haritanın KasumiSpawn'ı; harita yoksa yer tutucu burada
-	-- Run Portalı'nın önündeki oda pedleri (soldan sağa Normal, Hard, Insane). Her ped bir odadır:
+	SpawnPosition = Vector3.new(0, 0.6, 168), -- haritanın KasumiSpawn'ı; harita yoksa yer tutucu burada
+	-- Run Portalı'nın önündeki oda pedleri (soldan sağa Easy, Normal, Hard, Insane; haritanın Run modelindeki
+	-- EASY/NORMAL/HARD/INSANE pedleri, 2026-12-21 güncellemesi). Her ped bir odadır:
 	-- boş pede giren odanın sahibi olur, zorluğu ve haritayı oda penceresinde seçer (Easy dahil,
 	-- odadakilerin hepsinin açtığı modlar). Difficulty sadece pedin varsayılanıdır: modu açmamış
 	-- oyuncu pede girince oda açtığı en yüksek moda düşer.
 	-- Kuzeydeki büyük kapı (Osman'ın Hydra kapısı) sadece görseldir; bölgesi yok (yazısı orta pedin yazısıyla çakışıyordu). Pedler haritada çizili
 	-- (çap ~7.9, aralık 12.3): yarıçap 4'ten büyük olursa odalar üst üste biner.
 	Portals = {
-		{ Id = "portal_1", Position = Vector3.new(-12.3, 0.4, -125), Difficulty = "Normal" },
-		{ Id = "portal_2", Position = Vector3.new(0, 0.4, -125), Difficulty = "Hard" },
-		{ Id = "portal_3", Position = Vector3.new(12.3, 0.4, -125), Difficulty = "Insane" },
+		{ Id = "portal_1", Position = Vector3.new(-6.2, 0.4, -125), Difficulty = "Normal" },
+		{ Id = "portal_2", Position = Vector3.new(6.2, 0.4, -125), Difficulty = "Hard" },
+		{ Id = "portal_3", Position = Vector3.new(18.5, 0.4, -125), Difficulty = "Insane" },
+		{ Id = "portal_4", Position = Vector3.new(-18.5, 0.4, -125), Difficulty = "Easy" },
 	},
 	PortalRadius = 4,
 	-- Lobideki bölgeler: oyuncu yuvarlağın içine girince bağlı ekran açılır, çıkınca kapanır. Kişi 3'ün
@@ -41,19 +43,19 @@ local settings: Types.LobbySettings = {
 		{
 			Id = "zone_dojo",
 			NameKey = "UI.Lobby.Zone.Dojo",
-			Position = Vector3.new(-117, 0.7, -74.8),
+			Position = Vector3.new(-128.3, 1.6, -79),
 			Color = Color3.fromRGB(90, 215, 200),
 		},
 		{
 			Id = "zone_gacha",
 			NameKey = "UI.Gacha.Open",
-			Position = Vector3.new(-124.3, 0.6, -0.9),
+			Position = Vector3.new(-131.1, 1.6, -1.4),
 			Color = Color3.fromRGB(140, 90, 255),
 		},
 		{
 			Id = "zone_inventory",
 			NameKey = "UI.Lobby.Zone.Inventory",
-			Position = Vector3.new(-115.6, 0.6, 75.3),
+			Position = Vector3.new(-125.6, 1.6, 76.8),
 			Color = Color3.fromRGB(60, 170, 255),
 		},
 		{
@@ -66,19 +68,19 @@ local settings: Types.LobbySettings = {
 		{
 			Id = "zone_rewards",
 			NameKey = "UI.Lobby.Zone.Rewards",
-			Position = Vector3.new(119.8, 0.6, -75.8),
+			Position = Vector3.new(129.2, 1.6, -79.3),
 			Color = Color3.fromRGB(245, 80, 200),
 		},
 		{
 			Id = "zone_shop",
 			NameKey = "UI.Shop.Open",
-			Position = Vector3.new(122.1, 0.7, -0.8),
+			Position = Vector3.new(133.1, 1.6, -1.5),
 			Color = Color3.fromRGB(240, 200, 70),
 		},
 		{
 			Id = "zone_chests",
 			NameKey = "UI.Lobby.Zone.Chests",
-			Position = Vector3.new(117, 0.6, 75.5),
+			Position = Vector3.new(123, 1.6, 76.4),
 			Color = Color3.fromRGB(255, 160, 60),
 		},
 		{

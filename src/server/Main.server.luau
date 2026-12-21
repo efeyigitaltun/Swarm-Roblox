@@ -25,6 +25,7 @@ local SERVICE_ORDER = {
 	"TestService", -- test paneli (sadece Studio, oyunun sahibi ve TesterUserIds)
 	"ProgressionService", -- SwarmService'ten sonra: XP ve stat bağlantılarını ona kurar
 	"MapService", -- haritaları depoya alır; MatchService run haritasını etkinleştirir
+	"SkyService", -- gökyüzü: lobide mavi, run'da haritanınki (Config/Skies)
 	"MatchService", -- run sunucusu: run'ı başlatır
 	"PartyService", -- lobi: parti davetleri (LobbyService'ten önce)
 	"LobbyService", -- lobi sunucusu: portallar ve teleport

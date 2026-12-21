@@ -827,6 +827,8 @@ end
 -- alınır; devam edince izler kaldıkları hızla sürer.
 local paused = false
 local frozenTracks: { [AnimationTrack]: number } = {}
+-- Boss sinematiği (BossCinematicController): dünya donar ama bosslar oynamaya devam eder.
+local worldFrozen = false
 
 local function setPaused(value: boolean)
 	if value == paused then
@@ -909,7 +911,12 @@ local function render(frameDt: number)
 
 		local roll = 0
 		local near = false
-		if focus then
+		if worldFrozen and not pool.Boss then
+			-- Sinematikte boss dışındaki moblar o anki pozunda durur.
+			if rig and rig.Active then
+				freezeRig(rig)
+			end
+		elseif focus then
 			local fx, fz = x - focus.X, z - focus.Z
 			local distSq = fx * fx + fz * fz
 			if distSq < pool.AnimDistanceSq then
@@ -1070,6 +1077,40 @@ end
 -- Sunucudaki mob Y'sinden (oyuncu kök yüksekliği) modelin tepesine kadar olan yükseklik.
 function MobRenderer.GetHeadOffset(_self: typeof(MobRenderer), typeId: string): number
 	return (topHeights[typeId] or ROOT_HEIGHT) - ROOT_HEIGHT
+end
+
+-- Boss sinematiği: true iken boss dışındaki moblar o anki pozunda donar (run sunucuda zaten durur).
+function MobRenderer.SetWorldFrozen(_self: typeof(MobRenderer), value: boolean)
+	worldFrozen = value
+end
+
+-- Bossun ekrandaki ayak konumu ve yönü (yaw); boss çizilmiyorsa nil.
+function MobRenderer.GetBossPose(_self: typeof(MobRenderer), uid: number): (Vector3?, number?)
+	return bossHandle(uid).Pose()
+end
+
+-- Sinematikte bossun bir animasyonunu oynatır: names sırasıyla denenir, modelde ilk bulunan oynar
+-- (ör. { "Intro", "summon" }). Boss henüz çizilmediyse ya da animasyon yoksa false.
+function MobRenderer.PlayBossAnimation(_self: typeof(MobRenderer), uid: number, names: { string }): boolean
+	local visual = visualOf(uid)
+	local rigs = visual and visual.Pool.Rigs
+	local rig = visual and rigs and rigs[visual.Root]
+	if rig == nil then
+		return false
+	end
+	local set = setOf(rig)
+	for _, name in names do
+		local anim = set.Actions[name]
+		if anim then
+			local track = trackOf(rig, anim, false, Enum.AnimationPriority.Action)
+			stopTrack(rig.Action, 0.1)
+			stopExtra(rig)
+			track:Play(0.15)
+			rig.Action = track
+			return true
+		end
+	end
+	return false
 end
 
 function MobRenderer:Init()

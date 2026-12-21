@@ -211,12 +211,14 @@ local Shop = require(script.Shop) :: Types.ShopSettings
 local Onboarding = require(script.Onboarding) :: Types.OnboardingSettings
 local EndlessNight = require(script.EndlessNight) :: Types.EndlessSettings
 local Maps = require(script.Maps) :: Types.MapSettings
+local Skies = require(script.Skies) :: Types.SkySettings
 local Leaderboard = require(script.Leaderboard) :: Types.LeaderboardSettings
 local ErrorLog = require(script.ErrorLog) :: Types.ErrorLogSettings
 local Achievements = require(script.Achievements) :: Types.AchievementSettings
 local Daily = require(script.Daily) :: Types.DailySettings
 local DamageNumbers = require(script.DamageNumbers) :: Types.DamageNumberSettings
 local Sounds = require(script.Sounds) :: Types.SoundSettings
+local BossCinematics = require(script.BossCinematics) :: Types.BossCinematicSettings
 
 for _, w in Weapons do
 	validateWeapon(w)
@@ -855,12 +857,32 @@ do
 	then
 		fail("Sounds", "TeammateVolume ve WeaponVolume 0..1, ChargeLead 0 ya da büyük olmalı")
 	end
+	if Sounds.WeaponTreble < -30 or Sounds.WeaponTreble > 0 then
+		fail("Sounds", "WeaponTreble -30..0 dB olmalı")
+	end
+	for name, config in Sounds.Sounds do
+		if config.Bass and (config.Bass < 0 or config.Bass > 10) then
+			fail("Sounds", `{name}: Bass 0..10 dB olmalı`)
+		end
+	end
 	if Sounds.MaxWeaponSounds < 1 or Sounds.MaxWeaponSounds % 1 ~= 0 then
 		fail("Sounds", "MaxWeaponSounds pozitif tam sayı olmalı")
 	end
 	for weaponId, gap in Sounds.WeaponSoundGap do
 		if Weapons[weaponId] == nil or gap < 0 then
 			fail("Sounds", `WeaponSoundGap: {weaponId} bilinmeyen silah ya da negatif süre`)
+		end
+	end
+end
+
+-- Boss sinematiği.
+do
+	if BossCinematics.IntroDuration < 0 or BossCinematics.DeathDuration < 0 then
+		fail("BossCinematics", "IntroDuration ve DeathDuration 0 ya da büyük olmalı")
+	end
+	for bossId in BossCinematics.Bosses do
+		if Bosses[bossId] == nil then
+			fail("BossCinematics", `Bosses: {bossId} diye bir boss yok`)
 		end
 	end
 end
@@ -1047,12 +1069,14 @@ local Config = {
 	Onboarding = Onboarding,
 	EndlessNight = EndlessNight,
 	Maps = Maps,
+	Skies = Skies,
 	Leaderboard = Leaderboard,
 	ErrorLog = ErrorLog,
 	Achievements = Achievements,
 	Daily = Daily,
 	DamageNumbers = DamageNumbers,
 	Sounds = Sounds,
+	BossCinematics = BossCinematics,
 	PlayerStats = PlayerStats,
 }
 

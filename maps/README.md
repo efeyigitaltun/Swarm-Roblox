@@ -9,14 +9,15 @@ Osman'ın lobi haritası, Kasumi (sakura bahçesi, avlu, bölge binaları, Hydra
 - **14.706 part** (2026-12-20 tıraşı: 18.623 → 15.763; sonra 6 uzak ada çıkarıldı → 14.706). Sakura dalları ve düşen yapraklar, koi göleti, pınar, ufuk dağları ve uçurum süsleri bölge bölge Union'lara birleştirildi (`Birlesik`). Çarpışan parçalara (yollar) ve Grass malzemeli parçalara dokunulmadı.
 - Oyuncuda çizilen parça ~2.550: binalar, ejderhalar, adalar, sakura taçları ve yollar istemcide `HanamiGeometry` ile EditableMesh'ten kurulur, eski parçalar yedek olarak gizlenir (mesh kurulamazsa parçalar görünür kalır).
 - Uzak adalar: Citadel, Windward, Observatory, Harbour, Gate ve Orchard'ın mesh'inde gövde üçgenleri eksikti (Play'de gövdeleri kayboluyordu); parçaları ve mesh verileri çıkarıldı, yeniden çıkarılınca geri eklenebilir. Ryujin ejderhası ve adası (Orrery) Hydra kapısının (Run portalı) arkasına, kuzeye (0, 29, -340) taşındı ve lobiye bakacak şekilde döndürüldü. Falls, Shrine ve Spires yerinde.
-- Kaynak: `Kasumi_Ryujin_Local.rbxlx` (Osman'ın yerel dosyası).
+- **2026-12-21 güncellemesi (14.651 part):** Osman'ın `Kasumi_Garden.rbxl`'inden. Yeni bölümler (Hana avlu, Hasu göletler, Taiko köprü, Noren girişler, Akari bahçe, Mizu kıyı, Engawa, Genkan, Ryū zirve, Sonsuz eşik, Kōji işlemeler); Ryujin, Islands ve Heykeller modelleri çıktı. Run kapısının önünde artık 4 ped var (Easy, Normal, Hard, Insane), doğma noktası (0, 0.6, 168), bölge işaretleri dışarı taşındı: `Config/Lobby` buna göre güncellendi.
+- Kaynak: `Kasumi_Garden.rbxl` (Osman'ın yerel dosyası; önceki: `Kasumi_Ryujin_Local.rbxlx`).
 
 Kurulum (var olan place'e):
 
 1. **Workspace** köküne Insert from File: `KasumiLobby.rbxm`. Model adı `Kasumi` kalmalı, taşımayın (pivotu döndürülmüş; `PivotTo` kullanmayın) ve `Workspace.Lobby` içine koymayın (`HanamiGeometry` onu Workspace kökünde adıyla arar).
 2. **ReplicatedStorage**'a Insert from File: `KasumiLobby_Meshes.rbxm` (ModuleScript `HanamiGeometry`, içinde mesh verisi). Çağırmak için script eklemeyin: `LobbyMapController` lobide bir kez çağırır (iki kez çağrılırsa her şeyi iki kez kurar).
 3. Place'teki `Baseplate`'i kaldırın: üst yüzü (Y=0) haritanın çimiyle aynı yükseklikte, titrer. Eski `SpawnLocation` kalabilir; lobide haritanın `KasumiSpawn`'ı dışındakiler kapatılır.
-4. Işık: `KasumiLobby_Lighting.rbxm` bir `KasumiLighting` klasörüdür (Sky, ColorGrading, Bloom, Atmosphere). Şimdilik kullanılmıyor: lobi ve run aynı place'te, ışık ikisinde ortak (Rojo'daki `Lighting`).
+4. Işık: `KasumiLobby_Lighting.rbxm` bir `KasumiLighting` klasörüdür (Sky, ColorGrading, Bloom, Atmosphere). Place'e konmaz: lobi ve run aynı place'te, ışık ikisinde ortak (Rojo'daki `Lighting`). Gökyüzü ve gün saati ise ayrılır: `SkyService` lobide gece gökyüzünü (yıldızlı, ay, gece yarısı), Endless Keep run'ında Infinity Castle panoramasını ve öğleden sonra ışığını `Lighting`'e yazar (`Config/Skies`: Sky, saat ve ortam ışığı, Atmosphere).
 5. Yayınlanmış oyunda EditableMesh'in çalıştığını kontrol edin (Game Settings > Security'deki mesh/görüntü API izni). Çalışmazsa konsolda `Kasumi fallback` uyarısı çıkar ve lobi parçalarla, daha ağır ama aynı görünümle açılır.
 
 ## EndlessKeep.rbxm

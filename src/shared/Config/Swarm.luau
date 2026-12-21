@@ -34,7 +34,7 @@ local settings: Types.SwarmSettings = {
 	-- menzilleri değişmez (Osman: bosslar büyüsün).
 	BossModelScale = 1.5,
 	MaxAnimatedMobs = 16,
-	-- Büyük moblar (istemcideki model boyu bu kadar stud ve üstü; şu an Giant Demon ~9.8): uzaktan da göründüğü
+	-- Büyük moblar (istemcideki model boyu bu kadar stud ve üstü; şu an Giant Demon ~12.4): uzaktan da göründüğü
 	-- için animasyonları LargeAnimationDistance'a kadar oynar ve küçük mobların bütçesinden ayrı, en fazla
 	-- MaxAnimatedLargeMobs tanesinde. Bütçe dışında kalan büyük mobun pozu donar, T-poza dönmez.
 	LargeMobHeight = 7,

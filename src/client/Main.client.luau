@@ -22,6 +22,7 @@ local CONTROLLER_ORDER = {
 	"TestController",
 	"RunController",
 	"MobRenderer",
+	"BossCinematicController", -- boss giriş ve ölüm sinematiği (MobRenderer'dan bossun modelini kullanır)
 	"DamageNumberRenderer", -- mobların üstündeki hasar sayıları (MobRenderer'dan model yüksekliğini okur)
 	"ProjectileRenderer",
 	"OrbRenderer",
