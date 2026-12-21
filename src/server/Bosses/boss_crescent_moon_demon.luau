@@ -112,7 +112,7 @@ return Behaviors.boss({
 				Range = attack.ProjectileRange or attack.Range,
 				Damage = attack.Damage,
 				HitRadius = (attack.Width or 10) / 2,
-				VisualId = CRESCENT_VISUAL,
+				VisualId = SLASH_VISUAL, -- 15 stud'luk hilal (genişlik 17.5)
 			}, source)
 		end,
 		-- Tek büyük kesik: kilitli yöne, Width genişliğinde.
@@ -195,8 +195,11 @@ return Behaviors.boss({
 			local count = attack.Count or 16
 			local origin = Vector3.new(boss.Position.X, y, boss.Position.Z)
 			local group: { [Player]: boolean } = {} -- salvo bir oyuncuya en fazla bir kez vurur
+			-- Çok dalgada (Hits > 1) her ikinci dalga yarım aralık kayar: ilk dalganın boşluklarından çıkar.
+			local wave = (attack.Hits or 1) - (boss.State.HitsLeft or 1)
+			local offset = if wave % 2 == 1 then math.pi / count else 0
 			for i = 1, count do
-				local angle = (i - 1) / count * math.pi * 2
+				local angle = (i - 1) / count * math.pi * 2 + offset
 				ctx.SpawnEnemyProjectile({
 					Origin = origin,
 					Direction = Vector3.new(math.cos(angle), 0, math.sin(angle)),
