@@ -427,6 +427,7 @@ export type SoundConfig = {
 	StartAt: number?, -- sn; dosyanın bu anından başlar
 	EndAt: number?, -- sn; dosyanın bu anında kısılarak biter
 	ReplacesClick: boolean?,
+	Bass: number?, -- dB; bu sesin bası (düşük frekans) bu kadar artar (0..10)
 }
 
 export type SoundSettings = {
@@ -443,6 +444,7 @@ export type SoundSettings = {
 	WeaponVolume: number, -- tüm silah seslerinin çarpanı (0..1)
 	TeammateVolume: number, -- takım arkadaşının silah seslerinin çarpanı (0..1)
 	MaxWeaponSounds: number, -- aynı anda çalan en fazla silah sesi
+	WeaponTreble: number, -- dB; tüm silah seslerinin tizi bu kadar değişir (negatif = kısık, -30..0)
 	WeaponSoundGap: { [string]: number }, -- silah ID'si -> aynı anın en kısa tekrar aralığı (sn)
 	WeaponSounds: { [string]: { [string]: { string } } }, -- silah ID'si -> an -> sırayla çalan sesler
 	ChargeLead: number, -- sn; Charge sesi atıştan bu kadar önce
