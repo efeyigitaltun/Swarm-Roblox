@@ -191,9 +191,9 @@ local settings: Types.SoundSettings = {
 			Voices = 3,
 			PitchVariance = 0.05,
 		},
-		ArrowCharge = { Id = "rbxassetid://88501033211897", Volume = 0.29, MinInterval = 0.5 },
-		ArrowRelease = { Id = "rbxassetid://138837782673055", Volume = 0.25, MinInterval = 0.1, Voices = 2 },
-		ArrowHit = { Id = "rbxassetid://127230566810747", Volume = 0.28, MinInterval = 0.1, Voices = 2 },
+		ArrowCharge = { Id = "rbxassetid://88501033211897", Volume = 0.29, MinInterval = 0.5, Bass = 6 }, -- Ekin: bas arttı
+		ArrowRelease = { Id = "rbxassetid://138837782673055", Volume = 0.25, MinInterval = 0.1, Voices = 2, Bass = 6 },
+		ArrowHit = { Id = "rbxassetid://127230566810747", Volume = 0.28, MinInterval = 0.1, Voices = 2, Bass = 6 },
 	},
 
 	-- Açılan sandıkların en yükseğinin nadirliği -> ses (listede olmayan: ChestOpen).
@@ -245,6 +245,7 @@ local settings: Types.SoundSettings = {
 	-- Aynı anda en fazla bu kadar silah sesi (istemci). Doluysa takım arkadaşının yeni sesi çalmaz; kendi
 	-- silahının sesi takım arkadaşının en eski sesini keserek çalar.
 	MaxWeaponSounds = 8,
+	WeaponTreble = -6, -- dB; Ekin: silah seslerindeki tizler kısıldı (tüm silah sesleri ortak ekolayzırdan geçer)
 	-- Hızlı silahlar: aynı silahın aynı anı bundan sık çalmaz (sn; sunucuda, her mermide değil).
 	WeaponSoundGap = {
 		weapon_kunai_storm = 0.25,
