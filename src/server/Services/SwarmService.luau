@@ -802,15 +802,17 @@ local function spawnBoss(bossId: string): boolean
 		midBossSlowUntil = runTime + SETTINGS.MidBossSpawnSlowdown.Duration
 	end
 	print(`[Swarm] Boss geldi: {bossId} ({config.Kind})`)
-	if Config.Progression.BossXpVacuum then
-		orbs:CollectAll(runPlayers, playerPositions, onOrbCollected) -- boss öncesi yerdeki tüm XP
-	end
 	-- Analitik ve ana boss bedava seviyesi (kart ekranı) giriş sinematiği bitince.
 	playCinematic("Intro", boss, function()
 		for _, callback in bossCallbacks do
 			task.spawn(callback, bossId)
 		end
 	end)
+	-- XP süpürmesi sinematik başladıktan sonra: süpürme seviye atlatırsa kart ekranı sinematiğin
+	-- üstünde açılmasın, "Cinematic" duraklaması bitince açılsın (ProgressionService).
+	if Config.Progression.BossXpVacuum then
+		orbs:CollectAll(runPlayers, playerPositions, onOrbCollected) -- boss öncesi yerdeki tüm XP
+	end
 	return true
 end
 
