@@ -459,7 +459,7 @@ Weapon.MoonSlash.Desc,"Spins in a full circle, slashing enemies in every directi
 Weapon.MoonSlash.Name,Moon Slash,,,Ay Kesiği
 Weapon.PetalBlades.Desc,Petal blades constantly spin around you and cut enemies they touch.,,,Etrafında sürekli dönen yaprak bıçaklar değdiği düşmanları keser.
 Weapon.PetalBlades.Name,Petal Blades,,,Çiçek Bıçakları
-Weapon.PrideAxe.Desc,Throws a long line of fire that explodes along its length and leaves a burning trail.,,,Boydan boya patlayan ve yanan bir iz bırakan uzun bir ateş çizgisi atar.
+Weapon.PrideAxe.Desc,Throws a long line of fire that explodes along its length and leaves a burning trail. Grows stronger with every kill (up to +10% damage).,,,Boydan boya patlayan ve yanan bir iz bırakan uzun bir ateş çizgisi atar. Her öldürmede güçlenir (en fazla +%10 hasar).
 Weapon.PrideAxe.Name,Pride Axe,,,Gurur Baltası
 Weapon.QuincyArrow.Desc,"Fires a powerful arrow at the toughest enemy in range, bosses first.",,,"Menzildeki en dayanıklı düşmana, önce bosslara, güçlü bir ok atar."
 Weapon.QuincyArrow.Name,Lichtpfeil,,,Lichtpfeil

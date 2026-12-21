@@ -104,6 +104,8 @@ export type WeaponLevel = {
 	BurstCount: number?, -- serideki mermi sayısı (ProjectileCount statı ekler)
 	BurstCooldown: number?, -- seri bitince sonraki seriye kadar (sn)
 	BurstRange: number?, -- seri menzili (stud)
+	KillDamageBonus: number?, -- silahın öldürdüğü mob başına hasar artışı (0.0003 = %0.03; Pride Axe)
+	KillDamageBonusMax: number?, -- KillDamageBonus'un tavanı (0.1 = %10)
 }
 
 export type WeaponConfig = {
@@ -199,6 +201,7 @@ export type BossAttack = {
 	TargetRandom: boolean?, -- true: hedef rastgele bir oyuncu (menzil yine en yakın oyuncuya göre)
 	-- Kombonun son vuruşu (Hits > 1) farklıysa: son vuruşun hasarı, koni açısı ve menzili.
 	FinalDamage: number?,
+	HitMultipliers: { number }?, -- çok vuruşlu saldırıda vuruş sırasına göre hasar payı (ör. { 1, 0.6, 0.3 })
 	FinalAngle: number?,
 	FinalRange: number?,
 	-- true: hedef en uzaktaki oyuncu; Range da ona olan mesafeyle karşılaştırılır (uzakta durmayı cezalandırır).

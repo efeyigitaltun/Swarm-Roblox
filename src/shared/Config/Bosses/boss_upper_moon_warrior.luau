@@ -82,6 +82,9 @@ local config: Types.BossConfig = {
 			Shape = "Circle",
 			Width = 22, -- iniş halkasının yarıçapı
 			LeapTime = 0.8,
+			Hits = 3, -- Ekin: indiği yere 3 vuruş, gitgide azalan
+			HitInterval = 0.5,
+			HitMultipliers = { 1, 0.6, 0.3 }, -- 35 / 21 / 10,5
 		},
 	},
 	-- Tek faz (Ekin: ilk ara bossun tek fazı var). Seçim: hazır ve menzildeki saldırılardan en uzun süredir
