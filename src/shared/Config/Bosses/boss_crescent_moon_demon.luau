@@ -93,8 +93,8 @@ local config: Types.BossConfig = {
 			Hits = 2, -- Ekin: aylar iki kez fırlar
 			HitInterval = 0.6,
 			ProjectileSpeed = 40,
-			ProjectileRange = 65, -- Ekin: 50 -> 65
-			ProjectileRadius = 3.5, -- Ekin: 2.5 -> 3.5
+			ProjectileRange = 55, -- Ekin: 50 -> 55 (65 fazla geldi)
+			ProjectileRadius = 3, -- Ekin: 2.5 -> 3 (3.5 fazla geldi)
 		},
 		-- Moon Wheel: dönerek kovalar (oyuncudan yavaş), 3 sn boyunca 0,5 sn'de bir 11 stud alana vurur.
 		{

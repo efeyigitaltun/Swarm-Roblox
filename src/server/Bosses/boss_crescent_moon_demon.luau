@@ -11,7 +11,7 @@ local PLAYER_RADIUS = 1.5
 local BARRAGE_VISUAL = "CrescentBarrage"
 local BARRAGE_HIT_RADIUS = 2
 -- Kişi 3: Assets/Projectiles/CrescentGreatSlash (~38 stud), CrescentSlash (~19 stud) ve CrescentBarrage
--- (~14 stud). Yoksa istemci Crescent modelini büyütüp kullanır (ProjectileRenderer).
+-- (~12 stud). Yoksa istemci Crescent modelini büyütüp kullanır (ProjectileRenderer).
 local GREAT_SLASH_VISUAL = "CrescentGreatSlash"
 local SLASH_VISUAL = "CrescentSlash"
 

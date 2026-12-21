@@ -21,7 +21,7 @@ local visuals: Types.VisualSettings = {
 		"LavaShard", -- Eruption lav parçası (küçük top)
 		"CrescentGreatSlash", -- The Demon of the Crescent Moon tek büyük yarım ay kesik (~38 stud; yoksa büyütülmüş Crescent)
 		"CrescentSlash", -- The Demon of the Crescent Moon kesik barajı hilali (~19 stud; yoksa büyütülmüş Crescent)
-		"CrescentBarrage", -- The Demon of the Crescent Moon her yöne hilal yağmuru (~14 stud; yoksa büyütülmüş Crescent)
+		"CrescentBarrage", -- The Demon of the Crescent Moon her yöne hilal yağmuru (~12 stud; yoksa büyütülmüş Crescent)
 	},
 	Effects = {
 		"SpiritPulse", -- silah kaldırıldı; sıra kaymasın diye ad listede kalıyor

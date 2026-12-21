@@ -131,7 +131,7 @@ local PLACEHOLDER_BALLS: { [string]: number } = {
 local SCALED_FALLBACKS: { [string]: { Base: string, Scale: number } } = {
 	CrescentGreatSlash = { Base = "Crescent", Scale = 3.8 }, -- 38 stud
 	CrescentSlash = { Base = "Crescent", Scale = 1.9 }, -- 19 stud
-	CrescentBarrage = { Base = "Crescent", Scale = 1.4 }, -- 14 stud
+	CrescentBarrage = { Base = "Crescent", Scale = 1.2 }, -- 12 stud
 }
 
 local function projectilePlaceholder(name: string): BasePart
