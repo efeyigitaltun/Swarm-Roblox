@@ -55,6 +55,7 @@ src/
       EndlessNight.luau    Endless Night: ana boss sonrası sonsuz dalgalar (dalga uzunluğu, dalga başına güç artışı), checkpoint aralığı, ödül çarpanı, çıkış portalı
       ErrorLog.luau        hata kaydı (beta): toplama aralığı, sınırlar, yok sayılan mesajlar
       Shop.luau            mağaza: Developer Product'lar (ID, ne verdiği, limit) ve Game Pass'ler (VIP altın, Soul slotu, otomatik roll)
+      Skies.luau           gökyüzü ve gün saati: lobide gece, haritaya göre run (Endless Keep = Infinity Castle panoraması, öğleden sonra); SkyService Lighting'e yazar
       PlayerStats.luau     oyuncu taban statları
       StatRules.luau       stat tavanları/tabanları, taban yürüme hızı
       Lobby.luau           lobi yerleşimi (doğma noktası, oda pedleri, bölgeler), geri sayım, run sunucusunda bekleme
