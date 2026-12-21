@@ -129,8 +129,9 @@ local PLACEHOLDER_BALLS: { [string]: number } = {
 -- Kendi modeli henüz yoksa başka bir modelin büyütülmüş kopyasıyla çizilen mermiler (Kişi 3 modeli gelince
 -- Assets'teki model kullanılır). Crescent modeli ~10 stud genişliğinde.
 local SCALED_FALLBACKS: { [string]: { Base: string, Scale: number } } = {
-	CrescentGreatSlash = { Base = "Crescent", Scale = 3 }, -- 30 stud
-	CrescentSlash = { Base = "Crescent", Scale = 1.5 }, -- 15 stud
+	CrescentGreatSlash = { Base = "Crescent", Scale = 3.8 }, -- 38 stud
+	CrescentSlash = { Base = "Crescent", Scale = 1.9 }, -- 19 stud
+	CrescentBarrage = { Base = "Crescent", Scale = 1.4 }, -- 14 stud
 }
 
 local function projectilePlaceholder(name: string): BasePart
