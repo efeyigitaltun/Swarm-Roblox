@@ -104,6 +104,8 @@ export type WeaponLevel = {
 	BurstCount: number?, -- serideki mermi sayısı (ProjectileCount statı ekler)
 	BurstCooldown: number?, -- seri bitince sonraki seriye kadar (sn)
 	BurstRange: number?, -- seri menzili (stud)
+	KillDamageBonus: number?, -- silahın öldürdüğü mob başına hasar artışı (0.0003 = %0.03; Pride Axe)
+	KillDamageBonusMax: number?, -- KillDamageBonus'un tavanı (0.1 = %10)
 }
 
 export type WeaponConfig = {
@@ -199,6 +201,7 @@ export type BossAttack = {
 	TargetRandom: boolean?, -- true: hedef rastgele bir oyuncu (menzil yine en yakın oyuncuya göre)
 	-- Kombonun son vuruşu (Hits > 1) farklıysa: son vuruşun hasarı, koni açısı ve menzili.
 	FinalDamage: number?,
+	HitMultipliers: { number }?, -- çok vuruşlu saldırıda vuruş sırasına göre hasar payı (ör. { 1, 0.6, 0.3 })
 	FinalAngle: number?,
 	FinalRange: number?,
 	-- true: hedef en uzaktaki oyuncu; Range da ona olan mesafeyle karşılaştırılır (uzakta durmayı cezalandırır).
@@ -427,6 +430,7 @@ export type SoundConfig = {
 	StartAt: number?, -- sn; dosyanın bu anından başlar
 	EndAt: number?, -- sn; dosyanın bu anında kısılarak biter
 	ReplacesClick: boolean?,
+	Bass: number?, -- dB; bu sesin bası (düşük frekans) bu kadar artar (0..10)
 }
 
 export type SoundSettings = {
@@ -443,6 +447,7 @@ export type SoundSettings = {
 	WeaponVolume: number, -- tüm silah seslerinin çarpanı (0..1)
 	TeammateVolume: number, -- takım arkadaşının silah seslerinin çarpanı (0..1)
 	MaxWeaponSounds: number, -- aynı anda çalan en fazla silah sesi
+	WeaponTreble: number, -- dB; tüm silah seslerinin tizi bu kadar değişir (negatif = kısık, -30..0)
 	WeaponSoundGap: { [string]: number }, -- silah ID'si -> aynı anın en kısa tekrar aralığı (sn)
 	WeaponSounds: { [string]: { [string]: { string } } }, -- silah ID'si -> an -> sırayla çalan sesler
 	ChargeLead: number, -- sn; Charge sesi atıştan bu kadar önce

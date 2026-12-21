@@ -30,7 +30,7 @@ return {
 	["Weapon.Tsunami.Name"] = "Tsunami",
 	["Weapon.Tsunami.Desc"] = "Sends a giant wave that sweeps the whole screen and pushes enemies far away.",
 	["Weapon.PrideAxe.Name"] = "Pride Axe",
-	["Weapon.PrideAxe.Desc"] = "Throws a long line of fire that explodes along its length and leaves a burning trail.",
+	["Weapon.PrideAxe.Desc"] = "Throws a long line of fire that explodes along its length and leaves a burning trail. Grows stronger with every kill (up to +10% damage).",
 	["Weapon.DesertStorm.Name"] = "Desert Storm",
 	["Weapon.DesertStorm.Desc"] = "Three huge tornadoes circle around you forever, hitting and heavily slowing enemies.",
 	["Weapon.BlossomRing.Name"] = "Blossom Ring",
