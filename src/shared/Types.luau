@@ -104,6 +104,8 @@ export type WeaponLevel = {
 	BurstCount: number?, -- serideki mermi sayısı (ProjectileCount statı ekler)
 	BurstCooldown: number?, -- seri bitince sonraki seriye kadar (sn)
 	BurstRange: number?, -- seri menzili (stud)
+	KillDamageBonus: number?, -- silahın öldürdüğü mob başına hasar artışı (0.0003 = %0.03; Pride Axe)
+	KillDamageBonusMax: number?, -- KillDamageBonus'un tavanı (0.1 = %10)
 }
 
 export type WeaponConfig = {
@@ -199,6 +201,7 @@ export type BossAttack = {
 	TargetRandom: boolean?, -- true: hedef rastgele bir oyuncu (menzil yine en yakın oyuncuya göre)
 	-- Kombonun son vuruşu (Hits > 1) farklıysa: son vuruşun hasarı, koni açısı ve menzili.
 	FinalDamage: number?,
+	HitMultipliers: { number }?, -- çok vuruşlu saldırıda vuruş sırasına göre hasar payı (ör. { 1, 0.6, 0.3 })
 	FinalAngle: number?,
 	FinalRange: number?,
 	-- true: hedef en uzaktaki oyuncu; Range da ona olan mesafeyle karşılaştırılır (uzakta durmayı cezalandırır).
@@ -427,6 +430,23 @@ export type SoundConfig = {
 	StartAt: number?, -- sn; dosyanın bu anından başlar
 	EndAt: number?, -- sn; dosyanın bu anında kısılarak biter
 	ReplacesClick: boolean?,
+	Bass: number?, -- dB; bu sesin bası (düşük frekans) bu kadar artar (0..10)
+}
+
+-- Boss giriş/ölüm sinematiği (Config/BossCinematics). Süreler denge değildir ama run'ı durdurur.
+export type BossCinematicBoss = {
+	IntroAnimation: string?, -- modelde "Intro" animasyonu yoksa oynayan saldırı animasyonu (Animations içindeki ad)
+	Color: Color3?, -- VFX ve isim yazısının rengi
+	SkipIntro: boolean?, -- true: bu bossta giriş sinematiği yok
+	SkipDeath: boolean?, -- true: bu bossta ölüm sinematiği yok
+}
+
+export type BossCinematicSettings = {
+	Enabled: boolean,
+	IntroDuration: number, -- sn; run bu kadar durur
+	DeathDuration: number,
+	DefaultColor: Color3,
+	Bosses: { [string]: BossCinematicBoss }, -- boss ID -> ayar; listede olmayan boss varsayılanla oynar
 }
 
 export type SoundSettings = {
@@ -443,6 +463,7 @@ export type SoundSettings = {
 	WeaponVolume: number, -- tüm silah seslerinin çarpanı (0..1)
 	TeammateVolume: number, -- takım arkadaşının silah seslerinin çarpanı (0..1)
 	MaxWeaponSounds: number, -- aynı anda çalan en fazla silah sesi
+	WeaponTreble: number, -- dB; tüm silah seslerinin tizi bu kadar değişir (negatif = kısık, -30..0)
 	WeaponSoundGap: { [string]: number }, -- silah ID'si -> aynı anın en kısa tekrar aralığı (sn)
 	WeaponSounds: { [string]: { [string]: { string } } }, -- silah ID'si -> an -> sırayla çalan sesler
 	ChargeLead: number, -- sn; Charge sesi atıştan bu kadar önce
@@ -511,6 +532,51 @@ export type MapConfig = {
 	-- MobArea'nın ölçüldüğü andaki model pivotu (dosyadaki konum). Model başka yere konursa (Insert from
 	-- File modeli kameranın önüne taşıyabilir) alan da aynı kadar kaydırılır. Yoksa MobArea dünya koordinatıdır.
 	ModelPivot: Vector3?,
+}
+
+-- Config/Skies: SkyService'in Lighting.Sky'a, Lighting'e ve Lighting.Atmosphere'e yazdığı özellikler.
+export type SkyBox = {
+	SkyboxFt: string,
+	SkyboxBk: string,
+	SkyboxLf: string,
+	SkyboxRt: string,
+	SkyboxUp: string,
+	SkyboxDn: string,
+	SunTextureId: string,
+	MoonTextureId: string,
+	CelestialBodiesShown: boolean,
+	StarCount: number,
+	SunAngularSize: number,
+	MoonAngularSize: number,
+}
+
+export type SkyLighting = {
+	ClockTime: number, -- 0..24; gece ~0
+	Brightness: number,
+	ExposureCompensation: number,
+	Ambient: Color3,
+	OutdoorAmbient: Color3,
+	ColorShift_Top: Color3,
+}
+
+export type SkyAtmosphere = {
+	Color: Color3,
+	Decay: Color3,
+	Density: number,
+	Haze: number,
+	Glare: number,
+	Offset: number,
+}
+
+export type SkyProfile = {
+	Sky: SkyBox,
+	Lighting: SkyLighting,
+	Atmosphere: SkyAtmosphere,
+}
+
+export type SkySettings = {
+	Lobby: SkyProfile, -- lobide ve gökyüzü verilmemiş run haritalarında
+	Maps: { [string]: SkyProfile }, -- Config/Maps Id -> o haritanın run'ındaki gökyüzü
 }
 
 export type MapSettings = {

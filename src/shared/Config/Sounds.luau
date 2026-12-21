@@ -97,7 +97,7 @@ local settings: Types.SoundSettings = {
 		SunAxeSwing = { Id = "rbxassetid://126128891354871", Volume = 0.21, MinInterval = 0.15, Voices = 2 },
 		PrideAxeSwing = { Id = "rbxassetid://126340427970736", Volume = 0.23, MinInterval = 0.15, Voices = 2 },
 		-- Yerde kalan ateş (Sun/Pride Axe, Lava Staff, Eruption): dosya 5 sn, ilk 1.6 sn'si çalar
-		FireBurn = { Id = "rbxassetid://82555625627924", Volume = 0.51, MinInterval = 0.4, Voices = 2, EndAt = 1.6 },
+		FireBurn = { Id = "rbxassetid://82555625627924", Volume = 0.51, MinInterval = 1, Voices = 2, EndAt = 1.6 },
 		Thunder1 = {
 			Id = "rbxassetid://113194639309225",
 			Volume = 0.3,
@@ -191,9 +191,9 @@ local settings: Types.SoundSettings = {
 			Voices = 3,
 			PitchVariance = 0.05,
 		},
-		ArrowCharge = { Id = "rbxassetid://88501033211897", Volume = 0.29, MinInterval = 0.5 },
-		ArrowRelease = { Id = "rbxassetid://138837782673055", Volume = 0.25, MinInterval = 0.1, Voices = 2 },
-		ArrowHit = { Id = "rbxassetid://127230566810747", Volume = 0.28, MinInterval = 0.1, Voices = 2 },
+		ArrowCharge = { Id = "rbxassetid://88501033211897", Volume = 0.29, MinInterval = 0.5, Bass = 6 }, -- Ekin: bas arttı
+		ArrowRelease = { Id = "rbxassetid://138837782673055", Volume = 0.25, MinInterval = 0.1, Voices = 2, Bass = 6 },
+		ArrowHit = { Id = "rbxassetid://127230566810747", Volume = 0.28, MinInterval = 0.1, Voices = 2, Bass = 6 },
 	},
 
 	-- Açılan sandıkların en yükseğinin nadirliği -> ses (listede olmayan: ChestOpen).
@@ -240,19 +240,20 @@ local settings: Types.SoundSettings = {
 	--   Burn     yerde kalan ateş başlar      Land  lav topu yere düşer      Icicle  Ice Age sarkıtları
 	--   Charge   atıştan ChargeLead sn önce   Hit   okun isabeti (Echo Arrow'da yankı vuruşunda da)
 	--   Star     Supernova kan yıldızı patlar
-	WeaponVolume = 0.5, -- tüm silah seslerinin çarpanı (Ekin: %50 kısıldı); sesler arası denge Volume'larda
+	WeaponVolume = 0.375, -- tüm silah seslerinin çarpanı (Ekin: önce %50, sonra %25 daha kısıldı); sesler arası denge Volume'larda
 	TeammateVolume = 0, -- Ekin: oyuncu takım arkadaşlarının silah seslerini duymaz (0 = hiç çalmaz)
 	-- Aynı anda en fazla bu kadar silah sesi (istemci). Doluysa takım arkadaşının yeni sesi çalmaz; kendi
 	-- silahının sesi takım arkadaşının en eski sesini keserek çalar.
 	MaxWeaponSounds = 8,
+	WeaponTreble = -6, -- dB; Ekin: silah seslerindeki tizler kısıldı (tüm silah sesleri ortak ekolayzırdan geçer)
 	-- Hızlı silahlar: aynı silahın aynı anı bundan sık çalmaz (sn; sunucuda, her mermide değil).
 	WeaponSoundGap = {
 		weapon_kunai_storm = 0.25,
 		weapon_bloodshot = 0.25,
 		weapon_supernova = 0.25,
 		weapon_thunderbolt = 0.25,
-		weapon_lava_staff = 0.25,
-		weapon_eruption = 0.25,
+		weapon_lava_staff = 0.7, -- Ekin: lav sesleri çok sık (0.25)
+		weapon_eruption = 0.7, -- Ekin: lav sesleri çok sık (0.25)
 	},
 	WeaponSounds = {
 		weapon_kunai = { Fire = { "KunaiThrow" } },

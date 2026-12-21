@@ -55,17 +55,36 @@ local function build()
 	fader.Volume = SETTINGS.MasterVolume
 	fader.Parent = folder
 	wire(fader, output)
+	-- Silah sesleri ortak ekolayzırdan geçer (tizler WeaponTreble kadar); Bass'lı sesin ayrıca kendi ekolayzırı var.
+	local weaponEq = Instance.new("AudioEqualizer")
+	weaponEq.Name = "WeaponEq"
+	weaponEq.LowGain = 0
+	weaponEq.MidGain = 0
+	weaponEq.HighGain = SETTINGS.WeaponTreble
+	weaponEq.Parent = folder
+	wire(weaponEq, fader)
 	for name, config in SETTINGS.Sounds do
 		local channel: Channel = { Players = {}, Next = 1, LastPlayed = -math.huge, Count = 0 }
 		channels[name] = channel
 		if config.Id ~= "" then
+			local target: Instance = if weaponSoundNames[name] then weaponEq else fader
+			if config.Bass then
+				local eq = Instance.new("AudioEqualizer")
+				eq.Name = `{name}_Eq`
+				eq.LowGain = config.Bass
+				eq.MidGain = 0
+				eq.HighGain = 0
+				eq.Parent = folder
+				wire(eq, target)
+				target = eq
+			end
 			for i = 1, config.Voices or 1 do
 				local player = Instance.new("AudioPlayer")
 				player.Name = `{name}_{i}`
 				player.Asset = config.Id
 				player.Volume = config.Volume
 				player.Parent = folder
-				wire(player, fader)
+				wire(player, target)
 				channel.Players[i] = player
 				if weaponSoundNames[name] then
 					table.insert(weaponPlayers, player)
