@@ -178,6 +178,9 @@ UI.Board.Title,Longest survival: this week,,,En uzun hayatta kalma: bu hafta
 UI.Board.Wave,Wave {1},,,Dalga {1}
 UI.Board.You,Your best this week: wave {1},,,Bu haftaki en iyin: dalga {1}
 UI.Board.YouNone,Beat a main boss to enter the Endless Night,,,Sonsuz Gece'ye girmek için bir ana bossu yen
+UI.Boss.CinematicDefeated,Defeated,,,Yenildi
+UI.Boss.CinematicMain,Final Boss,,,Son Boss
+UI.Boss.CinematicMid,Boss,,,Boss
 UI.Boss.Invulnerable,Invulnerable,,,Hasar almıyor
 UI.Boss.Regen,Regenerating,,,Yeniliyor
 UI.Boss.RegenFast,Regenerating fast!,,,Hızlı yeniliyor!
@@ -459,7 +462,7 @@ Weapon.MoonSlash.Desc,"Spins in a full circle, slashing enemies in every directi
 Weapon.MoonSlash.Name,Moon Slash,,,Ay Kesiği
 Weapon.PetalBlades.Desc,Petal blades constantly spin around you and cut enemies they touch.,,,Etrafında sürekli dönen yaprak bıçaklar değdiği düşmanları keser.
 Weapon.PetalBlades.Name,Petal Blades,,,Çiçek Bıçakları
-Weapon.PrideAxe.Desc,Throws a long line of fire that explodes along its length and leaves a burning trail.,,,Boydan boya patlayan ve yanan bir iz bırakan uzun bir ateş çizgisi atar.
+Weapon.PrideAxe.Desc,Throws a long line of fire that explodes along its length and leaves a burning trail. Grows stronger with every kill (up to +10% damage).,,,Boydan boya patlayan ve yanan bir iz bırakan uzun bir ateş çizgisi atar. Her öldürmede güçlenir (en fazla +%10 hasar).
 Weapon.PrideAxe.Name,Pride Axe,,,Gurur Baltası
 Weapon.QuincyArrow.Desc,"Fires a powerful arrow at the toughest enemy in range, bosses first.",,,"Menzildeki en dayanıklı düşmana, önce bosslara, güçlü bir ok atar."
 Weapon.QuincyArrow.Name,Lichtpfeil,,,Lichtpfeil

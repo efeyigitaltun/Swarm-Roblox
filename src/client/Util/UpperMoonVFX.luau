@@ -1,12 +1,12 @@
 --!strict
 -- Upper Moon Warrior görsel efektleri (sadece istemci, hasar yok). Tema: buz mavisi dövüş enerjisi, yere vuruşta
--- yıldız patlaması ve şok halkaları. MobRenderer, sunucunun "BossAction" niteliğiyle gelen her saldırıda OnAction'ı çağırır.
---   * shockwave: kollar başın üstündeyken yumrukların arasında enerji toplanır; vuruşta yıldız patlaması, şok halkası,
+-- buz mührü (kar tanesi) ve şok halkaları. MobRenderer, sunucunun "BossAction" niteliğiyle gelen her saldırıda OnAction'ı çağırır.
+--   * shockwave: kollar başın üstündeyken yumrukların arasında enerji toplanır; vuruşta buz mührü, şok halkası,
 --     çatlaklar ve kıvılcımlar.
 --   * combo: her yumrukta yumrukta parlama ve öndeki koniye yayılan şok yayı.
 --   * dash: koşu boyunca mavi iz, sonunda yumruk patlaması.
 --   * fist_barrage: her yumrukta parlama ve öne fırlayan hayalet yumruk.
---   * leap_slam: kalkışta toz halkası, inişte büyük yıldız patlaması, şok halkası, çatlaklar ve kıvılcımlar.
+--   * leap_slam: kalkışta toz halkası, inişte büyük buz mührü, şok halkası, çatlaklar ve kıvılcımlar.
 -- Zamanlar Config'teki saldırı değerlerinden (Telegraph, Hits, HitInterval, DashSpeed, LeapTime) gelir; BossRunner
 -- ile aynı hesap. Parçalar, ışık ve yayıcılar Init'te havuza alınır; oyun sırasında Instance yaratılmaz.
 local Players = game:GetService("Players")

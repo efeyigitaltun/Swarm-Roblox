@@ -151,7 +151,8 @@ local function showTelegraph(boss: Types.Mob, attack: Types.BossAttack, ctx: Typ
 		Shape = shape,
 		Position = boss.Position,
 		Direction = boss.State.AimDir or Vector3.new(0, 0, 1),
-		Length = attack.ProjectileRange or attack.Range,
+		-- Zıplamanın halkası iniş yarıçapı (Width); Range orada kullanma mesafesidir.
+		Length = if attack.LeapTime then attack.Width or 1 else attack.ProjectileRange or attack.Range,
 		Width = if shape == "Cone" then attack.Angle or 90 else attack.Width or 4,
 		Duration = duration,
 	})
@@ -168,13 +169,20 @@ local function phaseIndexOf(boss: Types.Mob, config: Types.BossConfig): number
 	return index
 end
 
--- İstemciye bossun görsel durumu (sadece animasyon): ReplicatedStorage "BossAction" = "uid:faz:saldırı:sıra".
+-- İstemciye bossun görsel durumu (sadece animasyon): ReplicatedStorage "BossAction" = "uid:faz:saldırı:sıra:yön".
+-- Yön, saldırının kilitli yönü (State.AimDir) derece cinsinden (istemcinin yaw'ı: atan2(-x, -z)); model saldırı
+-- boyunca o yöne döner.
 -- Faz, modelin hangi görünümü (Kişi 3: Phase2 parçası) kullanacağıdır; saldırı boşsa sadece faz değişir.
 -- EnterAttack'li faz geçişinde görünüm giriş saldırısı bitince değişir (dönüşüm animasyonu eski fazda oynar).
 local actionSeq = 0
 local function showAction(boss: Types.Mob, attackId: string)
 	actionSeq = (actionSeq + 1) % 1000
-	ReplicatedStorage:SetAttribute("BossAction", `{boss.Uid}:{boss.State.VisualPhase or 1}:{attackId}:{actionSeq}`)
+	local aim: Vector3 = boss.State.AimDir or Vector3.new(0, 0, 1)
+	local yaw = math.round(math.deg(math.atan2(-aim.X, -aim.Z)))
+	ReplicatedStorage:SetAttribute(
+		"BossAction",
+		`{boss.Uid}:{boss.State.VisualPhase or 1}:{attackId}:{actionSeq}:{yaw}`
+	)
 end
 
 -- Bekleyen faz görünümü sadece fazın giriş saldırısı (dönüşüm) bitince açılır; faz eşiği başka bir
@@ -394,7 +402,8 @@ function BossRunner.Tick(
 
 	local pending: Types.BossAttack? = state.Pending
 	if pending then
-		local leapTime = pending.LeapTime
+		-- Zıplama sadece ilk vuruşta; çok vuruşlu zıplamada (Hits > 1) sonraki vuruşlar indiği yerde.
+		local leapTime = if (state.HitsLeft or 1) == (pending.Hits or 1) then pending.LeapTime else nil
 		if now < state.FireTime then
 			if leapTime and now >= state.FireTime - leapTime then
 				-- Havada: iniş noktasına süzülür, temas hasarı vermez.

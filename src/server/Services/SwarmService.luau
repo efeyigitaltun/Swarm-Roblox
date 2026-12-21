@@ -90,6 +90,14 @@ local xpScale = 1 -- Endless Night: Config/EndlessNight XpScale (0 = XP yok)
 local publishedBossHealth = -1
 local publishedBossMaxHealth = 0
 local frozenRoots: { BasePart } = {}
+-- Duraklama sebepleri ("Main": seviye atlama, yenilgi ekranı; "Cinematic": boss sinematiği). Run, en az
+-- bir sebep varken durur; her sebep sadece kendini kaldırır (sinematik biterken kart ekranı açık kalabilir).
+local pauseReasons: { [string]: boolean } = {}
+-- Boss sinematiği (Config/BossCinematics): sürerken run durur, bitince bekleyen geri çağrılar çalışır.
+local CINEMATICS = Config.BossCinematics
+local cinematicSeq = 0
+local cinematicToken = 0
+local cinematicEndedCallbacks: { () -> () } = {}
 -- Bu run'da ölen oyuncular: izleyicidir (silah ateşlemez, mob hedeflemez, kart almaz, yeniden
 -- doğmaz). Diriltme Revive ile geri alır. Run başlayınca/bitince sıfırlanır.
 -- İstemci için oyuncunun "OutOfRun" niteliği de yazılır (izleyici ekranı).
@@ -370,6 +378,53 @@ local function removeMob(mob: Types.Mob)
 	pool:Despawn(mob)
 end
 
+-- Boss giriş/ölüm sinematiği: run süre boyunca durur, bütün istemciler aynı anı (sunucu saati) oynar.
+-- İstemciye ReplicatedStorage "BossCinematic" = "tür:bossId:uid:x:y:z:başlangıç:süre:sıra" (sadece görsel).
+-- onDone sinematik bitince (sinematik kapalıysa hemen) çağrılır; run o arada bittiyse çağrılmaz.
+local function playCinematic(kind: "Intro" | "Death", boss: Types.Mob, onDone: (() -> ())?)
+	local entry = CINEMATICS.Bosses[boss.TypeId]
+	local duration = if kind == "Intro" then CINEMATICS.IntroDuration else CINEMATICS.DeathDuration
+	local skip = entry ~= nil and (if kind == "Intro" then entry.SkipIntro else entry.SkipDeath) == true
+	if not CINEMATICS.Enabled or duration <= 0 or skip then
+		if onDone then
+			onDone()
+		end
+		return
+	end
+	cinematicSeq = (cinematicSeq + 1) % 1000
+	cinematicToken += 1
+	local token = cinematicToken
+	local p = boss.Position
+	local value = string.format(
+		"%s:%s:%d:%.2f:%.2f:%.2f:%.3f:%.2f:%d",
+		kind,
+		boss.TypeId,
+		boss.Uid,
+		p.X,
+		p.Y,
+		p.Z,
+		workspace:GetServerTimeNow(),
+		duration,
+		cinematicSeq
+	)
+	ReplicatedStorage:SetAttribute("BossCinematic", value)
+	SwarmService:SetPaused(true, "Cinematic")
+	task.delay(duration, function()
+		if token ~= cinematicToken then
+			return -- run bitti ya da yeni sinematik başladı
+		end
+		SwarmService:SetPaused(false, "Cinematic")
+		if SwarmService.Running then
+			if onDone then
+				onDone()
+			end
+			for _, callback in cinematicEndedCallbacks do
+				task.spawn(callback)
+			end
+		end
+	end)
+end
+
 local function killMob(mob: Types.Mob, source: Types.DamageSource)
 	for _, callback in killedCallbacks do
 		task.spawn(callback, mob, source)
@@ -384,6 +439,12 @@ local function killMob(mob: Types.Mob, source: Types.DamageSource)
 	if bossIndex then
 		table.remove(activeBosses, bossIndex)
 		lastBossDeath = runTime
+		playCinematic("Death", mob)
+		removeMob(mob)
+		-- Ölüm istemciye hemen gitsin: tick dışında (ör. hata ayıklama komutu) öldüyse run sinematikte
+		-- durduğu için bir sonraki Flush sinematik bitince olur ve ölüm animasyonu kamera dönünce oynardı.
+		MobReplicator.Flush(pool.Active, pool.ActiveCount)
+		return
 	end
 	removeMob(mob)
 end
@@ -741,11 +802,16 @@ local function spawnBoss(bossId: string): boolean
 		midBossSlowUntil = runTime + SETTINGS.MidBossSpawnSlowdown.Duration
 	end
 	print(`[Swarm] Boss geldi: {bossId} ({config.Kind})`)
+	-- Analitik ve ana boss bedava seviyesi (kart ekranı) giriş sinematiği bitince.
+	playCinematic("Intro", boss, function()
+		for _, callback in bossCallbacks do
+			task.spawn(callback, bossId)
+		end
+	end)
+	-- XP süpürmesi sinematik başladıktan sonra: süpürme seviye atlatırsa kart ekranı sinematiğin
+	-- üstünde açılmasın, "Cinematic" duraklaması bitince açılsın (ProgressionService).
 	if Config.Progression.BossXpVacuum then
 		orbs:CollectAll(runPlayers, playerPositions, onOrbCollected) -- boss öncesi yerdeki tüm XP
-	end
-	for _, callback in bossCallbacks do
-		task.spawn(callback, bossId)
 	end
 	return true
 end
@@ -1173,6 +1239,9 @@ function SwarmService.StopRun(self: typeof(SwarmService))
 		return
 	end
 	self.Running = false
+	cinematicToken += 1 -- süren sinematiğin bitişi artık bir şey yapmaz
+	ReplicatedStorage:SetAttribute("BossCinematic", "")
+	table.clear(pauseReasons)
 	self:SetPaused(false)
 	-- pool:Clear tek tek Despawn çağırmaz (Replicator'ı atlar); istemciye tek "temizle" yeter.
 	pool:Clear()
@@ -1339,8 +1408,11 @@ function SwarmService.EvolveWeapon(_self: typeof(SwarmService), player: Player, 
 	end
 end
 
--- Seviye atlama ekranı için tüm run'ı durdurur/devam ettirir. Duraklamada karakterler de sabitlenir.
-function SwarmService.SetPaused(self: typeof(SwarmService), paused: boolean)
+-- Seviye atlama ekranı ve boss sinematiği için tüm run'ı durdurur/devam ettirir; karakterler de sabitlenir.
+-- reason (varsayılan "Main"): her çağıran sadece kendi sebebini kaldırır; run, sebep kalmayınca sürer.
+function SwarmService.SetPaused(self: typeof(SwarmService), pause: boolean, reason: string?)
+	pauseReasons[reason or "Main"] = if pause then true else nil
+	local paused = next(pauseReasons) ~= nil
 	if self.Paused == paused then
 		return
 	end
@@ -1386,7 +1458,17 @@ function SwarmService.OnPlayerOut(_self: typeof(SwarmService), callback: (player
 	table.insert(outCallbacks, callback)
 end
 
--- Boss doğunca çağrılır (analitik için).
+-- Boss sinematiği sürüyor mu (run o sırada durur; seviye atlama turu sinematik bitince başlar).
+function SwarmService.InCinematic(_self: typeof(SwarmService)): boolean
+	return pauseReasons.Cinematic == true
+end
+
+-- Boss sinematiği bitince çağrılır (run hâlâ sürüyorsa).
+function SwarmService.OnCinematicEnded(_self: typeof(SwarmService), callback: () -> ())
+	table.insert(cinematicEndedCallbacks, callback)
+end
+
+-- Boss doğunca, giriş sinematiği bittikten sonra çağrılır (analitik, ana boss bedava seviyesi).
 function SwarmService.OnBossSpawned(_self: typeof(SwarmService), callback: (bossId: string) -> ())
 	table.insert(bossCallbacks, callback)
 end

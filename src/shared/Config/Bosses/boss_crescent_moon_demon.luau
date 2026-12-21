@@ -39,9 +39,9 @@ local config: Types.BossConfig = {
 			Range = 35,
 			Telegraph = 0.8,
 			Shape = "Line",
-			Width = 12.5, -- Ekin: alan x1.25
+			Width = 17.5, -- Ekin: alan x1.25, sonra 12.5 -> 17.5
 			ProjectileSpeed = 50,
-			ProjectileRange = 45,
+			ProjectileRange = 55, -- Ekin: 45 -> 55
 		},
 		-- Moon Dance: önündeki koniye 3 hızlı darbe, sonra geniş yatay kesik (son vuruş).
 		{
@@ -81,7 +81,7 @@ local config: Types.BossConfig = {
 			LeapTime = 0.6,
 			TargetRandom = true,
 		},
-		-- 2. faz. Crescent Barrage: her yöne 16 hilal.
+		-- 2. faz. Crescent Barrage: her yöne 16 hilal, iki dalga (Ekin); ikinci dalga ilkinin boşluklarından çıkar.
 		{
 			Id = "crescent_barrage",
 			Cooldown = 9,
@@ -90,6 +90,8 @@ local config: Types.BossConfig = {
 			Telegraph = 1.2,
 			Shape = "Circle",
 			Count = 16,
+			Hits = 2, -- Ekin: aylar iki kez fırlar
+			HitInterval = 0.6,
 			ProjectileSpeed = 40,
 			ProjectileRange = 50,
 			ProjectileRadius = 2.5, -- Ekin: alan x1.25 (2 -> 2.5)

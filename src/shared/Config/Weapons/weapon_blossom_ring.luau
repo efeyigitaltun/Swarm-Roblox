@@ -4,6 +4,7 @@
 -- Denge hedefi: Epic evo ~440; Ekin geniş alan için ~490 seçti (Area 2.75, halkalar 10.5 / 5.5). Cooldown sadece güncelleme aralığı, Range kullanılmaz.
 -- Evrim tek seviyedir: evrimden sonra seviye almaz, kart havuzundan çıkar (IsEvolution = true, MaxLevel = 1).
 -- Ekin: Petal Blades ve Blossom Ring hasarı +%15.
+-- Ekin: Petal Blades'teki değişiklikler buna da: dönme x2, vuruş aralığı 0.4, hasar +%10.
 local Types = require(script.Parent.Parent.Parent.Types)
 
 local config: Types.WeaponConfig = {
@@ -18,16 +19,16 @@ local config: Types.WeaponConfig = {
 	MaxLevel = 1,
 	Levels = {
 		{
-			Damage = 14,
+			Damage = 15.4, -- Ekin: +%10 (14), Petal ile aynı
 			Cooldown = 0.1,
 			Projectiles = 10,
 			Range = 0,
 			Area = 2.75,
-			HitInterval = 0.5,
+			HitInterval = 0.4, -- Ekin: 0.5 -> 0.4, Petal ile aynı
 			Knockback = 1, -- Ekin: çok az itme
 			OrbitRadius = 10.5,
 			SecondOrbitRadius = 5.5,
-			OrbitSpeed = 0.8,
+			OrbitSpeed = 1.6, -- Ekin: dönme hızı x2 (0.8), Petal ile aynı
 		},
 	},
 }
