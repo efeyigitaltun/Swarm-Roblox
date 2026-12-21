@@ -47,8 +47,7 @@
 								<R22>1</R22>
 							</CFrame>
 						</OptionalCoordinateFrame>
-						<BinaryString name="AttributesSerialize"><![CDATA[AwAAAAwAAABBdHRhY2tPblNob3QDAQkAAABCb2JIZWlnaHQGAAAAAAAAAAAJAAAAV29iYmxl
-RGVnBgAAAAAAAAAA]]></BinaryString>
+						<BinaryString name="AttributesSerialize"><![CDATA[BAAAAAwAAABBdHRhY2tPblNob3QDAQkAAABCb2JIZWlnaHQGAAAAAAAAAAAJAAAAV29iYmxlRGVnBgAAAAAAAAAAEQAAAEFuaW1hdGlvbkRpc3RhbmNlBgAAAAAAAE5A]]></BinaryString>
 						<SecurityCapabilities name="Capabilities">0</SecurityCapabilities>
 						<bool name="DefinesCapabilities">false</bool>
 						<UniqueId name="HistoryId">1b8d29202e51eb730b36e8c30000484c</UniqueId>
