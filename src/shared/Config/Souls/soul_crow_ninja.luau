@@ -1,5 +1,5 @@
 --!strict
--- ÖRNEK Soul: özgün karakter (karga maskeli ninja). Hız odaklı, Q yeteneği etrafına tüy fırtınası.
+-- Crow Ninja (Epic). Pasifi, Q yeteneği ve ultisi henüz belirlenmedi (Ekin yazacak); statlar yer tutucu.
 local Types = require(script.Parent.Parent.Parent.Types)
 
 local config: Types.SoulConfig = {
@@ -15,7 +15,6 @@ local config: Types.SoulConfig = {
 		{ CritChance = 0.05 },
 	},
 	ShardCostPerTier = { 0, 15, 40 },
-	Skill = { Cooldown = 12, Damage = 30, Range = 15, DamagePerTier = 0.1 },
 }
 
 return config
