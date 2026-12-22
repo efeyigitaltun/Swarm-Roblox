@@ -8,6 +8,11 @@
 --   * Silah davranışları run'dakiyle aynıdır (Core/WeaponBase, server/Weapons): burada sadece tek kuklalı,
 --     sade bir Context verilir. Hasar kuralları Core/PlayerAttack'tan, yani run'dakiyle aynı; oyuncunun
 --     lobideki statları (ekipman, Soul, pasif ağaç) uygulanır, run kartları yoktur.
+--   * Soul da aynı ekrandan denenir (sahip olunmayanlar dahil): pasifi, Q'su, ultisi ve Tier statları
+--     run'daki davranış modülüyle (server/Souls) çalışır, kayıttaki kuşanılan Soul değişmez. Başta oyuncunun
+--     kuşandığı Soul seçilidir. Run'da bir kez olan ulti burada OncePerRunCooldown sonra yeniden hazır olur.
+--   * Oyuncu isterse kukla ona vurur: can yenileme, kalkan ve dirilme böyle görülür. Alanda kimse ölmez:
+--     canı biten oyuncu ultisi dirilten bir Soul ise onunla dirilir, değilse canı dolar.
 --   * Kukla ortaktır ama herkes kendi hasarını görür: uçan sayılar DamageNumbers, DPS ve toplam TrainingStats.
 --
 -- Alan: Workspace.Lobby.TrainingArena (Kişi 3'ün Model'i; pivotu zeminin ortasında, içinde "Dummy") varsa o,
@@ -19,7 +24,10 @@ local ServerScriptService = game:GetService("ServerScriptService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
+local StatCalculator = require(ReplicatedStorage.Shared.Stats.StatCalculator)
 local Types = require(ReplicatedStorage.Shared.Types)
+local Behaviors = require(ServerScriptService.Server.Core.Behaviors)
+local Content = require(ServerScriptService.Server.Core.Content)
 local PlayerAttack = require(ServerScriptService.Server.Core.PlayerAttack)
 local ServerRole = require(ServerScriptService.Server.Core.ServerRole)
 local WeaponBase = require(ServerScriptService.Server.Core.WeaponBase)
@@ -30,6 +38,7 @@ local SpatialGrid = require(ServerScriptService.Server.Swarm.SpatialGrid)
 local DataService = require(ServerScriptService.Server.Services.DataService)
 local LobbyService = require(ServerScriptService.Server.Services.LobbyService)
 local SecurityService = require(ServerScriptService.Server.Services.SecurityService)
+local SoulService = require(ServerScriptService.Server.Services.SoulService)
 local StatService = require(ServerScriptService.Server.Services.StatService)
 
 local SETTINGS = Config.Training
@@ -42,7 +51,12 @@ local ARENA_HEIGHT = 60 -- alan üyeliği: zeminden en fazla bu kadar yukarısı
 local FALL_DEPTH = 15 -- zeminin bu kadar altına düşen oyuncu geri konur
 local BUCKETS = math.max(math.ceil(SETTINGS.DpsWindow / SETTINGS.StatsInterval), 1)
 
-type Selection = { WeaponId: string, Level: number }
+local SOUL_PASSIVE_STEP = 0.5 -- sn; run'daki aralık (SwarmService)
+
+type Selection = { WeaponId: string, Level: number, SoulId: string?, SoulTier: number }
+
+type SoulSlot = "Skill" | "Ultimate"
+local SOUL_SLOTS: { SoulSlot } = { "Skill", "Ultimate" }
 
 type Trainee = {
 	Weapon: WeaponBase.Weapon,
@@ -55,6 +69,22 @@ type Trainee = {
 	Best: number,
 	SentDps: number,
 	SentTotal: number,
+	-- Denenen Soul.
+	SoulId: string?,
+	SoulTier: number,
+	SoulSource: Types.DamageSource?,
+	Cooldowns: { [SoulSlot]: number }, -- hazır olmasına kalan süre
+	ShownCooldowns: { [SoulSlot]: number }, -- istemciye yazılan tam saniye
+	Requests: { [SoulSlot]: boolean },
+	-- Kuklanın vuruşları (antrenman saatiyle).
+	DummyHits: boolean,
+	NextHit: number,
+	ProtectedUntil: number,
+	Shield: number, -- emici kalkan; oyuncunun "SoulShield" niteliği istemci için
+	ShieldUntil: number,
+	-- Can çalmanın saniyelik penceresi (run'daki gibi silahınki ve statınki ayrı).
+	WeaponSteal: { Start: number, Healed: number },
+	StatSteal: { Start: number, Healed: number },
 }
 
 local TrainingService = {
@@ -80,6 +110,7 @@ local trainTime = 0
 local accumulator = 0
 local checkAccumulator = 0
 local statsAccumulator = 0
+local soulPassiveElapsed = 0
 local random = Random.new()
 
 local projectiles = ProjectileSystem.new(Config.Swarm.MaxProjectiles)
@@ -105,6 +136,54 @@ end
 
 local function nothing() end
 
+local function humanoidOf(player: Player): Humanoid?
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	return if humanoid and humanoid.Health > 0 then humanoid else nil
+end
+
+local function setShield(player: Player, trainee: Trainee, amount: number)
+	trainee.Shield = amount
+	player:SetAttribute("SoulShield", if amount > 0 then amount else nil)
+end
+
+-- İyileştirir (MaxHealth'i geçmez); gerçek iyileşen miktarı döner.
+local function heal(player: Player, amount: number): number
+	local humanoid = humanoidOf(player)
+	if trainees[player] == nil or humanoid == nil or amount <= 0 then
+		return 0
+	end
+	local healed = math.max(math.min(amount, humanoid.MaxHealth - humanoid.Health), 0)
+	if healed > 0 then
+		humanoid.Health += healed
+	end
+	return healed
+end
+
+local function lifeSteal(window: { Start: number, Healed: number }, player: Player, amount: number, perSecond: number)
+	if trainTime - window.Start >= 1 then
+		window.Start, window.Healed = trainTime, 0
+	end
+	window.Healed += heal(player, math.min(amount, perSecond - window.Healed))
+end
+
+-- Canı biten oyuncu: ultisi kendini diriltiyorsa ve hazırsa run'daki gibi onunla, değilse dolu canla devam eder.
+local function onDown(player: Player, trainee: Trainee, humanoid: Humanoid)
+	setShield(player, trainee, 0)
+	local soul = trainee.SoulId and Config.Souls[trainee.SoulId]
+	local ultimate = soul and soul.Ultimate
+	if ultimate and ultimate.SelfRevive and trainee.Cooldowns.Ultimate <= 0 then
+		trainee.Cooldowns.Ultimate = SETTINGS.OncePerRunCooldown
+		trainee.ProtectedUntil = trainTime + (ultimate.ReviveProtection or 0)
+		humanoid.Health = humanoid.MaxHealth * (ultimate.ReviveHealth or 1)
+		Remotes.Notice:FireClient(player, "UI.Notice.TrainingRevived")
+	else
+		trainee.ProtectedUntil = trainTime + SETTINGS.DownProtection
+		humanoid.Health = humanoid.MaxHealth
+		Remotes.Notice:FireClient(player, "UI.Notice.TrainingDown")
+	end
+end
+
 local ctx: Types.Context = {
 	FindNearestMob = function(position, range)
 		return grid:FindNearest(position, range)
@@ -118,12 +197,19 @@ local ctx: Types.Context = {
 		if owner == nil or trainee == nil then
 			return 0
 		end
-		local damage, crit = PlayerAttack.Roll(math.max(baseDamage, 0), getStats(owner), mob.TypeId, random)
+		local stats = getStats(owner)
+		local damage, crit = PlayerAttack.Roll(math.max(baseDamage, 0), stats, mob.TypeId, random)
 		DamageReplicator.OnHit(owner, mob, damage, crit)
 		trainee.FirstHit = trainee.FirstHit or trainTime
 		trainee.Buckets[trainee.Bucket] += damage
 		trainee.Total += damage
 		trainee.Best = math.max(trainee.Best, damage)
+		if source.LifeSteal and damage > 0 then
+			lifeSteal(trainee.WeaponSteal, owner, source.LifeSteal, source.LifeStealPerSecond or math.huge)
+		end
+		if (stats.LifeSteal or 0) > 0 and damage > 0 then
+			lifeSteal(trainee.StatSteal, owner, damage * stats.LifeSteal, Config.StatRules.LifeStealPerSecond)
+		end
 		return damage
 	end,
 	SpawnProjectile = function(spec, source)
@@ -166,21 +252,50 @@ local ctx: Types.Context = {
 	Now = function()
 		return trainTime
 	end,
-	-- Alanda karşılığı olmayanlar: kukla itilmez, yavaşlamaz, vurmaz; can azalmadığı için iyileşme de yok.
+	-- Hasar azaltma, kaçınma ve kalkan run'daki gibi (SwarmService); zorluk çarpanı ve yansıtma yoktur.
+	DamagePlayer = function(player, baseDamage, _source)
+		local trainee = trainees[player]
+		local humanoid = humanoidOf(player)
+		if trainee == nil or humanoid == nil or trainTime < trainee.ProtectedUntil then
+			return
+		end
+		local stats = getStats(player)
+		if random:NextNumber() < (stats.DodgeChance or 0) then
+			return
+		end
+		local taken = baseDamage * (1 - math.max(stats.DamageReduction or 0, 0))
+		if trainee.Shield > 0 then
+			local absorbed = math.min(trainee.Shield, taken)
+			setShield(player, trainee, trainee.Shield - absorbed)
+			taken -= absorbed
+		end
+		if taken <= 0 then
+			return
+		elseif taken < humanoid.Health then
+			humanoid.Health -= taken
+		else
+			onDown(player, trainee, humanoid)
+		end
+	end,
+	HealPlayer = heal,
+	ShieldPlayer = function(player, amount, duration)
+		local trainee = trainees[player]
+		if trainee then
+			setShield(player, trainee, math.max(amount, trainee.Shield))
+			trainee.ShieldUntil = trainTime + duration
+		end
+	end,
+	-- Alanda düşen takım arkadaşı olmaz: dirilten ulti tek kişilik run'daki gibi davranır.
+	ReviveTeammate = function()
+		return "Solo" :: "Solo"
+	end,
+	-- Alanda karşılığı olmayanlar: kukla itilmez, yavaşlamaz.
 	PushMob = nothing,
 	SlowMob = nothing,
-	DamagePlayer = nothing,
 	StunPlayer = nothing,
 	SpawnTelegraph = nothing,
 	SpawnEnemyProjectile = nothing,
 	DespawnMob = nothing,
-	HealPlayer = function()
-		return 0
-	end,
-	ShieldPlayer = nothing,
-	ReviveTeammate = function()
-		return "Solo" :: "Solo"
-	end,
 	SpawnMob = function()
 		return false
 	end,
@@ -349,15 +464,50 @@ local function startingSelection(player: Player): Selection
 	local data = DataService:GetData(player)
 	local equipped = data and data.EquippedWeapon
 	local id = if equipped and Config.Weapons[equipped] then equipped else Config.Swarm.DefaultWeapon
-	return { WeaponId = id, Level = 1 }
+	local soulId = data and data.EquippedSoul
+	local owned = soulId and data and data.Souls[soulId]
+	if soulId and owned and Config.Souls[soulId] then
+		return { WeaponId = id, Level = 1, SoulId = soulId, SoulTier = owned.Tier }
+	end
+	return { WeaponId = id, Level = 1, SoulId = nil, SoulTier = 1 }
 end
 
-local function sendState(player: Player, selection: Selection)
+local function sendState(player: Player, trainee: Trainee)
+	trainee.SentDps, trainee.SentTotal = -1, -1 -- istemci sayaçları sıfırlar; güncel değer yeniden gitsin
 	Remotes.TrainingState:FireClient(player, {
-		Weapon = selection.WeaponId,
-		Level = selection.Level,
+		Weapon = trainee.Weapon.Id,
+		Level = trainee.Weapon.Level,
+		Soul = trainee.SoulId,
+		SoulTier = trainee.SoulTier,
+		DummyHits = trainee.DummyHits,
 		Dummy = dummyPosition,
 	})
+end
+
+-- Soul'un beklemeleri sıfırlanır, kalkanı kalkar, oyuncunun canı dolar.
+local function resetSoul(player: Player, trainee: Trainee)
+	for _, slot in SOUL_SLOTS do
+		trainee.Cooldowns[slot] = 0
+		trainee.Requests[slot] = false
+	end
+	setShield(player, trainee, 0)
+	local humanoid = humanoidOf(player)
+	if humanoid then
+		humanoid.Health = humanoid.MaxHealth
+	end
+end
+
+-- Denenen Soul'u kurar (nil = Soul'suz): Tier statları ve HUD nitelikleri (istemci: Util/SoulHud).
+local function applySoul(player: Player, trainee: Trainee, soulId: string?, tier: number)
+	trainee.SoulId, trainee.SoulTier = soulId, tier
+	trainee.SoulSource = if soulId then { Owner = player, SourceId = soulId } else nil
+	StatService:SetTrialSoul(player, if soulId then StatCalculator.SoulBonuses(soulId, tier) else {})
+	resetSoul(player, trainee)
+	for _, slot in SOUL_SLOTS do
+		trainee.ShownCooldowns[slot] = 0
+		player:SetAttribute(`Soul{slot}Cooldown`, 0)
+	end
+	player:SetAttribute("SoulAbility", soulId)
 end
 
 local function join(player: Player)
@@ -373,16 +523,31 @@ local function join(player: Player)
 		Best = 0,
 		SentDps = -1,
 		SentTotal = -1,
+		SoulId = nil,
+		SoulTier = 1,
+		SoulSource = nil,
+		Cooldowns = { Skill = 0, Ultimate = 0 },
+		ShownCooldowns = { Skill = 0, Ultimate = 0 },
+		Requests = { Skill = false, Ultimate = false },
+		DummyHits = false,
+		NextHit = 0,
+		ProtectedUntil = 0,
+		Shield = 0,
+		ShieldUntil = 0,
+		WeaponSteal = { Start = 0, Healed = 0 },
+		StatSteal = { Start = 0, Healed = 0 },
 	}
 	trainees[player] = trainee
+	applySoul(player, trainee, selection.SoulId, selection.SoulTier)
 	table.insert(traineeList, player)
 	ProjectileReplicator.SetRecipients(traineeList)
 	player:SetAttribute("InTraining", true)
-	sendState(player, selection)
+	sendState(player, trainee)
 end
 
 local function leave(player: Player)
-	if trainees[player] == nil then
+	local trainee = trainees[player]
+	if trainee == nil then
 		return
 	end
 	clearProjectiles(player)
@@ -395,6 +560,11 @@ local function leave(player: Player)
 		table.remove(traineeList, index)
 	end
 	if player.Parent == Players then
+		StatService:SetTrialSoul(player, nil)
+		resetSoul(player, trainee)
+		player:SetAttribute("SoulAbility", nil)
+		player:SetAttribute("SoulSkillCooldown", nil)
+		player:SetAttribute("SoulUltimateCooldown", nil)
 		player:SetAttribute("InTraining", nil)
 		Remotes.TrainingState:FireClient(player, nil)
 	end
@@ -503,6 +673,75 @@ local function publishStats(player: Player, trainee: Trainee)
 	trainee.Buckets[trainee.Bucket] = 0
 end
 
+-- Q ya da ulti: bekleme ilerler, istek varsa ve hazırsa çalışır, HUD niteliği yazılır (kalan tam saniye).
+local function tickSoulSlot(
+	player: Player,
+	trainee: Trainee,
+	slot: SoulSlot,
+	ability: Types.SoulAbility,
+	activate: Behaviors.SoulAbilityFn,
+	dt: number
+)
+	local remaining = math.max(trainee.Cooldowns[slot] - dt, 0)
+	trainee.Cooldowns[slot] = remaining
+	if trainee.Requests[slot] then
+		trainee.Requests[slot] = false
+		if remaining <= 0 then
+			local done, notice =
+				activate(player, ability, trainee.SoulTier, ctx, trainee.SoulSource :: Types.DamageSource)
+			if done then
+				trainee.Cooldowns[slot] = if ability.OncePerRun then SETTINGS.OncePerRunCooldown else ability.Cooldown
+			elseif notice then
+				-- "Düşünce dirileceksin": alanda düşmek için kuklanın vurması gerekir.
+				if notice == "UI.Notice.SelfRevive" and not trainee.DummyHits then
+					notice = "UI.Notice.TrainingSelfRevive"
+				end
+				Remotes.Notice:FireClient(player, notice)
+			end
+		end
+	end
+	local shown = math.ceil(trainee.Cooldowns[slot])
+	if trainee.ShownCooldowns[slot] ~= shown then
+		trainee.ShownCooldowns[slot] = shown
+		player:SetAttribute(`Soul{slot}Cooldown`, shown)
+	end
+end
+
+local dummySource: Types.DamageSource = { Owner = nil, SourceId = SETTINGS.DummyMobId }
+
+local function tickSouls(dt: number)
+	soulPassiveElapsed += dt
+	local passiveStep = 0
+	if soulPassiveElapsed >= SOUL_PASSIVE_STEP then
+		passiveStep = soulPassiveElapsed
+		soulPassiveElapsed = 0
+	end
+	for _, player in traineeList do
+		local trainee = trainees[player]
+		if trainee.Shield > 0 and trainTime >= trainee.ShieldUntil then
+			setShield(player, trainee, 0)
+		end
+		local soulId = trainee.SoulId
+		local config = soulId and Config.Souls[soulId]
+		local definition = soulId and Content.Souls[soulId]
+		if config and definition and positions[player] then
+			if passiveStep > 0 and config.Passive and definition.Passive then
+				definition.Passive(player, config.Passive, trainee.SoulTier, ctx, passiveStep)
+			end
+			if config.Skill and definition.Skill then
+				tickSoulSlot(player, trainee, "Skill", config.Skill, definition.Skill, dt)
+			end
+			if config.Ultimate and definition.Ultimate then
+				tickSoulSlot(player, trainee, "Ultimate", config.Ultimate, definition.Ultimate, dt)
+			end
+		end
+		if trainee.DummyHits and trainTime >= trainee.NextHit then
+			trainee.NextHit = trainTime + SETTINGS.DummyHitInterval
+			ctx.DamagePlayer(player, SETTINGS.DummyHitDamage, dummySource)
+		end
+	end
+end
+
 local function tick(dt: number)
 	trainTime += dt
 	refreshPositions()
@@ -514,6 +753,7 @@ local function tick(dt: number)
 			trainee.Weapon:Tick(dt, ctx)
 		end
 	end
+	tickSouls(dt)
 	ProjectileReplicator.Flush()
 	DamageReplicator.Flush()
 	statsAccumulator += dt
@@ -564,24 +804,82 @@ function TrainingService.Select(
 		return false
 	end
 	clearProjectiles(player)
-	local selection = { WeaponId = config.Id, Level = level }
-	selections[player] = selection
+	local selection = selections[player]
+	selection.WeaponId, selection.Level = config.Id, level
 	trainee.Weapon = WeaponBase.new(config.Id, player, level)
 	resetStats(trainee)
-	sendState(player, selection)
+	sendState(player, trainee)
 	return true
 end
 
--- İstemci isteği. Silah ID'si ve seviye Config'e göre doğrulanır; istemciden sayı olarak sadece seviye gelir.
-local function onRequest(player: Player, action: unknown, weaponId: unknown, level: unknown)
+-- Denenen Soul'u değiştirir (soulId nil = Soul'suz). Sahip olmak gerekmez, kayda yazılmaz. Geçersizse false.
+function TrainingService.SelectSoul(
+	_self: typeof(TrainingService),
+	player: Player,
+	soulId: unknown,
+	tier: unknown
+): boolean
+	local trainee = trainees[player]
+	if trainee == nil then
+		return false
+	end
+	local id: string? = nil
+	local newTier = 1
+	if soulId ~= nil then
+		local config = if type(soulId) == "string" then Config.Souls[soulId] else nil
+		if config == nil then
+			return false
+		end
+		if type(tier) ~= "number" or tier % 1 ~= 0 or tier < 1 or tier > #config.Tiers then
+			return false
+		end
+		id, newTier = config.Id, tier
+	end
+	local selection = selections[player]
+	selection.SoulId, selection.SoulTier = id, newTier
+	applySoul(player, trainee, id, newTier)
+	resetStats(trainee)
+	sendState(player, trainee)
+	return true
+end
+
+-- Oyuncunun Q / ulti isteği (SoulService). Oyuncu alandaysa sıradaki tick'te çalışır ve true döner.
+local function requestSoulCast(player: Player, slot: SoulSlot): boolean
+	local trainee = trainees[player]
+	if trainee == nil then
+		return false
+	end
+	trainee.Requests[slot] = true
+	return true
+end
+
+-- Kukla oyuncuya vursun mu. Oyuncu alanda değilse false.
+function TrainingService.SetDummyHits(_self: typeof(TrainingService), player: Player, enabled: boolean): boolean
+	local trainee = trainees[player]
+	if trainee == nil then
+		return false
+	end
+	trainee.DummyHits = enabled
+	trainee.NextHit = trainTime + SETTINGS.DummyHitInterval
+	sendState(player, trainee)
+	return true
+end
+
+-- İstemci isteği. ID'ler ve seviye / Tier Config'e göre doğrulanır; istemciden başka sayı gelmez.
+local function onRequest(player: Player, action: unknown, value: unknown, level: unknown)
 	local trainee = trainees[player]
 	if trainee == nil or ServerRole.Get() ~= "Lobby" then
 		return
 	end
 	if action == "Weapon" then
-		TrainingService:Select(player, weaponId, level)
+		TrainingService:Select(player, value, level)
+	elseif action == "Soul" then
+		TrainingService:SelectSoul(player, value, level)
+	elseif action == "DummyHits" and type(value) == "boolean" then
+		TrainingService:SetDummyHits(player, value)
 	elseif action == "Reset" then
 		resetStats(trainee)
+		resetSoul(player, trainee)
 	elseif action == "Exit" then
 		noJoinUntil[player] = os.clock() + SETTINGS.ReenterDelay
 		leave(player)
@@ -602,10 +900,18 @@ function TrainingService.GetState(_self: typeof(TrainingService), player: Player
 		Total = trainee.Total,
 		Best = trainee.Best,
 		Projectiles = projectiles.ActiveCount,
+		Soul = trainee.SoulId,
+		SoulTier = trainee.SoulTier,
+		SkillCooldown = trainee.Cooldowns.Skill,
+		UltimateCooldown = trainee.Cooldowns.Ultimate,
+		Shield = trainee.Shield,
+		DummyHits = trainee.DummyHits,
 	}
 end
 
-function TrainingService:Init() end
+function TrainingService:Init()
+	SoulService:SetTrainingCast(requestSoulCast)
+end
 
 function TrainingService:Start()
 	-- Korumalı bağlama her sunucuda: run sunucusunda gelen istek "beklenmeyen remote" sayılmasın.

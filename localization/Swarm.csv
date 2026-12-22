@@ -317,6 +317,9 @@ UI.Notice.ShopOwned,You already own this,,,Buna zaten sahipsin
 UI.Notice.ShopRequires,Buy the previous item first,,,Önce bir önceki ürünü al
 UI.Notice.ShopUnavailable,This item can't be bought right now,,,Bu ürün şu an satın alınamıyor
 UI.Notice.SoulSlotsFull,Your Soul slots are full: unslot one first,,,Soul yuvaların dolu: önce birini çıkar
+UI.Notice.TrainingDown,You fell! Health refilled,,,Düştün! Canın dolduruldu
+UI.Notice.TrainingRevived,Your Soul revived you!,,,Soul'un seni diriltti!
+UI.Notice.TrainingSelfRevive,"Turn on dummy attacks: when you fall, your Soul revives you",,,Kuklanın vuruşunu aç: düşünce Soul'un seni diriltir
 UI.Party.Accept,Accept,,,Kabul et
 UI.Party.Decline,Decline,,,Reddet
 UI.Party.FollowLeader,"When the leader enters a portal, you'll go together",,,Lider portala girince birlikte gidersiniz
@@ -407,11 +410,19 @@ UI.Test.Title,Test,,,Test
 UI.Training.Best,Best hit: {1},,,En yüksek vuruş: {1}
 UI.Training.Dps,DPS: {1},,,DPS: {1}
 UI.Training.Exit,Back to lobby,,,Lobiye dön
+UI.Training.Health,HP {1} / {2},,,Can {1} / {2}
+UI.Training.HitsOff,Dummy attacks: Off,,,Kukla vuruyor: Kapalı
+UI.Training.HitsOn,Dummy attacks: On,,,Kukla vuruyor: Açık
 UI.Training.Level,Lv {1},,,Sv {1}
+UI.Training.NoSoul,No Soul selected,,,Soul seçilmedi
 UI.Training.Reset,Reset,,,Sıfırla
+UI.Training.SoulTitle,{1} · Tier {2},,,{1} · Tier {2}
+UI.Training.SoulsTab,Souls,,,Soul'lar
+UI.Training.Tier,Tier {1},,,Tier {1}
 UI.Training.Title,{1} · Lv {2},,,{1} · Sv {2}
 UI.Training.TitleEvolution,{1} · Evolution,,,{1} · Evrim
 UI.Training.Total,Total: {1},,,Toplam: {1}
+UI.Training.WeaponsTab,Weapons,,,Silahlar
 UI.Tree.Center,Skill Tree,,,Yetenek Ağacı
 UI.Tree.Cost,{1} gold,,,{1} altın
 UI.Tree.Locked,Locked,,,Kilitli

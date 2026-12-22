@@ -482,12 +482,15 @@ command.OnInvoke = function(action: string, amount: number?, extra: any?): any
 			Portals = LobbyService:GetPortals(),
 		}
 	elseif action == "training" then
-		-- ("training"): ilk oyuncunun antrenman durumu; ("training", seviye, "weapon_x"): silah seç
+		-- ("training"): ilk oyuncunun antrenman durumu; ("training", seviye, "weapon_x"): silah seç;
+		-- ("training", Tier, "soul_x"): Soul seç
 		local player = game:GetService("Players"):GetPlayers()[1]
 		if player == nil then
 			return nil
 		end
-		if type(extra) == "string" then
+		if type(extra) == "string" and Config.Souls[extra] then
+			return TrainingService:SelectSoul(player, extra, amount or 1)
+		elseif type(extra) == "string" then
 			return TrainingService:Select(player, extra, amount or 1)
 		end
 		return TrainingService:GetState(player)

@@ -777,6 +777,12 @@ do
 	if Training.ArenaSize <= 0 or Training.DpsWindow <= 0 or Training.StatsInterval <= 0 then
 		fail("Training", "ArenaSize, DpsWindow ve StatsInterval 0'dan büyük olmalı")
 	end
+	if Training.DummyHitDamage <= 0 or Training.DummyHitInterval <= 0 then
+		fail("Training", "DummyHitDamage ve DummyHitInterval 0'dan büyük olmalı")
+	end
+	if Training.OncePerRunCooldown <= 0 or Training.DownProtection < 0 then
+		fail("Training", "OncePerRunCooldown 0'dan büyük, DownProtection 0 ya da büyük olmalı")
+	end
 end
 if Lobby.ResultScreenTime < 0 then
 	fail("Lobby", "ResultScreenTime 0 veya büyük olmalı")

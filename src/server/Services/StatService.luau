@@ -24,6 +24,8 @@ local Types = require(ReplicatedStorage.Shared.Types)
 type PlayerStats = {
 	Sources: { [Types.StatSource]: Types.StatBonuses },
 	Stats: Types.Stats,
+	-- Antrenman alanında denenen Soul'un bonusları: varsa kuşanılan Soul'unkinin (Sources.Soul) yerine geçer.
+	TrialSoul: Types.StatBonuses?,
 }
 
 local StatService = {
@@ -57,8 +59,13 @@ end
 
 local function recompute(player: Player, entry: PlayerStats)
 	local list: { Types.StatBonuses } = {}
-	for _, bonuses in entry.Sources do
-		table.insert(list, bonuses)
+	for source, bonuses in entry.Sources do
+		if source ~= "Soul" or entry.TrialSoul == nil then
+			table.insert(list, bonuses)
+		end
+	end
+	if entry.TrialSoul then
+		table.insert(list, entry.TrialSoul)
 	end
 	entry.Stats = StatCalculator.Compute(list)
 	applyToCharacter(player, entry.Stats)
@@ -106,6 +113,17 @@ function StatService.SetSoul(self: typeof(StatService), player: Player, soulId: 
 	end
 	assert(Config.Souls[soulId], `Bilinmeyen Soul: {soulId}`)
 	self:SetSource(player, "Soul", StatCalculator.SoulBonuses(soulId, tier or 1))
+end
+
+-- Antrenman alanı: kuşanılan Soul'un statları yerine bunlar uygulanır (boş tablo = Soul'suz). nil = deneme bitti.
+-- Kuşanılan Soul'un kaynağına dokunmaz; oyuncu bu sırada Soul değiştirirse deneme bitince yenisi geçerli olur.
+function StatService.SetTrialSoul(_self: typeof(StatService), player: Player, bonuses: Types.StatBonuses?)
+	if bonuses == nil and players[player] == nil then
+		return -- oyuncu çıkmış
+	end
+	local entry = entryOf(player)
+	entry.TrialSoul = bonuses
+	recompute(player, entry)
 end
 
 function StatService:Init()

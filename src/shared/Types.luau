@@ -746,6 +746,10 @@ export type TrainingSettings = {
 	ReenterDelay: number, -- sn; ışınlamadan sonra bölgenin beklediği süre
 	DpsWindow: number, -- sn; DPS penceresi
 	StatsInterval: number, -- sn; göstergenin güncellenme aralığı
+	DummyHitDamage: number, -- "kukla vursun" açıkken bir vuruşun taban hasarı
+	DummyHitInterval: number, -- sn; vuruş aralığı
+	OncePerRunCooldown: number, -- sn; run'da bir kez olan ulti alanda bu kadar sonra yeniden hazır olur
+	DownProtection: number, -- sn; canı biten oyuncunun canı dolar ve bu süre hasar almaz
 }
 
 -- Hesap / profil başlangıç değerleri (Config/Account).

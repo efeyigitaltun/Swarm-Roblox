@@ -25,7 +25,8 @@ local SHIELD_COLOR = Color3.fromRGB(255, 200, 90)
 
 local SoulHud = {}
 
-local function bindButton(button: GuiObject, slot: Slot, skillButton: Instance?)
+-- Bir yetenek düğmesini bağlar (run HUD'ı ve antrenman ekranı). Soul'da o yetenek yoksa düğme gizlenir.
+function SoulHud.BindButton(button: GuiObject, slot: Slot, skillButton: Instance?)
 	local player = Players.LocalPlayer
 	if skillButton and skillButton ~= button then
 		for name, zIndex in { CooldownOverlay = 4, CooldownLabel = 5 } do
@@ -112,7 +113,7 @@ function SoulHud.Bind(hud: ScreenGui)
 	for slot, name in BUTTONS do
 		local button = UiBuild.find(hud, `SoulAbilitiesFrame/{name}`)
 		if button and button:IsA("GuiObject") then
-			bindButton(button, slot, skillButton)
+			SoulHud.BindButton(button, slot, skillButton)
 		end
 	end
 	UserInputService.InputBegan:Connect(function(input, processed)
