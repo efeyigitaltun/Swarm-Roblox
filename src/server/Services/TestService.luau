@@ -19,7 +19,7 @@ local TestService = {
 	Name = "TestService",
 }
 
-local RARITIES = { "Common", "Rare", "Epic", "Legendary", "Mythic" }
+local RARITIES = { "Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic" }
 
 function TestService.IsTester(_self: typeof(TestService), player: Player): boolean
 	if RunService:IsStudio() or Config.Security.TestPanelForEveryone then

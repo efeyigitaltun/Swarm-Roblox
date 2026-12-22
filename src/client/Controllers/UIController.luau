@@ -3,7 +3,7 @@
 -- assets/UI/<ScreenGui adı> altındaysa o kullanılır, yoksa yer tutucu (Util/UiBuild). Sözleşme:
 --   HudGui > XpBarFrame > XpFillFrame, LevelLabel, WaitingLabel, TeamWaitLabel, TimerLabel (run süresi)
 --     isteğe bağlı: HealthBarFrame/HealthFillFrame + HealthLabel, WeaponSlotsFrame > WeaponSlot_1..
---     (WeaponIcon, SlotLevelLabel), SoulAbilitiesFrame > SkillButton (CooldownLabel, CooldownOverlay),
+--     (WeaponIcon, SlotLevelLabel), SoulAbilitiesFrame > SkillButton, UltiButton (Util/SoulHud),
 --     RoundLabel ("Raund 3", süre yazısının altında), RoundBannerLabel (yeni raundda ortada kısa yazı)
 --   HudGui sadece run sunucusunda görünür (ReplicatedStorage "ServerRole" niteliği).
 --   CardPickGui > CardPickFrame, TitleLabel, TimerLabel, Card1Button.. (NameLabel, KindLabel, DescLabel)
@@ -22,6 +22,7 @@ local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local Text = require(ReplicatedStorage.Shared.Localization.Text)
 local Types = require(ReplicatedStorage.Shared.Types)
 local Sfx = require(script.Parent.Parent.Util.Sfx)
+local SoulHud = require(script.Parent.Parent.Util.SoulHud)
 local UiBuild = require(script.Parent.Parent.Util.UiBuild)
 
 -- Görsel sabitler (Kişi 3 değiştirecek).
@@ -247,11 +248,17 @@ local function bindHealth(hud: ScreenGui)
 			local ratio = if humanoid.MaxHealth > 0 then math.clamp(humanoid.Health / humanoid.MaxHealth, 0, 1) else 0
 			fill.Size = UDim2.new(ratio, 0, fill.Size.Y.Scale, fill.Size.Y.Offset)
 			if text and text:IsA("TextLabel") then
+				local shield = tonumber(Players.LocalPlayer:GetAttribute("SoulShield")) or 0
 				text.Text = `{math.ceil(humanoid.Health)} / {math.ceil(humanoid.MaxHealth)}`
+					.. (if shield > 0 then ` (+{math.ceil(shield)})` else "")
 			end
 		end
 		humanoid.HealthChanged:Connect(update)
 		humanoid:GetPropertyChangedSignal("MaxHealth"):Connect(update)
+		local shieldChanged = Players.LocalPlayer:GetAttributeChangedSignal("SoulShield"):Connect(update)
+		humanoid.Destroying:Once(function()
+			shieldChanged:Disconnect()
+		end)
 		update()
 	end
 	local player = Players.LocalPlayer
@@ -300,8 +307,7 @@ local function weaponIcon(weaponId: string): string
 	return ""
 end
 
--- Soul yeteneği kendiliğinden çalışır (bekleme dolunca); tuş ve ulti yok, o parçalar gizlenir.
--- bindLayout'tan önce çağrılır ki PC/telefon geçişinde geri açılmasın.
+-- Pasifin göstergesi henüz kullanılmıyor (kendiliğinden çalışır), gizlenir.
 local function hideUnused(hud: ScreenGui)
 	local abilities = UiBuild.find(hud, "SoulAbilitiesFrame")
 	if abilities == nil then
@@ -309,9 +315,8 @@ local function hideUnused(hud: ScreenGui)
 	end
 	for _, object in abilities:GetDescendants() do
 		local name = object.Name
-		if object:IsA("GuiObject") and (name == "UltiButton" or name == "PassiveFrame" or name == "KeyBadge") then
+		if object:IsA("GuiObject") and (name == "PassiveFrame") then
 			object.Visible = false
-			object:SetAttribute("PhoneVisible", nil)
 		end
 	end
 end
@@ -526,37 +531,7 @@ local function bindRunHud(hud: ScreenGui)
 		updateWeapons()
 	end
 
-	-- Soul yeteneği (kalan bekleme süresi).
-	local abilities = UiBuild.find(hud, "SoulAbilitiesFrame")
-	if abilities and abilities:IsA("GuiObject") then
-		local cooldownLabel = UiBuild.find(abilities, "SkillButton/CooldownLabel")
-		local overlay = UiBuild.find(abilities, "SkillButton/CooldownOverlay")
-		local skill = UiBuild.find(abilities, "SkillButton")
-		local function updateAbility()
-			local remaining = player:GetAttribute("SoulCooldown")
-			local max = player:GetAttribute("SoulCooldownMax") or 1
-			local soulId = player:GetAttribute("SoulAbility")
-			abilities.Visible = soulId ~= nil
-			if skill then
-				local soul = if type(soulId) == "string" then Config.Souls[soulId] else nil
-				UiBuild.setIcon(skill, soul and soul.IconAssetId)
-			end
-			if typeof(remaining) ~= "number" then
-				return
-			end
-			if cooldownLabel and cooldownLabel:IsA("TextLabel") then
-				cooldownLabel.Text = tostring(remaining)
-			end
-			if overlay and overlay:IsA("GuiObject") then
-				local ratio = math.clamp(remaining / math.max(max, 1), 0, 1)
-				overlay.Size = UDim2.new(overlay.Size.X.Scale, overlay.Size.X.Offset, ratio, 0)
-			end
-		end
-		for _, attribute in { "SoulAbility", "SoulCooldown", "SoulCooldownMax" } do
-			player:GetAttributeChangedSignal(attribute):Connect(updateAbility)
-		end
-		updateAbility()
-	end
+	SoulHud.Bind(hud)
 end
 
 local function setButtonText(button: GuiButton, text: string)
@@ -877,7 +852,8 @@ function UIController.GetState(_self: typeof(UIController)): { [string]: any }
 		Level = levelLabel.Text,
 		Timer = (UiBuild.get(hudGui, "TimerLabel") :: TextLabel).Text,
 		Weapons = Players.LocalPlayer:GetAttribute("RunWeapons"),
-		SoulCooldown = Players.LocalPlayer:GetAttribute("SoulCooldown"),
+		SoulSkillCooldown = Players.LocalPlayer:GetAttribute("SoulSkillCooldown"),
+		SoulUltimateCooldown = Players.LocalPlayer:GetAttribute("SoulUltimateCooldown"),
 		XpFill = xpFill.Size.X.Scale,
 		PickEnabled = pickGui.Enabled,
 		NoticeVisible = noticeLabel.Visible,

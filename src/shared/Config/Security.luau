@@ -12,6 +12,7 @@ local settings: Types.SecuritySettings = {
 		ReviveRequest = { Rate = 1, Burst = 2 }, -- diriltme: taş kullan ya da taş satın alma penceresi
 		RollRequest = { Rate = 2, Burst = 4 }, -- Soul roll (çoklu roll tek istek)
 		SoulRequest = { Rate = 4, Burst = 8 }, -- Soul kuşanma / slottan çıkarma / güçlendirme
+		SoulCast = { Rate = 5, Burst = 10 }, -- run'da Q / ulti (beklemeyi sunucu tutar)
 		EquipmentRequest = { Rate = 8, Burst = 16 }, -- chest açma, ekipman kuşanma / yükseltme / satma
 		ShopRequest = { Rate = 2, Burst = 4 }, -- satın alma penceresi
 		TestGrant = { Rate = 2, Burst = 4 }, -- test paneli (sadece test edenler)

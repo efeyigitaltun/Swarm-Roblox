@@ -288,12 +288,24 @@ export type BossRegen = {
 -- Soul
 ------------------------------------------------------------------------
 
+-- Q yeteneği ya da ulti. Oyuncu tuşla (telefonda düğmeyle) kullanır; bekleme süresini motor tutar.
 export type SoulAbility = {
-	Cooldown: number,
-	Damage: number,
-	Range: number,
-	Duration: number?,
-	DamagePerTier: number, -- Tier başına hasar artışı: 0.1 = Tier 2'de +%10, Tier 3'te +%20
+	Cooldown: number, -- sn; run başında hazırdır
+	OncePerRun: boolean?, -- true: run başına bir kez (Cooldown kullanılmaz)
+	Damage: number?,
+	Range: number?, -- stud; verilmezse yetenek menzile bakmaz (bütün takım)
+	Duration: number?, -- sn
+	DamagePerTier: number?, -- Tier başına hasar artışı: 0.1 = Tier 2'de +%10, Tier 3'te +%20
+	Shield: number?, -- emilen hasar (geçici kalkan)
+	ReviveHealth: number?, -- dirilenin canı, en yüksek canının oranı
+	SelfRevive: boolean?, -- ulti: takım arkadaşı yokken düşen oyuncu kendiliğinden dirilir (kullanım hakkı harcanır)
+	ReviveProtection: number?, -- sn, dirilenin hasar almadığı süre
+}
+
+-- Kendiliğinden çalışan pasif (stat veren pasifler Tiers ile verilir).
+export type SoulPassive = {
+	HealPerSecond: number?,
+	Range: number?, -- stud
 }
 
 export type SoulConfig = {
@@ -306,7 +318,10 @@ export type SoulConfig = {
 	-- Tier başına stat bonusları. Tier N'de 1..N toplanır.
 	Tiers: { StatBonuses },
 	ShardCostPerTier: { number }, -- Tier N'yi açmak için gereken shard; uzunluğu Tiers ile aynı, ilki 0
-	Ability: SoulAbility?, -- aktif yetenek; varsa src/server/Souls/<id>.luau olmalı
+	-- Her biri için src/server/Souls/<id>.luau içinde aynı adlı fonksiyon olmalı.
+	Passive: SoulPassive?,
+	Skill: SoulAbility?, -- Q (Rare ve üstü)
+	Ultimate: SoulAbility?, -- R (Epic ve üstü)
 }
 
 ------------------------------------------------------------------------
@@ -1134,6 +1149,10 @@ export type Context = {
 	StunPlayer: (player: Player, duration: number) -> (), -- oyuncu bu kadar sn hareket edemez
 	-- Oyuncuyu iyileştirir (MaxHealth'i geçmez, ölüyü diriltmez); gerçek iyileşen miktarı döner.
 	HealPlayer: (player: Player, amount: number) -> number,
+	-- Geçici kalkan: amount kadar hasarı emer, duration sn sonra biter. Üst üste binmez, büyük olan kalır.
+	ShieldPlayer: (player: Player, amount: number, duration: number) -> (),
+	-- En önce düşen takım arkadaşını owner'ın yanında diriltir. "NoneDead": düşen yok, "Solo": takım arkadaşı yok.
+	ReviveTeammate: (owner: Player, health: number, protection: number) -> "Revived" | "NoneDead" | "Solo",
 	-- Mobu XZ'de offset kadar iter (harita alanına kırpılır). Bosslar ve itilemez moblar etkilenmez.
 	PushMob: (mob: Mob, offset: Vector3) -> (),
 	-- Mobun hızını duration sn boyunca factor ile çarpar (0.6 = %40 yavaş). Bosslar ve itilemez moblar etkilenmez.

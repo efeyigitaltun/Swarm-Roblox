@@ -30,16 +30,23 @@ export type BossDefinition = {
 	Prepare: { [string]: (boss: Types.Mob, attack: Types.BossAttack, target: Player, ctx: Types.Context) -> () }?,
 }
 
+-- Oyuncu tuşa basınca motor çağırır. tier: oyuncunun bu Soul'daki Tier'ı. false dönerse yetenek harcanmaz
+-- (bekleme başlamaz); ikinci değer oyuncuya gösterilecek "UI.Notice.*" anahtarıdır.
+export type SoulAbilityFn = (
+	owner: Player,
+	ability: Types.SoulAbility,
+	tier: number,
+	ctx: Types.Context,
+	source: Types.DamageSource
+) -> (boolean, string?)
+
 export type SoulDefinition = {
 	Id: string,
-	-- Ability.Cooldown dolunca motor çağırır. tier: oyuncunun bu Soul'daki Tier'ı.
-	Activate: (
-		owner: Player,
-		ability: Types.SoulAbility,
-		tier: number,
-		ctx: Types.Context,
-		source: Types.DamageSource
-	) -> (),
+	-- Config'te karşılığı olan her alan burada da olmalı (Content açılışta kontrol eder).
+	-- Passive yarım saniyede bir çağrılır, dt o aralıktır.
+	Passive: ((owner: Player, passive: Types.SoulPassive, tier: number, ctx: Types.Context, dt: number) -> ())?,
+	Skill: SoulAbilityFn?,
+	Ultimate: SoulAbilityFn?,
 }
 
 local Behaviors = {}
