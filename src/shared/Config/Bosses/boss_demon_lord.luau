@@ -7,7 +7,7 @@
 -- 1. faz: kan dalgası, kan dikenleri (3 halka), çağırma, kırbaç saplaması (3 ince çizgi). %50'de karşı saldırı.
 -- 2. faz: hız x1.25, bekleme x0.75, yenileme x1.5; dokunaç alanı, kan atılması, kan dalgası, 5 halka diken, çağırma,
 -- kırbaç mızrağı (tek kalın çizgi).
--- Dikenler 1 sn sersemletir; Demon Lord hemen sersemleyen en yakın oyuncuya atılır (Ekin).
+-- Dikenler 0,5 sn sersemletir; Demon Lord hemen sersemleyen en yakın oyuncuya atılır (Ekin).
 -- Hard: diken halkaları 4 / 6. Insane: 6 / 8, çağırma iki katı, 1. faz bekleme x0,8. Hasar ve bekleme zorluk çarpanlarıyla (Config/Difficulty).
 local Types = require(script.Parent.Parent.Parent.Types)
 
@@ -64,36 +64,37 @@ local config: Types.BossConfig = {
 		-- Ekin: dikene basan Stun sn sersemler, boss FollowUp ile sersemleyen en yakın oyuncuya atılır.
 		{
 			Id = "blood_spikes",
-			Cooldown = 4.1,
-			Damage = 33,
+			Cooldown = 6, -- Ekin: 4.1 -> 6
+			Damage = 24, -- Ekin: 33 -> 24 (Insane'de diken + atılma 95 canı tek komboda bitiriyordu)
 			Range = 60,
 			Telegraph = 1.0,
 			Width = 6,
 			Count = 3,
-			Stun = 1,
+			Stun = 0.5, -- Ekin: 1 -> 0.5 (atılmadan önce kaçacak an kalsın)
 			FollowUp = "spike_pounce",
 		},
 		{
 			Id = "blood_spikes_p2",
-			Cooldown = 4.1,
-			Damage = 33,
+			Cooldown = 6, -- Ekin: 4.1 -> 6
+			Damage = 24, -- Ekin: 33 -> 24 (Insane'de diken + atılma 95 canı tek komboda bitiriyordu)
 			Range = 60,
 			Telegraph = 1.0,
 			Width = 6,
 			Count = 5,
-			Stun = 1,
+			Stun = 0.5, -- Ekin: 1 -> 0.5 (atılmadan önce kaçacak an kalsın)
 			FollowUp = "spike_pounce",
 		},
 		-- Dikenden sonra sersemleyene atılma (fazın listesinde değil, sadece FollowUp). Range = atılma yolu.
 		{
 			Id = "spike_pounce",
 			Cooldown = 0,
-			Damage = 30,
+			Damage = 16, -- Ekin: 30 -> 16
 			Range = 50,
-			Telegraph = 0.6, -- en kısa okunabilir uyarı (Config kuralı: en az 0.6)
+			Telegraph = 0.8, -- Ekin: 0.6 -> 0.8
 			Shape = "Line",
 			Width = 8,
 			DashSpeed = 90,
+			ContactGrace = 1, -- atılırken ve bitince 1 sn temas hasarı yok (kombonun üstüne binmesin)
 		},
 		-- Doğuşta kükreme: uzaklığa bakmadan tüm oyunculara Stun sn sersemletme, hasar yok. Width = uyarı halkası.
 		{ Id = "entry_roar", Cooldown = 0, Damage = 0, Range = 999, Telegraph = 0.6, Width = 14, Stun = 2 },

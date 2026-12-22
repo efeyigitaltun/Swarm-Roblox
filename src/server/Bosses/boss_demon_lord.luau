@@ -271,7 +271,11 @@ return Behaviors.boss({
 		end,
 		blood_dash = dash,
 		-- Dikenden sersemleyene atılma (bosslar oyuncuyu itmez, içinden geçer).
-		spike_pounce = dash,
+		-- Temas hasarı kombonun üstüne binmez (ContactGrace).
+		spike_pounce = function(boss, attack, target, ctx, source)
+			boss.NextContactTime = math.max(boss.NextContactTime, ctx.Now() + (attack.ContactGrace or 0))
+			dash(boss, attack, target, ctx, source)
+		end,
 		-- Doğuşta kükreme: herkese sersemletme.
 		entry_roar = function(_boss, attack, _target, ctx, source)
 			for _, player in ctx.GetPlayers() do
