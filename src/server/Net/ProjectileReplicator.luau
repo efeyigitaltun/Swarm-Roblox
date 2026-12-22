@@ -1,6 +1,6 @@
 --!strict
 -- Sunucu -> istemci mermi/efekt görselleri. Tick boyunca kayıtlar tek bir çalışma buffer'ına yazılır,
--- Flush'ta tek paket olarak herkese gider. Paket doluysa tick ortasında erken gönderilir.
+-- Flush'ta tek paket olarak herkese (SetRecipients verildiyse sadece o oyunculara) gider. Paket doluysa tick ortasında erken gönderilir.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local ProjectileProtocol = require(ReplicatedStorage.Shared.Net.ProjectileProtocol)
@@ -14,6 +14,7 @@ local work = buffer.create(CAPACITY)
 local offset = 0
 local bytesSent = 0
 local warned: { [string]: boolean } = {}
+local recipients: { Player }? = nil -- nil = herkes
 
 local function send()
 	if offset == 0 then
@@ -21,7 +22,14 @@ local function send()
 	end
 	local packet = buffer.create(offset)
 	buffer.copy(packet, 0, work, 0, offset)
-	Remotes.ProjectileEvents:FireAllClients(packet)
+	local list = recipients
+	if list then
+		for _, player in list do
+			Remotes.ProjectileEvents:FireClient(player, packet)
+		end
+	else
+		Remotes.ProjectileEvents:FireAllClients(packet)
+	end
 	bytesSent += offset
 	offset = 0
 end
@@ -134,6 +142,13 @@ function ProjectileReplicator.OnSound(name: string, userId: number)
 	end
 	reserve(ProjectileProtocol.SOUND_SIZE)
 	offset = ProjectileProtocol.WriteSound(work, offset, sound, userId)
+end
+
+-- Lobideki antrenman alanı: görseller sadece alandaki oyunculara gider (tablo saklanır, çağıran günceller).
+-- nil = herkes (run). Birikmiş kayıtlar önce eski alıcılara gönderilir.
+function ProjectileReplicator.SetRecipients(players: { Player }?)
+	send()
+	recipients = players
 end
 
 function ProjectileReplicator.Flush()

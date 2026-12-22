@@ -1,12 +1,13 @@
 --!strict
 -- Gökyüzü ve gün saati (Config/Skies). Lobi ve run aynı place'te, Lighting ortak: Rojo'daki Lighting tek
--- bir ayar taşır (Endless Keep). Bu servis lobide lobinin gece gökyüzünü, run'da etkin haritanınkini
--- (Endless Keep'te Infinity Castle panoraması) Lighting.Sky'a, Lighting'in saat/ortam ışığına ve
--- Lighting.Atmosphere'e yazar. Lighting istemcilere kendiliğinden gider.
+-- bir ayar taşır (lobinin gökyüzü). Bu servis lobide lobinin gökyüzünü, run'da etkin haritanınkini
+-- (Endless Keep'te Infinity Castle panoraması) Lighting.Sky'a, Lighting'in saat/ortam ışığına,
+-- Lighting.Atmosphere'e ve ekran efektlerine (renk düzeltmesi, Bloom, SunRays) yazar. Lighting istemcilere kendiliğinden gider.
 -- Rol (Studio'da lobi <-> run) ya da etkin harita (ReplicatedStorage "Map" niteliği, MapService) değişince
 -- yeniden yazılır.
 local Lighting = game:GetService("Lighting")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
@@ -38,6 +39,12 @@ local function currentProfile(): Types.SkyProfile
 			return profile
 		end
 	end
+	if RunService:IsStudio() then -- lobinin gecesini/gündüzünü denemek için
+		local night = workspace:GetAttribute("SwarmLobbyNight")
+		if night == true then
+			return SETTINGS.LobbyNight
+		end
+	end
 	return SETTINGS.Lobby
 end
 
@@ -66,6 +73,7 @@ local function apply()
 	Lighting.Ambient = light.Ambient
 	Lighting.OutdoorAmbient = light.OutdoorAmbient
 	Lighting.ColorShift_Top = light.ColorShift_Top
+	Lighting.GeographicLatitude = light.GeographicLatitude
 
 	local air = profile.Atmosphere
 	local atmosphere = child("Atmosphere") :: Atmosphere
@@ -75,6 +83,20 @@ local function apply()
 	atmosphere.Haze = air.Haze
 	atmosphere.Glare = air.Glare
 	atmosphere.Offset = air.Offset
+
+	local effects = profile.Effects
+	local grade = child("ColorCorrectionEffect") :: ColorCorrectionEffect
+	grade.Brightness = effects.Grade.Brightness
+	grade.Contrast = effects.Grade.Contrast
+	grade.Saturation = effects.Grade.Saturation
+	grade.TintColor = effects.Grade.TintColor
+	local bloom = child("BloomEffect") :: BloomEffect
+	bloom.Intensity = effects.Bloom.Intensity
+	bloom.Size = effects.Bloom.Size
+	bloom.Threshold = effects.Bloom.Threshold
+	local rays = child("SunRaysEffect") :: SunRaysEffect
+	rays.Intensity = effects.SunRays.Intensity
+	rays.Spread = effects.SunRays.Spread
 end
 
 function SkyService:Init()
@@ -84,6 +106,9 @@ end
 function SkyService:Start()
 	ServerRole.Changed:Connect(apply)
 	ReplicatedStorage:GetAttributeChangedSignal("Map"):Connect(apply)
+	if RunService:IsStudio() then
+		workspace:GetAttributeChangedSignal("SwarmLobbyNight"):Connect(apply)
+	end
 	apply()
 end
 
