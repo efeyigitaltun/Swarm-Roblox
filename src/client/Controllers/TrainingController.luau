@@ -4,7 +4,7 @@
 --
 --   TrainingGui > TrainingFrame
 --     her zaman görünen küçük şerit: ToggleButton (paneli açar / kapatır), DpsLabel, HealthLabel, SkillButton,
---       UltimateButton
+--       UltimateButton, HealthBarFrame > HealthFillFrame (can), ShieldFillFrame (kalkan, canın sağında)
 --     BodyFrame (sadece panel açıkken): WeaponsTabButton, SoulsTabButton, WeaponLabel, TotalLabel, BestLabel,
 --       ListFrame, LevelsFrame, HitButton, ResetButton, ExitButton
 --     ListFrame'de "WeaponTemplate" (GuiButton; içinde isteğe bağlı IconImage ve NameLabel) varsa her silah
@@ -41,6 +41,8 @@ local SPEC: UiBuild.Spec = {
 	["TrainingFrame/SoulsTabButton"] = "GuiButton",
 	["TrainingFrame/HitButton"] = "GuiButton",
 	["TrainingFrame/HealthLabel"] = "TextLabel",
+	["TrainingFrame/HealthBarFrame/HealthFillFrame"] = "GuiObject",
+	["TrainingFrame/HealthBarFrame/ShieldFillFrame"] = "GuiObject",
 	["TrainingFrame/SkillButton"] = "GuiObject",
 	["TrainingFrame/UltimateButton"] = "GuiObject",
 	["TrainingFrame/ListFrame"] = "GuiObject",
@@ -60,6 +62,8 @@ local RARITY_COLORS: { [string]: Color3 } = {
 	Mythic = Color3.fromRGB(255, 70, 90),
 }
 local GOLD = Color3.fromRGB(255, 215, 90)
+local HEALTH_COLOR = Color3.fromRGB(212, 20, 60) -- run HUD'ındaki can barıyla aynı
+local SHIELD_COLOR = Color3.fromRGB(190, 130, 20) -- koyu altın: üstündeki beyaz yazı okunsun
 local PANEL_WIDTH = 640
 local HIT_COLOR = Color3.fromRGB(190, 60, 60) -- "kukla vuruyor" açıkken
 local PHONE_SIDE = 150 -- telefonda solda joystick, sağda zıplama tuşu: panel bu kadar içeride kalır (piksel)
@@ -92,6 +96,8 @@ local weaponsTab: GuiButton
 local soulsTab: GuiButton
 local hitButton: GuiButton
 local healthLabel: TextLabel
+local healthFill: GuiObject
+local shieldFill: GuiObject
 local weaponButtons: { [string]: GuiButton } = {}
 local soulButtons: { [string]: GuiButton } = {}
 local toggleButton: GuiButton
@@ -257,7 +263,30 @@ local function placeholder(screen: ScreenGui)
 	}, bar)
 	button("ToggleButton", bar, "", { LayoutOrder = 1, Size = UDim2.fromOffset(150, 38) })
 	label("DpsLabel", bar, { LayoutOrder = 2, Size = UDim2.fromOffset(96, 26), TextColor3 = GOLD })
-	label("HealthLabel", bar, { LayoutOrder = 3, Size = UDim2.fromOffset(130, 22) })
+	local healthBar = make("Frame", {
+		Name = "HealthBarFrame",
+		LayoutOrder = 3,
+		Size = UDim2.fromOffset(180, 28),
+		BackgroundColor3 = Color3.fromRGB(30, 30, 34),
+		BorderSizePixel = 0,
+	}, bar) :: Frame
+	make("UICorner", { CornerRadius = UDim.new(0, 6) }, healthBar)
+	for name, color in { HealthFillFrame = HEALTH_COLOR, ShieldFillFrame = SHIELD_COLOR } do
+		local fill = make("Frame", {
+			Name = name,
+			Size = UDim2.fromScale(0, 1),
+			BackgroundColor3 = color,
+			BorderSizePixel = 0,
+		}, healthBar) :: Frame
+		make("UICorner", { CornerRadius = UDim.new(0, 6) }, fill)
+	end
+	label("HealthLabel", healthBar, {
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.new(1, -12, 0, 20),
+		TextStrokeTransparency = 0,
+		ZIndex = 2,
+	})
 	abilityPlaceholder("SkillButton", bar, 4)
 	abilityPlaceholder("UltimateButton", bar, 5)
 end
@@ -440,6 +469,12 @@ local function renderHealth()
 	local shield = tonumber(player:GetAttribute("SoulShield")) or 0
 	healthLabel.Text = Text.Format("UI.Training.Health", math.ceil(humanoid.Health), math.ceil(humanoid.MaxHealth))
 		.. (if shield > 0 then ` (+{math.ceil(shield)})` else "")
+	-- Kalkan canın sağına eklenir; ikisi birlikte en yüksek canı geçerse bar ikisine göre ölçeklenir.
+	local whole = math.max(humanoid.MaxHealth, humanoid.Health + shield, 1)
+	local healthRatio = math.max(humanoid.Health, 0) / whole
+	healthFill.Size = UDim2.new(healthRatio, 0, healthFill.Size.Y.Scale, healthFill.Size.Y.Offset)
+	shieldFill.Size = UDim2.new(shield / whole, 0, shieldFill.Size.Y.Scale, shieldFill.Size.Y.Offset)
+	shieldFill.Position = UDim2.new(healthRatio, 0, shieldFill.Position.Y.Scale, shieldFill.Position.Y.Offset)
 end
 
 local function watchHealth(character: Model)
@@ -589,6 +624,8 @@ function TrainingController:Init()
 	soulsTab = UiBuild.get(gui, "TrainingFrame/SoulsTabButton")
 	hitButton = UiBuild.get(gui, "TrainingFrame/HitButton")
 	healthLabel = UiBuild.get(gui, "TrainingFrame/HealthLabel")
+	healthFill = UiBuild.get(gui, "TrainingFrame/HealthBarFrame/HealthFillFrame")
+	shieldFill = UiBuild.get(gui, "TrainingFrame/HealthBarFrame/ShieldFillFrame")
 	UiBuild.setTexts(gui, {
 		["TrainingFrame/WeaponsTabButton"] = "UI.Training.WeaponsTab",
 		["TrainingFrame/SoulsTabButton"] = "UI.Training.SoulsTab",
