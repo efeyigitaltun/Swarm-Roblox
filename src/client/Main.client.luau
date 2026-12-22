@@ -21,6 +21,7 @@ local CONTROLLER_ORDER = {
 	"LobbySkyController", -- lobide Fire Force güneşi (gündüz) ve ay ışığı huzmeleri (gece)
 	"LobbySceneController", -- lobide yüzen koi balıkları, gökyüzü bulutları ve giriş kamerası
 	"RoomController", -- lobi odası penceresi (oda sahibi harita ve zorluk seçer)
+	"TrainingController", -- antrenman alanının ekranı: silah seçimi, DPS göstergesi (lobi)
 	"OnboardingController", -- yeni oyuncu rehberi ve silah seçimi (lobi)
 	"TestController",
 	"RunController",

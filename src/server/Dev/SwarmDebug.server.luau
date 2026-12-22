@@ -34,6 +34,7 @@ local ErrorLogService = require(ServerScriptService.Server.Services.ErrorLogServ
 local MatchService = require(ServerScriptService.Server.Services.MatchService)
 local StatService = require(ServerScriptService.Server.Services.StatService)
 local SwarmService = require(ServerScriptService.Server.Services.SwarmService)
+local TrainingService = require(ServerScriptService.Server.Services.TrainingService)
 local DailyService = require(ServerScriptService.Server.Services.DailyService)
 
 local AURA_RADIUS = 10
@@ -473,6 +474,16 @@ command.OnInvoke = function(action: string, amount: number?, extra: any?): any
 			Running = SwarmService.Running,
 			Portals = LobbyService:GetPortals(),
 		}
+	elseif action == "training" then
+		-- ("training"): ilk oyuncunun antrenman durumu; ("training", seviye, "weapon_x"): silah seç
+		local player = game:GetService("Players"):GetPlayers()[1]
+		if player == nil then
+			return nil
+		end
+		if type(extra) == "string" then
+			return TrainingService:Select(player, extra, amount or 1)
+		end
+		return TrainingService:GetState(player)
 	elseif action == "playerstats" then
 		-- Oyuncunun hesaplanmış statları ve kaynakları; karakterdeki WalkSpeed / MaxHealth.
 		local player = game:GetService("Players"):GetPlayers()[1]

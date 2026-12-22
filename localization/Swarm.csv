@@ -400,6 +400,14 @@ UI.Test.ReviveStones,+3 revive stones,,,+3 diriltme taşı
 UI.Test.Shards,+20 shards,,,+20 parça
 UI.Test.Tickets,+10 tickets,,,+10 bilet
 UI.Test.Title,Test,,,Test
+UI.Training.Best,Best hit: {1},,,En yüksek vuruş: {1}
+UI.Training.Dps,DPS: {1},,,DPS: {1}
+UI.Training.Exit,Back to lobby,,,Lobiye dön
+UI.Training.Level,Lv {1},,,Sv {1}
+UI.Training.Reset,Reset,,,Sıfırla
+UI.Training.Title,{1} · Lv {2},,,{1} · Sv {2}
+UI.Training.TitleEvolution,{1} · Evolution,,,{1} · Evrim
+UI.Training.Total,Total: {1},,,Toplam: {1}
 UI.Tree.Center,Skill Tree,,,Yetenek Ağacı
 UI.Tree.Cost,{1} gold,,,{1} altın
 UI.Tree.Locked,Locked,,,Kilitli
