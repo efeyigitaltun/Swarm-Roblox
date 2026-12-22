@@ -177,6 +177,10 @@ local ctx: Types.Context = {
 	HealPlayer = function()
 		return 0
 	end,
+	ShieldPlayer = nothing,
+	ReviveTeammate = function()
+		return "Solo" :: "Solo"
+	end,
 	SpawnMob = function()
 		return false
 	end,
