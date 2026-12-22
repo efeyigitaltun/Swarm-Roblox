@@ -14,6 +14,7 @@
 -- seviye seçer (TrainingRequest), değerleri gösterir (TrainingStats).
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local CardImages = require(ReplicatedStorage.Shared.Config.CardImages)
@@ -530,19 +531,30 @@ local function buildDummyGui()
 end
 
 -- Kamera script'i bakış yönünü kameranın kendisinden okur; yön bir kez yazılır, sonrası oyuncunundur.
+-- Telefondaki takip kamerası yönü eski konumuna göre hesaplayıp geri alır; bu yüzden yön birkaç kare
+-- Scriptable iken yazılır, sonra kamera script'ine geri verilir.
+local CAMERA_HOLD_FRAMES = 2
 local function faceDummy()
 	local camera = workspace.CurrentCamera
 	local offset = Config.Training.DummyOffset - Config.Training.SpawnOffset
 	local flat = Vector3.new(offset.X, 0, offset.Z)
-	if camera == nil or flat.Magnitude < 1e-3 then
-		return
+	if camera == nil or flat.Magnitude < 1e-3 or camera.CameraType ~= Enum.CameraType.Custom then
+		return -- kamerayı başka bir ekran (sinematik) kullanıyor
 	end
 	local focus = camera.Focus.Position
 	local distance = (camera.CFrame.Position - focus).Magnitude
 	local rotation = CFrame.lookAlong(Vector3.zero, flat)
 		* CFrame.Angles(0, CAMERA_YAW, 0)
 		* CFrame.Angles(CAMERA_PITCH, 0, 0)
-	camera.CFrame = CFrame.new(focus) * rotation * CFrame.new(0, 0, distance)
+	local target = CFrame.new(focus) * rotation * CFrame.new(0, 0, distance)
+	camera.CameraType = Enum.CameraType.Scriptable
+	for _ = 1, CAMERA_HOLD_FRAMES do
+		camera.CFrame = target
+		RunService.RenderStepped:Wait()
+	end
+	if camera.CameraType == Enum.CameraType.Scriptable then
+		camera.CameraType = Enum.CameraType.Custom
+	end
 end
 
 function TrainingController:Init()
@@ -606,8 +618,8 @@ function TrainingController:Init()
 		state = received
 		dps, total, best = 0, 0, 0
 		if arrived then
-			listOpen = true
-			faceDummy()
+			tab, listOpen = "Weapons", true
+			task.spawn(faceDummy)
 		end
 		render()
 	end)
