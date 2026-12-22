@@ -124,6 +124,19 @@ function SoulRuntime.SurvivesLethal(self: SoulRuntime, player: Player, ctx: Type
 	return if hook then hook(player, passive, ctx) else nil
 end
 
+function SoulRuntime.OnHit(
+	self: SoulRuntime,
+	player: Player,
+	mob: Types.Mob,
+	source: Types.DamageSource,
+	ctx: Types.Context
+)
+	local definition, passive = definitionOf(self, player)
+	if definition and definition.OnHit then
+		definition.OnHit(player, passive, ctx, mob, source)
+	end
+end
+
 -- Oyuncu hasar aldıktan sonra. Vuran mob hâlâ yaşıyorsa kancaya verilir.
 function SoulRuntime.OnHurt(self: SoulRuntime, player: Player, source: Types.DamageSource, ctx: Types.Context)
 	local definition, passive = definitionOf(self, player)

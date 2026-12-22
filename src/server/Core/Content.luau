@@ -72,6 +72,7 @@ local PASSIVE_HOOKS = {
 	"OnDodge",
 	"BlocksHit",
 	"SurvivesLethal",
+	"OnHit",
 	"OnHurt",
 	"OnKill",
 }

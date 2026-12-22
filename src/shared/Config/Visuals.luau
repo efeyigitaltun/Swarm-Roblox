@@ -51,6 +51,17 @@ local visuals: Types.VisualSettings = {
 		"BloodHammer", -- Blood Fiend kan çekici (Position = inişi, Radius = vuruş alanı)
 		"BlackFlame", -- Crow Ninja kara alevi: yanan alan ve yanan düşman (tekrar eder)
 		"RedMoon", -- Crow Ninja illüzyonu (Position = oyuncu, Radius = donan alan)
+		"ThunderDash", -- Thunderclap atılması (yol boyunca halkalar; Radius = yarım genişlik)
+		"ButterflyStab", -- Insect Pillar saplaması (Position = vurulan mob)
+		"PoisonMark", -- Insect Pillar zehri, zehirli düşmanın altında tekrar eder
+		"ChantCircle", -- Crimson Archwizard büyü çemberi, okurken tekrar eder (Position = oyuncu)
+		"CrimsonExplosion", -- Crimson Archwizard patlaması (Radius = vuruş alanı)
+		"IceBloom", -- Half-Cold Half-Hot buzu (Position = öndeki alanın ortası)
+		"FireBloom", -- Half-Cold Half-Hot ateşi: aynı alan ve yanan düşman (tekrar eder)
+		"HandBloom", -- Devil Child elleri (tutulan düşman ya da ezilen alan)
+		"SpinSlash", -- Humanity's Strongest kesiği (Position = vurulan mob)
+		"SweatBlast", -- Blast God pasif patlaması (Radius = vuruş alanı)
+		"HowitzerBlast", -- Blast God inişi (Radius = vuruş alanı)
 	},
 }
 

@@ -29,6 +29,7 @@ local Types = require(ReplicatedStorage.Shared.Types)
 local Behaviors = require(ServerScriptService.Server.Core.Behaviors)
 local Content = require(ServerScriptService.Server.Core.Content)
 local MobStatus = require(ServerScriptService.Server.Core.MobStatus)
+local PlayerDash = require(ServerScriptService.Server.Core.PlayerDash)
 local PlayerAttack = require(ServerScriptService.Server.Core.PlayerAttack)
 local ServerRole = require(ServerScriptService.Server.Core.ServerRole)
 local SoulRuntime = require(ServerScriptService.Server.Core.SoulRuntime)
@@ -197,6 +198,17 @@ end, function(player, id, bonuses)
 end)
 local mobStatus = MobStatus.new()
 
+-- Atılan oyuncu alanın dışına çıkmasın (dışarı çıkmak antrenmanı bitirir).
+local DASH_MARGIN = 3
+local function confine(position: Vector3): Vector3
+	local reach = half - DASH_MARGIN
+	return Vector3.new(
+		math.clamp(position.X, center.X - reach, center.X + reach),
+		position.Y,
+		math.clamp(position.Z, center.Z - reach, center.Z + reach)
+	)
+end
+
 local ctx: Types.Context
 ctx = {
 	FindNearestMob = function(position, range)
@@ -230,6 +242,9 @@ ctx = {
 		end
 		if (stats.LifeSteal or 0) > 0 and damage > 0 then
 			lifeSteal(trainee.StatSteal, owner, damage * stats.LifeSteal, Config.StatRules.LifeStealPerSecond)
+		end
+		if damage > 0 and not mobStatus.Ticking then
+			soulRuntime:OnHit(owner, mob, source, ctx)
 		end
 		return damage
 	end,
@@ -324,6 +339,19 @@ ctx = {
 	BuffPlayer = function(player, id, bonuses, duration)
 		if trainees[player] then
 			soulRuntime:Buff(player, id, bonuses, duration, trainTime)
+		end
+	end,
+	DashPlayer = function(player, direction, distance, duration, height)
+		local from = positions[player]
+		if from == nil then
+			return Vector3.zero
+		end
+		return PlayerDash.Move(player, from, direction, distance, duration, height or 0, confine)
+	end,
+	ProtectPlayer = function(player, duration)
+		local trainee = trainees[player]
+		if trainee then
+			trainee.ProtectedUntil = math.max(trainee.ProtectedUntil, trainTime + duration)
 		end
 	end,
 	GetHealthRatio = function(player)

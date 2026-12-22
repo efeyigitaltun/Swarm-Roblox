@@ -25,6 +25,7 @@ local DEFINITIONS: { [string]: "RemoteEvent" | "UnreliableRemoteEvent" } = {
 	RollResult = "RemoteEvent", -- sunucu -> istemci: roll sonuçları (GachaService.RollResult listesi)
 	SoulRequest = "RemoteEvent", -- istemci -> sunucu: ("Equip" | "Unslot" | "Upgrade", Soul ID)
 	SoulCast = "RemoteEvent", -- istemci -> sunucu: "Skill" (Q) | "Ultimate" (R) run'da yetenek kullan
+	PlayerDash = "RemoteEvent", -- sunucu -> istemci: (bitiş noktası, süre, tepe yüksekliği) Soul atılması
 	SoulState = "RemoteEvent", -- sunucu -> istemci: sahip olunan Soul'lar, slotlar, kuşanılan, shard'lar
 	-- istemci -> sunucu: ("OpenOne" | "OpenAll") | ("Equip" | "Upgrade" | "Sell", Seed)
 	--   | ("Unequip", yuva) | ("AutoSell", nadirlik | "None")
@@ -103,6 +104,7 @@ return {
 	RollResult = get("RollResult") :: RemoteEvent,
 	SoulRequest = get("SoulRequest") :: RemoteEvent,
 	SoulCast = get("SoulCast") :: RemoteEvent,
+	PlayerDash = get("PlayerDash") :: RemoteEvent,
 	SoulState = get("SoulState") :: RemoteEvent,
 	EquipmentRequest = get("EquipmentRequest") :: RemoteEvent,
 	EquipmentState = get("EquipmentState") :: RemoteEvent,

@@ -25,6 +25,7 @@ local CONTROLLER_ORDER = {
 	"OnboardingController", -- yeni oyuncu rehberi ve silah seçimi (lobi)
 	"TestController",
 	"RunController",
+	"DashController", -- Soul atılmaları (karakterin kısa, akıcı taşınması)
 	"MobRenderer",
 	"BossCinematicController", -- boss giriş ve ölüm sinematiği (MobRenderer'dan bossun modelini kullanır)
 	"DamageNumberRenderer", -- mobların üstündeki hasar sayıları (MobRenderer'dan model yüksekliğini okur)

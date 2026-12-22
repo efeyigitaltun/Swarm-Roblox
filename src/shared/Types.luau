@@ -305,6 +305,13 @@ export type SoulAbility = {
 	SpreadRange: number?, -- stud; etkinin başka düşmana sıçrama mesafesi
 	Weaken: number?, -- etkilenen düşmanın aldığı hasar artışı (0.4 = %40)
 	BossWeaken: number?, -- Weaken'in bosslardaki değeri
+	Hits: number?, -- art arda vuruş sayısı
+	Targets: number?, -- en fazla vurulan düşman
+	FreezeTime: number?, -- sn; düşmanlar bu kadar donar (boss donmaz)
+	Push: number?, -- stud; düşmanları iter
+	CastTime: number?, -- sn; etkiden önceki hazırlık
+	SelfSlow: number?, -- hazırlık sırasında oyuncunun hız kaybı (0.5 = %50)
+	Angle: number?, -- derece; öndeki yayın açıklığı
 }
 
 -- Kendiliğinden çalışan pasifin sayıları (sürekli stat veren pasifler Tiers ile verilir). Alan adları Soul'un davranış
@@ -1172,6 +1179,11 @@ export type Context = {
 	ShieldPlayer: (player: Player, amount: number, duration: number) -> (),
 	-- Süreli stat bonusu. Aynı id üst üste binmez, süresi yenilenir. Bonus tablosu sabit olmalı (her çağrıda yaratmayın).
 	BuffPlayer: (player: Player, id: string, bonuses: StatBonuses, duration: number) -> (),
+	-- Oyuncuyu duration sn'de direction yönünde distance kadar taşır (duvardan geçmez). height: sıçramanın tepesi.
+	-- Bitiş noktasını döner.
+	DashPlayer: (player: Player, direction: Vector3, distance: number, duration: number, height: number?) -> Vector3,
+	-- Oyuncu duration sn hasar almaz.
+	ProtectPlayer: (player: Player, duration: number) -> (),
 	-- Oyuncunun canı, en yüksek canının oranı (0..1); karakter yoksa 0.
 	GetHealthRatio: (player: Player) -> number,
 	-- Oyuncunun Soul'unun run boyunca yaşayan serbest durum tablosu (Source alanı: Soul'un hasar kaynağı).

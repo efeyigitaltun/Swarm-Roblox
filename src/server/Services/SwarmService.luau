@@ -23,6 +23,7 @@ local BossRunner = require(ServerScriptService.Server.Swarm.BossRunner)
 local MobSlow = require(ServerScriptService.Server.Core.MobSlow)
 local MobStatus = require(ServerScriptService.Server.Core.MobStatus)
 local SoulRuntime = require(ServerScriptService.Server.Core.SoulRuntime)
+local PlayerDash = require(ServerScriptService.Server.Core.PlayerDash)
 local MobPool = require(ServerScriptService.Server.Swarm.MobPool)
 local MobReplicator = require(ServerScriptService.Server.Net.MobReplicator)
 local ProjectileReplicator = require(ServerScriptService.Server.Net.ProjectileReplicator)
@@ -560,6 +561,8 @@ ctx = {
 		end
 		if mob.Health <= 0 then
 			killMob(mob, source)
+		elseif owner and damage > 0 and not raw and not mobStatus.Ticking then
+			soulRuntime:OnHit(owner, mob, source, ctx)
 		end
 		return damage
 	end,
@@ -575,6 +578,16 @@ ctx = {
 	end,
 	BuffPlayer = function(player, id, bonuses, duration)
 		soulRuntime:Buff(player, id, bonuses, duration, runTime)
+	end,
+	DashPlayer = function(player, direction, distance, duration, height)
+		local from = playerPositions[player]
+		if from == nil then
+			return Vector3.zero
+		end
+		return PlayerDash.Move(player, from, direction, distance, duration, height or 0, confine)
+	end,
+	ProtectPlayer = function(player, duration)
+		shieldUntil[player] = math.max(shieldUntil[player] or 0, os.clock() + duration)
 	end,
 	GetHealthRatio = function(player)
 		local character = player.Character
