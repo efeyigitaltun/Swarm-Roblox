@@ -42,11 +42,46 @@ export type SoulAbilityFn = (
 
 export type SoulDefinition = {
 	Id: string,
-	-- Config'te karşılığı olan her alan burada da olmalı (Content açılışta kontrol eder).
-	-- Passive yarım saniyede bir çağrılır, dt o aralıktır.
-	Passive: ((owner: Player, passive: Types.SoulPassive, tier: number, ctx: Types.Context, dt: number) -> ())?,
+	-- Config'te Skill / Ultimate varsa burada da olmalı; Config'te Passive varsa pasif kancalarından en az biri olmalı
+	-- (Content açılışta kontrol eder). Oyuncu başına durum ctx.GetSoulState(owner) tablosuna yazılır.
 	Skill: SoulAbilityFn?,
 	Ultimate: SoulAbilityFn?,
+
+	-- Pasif kancaları (hepsi isteğe bağlı) -----------------------------------------------
+	-- Yarım saniyede bir; dt o aralıktır.
+	Passive: ((owner: Player, passive: Types.SoulPassive, tier: number, ctx: Types.Context, dt: number) -> ())?,
+	-- Her sunucu tick'inde (15 Hz).
+	Tick: ((owner: Player, passive: Types.SoulPassive, ctx: Types.Context, dt: number) -> ())?,
+	-- Verilen / alınan hasarın çarpanı.
+	DamageDealt: ((
+		owner: Player,
+		passive: Types.SoulPassive,
+		ctx: Types.Context,
+		mob: Types.Mob,
+		source: Types.DamageSource
+	) -> number)?,
+	DamageTaken: ((
+		owner: Player,
+		passive: Types.SoulPassive,
+		ctx: Types.Context,
+		source: Types.DamageSource
+	) -> number)?,
+	-- Kaçınma ihtimali; base statlardan gelen (tavanlı) değerdir. OnDodge: kaçınma tetiklendi.
+	DodgeChance: ((owner: Player, passive: Types.SoulPassive, ctx: Types.Context, base: number) -> number)?,
+	OnDodge: ((owner: Player, passive: Types.SoulPassive, ctx: Types.Context) -> ())?,
+	-- true: gelen darbe tamamen engellenir.
+	BlocksHit: ((
+		owner: Player,
+		passive: Types.SoulPassive,
+		ctx: Types.Context,
+		source: Types.DamageSource
+	) -> boolean)?,
+	-- Öldürecek darbede: sayı dönerse oyuncu 1 canla kalır ve o kadar sn hasar almaz; nil: ölür.
+	SurvivesLethal: ((owner: Player, passive: Types.SoulPassive, ctx: Types.Context) -> number?)?,
+	-- Hasar alındı; attacker: vuran mob (belli değilse ya da öldüyse nil).
+	OnHurt: ((owner: Player, passive: Types.SoulPassive, ctx: Types.Context, attacker: Types.Mob?) -> ())?,
+	-- Oyuncu bir mobu öldürdü. Başka moblara burada hasar vermeyin (iç içe ölüm): duruma yazıp Tick'te verin.
+	OnKill: ((owner: Player, passive: Types.SoulPassive, ctx: Types.Context, mob: Types.Mob) -> ())?,
 }
 
 local Behaviors = {}

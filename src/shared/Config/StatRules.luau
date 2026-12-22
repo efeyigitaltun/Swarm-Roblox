@@ -39,7 +39,7 @@ local rules: Types.StatRules = {
 		DamageReflect = 0,
 		BossDamage = 0,
 		Bounces = 0,
-		GoldGain = 0,
+		GoldGain = -0.5, -- altını azaltan Soul (Goddess of Water)
 	},
 	BaseWalkSpeed = 16,
 	IntegerStats = { ProjectileCount = true, Bounces = true },

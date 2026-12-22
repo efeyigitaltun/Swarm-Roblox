@@ -300,13 +300,16 @@ export type SoulAbility = {
 	ReviveHealth: number?, -- dirilenin canı, en yüksek canının oranı
 	SelfRevive: boolean?, -- ulti: takım arkadaşı yokken düşen oyuncu kendiliğinden dirilir (kullanım hakkı harcanır)
 	ReviveProtection: number?, -- sn, dirilenin hasar almadığı süre
+	Radius: number?, -- stud; etkinin alanı (Range kullanma mesafesiyken)
+	DamagePerSecond: number?, -- süren alan ya da yanma
+	SpreadRange: number?, -- stud; etkinin başka düşmana sıçrama mesafesi
+	Weaken: number?, -- etkilenen düşmanın aldığı hasar artışı (0.4 = %40)
+	BossWeaken: number?, -- Weaken'in bosslardaki değeri
 }
 
--- Kendiliğinden çalışan pasif (stat veren pasifler Tiers ile verilir).
-export type SoulPassive = {
-	HealPerSecond: number?,
-	Range: number?, -- stud
-}
+-- Kendiliğinden çalışan pasifin sayıları (sürekli stat veren pasifler Tiers ile verilir). Alan adları Soul'un davranış
+-- modülünde okunur; süreler sn, uzaklıklar stud, oranlar 0.1 = %10.
+export type SoulPassive = { [string]: number }
 
 export type SoulConfig = {
 	Id: string, -- "soul_crow_ninja"
@@ -318,7 +321,7 @@ export type SoulConfig = {
 	-- Tier başına stat bonusları. Tier N'de 1..N toplanır.
 	Tiers: { StatBonuses },
 	ShardCostPerTier: { number }, -- Tier N'yi açmak için gereken shard; uzunluğu Tiers ile aynı, ilki 0
-	-- Her biri için src/server/Souls/<id>.luau içinde aynı adlı fonksiyon olmalı.
+	-- Skill ve Ultimate için src/server/Souls/<id>.luau içinde aynı adlı fonksiyon, Passive için en az bir pasif kancası olmalı.
 	Passive: SoulPassive?,
 	Skill: SoulAbility?, -- Q (Rare ve üstü)
 	Ultimate: SoulAbility?, -- R (Epic ve üstü)
@@ -1080,6 +1083,18 @@ export type DamageSource = {
 	LifeSteal: number?, -- her isabette sahibi bu kadar iyileşir (Bloodshot)
 	LifeStealPerSecond: number?, -- can çalmanın saniyedeki üst sınırı (oyuncu başına)
 	Raw: boolean?, -- true: sahibin Damage/krit/boss statları uygulanmaz, can çalmaz (hasar yansıtma)
+	-- Vuran mob ve o andaki Uid'si (oyuncuya hasarda). Mob tabloları havuzdan gelir: Uid değiştiyse başka bir mobdur.
+	Mob: Mob?,
+	MobUid: number?,
+}
+
+-- Süreli hasar (yanma, zehir): ctx.BurnMob.
+export type BurnSpec = {
+	Kind: string, -- aynı Kind üst üste binmez, süresi yenilenir
+	DamagePerSecond: number,
+	Duration: number, -- sn
+	Source: DamageSource,
+	EffectId: string?, -- yanan mobun altında tekrar eden efekt
 }
 
 export type ProjectileSpec = {
@@ -1155,12 +1170,25 @@ export type Context = {
 	HealPlayer: (player: Player, amount: number) -> number,
 	-- Geçici kalkan: amount kadar hasarı emer, duration sn sonra biter. Üst üste binmez, büyük olan kalır.
 	ShieldPlayer: (player: Player, amount: number, duration: number) -> (),
+	-- Süreli stat bonusu. Aynı id üst üste binmez, süresi yenilenir. Bonus tablosu sabit olmalı (her çağrıda yaratmayın).
+	BuffPlayer: (player: Player, id: string, bonuses: StatBonuses, duration: number) -> (),
+	-- Oyuncunun canı, en yüksek canının oranı (0..1); karakter yoksa 0.
+	GetHealthRatio: (player: Player) -> number,
+	-- Oyuncunun Soul'unun run boyunca yaşayan serbest durum tablosu (Source alanı: Soul'un hasar kaynağı).
+	GetSoulState: (player: Player) -> { [string]: any },
 	-- En önce düşen takım arkadaşını owner'ın yanında diriltir. "NoneDead": düşen yok, "Solo": takım arkadaşı yok.
 	ReviveTeammate: (owner: Player, health: number, protection: number) -> "Revived" | "NoneDead" | "Solo",
 	-- Mobu XZ'de offset kadar iter (harita alanına kırpılır). Bosslar ve itilemez moblar etkilenmez.
 	PushMob: (mob: Mob, offset: Vector3) -> (),
 	-- Mobun hızını duration sn boyunca factor ile çarpar (0.6 = %40 yavaş). Bosslar ve itilemez moblar etkilenmez.
 	SlowMob: (mob: Mob, factor: number, duration: number) -> (),
+	-- Mob duration sn hareket edemez ve saldıramaz. Bosslar donmaz.
+	FreezeMob: (mob: Mob, duration: number) -> (),
+	-- Mob duration sn boyunca bütün oyunculardan bonus kadar fazla hasar alır (0.4 = %40). Bosslara da işler.
+	WeakenMob: (mob: Mob, bonus: number, duration: number) -> (),
+	-- Süreli hasar. Bosslara da işler.
+	BurnMob: (mob: Mob, spec: BurnSpec) -> (),
+	IsBurning: (mob: Mob, kind: string) -> boolean,
 	-- Sunucu tarafında simüle edilen mermi; istemciye sadece görsel gider.
 	SpawnProjectile: (spec: ProjectileSpec, source: DamageSource) -> (),
 	-- Sadece görsel efekt (alan hasarını göstermek için). Hasar vermez.

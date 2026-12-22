@@ -1,5 +1,5 @@
 --!strict
--- Crow Ninja (Epic). Pasifi, Q yeteneği ve ultisi henüz belirlenmedi (Ekin yazacak); statlar yer tutucu.
+-- Crow Ninja (Epic): öldürdükçe ve hasar yedikçe artan kaçınma, kara alev, dondurucu illüzyon (Ekin).
 local Types = require(script.Parent.Parent.Parent.Types)
 
 local config: Types.SoulConfig = {
@@ -9,12 +9,12 @@ local config: Types.SoulConfig = {
 	ModelName = "CrowNinja",
 	IconAssetId = "rbxassetid://0",
 	Rarity = "Epic",
-	Tiers = {
-		{ MoveSpeed = 0.05 },
-		{ MoveSpeed = 0.03, AttackSpeed = 0.05 },
-		{ CritChance = 0.05 },
-	},
-	ShardCostPerTier = { 0, 15, 40 },
+	Tiers = { {} },
+	ShardCostPerTier = { 0 },
+	-- MaxDodge genel kaçınma tavanını (StatRules.Caps.DodgeChance) sadece bu Soul için aşar.
+	Passive = { BaseDodge = 0.15, DodgePerKill = 0.005, DodgePerHurt = 0.02, MaxDodge = 0.5 },
+	Skill = { Cooldown = 16, Range = 40, Radius = 10, Duration = 6, DamagePerSecond = 20, SpreadRange = 12 },
+	Ultimate = { Cooldown = 70, Range = 35, Duration = 4, Weaken = 0.4, BossWeaken = 0.2 },
 }
 
 return config

@@ -135,7 +135,7 @@ end
 -- niteliği; sadece gösterim.
 local function publishRunGold(player: Player)
 	local multiplier = if endless then endlessMultiplier() else 1
-	local goldGain = math.max(SwarmService.Context.GetStats(player).GoldGain or 0, 0)
+	local goldGain = math.max(SwarmService.Context.GetStats(player).GoldGain or 0, -1)
 	player:SetAttribute(
 		"RunGold",
 		math.floor(ledger:Get(player, "Gold") * multiplier * difficulty.Gold * (1 + goldGain) + 0.5)
@@ -750,7 +750,7 @@ local function rollRewards(
 	local passBonus = tonumber(player:GetAttribute("PassGoldBonus")) or 0
 	-- GoldGain statı (pasif kart): run sonu altınına oran ekler.
 	-- Run bitince kart statları silinir; endRun bonusu StopRun'dan önce saklar.
-	local goldGain = math.max(goldGainAtEnd[player] or SwarmService.Context.GetStats(player).GoldGain or 0, 0)
+	local goldGain = math.max(goldGainAtEnd[player] or SwarmService.Context.GetStats(player).GoldGain or 0, -1)
 	goldGainAtEnd[player] = nil
 	local data = DataService:GetData(player)
 	local treeNodes: { string } = if data then data.TreeNodes else {}

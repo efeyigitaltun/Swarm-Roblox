@@ -43,6 +43,14 @@ local visuals: Types.VisualSettings = {
 		"LavaBurst", -- Lava Staff topunun patlaması (Radius = patlama alanı)
 		"LavaPool", -- Lava Staff yanan lav birikintisi (Radius = birikinti alanı)
 		"ArrowEcho", -- Echo Arrow yankı vuruşu (Position = hedef)
+		"BeastClaw", -- Desert Bandit pençesi (Position = vurulan mob)
+		"DomainSlash", -- Simple Domain User çemberi (Position = oyuncu, Radius = kesilen alan)
+		"SaltSplash", -- Greatest Psychic tuz serpmesi (Position = oyuncu, Radius = yavaşlayan alan)
+		"HolyWater", -- Goddess of Water iyileştirmesi (Position = oyuncu, Radius = iyileşen alan)
+		"DemonFire", -- Demon Girl ateşi, yanan düşmanın altında tekrar eder
+		"BloodHammer", -- Blood Fiend kan çekici (Position = inişi, Radius = vuruş alanı)
+		"BlackFlame", -- Crow Ninja kara alevi: yanan alan ve yanan düşman (tekrar eder)
+		"RedMoon", -- Crow Ninja illüzyonu (Position = oyuncu, Radius = donan alan)
 	},
 }
 

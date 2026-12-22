@@ -21,6 +21,8 @@ local PlayerAttack = require(ServerScriptService.Server.Core.PlayerAttack)
 local WeaponBase = require(ServerScriptService.Server.Core.WeaponBase)
 local BossRunner = require(ServerScriptService.Server.Swarm.BossRunner)
 local MobSlow = require(ServerScriptService.Server.Core.MobSlow)
+local MobStatus = require(ServerScriptService.Server.Core.MobStatus)
+local SoulRuntime = require(ServerScriptService.Server.Core.SoulRuntime)
 local MobPool = require(ServerScriptService.Server.Swarm.MobPool)
 local MobReplicator = require(ServerScriptService.Server.Net.MobReplicator)
 local ProjectileReplicator = require(ServerScriptService.Server.Net.ProjectileReplicator)
@@ -87,6 +89,19 @@ local shownCooldowns: { [SoulSlot]: { [Player]: number } } = { Skill = {}, Ultim
 local soulRequests: { [SoulSlot]: { [Player]: boolean } } = { Skill = {}, Ultimate = {} }
 local soulUsed: { [SoulSlot]: { [number]: boolean } } = { Skill = {}, Ultimate = {} } -- OncePerRun; UserId ile: çıkıp giren yeniden kullanamaz
 local soulPassiveElapsed = 0
+local buffHandler: SoulRuntime.BuffHandler? = nil -- süreli stat bonuslarını StatService uygular
+local soulRuntime = SoulRuntime.new(function(player: Player): (string?, number)
+	local provider = soulProvider
+	if provider then
+		return provider(player)
+	end
+	return nil, 1
+end, function(player, id, bonuses)
+	if buffHandler then
+		buffHandler(player, id, bonuses)
+	end
+end)
+local mobStatus = MobStatus.new()
 -- Emici kalkan (Soul yetenekleri): kalan miktar ve bittiği run anı. Oyuncunun "SoulShield" niteliği istemci için.
 local absorbShields: { [Player]: { Amount: number, Until: number } } = {}
 local reviveProvider: ReviveProvider? = nil
@@ -178,6 +193,7 @@ local waveSpeed = 1
 local accumulator = 0
 local random = Random.new()
 local killedCallbacks: { KilledCallback } = {}
+local notifySoulKill: (mob: Types.Mob, owner: Player) -> () -- ctx tanımlandıktan sonra atanır
 
 -- Her tick yeniden doldurulan, tekrar kullanılan tablolar (döngüde tablo yaratmamak için).
 local runPlayers: { Player } = {}
@@ -445,6 +461,9 @@ local function playCinematic(kind: "Intro" | "Death", boss: Types.Mob, onDone: (
 end
 
 local function killMob(mob: Types.Mob, source: Types.DamageSource)
+	if source.Owner then
+		notifySoulKill(mob, source.Owner)
+	end
 	for _, callback in killedCallbacks do
 		task.spawn(callback, mob, source)
 	end
@@ -494,7 +513,8 @@ local spawnSummon: (mobId: string, position: Vector3) -> boolean
 -- DamagePlayer'ın hasar yansıtması ctx.DealDamage'i kullanır (ctx tanımlandıktan sonra atanır).
 local reflectDamage: (mob: Types.Mob, baseDamage: number, source: Types.DamageSource) -> number
 
-local ctx: Types.Context = {
+local ctx: Types.Context
+ctx = {
 	-- Silahlar önce menzildeki bossu hedefler (Ekin), boss yoksa en yakın mob.
 	FindNearestMob = function(position, range)
 		local best: Types.Mob? = nil
@@ -523,6 +543,7 @@ local ctx: Types.Context = {
 		if owner then
 			local crit = false
 			if not raw then
+				damage *= soulRuntime:DamageDealt(owner, mob, source, ctx) * MobStatus.DamageTaken(mob, runTime)
 				damage, crit = PlayerAttack.Roll(damage, getStats(owner), mob.TypeId, random)
 			end
 			DamageReplicator.OnHit(owner, mob, damage, crit)
@@ -552,6 +573,17 @@ local ctx: Types.Context = {
 		absorbShields[player] = { Amount = amount, Until = runTime + duration }
 		player:SetAttribute("SoulShield", amount)
 	end,
+	BuffPlayer = function(player, id, bonuses, duration)
+		soulRuntime:Buff(player, id, bonuses, duration, runTime)
+	end,
+	GetHealthRatio = function(player)
+		local character = player.Character
+		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+		return if humanoid and humanoid.MaxHealth > 0 then humanoid.Health / humanoid.MaxHealth else 0
+	end,
+	GetSoulState = function(player)
+		return soulRuntime:State(player)
+	end,
 	ReviveTeammate = function(owner, health, protection)
 		return if reviveProvider then reviveProvider(owner, health, protection) else "NoneDead"
 	end,
@@ -567,7 +599,11 @@ local ctx: Types.Context = {
 		end
 		local stats = getStats(player)
 		-- Kaçınma: gelen hasar tamamen boşa çıkar.
-		if random:NextNumber() < (stats.DodgeChance or 0) then
+		if random:NextNumber() < soulRuntime:DodgeChance(player, stats.DodgeChance or 0, ctx) then
+			soulRuntime:OnDodge(player, ctx)
+			return
+		end
+		if soulRuntime:BlocksHit(player, source, ctx) then
 			return
 		end
 		-- Tavan Config.StatRules'ta (StatService kırpar).
@@ -575,7 +611,12 @@ local ctx: Types.Context = {
 		-- Mob kaynaklı hasar dakikaya göre artar (temas, mob mermisi, patlama); boss hasarı artmaz.
 		local timeScale = if Config.Mobs[source.SourceId] then timeDamageScale() else 1
 		local difficulty = if BOSSES[source.SourceId] then difficultyBossDamage else difficultyDamage
-		local taken = baseDamage * difficulty * endlessDamage * timeScale * (1 - reduction)
+		local taken = baseDamage
+			* difficulty
+			* endlessDamage
+			* timeScale
+			* (1 - reduction)
+			* soulRuntime:DamageTaken(player, source, ctx)
 		local absorb = absorbShields[player]
 		if absorb and runTime < absorb.Until then
 			local absorbed = math.min(absorb.Amount, taken)
@@ -590,7 +631,14 @@ local ctx: Types.Context = {
 				return
 			end
 		end
-		humanoid:TakeDamage(taken)
+		local protection = if taken >= humanoid.Health then soulRuntime:SurvivesLethal(player, ctx) else nil
+		if protection then
+			humanoid.Health = 1
+			shieldUntil[player] = math.max(shieldUntil[player] or 0, os.clock() + protection)
+		else
+			humanoid:TakeDamage(taken)
+		end
+		soulRuntime:OnHurt(player, source, ctx)
 		-- Hasar yansıtma: yakındaki düşmanlar alınan hasarın DamageReflect katını alır.
 		local reflect = stats.DamageReflect or 0
 		local position = playerPositions[player]
@@ -652,6 +700,22 @@ local ctx: Types.Context = {
 		end
 		MobSlow.Apply(mob, factor, duration, runTime)
 	end,
+	FreezeMob = function(mob, duration)
+		if mob.Alive and BOSSES[mob.TypeId] == nil then
+			MobStatus.Freeze(mob, duration, runTime)
+		end
+	end,
+	WeakenMob = function(mob, bonus, duration)
+		if mob.Alive then
+			MobStatus.Weaken(mob, bonus, duration, runTime)
+		end
+	end,
+	BurnMob = function(mob, spec)
+		if mob.Alive then
+			mobStatus:Burn(mob, spec, runTime)
+		end
+	end,
+	IsBurning = MobStatus.IsBurning,
 	SpawnEffect = function(spec)
 		local anchor = spec.Anchor
 		local anchorPosition = if anchor then playerPositions[anchor] else nil
@@ -719,6 +783,9 @@ local ctx: Types.Context = {
 	end,
 }
 reflectDamage = ctx.DealDamage
+notifySoulKill = function(mob, owner)
+	soulRuntime:OnKill(owner, mob, ctx)
+end
 
 -- Doğuş --------------------------------------------------------------------------------
 -- Ölçekleme için oyuncu sayısı: run sunucusundaki oyuncular (ölüler dahil, run'ı onlarla
@@ -1092,6 +1159,8 @@ local function tickSouls(dt: number)
 			clearAbsorb(player)
 		end
 	end
+	soulRuntime:StepBuffs(runTime)
+	mobStatus:Step(ctx)
 	local provider = soulProvider
 	if provider == nil then
 		return
@@ -1107,9 +1176,7 @@ local function tickSouls(dt: number)
 		local config = soulId and Config.Souls[soulId]
 		local definition = soulId and Content.Souls[soulId]
 		if soulId and config and definition then
-			if passiveStep > 0 and config.Passive and definition.Passive then
-				definition.Passive(player, config.Passive, tier, ctx, passiveStep)
-			end
+			soulRuntime:Tick(player, tier, ctx, dt, passiveStep)
 			if config.Skill and definition.Skill then
 				tickSoulSlot(player, "Skill", soulId, config.Skill, definition.Skill, tier, dt)
 			end
@@ -1185,7 +1252,13 @@ local function tick(dt: number)
 		local mob = active[i]
 		local config = UNITS[mob.TypeId]
 		local bossConfig = BOSSES[mob.TypeId]
-		if bossConfig then
+		local frozen = MobStatus.IsFrozen(mob, runTime)
+		if frozen then
+			-- Donan mob hareket etmez, saldırmaz; yanan fitili (Bloated Spider) de durur.
+			if mob.State.ExplodeAt then
+				mob.State.ExplodeAt += dt
+			end
+		elseif bossConfig then
 			BossRunner.Tick(mob, bossConfig, Content.Bosses[mob.TypeId], ctx, dt, chase)
 		else
 			local behavior = Content.Mobs[mob.TypeId]
@@ -1209,9 +1282,14 @@ local function tick(dt: number)
 				distance <= config.HitboxRadius + SETTINGS.ContactRange
 				and runTime >= mob.NextContactTime
 				and not mob.State.Airborne -- zıplayan boss havadayken değmez
+				and not frozen
 			then
 				mob.NextContactTime = runTime + SETTINGS.ContactDamageInterval
-				ctx.DamagePlayer(target, config.ContactDamage, { Owner = nil, SourceId = mob.TypeId })
+				ctx.DamagePlayer(
+					target,
+					config.ContactDamage,
+					{ Owner = nil, SourceId = mob.TypeId, Mob = mob, MobUid = mob.Uid }
+				)
 			end
 		end
 		-- Davranış veya hasar mobu öldürmüş olabilir; dizi kaydı, geri sayım güvenli.
@@ -1320,6 +1398,7 @@ function SwarmService.StopRun(self: typeof(SwarmService))
 		table.clear(soulUsed[slot])
 	end
 	table.clear(absorbShields)
+	mobStatus:Clear()
 	soulPassiveElapsed = 0
 	for _, player in Players:GetPlayers() do
 		player:SetAttribute("RunWeapons", nil)
@@ -1327,7 +1406,9 @@ function SwarmService.StopRun(self: typeof(SwarmService))
 		player:SetAttribute("SoulSkillCooldown", nil)
 		player:SetAttribute("SoulUltimateCooldown", nil)
 		player:SetAttribute("SoulShield", nil)
+		soulRuntime:Reset(player)
 	end
+	table.clear(soulRuntime.States) -- run'dan çıkmış oyuncularınki de
 	orbs:Clear()
 	orbs:Flush()
 	MobReplicator.OnClear()
@@ -1572,6 +1653,10 @@ function SwarmService.SetSoulProvider(_self: typeof(SwarmService), provider: Sou
 end
 
 -- Takım arkadaşını dirilten fonksiyon (MatchService kurar; Soul ultisi kullanır). Tick içinde çağrılır: beklememeli.
+function SwarmService.SetBuffHandler(_self: typeof(SwarmService), handler: SoulRuntime.BuffHandler)
+	buffHandler = handler
+end
+
 function SwarmService.SetReviveProvider(_self: typeof(SwarmService), provider: ReviveProvider)
 	reviveProvider = provider
 end
@@ -1675,6 +1760,7 @@ function SwarmService:Start()
 		end
 		absorbShields[player] = nil
 		soulSources[player] = nil
+		soulRuntime.Buffs[player] = nil
 		groundY[player] = nil
 		task.defer(refreshGroundFilter)
 	end)

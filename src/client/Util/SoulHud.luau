@@ -2,7 +2,8 @@
 -- Soul yetenekleri: Q (Skill) ve R (Ultimate) tuşları, HUD düğmeleri ve kalkanın görünümü.
 -- Sunucuya sadece "hangi yetenek" gider; bekleme, kullanım hakkı ve etki sunucuda.
 -- Okunan oyuncu nitelikleri (SwarmService yazar): SoulAbility (Soul ID'si), SoulSkillCooldown ve
--- SoulUltimateCooldown (kalan sn; 0 hazır, -1 bu run'da kullanıldı), SoulShield (kalan kalkan; herkeste görünür).
+-- SoulUltimateCooldown (kalan sn; 0 hazır, -1 bu run'da kullanıldı), SoulShield (kalan kalkan; herkeste görünür),
+-- SoulGuard (true: gelen ilk darbeyi engelleyen küre hazır; Core/SoulRuntime yazar, herkeste görünür).
 -- HudGui > SoulAbilitiesFrame > SkillButton, UltiButton. Bekleme yazısı ve perdesi UltiButton'da yoksa
 -- SkillButton'dan kopyalanır.
 local Players = game:GetService("Players")
@@ -22,6 +23,7 @@ local SLOT_OF_KEY: { [Enum.KeyCode]: Slot } = {
 	[Enum.KeyCode.R] = "Ultimate",
 }
 local SHIELD_COLOR = Color3.fromRGB(255, 200, 90)
+local GUARD_COLOR = Color3.fromRGB(190, 120, 60) -- gelen ilk darbeyi engelleyen küre
 
 local SoulHud = {}
 
@@ -76,12 +78,13 @@ function SoulHud.BindButton(button: GuiObject, slot: Slot, skillButton: Instance
 	update()
 end
 
--- Kalkanı olan oyuncunun (takım arkadaşları dahil) çevresi parlar.
+-- Kalkanı ya da darbe engelleyen küresi olan oyuncunun (takım arkadaşları dahil) çevresi parlar.
 local function watchShield(player: Player)
 	local highlight: Highlight? = nil
 	local function update()
 		local character = player.Character
-		local active = (tonumber(player:GetAttribute("SoulShield")) or 0) > 0 and character ~= nil
+		local shield = (tonumber(player:GetAttribute("SoulShield")) or 0) > 0
+		local active = (shield or player:GetAttribute("SoulGuard") == true) and character ~= nil
 		if not active then
 			if highlight then
 				highlight:Destroy()
@@ -95,15 +98,17 @@ local function watchShield(player: Player)
 			end
 			local created = Instance.new("Highlight")
 			created.Name = "SoulShield"
-			created.FillColor = SHIELD_COLOR
 			created.FillTransparency = 0.65
-			created.OutlineColor = SHIELD_COLOR
 			created.DepthMode = Enum.HighlightDepthMode.Occluded
 			created.Parent = character
 			highlight = created
 		end
+		local color = if shield then SHIELD_COLOR else GUARD_COLOR
+		highlight.FillColor = color
+		highlight.OutlineColor = color
 	end
 	player:GetAttributeChangedSignal("SoulShield"):Connect(update)
+	player:GetAttributeChangedSignal("SoulGuard"):Connect(update)
 	player.CharacterAdded:Connect(update)
 	update()
 end

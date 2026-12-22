@@ -115,10 +115,42 @@ Slot.Feet,Feet,,,Ayaklar
 Slot.Hands,Hands,,,Eller
 Slot.Head,Head,,,Kafa
 Slot.Ring,Ring,,,Yüzük
-Soul.CrowNinja.Desc,Fast and precise.,,,Hızlı ve isabetli.
+Soul.BloodFiend.Desc,"Passive: every 35 kills, a blood hammer strikes a 10 stud area for 30 damage and restores 3 health.",,,"Pasif: her 35 öldürmede kandan bir çekiç iner, 10 stud alanda 30 hasar verir ve sana 3 can kazandırır."
+Soul.BloodFiend.Name,Blood Fiend,,,Kan İblisi
+Soul.BronzeMagicKnight.Desc,Passive: a bronze sphere fully blocks the next hit. It re-forms after 30 seconds.,,,Pasif: bronz bir küre gelen ilk darbeyi tamamen engeller. 30 saniye sonra yeniden oluşur.
+Soul.BronzeMagicKnight.Name,Bronze Magic Knight,,,Bronz Büyü Şövalyesi
+Soul.CClassHero.Desc,"Passive: once per run, a hit that would defeat you leaves you at 1 health and you take no damage for 2 seconds.",,,"Pasif: run başına bir kez, seni düşürecek darbede 1 canla ayakta kalır ve 2 saniye hasar almazsın."
+Soul.CClassHero.Name,C-Class Hero,,,C Sınıfı Kahraman
+Soul.CrowNinja.Desc,"Passive: 15% dodge chance that grows with every kill and every hit you take, up to 50%, and resets when you dodge. Q: black flames burn the most crowded spot and spread from fallen enemies. Ultimate: freezes nearby enemies for 4 seconds and makes them take more damage.",,,"Pasif: %15 kaçınma; her öldürmede ve yediğin her darbede artar, en fazla %50 olur, kaçınınca başa döner. Q: en kalabalık noktayı kara alevle yakar, ölen düşmanın alevi yanındakine sıçrar. Ulti: yakındaki düşmanları 4 saniye dondurur ve daha fazla hasar almalarını sağlar."
 Soul.CrowNinja.Name,Crow Ninja,,,Karga Ninja
+Soul.DemonGirl.Desc,Passive: enemies that hit you burn for 3 seconds (8 damage per second). Regenerate 0.5 health per second.,,,"Pasif: sana vuran düşman 3 saniye yanar (saniyede 8 hasar). Saniyede 0,5 can yenilersin."
+Soul.DemonGirl.Name,Demon Girl,,,İblis Kız
+Soul.DesertBandit.Desc,"Passive: every 6 seconds, claw the nearest enemy 5 times for 8 damage each.",,,"Pasif: 6 saniyede bir en yakın düşmana 5 hızlı pençe atarsın, her biri 8 hasar verir."
+Soul.DesertBandit.Name,Desert Bandit,,,Çöl Haydudu
+Soul.FangOverFang.Desc,Passive: deal 8% more damage to enemies below 30% health and gain 30% pickup range.,,,"Pasif: canı %30'un altındaki düşmanlara %8 fazla hasar verirsin, toplama menzilin %30 artar."
+Soul.FangOverFang.Name,Fang Over Fang,,,Diş Üstüne Diş
+Soul.GoblinWarrior.Desc,Passive: 5% dodge chance and 8% move speed.,,,Pasif: %5 kaçınma ve %8 hareket hızı.
+Soul.GoblinWarrior.Name,Goblin Warrior,,,Goblin Savaşçı
+Soul.GoddessOfWater.Desc,"Passive: every 20 seconds, restore 8 health to you and teammates within 30 studs. You earn 10% less gold.",,,Pasif: 20 saniyede bir sana ve 30 stud içindeki takım arkadaşlarına 8 can verir. %10 daha az altın kazanırsın.
+Soul.GoddessOfWater.Name,Goddess of Water,,,Su Tanrıçası
+Soul.GreatestPsychic.Desc,"Passive: every 12 seconds, slow enemies within 12 studs by 40% for 2 seconds.",,,Pasif: 12 saniyede bir 12 stud içindeki düşmanları 2 saniye %40 yavaşlatırsın.
+Soul.GreatestPsychic.Name,Greatest Psychic,,,En Büyük Medyum
+Soul.MightyBro.Desc,Passive: you and teammates within 40 studs deal 6% more damage.,,,Pasif: sen ve 40 stud içindeki takım arkadaşların %6 fazla hasar verir.
+Soul.MightyBro.Name,The Mighty Bro,,,Kudretli Abi
+Soul.NervousHunter.Desc,"Passive: while below 50% health, gain 12% dodge chance and 10% move speed.",,,Pasif: canın %50'nin altındayken %12 kaçınma ve %10 hareket hızı kazanırsın.
+Soul.NervousHunter.Name,Nervous Hunter,,,Gergin Avcı
 Soul.PanHime.Desc,"Passive: you and nearby teammates slowly regain health. Q: shields the whole team. Ultimate: once per run, revives a fallen teammate (solo: revives you when you fall).",,,Pasif: sen ve yakındaki takım arkadaşların yavaşça can yeniler. Q: bütün takıma kalkan verir. Ulti: run başına bir kez düşen bir takım arkadaşını diriltir (tek başınaysan düşünce seni diriltir).
 Soul.PanHime.Name,Pan Hime,,,Pan Hime
+Soul.SimpleDomainUser.Desc,"Passive: every 7 seconds, automatically slash enemies within 8 studs for 15 damage.",,,"Pasif: 7 saniyede bir 8 stud içindeki düşmanları kendiliğinden keser, 15 hasar verirsin."
+Soul.SimpleDomainUser.Name,Simple Domain User,,,Basit Alan Kullanıcısı
+Soul.SniperKing.Desc,Passive: deal 15% more damage to enemies more than 25 studs away.,,,Pasif: 25 stud'dan uzaktaki düşmanlara %15 fazla hasar verirsin.
+Soul.SniperKing.Name,Sniper King,,,Keskin Nişancı Kral
+Soul.StarClown.Desc,Passive: 10% dodge chance.,,,Pasif: %10 kaçınma.
+Soul.StarClown.Name,The Star Clown,,,Yıldız Palyaço
+Soul.TestSubject007.Desc,Passive: take 10% less damage from bosses and gain 5% dodge chance.,,,Pasif: bosslardan %10 az hasar alırsın ve %5 kaçınma kazanırsın.
+Soul.TestSubject007.Name,Test Subject 007,,,Denek 007
+Soul.WeaponMaster.Desc,"Passive: Shuriken, Katana and Kunai, including their evolutions, deal 10% more damage.",,,"Pasif: Shuriken, Katana ve Kunai, evrimleri dahil, %10 fazla hasar verir."
+Soul.WeaponMaster.Name,Weapon Master,,,Silah Ustası
 Stat.Area,Area,,,Alan
 Stat.AttackSpeed,Attack speed,,,Saldırı hızı
 Stat.BossDamage,Boss Damage,,,Boss Hasarı
