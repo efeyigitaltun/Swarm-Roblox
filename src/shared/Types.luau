@@ -557,6 +557,7 @@ export type SkyLighting = {
 	Ambient: Color3,
 	OutdoorAmbient: Color3,
 	ColorShift_Top: Color3,
+	GeographicLatitude: number, -- güneşin yatıklığı (gölgelerin yönü)
 }
 
 export type SkyAtmosphere = {
@@ -568,14 +569,23 @@ export type SkyAtmosphere = {
 	Offset: number,
 }
 
+-- Ekran efektleri: Lighting'deki ColorCorrection (EndlessKeepGrade), Bloom ve SunRays.
+export type SkyEffects = {
+	Grade: { Brightness: number, Contrast: number, Saturation: number, TintColor: Color3 },
+	Bloom: { Intensity: number, Size: number, Threshold: number },
+	SunRays: { Intensity: number, Spread: number },
+}
+
 export type SkyProfile = {
 	Sky: SkyBox,
 	Lighting: SkyLighting,
 	Atmosphere: SkyAtmosphere,
+	Effects: SkyEffects,
 }
 
 export type SkySettings = {
 	Lobby: SkyProfile, -- lobide ve gökyüzü verilmemiş run haritalarında
+	LobbyNight: SkyProfile, -- Studio'da lobinin gecesini denemek için (Workspace "SwarmLobbyNight")
 	Maps: { [string]: SkyProfile }, -- Config/Maps Id -> o haritanın run'ındaki gökyüzü
 }
 

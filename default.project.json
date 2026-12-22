@@ -40,34 +40,34 @@
 		"Lighting": {
 			"$className": "Lighting",
 			"$properties": {
-				"ClockTime": 14,
-				"Brightness": 0.4,
+				"ClockTime": 14.5,
+				"Brightness": 2,
 				"Ambient": [
-					0.40784313725490196,
-					0.32941176470588235,
-					0.3058823529411765
+					0.4392156862745098,
+					0.43137254901960786,
+					0.47843137254901963
 				],
 				"OutdoorAmbient": [
-					0.6274509803921569,
-					0.5019607843137255,
-					0.4392156862745098
+					0.5725490196078431,
+					0.5725490196078431,
+					0.6352941176470588
 				],
 				"ColorShift_Top": [
-					0.9411764705882353,
-					0.5098039215686274,
-					0.35294117647058826
+					0.10980392156862745,
+					0.0784313725490196,
+					0.03137254901960784
 				],
 				"ColorShift_Bottom": [
 					0,
 					0,
 					0
 				],
-				"ExposureCompensation": 1.5,
+				"ExposureCompensation": 0,
 				"EnvironmentDiffuseScale": 0.3,
 				"EnvironmentSpecularScale": 0.3,
 				"GlobalShadows": true,
 				"ShadowSoftness": 0.4,
-				"GeographicLatitude": 0,
+				"GeographicLatitude": 41.7,
 				"FogColor": [
 					0.7529411764705882,
 					0.7529411764705882,
@@ -79,54 +79,54 @@
 			"Sky": {
 				"$className": "Sky",
 				"$properties": {
-					"SkyboxFt": "rbxassetid://77714173722504",
-					"SkyboxBk": "rbxassetid://137036711561903",
-					"SkyboxLf": "rbxassetid://110484877325577",
-					"SkyboxRt": "rbxassetid://111632483530469",
-					"SkyboxUp": "rbxassetid://111722738669913",
-					"SkyboxDn": "rbxassetid://99248380515116",
-					"SunTextureId": "rbxassetid://6196665106",
-					"MoonTextureId": "",
-					"CelestialBodiesShown": false,
-					"StarCount": 0,
-					"SunAngularSize": 11,
-					"MoonAngularSize": 11
+					"SkyboxFt": "rbxasset://textures/sky/sky512_ft.tex",
+					"SkyboxBk": "rbxasset://textures/sky/sky512_bk.tex",
+					"SkyboxLf": "rbxasset://textures/sky/sky512_lf.tex",
+					"SkyboxRt": "rbxasset://textures/sky/sky512_rt.tex",
+					"SkyboxUp": "rbxasset://textures/sky/sky512_up.tex",
+					"SkyboxDn": "rbxasset://textures/sky/sky512_dn.tex",
+					"SunTextureId": "rbxasset://sky/sun.jpg",
+					"MoonTextureId": "rbxassetid://87006312787683",
+					"CelestialBodiesShown": true,
+					"StarCount": 3000,
+					"SunAngularSize": 21,
+					"MoonAngularSize": 26
 				}
 			},
 			"SunRays": {
 				"$className": "SunRaysEffect",
 				"$properties": {
 					"Enabled": true,
-					"Intensity": 0.04,
-					"Spread": 0.1
+					"Intensity": 0.05,
+					"Spread": 0.4
 				}
 			},
 			"Atmosphere": {
 				"$className": "Atmosphere",
 				"$properties": {
 					"Color": [
-						0.7450980392156863,
-						0.33725490196078434,
-						0.20392156862745098
+						0.803921568627451,
+						0.8705882352941177,
+						0.9607843137254902
 					],
 					"Decay": [
-						0.3607843137254902,
-						0.13333333333333333,
-						0.11764705882352941
+						0.5490196078431373,
+						0.6666666666666666,
+						0.8431372549019608
 					],
-					"Density": 0.1,
-					"Glare": 0,
-					"Haze": 0,
-					"Offset": 0
+					"Density": 0.27,
+					"Glare": 0.05,
+					"Haze": 0.9,
+					"Offset": 0.1
 				}
 			},
 			"Bloom": {
 				"$className": "BloomEffect",
 				"$properties": {
 					"Enabled": true,
-					"Intensity": 0.8,
-					"Size": 28,
-					"Threshold": 0.95
+					"Intensity": 0.35,
+					"Size": 24,
+					"Threshold": 1.1
 				}
 			},
 			"DepthOfField": {
@@ -143,14 +143,24 @@
 				"$className": "ColorCorrectionEffect",
 				"$properties": {
 					"Enabled": true,
-					"Brightness": -0.02,
-					"Contrast": 0.15,
+					"Brightness": 0,
+					"Contrast": 0.06,
 					"Saturation": 0.08,
 					"TintColor": [
 						1,
-						0.9254901960784314,
-						0.8627450980392157
+						0.984313725490196,
+						0.9647058823529412
 					]
+				}
+			}
+		},
+		"Workspace": {
+			"$className": "Workspace",
+			"Terrain": {
+				"$className": "Terrain",
+				"$properties": {
+					"Decoration": true,
+					"GrassLength": 0.24
 				}
 			}
 		}
