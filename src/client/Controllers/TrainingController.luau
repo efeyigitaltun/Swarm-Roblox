@@ -63,7 +63,7 @@ local RARITY_COLORS: { [string]: Color3 } = {
 }
 local GOLD = Color3.fromRGB(255, 215, 90)
 local HEALTH_COLOR = Color3.fromRGB(212, 20, 60) -- run HUD'ındaki can barıyla aynı
-local SHIELD_COLOR = Color3.fromRGB(255, 200, 90) -- SoulHud'daki kalkan parlamasıyla aynı
+local SHIELD_COLOR = Color3.fromRGB(190, 130, 20) -- koyu altın: üstündeki beyaz yazı okunsun
 local PANEL_WIDTH = 640
 local HIT_COLOR = Color3.fromRGB(190, 60, 60) -- "kukla vuruyor" açıkken
 local PHONE_SIDE = 150 -- telefonda solda joystick, sağda zıplama tuşu: panel bu kadar içeride kalır (piksel)
@@ -284,7 +284,7 @@ local function placeholder(screen: ScreenGui)
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.5),
 		Size = UDim2.new(1, -12, 0, 20),
-		TextStrokeTransparency = 0.4,
+		TextStrokeTransparency = 0,
 		ZIndex = 2,
 	})
 	abilityPlaceholder("SkillButton", bar, 4)
