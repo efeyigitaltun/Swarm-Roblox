@@ -8,10 +8,10 @@ local Behaviors = require(ServerScriptService.Server.Core.Behaviors)
 local Types = require(ReplicatedStorage.Shared.Types)
 
 local PLAYER_RADIUS = 1.5
-local CRESCENT_VISUAL = "Crescent"
+local BARRAGE_VISUAL = "CrescentBarrage"
 local BARRAGE_HIT_RADIUS = 2
--- Kişi 3: Assets/Projectiles/CrescentGreatSlash (~24 stud) ve CrescentSlash (~12 stud). Yoksa istemci Crescent
--- modelini büyütüp kullanır (ProjectileRenderer).
+-- Kişi 3: Assets/Projectiles/CrescentGreatSlash (~38 stud), CrescentSlash (~19 stud) ve CrescentBarrage
+-- (~12 stud). Yoksa istemci Crescent modelini büyütüp kullanır (ProjectileRenderer).
 local GREAT_SLASH_VISUAL = "CrescentGreatSlash"
 local SLASH_VISUAL = "CrescentSlash"
 
@@ -112,7 +112,7 @@ return Behaviors.boss({
 				Range = attack.ProjectileRange or attack.Range,
 				Damage = attack.Damage,
 				HitRadius = (attack.Width or 10) / 2,
-				VisualId = SLASH_VISUAL, -- 15 stud'luk hilal (genişlik 17.5)
+				VisualId = SLASH_VISUAL, -- 19 stud'luk hilal (genişlik 22)
 			}, source)
 		end,
 		-- Tek büyük kesik: kilitli yöne, Width genişliğinde.
@@ -207,7 +207,7 @@ return Behaviors.boss({
 					Range = attack.ProjectileRange or attack.Range,
 					Damage = attack.Damage,
 					HitRadius = attack.ProjectileRadius or BARRAGE_HIT_RADIUS,
-					VisualId = CRESCENT_VISUAL,
+					VisualId = BARRAGE_VISUAL,
 					HitGroup = group,
 				}, source)
 			end
