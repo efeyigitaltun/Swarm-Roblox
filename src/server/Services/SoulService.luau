@@ -5,6 +5,7 @@
 --   * Kuşanmak slota koyar (slot doluysa önce biri çıkarılmalı). Slot sayısı profilde
 --     UnlockedSlots.Soul + pasif ağaç (Progression/PassiveTree.Slots; 1, ağaçla 3, Game Pass / Robux ile 5).
 --   * Değişiklik sadece lobide: run sunucusunda istekler yok sayılır, run boyunca Soul değişmez.
+--   * Run'da Q ve ulti SoulCast ile istenir; beklemeyi ve kullanım hakkını SwarmService tutar.
 --   * Güçlendirme: Tier N+1 için o Soul'un nadirliğinden ShardCostPerTier[N+1] parça harcanır.
 -- İstemci sadece istek gönderir: (eylem, Soul ID). Durum SoulState ile döner.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -161,6 +162,11 @@ function SoulService:Init()
 end
 
 function SoulService:Start()
+	SecurityService:Guard(Remotes.SoulCast, "SoulCast", function(player, slot: unknown)
+		if slot == "Skill" or slot == "Ultimate" then
+			SwarmService:RequestSoulCast(player, slot)
+		end
+	end)
 	SecurityService:Guard(Remotes.SoulRequest, "SoulRequest", onRequest)
 	DataService:OnLoaded(function(player)
 		SoulService:Publish(player)

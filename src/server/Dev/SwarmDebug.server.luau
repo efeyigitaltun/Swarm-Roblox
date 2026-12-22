@@ -300,7 +300,14 @@ command.OnInvoke = function(action: string, amount: number?, extra: any?): any
 		local text = if type(extra) == "string" then extra else ""
 		local noPity = string.find(text, "nopity") ~= nil
 		if string.find(text, "full") then
-			pool = { Common = { "c" }, Rare = { "r" }, Epic = { "e" }, Legendary = { "l" }, Mythic = { "m" } }
+			pool = {
+				Common = { "c" },
+				Uncommon = { "u" },
+				Rare = { "r" },
+				Epic = { "e" },
+				Legendary = { "l" },
+				Mythic = { "m" },
+			}
 		end
 		local bannerId = Config.Gacha.DefaultBanner
 		local pity: Gacha.PityState = {}

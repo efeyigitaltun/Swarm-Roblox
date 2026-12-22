@@ -61,13 +61,20 @@ for id, config in Config.Bosses do
 	end
 end
 
--- Ability'si olan Soul'un davranışı olmalı; olmayanın olmamalı.
+-- Soul'un Config'teki pasifi, Q'su ve ultisi ile davranış modülündeki fonksiyonlar birebir eşleşmeli.
 for id, config in Config.Souls do
-	if config.Ability and souls[id] == nil then
-		fail(id, "Ability var ama src/server/Souls altında davranışı yok")
+	local definition = souls[id]
+	local used = false
+	for _, part in { "Passive", "Skill", "Ultimate" } do
+		local inConfig = (config :: any)[part] ~= nil
+		local inBehavior = definition ~= nil and (definition :: any)[part] ~= nil
+		used = used or inConfig
+		if inConfig ~= inBehavior then
+			fail(id, `{part} Config'te ve src/server/Souls altındaki davranışta birlikte olmalı`)
+		end
 	end
-	if config.Ability == nil and souls[id] then
-		fail(id, "davranış modülü var ama Config'te Ability yok")
+	if definition and not used then
+		fail(id, "davranış modülü var ama Config'te Passive, Skill ya da Ultimate yok")
 	end
 end
 

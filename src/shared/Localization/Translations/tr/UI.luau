@@ -51,6 +51,8 @@ return {
 	["UI.Gacha.ResultDuplicate"] = "{0} ({1}) +{2} parça",
 	["UI.Gacha.Restricted"] = "Bölgendeki kurallar nedeniyle biletli çağırma kapalı.",
 	["UI.Notice.NotEnoughShards"] = "Yeterli {0} parçası yok ({1} gerekli)",
+	["UI.Notice.NoFallenTeammate"] = "Düşen takım arkadaşın yok",
+	["UI.Notice.HealthFull"] = "Canın zaten dolu",
 	["UI.Notice.SoulSlotsFull"] = "Soul yuvaların dolu: önce birini çıkar",
 	["UI.Soul.Open"] = "Soul'lar",
 	["UI.Soul.Title"] = "Soul'lar",

@@ -13,7 +13,9 @@ local RunService = game:GetService("RunService")
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local Types = require(ReplicatedStorage.Shared.Types)
+local Behaviors = require(ServerScriptService.Server.Core.Behaviors)
 local Content = require(ServerScriptService.Server.Core.Content)
 local WeaponBase = require(ServerScriptService.Server.Core.WeaponBase)
 local BossRunner = require(ServerScriptService.Server.Swarm.BossRunner)
@@ -43,6 +45,7 @@ export type StatsProvider = (player: Player) -> Types.Stats
 export type WeaponProvider = (player: Player) -> string?
 -- Kuşanılan Soul ve Tier'ı (yoksa nil). Sıcak döngüde çağrılır: sadece tablo okumalı.
 export type SoulProvider = (player: Player) -> (string?, number)
+export type ReviveProvider = (owner: Player, health: number, protection: number) -> "Revived" | "NoneDead" | "Solo"
 
 export type Perf = {
 	ActiveMobs: number,
@@ -74,8 +77,18 @@ local runCallbacks: { RunCallback } = {}
 local statsProvider: StatsProvider? = nil
 local startingWeaponProvider: WeaponProvider? = nil
 local soulProvider: SoulProvider? = nil
-local soulCooldowns: { [Player]: number } = {} -- yeteneğin bir sonraki çalışmasına kalan süre
-local shownCooldowns: { [Player]: number } = {} -- istemciye yazılan son tam saniye (HUD)
+-- Soul yetenekleri: Q ("Skill") ve ulti ("Ultimate"). Tuş isteği kuyruğa girer, tick'te çalışır.
+type SoulSlot = "Skill" | "Ultimate"
+local SOUL_SLOTS: { SoulSlot } = { "Skill", "Ultimate" }
+local SOUL_PASSIVE_STEP = 0.5 -- sn; pasif bu aralıkla çalışır
+local soulCooldowns: { [SoulSlot]: { [Player]: number } } = { Skill = {}, Ultimate = {} } -- hazır olmasına kalan süre
+local shownCooldowns: { [SoulSlot]: { [Player]: number } } = { Skill = {}, Ultimate = {} } -- istemciye yazılan tam saniye
+local soulRequests: { [SoulSlot]: { [Player]: boolean } } = { Skill = {}, Ultimate = {} }
+local soulUsed: { [SoulSlot]: { [number]: boolean } } = { Skill = {}, Ultimate = {} } -- OncePerRun; UserId ile: çıkıp giren yeniden kullanamaz
+local soulPassiveElapsed = 0
+-- Emici kalkan (Soul yetenekleri): kalan miktar ve bittiği run anı. Oyuncunun "SoulShield" niteliği istemci için.
+local absorbShields: { [Player]: { Amount: number, Until: number } } = {}
+local reviveProvider: ReviveProvider? = nil
 local shownRunTime = -1 -- istemciye yazılan son run saniyesi (HUD)
 local soulSources: { [Player]: Types.DamageSource } = {}
 local soulActivations = 0 -- test/ölçüm için toplam yetenek çalışması
@@ -125,6 +138,11 @@ local function healPlayer(player: Player, amount: number): number
 		humanoid.Health += healed
 	end
 	return math.max(healed, 0)
+end
+
+local function clearAbsorb(player: Player)
+	absorbShields[player] = nil
+	player:SetAttribute("SoulShield", nil)
 end
 
 local function lifeSteal(windows: HealWindows, player: Player, amount: number, perSecond: number?)
@@ -534,6 +552,16 @@ local ctx: Types.Context = {
 	HealPlayer = function(player, amount)
 		return healPlayer(player, amount)
 	end,
+	ShieldPlayer = function(player, amount, duration)
+		local current = absorbShields[player]
+		local left = if current and runTime < current.Until then current.Amount else 0
+		amount = math.max(amount, left)
+		absorbShields[player] = { Amount = amount, Until = runTime + duration }
+		player:SetAttribute("SoulShield", amount)
+	end,
+	ReviveTeammate = function(owner, health, protection)
+		return if reviveProvider then reviveProvider(owner, health, protection) else "NoneDead"
+	end,
 	DamagePlayer = function(player, baseDamage, source)
 		local character = player.Character
 		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
@@ -555,6 +583,20 @@ local ctx: Types.Context = {
 		local timeScale = if Config.Mobs[source.SourceId] then timeDamageScale() else 1
 		local difficulty = if BOSSES[source.SourceId] then difficultyBossDamage else difficultyDamage
 		local taken = baseDamage * difficulty * endlessDamage * timeScale * (1 - reduction)
+		local absorb = absorbShields[player]
+		if absorb and runTime < absorb.Until then
+			local absorbed = math.min(absorb.Amount, taken)
+			absorb.Amount -= absorbed
+			taken -= absorbed
+			if absorb.Amount <= 0 then
+				clearAbsorb(player)
+			else
+				player:SetAttribute("SoulShield", absorb.Amount)
+			end
+			if taken <= 0 then
+				return
+			end
+		end
 		humanoid:TakeDamage(taken)
 		-- Hasar yansıtma: yakındaki düşmanlar alınan hasarın DamageReflect katını alır.
 		local reflect = stats.DamageReflect or 0
@@ -1017,40 +1059,79 @@ local function tickWeapons(dt: number)
 	end
 end
 
--- Kuşanılan Soul'un aktif yeteneği: Ability.Cooldown dolunca davranışı çağrılır (Config'te Ability yoksa
--- Soul sadece stat verir, StatService uygular).
+-- Q ya da ulti: beklemeyi ilerletir, istek varsa ve yetenek hazırsa çalıştırır, HUD niteliğini yazar.
+-- HUD: kalan tam saniye; 0 = hazır, -1 = bu run'da kullanıldı.
+local function tickSoulSlot(
+	player: Player,
+	slot: SoulSlot,
+	soulId: string,
+	ability: Types.SoulAbility,
+	activate: Behaviors.SoulAbilityFn,
+	tier: number,
+	dt: number
+)
+	local used = soulUsed[slot]
+	local remaining = math.max((soulCooldowns[slot][player] or 0) - dt, 0)
+	if soulRequests[slot][player] then
+		soulRequests[slot][player] = nil
+		if remaining <= 0 and not used[player.UserId] then
+			local source = soulSources[player]
+			if source == nil or source.SourceId ~= soulId then
+				source = { Owner = player, SourceId = soulId }
+				soulSources[player] = source
+			end
+			local done, notice = activate(player, ability, tier, ctx, source :: Types.DamageSource)
+			if done then
+				soulActivations += 1
+				if ability.OncePerRun then
+					used[player.UserId] = true
+				else
+					remaining = ability.Cooldown
+				end
+			elseif notice then
+				Remotes.Notice:FireClient(player, notice)
+			end
+		end
+	end
+	soulCooldowns[slot][player] = remaining
+	local shown = if used[player.UserId] then -1 else math.ceil(remaining)
+	if shownCooldowns[slot][player] ~= shown then
+		shownCooldowns[slot][player] = shown
+		player:SetAttribute("SoulAbility", soulId)
+		player:SetAttribute(`Soul{slot}Cooldown`, shown)
+	end
+end
+
+-- Kuşanılan Soul: pasif yarım saniyede bir, Q ve ulti oyuncu isteyince (stat bonuslarını StatService uygular).
 local function tickSouls(dt: number)
+	for player, absorb in absorbShields do
+		if runTime >= absorb.Until then
+			clearAbsorb(player)
+		end
+	end
 	local provider = soulProvider
 	if provider == nil then
 		return
 	end
+	soulPassiveElapsed += dt
+	local passiveStep = 0
+	if soulPassiveElapsed >= SOUL_PASSIVE_STEP then
+		passiveStep = soulPassiveElapsed
+		soulPassiveElapsed = 0
+	end
 	for _, player in runPlayers do
 		local soulId, tier = provider(player)
 		local config = soulId and Config.Souls[soulId]
-		local ability = config and config.Ability
 		local definition = soulId and Content.Souls[soulId]
-		if soulId and ability and definition then
-			local remaining = (soulCooldowns[player] or ability.Cooldown) - dt
-			if remaining <= 0 then
-				remaining = ability.Cooldown
-				local source = soulSources[player]
-				if source == nil or source.SourceId ~= soulId then
-					source = { Owner = player, SourceId = soulId }
-					soulSources[player] = source
-				end
-				definition.Activate(player, ability, tier, ctx, source :: Types.DamageSource)
-				soulActivations += 1
+		if soulId and config and definition then
+			if passiveStep > 0 and config.Passive and definition.Passive then
+				definition.Passive(player, config.Passive, tier, ctx, passiveStep)
 			end
-			soulCooldowns[player] = remaining
-			-- HUD: yetenek ve kalan süre (tam saniye değişince yazılır).
-			local shown = math.ceil(remaining)
-			if shownCooldowns[player] ~= shown then
-				if shownCooldowns[player] == nil then
-					player:SetAttribute("SoulAbility", soulId)
-					player:SetAttribute("SoulCooldownMax", ability.Cooldown)
-				end
-				shownCooldowns[player] = shown
-				player:SetAttribute("SoulCooldown", shown)
+			if config.Skill and definition.Skill then
+				tickSoulSlot(player, "Skill", soulId, config.Skill, definition.Skill, tier, dt)
+			end
+			if config.Ultimate and definition.Ultimate then
+				tickSoulSlot(player, "Ultimate", soulId, config.Ultimate, definition.Ultimate, tier, dt)
 			end
 		end
 	end
@@ -1249,12 +1330,20 @@ function SwarmService.StopRun(self: typeof(SwarmService))
 	enemyShots:Clear()
 	table.clear(packs)
 	table.clear(loadouts)
-	table.clear(soulCooldowns)
-	table.clear(shownCooldowns)
+	for _, slot in SOUL_SLOTS do
+		table.clear(soulCooldowns[slot])
+		table.clear(shownCooldowns[slot])
+		table.clear(soulRequests[slot])
+		table.clear(soulUsed[slot])
+	end
+	table.clear(absorbShields)
+	soulPassiveElapsed = 0
 	for _, player in Players:GetPlayers() do
 		player:SetAttribute("RunWeapons", nil)
 		player:SetAttribute("SoulAbility", nil)
-		player:SetAttribute("SoulCooldown", nil)
+		player:SetAttribute("SoulSkillCooldown", nil)
+		player:SetAttribute("SoulUltimateCooldown", nil)
+		player:SetAttribute("SoulShield", nil)
 	end
 	orbs:Clear()
 	orbs:Flush()
@@ -1482,6 +1571,7 @@ end
 function SwarmService.Revive(_self: typeof(SwarmService), player: Player)
 	outOfRun[player] = nil
 	player:SetAttribute("OutOfRun", nil)
+	clearAbsorb(player)
 end
 
 function SwarmService.OnRunChanged(_self: typeof(SwarmService), callback: RunCallback)
@@ -1496,6 +1586,18 @@ end
 -- Kuşanılan Soul'u veren fonksiyon (SoulService kurar). Yetenek run'da bununla çalışır.
 function SwarmService.SetSoulProvider(_self: typeof(SwarmService), provider: SoulProvider)
 	soulProvider = provider
+end
+
+-- Takım arkadaşını dirilten fonksiyon (MatchService kurar; Soul ultisi kullanır). Tick içinde çağrılır: beklememeli.
+function SwarmService.SetReviveProvider(_self: typeof(SwarmService), provider: ReviveProvider)
+	reviveProvider = provider
+end
+
+-- Oyuncunun Q / ulti isteği. Bir sonraki tick'te, yetenek hazırsa çalışır; duraklamada yok sayılır.
+function SwarmService.RequestSoulCast(self: typeof(SwarmService), player: Player, slot: "Skill" | "Ultimate")
+	if self.Running and not self.Paused and self:IsInRun(player) then
+		soulRequests[slot][player] = true
+	end
 end
 
 -- Test için: run başından beri Soul yeteneği kaç kez çalıştı.
@@ -1571,8 +1673,12 @@ function SwarmService:Start()
 		outOfRun[player] = nil
 		shieldUntil[player] = nil
 		loadouts[player] = nil
-		soulCooldowns[player] = nil
-		shownCooldowns[player] = nil
+		for _, slot in SOUL_SLOTS do
+			soulCooldowns[slot][player] = nil
+			shownCooldowns[slot][player] = nil
+			soulRequests[slot][player] = nil
+		end
+		absorbShields[player] = nil
 		soulSources[player] = nil
 		groundY[player] = nil
 		task.defer(refreshGroundFilter)

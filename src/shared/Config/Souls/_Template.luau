@@ -1,6 +1,7 @@
 --!strict
 -- ŞABLON: yeni Soul için kopyalayın, adını Soul'un ID'si yapın (soul_xxx.luau).
--- Ability verirseniz src/server/Souls/<aynı id>.luau zorunludur. Sadece stat veren Soul'da Ability = nil.
+-- Passive, Skill (Q; Rare ve üstü) ya da Ultimate (R; Epic ve üstü) verirseniz src/server/Souls/<aynı id>.luau
+-- zorunludur. Pasifi sadece stat olan Soul'da Tiers yeter.
 local Types = require(script.Parent.Parent.Parent.Types)
 
 local config: Types.SoulConfig = {
@@ -15,7 +16,9 @@ local config: Types.SoulConfig = {
 		{ Damage = 0.05, MoveSpeed = 0.05 },
 	},
 	ShardCostPerTier = { 0, 10 },
-	Ability = nil,
+	Passive = nil,
+	Skill = nil,
+	Ultimate = nil,
 }
 
 return config

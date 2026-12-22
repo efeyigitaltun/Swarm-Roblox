@@ -4,8 +4,9 @@
 -- Hatalı bir Config oyunu açılışta durdurur: hata mesajı hangi dosyanın neden bozuk olduğunu söyler.
 local Types = require(script.Parent.Types)
 
+-- Chest nadirlikleri (Uncommon yok; docs/art-style.md).
 local RARITIES = { Common = true, Rare = true, Epic = true, Legendary = true, Mythic = true }
--- Run kartı nadirlikleri: Soul/Gacha nadirliklerine ek olarak Uncommon (plan F1-5).
+-- Run kartı, Soul ve Gacha nadirlikleri: Uncommon da var (plan F1-5).
 local CARD_RARITIES = { Common = true, Uncommon = true, Rare = true, Epic = true, Legendary = true, Mythic = true }
 
 local function fail(id: string, message: string): never
@@ -53,8 +54,13 @@ local function validateWeapon(w: Types.WeaponConfig)
 end
 
 local function validateSoul(s: Types.SoulConfig)
-	if not RARITIES[s.Rarity] then
+	if not CARD_RARITIES[s.Rarity] then
 		fail(s.Id, `geçersiz Rarity "{s.Rarity}"`)
+	end
+	for _, ability in { s.Skill, s.Ultimate } do
+		if ability.Cooldown <= 0 and not ability.OncePerRun then
+			fail(s.Id, "yeteneğin Cooldown'ı 0'dan büyük olmalı")
+		end
 	end
 	if #s.Tiers ~= #s.ShardCostPerTier then
 		fail(s.Id, "Tiers ve ShardCostPerTier aynı uzunlukta olmalı")
@@ -670,7 +676,7 @@ for id, banner in Gacha.Banners do
 	end
 	local total = 0
 	for rarity, weight in banner.RarityWeights do
-		if not RARITIES[rarity] or weight < 0 then
+		if not CARD_RARITIES[rarity] or weight < 0 then
 			fail("Gacha", `{id}: geçersiz ağırlık {rarity} = {weight}`)
 		end
 		total += weight
@@ -688,7 +694,7 @@ for id, banner in Gacha.Banners do
 		fail("Gacha", `{id}: ağırlığı olan nadirlikte hiç Soul yok`)
 	end
 	for _, pity in banner.Pity do
-		if not RARITIES[pity.Rarity] or pity.Every < 1 then
+		if not CARD_RARITIES[pity.Rarity] or pity.Every < 1 then
 			fail("Gacha", `{id}: geçersiz pity {pity.Rarity}/{pity.Every}`)
 		end
 	end
@@ -696,7 +702,7 @@ for id, banner in Gacha.Banners do
 		fail("Gacha", `{id}: TicketCost, MultiCount ve GoldCost en az 1 olmalı`)
 	end
 end
-for rarity in RARITIES do
+for rarity in CARD_RARITIES do
 	if (Gacha.DuplicateShards :: any)[rarity] == nil then
 		fail("Gacha", `DuplicateShards'ta {rarity} eksik`)
 	end

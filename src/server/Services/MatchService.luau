@@ -92,6 +92,7 @@ local snapshots: { [Player]: Snapshot } = {} -- son checkpoint'teki ödül (dü�
 local finished: { [Player]: boolean } = {} -- portaldan çıktı, ödülünü aldı
 local speedVotes: { [Player]: boolean } = {} -- Endless Night x2 hız isteyenler
 local reviving: { [Player]: boolean } = {} -- diriltme sürüyor (karakteri kendisi yerleştirir)
+local fallenAt: { [Player]: number } = {} -- son düştüğü run anı (sn)
 local leaving: { [Player]: boolean } = {} -- lobiye teleportu başladı (tekrar teleport edilmez)
 local unlockedFor: { [Player]: string } = {} -- ana boss yenilince açılan mod (sonuç ekranı için)
 local portal: BasePart? = nil
@@ -1504,7 +1505,13 @@ local function quietestSpot(near: Vector3): Vector3
 	return best
 end
 
-local function revive(player: Player): boolean
+type ReviveOptions = {
+	Near: Player?, -- bu oyuncunun yanında (yoksa yaşayan ilk takım arkadaşı)
+	Health: number?, -- en yüksek canın oranı (yoksa tam can)
+	Protection: number?, -- sn hasar almaz (yoksa ReviveShieldTime)
+}
+
+local function revive(player: Player, options: ReviveOptions?): boolean
 	if
 		ended
 		or not SwarmService.Running
@@ -1515,7 +1522,15 @@ local function revive(player: Player): boolean
 		return false
 	end
 	local anchor: CFrame? = nil
+	local near = options and options.Near
+	local nearRoot = near and near.Character and near.Character:FindFirstChild("HumanoidRootPart")
+	if nearRoot and nearRoot:IsA("BasePart") then
+		anchor = nearRoot.CFrame
+	end
 	for _, other in Players:GetPlayers() do
+		if anchor then
+			break
+		end
 		local root = other.Character and other.Character:FindFirstChild("HumanoidRootPart")
 		if other ~= player and SwarmService:IsInRun(other) and root and root:IsA("BasePart") then
 			anchor = root.CFrame
@@ -1542,14 +1557,44 @@ local function revive(player: Player): boolean
 		local spot = uprightSpot(CFrame.new(quietestSpot(base.Position)) * base.Rotation)
 		SecurityService:AllowTeleport(player, spot.Position)
 		character:PivotTo(spot)
-		shield(player, character, SETTINGS.ReviveShieldTime)
+		shield(player, character, (options and options.Protection) or SETTINGS.ReviveShieldTime)
 		character:SetAttribute("SwarmPlaced", true)
+		local humanoid = character:FindFirstChildOfClass("Humanoid")
+		if humanoid and options and options.Health then
+			humanoid.Health = humanoid.MaxHealth * options.Health
+		end
 	end
 	reviving[player] = nil
 	revivePrompts[player] = nil
 	print(`[Match] {player.Name} dirildi`)
 	checkDefeat() -- bekleyen yenilgi sayacını iptal eder
 	return true
+end
+
+-- Soul ultisi: en önce düşen takım arkadaşını owner'ın yanında diriltir. Swarm tick'inde çağrılır,
+-- karakter yüklemesi beklediği için diriltme ayrı iş parçacığında sürer.
+local function reviveTeammate(owner: Player, health: number, protection: number): "Revived" | "NoneDead" | "Solo"
+	local teammates = 0
+	local fallen: Player? = nil
+	for _, other in Players:GetPlayers() do
+		if other ~= owner and not finished[other] then
+			teammates += 1
+			local since = fallenAt[other]
+			if
+				other:GetAttribute("OutOfRun") == true
+				and not reviving[other]
+				and since
+				and (fallen == nil or since < fallenAt[fallen])
+			then
+				fallen = other
+			end
+		end
+	end
+	if fallen then
+		task.spawn(revive, fallen, { Near = owner, Health = health, Protection = protection })
+		return "Revived"
+	end
+	return if teammates == 0 then "Solo" else "NoneDead"
 end
 
 -- Ölü oyuncu için bir diriltme taşı harcayıp diriltir. Taş yoksa ya da diriltilemezse false.
@@ -1683,7 +1728,9 @@ function MatchService:Start()
 	end)
 	SwarmService:SetStartingWeaponProvider(equippedWeapon)
 	SwarmService:OnMobKilled(onMobKilled)
+	SwarmService:SetReviveProvider(reviveTeammate)
 	SwarmService:OnPlayerOut(function(player)
+		fallenAt[player] = SwarmService:GetRunTime()
 		if not ended then
 			local time = SwarmService:GetRunTime()
 			Analytics.Custom(
@@ -1746,6 +1793,7 @@ function MatchService:Start()
 		firstRoundDone[player] = nil
 		snapshots[player] = nil
 		finished[player] = nil
+		fallenAt[player] = nil
 		speedVotes[player] = nil
 		leaving[player] = nil
 		unlockedFor[player] = nil

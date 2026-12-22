@@ -117,6 +117,8 @@ Slot.Head,Head,,,Kafa
 Slot.Ring,Ring,,,Yüzük
 Soul.CrowNinja.Desc,Fast and precise. Ability: a storm of feathers around you.,,,Hızlı ve isabetli. Yetenek: etrafında bir tüy fırtınası.
 Soul.CrowNinja.Name,Crow Ninja,,,Karga Ninja
+Soul.PanHime.Desc,"Passive: you and nearby teammates slowly regain health. Q: shields the whole team. Ultimate: once per run, revives a fallen teammate (solo: fully heals you).",,,Pasif: sen ve yakındaki takım arkadaşların yavaşça can yeniler. Q: bütün takıma kalkan verir. Ulti: run başına bir kez düşen bir takım arkadaşını diriltir (tek başınaysan canını tamamen doldurur).
+Soul.PanHime.Name,Pan Hime,,,Pan Hime
 Stat.Area,Area,,,Alan
 Stat.AttackSpeed,Attack speed,,,Saldırı hızı
 Stat.BossDamage,Boss Damage,,,Boss Hasarı
@@ -303,7 +305,9 @@ UI.Notice.EndlessCheckpoint,Checkpoint: wave {1} cleared! Reward x{2},,,Kontrol 
 UI.Notice.EndlessFastOff,Speed back to normal,,,Hız normale döndü
 UI.Notice.EndlessFastOn,Speed x{1}! Waves come faster,,,Hız x{1}! Dalgalar daha hızlı geliyor
 UI.Notice.EndlessStart,Endless Night begins! The exit portal is open,,,Sonsuz Gece başladı! Çıkış portalı açık
+UI.Notice.HealthFull,Your health is already full,,,Canın zaten dolu
 UI.Notice.InventoryFull,Inventory full ({1} items): turn some into gold first,,,Envanter dolu ({1} eşya): önce bazılarını altına çevir
+UI.Notice.NoFallenTeammate,No teammate has fallen,,,Düşen takım arkadaşın yok
 UI.Notice.NotEnoughGold,Not enough gold ({1} needed),,,Yeterli altın yok ({1} gerekli)
 UI.Notice.NotEnoughShards,Not enough {1} shards ({2} needed),,,Yeterli {1} parçası yok ({2} gerekli)
 UI.Notice.NotEnoughTickets,Not enough roll tickets ({1} needed),,,Yeterli çağırma bileti yok ({1} gerekli)
