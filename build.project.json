@@ -87,7 +87,7 @@
 					"SkyboxUp": "rbxasset://textures/sky/sky512_up.tex",
 					"SkyboxDn": "rbxasset://textures/sky/sky512_dn.tex",
 					"SunTextureId": "",
-					"MoonTextureId": "rbxassetid://130513117290707",
+					"MoonTextureId": "rbxassetid://113704248829048",
 					"CelestialBodiesShown": true,
 					"StarCount": 3000,
 					"SunAngularSize": 1,

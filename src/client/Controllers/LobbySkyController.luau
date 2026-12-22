@@ -24,7 +24,7 @@ local SUN_TURN = CFrame.Angles(math.rad(8), math.rad(18), 0) -- yüz oyuncunun b
 local SUN_PARALLAX = 0.3 -- 0: güneş kamerayla birebir gider, 1: dünyada sabit durur
 
 -- Dokunun kenarları tamamen erir, içindeki ince ışık telleri boyuna yavaşça akar (TextureSpeed).
-local RAY_TEXTURES = { "rbxassetid://124010709298228", "rbxassetid://132651088530244" }
+local RAY_TEXTURES = { "rbxassetid://127769528614139", "rbxassetid://80511325493638" }
 type RayStyle = { Color: Color3, Glow: { { number } } }
 local RAY_LENGTH = 1100 -- stud; uzun olunca huzme gökyüzünde kesilmez, güneşin ya da ayın dibine kadar çıkar
 local RAY_TAPER = 0.8 -- üst genişlik / alt genişlik
