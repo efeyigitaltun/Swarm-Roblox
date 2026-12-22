@@ -210,6 +210,8 @@ return {
 	["UI.Training.Best"] = "En yüksek vuruş: {0}",
 	["UI.Training.Reset"] = "Sıfırla",
 	["UI.Training.Exit"] = "Lobiye dön",
+	["UI.Training.Open"] = "Silah / Soul seç",
+	["UI.Training.Close"] = "Paneli kapat",
 	["UI.Training.WeaponsTab"] = "Silahlar",
 	["UI.Training.SoulsTab"] = "Soul'lar",
 	["UI.Training.Tier"] = "Tier {0}",

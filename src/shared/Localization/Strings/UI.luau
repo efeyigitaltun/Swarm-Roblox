@@ -210,6 +210,8 @@ return {
 	["UI.Training.Best"] = "Best hit: {0}",
 	["UI.Training.Reset"] = "Reset",
 	["UI.Training.Exit"] = "Back to lobby",
+	["UI.Training.Open"] = "Choose weapon / Soul",
+	["UI.Training.Close"] = "Hide panel",
 	["UI.Training.WeaponsTab"] = "Weapons",
 	["UI.Training.SoulsTab"] = "Souls",
 	["UI.Training.Tier"] = "Tier {0}",
