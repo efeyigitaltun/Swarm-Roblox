@@ -31,7 +31,7 @@ local config: Types.BossConfig = {
 		MaxPerPhase = 0.12,
 	},
 	Attacks = {
-		-- Crescent Slash: hedefe doğru 12,5 stud genişliğinde hilal, 45 stud uçar. Range = kullanma mesafesi.
+		-- Crescent Slash: hedefe doğru 22 stud genişliğinde hilal, 70 stud uçar. Range = kullanma mesafesi.
 		{
 			Id = "crescent_slash",
 			Cooldown = 4,
@@ -39,9 +39,9 @@ local config: Types.BossConfig = {
 			Range = 35,
 			Telegraph = 0.8,
 			Shape = "Line",
-			Width = 17.5, -- Ekin: alan x1.25, sonra 12.5 -> 17.5
+			Width = 22, -- Ekin: 17.5 -> 22
 			ProjectileSpeed = 50,
-			ProjectileRange = 55, -- Ekin: 45 -> 55
+			ProjectileRange = 70, -- Ekin: 55 -> 70
 		},
 		-- Moon Dance: önündeki koniye 3 hızlı darbe, sonra geniş yatay kesik (son vuruş).
 		{
@@ -93,8 +93,8 @@ local config: Types.BossConfig = {
 			Hits = 2, -- Ekin: aylar iki kez fırlar
 			HitInterval = 0.6,
 			ProjectileSpeed = 40,
-			ProjectileRange = 50,
-			ProjectileRadius = 2.5, -- Ekin: alan x1.25 (2 -> 2.5)
+			ProjectileRange = 55, -- Ekin: 50 -> 55 (65 fazla geldi)
+			ProjectileRadius = 3, -- Ekin: 2.5 -> 3 (3.5 fazla geldi)
 		},
 		-- Moon Wheel: dönerek kovalar (oyuncudan yavaş), 3 sn boyunca 0,5 sn'de bir 11 stud alana vurur.
 		{
@@ -141,9 +141,9 @@ local config: Types.BossConfig = {
 			Range = 35,
 			Telegraph = 1.2,
 			Shape = "Line",
-			Width = 30, -- kesiğin genişliği (vuruş yarıçapı 15; Ekin: 24 -> 30)
+			Width = 38, -- kesiğin genişliği (vuruş yarıçapı 19; Ekin: 30 -> 38)
 			ProjectileSpeed = 45,
-			ProjectileRange = 55,
+			ProjectileRange = 70, -- Ekin: 55 -> 70
 		},
 		-- Slash Barrage: en yakın oyuncuya kilitlenir, 2 sn'de 8 yatay geniş hilal; her hilal kilitli yöndeki
 		-- 30°'lik koninin içine rastgele açıyla çıkar (yumruk yağmuru gibi tek koni uyarısı).
@@ -159,8 +159,8 @@ local config: Types.BossConfig = {
 			HitInterval = 0.25, -- motor 15 Hz: ~0,27 sn
 			Persist = true,
 			ProjectileSpeed = 55,
-			ProjectileRange = 50,
-			ProjectileRadius = 7.5, -- hilal 15 stud genişliğinde (Ekin: 12 -> 15)
+			ProjectileRange = 65, -- Ekin: 50 -> 65
+			ProjectileRadius = 9.5, -- hilal 19 stud genişliğinde (Ekin: 15 -> 19)
 		},
 		-- Half Moon Sweep: boss durur, önündeki 180°'lik yarım daireye uyarı; sonra tek, geniş yatay kılıç
 		-- savuruşu (mermi değil, anında vurur).

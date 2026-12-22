@@ -213,6 +213,13 @@ function MapService.Activate(_self: typeof(MapService), mapId: string?): Types.M
 	return map
 end
 
+-- Etkin haritayı depoya geri alır (Studio'da run bitip aynı sunucu lobiye dönünce).
+function MapService.Deactivate(_self: typeof(MapService))
+	if activeModel and activeModel.Parent == workspace then
+		activeModel.Parent = storage
+	end
+end
+
 function MapService.GetActive(_self: typeof(MapService)): Types.MapConfig?
 	return active
 end
