@@ -185,6 +185,9 @@ local function showAction(boss: Types.Mob, attackId: string)
 	)
 end
 
+-- Dost boss (Swarm/Allies) vururken aynı animasyonu oynatır.
+BossRunner.ShowAction = showAction
+
 -- Bekleyen faz görünümü sadece fazın giriş saldırısı (dönüşüm) bitince açılır; faz eşiği başka bir
 -- saldırının ortasında geçilirse o saldırının bitişi görünümü değiştirmez.
 local function finishVisualPhase(boss: Types.Mob, finished: Types.BossAttack)

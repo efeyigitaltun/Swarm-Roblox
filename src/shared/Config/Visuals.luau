@@ -71,6 +71,20 @@ local visuals: Types.VisualSettings = {
 		"FireKick", -- Mr. Prince tekmesi (Position = vurulan mob)
 		"BurningStep", -- Mr. Prince yanan zemini ve yanan düşman (tekrar eder)
 		"GodspeedSpark", -- Godspeed Assassin elektriği (Position = çarpılan mob)
+		"MagicBeam", -- The Slayer ışını (ışın boyunca halkalar)
+		"Hellfire", -- The Slayer cehennem alevi, tekrar eder (Radius = yanan alan)
+		"ChakraShare", -- Dattebayo güç paylaşımı, tekrar eder (Position = güç alan oyuncu)
+		"SpiralShuriken", -- Dattebayo dönen shuriken, tekrar eder (Radius = vuruş alanı)
+		"GreatCleave", -- The Black Swordsman biçişi (Position = öndeki alanın ortası)
+		"BerserkAura", -- The Black Swordsman zırhı, ulti boyunca tekrar eder (Position = oyuncu)
+		"LightningBurst", -- Vengeful Shinobi elektrik patlaması (Radius = vuruş alanı)
+		"LightningDash", -- Vengeful Shinobi atılması (yol boyunca halkalar)
+		"GiantArrow", -- Vengeful Shinobi dev oku (Radius = vuruş alanı)
+		"BlueVoid", -- The Honored One Mavi, çekerken tekrar eder (Position = çekim noktası)
+		"RedBurst", -- The Honored One Kırmızı (Radius = vuruş alanı)
+		"EndlessVoid", -- The Honored One ultisi (Position = oyuncu, Radius = donan alan)
+		"ShadowAura", -- Shadow Monarch askerinin altındaki gölge, tekrar eder
+		"ShadowSlam", -- Shadow Monarch bossunun vuruşu (Radius = vuruş alanı)
 	},
 }
 

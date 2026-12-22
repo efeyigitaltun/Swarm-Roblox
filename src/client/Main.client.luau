@@ -26,6 +26,7 @@ local CONTROLLER_ORDER = {
 	"TestController",
 	"RunController",
 	"DashController", -- Soul atılmaları (karakterin kısa, akıcı taşınması)
+	"SoulSceneController", -- Mythic ulti sahnesi (sadece ultiyi atan görür)
 	"MobRenderer",
 	"BossCinematicController", -- boss giriş ve ölüm sinematiği (MobRenderer'dan bossun modelini kullanır)
 	"DamageNumberRenderer", -- mobların üstündeki hasar sayıları (MobRenderer'dan model yüksekliğini okur)

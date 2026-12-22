@@ -51,6 +51,7 @@ return {
 	["UI.Gacha.ResultDuplicate"] = "{0} ({1}) +{2} parça",
 	["UI.Gacha.Restricted"] = "Bölgendeki kurallar nedeniyle biletli çağırma kapalı.",
 	["UI.Notice.NotEnoughShards"] = "Yeterli {0} parçası yok ({1} gerekli)",
+	["UI.Notice.NoShadows"] = "Burada gölge asker çağrılamıyor",
 	["UI.Notice.NoFallenTeammate"] = "Düşen takım arkadaşın yok",
 	["UI.Notice.SelfRevive"] = "Düşünce kendiliğinden dirileceksin",
 	["UI.Notice.TrainingRevived"] = "Soul'un seni diriltti!",

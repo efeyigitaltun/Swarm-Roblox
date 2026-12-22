@@ -320,6 +320,18 @@ export type SoulAbility = {
 	BurnDuration: number?, -- sn
 	AttackSpeed: number?, -- Duration boyunca stat bonusu
 	MoveSpeed: number?,
+	DamageBonus: number?, -- Duration boyunca hasar bonusu
+	HealPerSecond: number?,
+	HealthCost: number?, -- etki bitince kaybedilen can (en yüksek canın oranı; öldürmez)
+	BossFreezeTime: number?, -- sn; bossların durma süresi
+	Allies: number?, -- çağrılan asker sayısı
+	AllyInterval: number?, -- sn; askerlerin vuruş aralığı
+	BossDamage: number?, -- çağrılan bossun vuruşu
+	BossInterval: number?, -- sn
+	BossRadius: number?, -- stud; çağrılan bossun vuruş alanı
+	SceneTime: number?, -- sn; ultiyi atanın gördüğü sahne (run durmaz, bu sırada hasar almaz)
+	SceneColor: Color3?,
+	SceneAnimationId: string?, -- sahnede karakterin oynadığı animasyon (Kişi 3); yoksa sadece kamera
 }
 
 -- Kendiliğinden çalışan pasifin sayıları (sürekli stat veren pasifler Tiers ile verilir). Alan adları Soul'un davranış
@@ -1103,6 +1115,18 @@ export type DamageSource = {
 	MobUid: number?,
 }
 
+-- Oyuncunun yanında savaşan mob: ctx.SummonAlly ve ctx.ConvertMob.
+export type AllySpec = {
+	Group: string, -- ctx.CountAllies bununla sayar
+	Duration: number, -- sn
+	Damage: number, -- taban hasar; sahibin statları uygulanır
+	Interval: number, -- sn; vuruş aralığı
+	Radius: number?, -- stud; verilirse vuruş alana yayılır
+	AttackId: string?, -- boss ise vururken oynatılan saldırı animasyonu
+	EffectId: string, -- altındaki gölge
+	Source: DamageSource,
+}
+
 -- Süreli hasar (yanma, zehir): ctx.BurnMob.
 export type BurnSpec = {
 	Kind: string, -- aynı Kind üst üste binmez, süresi yenilenir
@@ -1194,6 +1218,10 @@ export type Context = {
 	CutEnemyProjectiles: (position: Vector3, radius: number) -> (),
 	-- Oyuncu duration sn hasar almaz.
 	ProtectPlayer: (player: Player, duration: number) -> (),
+	-- En yüksek canın ratio kadarını kaybettirir; 1 canın altına indirmez, hasar sayılmaz.
+	DrainHealth: (player: Player, ratio: number) -> (),
+	-- Takımın run seviyesi (antrenman alanında 1).
+	GetRunLevel: () -> number,
 	-- Oyuncunun canı, en yüksek canının oranı (0..1); karakter yoksa 0.
 	GetHealthRatio: (player: Player) -> number,
 	-- Oyuncunun Soul'unun run boyunca yaşayan serbest durum tablosu (Source alanı: Soul'un hasar kaynağı).
@@ -1204,8 +1232,15 @@ export type Context = {
 	PushMob: (mob: Mob, offset: Vector3) -> (),
 	-- Mobun hızını duration sn boyunca factor ile çarpar (0.6 = %40 yavaş). Bosslar ve itilemez moblar etkilenmez.
 	SlowMob: (mob: Mob, factor: number, duration: number) -> (),
-	-- Mob duration sn hareket edemez ve saldıramaz. Bosslar donmaz.
-	FreezeMob: (mob: Mob, duration: number) -> (),
+	-- Mob duration sn hareket edemez ve saldıramaz. Boss sadece bossDuration verilirse o kadar durur.
+	FreezeMob: (mob: Mob, duration: number, bossDuration: number?) -> (),
+	-- Konumda oyuncunun yanında savaşan bir mob doğurur (boss ID'si de olur). Olmadıysa false.
+	SummonAlly: (typeId: string, position: Vector3, spec: AllySpec) -> boolean,
+	-- Düşmanı oyuncunun yanına geçirir (boss geçmez); süresi bitince ölür. Olmadıysa false.
+	ConvertMob: (mob: Mob, spec: AllySpec) -> boolean,
+	CountAllies: (owner: Player, group: string) -> number,
+	-- Bu run'da bu boss öldürüldü mü.
+	WasBossKilled: (bossId: string) -> boolean,
 	-- Mob duration sn boyunca bütün oyunculardan bonus kadar fazla hasar alır (0.4 = %40). Bosslara da işler.
 	WeakenMob: (mob: Mob, bonus: number, duration: number) -> (),
 	-- Süreli hasar. Bosslara da işler.

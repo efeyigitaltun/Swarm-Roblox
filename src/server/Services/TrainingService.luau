@@ -379,6 +379,28 @@ ctx = {
 	PushMob = nothing,
 	SlowMob = nothing,
 	FreezeMob = nothing,
+	-- Alanda asker yoktur.
+	SummonAlly = function()
+		return false
+	end,
+	ConvertMob = function()
+		return false
+	end,
+	CountAllies = function()
+		return 0
+	end,
+	WasBossKilled = function()
+		return false
+	end,
+	DrainHealth = function(player, ratio)
+		local humanoid = humanoidOf(player)
+		if humanoid then
+			humanoid.Health = math.max(humanoid.Health - humanoid.MaxHealth * ratio, 1)
+		end
+	end,
+	GetRunLevel = function()
+		return 1
+	end,
 	StunPlayer = nothing,
 	SpawnTelegraph = nothing,
 	SpawnEnemyProjectile = nothing,
@@ -785,6 +807,10 @@ local function tickSoulSlot(
 			local done, notice =
 				activate(player, ability, trainee.SoulTier, ctx, trainee.SoulSource :: Types.DamageSource)
 			if done then
+				if ability.SceneTime then
+					ctx.ProtectPlayer(player, ability.SceneTime)
+					Remotes.SoulScene:FireClient(player, trainee.SoulId)
+				end
 				trainee.Cooldowns[slot] = if ability.OncePerRun then SETTINGS.OncePerRunCooldown else ability.Cooldown
 			elseif notice then
 				-- "Düşünce dirileceksin": alanda düşmek için kuklanın vurması gerekir.

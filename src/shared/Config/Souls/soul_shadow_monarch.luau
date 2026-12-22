@@ -1,0 +1,30 @@
+--!strict
+-- Shadow Monarch (Mythic): ölen düşmanlar gölge asker olur; düşmanları ordusuna katar, bossu yanına çağırır.
+local Types = require(script.Parent.Parent.Parent.Types)
+
+local config: Types.SoulConfig = {
+	Id = "soul_shadow_monarch",
+	DisplayNameKey = "Soul.ShadowMonarch.Name",
+	DescriptionKey = "Soul.ShadowMonarch.Desc",
+	ModelName = "ShadowMonarch",
+	IconAssetId = "rbxassetid://0",
+	Rarity = "Mythic",
+	Tiers = { {} },
+	ShardCostPerTier = { 0 },
+	Passive = { RiseChance = 0.04, Allies = 5, Duration = 15, Damage = 15, AllyInterval = 1 },
+	Skill = { Cooldown = 14, Range = 50, Targets = 5, Duration = 5, Damage = 22.5, AllyInterval = 0.67 },
+	Ultimate = {
+		Cooldown = 85,
+		Duration = 15,
+		Allies = 8,
+		Damage = 15,
+		AllyInterval = 1,
+		BossDamage = 60,
+		BossInterval = 2,
+		BossRadius = 10,
+		SceneTime = 1.5,
+		SceneColor = Color3.fromRGB(150, 90, 255),
+	},
+}
+
+return config

@@ -96,7 +96,8 @@ function MobStatus.Step(self: MobStatus, ctx: Types.Context)
 		if not same or burn.NextTick > burn.Until + 1e-3 then
 			burns[i] = burns[#burns]
 			burns[#burns] = nil
-			if same then
+			-- Durum bu arada temizlenmiş olabilir (oyuncunun yanına geçen mob).
+			if same and mob.State.Burns then
 				mob.State.Burns[spec.Kind] = nil
 			end
 		end

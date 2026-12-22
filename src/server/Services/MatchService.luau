@@ -1609,8 +1609,21 @@ local function selfRevive(player: Player): boolean
 		end
 	end
 	local ultimate = SwarmService:UseSelfRevive(player)
-	return ultimate ~= nil
-		and revive(player, { Health = ultimate.ReviveHealth, Protection = ultimate.ReviveProtection })
+	if
+		ultimate == nil
+		or not revive(player, { Health = ultimate.ReviveHealth, Protection = ultimate.ReviveProtection })
+	then
+		return false
+	end
+	if ultimate.SceneTime then
+		-- Yeni karakter istemciye ulaşsın.
+		task.delay(0.3, function()
+			if player.Parent then
+				SwarmService:PlaySoulScene(player)
+			end
+		end)
+	end
+	return true
 end
 
 -- Ölü oyuncu için bir diriltme taşı harcayıp diriltir. Taş yoksa ya da diriltilemezse false.

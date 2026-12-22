@@ -74,6 +74,8 @@ local EFFECT_POOL_SIZES: { [string]: number } = {
 	FlameCharge = 24,
 	BurningStep = 48,
 	GodspeedSpark = 24,
+	MagicBeam = 24,
+	ShadowAura = 48,
 }
 local DEFAULT_POOL_SIZE = 40 -- Visuals listesinde olmayan ad için
 local FLAT = CFrame.Angles(0, 0, math.pi / 2) -- silindiri yere yatır

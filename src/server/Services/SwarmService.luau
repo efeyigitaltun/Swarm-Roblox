@@ -24,6 +24,7 @@ local MobSlow = require(ServerScriptService.Server.Core.MobSlow)
 local MobStatus = require(ServerScriptService.Server.Core.MobStatus)
 local SoulRuntime = require(ServerScriptService.Server.Core.SoulRuntime)
 local PlayerDash = require(ServerScriptService.Server.Core.PlayerDash)
+local Allies = require(ServerScriptService.Server.Swarm.Allies)
 local MobPool = require(ServerScriptService.Server.Swarm.MobPool)
 local MobReplicator = require(ServerScriptService.Server.Net.MobReplicator)
 local ProjectileReplicator = require(ServerScriptService.Server.Net.ProjectileReplicator)
@@ -194,6 +195,7 @@ local waveSpeed = 1
 local accumulator = 0
 local random = Random.new()
 local killedCallbacks: { KilledCallback } = {}
+local killedBosses: { [string]: boolean } = {} -- bu run'da öldürülen bosslar
 local notifySoulKill: (mob: Types.Mob, owner: Player) -> () -- ctx tanımlandıktan sonra atanır
 
 -- Her tick yeniden doldurulan, tekrar kullanılan tablolar (döngüde tablo yaratmamak için).
@@ -477,6 +479,7 @@ local function killMob(mob: Types.Mob, source: Types.DamageSource)
 	local bossIndex = table.find(activeBosses, mob)
 	if bossIndex then
 		table.remove(activeBosses, bossIndex)
+		killedBosses[mob.TypeId] = true
 		lastBossDeath = runTime
 		playCinematic("Death", mob)
 		removeMob(mob)
@@ -533,7 +536,7 @@ ctx = {
 		return grid:QueryRadius(position, radius, out)
 	end,
 	DealDamage = function(mob, baseDamage, source)
-		if not mob.Alive or mob.State.Invulnerable then
+		if not mob.Alive or mob.State.Invulnerable or mob.State.Ally then
 			return 0 -- faz geçişindeki boss dokunulmaz (BossRunner)
 		end
 		local damage = math.max(baseDamage, 0)
@@ -719,10 +722,56 @@ ctx = {
 		end
 		MobSlow.Apply(mob, factor, duration, runTime)
 	end,
-	FreezeMob = function(mob, duration)
-		if mob.Alive and BOSSES[mob.TypeId] == nil then
+	FreezeMob = function(mob, duration, bossDuration)
+		if BOSSES[mob.TypeId] then
+			duration = bossDuration or 0
+		end
+		if mob.Alive and duration > 0 then
 			MobStatus.Freeze(mob, duration, runTime)
 		end
+	end,
+	SummonAlly = function(typeId, position, spec)
+		if UNITS[typeId] == nil or pool:IsFull() then
+			return false
+		end
+		local mob = pool:Spawn(typeId, confine(position), 1, runTime)
+		if mob == nil then
+			return false
+		end
+		Allies.Set(mob, spec, false, runTime)
+		MobReplicator.OnSpawn(mob)
+		return true
+	end,
+	ConvertMob = function(mob, spec)
+		if not mob.Alive or mob.State.Ally or BOSSES[mob.TypeId] then
+			return false
+		end
+		Allies.Set(mob, spec, true, runTime)
+		return true
+	end,
+	CountAllies = function(owner, group)
+		local count = 0
+		for i = 1, pool.ActiveCount do
+			local ally = Allies.Get(pool.Active[i])
+			if ally and ally.Spec.Source.Owner == owner and ally.Spec.Group == group then
+				count += 1
+			end
+		end
+		return count
+	end,
+	WasBossKilled = function(bossId)
+		return killedBosses[bossId] == true
+	end,
+	DrainHealth = function(player, ratio)
+		local character = player.Character
+		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+		if humanoid and humanoid.Health > 0 then
+			humanoid.Health = math.max(humanoid.Health - humanoid.MaxHealth * ratio, 1)
+		end
+	end,
+	GetRunLevel = function()
+		local runState = ReplicatedStorage:FindFirstChild("RunState")
+		return tonumber(runState and runState:GetAttribute("Level")) or 1
 	end,
 	WeakenMob = function(mob, bonus, duration)
 		if mob.Alive then
@@ -973,6 +1022,9 @@ local function separatePass(strength: number)
 	local active = pool.Active
 	for i = 1, pool.ActiveCount do
 		local mob = active[i]
+		if mob.State.Ally then
+			continue
+		end
 		local radius = radiusOf[mob]
 		local cx, cz = grid:CellOf(mob.Position)
 		for dx = -1, 1 do
@@ -1152,6 +1204,10 @@ local function tickSoulSlot(
 			local done, notice = activate(player, ability, tier, ctx, source :: Types.DamageSource)
 			if done then
 				soulActivations += 1
+				if ability.SceneTime then
+					ctx.ProtectPlayer(player, ability.SceneTime)
+					Remotes.SoulScene:FireClient(player, soulId)
+				end
 				if ability.OncePerRun then
 					used[player.UserId] = true
 				else
@@ -1269,6 +1325,19 @@ local function tick(dt: number)
 	local i = pool.ActiveCount
 	while i >= 1 do
 		local mob = active[i]
+		local ally = Allies.Get(mob)
+		if ally then
+			if runTime < ally.Until then
+				Allies.Tick(mob, ally, ctx, dt)
+			elseif ally.Converted then
+				mob.State.Ally = nil
+				killMob(mob, ally.Spec.Source)
+			else
+				removeMob(mob)
+			end
+			i = math.min(i - 1, pool.ActiveCount)
+			continue
+		end
 		local config = UNITS[mob.TypeId]
 		local bossConfig = BOSSES[mob.TypeId]
 		local frozen = MobStatus.IsFrozen(mob, runTime)
@@ -1380,6 +1449,7 @@ function SwarmService.StartRun(self: typeof(SwarmService), waveSetId: string?)
 	waveTime = 0
 	waveSpeed = 1
 	lastBossDeath = -math.huge
+	table.clear(killedBosses)
 	endlessHealth, endlessDamage, endlessRate = 1, 1, 1
 	xpScale = 1
 	wavesStopped = false
@@ -1688,6 +1758,14 @@ function SwarmService.RequestSoulCast(self: typeof(SwarmService), player: Player
 end
 
 -- Tek başına düşen oyuncunun kendini dirilten ultisi (SelfRevive) varsa ve kullanılmadıysa hakkını harcayıp döner.
+-- Oyuncunun ulti sahnesini oynatır (sadece kendisi görür).
+function SwarmService.PlaySoulScene(_self: typeof(SwarmService), player: Player)
+	local soulId = soulProvider and soulProvider(player)
+	if soulId then
+		Remotes.SoulScene:FireClient(player, soulId)
+	end
+end
+
 function SwarmService.UseSelfRevive(_self: typeof(SwarmService), player: Player): Types.SoulAbility?
 	local soulId = soulProvider and soulProvider(player)
 	local ultimate = soulId and Config.Souls[soulId] and Config.Souls[soulId].Ultimate
