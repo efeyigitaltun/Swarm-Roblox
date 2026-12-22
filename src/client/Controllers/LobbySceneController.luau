@@ -2,7 +2,9 @@
 -- Lobinin canlı ayrıntıları (Kasumi haritası, Osman'ın Kasumi_Garden'ındaki betiklerden taşındı):
 --   * göletlerdeki koi balıkları yüzer ("Sazan | Koi" modelleri),
 --   * gökyüzünde Roblox bulutları (Terrain.Clouds) durur,
---   * lobiye girince kamera oyuncunun arkasından haritaya (kuzeye) bakar.
+--   * lobiye girince kamera oyuncunun arkasından haritaya (kuzeye) bakar,
+--   * antrenman alanındayken (TrainingService, lobiden uzakta) lobinin uzak manzarası gizlenir: dağlar
+--     yalnız lobiden görülmek için yapıldı, oradan kesik arka yüzleri görünür.
 -- Hepsi sadece görüntüdür, sadece istemcide ve lobi haritası Workspace'teyken çalışır (Studio'da run
 -- sırasında bulutlar kapanır, panoramanın önüne geçmesin).
 local Lighting = game:GetService("Lighting")
@@ -29,6 +31,8 @@ local PONDS = {
 local CLOUD_COVER = 0.53
 local CLOUD_DENSITY = 0.49
 local CLOUD_COLOR = Color3.new(1, 0.976, 0.965)
+local BACKDROP = { "Manzara", "Sis", "Zirve bulutları" } -- antrenmanda gizlenen klasörler
+
 local DAY_START, DAY_END = 6, 18 -- saat; gece bulut yok (ayın önünü kapatmasın)
 
 local ARRIVAL_RANGE = 9 -- stud; doğma noktasına bu kadar yakın doğan oyuncunun kamerası çevrilir
@@ -122,6 +126,23 @@ local function runClouds(map: Instance)
 	ReplicatedStorage:GetAttributeChangedSignal("ServerRole"):Connect(update)
 end
 
+local function runBackdrop(map: Instance)
+	local player = Players.LocalPlayer :: Player
+	for _, name in BACKDROP do
+		task.spawn(function()
+			local folder = map:WaitForChild(name, MAP_WAIT)
+			if folder == nil then
+				return
+			end
+			local function update()
+				folder.Parent = if player:GetAttribute("InTraining") == true then nil else map
+			end
+			player:GetAttributeChangedSignal("InTraining"):Connect(update)
+			update()
+		end)
+	end
+end
+
 local function arrive(character: Model)
 	local root = character:WaitForChild("HumanoidRootPart", ROOT_WAIT)
 	if root == nil or not root:IsA("BasePart") then
@@ -147,6 +168,7 @@ local function run()
 		return
 	end
 	task.spawn(runKoi, map)
+	runBackdrop(map)
 	runClouds(map)
 end
 

@@ -5,6 +5,7 @@
 -- dağının önünde sağa sola süzülür ("Grup" niteliği aynı olan parçalar tek bulut olarak birlikte gider).
 -- Sadece istemcide ve sadece lobi haritası Workspace'teyken çalışır. Parçalar SLICES dilime bölünür, her
 -- karede tek dilim taşınır (telefonda takılma olmasın): 60 fps'te her parça saniyede 15 kez güncellenir.
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
@@ -97,9 +98,11 @@ local function run()
 		end)
 	end
 
+	local player = Players.LocalPlayer :: Player
 	local clock, turn = 0, 0
 	RunService.Heartbeat:Connect(function(delta)
-		if map.Parent ~= workspace then -- run sırasında harita kaldırılır
+		-- Run sırasında harita, antrenmanda sis klasörleri (LobbySceneController) Workspace'te değildir.
+		if map.Parent ~= workspace or player:GetAttribute("InTraining") == true then
 			return
 		end
 		clock += delta
