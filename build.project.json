@@ -40,17 +40,17 @@
 		"Lighting": {
 			"$className": "Lighting",
 			"$properties": {
-				"ClockTime": 14.5,
-				"Brightness": 2,
+				"ClockTime": 13.8,
+				"Brightness": 2.6,
 				"Ambient": [
-					0.4392156862745098,
-					0.43137254901960786,
-					0.47843137254901963
+					0.5019607843137255,
+					0.49411764705882355,
+					0.5411764705882353
 				],
 				"OutdoorAmbient": [
-					0.5725490196078431,
-					0.5725490196078431,
-					0.6352941176470588
+					0.6274509803921569,
+					0.6274509803921569,
+					0.6901960784313725
 				],
 				"ColorShift_Top": [
 					0.10980392156862745,
@@ -67,7 +67,7 @@
 				"EnvironmentSpecularScale": 0.3,
 				"GlobalShadows": true,
 				"ShadowSoftness": 0.4,
-				"GeographicLatitude": 41.7,
+				"GeographicLatitude": 25,
 				"FogColor": [
 					0.7529411764705882,
 					0.7529411764705882,
@@ -86,38 +86,38 @@
 					"SkyboxRt": "rbxasset://textures/sky/sky512_rt.tex",
 					"SkyboxUp": "rbxasset://textures/sky/sky512_up.tex",
 					"SkyboxDn": "rbxasset://textures/sky/sky512_dn.tex",
-					"SunTextureId": "rbxasset://sky/sun.jpg",
-					"MoonTextureId": "rbxassetid://87006312787683",
+					"SunTextureId": "",
+					"MoonTextureId": "rbxassetid://130513117290707",
 					"CelestialBodiesShown": true,
 					"StarCount": 3000,
-					"SunAngularSize": 21,
-					"MoonAngularSize": 26
+					"SunAngularSize": 1,
+					"MoonAngularSize": 19
 				}
 			},
 			"SunRays": {
 				"$className": "SunRaysEffect",
 				"$properties": {
 					"Enabled": true,
-					"Intensity": 0.05,
-					"Spread": 0.4
+					"Intensity": 0,
+					"Spread": 0.8
 				}
 			},
 			"Atmosphere": {
 				"$className": "Atmosphere",
 				"$properties": {
 					"Color": [
-						0.803921568627451,
-						0.8705882352941177,
-						0.9607843137254902
+						0.5882352941176471,
+						0.7058823529411765,
+						0.8823529411764706
 					],
 					"Decay": [
-						0.5490196078431373,
-						0.6666666666666666,
-						0.8431372549019608
+						0.35294117647058826,
+						0.49019607843137253,
+						0.7450980392156863
 					],
-					"Density": 0.27,
-					"Glare": 0.05,
-					"Haze": 0.9,
+					"Density": 0.25,
+					"Glare": 0,
+					"Haze": 0.4,
 					"Offset": 0.1
 				}
 			},

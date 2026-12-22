@@ -4,7 +4,7 @@
 -- ışığını ve Lighting.Atmosphere'i buradan yazar. Haritası burada olmayan run'lar lobininkini kullanır.
 -- Lobinin değerleri default.project.json ve build.project.json'daki Lighting ile aynıdır (biri değişirse hepsi):
 -- Studio'da düzenlerken de lobinin gökyüzü görünür, Infinity Castle panoraması sadece run'da.
--- Effects (renk düzeltmesi, Bloom, SunRays) de haritaya göre değişir; önceden ikisinde de ORTAK_ESKI kullanılıyordu.
+-- Effects (renk düzeltmesi, Bloom, SunRays) de haritaya göre değişir; önceden ikisinde de ortaktı (Contrast 0.15, tint 255 236 220).
 -- Değerler başlangıç değeridir.
 local Types = require(script.Parent.Parent.Types)
 
@@ -12,9 +12,9 @@ local function rgb(r: number, g: number, b: number): Color3
 	return Color3.fromRGB(r, g, b)
 end
 
--- 22 Aralık 2026'ya kadar lobide ve run'da ortak olan efektler (gece lobisi hâlâ bunu kullanır).
-local ORTAK_ESKI: Types.SkyEffects = {
-	Grade = { Brightness = -0.02, Contrast = 0.15, Saturation = 0.08, TintColor = rgb(255, 236, 220) },
+-- Gece lobisi: bloom ay ve fenerlere parlaklık verir; kontrast düşük, gölgeler siyaha düşmez.
+local GECE: Types.SkyEffects = {
+	Grade = { Brightness = 0, Contrast = 0.06, Saturation = 0.08, TintColor = rgb(240, 244, 255) },
 	Bloom = { Intensity = 0.8, Size = 28, Threshold = 0.95 },
 	SunRays = { Intensity = 0.04, Spread = 0.1 },
 }
@@ -37,7 +37,7 @@ local ENDLESS_KEEP: Types.SkyProfile = {
 		MoonAngularSize = 11,
 	},
 	-- Eski ışık (22 Aralık 2026 öncesi): Brightness 0.4, Exposure 1.5, Ambient 104 84 78, OutdoorAmbient 160 128 112,
-	-- ColorShift_Top 240 130 90; Atmosphere Color 190 86 52, Decay 92 34 30, Density 0.1; Effects = ORTAK_ESKI.
+	-- ColorShift_Top 240 130 90; Atmosphere Color 190 86 52, Decay 92 34 30, Density 0.1.
 	Lighting = {
 		ClockTime = 14,
 		Brightness = 0.8,
@@ -65,8 +65,8 @@ local ENDLESS_KEEP: Types.SkyProfile = {
 
 -- Lobi (Kasumi): gece. Roblox'un gökyüzü gece yarısında koyu lacivert olur; yıldızlar ve ay görünür.
 -- Işığı fenerler verir, ay ışığı soğuk mavi.
--- Ay: Fire Force tarzı yüzlü hilal (Osman, 22 Aralık). Gece yarısı + GeographicLatitude -35 ayı kuzeyde, Fuji'nin
--- üstünde yaklaşık 31 derecede tutar (doğuş noktası kuzeye bakar). Roblox ay dokusunu aynalı çizer: PNG ters yüklendi.
+-- Ay: Fire Force tarzı yüzlü hilal (Osman, 22 Aralık). Saat 21.5 + GeographicLatitude -27 ayı Fuji'nin sağında
+-- (27 derece), 30 derece yüksekte tutar (doğuş noktası kuzeye bakar). Işık huzmeleri: LobbySkyController. Roblox ay dokusunu aynalı çizer: PNG ters yüklendi.
 local LOBBY_NIGHT: Types.SkyProfile = {
 	Sky = {
 		SkyboxFt = "rbxasset://textures/sky/sky512_ft.tex",
@@ -75,21 +75,21 @@ local LOBBY_NIGHT: Types.SkyProfile = {
 		SkyboxRt = "rbxasset://textures/sky/sky512_rt.tex",
 		SkyboxUp = "rbxasset://textures/sky/sky512_up.tex",
 		SkyboxDn = "rbxasset://textures/sky/sky512_dn.tex",
-		SunTextureId = "rbxasset://sky/sun.jpg",
-		MoonTextureId = "rbxassetid://87006312787683",
+		SunTextureId = "", -- lobinin güneşini LobbySkyController çizer (Fire Force güneşi)
+		MoonTextureId = "rbxassetid://130513117290707",
 		CelestialBodiesShown = true,
 		StarCount = 3000,
-		SunAngularSize = 21,
-		MoonAngularSize = 26,
+		SunAngularSize = 1,
+		MoonAngularSize = 19,
 	},
 	Lighting = {
-		ClockTime = 0,
-		Brightness = 1,
-		ExposureCompensation = 0.4,
-		Ambient = rgb(62, 66, 96),
-		OutdoorAmbient = rgb(86, 96, 138),
+		ClockTime = 21.5,
+		Brightness = 3,
+		ExposureCompensation = 0.55,
+		Ambient = rgb(108, 114, 150),
+		OutdoorAmbient = rgb(136, 148, 192),
 		ColorShift_Top = rgb(150, 170, 230),
-		GeographicLatitude = -35,
+		GeographicLatitude = -27,
 	},
 	Atmosphere = {
 		Color = rgb(44, 54, 92),
@@ -99,35 +99,35 @@ local LOBBY_NIGHT: Types.SkyProfile = {
 		Glare = 0,
 		Offset = 0.1,
 	},
-	Effects = ORTAK_ESKI,
+	Effects = GECE,
 }
 
--- Lobi gündüz (Osman, 22 Aralık: "gece olmasın şimdilik"): öğleden sonra, mavi gökyüzü. Parlaklık ve pozlama
--- bilerek düşük; ilk gündüz hali fazla parlaktı.
+-- Lobi gündüz (Osman, 22 Aralık: "gece olmasın şimdilik"): öğleden sonra, mavi gökyüzü. Koyu mavi
+-- gökyüzü Atmosphere'den gelir; pozlamayı düşürme, zemin ve karakterler kararıyor. Güneşi LobbySkyController çizer.
 local LOBBY_DAY: Types.SkyProfile = {
 	Sky = LOBBY_NIGHT.Sky, -- aynı Roblox gökyüzü; yıldızlar ve ay yalnız gece saatinde görünür
 	Lighting = {
-		ClockTime = 14.5,
-		Brightness = 2,
+		ClockTime = 13.8,
+		Brightness = 2.6,
 		ExposureCompensation = 0,
-		Ambient = rgb(112, 110, 122),
-		OutdoorAmbient = rgb(146, 146, 162),
+		Ambient = rgb(128, 126, 138),
+		OutdoorAmbient = rgb(160, 160, 176),
 		ColorShift_Top = rgb(28, 20, 8),
-		GeographicLatitude = 41.7,
+		GeographicLatitude = 25, -- ışık soldan, 63 derece yüksekten gelir
 	},
 	Atmosphere = {
-		Color = rgb(205, 222, 245),
-		Decay = rgb(140, 170, 215),
-		Density = 0.27,
-		Haze = 0.9,
-		Glare = 0.05,
+		Color = rgb(150, 180, 225),
+		Decay = rgb(90, 125, 190),
+		Density = 0.25,
+		Haze = 0.4,
+		Glare = 0,
 		Offset = 0.1,
 	},
 	-- Turuncu ton yok, gölgeler siyaha düşmez, parlama az.
 	Effects = {
 		Grade = { Brightness = 0, Contrast = 0.06, Saturation = 0.08, TintColor = rgb(255, 251, 246) },
 		Bloom = { Intensity = 0.35, Size = 24, Threshold = 1.1 },
-		SunRays = { Intensity = 0.05, Spread = 0.4 },
+		SunRays = { Intensity = 0, Spread = 0.8 },
 	},
 }
 

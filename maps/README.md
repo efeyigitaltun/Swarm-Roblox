@@ -13,6 +13,8 @@ Osman'ın lobi haritası, Kasumi (sakura bahçesi, avlu, bölge binaları, Hydra
 - **2026-12-22 güncellemesi:** lobinin çevresi yenilendi.
   - `Manzara`: Blender'da yapılmış uzak sakura dağları, Fuji ve dış sıradağ (59 MeshPart, tek atlas dokusu, çarpışmaz). Eski ufuk dağları ve `HanamiGeometry` içindeki `Shinano`, `Yamazakura` çıkarıldı.
   - `Sis` ve `Zirve bulutları`: duman dokulu düz parçalar. İstemcide `LobbyMistController` yavaşça süzdürür.
+  - `Cliffs/Kenar kayaları` (682 parça): adanın kenarındaki düzensiz kayalık; eski gri kürelerin yerine geldi ve çimin basamaklı kenarını gizler. Düşmeyi `Colliders/COL_Edge` duvarları engeller.
+  - `Tırmanma` (49 görünmez parça): Sonsuz Kale (ejderha) kapısına önden, arkadan ve yanlardan tırmanmayı sağlar (`TrussPart` + üstte yürünen yüzeyler). Kapının arkasındaki eski merdiven kaldırıldı; `Ryū | Zirve` içinde yalnız görünmez üst yüzeyler ve zemin kaldı.
   - `LobiCimi` (TerrainRegion): lobinin çimi Terrain'dir ve modelle dışa aktarılamaz; `LobbyService` açılışta yerine serer (place'te arazi varsa dokunmaz). Çim telleri için **Workspace > Terrain > Decoration** açık olmalı: `rojo build` açar, var olan place'te bir kez elle açın. Haritayı `Kasumi_Garden.rbxl`'den yeniden dışa aktarırken bu bölgeyi yeniden ekleyin (`Terrain:CopyRegion`; `Corner` ve `GrassColor` nitelikleri).
 - Kaynak: `Kasumi_Garden.rbxl` (Osman'ın yerel dosyası; önceki: `Kasumi_Ryujin_Local.rbxlx`).
 

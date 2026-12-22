@@ -18,6 +18,8 @@ local CONTROLLER_ORDER = {
 	"LeaderboardController", -- lobideki haftalık Endless Night tablosu
 	"LobbyMapController", -- lobi haritasının binalarını istemcide mesh'le kurar (Kasumi)
 	"LobbyMistController", -- lobi sisi ve zirve bulutları yavaşça süzülür
+	"LobbySkyController", -- lobide Fire Force güneşi (gündüz) ve ay ışığı huzmeleri (gece)
+	"LobbySceneController", -- lobide yüzen koi balıkları, gökyüzü bulutları ve giriş kamerası
 	"RoomController", -- lobi odası penceresi (oda sahibi harita ve zorluk seçer)
 	"OnboardingController", -- yeni oyuncu rehberi ve silah seçimi (lobi)
 	"TestController",
