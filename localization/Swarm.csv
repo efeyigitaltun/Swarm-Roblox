@@ -408,6 +408,7 @@ UI.Test.Shards,+20 shards,,,+20 parça
 UI.Test.Tickets,+10 tickets,,,+10 bilet
 UI.Test.Title,Test,,,Test
 UI.Training.Best,Best hit: {1},,,En yüksek vuruş: {1}
+UI.Training.Close,Hide panel,,,Paneli kapat
 UI.Training.Dps,DPS: {1},,,DPS: {1}
 UI.Training.Exit,Back to lobby,,,Lobiye dön
 UI.Training.Health,HP {1} / {2},,,Can {1} / {2}
@@ -415,6 +416,7 @@ UI.Training.HitsOff,Dummy attacks: Off,,,Kukla vuruyor: Kapalı
 UI.Training.HitsOn,Dummy attacks: On,,,Kukla vuruyor: Açık
 UI.Training.Level,Lv {1},,,Sv {1}
 UI.Training.NoSoul,No Soul selected,,,Soul seçilmedi
+UI.Training.Open,Choose weapon / Soul,,,Silah / Soul seç
 UI.Training.Reset,Reset,,,Sıfırla
 UI.Training.SoulTitle,{1} · Tier {2},,,{1} · Tier {2}
 UI.Training.SoulsTab,Souls,,,Soul'lar
