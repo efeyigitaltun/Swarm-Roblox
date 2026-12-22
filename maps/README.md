@@ -28,8 +28,6 @@ Kurulum (var olan place'e):
 
 ## EndlessKeep.rbxm
 
-- **Yeri (2026-12-22):** lobinin 3000 stud doğusunda, merkezi (3003, 0, 0); Studio'da lobiyle iç içe görünmesin diye taşındı. Mob alanı modelin pivotuna göre kayar (`Config/Maps` `ModelPivot`), eski yerdeki model de çalışır. X/Z'de 4096 stud'u geçmeyin: mob konumları ağda ±4096 stud'a sığar.
-
 Ana arena, Endless Keep (eski çalışma adı Infinity Castle). **Ön çalışma**, test geri bildirimi için.
 
 - **3.772 part, 20 ışık** (mobil bütçe: en fazla 20 ışık, hedef ~5.000 part). 2026-12-13 optimizasyonu: 12.017 → 3.772.
