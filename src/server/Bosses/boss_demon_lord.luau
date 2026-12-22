@@ -80,6 +80,10 @@ local function spikes(
 	end
 	boss.State.SpikePoints = nil
 	boss.State.FollowUpTarget = pounce
+	if pounce then
+		-- Sersemleyen oyuncuya atılma gelene kadar temas hasarı binmesin.
+		boss.NextContactTime = math.max(boss.NextContactTime, ctx.Now() + (attack.ContactGrace or 0))
+	end
 end
 
 -- Halkalar: önce her oyuncunun altına birer tane, kalanlar rastgele oyuncuların yakınına.

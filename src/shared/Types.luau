@@ -218,7 +218,7 @@ export type BossAttack = {
 	-- Bu saldırı bitince davranış State.FollowUpTarget'a bir oyuncu yazdıysa o oyuncuya hemen bu saldırı
 	-- (bekleme süresine bakılmaz; ör. Demon Lord dikenden sersemleyene atılır). Fazın listesinde olması gerekmez.
 	FollowUp: string?,
-	ContactGrace: number?, -- atılma boyunca ve bittikten sonra bu kadar sn boss temas hasarı vermez
+	ContactGrace: number?, -- davranış destekliyorsa: vuruştan (atılmada her tick) sonra bu kadar sn temas hasarı yok
 }
 
 export type BossPhase = {

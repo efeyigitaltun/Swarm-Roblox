@@ -72,6 +72,7 @@ local config: Types.BossConfig = {
 			Count = 3,
 			Stun = 0.5, -- Ekin: 1 -> 0.5 (atılmadan önce kaçacak an kalsın)
 			FollowUp = "spike_pounce",
+			ContactGrace = 1, -- diken vurunca atılma başlayana kadar temas hasarı yok
 		},
 		{
 			Id = "blood_spikes_p2",
@@ -83,6 +84,7 @@ local config: Types.BossConfig = {
 			Count = 5,
 			Stun = 0.5, -- Ekin: 1 -> 0.5 (atılmadan önce kaçacak an kalsın)
 			FollowUp = "spike_pounce",
+			ContactGrace = 1, -- diken vurunca atılma başlayana kadar temas hasarı yok
 		},
 		-- Dikenden sonra sersemleyene atılma (fazın listesinde değil, sadece FollowUp). Range = atılma yolu.
 		{
