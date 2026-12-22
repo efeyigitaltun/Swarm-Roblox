@@ -62,6 +62,15 @@ local visuals: Types.VisualSettings = {
 		"SpinSlash", -- Humanity's Strongest kesiği (Position = vurulan mob)
 		"SweatBlast", -- Blast God pasif patlaması (Radius = vuruş alanı)
 		"HowitzerBlast", -- Blast God inişi (Radius = vuruş alanı)
+		"TripleSlash", -- Pirate Hunter atılması (yol boyunca halkalar)
+		"SwordTornado", -- Pirate Hunter kılıç hortumu, tekrar eder (Radius = çekim alanı)
+		"FlameDash", -- Flame Pillar atılması ve yanan izi (halkalar, tekrar eder)
+		"FlameCharge", -- Flame Pillar ultisi: öndeki alev (halkalar, tekrar eder)
+		"WhipSpin", -- Love Pillar kırbaç turu (Position = oyuncu, Radius = vuruş alanı)
+		"FoodPlate", -- Mr. Prince yemeği, yerdeyken tekrar eder
+		"FireKick", -- Mr. Prince tekmesi (Position = vurulan mob)
+		"BurningStep", -- Mr. Prince yanan zemini ve yanan düşman (tekrar eder)
+		"GodspeedSpark", -- Godspeed Assassin elektriği (Position = çarpılan mob)
 	},
 }
 

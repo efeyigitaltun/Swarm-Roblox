@@ -135,10 +135,14 @@ Soul.DevilChild.Desc,"Passive: every 6 seconds, hands hold the 3 nearest enemies
 Soul.DevilChild.Name,Devil Child,,,Şeytan Çocuk
 Soul.FangOverFang.Desc,Passive: deal 8% more damage to enemies below 30% health and gain 30% pickup range.,,,"Pasif: canı %30'un altındaki düşmanlara %8 fazla hasar verirsin, toplama menzilin %30 artar."
 Soul.FangOverFang.Name,Fang Over Fang,,,Diş Üstüne Diş
+Soul.FlamePillar.Desc,"Passive: the lower your health, the more damage you deal, up to 25%. Q: dash forward for 80 damage and leave a burning trail for 3 seconds. Ultimate: for 8 seconds, blazing flames charge in front of you for 40 damage per second.",,,"Pasif: canın azaldıkça hasarın artar, en fazla %25. Q: ileri atılıp 80 hasar verir, ardında 3 saniye yanan bir iz bırakırsın. Ulti: 8 saniye boyunca önünde ilerleyen alevler saniyede 40 hasar verir."
+Soul.FlamePillar.Name,Flame Pillar,,,Alev Sütunu
 Soul.GoblinWarrior.Desc,Passive: 5% dodge chance and 8% move speed.,,,Pasif: %5 kaçınma ve %8 hareket hızı.
 Soul.GoblinWarrior.Name,Goblin Warrior,,,Goblin Savaşçı
 Soul.GoddessOfWater.Desc,"Passive: every 20 seconds, restore 8 health to you and teammates within 30 studs. You earn 10% less gold.",,,Pasif: 20 saniyede bir sana ve 30 stud içindeki takım arkadaşlarına 8 can verir. %10 daha az altın kazanırsın.
 Soul.GoddessOfWater.Name,Goddess of Water,,,Su Tanrıçası
+Soul.GodspeedAssassin.Desc,"Passive: every 15 seconds, dodge a hit and shock the attacker for 40 damage. Q: lightning chains between 8 enemies for 55 damage each. Ultimate: for 8 seconds, gain 60% move speed and 40% attack speed, and enemies you pass take 30 damage.",,,"Pasif: 15 saniyede bir gelen darbeden kaçar ve vurana 40 elektrik hasarı verirsin. Q: şimşek 8 düşmana zincirlenir, her birine 55 hasar verir. Ulti: 8 saniye %60 hareket hızı ve %40 saldırı hızı kazanırsın, yanından geçtiğin düşmanlar 30 hasar alır."
+Soul.GodspeedAssassin.Name,Godspeed Assassin,,,Tanrı Hızı Suikastçısı
 Soul.GreatestPsychic.Desc,"Passive: every 12 seconds, slow enemies within 12 studs by 40% for 2 seconds.",,,Pasif: 12 saniyede bir 12 stud içindeki düşmanları 2 saniye %40 yavaşlatırsın.
 Soul.GreatestPsychic.Name,Greatest Psychic,,,En Büyük Medyum
 Soul.HalfColdHalfHot.Desc,"Passive: your hits alternate between slowing by 20% and burning for 2 seconds (5 damage per second). Q: freeze enemies in front of you for 1.5 seconds, then burn the same area for 50 damage.",,,"Pasif: vuruşların sırayla %20 yavaşlatır ya da 2 saniye yakar (saniyede 5 hasar). Q: önündeki düşmanları 1,5 saniye dondurur, sonra aynı yeri yakıp 50 hasar verirsin."
@@ -147,12 +151,18 @@ Soul.HumanitysStrongest.Desc,Passive: 15% more damage to bosses and 8% move spee
 Soul.HumanitysStrongest.Name,Humanity's Strongest,,,İnsanlığın En Güçlüsü
 Soul.InsectPillar.Desc,Passive: your hits have a 15% chance to poison for 4 seconds (6 damage per second). Q: stab 8 nearby enemies for 35 damage and poison them. Poison works on bosses.,,,"Pasif: vuruşların %15 ihtimalle 4 saniye zehirler (saniyede 6 hasar). Q: yakındaki 8 düşmana kelebek gibi saplanır, 35 hasar verir ve kesin zehirlersin. Zehir bosslara da işler."
 Soul.InsectPillar.Name,Insect Pillar,,,Böcek Sütunu
+Soul.LovePillar.Desc,"Passive: 12% larger area and 15 more health. Q: whip your sword around you 6 times for 16 damage each, cutting enemy projectiles too. Ultimate: for 8 seconds, gain 40% attack speed and 25% move speed, and whip around you every second for 25 damage.",,,"Pasif: %12 alan ve 15 can. Q: kılıcını çevrende 6 kez savurur, her biri 16 hasar verir ve düşman mermilerini de kesersin. Ulti: 8 saniye %40 saldırı hızı ve %25 hareket hızı kazanır, her saniye çevrene 25 hasarlık kırbaç turu atarsın."
+Soul.LovePillar.Name,Love Pillar,,,Aşk Sütunu
 Soul.MightyBro.Desc,Passive: you and teammates within 40 studs deal 6% more damage.,,,Pasif: sen ve 40 stud içindeki takım arkadaşların %6 fazla hasar verir.
 Soul.MightyBro.Name,The Mighty Bro,,,Kudretli Abi
+Soul.MrPrince.Desc,"Passive: every 25 seconds you leave food on the ground that restores 10 health to the teammate who takes it. Q: 2 flaming kicks on the nearest enemy for 55 damage each, burning for 3 seconds. Ultimate: for 8 seconds, gain 35% move speed, burn the ground you run on and kick the nearest enemy every second for 40 damage.",,,"Pasif: 25 saniyede bir yere, alan takım arkadaşına 10 can veren bir yemek bırakırsın. Q: en yakın düşmana 2 alevli tekme, her biri 55 hasar verir ve 3 saniye yakar. Ulti: 8 saniye %35 hareket hızı kazanır, geçtiğin yeri yakar ve her saniye en yakın düşmana 40 hasarlık tekme atarsın."
+Soul.MrPrince.Name,Mr. Prince,,,Bay Prens
 Soul.NervousHunter.Desc,"Passive: while below 50% health, gain 12% dodge chance and 10% move speed.",,,Pasif: canın %50'nin altındayken %12 kaçınma ve %10 hareket hızı kazanırsın.
 Soul.NervousHunter.Name,Nervous Hunter,,,Gergin Avcı
 Soul.PanHime.Desc,"Passive: you and nearby teammates slowly regain health. Q: shields the whole team. Ultimate: once per run, revives a fallen teammate (solo: revives you when you fall).",,,Pasif: sen ve yakındaki takım arkadaşların yavaşça can yeniler. Q: bütün takıma kalkan verir. Ulti: run başına bir kez düşen bir takım arkadaşını diriltir (tek başınaysan düşünce seni diriltir).
 Soul.PanHime.Name,Pan Hime,,,Pan Hime
+Soul.PirateHunter.Desc,"Passive: 8% critical chance, and your critical hits deal 20% more damage. Q: dash forward and cut everything in your path for 90 damage. Ultimate: a sword tornado pulls in nearby enemies for 4 seconds, dealing 80 damage per second.",,,"Pasif: %8 kritik şansı, kritik vuruşların %20 daha fazla hasar verir. Q: ileri atılıp yolundaki herkese 90 hasar verirsin. Ulti: kılıç hortumu 4 saniye yakındaki düşmanları içine çeker, saniyede 80 hasar verir."
+Soul.PirateHunter.Name,Pirate Hunter,,,Korsan Avcısı
 Soul.SimpleDomainUser.Desc,"Passive: every 7 seconds, automatically slash enemies within 8 studs for 15 damage.",,,"Pasif: 7 saniyede bir 8 stud içindeki düşmanları kendiliğinden keser, 15 hasar verirsin."
 Soul.SimpleDomainUser.Name,Simple Domain User,,,Basit Alan Kullanıcısı
 Soul.SniperKing.Desc,Passive: deal 15% more damage to enemies more than 25 studs away.,,,Pasif: 25 stud'dan uzaktaki düşmanlara %15 fazla hasar verirsin.

@@ -64,8 +64,17 @@ local EFFECT_DURATION = 0.35
 local EFFECT_POOL_SIZE = 12
 -- Aynı anda çok kopyası ekranda duran efektler için daha büyük havuz. PetalBlade: yaprak başına ~2-3 kopya
 -- (0.15 sn'de bir yeniden çizilir, 0.35 sn yaşar); 12 yapraklı Blossom + Multishot ~36 kopya ister.
-local EFFECT_POOL_SIZES: { [string]: number } =
-	{ PetalBlade = 48, BlackFlame = 32, DemonFire = 24, PoisonMark = 32, FireBloom = 32 }
+local EFFECT_POOL_SIZES: { [string]: number } = {
+	PetalBlade = 48,
+	BlackFlame = 32,
+	DemonFire = 24,
+	PoisonMark = 32,
+	FireBloom = 32,
+	FlameDash = 24,
+	FlameCharge = 24,
+	BurningStep = 48,
+	GodspeedSpark = 24,
+}
 local DEFAULT_POOL_SIZE = 40 -- Visuals listesinde olmayan ad için
 local FLAT = CFrame.Angles(0, 0, math.pi / 2) -- silindiri yere yatır
 

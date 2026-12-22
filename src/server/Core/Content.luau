@@ -68,6 +68,7 @@ local PASSIVE_HOOKS = {
 	"Tick",
 	"DamageDealt",
 	"DamageTaken",
+	"CritDealt",
 	"DodgeChance",
 	"OnDodge",
 	"BlocksHit",

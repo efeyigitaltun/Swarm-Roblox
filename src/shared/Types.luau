@@ -312,6 +312,14 @@ export type SoulAbility = {
 	CastTime: number?, -- sn; etkiden önceki hazırlık
 	SelfSlow: number?, -- hazırlık sırasında oyuncunun hız kaybı (0.5 = %50)
 	Angle: number?, -- derece; öndeki yayın açıklığı
+	Interval: number?, -- sn; tekrarlanan etkinin aralığı
+	Pull: number?, -- stud/sn; düşmanları içine çeker
+	Width: number?, -- stud; öndeki şeridin genişliği
+	TrailDuration: number?, -- sn; yerde kalan izin ömrü
+	BurnPerSecond: number?, -- değdiği düşmanı yakar
+	BurnDuration: number?, -- sn
+	AttackSpeed: number?, -- Duration boyunca stat bonusu
+	MoveSpeed: number?,
 }
 
 -- Kendiliğinden çalışan pasifin sayıları (sürekli stat veren pasifler Tiers ile verilir). Alan adları Soul'un davranış
@@ -1182,6 +1190,8 @@ export type Context = {
 	-- Oyuncuyu duration sn'de direction yönünde distance kadar taşır (duvardan geçmez). height: sıçramanın tepesi.
 	-- Bitiş noktasını döner.
 	DashPlayer: (player: Player, direction: Vector3, distance: number, duration: number, height: number?) -> Vector3,
+	-- Alandaki düşman mermilerini yok eder.
+	CutEnemyProjectiles: (position: Vector3, radius: number) -> (),
 	-- Oyuncu duration sn hasar almaz.
 	ProtectPlayer: (player: Player, duration: number) -> (),
 	-- Oyuncunun canı, en yüksek canının oranı (0..1); karakter yoksa 0.

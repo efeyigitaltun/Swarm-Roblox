@@ -546,6 +546,9 @@ ctx = {
 			if not raw then
 				damage *= soulRuntime:DamageDealt(owner, mob, source, ctx) * MobStatus.DamageTaken(mob, runTime)
 				damage, crit = PlayerAttack.Roll(damage, getStats(owner), mob.TypeId, random)
+				if crit then
+					damage *= soulRuntime:CritDealt(owner, ctx)
+				end
 			end
 			DamageReplicator.OnHit(owner, mob, damage, crit)
 		end
@@ -585,6 +588,9 @@ ctx = {
 			return Vector3.zero
 		end
 		return PlayerDash.Move(player, from, direction, distance, duration, height or 0, confine)
+	end,
+	CutEnemyProjectiles = function(position, radius)
+		enemyShots:CutInRadius(position, radius, ProjectileReplicator.OnEnd)
 	end,
 	ProtectPlayer = function(player, duration)
 		shieldUntil[player] = math.max(shieldUntil[player] or 0, os.clock() + duration)

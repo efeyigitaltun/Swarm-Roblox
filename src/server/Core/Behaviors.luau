@@ -66,6 +66,8 @@ export type SoulDefinition = {
 		ctx: Types.Context,
 		source: Types.DamageSource
 	) -> number)?,
+	-- Kritik vuruş hasarının ek çarpanı.
+	CritDealt: ((owner: Player, passive: Types.SoulPassive, ctx: Types.Context) -> number)?,
 	-- Kaçınma ihtimali; base statlardan gelen (tavanlı) değerdir. OnDodge: kaçınma tetiklendi.
 	DodgeChance: ((owner: Player, passive: Types.SoulPassive, ctx: Types.Context, base: number) -> number)?,
 	OnDodge: ((owner: Player, passive: Types.SoulPassive, ctx: Types.Context) -> ())?,

@@ -232,6 +232,9 @@ ctx = {
 			mob.TypeId,
 			random
 		)
+		if crit then
+			damage *= soulRuntime:CritDealt(owner, ctx)
+		end
 		DamageReplicator.OnHit(owner, mob, damage, crit)
 		trainee.FirstHit = trainee.FirstHit or trainTime
 		trainee.Buckets[trainee.Bucket] += damage
@@ -379,6 +382,7 @@ ctx = {
 	StunPlayer = nothing,
 	SpawnTelegraph = nothing,
 	SpawnEnemyProjectile = nothing,
+	CutEnemyProjectiles = nothing,
 	DespawnMob = nothing,
 	SpawnMob = function()
 		return false

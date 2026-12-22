@@ -6,35 +6,18 @@ local ServerScriptService = game:GetService("ServerScriptService")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Types = require(ReplicatedStorage.Shared.Types)
 local Behaviors = require(ServerScriptService.Server.Core.Behaviors)
-local Targeting = require(ServerScriptService.Server.Core.Targeting)
+local DashStrike = require(ServerScriptService.Server.Core.DashStrike)
 
 local BUFF_TIME = 1 -- sn; pasif yarım saniyede bir yeniler, can toparlanınca bu sürede kalkar
 
-local DASH_TIME = 0.15 -- sn
 local DASH_GAP = 0.35 -- sn; art arda atılmaların arası (yeni konumun sunucuya ulaşma payı dahil)
-local RINGS = 5 -- yol boyunca çizilen halka sayısı
 
 local passiveConfig = Config.Souls["soul_thunderclap"].Passive :: Types.SoulPassive
 local BONUSES: Types.StatBonuses = { AttackSpeed = passiveConfig.AttackSpeed }
 local skill = Config.Souls["soul_thunderclap"].Skill :: Types.SoulAbility
 
-local hits: { Types.Mob } = {}
-
 local function dash(owner: Player, ctx: Types.Context)
-	local origin = ctx.GetPlayerPosition(owner)
-	if origin == nil then
-		return
-	end
-	local radius = skill.Radius or 0
-	local facing = ctx.GetPlayerFacing(owner) or Vector3.zAxis
-	local target = ctx.DashPlayer(owner, facing, skill.Range or 0, DASH_TIME)
-	for i = 1, RINGS do
-		ctx.SpawnEffect({ EffectId = "ThunderDash", Position = origin:Lerp(target, i / RINGS), Radius = radius })
-	end
-	local source = ctx.GetSoulState(owner).Source
-	for i = 1, Targeting.InLine(ctx, origin, target, radius, hits) do
-		ctx.DealDamage(hits[i], skill.Damage or 0, source)
-	end
+	DashStrike(owner, skill, ctx, ctx.GetSoulState(owner).Source, "ThunderDash")
 end
 
 return Behaviors.soul({
