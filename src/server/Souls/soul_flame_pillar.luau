@@ -46,10 +46,7 @@ return Behaviors.soul({
 		end
 		if now >= state.ChargeTick then
 			state.ChargeTick += TICK
-			-- Şerit oyuncunun önünde başlar; arkasındaki düşman yanmaz.
-			local from = origin + facing * halfWidth
-			local to = origin + facing * math.max(range - halfWidth, halfWidth)
-			for i = 1, Targeting.InLine(ctx, from, to, halfWidth, hits) do
+			for i = 1, Targeting.InBox(ctx, origin, facing, range, ultimate.Width or 0, hits) do
 				ctx.DealDamage(hits[i], (ultimate.DamagePerSecond or 0) * TICK, state.Source)
 			end
 		end

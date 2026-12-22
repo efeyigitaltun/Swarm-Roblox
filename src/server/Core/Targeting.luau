@@ -83,6 +83,32 @@ function Targeting.InLine(ctx: Types.Context, from: Vector3, to: Vector3, halfWi
 	return n
 end
 
+-- origin'den facing yönüne uzanan length x width dikdörtgendeki düşmanlar (arkası sayılmaz).
+function Targeting.InBox(
+	ctx: Types.Context,
+	origin: Vector3,
+	facing: Vector3,
+	length: number,
+	width: number,
+	out: { Types.Mob }
+): number
+	table.clear(out)
+	local middle = origin + facing * (length / 2)
+	local count = Targeting.InCircle(ctx, middle, math.sqrt(length * length + width * width) / 2, nearby)
+	local n = 0
+	for i = 1, count do
+		local mob = nearby[i]
+		local dx, dz = mob.Position.X - middle.X, mob.Position.Z - middle.Z
+		local along = math.abs(dx * facing.X + dz * facing.Z)
+		local across = math.abs(dx * facing.Z - dz * facing.X)
+		if along <= length / 2 + body(mob) and across <= width / 2 + body(mob) then
+			n += 1
+			out[n] = mob
+		end
+	end
+	return n
+end
+
 -- facing yönüne ortalı, angle derecelik yayın içindeki düşmanlar.
 function Targeting.InArc(
 	ctx: Types.Context,
