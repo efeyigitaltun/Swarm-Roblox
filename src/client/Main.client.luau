@@ -17,6 +17,9 @@ local CONTROLLER_ORDER = {
 	"AchievementController", -- başarımlar ve Soul dex ekranı (lobi)
 	"LeaderboardController", -- lobideki haftalık Endless Night tablosu
 	"LobbyMapController", -- lobi haritasının binalarını istemcide mesh'le kurar (Kasumi)
+	"LobbyMistController", -- lobi sisi ve zirve bulutları yavaşça süzülür
+	"LobbySkyController", -- lobide Fire Force güneşi (gündüz) ve ay ışığı huzmeleri (gece)
+	"LobbySceneController", -- lobide yüzen koi balıkları, gökyüzü bulutları ve giriş kamerası
 	"RoomController", -- lobi odası penceresi (oda sahibi harita ve zorluk seçer)
 	"TrainingController", -- antrenman alanının ekranı: silah seçimi, DPS göstergesi (lobi)
 	"OnboardingController", -- yeni oyuncu rehberi ve silah seçimi (lobi)
