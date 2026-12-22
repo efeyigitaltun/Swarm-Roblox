@@ -366,7 +366,7 @@ Silah deneme ekranı. Controller: `TrainingController`. Oyuncu dojo bölgesinden
 | --- | --- | --- |
 | `TrainingFrame` | GuiObject | pencere; alandayken görünür. Kuklayı kapatmayacak yerde olmalı (yer tutucu: alt orta) |
 | `TrainingFrame/ToggleButton` | GuiButton | paneli açar / kapatır ("Silah / Soul seç" / "Paneli kapat"). Alana gelince panel kapalıdır |
-| `TrainingFrame/BodyFrame` | GuiObject | sadece panel açıkken görünür; sekmeler, liste, seviyeler, `WeaponLabel`, `TotalLabel`, `BestLabel`, `HitButton`, `ResetButton`, `ExitButton` bunun içinde olmalı. Dışındakiler (`ToggleButton`, `DpsLabel`, `HealthLabel`, `SkillButton`, `UltimateButton`) her zaman görünen küçük şerittir |
+| `TrainingFrame/BodyFrame` | GuiObject | sadece panel açıkken görünür; sekmeler, liste, seviyeler, `WeaponLabel`, `TotalLabel`, `BestLabel`, `HitButton`, `ResetButton`, `ExitButton` bunun içinde olmalı. Dışındakiler (`ToggleButton`, `DpsLabel`, `HealthLabel`, `HealthBarFrame`, `SkillButton`, `UltimateButton`) her zaman görünen küçük şerittir |
 | `TrainingFrame/WeaponLabel` | TextLabel | "Kunai · Sv 3"; Soul sekmesinde "Pan Hime · Tier 1" |
 | `TrainingFrame/DpsLabel` | TextLabel | son `DpsWindow` sn'nin DPS'i |
 | `TrainingFrame/TotalLabel` | TextLabel | sıfırlamadan beri toplam hasar |
@@ -376,6 +376,7 @@ Silah deneme ekranı. Controller: `TrainingController`. Oyuncu dojo bölgesinden
 | `TrainingFrame/LevelsFrame` | GuiObject | her seviye için bir düğme eklenir (evrimde gizli); Soul sekmesinde Tier'lar |
 | `TrainingFrame/HitButton` | GuiButton | "Kukla vuruyor: Açık / Kapalı" |
 | `TrainingFrame/HealthLabel` | TextLabel | "Can 88 / 100 (+30 kalkan)" |
+| `TrainingFrame/HealthBarFrame/HealthFillFrame`, `ShieldFillFrame` | GuiObject | can barı: genişlikleri canın ve kalkanın oranı; kalkan canın sağında başlar (kod X konumunu ve genişliği yazar). Şeritte her zaman görünür |
 | `TrainingFrame/SkillButton`, `UltimateButton` | GuiObject | denenen Soul'un Q ve ultisi; `HudGui`'deki `SkillButton` gibi (`CooldownLabel`, `CooldownOverlay`, isteğe bağlı `IconImage`), yetenek yoksa gizli |
 | `TrainingFrame/ResetButton` | GuiButton | sayaçları ve Soul beklemelerini sıfırla, canı doldur |
 | `TrainingFrame/ExitButton` | GuiButton | lobiye dön |
