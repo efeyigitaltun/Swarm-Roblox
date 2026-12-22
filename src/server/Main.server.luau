@@ -29,6 +29,7 @@ local SERVICE_ORDER = {
 	"MatchService", -- run sunucusu: run'ı başlatır
 	"PartyService", -- lobi: parti davetleri (LobbyService'ten önce)
 	"LobbyService", -- lobi sunucusu: portallar ve teleport
+	"TrainingService", -- LobbyService'ten sonra: dojo bölgesi ve antrenman alanı (sadece lobi)
 	"LeaderboardService", -- MatchService'ten sonra: Endless Night dalgası haftalık tabloya
 	"DailyService", -- MatchService, EquipmentService ve GachaService'ten sonra: günlük ödül ve görevler
 	"AchievementService", -- DailyService'ten sonra: başarım ilerlemesi ve Soul dex (ödülü Daily ile aynı yoldan)

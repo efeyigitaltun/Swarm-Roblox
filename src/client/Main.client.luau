@@ -18,6 +18,7 @@ local CONTROLLER_ORDER = {
 	"LeaderboardController", -- lobideki haftalık Endless Night tablosu
 	"LobbyMapController", -- lobi haritasının binalarını istemcide mesh'le kurar (Kasumi)
 	"RoomController", -- lobi odası penceresi (oda sahibi harita ve zorluk seçer)
+	"TrainingController", -- antrenman alanının ekranı: silah seçimi, DPS göstergesi (lobi)
 	"OnboardingController", -- yeni oyuncu rehberi ve silah seçimi (lobi)
 	"TestController",
 	"RunController",

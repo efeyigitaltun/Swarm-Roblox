@@ -119,7 +119,10 @@ local function buildErrorsPanel()
 end
 
 local function update()
-	gui.Enabled = localPlayer:GetAttribute("Tester") == true and ReplicatedStorage:GetAttribute("ServerRole") ~= "Run"
+	-- Antrenman alanında gizlenir: telefonda silah seçme ekranıyla aynı yerde (alt orta).
+	gui.Enabled = localPlayer:GetAttribute("Tester") == true
+		and localPlayer:GetAttribute("InTraining") ~= true
+		and ReplicatedStorage:GetAttribute("ServerRole") ~= "Run"
 end
 
 function TestController:Init()
@@ -170,6 +173,7 @@ function TestController:Init()
 		end
 	end)
 	localPlayer:GetAttributeChangedSignal("Tester"):Connect(update)
+	localPlayer:GetAttributeChangedSignal("InTraining"):Connect(update)
 	ReplicatedStorage:GetAttributeChangedSignal("ServerRole"):Connect(update)
 	update()
 end
