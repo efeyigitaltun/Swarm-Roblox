@@ -634,6 +634,7 @@ local function returnToLobby()
 		Players.CharacterAutoLoads = true
 		mapReady = false
 		setSpawns(false)
+		MapService:Deactivate()
 		ServerRole.Set("Lobby")
 		for _, player in players do
 			task.spawn(function()

@@ -16,6 +16,11 @@ local SETTINGS = Config.Lobby
 local MAP_WAIT = 30 -- sn; harita modeli (StreamingEnabled'da) bu sürede gelmezse mesh kurulmaz
 local PARTS_WAIT = 60 -- sn; haritanın bütün parçaları bu sürede gelmezse mesh yine kurulur (eksik gizlenebilir)
 local PARTS_POLL = 0.5 -- sn
+-- Düşük grafik kalitesinde gölge, mesh'in kendisinden değil kaba çarpışma kutusundan hesaplanır: haritayı boydan
+-- boya kaplayan birleşik parçalar bütün avluyu karartır. Bu yüzden onların gölgesi kapatılır.
+local ROCK_FOLDER = "Horizon"
+local ROCK_SHADOW_LIMIT = 50 -- stud, birleşik kayanın köşegeni
+local MESH_SHADOW_LIMIT = 150 -- stud, mesh'in X ve Z'si
 
 local LobbyMapController = {
 	Name = "LobbyMapController",
@@ -52,6 +57,22 @@ local function waitForParts(map: Instance)
 	end
 end
 
+local function disableWideShadows(map: Instance, meshes: Instance)
+	local rocks = map:FindFirstChild(ROCK_FOLDER)
+	if rocks ~= nil then
+		for _, object in rocks:GetDescendants() do
+			if object:IsA("UnionOperation") and object.Size.Magnitude > ROCK_SHADOW_LIMIT then
+				object.CastShadow = false
+			end
+		end
+	end
+	for _, object in meshes:GetDescendants() do
+		if object:IsA("BasePart") and math.min(object.Size.X, object.Size.Z) > MESH_SHADOW_LIMIT then
+			object.CastShadow = false
+		end
+	end
+end
+
 local function build()
 	local moduleName, mapName = SETTINGS.MapClientModule, SETTINGS.MapModelName
 	if moduleName == nil or mapName == nil or isRun() then
@@ -82,6 +103,7 @@ local function build()
 		return
 	end
 	local meshes: Instance = result
+	disableWideShadows(map, meshes)
 	local function updateRole()
 		meshes.Parent = if isRun() then nil else workspace
 	end

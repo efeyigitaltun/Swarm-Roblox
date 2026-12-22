@@ -241,6 +241,26 @@ local function spawnContainers(lobby: Instance): { Instance }
 	return list
 end
 
+-- Lobinin çimi Terrain'dir ve modelle birlikte dışa aktarılamaz: haritanın içinde "LobiCimi" (TerrainRegion)
+-- olarak gelir, burada yerine serilir. Place'te arazi zaten varsa dokunulmaz. Çim telleri için place'te
+-- Terrain.Decoration açık olmalı (koddan ayarlanamaz; Rojo projesinde açık).
+local function layLobbyGrass(map: Instance)
+	local terrain = workspace.Terrain
+	local region = map:FindFirstChild("LobiCimi")
+	if region == nil or not region:IsA("TerrainRegion") or terrain:CountCells() > 0 then
+		return
+	end
+	local corner = region:GetAttribute("Corner")
+	if typeof(corner) ~= "Vector3" then
+		return
+	end
+	local color = region:GetAttribute("GrassColor")
+	if typeof(color) == "Color3" then
+		terrain:SetMaterialColor(Enum.Material.Grass, color)
+	end
+	terrain:PasteRegion(region, Vector3int16.new(corner.X, corner.Y, corner.Z), true)
+end
+
 -- Lobi haritası istemcide tam gelsin: mesh modülü parçaları gizlerken yarısı daha gelmemişse gelenler
 -- gizlenmeden kalıyordu (StreamingEnabled). Harita kalıcı (Persistent) akar; istemci parça sayısı
 -- "PartCount"a ulaşınca modülü çağırır (LobbyMapController).
@@ -257,6 +277,7 @@ local function prepareLobbyMap()
 		end
 	end
 	map:SetAttribute("PartCount", count)
+	layLobbyGrass(map)
 end
 
 local function isInside(object: Instance, containers: { Instance }): boolean
@@ -319,6 +340,7 @@ local function removeLobbyMap()
 	if map then
 		map:Destroy()
 	end
+	workspace.Terrain:Clear() -- lobinin çimi
 	local moduleName = SETTINGS.MapClientModule
 	local module = if moduleName then ReplicatedStorage:FindFirstChild(moduleName) else nil
 	if module then
@@ -731,6 +753,11 @@ local function onZoneTeleport(player: Player, zoneId: unknown)
 	local spot = center + offset + Vector3.new(0, 3, 0)
 	SecurityService:AllowTeleport(player, spot)
 	character:PivotTo(CFrame.new(spot))
+end
+
+-- Lobi bölgesinin merkezi (model varsa modelin yeri); bölge yoksa ya da sunucu run ise nil.
+function LobbyService.GetZonePosition(_self: typeof(LobbyService), zoneId: string): Vector3?
+	return zonePositions[zoneId]
 end
 
 -- Oda penceresi: sahip harita ve zorluk seçer (sıradakilerin hepsi o zorluğu açmış olmalı).

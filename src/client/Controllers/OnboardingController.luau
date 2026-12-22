@@ -183,7 +183,8 @@ local STEP_KEYS: { [number]: string } = {
 
 local function renderTutorial()
 	local active = Onboarding.Active(state.Step) and STEP_KEYS[state.Step] ~= nil
-	tutorialGui.Enabled = active and inLobby()
+	-- Antrenman alanında gizlenir: kuklayı ve üstündeki DPS yazısını kapatıyordu.
+	tutorialGui.Enabled = active and inLobby() and localPlayer:GetAttribute("InTraining") ~= true
 	if not active then
 		return
 	end
@@ -323,6 +324,7 @@ function OnboardingController:Init()
 		renderTutorial()
 	end)
 	ReplicatedStorage:GetAttributeChangedSignal("ServerRole"):Connect(updateRole)
+	localPlayer:GetAttributeChangedSignal("InTraining"):Connect(renderTutorial)
 	updateRole()
 end
 

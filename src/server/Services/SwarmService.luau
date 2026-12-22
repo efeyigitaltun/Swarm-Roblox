@@ -17,6 +17,7 @@ local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local Types = require(ReplicatedStorage.Shared.Types)
 local Behaviors = require(ServerScriptService.Server.Core.Behaviors)
 local Content = require(ServerScriptService.Server.Core.Content)
+local PlayerAttack = require(ServerScriptService.Server.Core.PlayerAttack)
 local WeaponBase = require(ServerScriptService.Server.Core.WeaponBase)
 local BossRunner = require(ServerScriptService.Server.Swarm.BossRunner)
 local MobSlow = require(ServerScriptService.Server.Core.MobSlow)
@@ -522,15 +523,7 @@ local ctx: Types.Context = {
 		if owner then
 			local crit = false
 			if not raw then
-				local stats = getStats(owner)
-				damage *= math.max(1 + (stats.Damage or 0), 0)
-				crit = random:NextNumber() < (stats.CritChance or 0)
-				if crit then
-					damage *= math.max(stats.CritDamage or 1, 1)
-				end
-				if BOSSES[mob.TypeId] then
-					damage *= 1 + math.max(stats.BossDamage or 0, 0)
-				end
+				damage, crit = PlayerAttack.Roll(damage, getStats(owner), mob.TypeId, random)
 			end
 			DamageReplicator.OnHit(owner, mob, damage, crit)
 		end
@@ -637,19 +630,9 @@ local ctx: Types.Context = {
 		end)
 	end,
 	SpawnProjectile = function(spec, source)
-		-- Bounces statı: oyuncu mermilerine ek sekme (silahın kendi sekmesine eklenir).
-		-- Area statı (Expanse kartı): oyuncu mermilerinin vuruş yarıçapı da büyür (Ekin). Görsel boyu değişmez.
 		local owner = source.Owner
 		if owner then
-			local ownerStats = getStats(owner)
-			spec.HitRadius *= 1 + (ownerStats.Area or 0)
-			local extra = math.floor(ownerStats.Bounces or 0)
-			if extra > 0 then
-				spec.Bounces = (spec.Bounces or 0) + extra
-				if (spec.BounceRange or 0) <= 0 then
-					spec.BounceRange = Config.StatRules.BounceRange
-				end
-			end
+			PlayerAttack.PrepareProjectile(spec, getStats(owner)) -- Bounces ve Area statları
 		end
 		local p = projectiles:Spawn(spec, source)
 		if p then

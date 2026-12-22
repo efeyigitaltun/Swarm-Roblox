@@ -225,6 +225,7 @@ local Daily = require(script.Daily) :: Types.DailySettings
 local DamageNumbers = require(script.DamageNumbers) :: Types.DamageNumberSettings
 local Sounds = require(script.Sounds) :: Types.SoundSettings
 local BossCinematics = require(script.BossCinematics) :: Types.BossCinematicSettings
+local Training = require(script.Training) :: Types.TrainingSettings
 
 for _, w in Weapons do
 	validateWeapon(w)
@@ -764,6 +765,18 @@ do
 	if Lobby.ZoneRadius <= 0 then
 		fail("Lobby", "ZoneRadius 0'dan büyük olmalı")
 	end
+	if not zoneIds[Training.ZoneId] then
+		fail("Training", `ZoneId "{Training.ZoneId}" Lobby.Zones'ta yok`)
+	end
+	if Mobs[Training.DummyMobId] == nil then
+		fail("Training", `DummyMobId "{Training.DummyMobId}" diye bir mob yok`)
+	end
+	if Vector3.new(Training.ReturnOffset.X, 0, Training.ReturnOffset.Z).Magnitude <= Lobby.ZoneRadius then
+		fail("Training", "ReturnOffset bölgenin dışında olmalı (yoksa çıkan oyuncu yeniden ışınlanır)")
+	end
+	if Training.ArenaSize <= 0 or Training.DpsWindow <= 0 or Training.StatsInterval <= 0 then
+		fail("Training", "ArenaSize, DpsWindow ve StatsInterval 0'dan büyük olmalı")
+	end
 end
 if Lobby.ResultScreenTime < 0 then
 	fail("Lobby", "ResultScreenTime 0 veya büyük olmalı")
@@ -1083,6 +1096,7 @@ local Config = {
 	DamageNumbers = DamageNumbers,
 	Sounds = Sounds,
 	BossCinematics = BossCinematics,
+	Training = Training,
 	PlayerStats = PlayerStats,
 }
 

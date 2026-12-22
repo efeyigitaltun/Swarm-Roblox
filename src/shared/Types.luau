@@ -572,6 +572,7 @@ export type SkyLighting = {
 	Ambient: Color3,
 	OutdoorAmbient: Color3,
 	ColorShift_Top: Color3,
+	GeographicLatitude: number, -- güneşin yatıklığı (gölgelerin yönü)
 }
 
 export type SkyAtmosphere = {
@@ -583,14 +584,23 @@ export type SkyAtmosphere = {
 	Offset: number,
 }
 
+-- Ekran efektleri: Lighting'deki ColorCorrection (EndlessKeepGrade), Bloom ve SunRays.
+export type SkyEffects = {
+	Grade: { Brightness: number, Contrast: number, Saturation: number, TintColor: Color3 },
+	Bloom: { Intensity: number, Size: number, Threshold: number },
+	SunRays: { Intensity: number, Spread: number },
+}
+
 export type SkyProfile = {
 	Sky: SkyBox,
 	Lighting: SkyLighting,
 	Atmosphere: SkyAtmosphere,
+	Effects: SkyEffects,
 }
 
 export type SkySettings = {
 	Lobby: SkyProfile, -- lobide ve gökyüzü verilmemiş run haritalarında
+	LobbyNight: SkyProfile, -- Studio'da lobinin gecesini denemek için (Workspace "SwarmLobbyNight")
 	Maps: { [string]: SkyProfile }, -- Config/Maps Id -> o haritanın run'ındaki gökyüzü
 }
 
@@ -720,6 +730,21 @@ export type LobbySettings = {
 	ReviveEdgeMargin: number, -- stud; mob alanının kenarına bundan yakın yerde dirilinmez
 	ReviveCenterWeight: number, -- alanın kenarındaki aday bu kadar mob varmış gibi cezalanır (orta 0)
 	RunSpawnName: string, -- run başında oyuncuların konduğu haritadaki parça (Kişi 3 ile sözleşme)
+}
+
+-- Lobideki antrenman alanı (Config/Training).
+export type TrainingSettings = {
+	Enabled: boolean,
+	ZoneId: string, -- girince ışınlayan lobi bölgesi (Config/Lobby Zones)
+	DummyMobId: string, -- kukla (Config/Mobs)
+	ArenaPosition: Vector3, -- zeminin ortası (dünya)
+	ArenaSize: number, -- kare zeminin bir kenarı (stud)
+	SpawnOffset: Vector3, -- oyuncunun geldiği yer, ArenaPosition'a göre
+	DummyOffset: Vector3, -- kuklanın yeri, ArenaPosition'a göre
+	ReturnOffset: Vector3, -- çıkışta konulan yer, bölgenin merkezine göre
+	ReenterDelay: number, -- sn; ışınlamadan sonra bölgenin beklediği süre
+	DpsWindow: number, -- sn; DPS penceresi
+	StatsInterval: number, -- sn; göstergenin güncellenme aralığı
 }
 
 -- Hesap / profil başlangıç değerleri (Config/Account).
