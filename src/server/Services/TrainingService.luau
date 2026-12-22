@@ -735,6 +735,9 @@ local function tickSouls(dt: number)
 				tickSoulSlot(player, trainee, "Ultimate", config.Ultimate, definition.Ultimate, dt)
 			end
 		end
+		if passiveStep > 0 then
+			heal(player, (getStats(player).HealthRegen or 0) * passiveStep) -- run'da StatService yeniler
+		end
 		if trainee.DummyHits and trainTime >= trainee.NextHit then
 			trainee.NextHit = trainTime + SETTINGS.DummyHitInterval
 			ctx.DamagePlayer(player, SETTINGS.DummyHitDamage, dummySource)

@@ -57,6 +57,9 @@ local GOLD = Color3.fromRGB(255, 215, 90)
 local PANEL_WIDTH = 640
 local HIT_COLOR = Color3.fromRGB(190, 60, 60) -- "kukla vuruyor" açıkken
 local PHONE_SIDE = 150 -- telefonda solda joystick, sağda zıplama tuşu: panel bu kadar içeride kalır (piksel)
+-- Alana gelince kamera kuklaya bakar; biraz yandan, karakter kuklayı kapatmasın.
+local CAMERA_YAW = math.rad(15)
+local CAMERA_PITCH = math.rad(-15)
 local DUMMY_GUI_HEIGHT = 10 -- kukla göstergesinin zeminden yüksekliği (stud)
 
 type State = {
@@ -87,6 +90,7 @@ local weaponButtons: { [string]: GuiButton } = {}
 local soulButtons: { [string]: GuiButton } = {}
 local tab: Tab = "Weapons"
 local listOpen = true
+local phone = false
 local levelButtons: { GuiButton } = {}
 local dummyPart: Part
 local dummyDps: TextLabel
@@ -308,6 +312,14 @@ local function request(weaponId: string, level: number)
 	Remotes.TrainingRequest:FireServer("Weapon", weaponId, level)
 end
 
+-- Telefonda liste karakteri ve kuklayı kapatır: seçimden sonra kendiliğinden kapanır (sekmeye basınca açılır).
+local function closeListOnPhone()
+	if phone then
+		listOpen = false
+		listFrame.Visible = false
+	end
+end
+
 local function requestSoul(soulId: string?, tier: number)
 	Remotes.TrainingRequest:FireServer("Soul", soulId, tier)
 end
@@ -342,6 +354,7 @@ local function buildList()
 			-- Seviye korunur (evrimler tek seviyelidir).
 			local level = if state then state.Level else 1
 			request(id, math.min(level, weapon.MaxLevel))
+			closeListOnPhone()
 		end)
 		weaponButtons[id] = entry
 	end
@@ -354,6 +367,7 @@ local function buildList()
 			else
 				requestSoul(id, 1)
 			end
+			closeListOnPhone()
 		end)
 		soulButtons[id] = entry
 	end
@@ -515,7 +529,26 @@ local function buildDummyGui()
 	})
 end
 
+-- Kamera script'i bakış yönünü kameranın kendisinden okur; yön bir kez yazılır, sonrası oyuncunundur.
+local function faceDummy()
+	local camera = workspace.CurrentCamera
+	local offset = Config.Training.DummyOffset - Config.Training.SpawnOffset
+	local flat = Vector3.new(offset.X, 0, offset.Z)
+	if camera == nil or flat.Magnitude < 1e-3 then
+		return
+	end
+	local focus = camera.Focus.Position
+	local distance = (camera.CFrame.Position - focus).Magnitude
+	local rotation = CFrame.lookAlong(Vector3.zero, flat)
+		* CFrame.Angles(0, CAMERA_YAW, 0)
+		* CFrame.Angles(CAMERA_PITCH, 0, 0)
+	camera.CFrame = CFrame.new(focus) * rotation * CFrame.new(0, 0, distance)
+end
+
 function TrainingController:Init()
+	UiBuild.onViewport(function(isPhone)
+		phone = isPhone
+	end)
 	gui = UiBuild.screen("TrainingGui", SPEC, placeholder)
 	frame = UiBuild.get(gui, "TrainingFrame")
 	weaponLabel = UiBuild.get(gui, "TrainingFrame/WeaponLabel")
@@ -569,8 +602,13 @@ function TrainingController:Init()
 		Remotes.TrainingRequest:FireServer("Exit")
 	end)
 	Remotes.TrainingState.OnClientEvent:Connect(function(received: State?)
+		local arrived = state == nil and received ~= nil
 		state = received
 		dps, total, best = 0, 0, 0
+		if arrived then
+			listOpen = true
+			faceDummy()
+		end
 		render()
 	end)
 	Remotes.TrainingStats.OnClientEvent:Connect(function(newDps: number, newTotal: number, newBest: number)
