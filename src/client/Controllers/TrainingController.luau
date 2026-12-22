@@ -43,7 +43,7 @@ local RARITY_COLORS: { [string]: Color3 } = {
 	Mythic = Color3.fromRGB(255, 70, 90),
 }
 local GOLD = Color3.fromRGB(255, 215, 90)
-local PANEL_SIZE = Vector2.new(640, 196)
+local PANEL_SIZE = Vector2.new(640, 212)
 local PHONE_SIDE = 150 -- telefonda solda joystick, sağda zıplama tuşu: panel bu kadar içeride kalır (piksel)
 local DUMMY_GUI_HEIGHT = 10 -- kukla göstergesinin zeminden yüksekliği (stud)
 
@@ -107,7 +107,7 @@ local function placeholder(screen: ScreenGui)
 	local list = make("ScrollingFrame", {
 		Name = "ListFrame",
 		Position = UDim2.fromOffset(12, 42),
-		Size = UDim2.new(1, -24, 0, 102),
+		Size = UDim2.new(1, -24, 0, 118),
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		ScrollBarThickness = 6,
@@ -124,7 +124,7 @@ local function placeholder(screen: ScreenGui)
 	make("UIPadding", { PaddingLeft = UDim.new(0, 3), PaddingTop = UDim.new(0, 3) }, list)
 	local levels = make("Frame", {
 		Name = "LevelsFrame",
-		Position = UDim2.fromOffset(12, 152),
+		Position = UDim2.fromOffset(12, 168),
 		Size = UDim2.fromOffset(330, 34),
 		BackgroundTransparency = 1,
 	}, panel) :: Frame
@@ -134,11 +134,11 @@ local function placeholder(screen: ScreenGui)
 		SortOrder = Enum.SortOrder.LayoutOrder,
 	}, levels)
 	button("ResetButton", panel, "", {
-		Position = UDim2.fromOffset(354, 152),
+		Position = UDim2.fromOffset(354, 168),
 		Size = UDim2.fromOffset(110, 34),
 	})
 	button("ExitButton", panel, "", {
-		Position = UDim2.fromOffset(472, 152),
+		Position = UDim2.fromOffset(472, 168),
 		Size = UDim2.fromOffset(156, 34),
 		BackgroundColor3 = UiBuild.ACCENT,
 	})
@@ -177,7 +177,7 @@ local function sortedWeapons(): { string }
 end
 
 local function weaponPlaceholder(rarity: string): TextButton
-	local entry = button("WeaponTemplate", listFrame, "", { Size = UDim2.fromOffset(78, 88) })
+	local entry = button("WeaponTemplate", listFrame, "", { Size = UDim2.fromOffset(96, 104) })
 	make("UIStroke", {
 		Name = "RarityStroke",
 		Color = RARITY_COLORS[rarity] or RARITY_COLORS.Common,
@@ -193,10 +193,10 @@ local function weaponPlaceholder(rarity: string): TextButton
 		ScaleType = Enum.ScaleType.Fit,
 	}, entry)
 	label("NameLabel", entry, {
-		Position = UDim2.new(0, 3, 1, -26),
-		Size = UDim2.new(1, -6, 0, 23),
+		Position = UDim2.new(0, 3, 1, -40),
+		Size = UDim2.new(1, -6, 0, 38),
 		TextScaled = false,
-		TextSize = 11,
+		TextSize = 16,
 		TextWrapped = true,
 	})
 	return entry

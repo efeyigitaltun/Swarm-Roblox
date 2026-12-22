@@ -216,6 +216,8 @@ local function buildDummy(parent: Instance)
 	for _, part in parts do
 		-- Yer efektleri (istemci zemin ışını) kuklanın üstüne değil zemine çizilsin.
 		part.CanQuery = false
+		-- İçinden geçilir: iz bırakan silahlar (Ice Walker) kuklanın dibinden yürümeyi gerektirir.
+		part.CanCollide = false
 	end
 	parts[4].Material = Enum.Material.Fabric
 	parts[5].Material = Enum.Material.Fabric
@@ -247,7 +249,7 @@ local function buildArena(lobby: Instance)
 		local light = Instance.new("PointLight")
 		light.Color = LANTERN
 		light.Range = 45
-		light.Brightness = 1.5
+		light.Brightness = 0.9
 		light.Parent = lantern
 	end
 	buildDummy(model)
@@ -424,7 +426,8 @@ local function checkPlayer(player: Player, zone: Vector3?, now: number)
 	if trainee then
 		local since = trainee.OutsideSince or now
 		trainee.OutsideSince = since
-		if now - since >= LEAVE_DELAY then
+		-- Gecikme sadece ışınlanmanın hemen ardından gerekir; sonra alandan çıkan (menüden) hemen ayrılır.
+		if now >= (readyAt[player] or 0) or now - since >= LEAVE_DELAY then
 			leave(player)
 		end
 	end

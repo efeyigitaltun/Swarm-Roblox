@@ -376,7 +376,7 @@ Silah deneme ekranı. Controller: `TrainingController`. Oyuncu dojo bölgesinden
 
 İsteğe bağlı: `ListFrame` içinde `WeaponTemplate` (GuiButton; içinde `IconImage`, `NameLabel`, `RarityStroke`), `LevelsFrame` içinde `LevelTemplate` (TextButton).
 
-Alanın modeli: `Workspace.Lobby.TrainingArena` (Model; pivotu zeminin ortasında, zemin `Config/Training` `ArenaSize` boyunda), içinde `Dummy` (kukla: Model ya da BasePart). Kukla parçalarında `CanQuery = false` olsun (yer efektleri üstüne çizilmesin). Yoksa kod yer tutucu ahşap zemin, çit, fener ve kukla kurar.
+Alanın modeli: `Workspace.Lobby.TrainingArena` (Model; pivotu zeminin ortasında, zemin `Config/Training` `ArenaSize` boyunda), içinde `Dummy` (kukla: Model ya da BasePart). Kukla parçalarında `CanQuery = false` (yer efektleri üstüne çizilmesin) ve `CanCollide = false` (iz bırakan silahlar için içinden yürünür) olsun. Yoksa kod yer tutucu ahşap zemin, çit, fener ve kukla kurar.
 
 ### Lobi yerleşimi ve bölgeleri (Kişi 3)
 
