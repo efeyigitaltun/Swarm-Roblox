@@ -25,7 +25,7 @@ Pasif ağaç büyütüldü (28 dal, 383 düğüm; çoğu stat dalı 20 kademe). 
 | Arkadaşla oynayınca run altınına oran ("Arkadaş Bonusu") | `MatchService` (`IsFriendsWith`, run'a girişte bir kez) |
 | Çevrimdışı altın (lobiye girişte, saat başı, tavanlı) ve günlük girişe ek altın | `DailyService`, şema v15 `LastOnline` |
 
-**Efe'nin isteği (2026-12-22), ekip onayı bekliyor:** lobide antrenman alanı. Dojo bölgesine giren oyuncu boş bir alana ışınlanır, ekrandan silah ve seviye seçip kuklada dener; DPS, toplam hasar ve en yüksek vuruş görünür. Ödül ve kayıt yok. Ayarlar `Config/Training` (`Enabled = false` ile kapanır). Kod: `TrainingService`, `TrainingController`.
+**Efe'nin isteği (2026-12-22), ekip onayı bekliyor:** lobide antrenman alanı. Dojo bölgesine giren oyuncu boş bir alana ışınlanır, ekrandan silah ve seviye seçip kuklada dener; DPS, toplam hasar ve en yüksek vuruş görünür. Aynı ekrandan bütün Soul'ların pasifi, Q'su ve ultisi de denenir; istenirse kukla oyuncuya vurur (kalkan, can yenileme ve dirilme görülsün). Ödül ve kayıt yok. Ayarlar `Config/Training` (`Enabled = false` ile kapanır). Kod: `TrainingService`, `TrainingController`.
 
 **Ekip onayı bekliyor (Osman'ın isteği, 2026-12-21):** boss giriş ve ölüm sinematiği. Boss gelince ve ölünce run kısa süre durur, bütün oyuncular aynı anı izler (kamera, sinema şeritleri, isim, animasyon, VFX); kart ekranı sinematikten sonra açılır. Ayarlar `Config/BossCinematics` (`Enabled = false` ile tamamen kapanır). Kod: `SwarmService` (duraklama sebepleri, `playCinematic`), `ProgressionService`, istemcide `BossCinematicController`, `MobRenderer`.
 

@@ -51,9 +51,10 @@ local DEFINITIONS: { [string]: "RemoteEvent" | "UnreliableRemoteEvent" } = {
 	ErrorLogRequest = "RemoteEvent", -- istemci -> sunucu: hata özeti iste (sadece test edenler)
 	ErrorLogState = "RemoteEvent", -- sunucu -> istemci: { Global = { ErrorLogEntry }, Local = { ErrorLogEntry } }
 	TutorialState = "RemoteEvent", -- sunucu -> istemci: rehber adımı, sahip olunan ve kuşanılan silah
-	-- istemci -> sunucu: ("Weapon", silah ID'si, seviye) | ("Reset") | ("Exit"), sadece antrenman alanında
+	-- istemci -> sunucu, sadece antrenman alanında: ("Weapon", silah ID'si, seviye) | ("Soul", Soul ID'si, Tier;
+	-- ID yoksa Soul'suz) | ("DummyHits", açık mı) | ("Reset") | ("Exit")
 	TrainingRequest = "RemoteEvent",
-	-- sunucu -> istemci: { Weapon, Level, Dummy (kuklanın yeri) }; nil = alandan çıktı
+	-- sunucu -> istemci: { Weapon, Level, Soul?, SoulTier, DummyHits, Dummy (kuklanın yeri) }; nil = alandan çıktı
 	TrainingState = "RemoteEvent",
 	TrainingStats = "UnreliableRemoteEvent", -- sunucu -> istemci: (DPS, toplam hasar, en yüksek vuruş), sadece gösterge
 	TestGrant = "RemoteEvent", -- istemci -> sunucu: ("Chests" | "Tickets" | "Gold" | "Shards" | "ReviveStones"), sadece test edenler

@@ -388,7 +388,7 @@ local function watchHurt(character: Model)
 	end
 	local last = humanoid.Health
 	humanoid.HealthChanged:Connect(function(health)
-		if health < last and inRun() then
+		if health < last and (inRun() or localPlayer:GetAttribute("InTraining") == true) then
 			playHurt()
 		end
 		last = health

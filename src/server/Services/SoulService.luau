@@ -5,7 +5,8 @@
 --   * Kuşanmak slota koyar (slot doluysa önce biri çıkarılmalı). Slot sayısı profilde
 --     UnlockedSlots.Soul + pasif ağaç (Progression/PassiveTree.Slots; 1, ağaçla 3, Game Pass / Robux ile 5).
 --   * Değişiklik sadece lobide: run sunucusunda istekler yok sayılır, run boyunca Soul değişmez.
---   * Run'da Q ve ulti SoulCast ile istenir; beklemeyi ve kullanım hakkını SwarmService tutar.
+--   * Run'da Q ve ulti SoulCast ile istenir; beklemeyi ve kullanım hakkını SwarmService tutar. Antrenman
+--     alanındaki oyuncunun isteği TrainingService'e gider (denenen Soul).
 --   * Güçlendirme: Tier N+1 için o Soul'un nadirliğinden ShardCostPerTier[N+1] parça harcanır.
 -- İstemci sadece istek gönderir: (eylem, Soul ID). Durum SoulState ile döner.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -24,6 +25,14 @@ local SwarmService = require(ServerScriptService.Server.Services.SwarmService)
 local SoulService = {
 	Name = "SoulService",
 }
+
+-- Q / ulti isteğini run'dan önce görür; true dönerse istek onundur (TrainingService kurar).
+export type CastHandler = (player: Player, slot: "Skill" | "Ultimate") -> boolean
+local trainingCast: CastHandler? = nil
+
+function SoulService.SetTrainingCast(_self: typeof(SoulService), handler: CastHandler)
+	trainingCast = handler
+end
 
 -- Kuşanılan Soul ve Tier'ı. SwarmService'in sıcak döngüsünde çağrılır: sadece tablo okur.
 local function equippedOf(player: Player): (string?, number)
@@ -163,7 +172,7 @@ end
 
 function SoulService:Start()
 	SecurityService:Guard(Remotes.SoulCast, "SoulCast", function(player, slot: unknown)
-		if slot == "Skill" or slot == "Ultimate" then
+		if (slot == "Skill" or slot == "Ultimate") and not (trainingCast and trainingCast(player, slot)) then
 			SwarmService:RequestSoulCast(player, slot)
 		end
 	end)

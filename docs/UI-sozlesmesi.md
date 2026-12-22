@@ -360,18 +360,22 @@ Lobi odası penceresi. Controller: `RoomController`. Boş odaya giren lider ya d
 
 ### TrainingGui (sadece antrenman alanında)
 
-Silah deneme ekranı. Controller: `TrainingController`. Oyuncu dojo bölgesinden antrenman alanına ışınlanınca açılır, çıkınca kapanır. Bütün silahlar ve evrimler listelenir; hasarı sunucu hesaplar.
+Silah deneme ekranı. Controller: `TrainingController`. Oyuncu dojo bölgesinden antrenman alanına ışınlanınca açılır, çıkınca kapanır. Bütün silahlar, evrimler ve Soul'lar listelenir; hasarı ve yetenekleri sunucu hesaplar.
 
 | Parça | Sınıf | Ne yapar |
 | --- | --- | --- |
 | `TrainingFrame` | GuiObject | pencere; alandayken görünür. Kuklayı kapatmayacak yerde olmalı (yer tutucu: alt orta) |
-| `TrainingFrame/WeaponLabel` | TextLabel | "Kunai · Sv 3" |
+| `TrainingFrame/WeaponLabel` | TextLabel | "Kunai · Sv 3"; Soul sekmesinde "Pan Hime · Tier 1" |
 | `TrainingFrame/DpsLabel` | TextLabel | son `DpsWindow` sn'nin DPS'i |
 | `TrainingFrame/TotalLabel` | TextLabel | sıfırlamadan beri toplam hasar |
 | `TrainingFrame/BestLabel` | TextLabel | en yüksek tek vuruş |
-| `TrainingFrame/ListFrame` | GuiObject | her silah için bir düğme eklenir (yatay `UIListLayout` önerilir) |
-| `TrainingFrame/LevelsFrame` | GuiObject | her seviye için bir düğme eklenir (evrimde gizli) |
-| `TrainingFrame/ResetButton` | GuiButton | sayaçları sıfırla |
+| `TrainingFrame/WeaponsTabButton`, `SoulsTabButton` | GuiButton | liste silahları / Soul'ları gösterir; açık sekmeye yeniden basınca liste gizlenir |
+| `TrainingFrame/ListFrame` | GuiObject | her silah ve Soul için bir düğme eklenir, sadece açık sekmeninkiler görünür (yatay `UIListLayout` önerilir) |
+| `TrainingFrame/LevelsFrame` | GuiObject | her seviye için bir düğme eklenir (evrimde gizli); Soul sekmesinde Tier'lar |
+| `TrainingFrame/HitButton` | GuiButton | "Kukla vuruyor: Açık / Kapalı" |
+| `TrainingFrame/HealthLabel` | TextLabel | "Can 88 / 100 (+30 kalkan)" |
+| `TrainingFrame/SkillButton`, `UltimateButton` | GuiObject | denenen Soul'un Q ve ultisi; `HudGui`'deki `SkillButton` gibi (`CooldownLabel`, `CooldownOverlay`, isteğe bağlı `IconImage`), yetenek yoksa gizli |
+| `TrainingFrame/ResetButton` | GuiButton | sayaçları ve Soul beklemelerini sıfırla, canı doldur |
 | `TrainingFrame/ExitButton` | GuiButton | lobiye dön |
 
 İsteğe bağlı: `ListFrame` içinde `WeaponTemplate` (GuiButton; içinde `IconImage`, `NameLabel`, `RarityStroke`), `LevelsFrame` içinde `LevelTemplate` (TextButton).
