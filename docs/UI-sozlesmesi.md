@@ -358,6 +358,26 @@ Lobi odası penceresi. Controller: `RoomController`. Boş odaya giren lider ya d
 | `RoomFrame/RoomHintLabel` | TextLabel | ne yapılacağı (seçip Başlat / geri sayım sürüyor) |
 | `RoomFrame/RoomStartButton` | TextButton | "Başlat" (geri sayımı başlatır) / "İptal" |
 
+### TrainingGui (sadece antrenman alanında)
+
+Silah deneme ekranı. Controller: `TrainingController`. Oyuncu dojo bölgesinden antrenman alanına ışınlanınca açılır, çıkınca kapanır. Bütün silahlar ve evrimler listelenir; hasarı sunucu hesaplar.
+
+| Parça | Sınıf | Ne yapar |
+| --- | --- | --- |
+| `TrainingFrame` | GuiObject | pencere; alandayken görünür. Kuklayı kapatmayacak yerde olmalı (yer tutucu: alt orta) |
+| `TrainingFrame/WeaponLabel` | TextLabel | "Kunai · Sv 3" |
+| `TrainingFrame/DpsLabel` | TextLabel | son `DpsWindow` sn'nin DPS'i |
+| `TrainingFrame/TotalLabel` | TextLabel | sıfırlamadan beri toplam hasar |
+| `TrainingFrame/BestLabel` | TextLabel | en yüksek tek vuruş |
+| `TrainingFrame/ListFrame` | GuiObject | her silah için bir düğme eklenir (yatay `UIListLayout` önerilir) |
+| `TrainingFrame/LevelsFrame` | GuiObject | her seviye için bir düğme eklenir (evrimde gizli) |
+| `TrainingFrame/ResetButton` | GuiButton | sayaçları sıfırla |
+| `TrainingFrame/ExitButton` | GuiButton | lobiye dön |
+
+İsteğe bağlı: `ListFrame` içinde `WeaponTemplate` (GuiButton; içinde `IconImage`, `NameLabel`, `RarityStroke`), `LevelsFrame` içinde `LevelTemplate` (TextButton).
+
+Alanın modeli: `Workspace.Lobby.TrainingArena` (Model; pivotu zeminin ortasında, zemin `Config/Training` `ArenaSize` boyunda), içinde `Dummy` (kukla: Model ya da BasePart). Kukla parçalarında `CanQuery = false` olsun (yer efektleri üstüne çizilmesin). Yoksa kod yer tutucu ahşap zemin, çit, fener ve kukla kurar.
+
 ### Lobi yerleşimi ve bölgeleri (Kişi 3)
 
 Yerleşim Osman'ın Kasumi lobi haritasına göre (`maps/KasumiLobby.rbxm`, Workspace kökünde `Kasumi`; kuzey = -Z, güney = +Z, Merkez Avlu (0, 0, 0)); sayılar `Config/Lobby`'de. Haritanın içindeki `SpawnLocation` (`KasumiSpawn`) lobi doğma noktası sayılır; run sunucusunda harita ve `ReplicatedStorage.HanamiGeometry` açılışta silinir. Oda pedleri ve liderlik panoları haritada çizili; kod yer tutucu diski ve panoyu onların üstüne koyar. Kuzeyde Run Portalı kapısı ve önünde üç oda pedi (`Workspace.Lobby.Portals.portal_1..3`, varsayılan zorluk Normal / Hard / Insane; Easy oda penceresinden seçilir), güneyde doğma noktası (`Workspace.Lobby` içinde bir `SpawnLocation`; yoksa `SpawnPosition`'da yer tutucu `LobbySpawn`. Lobideyken `Workspace.Lobby` dışındaki SpawnLocation'lar kapatılır).
@@ -366,7 +386,7 @@ Bölgeler `Config/Lobby` `Zones` (yarıçap `ZoneRadius`). Model `Workspace.Lobb
 
 | Bölge | Yer | Girince |
 | --- | --- | --- |
-| `zone_dojo` | kuzeybatı | (şimdilik işaret; kukla mob yok) |
+| `zone_dojo` | kuzeybatı | oyuncu antrenman alanına ışınlanır, `TrainingGui` açılır |
 | `zone_gacha` | batı | `GachaGui` açılır; menü düğmesi buraya ışınlar |
 | `zone_inventory` | güneybatı | `EquipmentGui` açılır (menü düğmesi her yerde açar) |
 | `zone_statues` | güneybatı köşe | (işaret) |

@@ -707,6 +707,21 @@ export type LobbySettings = {
 	RunSpawnName: string, -- run başında oyuncuların konduğu haritadaki parça (Kişi 3 ile sözleşme)
 }
 
+-- Lobideki antrenman alanı (Config/Training).
+export type TrainingSettings = {
+	Enabled: boolean,
+	ZoneId: string, -- girince ışınlayan lobi bölgesi (Config/Lobby Zones)
+	DummyMobId: string, -- kukla (Config/Mobs)
+	ArenaPosition: Vector3, -- zeminin ortası (dünya)
+	ArenaSize: number, -- kare zeminin bir kenarı (stud)
+	SpawnOffset: Vector3, -- oyuncunun geldiği yer, ArenaPosition'a göre
+	DummyOffset: Vector3, -- kuklanın yeri, ArenaPosition'a göre
+	ReturnOffset: Vector3, -- çıkışta konulan yer, bölgenin merkezine göre
+	ReenterDelay: number, -- sn; ışınlamadan sonra bölgenin beklediği süre
+	DpsWindow: number, -- sn; DPS penceresi
+	StatsInterval: number, -- sn; göstergenin güncellenme aralığı
+}
+
 -- Hesap / profil başlangıç değerleri (Config/Account).
 -- Soul roll (gacha) ayarları: Config/Gacha.
 export type GachaPity = {

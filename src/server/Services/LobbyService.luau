@@ -733,6 +733,11 @@ local function onZoneTeleport(player: Player, zoneId: unknown)
 	character:PivotTo(CFrame.new(spot))
 end
 
+-- Lobi bölgesinin merkezi (model varsa modelin yeri); bölge yoksa ya da sunucu run ise nil.
+function LobbyService.GetZonePosition(_self: typeof(LobbyService), zoneId: string): Vector3?
+	return zonePositions[zoneId]
+end
+
 -- Oda penceresi: sahip harita ve zorluk seçer (sıradakilerin hepsi o zorluğu açmış olmalı).
 local function onRoomSelect(player: Player, roomId: unknown, mapId: unknown, difficultyId: unknown)
 	local portal = windowOwner[player]
