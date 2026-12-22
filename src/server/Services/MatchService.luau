@@ -1597,6 +1597,21 @@ local function reviveTeammate(owner: Player, health: number, protection: number)
 	return if teammates == 0 then "Solo" else "NoneDead"
 end
 
+-- Takım arkadaşı olmayan oyuncu düşünce: Soul ultisi varsa düştüğü yerde dirilir. Dirildiyse true.
+local function selfRevive(player: Player): boolean
+	if ended or not SwarmService.Running or finished[player] then
+		return false
+	end
+	for _, other in Players:GetPlayers() do
+		if other ~= player and not finished[other] then
+			return false
+		end
+	end
+	local ultimate = SwarmService:UseSelfRevive(player)
+	return ultimate ~= nil
+		and revive(player, { Health = ultimate.ReviveHealth, Protection = ultimate.ReviveProtection })
+end
+
 -- Ölü oyuncu için bir diriltme taşı harcayıp diriltir. Taş yoksa ya da diriltilemezse false.
 local function useReviveStone(player: Player, source: string): boolean
 	local data = DataService:GetData(player)
@@ -1739,6 +1754,9 @@ function MatchService:Start()
 				math.floor(time),
 				Analytics.Fields(`Difficulty - {difficulty.Id}`, `Wave - {waveAt(time)}`, minuteField(time))
 			)
+		end
+		if selfRevive(player) then
+			return -- yenilgi saati hiç başlamaz
 		end
 		task.defer(checkDefeat)
 	end)

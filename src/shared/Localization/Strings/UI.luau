@@ -52,7 +52,7 @@ return {
 	["UI.Gacha.Restricted"] = "Ticket summons are disabled due to rules in your region.",
 	["UI.Notice.NotEnoughShards"] = "Not enough {0} shards ({1} needed)",
 	["UI.Notice.NoFallenTeammate"] = "No teammate has fallen",
-	["UI.Notice.HealthFull"] = "Your health is already full",
+	["UI.Notice.SelfRevive"] = "You will revive by yourself when you fall",
 	["UI.Notice.SoulSlotsFull"] = "Your Soul slots are full: unslot one first",
 	["UI.Soul.Open"] = "Souls",
 	["UI.Soul.Title"] = "Souls",

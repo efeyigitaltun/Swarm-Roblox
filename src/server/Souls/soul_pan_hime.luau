@@ -1,6 +1,6 @@
 --!strict
 -- Pan Hime. Pasif: yakındaki takım arkadaşlarına ve kendine can yeniler. Q: bütün takıma geçici kalkan.
--- Ulti: en önce düşen takım arkadaşını yanında diriltir; tek başınaysa canını tamamen doldurur.
+-- Ulti: en önce düşen takım arkadaşını yanında diriltir. Tek başınaysa düşünce kendiliğinden dirilir (Config SelfRevive, MatchService).
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local Behaviors = require(ServerScriptService.Server.Core.Behaviors)
@@ -34,12 +34,7 @@ return Behaviors.soul({
 		local result = ctx.ReviveTeammate(owner, ability.ReviveHealth or 1, ability.ReviveProtection or 0)
 		if result == "Revived" then
 			return true
-		elseif result == "NoneDead" then
-			return false, "UI.Notice.NoFallenTeammate"
 		end
-		if ctx.HealPlayer(owner, math.huge) <= 0 then
-			return false, "UI.Notice.HealthFull"
-		end
-		return true
+		return false, if result == "Solo" then "UI.Notice.SelfRevive" else "UI.Notice.NoFallenTeammate"
 	end,
 })

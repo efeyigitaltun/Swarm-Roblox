@@ -1600,6 +1600,18 @@ function SwarmService.RequestSoulCast(self: typeof(SwarmService), player: Player
 	end
 end
 
+-- Tek başına düşen oyuncunun kendini dirilten ultisi (SelfRevive) varsa ve kullanılmadıysa hakkını harcayıp döner.
+function SwarmService.UseSelfRevive(_self: typeof(SwarmService), player: Player): Types.SoulAbility?
+	local soulId = soulProvider and soulProvider(player)
+	local ultimate = soulId and Config.Souls[soulId] and Config.Souls[soulId].Ultimate
+	if not (ultimate and ultimate.SelfRevive) or soulUsed.Ultimate[player.UserId] then
+		return nil
+	end
+	soulUsed.Ultimate[player.UserId] = true
+	soulActivations += 1
+	return ultimate
+end
+
 -- Test için: run başından beri Soul yeteneği kaç kez çalıştı.
 function SwarmService.GetSoulActivations(_self: typeof(SwarmService)): number
 	return soulActivations

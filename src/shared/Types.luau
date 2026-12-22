@@ -297,6 +297,7 @@ export type SoulAbility = {
 	DamagePerTier: number?, -- Tier başına hasar artışı: 0.1 = Tier 2'de +%10, Tier 3'te +%20
 	Shield: number?, -- emilen hasar (geçici kalkan)
 	ReviveHealth: number?, -- dirilenin canı, en yüksek canının oranı
+	SelfRevive: boolean?, -- ulti: takım arkadaşı yokken düşen oyuncu kendiliğinden dirilir (kullanım hakkı harcanır)
 	ReviveProtection: number?, -- sn, dirilenin hasar almadığı süre
 }
 

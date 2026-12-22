@@ -13,7 +13,7 @@ local config: Types.SoulConfig = {
 	ShardCostPerTier = { 0 },
 	Passive = { HealPerSecond = 0.75, Range = 60 },
 	Skill = { Cooldown = 18, Shield = 30, Duration = 5 }, -- Range yok: bütün takım
-	Ultimate = { Cooldown = 0, OncePerRun = true, ReviveHealth = 0.5, ReviveProtection = 3 },
+	Ultimate = { Cooldown = 0, OncePerRun = true, SelfRevive = true, ReviveHealth = 0.5, ReviveProtection = 3 },
 }
 
 return config
