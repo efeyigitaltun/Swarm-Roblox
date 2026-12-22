@@ -2,14 +2,17 @@
 -- Antrenman alanının ekranı (sunucu: TrainingService). Oyuncu alana ışınlanınca sunucu TrainingState
 -- gönderir ve ekran açılır; nil gelince kapanır.
 --
---   TrainingGui > TrainingFrame > WeaponLabel, DpsLabel, TotalLabel, BestLabel, WeaponsTabButton,
---                                 SoulsTabButton, HitButton, HealthLabel, SkillButton, UltimateButton,
---                                 ListFrame, LevelsFrame, ResetButton, ExitButton
+--   TrainingGui > TrainingFrame
+--     her zaman görünen küçük şerit: ToggleButton (paneli açar / kapatır), DpsLabel, HealthLabel, SkillButton,
+--       UltimateButton
+--     BodyFrame (sadece panel açıkken): WeaponsTabButton, SoulsTabButton, WeaponLabel, TotalLabel, BestLabel,
+--       ListFrame, LevelsFrame, HitButton, ResetButton, ExitButton
 --     ListFrame'de "WeaponTemplate" (GuiButton; içinde isteğe bağlı IconImage ve NameLabel) varsa her silah
 --     ve Soul için kopyalanır, LevelsFrame'de "LevelTemplate" (TextButton) varsa her seviye / Tier için.
 --
--- İki sekme (silahlar, Soul'lar) aynı listeyi paylaşır; açık sekmeye yeniden basınca liste kapanır, ekran
--- (özellikle telefonda) açılır. Q ve ulti düğmelerini Util/SoulHud bağlar (tuşlar: Q, R).
+-- Alana gelince panel kapalıdır: görüşü kapatmaz. İki sekme (silahlar, Soul'lar) aynı listeyi paylaşır.
+-- Q ve ulti düğmelerini Util/SoulHud bağlar (tuşlar: Q, R).
+--
 -- Kuklanın üstünde de aynı sayılar yazar (DummyGui). Hasarı sunucu hesaplar; istemci sadece silah ve
 -- seviye seçer (TrainingRequest), değerleri gösterir (TrainingStats).
 local Players = game:GetService("Players")
@@ -28,6 +31,8 @@ local make, label, button = UiBuild.make, UiBuild.label, UiBuild.button
 
 local SPEC: UiBuild.Spec = {
 	TrainingFrame = "GuiObject",
+	["TrainingFrame/ToggleButton"] = "GuiButton",
+	["TrainingFrame/BodyFrame"] = "GuiObject",
 	["TrainingFrame/WeaponLabel"] = "TextLabel",
 	["TrainingFrame/DpsLabel"] = "TextLabel",
 	["TrainingFrame/TotalLabel"] = "TextLabel",
@@ -89,9 +94,10 @@ local hitButton: GuiButton
 local healthLabel: TextLabel
 local weaponButtons: { [string]: GuiButton } = {}
 local soulButtons: { [string]: GuiButton } = {}
+local toggleButton: GuiButton
+local bodyFrame: GuiObject
 local tab: Tab = "Weapons"
-local listOpen = true
-local phone = false
+local open = false
 local levelButtons: { GuiButton } = {}
 local dummyPart: Part
 local dummyDps: TextLabel
@@ -100,10 +106,10 @@ local state: State? = nil
 local dps, total, best = 0, 0, 0
 
 -- Yer tutucu yetenek düğmesi: SoulHud'ın yazdığı bekleme yazısı ve perdesiyle.
-local function abilityPlaceholder(name: string, parent: Instance, x: number)
+local function abilityPlaceholder(name: string, parent: Instance, order: number)
 	local holder = make("Frame", {
 		Name = name,
-		Position = UDim2.fromOffset(x, 0),
+		LayoutOrder = order,
 		Size = UDim2.fromOffset(44, 44),
 		BackgroundColor3 = UiBuild.ACCENT,
 		BorderSizePixel = 0,
@@ -135,20 +141,24 @@ local function abilityPlaceholder(name: string, parent: Instance, x: number)
 end
 
 local function placeholder(screen: ScreenGui)
-	-- Satırlar alt alta dizilir: liste kapanınca pencere kısalır.
+	-- BodyFrame gizlenince pencere kendiliğinden alttaki şeride küçülür.
 	local panel = make("Frame", {
 		Name = "TrainingFrame",
 		AnchorPoint = Vector2.new(0.5, 1),
 		Position = UDim2.new(0.5, 0, 1, -8),
-		Size = UDim2.fromOffset(PANEL_WIDTH, 0),
-		AutomaticSize = Enum.AutomaticSize.Y,
+		Size = UDim2.new(),
+		AutomaticSize = Enum.AutomaticSize.XY,
 		BackgroundColor3 = UiBuild.PANEL,
 		BackgroundTransparency = 0.15,
 		BorderSizePixel = 0,
 		Visible = false,
 	}, screen) :: Frame
 	make("UICorner", { CornerRadius = UDim.new(0, 10) }, panel)
-	make("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }, panel)
+	make("UIListLayout", {
+		Padding = UDim.new(0, 6),
+		SortOrder = Enum.SortOrder.LayoutOrder,
+		HorizontalAlignment = Enum.HorizontalAlignment.Center,
+	}, panel)
 	make("UIPadding", {
 		PaddingLeft = UDim.new(0, 12),
 		PaddingRight = UDim.new(0, 12),
@@ -160,47 +170,42 @@ local function placeholder(screen: ScreenGui)
 		local width = if isPhone then viewport.X - PHONE_SIDE * 2 else viewport.X - 24
 		scale.Scale = math.clamp(width / PANEL_WIDTH, 0.5, 1)
 	end)
-	local function row(name: string, order: number, height: number): Frame
+	local body = make("Frame", {
+		Name = "BodyFrame",
+		LayoutOrder = 1,
+		Size = UDim2.fromOffset(PANEL_WIDTH - 24, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		BackgroundTransparency = 1,
+		Visible = false,
+	}, panel) :: Frame
+	make("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }, body)
+	local function row(name: string, order: number): Frame
 		return make("Frame", {
 			Name = name,
 			LayoutOrder = order,
-			Size = UDim2.new(1, 0, 0, height),
+			Size = UDim2.new(1, 0, 0, 34),
 			BackgroundTransparency = 1,
-		}, panel) :: Frame
+		}, body) :: Frame
 	end
 
-	local header = row("HeaderRow", 1, 26)
-	label("WeaponLabel", header, {
-		Size = UDim2.fromOffset(230, 26),
-		TextXAlignment = Enum.TextXAlignment.Left,
-	})
-	label("DpsLabel", header, {
-		Position = UDim2.fromOffset(238, 0),
-		Size = UDim2.fromOffset(110, 26),
-		TextColor3 = GOLD,
-	})
-	label("TotalLabel", header, {
-		Position = UDim2.fromOffset(352, 2),
-		Size = UDim2.fromOffset(110, 22),
+	local tabs = row("TabsRow", 1)
+	button("WeaponsTabButton", tabs, "", { Size = UDim2.fromOffset(96, 34) })
+	button("SoulsTabButton", tabs, "", { Position = UDim2.fromOffset(102, 0), Size = UDim2.fromOffset(96, 34) })
+	label("WeaponLabel", tabs, { Position = UDim2.fromOffset(206, 5), Size = UDim2.fromOffset(180, 24) })
+	label("TotalLabel", tabs, {
+		Position = UDim2.fromOffset(392, 7),
+		Size = UDim2.fromOffset(100, 20),
 		Font = Enum.Font.Gotham,
 	})
-	label("BestLabel", header, {
-		Position = UDim2.fromOffset(466, 2),
-		Size = UDim2.fromOffset(150, 22),
+	label("BestLabel", tabs, {
+		Position = UDim2.fromOffset(496, 7),
+		Size = UDim2.fromOffset(120, 20),
 		Font = Enum.Font.Gotham,
 	})
-
-	local tabs = row("TabsRow", 2, 44)
-	button("WeaponsTabButton", tabs, "", { Position = UDim2.fromOffset(0, 5), Size = UDim2.fromOffset(100, 34) })
-	button("SoulsTabButton", tabs, "", { Position = UDim2.fromOffset(106, 5), Size = UDim2.fromOffset(100, 34) })
-	button("HitButton", tabs, "", { Position = UDim2.fromOffset(220, 5), Size = UDim2.fromOffset(150, 34) })
-	label("HealthLabel", tabs, { Position = UDim2.fromOffset(378, 10), Size = UDim2.fromOffset(138, 24) })
-	abilityPlaceholder("SkillButton", tabs, 522)
-	abilityPlaceholder("UltimateButton", tabs, 572)
 
 	local list = make("ScrollingFrame", {
 		Name = "ListFrame",
-		LayoutOrder = 3,
+		LayoutOrder = 2,
 		Size = UDim2.new(1, 0, 0, 118),
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
@@ -208,7 +213,7 @@ local function placeholder(screen: ScreenGui)
 		ScrollingDirection = Enum.ScrollingDirection.X,
 		AutomaticCanvasSize = Enum.AutomaticSize.X,
 		CanvasSize = UDim2.new(),
-	}, panel) :: ScrollingFrame
+	}, body) :: ScrollingFrame
 	make("UIListLayout", {
 		FillDirection = Enum.FillDirection.Horizontal,
 		Padding = UDim.new(0, 6),
@@ -217,10 +222,10 @@ local function placeholder(screen: ScreenGui)
 	-- Seçili silahın kalın çerçevesi kenarda kesilmesin.
 	make("UIPadding", { PaddingLeft = UDim.new(0, 3), PaddingTop = UDim.new(0, 3) }, list)
 
-	local bottom = row("BottomRow", 4, 34)
+	local bottom = row("BottomRow", 3)
 	local levels = make("Frame", {
 		Name = "LevelsFrame",
-		Size = UDim2.fromOffset(330, 34),
+		Size = UDim2.fromOffset(230, 34),
 		BackgroundTransparency = 1,
 	}, bottom) :: Frame
 	make("UIListLayout", {
@@ -228,15 +233,33 @@ local function placeholder(screen: ScreenGui)
 		Padding = UDim.new(0, 6),
 		SortOrder = Enum.SortOrder.LayoutOrder,
 	}, levels)
-	button("ResetButton", bottom, "", {
-		Position = UDim2.fromOffset(342, 0),
-		Size = UDim2.fromOffset(110, 34),
-	})
+	button("HitButton", bottom, "", { Position = UDim2.fromOffset(236, 0), Size = UDim2.fromOffset(136, 34) })
+	button("ResetButton", bottom, "", { Position = UDim2.fromOffset(378, 0), Size = UDim2.fromOffset(92, 34) })
 	button("ExitButton", bottom, "", {
-		Position = UDim2.fromOffset(460, 0),
-		Size = UDim2.fromOffset(156, 34),
+		Position = UDim2.fromOffset(476, 0),
+		Size = UDim2.fromOffset(140, 34),
 		BackgroundColor3 = UiBuild.ACCENT,
 	})
+
+	-- Şerit pencerenin altında: panel açılıp kapanınca düğmeler yerinden oynamaz.
+	local bar = make("Frame", {
+		Name = "BarRow",
+		LayoutOrder = 2,
+		Size = UDim2.fromOffset(0, 44),
+		AutomaticSize = Enum.AutomaticSize.X,
+		BackgroundTransparency = 1,
+	}, panel) :: Frame
+	make("UIListLayout", {
+		FillDirection = Enum.FillDirection.Horizontal,
+		VerticalAlignment = Enum.VerticalAlignment.Center,
+		Padding = UDim.new(0, 8),
+		SortOrder = Enum.SortOrder.LayoutOrder,
+	}, bar)
+	button("ToggleButton", bar, "", { LayoutOrder = 1, Size = UDim2.fromOffset(150, 38) })
+	label("DpsLabel", bar, { LayoutOrder = 2, Size = UDim2.fromOffset(96, 26), TextColor3 = GOLD })
+	label("HealthLabel", bar, { LayoutOrder = 3, Size = UDim2.fromOffset(130, 22) })
+	abilityPlaceholder("SkillButton", bar, 4)
+	abilityPlaceholder("UltimateButton", bar, 5)
 end
 
 -- "1234567" -> "1,234,567"
@@ -313,14 +336,6 @@ local function request(weaponId: string, level: number)
 	Remotes.TrainingRequest:FireServer("Weapon", weaponId, level)
 end
 
--- Telefonda liste karakteri ve kuklayı kapatır: seçimden sonra kendiliğinden kapanır (sekmeye basınca açılır).
-local function closeListOnPhone()
-	if phone then
-		listOpen = false
-		listFrame.Visible = false
-	end
-end
-
 local function requestSoul(soulId: string?, tier: number)
 	Remotes.TrainingRequest:FireServer("Soul", soulId, tier)
 end
@@ -355,7 +370,6 @@ local function buildList()
 			-- Seviye korunur (evrimler tek seviyelidir).
 			local level = if state then state.Level else 1
 			request(id, math.min(level, weapon.MaxLevel))
-			closeListOnPhone()
 		end)
 		weaponButtons[id] = entry
 	end
@@ -368,7 +382,6 @@ local function buildList()
 			else
 				requestSoul(id, 1)
 			end
-			closeListOnPhone()
 		end)
 		soulButtons[id] = entry
 	end
@@ -472,7 +485,11 @@ local function render()
 			then Text.Format("UI.Training.TitleEvolution", name)
 			else Text.Format("UI.Training.Title", name, current.Level)
 	end
-	listFrame.Visible = listOpen
+	bodyFrame.Visible = open
+	toggleButton.BackgroundColor3 = if open then UiBuild.BUTTON else UiBuild.ACCENT
+	if toggleButton:IsA("TextButton") then
+		toggleButton.Text = Text.Get(if open then "UI.Training.Close" else "UI.Training.Open")
+	end
 	weaponsTab.BackgroundColor3 = if tab == "Weapons" then UiBuild.ACCENT else UiBuild.BUTTON
 	soulsTab.BackgroundColor3 = if tab == "Souls" then UiBuild.ACCENT else UiBuild.BUTTON
 	hitButton.BackgroundColor3 = if current.DummyHits then HIT_COLOR else UiBuild.BUTTON
@@ -558,9 +575,6 @@ local function faceDummy()
 end
 
 function TrainingController:Init()
-	UiBuild.onViewport(function(isPhone)
-		phone = isPhone
-	end)
 	gui = UiBuild.screen("TrainingGui", SPEC, placeholder)
 	frame = UiBuild.get(gui, "TrainingFrame")
 	weaponLabel = UiBuild.get(gui, "TrainingFrame/WeaponLabel")
@@ -569,6 +583,8 @@ function TrainingController:Init()
 	bestLabel = UiBuild.get(gui, "TrainingFrame/BestLabel")
 	listFrame = UiBuild.get(gui, "TrainingFrame/ListFrame")
 	levelsFrame = UiBuild.get(gui, "TrainingFrame/LevelsFrame")
+	toggleButton = UiBuild.get(gui, "TrainingFrame/ToggleButton")
+	bodyFrame = UiBuild.get(gui, "TrainingFrame/BodyFrame")
 	weaponsTab = UiBuild.get(gui, "TrainingFrame/WeaponsTabButton")
 	soulsTab = UiBuild.get(gui, "TrainingFrame/SoulsTabButton")
 	hitButton = UiBuild.get(gui, "TrainingFrame/HitButton")
@@ -585,11 +601,14 @@ function TrainingController:Init()
 
 	for name, tabButton in { Weapons = weaponsTab, Souls = soulsTab } :: { [Tab]: GuiButton } do
 		tabButton.Activated:Connect(function()
-			listOpen = tab ~= name or not listOpen
 			tab = name
 			render()
 		end)
 	end
+	toggleButton.Activated:Connect(function()
+		open = not open
+		render()
+	end)
 	hitButton.Activated:Connect(function()
 		if state then
 			Remotes.TrainingRequest:FireServer("DummyHits", not state.DummyHits)
@@ -618,7 +637,7 @@ function TrainingController:Init()
 		state = received
 		dps, total, best = 0, 0, 0
 		if arrived then
-			tab, listOpen = "Weapons", true
+			tab, open = "Weapons", false
 			task.spawn(faceDummy)
 		end
 		render()
@@ -638,6 +657,7 @@ end
 function TrainingController.GetState(_self: typeof(TrainingController)): { [string]: any }
 	return {
 		Visible = frame.Visible,
+		Open = bodyFrame.Visible,
 		Title = weaponLabel.Text,
 		Tab = tab,
 		Health = healthLabel.Text,

@@ -365,11 +365,13 @@ Silah deneme ekranı. Controller: `TrainingController`. Oyuncu dojo bölgesinden
 | Parça | Sınıf | Ne yapar |
 | --- | --- | --- |
 | `TrainingFrame` | GuiObject | pencere; alandayken görünür. Kuklayı kapatmayacak yerde olmalı (yer tutucu: alt orta) |
+| `TrainingFrame/ToggleButton` | GuiButton | paneli açar / kapatır ("Silah / Soul seç" / "Paneli kapat"). Alana gelince panel kapalıdır |
+| `TrainingFrame/BodyFrame` | GuiObject | sadece panel açıkken görünür; sekmeler, liste, seviyeler, `WeaponLabel`, `TotalLabel`, `BestLabel`, `HitButton`, `ResetButton`, `ExitButton` bunun içinde olmalı. Dışındakiler (`ToggleButton`, `DpsLabel`, `HealthLabel`, `SkillButton`, `UltimateButton`) her zaman görünen küçük şerittir |
 | `TrainingFrame/WeaponLabel` | TextLabel | "Kunai · Sv 3"; Soul sekmesinde "Pan Hime · Tier 1" |
 | `TrainingFrame/DpsLabel` | TextLabel | son `DpsWindow` sn'nin DPS'i |
 | `TrainingFrame/TotalLabel` | TextLabel | sıfırlamadan beri toplam hasar |
 | `TrainingFrame/BestLabel` | TextLabel | en yüksek tek vuruş |
-| `TrainingFrame/WeaponsTabButton`, `SoulsTabButton` | GuiButton | liste silahları / Soul'ları gösterir; açık sekmeye yeniden basınca liste gizlenir |
+| `TrainingFrame/WeaponsTabButton`, `SoulsTabButton` | GuiButton | liste silahları / Soul'ları gösterir |
 | `TrainingFrame/ListFrame` | GuiObject | her silah ve Soul için bir düğme eklenir, sadece açık sekmeninkiler görünür (yatay `UIListLayout` önerilir) |
 | `TrainingFrame/LevelsFrame` | GuiObject | her seviye için bir düğme eklenir (evrimde gizli); Soul sekmesinde Tier'lar |
 | `TrainingFrame/HitButton` | GuiButton | "Kukla vuruyor: Açık / Kapalı" |
