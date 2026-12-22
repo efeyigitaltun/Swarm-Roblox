@@ -10,10 +10,12 @@ local settings: Types.GachaSettings = {
 			Id = "banner_standard",
 			DisplayNameKey = "Gacha.Standard.Name",
 			RarityWeights = { Common = 60, Rare = 28, Epic = 9, Legendary = 2.5, Mythic = 0.5 },
-			-- En geç 10 roll'da bir Epic veya üstü, 80 roll'da bir Legendary veya üstü.
+			-- En geç 20 roll'da bir Epic veya üstü, 80 roll'da bir Legendary veya üstü, 250 roll'da bir Mythic
+			-- (Ekin: Epic 10 -> 20, Mythic garantisi eklendi).
 			Pity = {
-				{ Rarity = "Epic", Every = 10 },
+				{ Rarity = "Epic", Every = 20 },
 				{ Rarity = "Legendary", Every = 80 },
+				{ Rarity = "Mythic", Every = 250 },
 			},
 			TicketCost = 1,
 			GoldCost = 500,
