@@ -330,7 +330,7 @@ local function buildRates(root: Instance, view: any, order: { string }, pool: { 
 				Ink = ink[rarity],
 				Phone = 34,
 			}),
-			Each = text(row, "EachLabel", 322, 28, 15, { Align = "Right", Width = 78, Plain = true, Phone = 18 }),
+			Each = text(row, "EachLabel", 324, 28, 17, { Align = "Right", Width = 84, Plain = true, Phone = 20 }),
 			Count = text(row, "CountLabel", 416, 71, 15, { Align = "Right", Width = 46, Plain = true, Phone = 18 }),
 			Icons = {},
 		}
@@ -387,7 +387,7 @@ local function buildSlots(root: Instance, view: any, count: number)
 		local slot: Slot = {
 			Card = image(cell, "ui_soul_slot_empty", 0, 0, 132, 160),
 			Icon = icon(cell, 21, 3, 90),
-			Name = text(cell, "NameLabel", 66, 104, 16, { Width = 116, Ink = ink.Epic, Phone = 19 }),
+			Name = text(cell, "NameLabel", 66, 104, 17, { Width = 116, Ink = ink.Epic, Phone = 19 }),
 			State = text(cell, "StateLabel", 66, 140, 18, { Width = 116, Phone = 21 }),
 			Coin = image(cell, "ui_i_gold", 14, 123, 33),
 			Button = hit(cell, "Button"),

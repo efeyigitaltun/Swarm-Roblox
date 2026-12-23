@@ -8,6 +8,7 @@
 --   * Biletle çağırma: oyuncu PaidRandomItemsRestricted ise düğmeler gizlenir (sunucu da kabul etmez). Altınla çağırma
 --     sadece bu oyunculara gösterilir; diğer herkeste kaldırıldı.
 --   * AutoRollButton sadece "Otomatik Roll" Game Pass'i olanda görünür (oyuncunun PassAutoRoll niteliği).
+local ContentProvider = game:GetService("ContentProvider")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -32,7 +33,7 @@ local RING_SPEED = 10 -- derece/sn
 local FLASH_TIME = 0.45 -- sn
 local DIM = 0.6 -- sahip olunmayan Soul ve basılamayan düğme
 -- Bu ekran açıkken gizlenmeyenler.
-local KEEP_GUIS = { GachaGui = true, SoulInfoGui = true, NoticeGui = true, TouchGui = true }
+local KEEP_GUIS = { GachaGui = true, SoulInfoGui = true, NoticeGui = true, TouchGui = true, TutorialGui = true }
 -- Rol run'a dönerse bunları kendi controller'ları kapatır: geri açılmaz.
 local LOBBY_GUIS = {
 	GachaMenuGui = true,
@@ -44,7 +45,6 @@ local LOBBY_GUIS = {
 	DailyGui = true,
 	TreeGui = true,
 	WeaponGui = true,
-	TutorialGui = true,
 	RoomGui = true,
 }
 local HIDDEN_CORE = { Enum.CoreGuiType.PlayerList, Enum.CoreGuiType.Chat }
@@ -670,6 +670,7 @@ local function onVisible()
 		return
 	end
 	wasOpen = frame.Visible
+	localPlayer:SetAttribute("SoulScreenOpen", wasOpen) -- rehber kutusu gizlensin (OnboardingController)
 	if wasOpen then
 		hideOthers()
 		phase, results = "Idle", {}
@@ -701,7 +702,12 @@ local function updateRole()
 end
 
 local function bind()
-	gui = UiBuild.make("ScreenGui", { Name = "GachaGui", ResetOnSpawn = false, IgnoreGuiInset = true }) :: ScreenGui
+	gui = UiBuild.make("ScreenGui", {
+		Name = "GachaGui",
+		ResetOnSpawn = false,
+		IgnoreGuiInset = true,
+		ZIndexBehavior = Enum.ZIndexBehavior.Sibling, -- CanvasGroup (şerit) kırpması ve solması için gerekli
+	}) :: ScreenGui
 	-- Menü düğmesi diğerleriyle aynı hizada dursun diye kendi ekranında (o ekranda üst çubuk payı var).
 	local menu = UiBuild.make("ScreenGui", { Name = "GachaMenuGui", ResetOnSpawn = false }) :: ScreenGui
 	openButton = UiBuild.button("OpenButton", menu, "", { BackgroundColor3 = UiBuild.ACCENT })
@@ -810,7 +816,7 @@ local function bind()
 	end)
 	SoulScreenView.layout(gui)
 	-- Menü düğmesi oyuncuyu lobideki bölgeye ışınlar; ekran bölgeye girince açılır (Util/LobbyZones).
-	LobbyZones.bind("zone_gacha", frame, openButton)
+	LobbyZones.bind("zone_gacha", frame, openButton, true)
 end
 
 -- Test için: otomatik çağırma düğmesine basmak gibi (ekranı açar; düğme gizliyse bir şey yapmaz).
@@ -858,6 +864,18 @@ function GachaController:Init()
 	updateRole()
 end
 
-function GachaController:Start() end
+-- Görseller oyuncu ekranı açmadan arka planda yüklenir; yoksa ilk çağırmada kartlar boş dönüyordu.
+function GachaController:Start()
+	local ids: { string } = {}
+	for _, id in SETTINGS.Images do
+		if id ~= "" then
+			table.insert(ids, id)
+		end
+	end
+	for _, soul in Config.Souls do
+		table.insert(ids, soul.IconAssetId)
+	end
+	ContentProvider:PreloadAsync(ids)
+end
 
 return GachaController

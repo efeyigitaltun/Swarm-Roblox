@@ -265,7 +265,7 @@ local function buildScene()
 		CFrame = origin() * CFrame.new(0, 3, -16),
 		Color = Color3.fromRGB(44, 26, 92),
 		Material = Enum.Material.Neon,
-		Transparency = 0.45,
+		Transparency = 0.3, -- düşük grafik kalitesinde bulanıklık çizilmez, perde o zaman da yeter
 	})
 
 	local images = SETTINGS.Images

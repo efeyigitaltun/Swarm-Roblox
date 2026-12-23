@@ -13,11 +13,13 @@ local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 
 local CHECK_INTERVAL = 0.25 -- sn; bölge kontrolü (her kare gerekmez)
 local RADIUS = Config.Lobby.ZoneRadius
+local FULL_SCREEN_LEAVE = 3 -- kat
 
 type Binding = {
 	Id: string,
 	Frame: GuiObject,
 	Inside: boolean,
+	LeaveRadius: number, -- içerideyken bundan uzağa gidince kapanır
 }
 
 local localPlayer = Players.LocalPlayer
@@ -37,19 +39,19 @@ local function playerPosition(): Vector3?
 	return root and root.Position
 end
 
-local function isInside(id: string, position: Vector3?): boolean
+local function isInside(id: string, position: Vector3?, radius: number): boolean
 	local center = zonePosition(id)
 	if center == nil or position == nil or ReplicatedStorage:GetAttribute("ServerRole") == "Run" then
 		return false
 	end
 	local dx, dz = position.X - center.X, position.Z - center.Z
-	return dx * dx + dz * dz <= RADIUS * RADIUS
+	return dx * dx + dz * dz <= radius * radius
 end
 
 local function check()
 	local position = playerPosition()
 	for _, binding in bindings do
-		local inside = isInside(binding.Id, position)
+		local inside = isInside(binding.Id, position, if binding.Inside then binding.LeaveRadius else RADIUS)
 		if inside ~= binding.Inside then
 			binding.Inside = inside
 			binding.Frame.Visible = inside
@@ -71,11 +73,17 @@ local function startLoop()
 end
 
 -- Ekranı bölgeye bağlar: içeri girince açılır, çıkınca kapanır; menü düğmesi bölgeye ışınlar.
-function LobbyZones.bind(id: string, frame: GuiObject, openButton: GuiButton)
-	local binding: Binding = { Id = id, Frame = frame, Inside = false }
+-- fullScreen: oyuncu tam ekranda yürüyemez, kenarda durup hafifçe kayınca ekran kapanmasın diye çıkış sınırı geniş.
+function LobbyZones.bind(id: string, frame: GuiObject, openButton: GuiButton, fullScreen: boolean?)
+	local binding: Binding = {
+		Id = id,
+		Frame = frame,
+		Inside = false,
+		LeaveRadius = if fullScreen then RADIUS * FULL_SCREEN_LEAVE else RADIUS,
+	}
 	table.insert(bindings, binding)
 	openButton.Activated:Connect(function()
-		if zonePosition(id) == nil or isInside(id, playerPosition()) then
+		if zonePosition(id) == nil or isInside(id, playerPosition(), RADIUS) then
 			frame.Visible = not frame.Visible
 		else
 			Remotes.ZoneTeleport:FireServer(id)
@@ -87,7 +95,7 @@ end
 -- Ekranı bölgeye bağlar ama menü düğmesine dokunmaz (Envanter, Sandık, Günlük: düğme her yerde açar).
 -- Aynı ekran birden çok bölgeye bağlanabilir (Envanter ve Sandık Açma aynı ekran).
 function LobbyZones.watch(id: string, frame: GuiObject)
-	table.insert(bindings, { Id = id, Frame = frame, Inside = false })
+	table.insert(bindings, { Id = id, Frame = frame, Inside = false, LeaveRadius = RADIUS })
 	startLoop()
 end
 

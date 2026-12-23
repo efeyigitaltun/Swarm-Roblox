@@ -184,7 +184,11 @@ local STEP_KEYS: { [number]: string } = {
 local function renderTutorial()
 	local active = Onboarding.Active(state.Step) and STEP_KEYS[state.Step] ~= nil
 	-- Antrenman alanında gizlenir: kuklayı ve üstündeki DPS yazısını kapatıyordu.
-	tutorialGui.Enabled = active and inLobby() and localPlayer:GetAttribute("InTraining") ~= true
+	-- Tam ekran Soul ekranında da gizlenir (GachaController niteliği yalnız istemcide yazar).
+	tutorialGui.Enabled = active
+		and inLobby()
+		and localPlayer:GetAttribute("InTraining") ~= true
+		and localPlayer:GetAttribute("SoulScreenOpen") ~= true
 	if not active then
 		return
 	end
@@ -325,6 +329,7 @@ function OnboardingController:Init()
 	end)
 	ReplicatedStorage:GetAttributeChangedSignal("ServerRole"):Connect(updateRole)
 	localPlayer:GetAttributeChangedSignal("InTraining"):Connect(renderTutorial)
+	localPlayer:GetAttributeChangedSignal("SoulScreenOpen"):Connect(renderTutorial)
 	updateRole()
 end
 
