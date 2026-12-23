@@ -20,6 +20,9 @@ local settings: Types.LobbySettings = {
 	-- modeli) varsa o kullanılır; yoksa burada yer tutucu "LobbySpawn" kurulur. Lobideyken
 	-- Workspace.Lobby dışındaki SpawnLocation'lar kapatılır (oyuncu hep güneyden girer, run'dan da buraya döner).
 	SpawnPosition = Vector3.new(0, 0.6, 168), -- haritanın KasumiSpawn'ı; harita yoksa yer tutucu burada
+	-- Lobide taban yürüme hızı (stud/sn; Efe: lobide hızlı olsun). MoveSpeed statı bunun üstüne eklenir.
+	-- Run'daki hız ayrıdır: Config/StatRules BaseWalkSpeed (16).
+	WalkSpeed = 32,
 	-- Run Portalı'nın önündeki oda pedleri (soldan sağa Easy, Normal, Hard, Insane; haritanın Run modelindeki
 	-- EASY/NORMAL/HARD/INSANE pedleri, 2026-12-21 güncellemesi). Her ped bir odadır:
 	-- boş pede giren odanın sahibi olur, zorluğu ve haritayı oda penceresinde seçer (Easy dahil,

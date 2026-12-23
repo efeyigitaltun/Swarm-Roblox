@@ -9,7 +9,7 @@
 --       Soul      -> profil: EquippedSoul ve Tier'ı (DataService yükleyince); SetSoul ile de değişir
 --       Tree      -> PassiveTreeService (açılmış pasif ağaç düğümleri)
 --   * Karaktere uygulanan statlar: MaxHealth -> Humanoid.MaxHealth (can oranı korunur),
---     MoveSpeed -> Humanoid.WalkSpeed = BaseWalkSpeed * (1 + MoveSpeed).
+--     MoveSpeed -> Humanoid.WalkSpeed (Core/PlayerSpeed; taban hız lobide ve run'da farklı).
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -17,6 +17,8 @@ local ServerScriptService = game:GetService("ServerScriptService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local DataService = require(ServerScriptService.Server.Services.DataService)
+local PlayerSpeed = require(ServerScriptService.Server.Core.PlayerSpeed)
+local ServerRole = require(ServerScriptService.Server.Core.ServerRole)
 local StatCalculator = require(ReplicatedStorage.Shared.Stats.StatCalculator)
 local SwarmService = require(ServerScriptService.Server.Services.SwarmService)
 local Types = require(ReplicatedStorage.Shared.Types)
@@ -55,7 +57,7 @@ local function applyToCharacter(player: Player, stats: Types.Stats)
 	if type(stunnedUntil) == "number" and os.clock() < stunnedUntil then
 		humanoid.WalkSpeed = 0
 	else
-		humanoid.WalkSpeed = Config.StatRules.BaseWalkSpeed * (1 + (stats.MoveSpeed or 0))
+		humanoid.WalkSpeed = PlayerSpeed.Get(stats)
 	end
 end
 
@@ -178,6 +180,12 @@ function StatService:Start()
 			applyToCharacter(player, StatService:Get(player))
 		end
 	end
+	-- Studio'da lobi aynı sunucuda run'a (ve geri) dönüşür: taban hız değişir.
+	ServerRole.Changed:Connect(function()
+		for _, player in Players:GetPlayers() do
+			applyToCharacter(player, StatService:Get(player))
+		end
+	end)
 	Players.PlayerAdded:Connect(watch)
 	for _, player in Players:GetPlayers() do
 		watch(player)

@@ -24,6 +24,7 @@ local MobSlow = require(ServerScriptService.Server.Core.MobSlow)
 local MobStatus = require(ServerScriptService.Server.Core.MobStatus)
 local SoulRuntime = require(ServerScriptService.Server.Core.SoulRuntime)
 local PlayerDash = require(ServerScriptService.Server.Core.PlayerDash)
+local PlayerSpeed = require(ServerScriptService.Server.Core.PlayerSpeed)
 local Allies = require(ServerScriptService.Server.Swarm.Allies)
 local MobPool = require(ServerScriptService.Server.Swarm.MobPool)
 local MobReplicator = require(ServerScriptService.Server.Net.MobReplicator)
@@ -695,7 +696,7 @@ ctx = {
 		humanoid.WalkSpeed = 0
 		task.delay(duration, function()
 			if character.Parent and humanoid.Parent and os.clock() >= (character:GetAttribute("StunnedUntil") or 0) then
-				humanoid.WalkSpeed = Config.StatRules.BaseWalkSpeed * (1 + (getStats(player).MoveSpeed or 0))
+				humanoid.WalkSpeed = PlayerSpeed.Get(getStats(player))
 			end
 		end)
 	end,
