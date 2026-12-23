@@ -39,7 +39,7 @@ function LobbyMenu.button(screen: ScreenGui, id: string): TextButton
 		)
 		button = kit.button(holder, "OpenButton", big.Card, 0, 0, 140, 136)
 		DesignKit.image(button, big.Icon, 20, -6, 100).BackgroundTransparency = 1
-		kit.mirror(button, kit.text(button, "TitleLabel", 70, 108, 20, { Width = 126, Ink = big.Ink, Phone = 23 }))
+		kit.mirror(button, kit.text(button, "TitleLabel", 70, 108, 20, { Width = 112, Ink = big.Ink, Phone = 23 }))
 	else
 		local holder = kit.group(
 			screen,

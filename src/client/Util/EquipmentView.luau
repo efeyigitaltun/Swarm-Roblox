@@ -140,11 +140,11 @@ local function newCard(name: string, parent: Instance, textSize: number): Card
 end
 
 -- İkonu olmayan kartta yazılar ortaya gelir.
-function EquipmentView.setIcon(card: Card, id: string?)
+function EquipmentView.setIcon(card: Card, id: string?, empty: boolean?)
 	local shown = id ~= nil and id ~= "" and id ~= "rbxassetid://0"
 	card.Icon.Image = if shown then id :: string else ""
 	card.Name.Position = UDim2.fromScale(0.5, if shown then 0.855 else 0.4)
-	card.Name.Size = UDim2.fromScale(0.88, if shown then 0.135 else 0.32)
+	card.Name.Size = UDim2.fromScale(0.88, if shown then 0.135 elseif empty then 0.15 else 0.32)
 	card.Name.TextWrapped = not shown
 end
 
@@ -169,7 +169,7 @@ function EquipmentView.layout(screen: ScreenGui, view: View): DesignKit.Layout?
 end
 
 local function buildTop(root: Instance, view: any)
-	local tabs = group(root, "TabsFrame", "Left", 464, 64, at(56, 84, 1), at(12, 6, 0.445))
+	local tabs = group(root, "TabsFrame", "Left", 464, 64, at(44, 84, 1), at(12, 6, 0.445))
 	local function tab(name: string, index: number, card: string, iconKey: string, active: boolean)
 		local item = frame(tabs, name, index * 238, 0, 226, 64)
 		image(item, card, 0, 0, 226, 64)
@@ -207,7 +207,7 @@ local function buildList(root: Instance, view: any)
 		view.Filters[id] = { Image = image(item, "ui_inv_filter_off", 0, 0, 62, 46), Button = hit(item, "Button") }
 		return item
 	end
-	view.FilterAllLabel = text(filter("All", 0), "TitleLabel", 31, 21, 15, { Width = 52, Phone = 19 })
+	view.FilterAllLabel = text(filter("All", 0), "TitleLabel", 31, 21, 16, { Width = 56, Color = LILAC, Phone = 19 })
 	for index, slot in Config.Equipment.Slots do
 		local item = filter(slot, index)
 		-- Yuva görseli yüklenene kadar düğmede yuvanın adı yazar.
@@ -216,7 +216,7 @@ local function buildList(root: Instance, view: any)
 			image(item, key, 14, 4, 34)
 		else
 			UiBuild.setText(
-				text(item, "TitleLabel", 31, 21, 13, { Width = 54, Color = LILAC, Phone = 16 }),
+				text(item, "TitleLabel", 31, 21, 16, { Width = 56, Color = LILAC, Phone = 19 }),
 				"Slot." .. slot
 			)
 		end
@@ -359,7 +359,7 @@ local function buildClose(root: Instance, view: any)
 end
 
 local function buildChest(root: Instance, view: any)
-	local holder = group(root, "ChestGroup", "Center", 560, 400, at(680, 330, 1), at(272, 90, 0.54))
+	local holder = group(root, "ChestGroup", "Center", 560, 400, at(680, 420, 1), at(272, 144, 0.54))
 	image(DesignKit.panel(holder, 0, 0, 560, 400), "ui_i_bag", 40, 84, 130)
 	view.ChestTitle = text(holder, "TitleLabel", 280, 50, 28, { Color = YELLOW, Width = 420, Phone = 32 })
 	-- İki satıra kadar: kutu yüksek, yazı boyu sınırlı.

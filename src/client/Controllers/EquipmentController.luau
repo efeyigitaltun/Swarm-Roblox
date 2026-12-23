@@ -90,7 +90,7 @@ local function fillCard(card: EquipmentView.Card, item: Types.Item?, slot: strin
 		card.Name.Text = itemName(item)
 		card.Level.Text = Text.Format("UI.Equipment.Level", item.Level)
 	else
-		EquipmentView.setIcon(card, SETTINGS.Images["ui_inv_i_" .. string.lower(slot or "")])
+		EquipmentView.setIcon(card, SETTINGS.Images["ui_inv_i_" .. string.lower(slot or "")], true)
 		card.Name.Text = if slot then Text.Get("Slot." .. slot) else ""
 		card.Level.Text = ""
 	end
@@ -278,6 +278,10 @@ function render()
 	for id, filter in view.Filters do
 		local on = id == (filterSlot or "All")
 		DesignKit.setImage(filter.Image, if on then "ui_inv_filter_on" else "ui_inv_filter_off")
+		local label = filter.Image.Parent and filter.Image.Parent:FindFirstChild("TitleLabel")
+		if label and label:IsA("TextLabel") then
+			label.TextColor3 = if on then Color3.new(1, 1, 1) else DesignKit.LILAC
+		end
 	end
 
 	-- Kartlar.
@@ -439,7 +443,7 @@ local function bind()
 	UiBuild.setText(view.BonusTitle, "UI.Equipment.TotalTitle")
 	UiBuild.setText(view.BonusEmpty, "UI.Equipment.NoBonus")
 	UiBuild.setText(view.Empty, "UI.Equipment.NothingSelected")
-	UiBuild.setText(view.CloseButton, "UI.Gacha.Close")
+	UiBuild.setText(view.CloseButton, "UI.Gacha.Exit")
 	UiBuild.setText(view.ChestTitle, "UI.Lobby.Zone.Chests")
 	UiBuild.setText(view.OpenOne, "UI.Equipment.OpenOne")
 	UiBuild.setText(view.OpenAll, "UI.Equipment.OpenAll")

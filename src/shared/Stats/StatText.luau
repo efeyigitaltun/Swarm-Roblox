@@ -1,5 +1,5 @@
 --!strict
--- Stat bonuslarının görünen metni: "Hasar +%5, Can +10". Oranlar yüzde, düz statlar sayı.
+-- Stat bonuslarının görünen metni: "Hasar +%5, Can +10" (İngilizce "+5%"). Oranlar yüzde, düz statlar sayı.
 local Text = require(script.Parent.Parent.Localization.Text)
 local Types = require(script.Parent.Parent.Types)
 
@@ -21,7 +21,10 @@ function StatText.Format(bonuses: Types.StatBonuses): string
 		local magnitude = math.abs(value)
 		local shown = if StatText.FLAT_STATS[stat]
 			then string.format("%s%g", sign, math.floor(magnitude * 10 + 0.5) / 10)
-			else string.format("%s%%%g", sign, math.floor(magnitude * 1000 + 0.5) / 10)
+			else sign .. Text.Format(
+				"UI.Gacha.Percent",
+				string.format("%g", math.floor(magnitude * 1000 + 0.5) / 10)
+			)
 		table.insert(parts, `{Text.Get("Stat." .. stat)} {shown}`)
 	end
 	return table.concat(parts, ", ")
