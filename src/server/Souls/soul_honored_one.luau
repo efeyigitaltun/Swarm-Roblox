@@ -1,12 +1,13 @@
 --!strict
--- The Honored One. Pasif: yakınındaki düşmanlar yavaşlar, aralıklarla bir darbe ona ulaşmaz. Q: Mavi önündeki noktaya
--- çeker, sonra Kırmızı orada patlar. Ulti: sahne bitince çevresindeki düşmanlar donar ve daha çok hasar alır.
+-- The Honored One. Pasif: yakınındaki düşmanlar yavaşlar, aralıklarla bir darbe ona ulaşmaz. Q: Mavi ilerideki
+-- noktaya çeker; Q'ya yeniden basınca Kırmızı uçar, ilk düşmanda ya da yolunun sonunda patlar. Ulti: sahne bitince çevresindeki düşmanlar donar ve daha çok hasar alır.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Types = require(ReplicatedStorage.Shared.Types)
 local Behaviors = require(ServerScriptService.Server.Core.Behaviors)
+local SoulShot = require(ServerScriptService.Server.Core.SoulShot)
 local Targeting = require(ServerScriptService.Server.Core.Targeting)
 
 local SLOW_TIME = 0.8 -- sn; pasif yarım saniyede bir yeniler, uzaklaşan düşmanda bu sürede kalkar
@@ -80,9 +81,8 @@ return Behaviors.soul({
 		local now = ctx.Now()
 		local point: Vector3? = state.BluePoint
 		if point then
-			if now >= state.RedAt then
+			if now >= state.BlueUntil then
 				state.BluePoint = nil
-				explode(point, ctx, state.Source)
 			else
 				if now >= state.BlueEffect then
 					state.BlueEffect = now + EFFECT_EVERY
@@ -91,25 +91,49 @@ return Behaviors.soul({
 				pull(point, ctx, dt)
 			end
 		end
+		local redPoint: Vector3? = state.RedPoint
+		if redPoint and now >= state.RedAt then
+			state.RedPoint = nil
+			explode(redPoint, ctx, state.Source)
+		end
 		if state.VoidAt and now >= state.VoidAt then
 			state.VoidAt = nil
 			openVoid(owner, ctx)
 		end
 	end,
-	Skill = function(owner, ability, _tier, ctx, _source)
+	-- İlk basış Mavi, Mavi sürerken ikinci basış Kırmızı.
+	Skill = function(owner, ability, _tier, ctx, source)
+		local state = ctx.GetSoulState(owner)
+		local now = ctx.Now()
+		if now < (state.RecastUntil or 0) then
+			local target, flightTime = SoulShot(owner, ability, ctx, source, "RedOrb", function(mob)
+				state.RedPoint = nil
+				state.BluePoint = nil
+				explode(mob.Position, ctx, source)
+			end)
+			if target == nil then
+				return false
+			end
+			state.RecastUntil = nil
+			state.RedPoint = target
+			state.RedAt = now + flightTime
+			-- Mavi, Kırmızı varana kadar düşmanları tutar.
+			state.BlueUntil = math.max(state.BlueUntil, state.RedAt)
+			return true
+		end
 		local origin = ctx.GetPlayerPosition(owner)
 		if origin == nil then
 			return false
 		end
 		local facing = ctx.GetPlayerFacing(owner) or Vector3.zAxis
-		local point = origin + facing * (ability.Range or 0)
+		local point = origin + facing * (ability.BlueRange or 0)
 		if Targeting.InCircle(ctx, point, ability.SpreadRange or 0, hits) == 0 then
 			return false
 		end
-		local state = ctx.GetSoulState(owner)
 		state.BluePoint = point
-		state.BlueEffect = ctx.Now()
-		state.RedAt = ctx.Now() + (ability.CastTime or 0)
+		state.BlueEffect = now
+		state.BlueUntil = now + (ability.Duration or 0)
+		state.RecastUntil = state.BlueUntil
 		return true
 	end,
 	Ultimate = function(owner, ability, _tier, ctx, _source)

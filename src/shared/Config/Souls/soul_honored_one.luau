@@ -12,12 +12,17 @@ local config: Types.SoulConfig = {
 	Tiers = { {} },
 	ShardCostPerTier = { 0 },
 	Passive = { Range = 8, Slow = 0.4, Interval = 10 },
+	-- Mavi: BlueRange ilerideki noktaya SpreadRange içindekileri Duration boyunca çeker. Bu sürede ikinci basış Kırmızı:
+	-- Range kadar uçar, Radius alanda patlar. Bekleme ilk basıştan sayılır.
 	Skill = {
 		Cooldown = 15,
-		Range = 12,
+		BlueRange = 30,
+		Duration = 3,
 		SpreadRange = 25,
 		Pull = 45,
-		CastTime = 0.6,
+		Range = 50,
+		Width = 4,
+		ProjectileSpeed = 90,
 		Radius = 14,
 		Damage = 140,
 		Push = 10,

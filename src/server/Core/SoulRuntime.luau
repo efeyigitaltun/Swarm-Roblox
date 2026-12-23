@@ -21,6 +21,7 @@ type State = { [string]: any }
 type Buff = { Bonuses: Types.StatBonuses, Until: number }
 
 local EMPTY: Types.SoulPassive = {}
+local SCENE_GRACE = 1 -- sn; sahne istemcide gecikmeyle biter, oyuncu kontrolü alana kadar da hasar almaz
 
 local SoulRuntime = {}
 SoulRuntime.__index = SoulRuntime
@@ -47,6 +48,18 @@ local function definitionOf(self: SoulRuntime, player: Player): (Behaviors.SoulD
 		return definition, Config.Souls[soulId].Passive or EMPTY
 	end
 	return nil, EMPTY
+end
+
+-- Sahneli ultinin hasar almazlık süresi.
+function SoulRuntime.SceneProtection(sceneTime: number): number
+	return sceneTime + SCENE_GRACE
+end
+
+-- Bekleme sürerken Q'ya bir kez daha basılabiliyor mu. Yetenek state.RecastUntil'i ilk basışta yazar, ikincide siler;
+-- bekleme ilk basıştan sayılır.
+function SoulRuntime.CanRecast(self: SoulRuntime, player: Player, slot: "Skill" | "Ultimate", now: number): boolean
+	local state = self.States[player.UserId]
+	return slot == "Skill" and state ~= nil and state.SoulId == self.Resolve(player) and now < (state.RecastUntil or 0)
 end
 
 -- Soul durumu. Source: bu Soul'un hasar kaynağı. Guard = true iken oyuncunun çevresinde koruma küresi görünür.

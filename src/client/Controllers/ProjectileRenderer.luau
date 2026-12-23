@@ -81,6 +81,7 @@ local EFFECT_POOL_SIZES: { [string]: number } = {
 local SHOT_POOL_SIZES: { [string]: number } = {
 	GiantArrow = 8,
 	SpiralShuriken = 8,
+	RedOrb = 8,
 }
 local DEFAULT_POOL_SIZE = 40 -- Visuals listesinde olmayan ad için
 local FLAT = CFrame.Angles(0, 0, math.pi / 2) -- silindiri yere yatır
@@ -146,6 +147,7 @@ local PLACEHOLDER_BALLS: { [string]: number } = {
 local PLACEHOLDER_BLOCKS: { [string]: Vector3 } = {
 	GiantArrow = Vector3.new(8, 1, 12), -- genişlik (Config Width), kalınlık, boy
 	SpiralShuriken = Vector3.new(10, 1, 10),
+	RedOrb = Vector3.new(4, 4, 4),
 }
 
 -- Kendi modeli henüz yoksa başka bir modelin büyütülmüş kopyasıyla çizilen mermiler (Kişi 3 modeli gelince

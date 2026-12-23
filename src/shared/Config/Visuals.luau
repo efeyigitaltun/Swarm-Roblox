@@ -24,6 +24,7 @@ local visuals: Types.VisualSettings = {
 		"CrescentBarrage", -- The Demon of the Crescent Moon her yöne hilal yağmuru (~12 stud; yoksa büyütülmüş Crescent)
 		"GiantArrow", -- Vengeful Shinobi dev oku (8 stud geniş, 12 stud uzun)
 		"SpiralShuriken", -- Dattebayo dev shurikeni (10 stud çap)
+		"RedOrb", -- The Honored One Kırmızı küresi (4 stud çap)
 	},
 	Effects = {
 		"SpiritPulse", -- silah kaldırıldı; sıra kaymasın diye ad listede kalıyor

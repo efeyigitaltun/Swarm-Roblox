@@ -100,7 +100,7 @@ return {
 	["Soul.VengefulShinobi.Desc.Ultimate"] = "Baktığı yöne 80 stud giden dev ok, yolundaki her düşmana 450 hasar.",
 	["Soul.HonoredOne.Name"] = "Onurlandırılmış Kişi",
 	["Soul.HonoredOne.Desc.Passive"] = "8 stud'dakiler %40 yavaşlar, 10 sn'de bir gelen darbe ulaşmaz.",
-	["Soul.HonoredOne.Desc.Skill"] = "25 stud'dakileri bir noktaya çeker, orada 140 hasarla patlatıp iter.",
+	["Soul.HonoredOne.Desc.Skill"] = "Mavi, 30 stud ilerideki noktaya 25 stud'dakileri 3 sn çeker. Tekrar basınca Kırmızı 50 stud uçar, ilk düşmanda patlar: 14 stud alana 140 hasar.",
 	["Soul.HonoredOne.Desc.Ultimate"] = "40 stud'dakiler 5 sn donar, %50 fazla hasar alır. Boss 1,5 sn durur.",
 	["Soul.ShadowMonarch.Name"] = "Gölge Hükümdarı",
 	["Soul.ShadowMonarch.Desc.Passive"] = "Öldürdüğü düşman %4 ihtimalle 15 sn gölge asker olur, en fazla 5.",

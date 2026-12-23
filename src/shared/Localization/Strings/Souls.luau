@@ -100,7 +100,7 @@ return {
 	["Soul.VengefulShinobi.Desc.Ultimate"] = "Fire a giant arrow 80 studs ahead. It pierces every enemy in its path for 450 damage.",
 	["Soul.HonoredOne.Name"] = "The Honored One",
 	["Soul.HonoredOne.Desc.Passive"] = "Enemies within 8 studs are slowed by 40%, and once every 10 s a hit never reaches you.",
-	["Soul.HonoredOne.Desc.Skill"] = "Pull enemies within 25 studs to one point, then blast them for 140 damage and push them away.",
+	["Soul.HonoredOne.Desc.Skill"] = "Blue pulls enemies within 25 studs to a point 30 studs ahead for 3 s. Press again to fire Red: it flies 50 studs and blasts the first enemy it meets for 140 damage in a 14 stud area.",
 	["Soul.HonoredOne.Desc.Ultimate"] = "Freeze enemies within 40 studs for 5 s; they take 50% more damage. Bosses stop for 1.5 s.",
 	["Soul.ShadowMonarch.Name"] = "Shadow Monarch",
 	["Soul.ShadowMonarch.Desc.Passive"] = "Enemies you kill have a 4% chance to become a shadow soldier for 15 s, up to 5.",
