@@ -77,6 +77,7 @@ local results: { Result } = {}
 local selected = 1 -- results içindeki seçili sonuç
 local reelSouls: { string } = {}
 local reelTime = SETTINGS.ReelTime
+local landed = false -- şerit bu bilette durdu mu
 local lastCount = 1
 local autoRolling = false
 local state: State = { Souls = {}, Slots = {}, SlotCount = 1, Equipped = nil, Shards = {} }
@@ -269,8 +270,8 @@ local function renderActions()
 	setAction(
 		2,
 		result == nil and not restricted,
-		Text.Format("UI.Gacha.SummonCountMulti", banner.MultiCount),
-		costText(banner.MultiCount),
+		Text.Format("UI.Gacha.UseTickets", banner.TicketCost * banner.MultiCount),
+		"",
 		not busy
 	)
 	if result then
@@ -321,6 +322,9 @@ local function renderStage()
 	view.Idle.Visible = phase == "Idle" or phase == "Waiting"
 	view.Reel.Visible = phase == "Reel"
 	view.Pointer.Visible = phase == "Reel"
+	view.SkipButton.Visible = phase == "Reel" and multi
+	view.ReelCount.Visible = phase == "Reel" and multi
+	view.ReelCount.Text = `{selected}/{#results}`
 	view.Result.Visible = showing and not multi
 	view.Grid.Visible = showing and multi
 	local result = results[selected]
@@ -482,12 +486,53 @@ local function drawReel(progress: number)
 	end
 end
 
-local function reveal()
-	local result = results[selected]
+local function flash()
+	local soulId = results[selected].SoulId
 	flashStart = os.clock()
-	view.Flash.ImageColor3 = SETTINGS.RarityColors[Config.Souls[result.SoulId].Rarity]
-	playReveal(result.SoulId)
+	view.Flash.ImageColor3 = SETTINGS.RarityColors[Config.Souls[soulId].Rarity]
+	playReveal(soulId)
+end
+
+-- Bütün sonuçlar ekranda (tek Soul ya da ızgara), en iyisi seçili.
+local function finishReel()
+	selected = bestIndex(results)
+	flash()
 	setPhase("Result")
+end
+
+-- results[index] için şeridi döndürür. 10 bilet atınca biletler sırayla, tek tek döner.
+local function startReel(index: number)
+	selected = index
+	landed = false
+	Sfx.Play("SoulRoll")
+	fillReel(results[index].SoulId)
+	reelTime = if #results > 1
+		then SETTINGS.MultiReelTime
+		elseif autoRolling then SETTINGS.AutoReelTime
+		else SETTINGS.ReelTime
+	drawReel(0)
+	setPhase("Reel")
+end
+
+local function stepReel(elapsed: number)
+	drawReel(math.min(elapsed / reelTime, 1))
+	if #results == 1 then
+		if elapsed >= reelTime + 0.15 then
+			finishReel()
+		end
+		return
+	end
+	if elapsed >= reelTime and not landed then
+		landed = true
+		flash()
+	end
+	if elapsed >= reelTime + SETTINGS.MultiPause then
+		if selected < #results then
+			startReel(selected + 1)
+		else
+			finishReel()
+		end
+	end
 end
 
 local function onRollResult(payload: any)
@@ -509,19 +554,15 @@ local function onRollResult(payload: any)
 		return
 	end
 	results = list
-	selected = bestIndex(list)
-	Sfx.Play("SoulRoll")
 	if not frame.Visible then
 		-- Rehberin bedava çağırması bu ekran kapalıyken gelir: sadece ses.
-		local soulId = list[selected].SoulId
+		Sfx.Play("SoulRoll")
+		local soulId = list[bestIndex(list)].SoulId
 		task.delay(Config.Sounds.SoulRevealDelay, playReveal, soulId)
 		phase = "Idle"
 		return
 	end
-	fillReel(list[selected].SoulId)
-	reelTime = if autoRolling then SETTINGS.AutoReelTime else SETTINGS.ReelTime
-	drawReel(0)
-	setPhase("Reel")
+	startReel(1)
 end
 
 -- Kuşanma --------------------------------------------------------------------------------------
@@ -605,17 +646,14 @@ end
 local function step()
 	local now = os.clock()
 	view.PortalRing.Rotation = (now * RING_SPEED) % 360
-	local flash = (now - flashStart) / FLASH_TIME
-	view.Flash.ImageTransparency = math.clamp(flash, 0, 1)
+	local fade = (now - flashStart) / FLASH_TIME
+	view.Flash.ImageTransparency = math.clamp(fade, 0, 1)
 	local elapsed = now - phaseStart
 	if phase == "Waiting" and elapsed > SETTINGS.ResponseTimeout then
 		autoRolling = false
 		setPhase("Idle")
 	elseif phase == "Reel" then
-		drawReel(math.min(elapsed / reelTime, 1))
-		if elapsed >= reelTime + 0.15 then
-			reveal()
-		end
+		stepReel(elapsed)
 	elseif phase == "Result" and autoRolling and elapsed >= SETTINGS.AutoResultTime then
 		if currency("RollTickets") >= banner.TicketCost and view.AutoButton.Visible then
 			roll(1)
@@ -747,6 +785,12 @@ local function bind()
 	end)
 	view.Actions[4].Button.Activated:Connect(function()
 		roll(lastCount)
+	end)
+	-- Biletler dönerken portala dokununca hepsi birden açılır.
+	view.SkipButton.Activated:Connect(function()
+		if phase == "Reel" then
+			finishReel()
+		end
 	end)
 	view.AutoButton.Activated:Connect(function()
 		setAutoRoll(not autoRolling)

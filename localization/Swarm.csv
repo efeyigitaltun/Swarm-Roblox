@@ -380,8 +380,8 @@ UI.Gacha.RollTicket,1 summon ({1} tickets),,,1 çağırma ({1} bilet)
 UI.Gacha.RollTicketMulti,{1} summons ({2} tickets),,,{1} çağırma ({2} bilet)
 UI.Gacha.Summon,Summon a Soul,,,Soul Çağır
 UI.Gacha.SummonCount,{1} summon,,,{1} çağırma
-UI.Gacha.SummonCountMulti,{1} summons,,,{1} çağırma
 UI.Gacha.Tickets,Tickets: {1},,,Bilet: {1}
+UI.Gacha.UseTickets,Use {1} tickets,,,{1} bilet at
 UI.Hud.Endless,Night {1} · x{2} · checkpoint in {3},,,Gece {1} · x{2} · kontrol noktasına {3}
 UI.Hud.EndlessFastActive,x{1} speed: on,,,x{1} hız: açık
 UI.Hud.EndlessFastVote,x{1} speed {2}/{3},,,x{1} hız {2}/{3}

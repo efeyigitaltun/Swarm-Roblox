@@ -56,7 +56,7 @@ return {
 	["UI.Gacha.Guarantee"] = "Guaranteed within",
 	["UI.Gacha.Summon"] = "Summon a Soul",
 	["UI.Gacha.SummonCount"] = "{0} summon",
-	["UI.Gacha.SummonCountMulti"] = "{0} summons",
+	["UI.Gacha.UseTickets"] = "Use {0} tickets",
 	["UI.Gacha.CostTicket"] = "{0} ticket",
 	["UI.Gacha.CostTicketMulti"] = "{0} tickets",
 	["UI.Gacha.CostGold"] = "{0} gold",

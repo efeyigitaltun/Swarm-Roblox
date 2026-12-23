@@ -17,6 +17,8 @@ export type SoulScreenSettings = {
 	},
 	ReelTime: number,
 	AutoReelTime: number,
+	MultiReelTime: number,
+	MultiPause: number,
 	AutoResultTime: number,
 	SwallowTime: number,
 	ResponseTimeout: number,
@@ -120,6 +122,8 @@ local settings: SoulScreenSettings = {
 	},
 	ReelTime = 3, -- sn; Soul şeridinin dönmesi
 	AutoReelTime = 0.9, -- otomatik çağırmada
+	MultiReelTime = 1, -- 10 bilet atınca her biletin dönüşü
+	MultiPause = 0.4, -- sn; çıkan Soul bir sonraki bilete kadar ortada durur
 	AutoResultTime = 1.2, -- otomatik çağırmada sonuç ekranda bu kadar kalır
 	SwallowTime = 2.8, -- sn; Soul'un ele gelmesi, yutulması ve parıldama
 	ResponseTimeout = 4, -- sn; sunucu cevap vermezse düğmeler geri açılır

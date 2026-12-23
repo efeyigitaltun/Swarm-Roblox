@@ -243,6 +243,8 @@ export type View = {
 	IdleLabel: TextLabel,
 	Reel: CanvasGroup,
 	Pointer: ImageLabel,
+	ReelCount: TextLabel,
+	SkipButton: TextButton,
 	ReelCards: { { Frame: Frame, Card: ImageLabel, Icon: ImageLabel } },
 	Result: Frame,
 	ResultIcon: ImageLabel,
@@ -450,6 +452,9 @@ local function buildStage(root: Instance, view: any, gridCount: number)
 	end
 	view.Pointer = image(holder, "ui_soul_pointer", 320, 88, 60, 44)
 	view.Pointer.Visible = false
+	view.ReelCount = text(holder, "ReelCountLabel", 350, 336, 30, { Width = 200, Color = YELLOW, Phone = 36 })
+	view.SkipButton = hit(holder, "SkipButton")
+	view.SkipButton.Visible = false
 
 	local result = frame(holder, "ResultFrame", 0, 0, 700, 480)
 	result.Visible = false

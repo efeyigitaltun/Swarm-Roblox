@@ -56,7 +56,7 @@ return {
 	["UI.Gacha.Guarantee"] = "Garanti çağırma",
 	["UI.Gacha.Summon"] = "Soul Çağır",
 	["UI.Gacha.SummonCount"] = "{0} çağırma",
-	["UI.Gacha.SummonCountMulti"] = "{0} çağırma",
+	["UI.Gacha.UseTickets"] = "{0} bilet at",
 	["UI.Gacha.CostTicket"] = "{0} bilet",
 	["UI.Gacha.CostTicketMulti"] = "{0} bilet",
 	["UI.Gacha.CostGold"] = "{0} altın",
