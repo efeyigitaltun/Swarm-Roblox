@@ -37,6 +37,13 @@ Soul ikonları, 36 Soul'un hepsi (Efe, 2026-12-23). Dosya adı = Soul ID'si (`so
 - Kaynaklar siyah zeminli 2048x2048 JPG'ydi: zemin silindi (parlama yarı saydam, yüz ve saç opak), içerik ortalanıp karenin ~%96'sına sığdırıldı.
 - Hidora Games grubuna yüklenir; ID'ler `Config/Souls/<id>` `IconAssetId` alanına yazılır.
 
+## esyalar/
+
+Ekipman ikonları (Efe, 2026-12-24). Dosya adı = item ID'si (`item_head_fox_mask.png`). Boyut 512x512, şeffaf arka plan, yazı yok.
+
+- Kaynaklar siyah zeminli JPG'ydi: zemin silindi (parlama yarı saydam, gövde opak), içerik ortalanıp karenin ~%95'ine sığdırıldı.
+- Hidora Games grubuna yüklenir; ID'ler `Config/Items/<id>` `IconAssetId` alanına yazılır.
+
 ## ui/lobi-envanter-soul/
 
 Lobi menüsü, envanter ve Soul çağırma ekranlarının tasarımı ve kesilmiş parçaları (Kişi 3, 2026-12-23). Henüz oyunda değil; ayrıntı klasördeki `README.md`'de.

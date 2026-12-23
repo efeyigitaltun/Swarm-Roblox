@@ -6,7 +6,7 @@ local config: Types.ItemConfig = {
 	Rarity = "Legendary",
 	Slot = "Ring",
 	DisplayNameKey = "Item.PromiseRing.Name",
-	IconAssetId = "rbxassetid://0",
+	IconAssetId = "rbxassetid://100554038356508",
 	StatPool = { "Damage", "MaxHealth", "Area" },
 }
 

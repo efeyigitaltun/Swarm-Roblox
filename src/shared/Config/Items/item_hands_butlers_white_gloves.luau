@@ -6,7 +6,7 @@ local config: Types.ItemConfig = {
 	Rarity = "Epic",
 	Slot = "Hands",
 	DisplayNameKey = "Item.ButlersWhiteGloves.Name",
-	IconAssetId = "rbxassetid://0",
+	IconAssetId = "rbxassetid://109403896688213",
 	ModelName = "ButlersWhiteGloves",
 	StatPool = { "AttackSpeed", "CritChance", "Luck" },
 }

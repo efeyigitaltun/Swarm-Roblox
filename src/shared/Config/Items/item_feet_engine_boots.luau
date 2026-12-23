@@ -6,7 +6,7 @@ local config: Types.ItemConfig = {
 	Rarity = "Epic",
 	Slot = "Feet",
 	DisplayNameKey = "Item.EngineBoots.Name",
-	IconAssetId = "rbxassetid://0",
+	IconAssetId = "rbxassetid://92382137374153",
 	ModelName = "EngineBoots",
 	StatPool = { "MoveSpeed", "AttackSpeed", "PickupRange" },
 }

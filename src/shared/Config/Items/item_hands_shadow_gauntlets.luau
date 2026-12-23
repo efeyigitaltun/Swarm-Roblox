@@ -6,7 +6,7 @@ local config: Types.ItemConfig = {
 	Rarity = "Legendary",
 	Slot = "Hands",
 	DisplayNameKey = "Item.ShadowGauntlets.Name",
-	IconAssetId = "rbxassetid://0",
+	IconAssetId = "rbxassetid://120248121989289",
 	ModelName = "ShadowGauntlets",
 	StatPool = { "Damage", "CritChance", "AttackSpeed" },
 }

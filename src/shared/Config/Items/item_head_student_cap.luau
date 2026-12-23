@@ -6,7 +6,7 @@ local config: Types.ItemConfig = {
 	Rarity = "Common",
 	Slot = "Head",
 	DisplayNameKey = "Item.StudentCap.Name",
-	IconAssetId = "rbxassetid://0",
+	IconAssetId = "rbxassetid://94778512931175",
 	ModelName = "StudentCap",
 	StatPool = { "Damage", "CritChance", "MaxHealth" },
 }

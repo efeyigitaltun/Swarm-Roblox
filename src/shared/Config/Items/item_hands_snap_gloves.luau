@@ -6,7 +6,7 @@ local config: Types.ItemConfig = {
 	Rarity = "Rare",
 	Slot = "Hands",
 	DisplayNameKey = "Item.SnapGloves.Name",
-	IconAssetId = "rbxassetid://0",
+	IconAssetId = "rbxassetid://127642416197396",
 	ModelName = "SnapGloves",
 	StatPool = { "Area", "Damage", "CritChance" },
 }

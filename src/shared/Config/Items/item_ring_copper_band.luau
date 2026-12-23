@@ -6,7 +6,7 @@ local config: Types.ItemConfig = {
 	Rarity = "Common",
 	Slot = "Ring",
 	DisplayNameKey = "Item.CopperBand.Name",
-	IconAssetId = "rbxassetid://0",
+	IconAssetId = "rbxassetid://83305674559628",
 	StatPool = { "DamageReduction", "PickupRange", "Damage" },
 }
 

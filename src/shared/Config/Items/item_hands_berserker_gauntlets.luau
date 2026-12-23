@@ -6,7 +6,7 @@ local config: Types.ItemConfig = {
 	Rarity = "Mythic",
 	Slot = "Hands",
 	DisplayNameKey = "Item.BerserkerGauntlets.Name",
-	IconAssetId = "rbxassetid://0",
+	IconAssetId = "rbxassetid://138059704910998",
 	ModelName = "BerserkerGauntlets",
 	StatPool = { "Damage", "AttackSpeed", "CritDamage" },
 }

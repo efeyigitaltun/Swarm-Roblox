@@ -6,7 +6,7 @@ local config: Types.ItemConfig = {
 	Rarity = "Epic",
 	Slot = "Head",
 	DisplayNameKey = "Item.DarkBlindfold.Name",
-	IconAssetId = "rbxassetid://0",
+	IconAssetId = "rbxassetid://74759671605630",
 	ModelName = "DarkBlindfold",
 	StatPool = { "Area", "CritChance", "DamageReduction" },
 }

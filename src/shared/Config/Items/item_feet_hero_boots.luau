@@ -6,7 +6,7 @@ local config: Types.ItemConfig = {
 	Rarity = "Legendary",
 	Slot = "Feet",
 	DisplayNameKey = "Item.HeroBoots.Name",
-	IconAssetId = "rbxassetid://0",
+	IconAssetId = "rbxassetid://122100844983727",
 	ModelName = "HeroBoots",
 	StatPool = { "Damage", "MaxHealth", "DamageReduction" },
 }

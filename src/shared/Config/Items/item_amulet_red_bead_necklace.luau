@@ -6,7 +6,7 @@ local config: Types.ItemConfig = {
 	Rarity = "Epic",
 	Slot = "Amulet",
 	DisplayNameKey = "Item.RedBeadNecklace.Name",
-	IconAssetId = "rbxassetid://0",
+	IconAssetId = "rbxassetid://100416011450096",
 	StatPool = { "Damage", "Area", "AttackSpeed" },
 }
 

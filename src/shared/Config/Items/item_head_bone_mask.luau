@@ -6,7 +6,7 @@ local config: Types.ItemConfig = {
 	Rarity = "Legendary",
 	Slot = "Head",
 	DisplayNameKey = "Item.BoneMask.Name",
-	IconAssetId = "rbxassetid://0",
+	IconAssetId = "rbxassetid://94810979069620",
 	ModelName = "BoneMask",
 	StatPool = { "Damage", "CritDamage", "Area" },
 }

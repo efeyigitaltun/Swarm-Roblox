@@ -6,7 +6,7 @@ local config: Types.ItemConfig = {
 	Rarity = "Epic",
 	Slot = "Feet",
 	DisplayNameKey = "Item.GravityBoots.Name",
-	IconAssetId = "rbxassetid://0",
+	IconAssetId = "rbxassetid://136621048879960",
 	ModelName = "GravityBoots",
 	StatPool = { "Damage", "DamageReduction", "MoveSpeed" },
 }

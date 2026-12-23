@@ -6,7 +6,7 @@ local config: Types.ItemConfig = {
 	Rarity = "Legendary",
 	Slot = "Amulet",
 	DisplayNameKey = "Item.SixPathsBeads.Name",
-	IconAssetId = "rbxassetid://0",
+	IconAssetId = "rbxassetid://138436136597968",
 	StatPool = { "Area", "Damage", "DamageReduction" },
 }
 

@@ -6,7 +6,7 @@ local config: Types.ItemConfig = {
 	Rarity = "Legendary",
 	Slot = "Feet",
 	DisplayNameKey = "Item.LightningSneakers.Name",
-	IconAssetId = "rbxassetid://0",
+	IconAssetId = "rbxassetid://128680975445208",
 	ModelName = "LightningSneakers",
 	StatPool = { "MoveSpeed", "AttackSpeed", "CritDamage" },
 }

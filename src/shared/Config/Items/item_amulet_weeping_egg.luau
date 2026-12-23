@@ -6,7 +6,7 @@ local config: Types.ItemConfig = {
 	Rarity = "Mythic",
 	Slot = "Amulet",
 	DisplayNameKey = "Item.WeepingEgg.Name",
-	IconAssetId = "rbxassetid://0",
+	IconAssetId = "rbxassetid://71617003184919",
 	StatPool = { "Damage", "CritDamage", "Area" },
 }
 
