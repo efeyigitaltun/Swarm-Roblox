@@ -45,7 +45,7 @@ export type StatRules = {
 	Caps: { [StatName]: number },
 	-- Stat'ın inebileceği en düşük değer (negatif bonuslar için). Listede olmayanın tabanı yok.
 	Floors: { [StatName]: number },
-	BaseWalkSpeed: number, -- MoveSpeed 0'dayken karakter hızı (stud/sn); MoveSpeed 0.1 = +%10
+	BaseWalkSpeed: number, -- run'da MoveSpeed 0'dayken karakter hızı (stud/sn); MoveSpeed 0.1 = +%10
 	-- Tam sayı statlar: pasif kartta nadirlik çarpanı uygulanmaz (ProjectileCount, Bounces).
 	IntegerStats: { [StatName]: boolean },
 	LifeStealPerSecond: number, -- LifeSteal statının saniyedeki iyileşme sınırı (can)
@@ -731,6 +731,7 @@ export type LobbySettings = {
 	MapModelName: string?, -- lobi haritası: Workspace kökündeki Model (run sunucusunda silinir)
 	MapClientModule: string?, -- ReplicatedStorage'daki istemci mesh modülü (lobide bir kez çağrılır; run'da silinir)
 	SpawnPosition: Vector3, -- lobi doğma noktası (Workspace.Lobby'de SpawnLocation yoksa yer tutucu burada)
+	WalkSpeed: number, -- lobide taban yürüme hızı (stud/sn); run'daki StatRules.BaseWalkSpeed
 	Portals: { LobbyPortal },
 	Zones: { LobbyZone }, -- lobideki bölgeler (Soul Tapınağı, Mağaza, Envanter, Sandık, Ödül ...)
 	ZoneRadius: number, -- bölge yuvarlağının yarıçapı (stud, XZ)
