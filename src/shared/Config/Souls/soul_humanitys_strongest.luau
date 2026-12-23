@@ -7,7 +7,7 @@ local config: Types.SoulConfig = {
 	DisplayNameKey = "Soul.HumanitysStrongest.Name",
 	DescriptionKey = "Soul.HumanitysStrongest.Desc",
 	ModelName = "HumanitysStrongest",
-	IconAssetId = "rbxassetid://0",
+	IconAssetId = "rbxassetid://130259283392591",
 	Rarity = "Rare",
 	Tiers = { { BossDamage = 0.15, MoveSpeed = 0.08 } },
 	ShardCostPerTier = { 0 },

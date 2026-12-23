@@ -7,7 +7,7 @@ local config: Types.SoulConfig = {
 	DisplayNameKey = "Soul.DemonGirl.Name",
 	DescriptionKey = "Soul.DemonGirl.Desc",
 	ModelName = "DemonGirl",
-	IconAssetId = "rbxassetid://0",
+	IconAssetId = "rbxassetid://127662452468935",
 	Rarity = "Uncommon",
 	Tiers = { { HealthRegen = 0.5 } },
 	ShardCostPerTier = { 0 },

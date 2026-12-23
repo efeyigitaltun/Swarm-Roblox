@@ -7,7 +7,7 @@ local config: Types.SoulConfig = {
 	DisplayNameKey = "Soul.GoblinWarrior.Name",
 	DescriptionKey = "Soul.GoblinWarrior.Desc",
 	ModelName = "GoblinWarrior",
-	IconAssetId = "rbxassetid://0",
+	IconAssetId = "rbxassetid://129575224744356",
 	Rarity = "Common",
 	Tiers = { { DodgeChance = 0.05, MoveSpeed = 0.08 } },
 	ShardCostPerTier = { 0 },

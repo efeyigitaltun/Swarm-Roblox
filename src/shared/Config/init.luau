@@ -330,6 +330,9 @@ end
 if StatRules.BaseWalkSpeed <= 0 then
 	fail("StatRules", "BaseWalkSpeed 0'dan büyük olmalı")
 end
+if Lobby.WalkSpeed <= 0 then
+	fail("Lobby", "WalkSpeed 0'dan büyük olmalı")
+end
 if #Lobby.Portals == 0 then
 	fail("Lobby", "en az bir portal olmalı")
 end
