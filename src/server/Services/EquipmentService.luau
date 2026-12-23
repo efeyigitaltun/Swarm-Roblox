@@ -5,14 +5,17 @@
 --   * Otomatik altına çevirme: AutoSellBelow nadirliğinin altındaki yeni item'lar hemen satılır.
 --   * 6 yuva (Config/Equipment Slots): her item kendi yuvasına kuşanılır; yuvadaki eskisinin yerine geçer.
 --   * Yükseltme altınla (UpgradeCost), satış altın verir (SellValue). Kuşanılan item satılamaz.
+--   * Kuşanılan kask, zırh, eldiven ve çizme karakterde görünür (Shared/ItemLook), herkes görür.
 --   * Kuşanılan item'ların stat toplamı StatService "Equipment" kaynağıdır (run sunucusunda da).
 -- İstemci sadece istek gönderir; item kimliği Seed'dir.
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local Chests = require(ReplicatedStorage.Shared.Progression.Chests)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Equipment = require(ReplicatedStorage.Shared.Progression.Equipment)
+local ItemLook = require(ReplicatedStorage.Shared.ItemLook)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local Types = require(ReplicatedStorage.Shared.Types)
 local Analytics = require(ServerScriptService.Server.Core.Analytics)
@@ -56,7 +59,24 @@ local function isEquipped(data: Profile, seed: number): boolean
 	return false
 end
 
--- Kuşanılan item'ların statlarını StatService'e yazar.
+-- Karakteri kuşanılan item'larla giydirir.
+local function dress(player: Player)
+	local data = DataService:GetData(player)
+	local character = player.Character
+	if data == nil or character == nil then
+		return
+	end
+	local ids: { string } = {}
+	for _, seed in data.EquippedItems do
+		local item = findItem(data, seed)
+		if item then
+			table.insert(ids, item.Id)
+		end
+	end
+	ItemLook.Dress(character, ids)
+end
+
+-- Kuşanılan item'ların statlarını StatService'e yazar ve karakterin görünümünü yeniler.
 function EquipmentService.ApplyStats(_self: typeof(EquipmentService), player: Player)
 	local data = DataService:GetData(player)
 	if data == nil then
@@ -72,6 +92,7 @@ function EquipmentService.ApplyStats(_self: typeof(EquipmentService), player: Pl
 		end
 	end
 	StatService:SetSource(player, "Equipment", Equipment.Total(equipped))
+	dress(player)
 end
 
 function EquipmentService.Publish(_self: typeof(EquipmentService), player: Player, opened: OpenResult?)
@@ -273,6 +294,16 @@ function EquipmentService:Init() end
 
 function EquipmentService:Start()
 	SecurityService:Guard(Remotes.EquipmentRequest, "EquipmentRequest", onRequest)
+	-- Avatarın parçaları görünümü yüklenince değişebilir, o yüzden o anda giydirilir.
+	local function watch(player: Player)
+		player.CharacterAppearanceLoaded:Connect(function()
+			dress(player)
+		end)
+	end
+	Players.PlayerAdded:Connect(watch)
+	for _, player in Players:GetPlayers() do
+		watch(player)
+	end
 	DataService:OnLoaded(function(player)
 		EquipmentService:ApplyStats(player)
 		EquipmentService:Publish(player)

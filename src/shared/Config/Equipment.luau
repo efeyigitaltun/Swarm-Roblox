@@ -9,6 +9,7 @@ local Types = require(script.Parent.Parent.Types)
 
 local settings: Types.EquipmentSettings = {
 	Slots = { "Head", "Body", "Hands", "Feet", "Ring", "Amulet" },
+	VisibleSlots = { "Head", "Body", "Hands", "Feet" }, -- yüzük ve kolye karakterde görünmez (Ekin)
 	StatsPerRarity = { Common = 1, Rare = 2, Epic = 2, Legendary = 3, Mythic = 3 },
 	RarityPower = { Common = 1, Rare = 1.4, Epic = 2, Legendary = 3, Mythic = 4.5 },
 	-- Sıradan, Seviye 1 değer aralığı. Oranlar 0.03 = +%3; MaxHealth ve PickupRange düz sayı.

@@ -6,6 +6,7 @@ local config: Types.ItemConfig = {
 	Slot = "Feet",
 	DisplayNameKey = "Item.WindBoots.Name",
 	IconAssetId = "rbxassetid://0",
+	Retired = true, -- sandıktan çıkmaz, eski kayıtlarda çalışır
 	StatPool = { "MoveSpeed", "PickupRange", "AttackSpeed" },
 }
 

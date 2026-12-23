@@ -835,11 +835,14 @@ export type ItemConfig = {
 	Slot: EquipmentSlot,
 	DisplayNameKey: string,
 	IconAssetId: string,
+	ModelName: string?, -- karakterde görünen model (assets/Items); sadece VisibleSlots yuvalarında
+	Retired: boolean?, -- true: sandıktan çıkmaz, eski kayıtlarda çalışmaya devam eder
 	StatPool: { StatName }, -- çıkabilecek statlar; nadirlik kaç tanesinin seçileceğini belirler
 }
 export type StatRange = { Min: number, Max: number }
 export type EquipmentSettings = {
 	Slots: { EquipmentSlot },
+	VisibleSlots: { EquipmentSlot }, -- kuşanılınca karakterde görünen yuvalar
 	StatsPerRarity: { [Rarity]: number },
 	RarityPower: { [Rarity]: number },
 	StatRanges: { [StatName]: StatRange }, -- Sıradan, Seviye 1 aralığı

@@ -497,7 +497,14 @@ for stat, range in Equipment.StatRanges do
 		fail("Equipment", `StatRanges.{stat}: Min > Max`)
 	end
 end
+local droppableItems = 0
 for _, item in Items do
+	if not item.Retired then
+		droppableItems += 1
+		if (item.ModelName ~= nil) ~= (table.find(Equipment.VisibleSlots, item.Slot) ~= nil) then
+			fail(item.Id, "ModelName sadece ve her zaman Config/Equipment VisibleSlots yuvalarında yazılmalı")
+		end
+	end
 	if table.find(Equipment.Slots, item.Slot) == nil then
 		fail(item.Id, `Slot "{item.Slot}" Config/Equipment Slots'ta yok`)
 	end
@@ -510,7 +517,7 @@ for _, item in Items do
 		end
 	end
 end
-if next(Items) == nil then
+if droppableItems == 0 then
 	fail("Equipment", "chest'ten çıkacak en az bir item olmalı (Config/Items)")
 end
 -- Pasif ağaç: dallar düğümlere açılır (her kademe bir düğüm), konumlar yönden hesaplanır.

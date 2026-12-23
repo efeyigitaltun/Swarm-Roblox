@@ -241,18 +241,18 @@ local function placeholderEntry(): GuiObject
 	return card
 end
 
--- Ücretli rastgele ürünün oranları (toplam %100; CLAUDE.md kural 7).
+-- Ücretli rastgele ürünün oranları (item'lar eşit şanslı, yüzde bir kez yazılır; toplam %100; CLAUDE.md kural 7).
 local function oddsText(product: Types.ShopProduct): string?
 	if not product.PaidRandom or product.Grant.Chests == nil then
 		return nil
 	end
-	local parts = {}
+	local names = {}
+	local percent = ""
 	for _, odds in Chests.ItemOdds() do
-		local item = Config.Items[odds.Id]
-		local percent = Text.Format("UI.Gacha.Percent", string.format("%.1f", odds.Percent))
-		table.insert(parts, `{Text.Get(item.DisplayNameKey)} {percent}`)
+		percent = Text.Format("UI.Gacha.Percent", string.format("%.1f", odds.Percent))
+		table.insert(names, Text.Get(Config.Items[odds.Id].DisplayNameKey))
 	end
-	return Text.Format("UI.Shop.Odds", table.concat(parts, ", "))
+	return Text.Format("UI.Shop.Odds", percent, table.concat(names, ", "))
 end
 
 -- Satın alınabilir mi, değilse düğmede ne yazar (sunucu aynı kuralları ayrıca kontrol eder).

@@ -34,12 +34,42 @@ Difficulty.Hard.Name,Hard,,,Zor
 Difficulty.Insane.Name,Insane,,,Çılgın
 Difficulty.Normal.Name,Normal,,,Normal
 Gacha.Standard.Name,Soul Summon,,,Soul Çağırma
+Item.BasementKey.Name,Basement Key,,,Bodrum Anahtarı
+Item.BerserkerArmor.Name,Berserker Armor,,,Berserker Zırhı
+Item.BerserkerGauntlets.Name,Berserker Gauntlets,,,Berserker Eldivenleri
+Item.BerserkerGreaves.Name,Berserker Greaves,,,Berserker Çizmeleri
+Item.BerserkerHelm.Name,Berserker Helm,,,Berserker Kaskı
+Item.BoneMask.Name,Bone Mask,,,Kemik Maske
+Item.CaptainStrawHat.Name,Captain's Straw Hat,,,Kaptanın Hasır Şapkası
+Item.CardCollectorsRing.Name,Card Collector's Ring,,,Kart Koleksiyoncusunun Yüzüğü
+Item.CheckeredHaori.Name,Checkered Haori,,,Damalı Haori
+Item.CrimsonDawnCloak.Name,Crimson Dawn Cloak,,,Kızıl Şafak Pelerini
+Item.DawnRing.Name,Dawn Ring,,,Şafak Yüzüğü
+Item.EliteBattleArmor.Name,Elite Battle Armor,,,Elit Savaş Zırhı
 Item.EmberGloves.Name,Ember Gloves,,,Kor Eldivenler
+Item.EngineBoots.Name,Engine Boots,,,Motorlu Çizmeler
 Item.FoxRing.Name,Fox Ring,,,Tilki Yüzüğü
+Item.GreenCrystalNecklace.Name,Green Crystal Necklace,,,Yeşil Kristal Kolye
+Item.GrenadeGauntlets.Name,Grenade Gauntlets,,,El Bombası Kolluklar
+Item.GuildmastersRing.Name,Guildmaster's Ring,,,Lonca Ustasının Yüzüğü
+Item.HeroBoots.Name,Hero Boots,,,Kahraman Çizmeleri
+Item.HeroGloves.Name,Hero Gloves,,,Kahraman Eldivenleri
 Item.MoonCharm.Name,Moon Charm,,,Ay Tılsımı
+Item.NinjaHeadband.Name,Ninja Headband,,,Ninja Alın Bandı
+Item.PromiseRing.Name,Promise Ring,,,Söz Yüzüğü
+Item.RedBeadNecklace.Name,Red Bead Necklace,,,Kırmızı Boncuk Kolye
+Item.SacredJewelShard.Name,Sacred Jewel Shard,,,Kutsal Mücevher Parçası
+Item.ScoutCloak.Name,Scout Cloak,,,Keşif Pelerini
 Item.ScoutHood.Name,Scout Hood,,,İzci Başlığı
+Item.ShinobiSandals.Name,Shinobi Sandals,,,Şinobi Sandaletleri
+Item.SnapGloves.Name,Snap Gloves,,,Kıvılcım Eldivenleri
+Item.StitchedMask.Name,Stitched Mask,,,Dikişli Maske
+Item.TimeRing.Name,Time Ring,,,Zaman Yüzüğü
 Item.WandererCoat.Name,Wanderer Coat,,,Gezgin Paltosu
+Item.WeepingEgg.Name,Weeping Egg,,,Ağlayan Yumurta
+Item.WeightedFistWraps.Name,Weighted Fist Wraps,,,Ağırlıklı Yumruk Sargısı
 Item.WindBoots.Name,Wind Boots,,,Rüzgâr Çizmeleri
+Item.WoodenGeta.Name,Wooden Geta,,,Tahta Geta
 Map.EndlessKeep.Name,Endless Keep,,,Sonsuz Kale
 Map.MoonlitShrine.Name,Moonlit Shrine,,,Ay Işığı Tapınağı
 Passive.Armor.Desc,Reduces damage taken.,,,Alınan hasarı azaltır.
@@ -109,11 +139,11 @@ Shop.Tickets1.Name,1 Roll Ticket,,,1 Çağırma Bileti
 Shop.Tickets10.Name,10 Roll Tickets,,,10 Çağırma Bileti
 Shop.Vip.Desc,+20% gold at the end of each run.,,,Her run sonunda %20 fazla altın.
 Shop.Vip.Name,VIP,,,VIP
-Slot.Amulet,Amulet,,,Kolye
-Slot.Body,Body,,,Gövde
-Slot.Feet,Feet,,,Ayaklar
-Slot.Hands,Hands,,,Eller
-Slot.Head,Head,,,Kafa
+Slot.Amulet,Necklace,,,Kolye
+Slot.Body,Armor,,,Zırh
+Slot.Feet,Boots,,,Çizme
+Slot.Hands,Gloves,,,Eldiven
+Slot.Head,Helmet,,,Kask
 Slot.Ring,Ring,,,Yüzük
 Slot.Weapon,Weapon,,,Silah
 Soul.BlackSwordsman.Desc.Passive,"The lower your health, the faster you attack, up to 30%. 0.25% of your damage heals you.",,,"Canı azaldıkça saldırı hızı artar, en fazla %30. Hasarının %0,25'i can olur."
@@ -481,7 +511,7 @@ UI.Run.WaitingPlayers,Waiting for the team... {1}/{2},,,Takım bekleniyor... {1}
 UI.Security.Kicked,Disconnected for sending too many invalid requests.,,,Çok fazla geçersiz istek gönderdiğin için bağlantın kesildi.
 UI.Shop.Buy,Buy,,,Satın al
 UI.Shop.Locked,Locked,,,Kilitli
-UI.Shop.Odds,Odds: {1},,,Oranlar: {1}
+UI.Shop.Odds,"Odds, {1} each: {2}",,,"Oranlar, her biri {1}: {2}"
 UI.Shop.Open,Shop,,,Mağaza
 UI.Shop.Owned,Owned,,,Sahipsin
 UI.Shop.Pass,Permanent (Game Pass),,,Kalıcı (Game Pass)

@@ -2,6 +2,7 @@
 -- Chest tipi çekme ve gösterilen oranlar (Config/Chests). Saf modül: sunucu çeker, istemci oranları
 -- gösterir. Sayı: Count(kaynak toplamı, zorluk çarpanı).
 local Config = require(script.Parent.Parent.Config)
+local Equipment = require(script.Parent.Equipment)
 local Gacha = require(script.Parent.Gacha)
 
 local Chests = {}
@@ -26,11 +27,7 @@ end
 
 -- Chest'ten çıkan item'ın oranları (nadirlik chest'in nadirliğidir; item eşit şansla, Equipment.NewItem).
 function Chests.ItemOdds(): Odds
-	local ids = {}
-	for id in Config.Items do
-		table.insert(ids, id)
-	end
-	table.sort(ids)
+	local ids = Equipment.DropIds()
 	local list = {}
 	for _, id in ids do
 		table.insert(list, { Id = id, Percent = 100 / #ids })

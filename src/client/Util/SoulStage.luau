@@ -1,6 +1,7 @@
 --!strict
 -- Soul ekranının 3D sahnesi: oyuncunun kendi karakterinin kopyası bir kaidenin üstünde durur (sadece bu istemcide).
 --   * Open: kamera sahneye geçer; karakter ortada başlar, kamera kayarak onu ekranın solundaki yerine alır.
+--   * SetLook: kuşanılan item'lar kopyada görünür (Shared/ItemLook).
 --   * SetAura: kuşanılan Soul'un nadirlik rengi karakterin arkasında parlar.
 --   * Swallow: uçan Soul ikonu ele gelir, el ağza gider, Soul yutulur, karakter parıldar.
 --   * Close: kamera, bulanıklık ve kontroller eski hâline döner, kopya silinir.
@@ -11,6 +12,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
+local ItemLook = require(ReplicatedStorage.Shared.ItemLook)
 local SETTINGS = require(ReplicatedStorage.Shared.Config.SoulScreen)
 
 local RENDER_NAME = "SwarmSoulStage"
@@ -599,6 +601,13 @@ function SoulStage.Close()
 	camera.CFrame = savedCFrame
 	camera.CameraType = savedType
 	setControls(true)
+end
+
+-- Kopya, açılırken karakterin o anki görünümünü alır; sahne açıkken kuşanılan item bununla yenilenir.
+function SoulStage.SetLook(itemIds: { string })
+	if clone then
+		ItemLook.Dress(clone, itemIds)
+	end
 end
 
 -- Kuşanılan Soul'un parıltısı (nil: yok). Yutma sürerken renk bitişte yazılır.

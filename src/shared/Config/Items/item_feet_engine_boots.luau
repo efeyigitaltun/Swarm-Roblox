@@ -1,0 +1,13 @@
+--!strict
+local Types = require(script.Parent.Parent.Parent.Types)
+
+local config: Types.ItemConfig = {
+	Id = "item_feet_engine_boots",
+	Slot = "Feet",
+	DisplayNameKey = "Item.EngineBoots.Name",
+	IconAssetId = "rbxassetid://0",
+	ModelName = "EngineBoots",
+	StatPool = { "MoveSpeed", "AttackSpeed", "PickupRange" },
+}
+
+return config

@@ -1,0 +1,13 @@
+--!strict
+local Types = require(script.Parent.Parent.Parent.Types)
+
+local config: Types.ItemConfig = {
+	Id = "item_head_ninja_headband",
+	Slot = "Head",
+	DisplayNameKey = "Item.NinjaHeadband.Name",
+	IconAssetId = "rbxassetid://0",
+	ModelName = "NinjaHeadband",
+	StatPool = { "CritChance", "AttackSpeed", "Luck" },
+}
+
+return config
