@@ -329,7 +329,12 @@ export type SoulAbility = {
 	BossDamage: number?, -- çağrılan bossun vuruşu
 	BossInterval: number?, -- sn
 	BossRadius: number?, -- stud; çağrılan bossun vuruş alanı
-	SceneTime: number?, -- sn; ultiyi atanın gördüğü sahne (run durmaz, bu sırada hasar almaz)
+	Protection: number?, -- sn; atılma bittikten sonra hasar almama süresi (atılırken de almaz)
+	BlastRadius: number?, -- stud; yeteneğin bittiği yerdeki patlama
+	BlastDamage: number?,
+	ProjectileSpeed: number?, -- stud/sn
+	BlueRange: number?, -- stud; The Honored One Mavi'sinin çekim noktasının uzaklığı
+	SceneTime: number?, -- sn; ultiyi atanın gördüğü sahne (run durmaz; sahnede ve hemen sonrasında hasar almaz)
 	SceneColor: Color3?,
 	SceneAnimationId: string?, -- sahnede karakterin oynadığı animasyon (Kişi 3); yoksa sadece kamera
 }

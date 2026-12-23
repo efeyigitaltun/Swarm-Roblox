@@ -137,7 +137,7 @@ Soul.CrowNinja.Desc.Ultimate,Freeze enemies within 35 studs for 4 s; they take 4
 Soul.CrowNinja.Name,Crow Ninja,,,Karga Ninja
 Soul.Dattebayo.Desc.Passive,"When you drop below 30% health, restore 6 health per second for 5 s (once every 60 s).",,,Canı %30'un altına inince 5 sn saniyede 6 can (60 sn'de bir).
 Soul.Dattebayo.Desc.Skill,"You and teammates within 40 studs get 6 health per second, 20% damage and 20% attack speed for 3 s.",,,"40 stud'daki takımla 3 sn saniyede 6 can, %20 hasar, %20 saldırı hızı."
-Soul.Dattebayo.Desc.Ultimate,"A shuriken spins in a 22 stud area for 3 s, 420 damage in total.",,,"22 stud alanda 3 sn dönen shuriken, toplam 420 hasar."
+Soul.Dattebayo.Desc.Ultimate,"A giant shuriken flies 70 studs ahead, 120 damage to every enemy in its path. It ends in a 22 stud blast for 300 damage.",,,"Baktığı yöne 70 stud uçan dev shuriken, yolundaki her düşmana 120 hasar. Vardığı yerde 22 stud patlama, 300 hasar."
 Soul.Dattebayo.Name,Dattebayo,,,Dattebayo
 Soul.DemonGirl.Desc.Passive,Enemies that hit you burn for 3 s (8 per second). Regenerate 0.5 health per second.,,,"Ona vuran 3 sn yanar (saniyede 8), saniyede 0,5 can yeniler."
 Soul.DemonGirl.Name,Demon Girl,,,İblis Kız
@@ -166,7 +166,7 @@ Soul.HalfColdHalfHot.Desc.Passive,Your hits alternate between slowing by 20% and
 Soul.HalfColdHalfHot.Desc.Skill,"Freeze the 25 studs in front of you for 1.5 s, then deal 50 damage.",,,"Önündeki 25 stud'u 1,5 sn dondurur, sonra 50 hasar."
 Soul.HalfColdHalfHot.Name,Half-Cold Half-Hot,,,Yarı Soğuk Yarı Sıcak
 Soul.HonoredOne.Desc.Passive,"Enemies within 8 studs are slowed by 40%, and once every 10 s a hit never reaches you.",,,"8 stud'dakiler %40 yavaşlar, 10 sn'de bir gelen darbe ulaşmaz."
-Soul.HonoredOne.Desc.Skill,"Pull enemies within 25 studs to one point, then blast them for 140 damage and push them away.",,,"25 stud'dakileri bir noktaya çeker, orada 140 hasarla patlatıp iter."
+Soul.HonoredOne.Desc.Skill,Blue pulls enemies within 25 studs to a point 30 studs ahead for 3 s. Press again to fire Red: it flies 50 studs and blasts the first enemy it meets for 140 damage in a 14 stud area.,,,"Mavi, 30 stud ilerideki noktaya 25 stud'dakileri 3 sn çeker. Tekrar basınca Kırmızı 50 stud uçar, ilk düşmanda patlar: 14 stud alana 140 hasar."
 Soul.HonoredOne.Desc.Ultimate,Freeze enemies within 40 studs for 5 s; they take 50% more damage. Bosses stop for 1.5 s.,,,"40 stud'dakiler 5 sn donar, %50 fazla hasar alır. Boss 1,5 sn durur."
 Soul.HonoredOne.Name,The Honored One,,,Onurlandırılmış Kişi
 Soul.HumanitysStrongest.Desc.Passive,"15% more damage to bosses, 8% move speed.",,,"Bosslara %15 fazla hasar, %8 hız."
@@ -215,8 +215,8 @@ Soul.Thunderclap.Desc.Passive,While below 40% health: 20% attack speed.,,,Canı 
 Soul.Thunderclap.Desc.Skill,"Dash 30 studs for 60 damage. Below 40% health, dash 3 times.",,,"30 stud atılır, 60 hasar. Canı %40'ın altındaysa 3 kez atılır."
 Soul.Thunderclap.Name,Thunderclap,,,Gök Gürültüsü
 Soul.VengefulShinobi.Desc.Passive,"When you take damage, deal 30 damage within 8 studs and freeze enemies for 1 s (once every 6 s).",,,Hasar alınca 8 stud'a 30 hasar ve 1 sn donma (6 sn'de bir).
-Soul.VengefulShinobi.Desc.Skill,"Dash 28 studs for 110 damage, 50% more to bosses.",,,"28 stud atılır, 110 hasar, bossa %50 fazla."
-Soul.VengefulShinobi.Desc.Ultimate,An arrow deals 450 damage in a 28 stud area.,,,28 stud alana 450 hasarlık ok.
+Soul.VengefulShinobi.Desc.Skill,"Dash 28 studs for 110 damage, then a 6 stud blast deals 40. 50% more to bosses. You take no damage during the dash and for 1 s after it.",,,"28 stud atılır, 110 hasar; vardığı yerde 6 stud patlama, 40 hasar. Bossa %50 fazla. Atılırken ve sonraki 1 sn hasar almaz."
+Soul.VengefulShinobi.Desc.Ultimate,Fire a giant arrow 80 studs ahead. It pierces every enemy in its path for 450 damage.,,,"Baktığı yöne 80 stud giden dev ok, yolundaki her düşmana 450 hasar."
 Soul.VengefulShinobi.Name,Vengeful Shinobi,,,İntikamcı Shinobi
 Soul.WeaponMaster.Desc.Passive,"Shuriken, Katana, Kunai and their evolutions deal 10% more damage.",,,"Shuriken, Katana, Kunai ve evrimleri %10 fazla vurur."
 Soul.WeaponMaster.Name,Weapon Master,,,Silah Ustası

@@ -1,6 +1,6 @@
 --!strict
--- Vengeful Shinobi. Pasif: hasar alınca çevresini çarpar ve dondurur. Q: şimşekle atılır, bossa daha çok vurur.
--- Ulti: en kalabalık noktaya düşen dev ok.
+-- Vengeful Shinobi. Pasif: hasar alınca çevresini çarpar ve dondurur. Q: şimşekle atılır, vardığı yer patlar;
+-- bossa daha çok vurur. Ulti: baktığı yöne giden, değdiği herkesi delen dev ok.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
@@ -8,9 +8,25 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Types = require(ReplicatedStorage.Shared.Types)
 local Behaviors = require(ServerScriptService.Server.Core.Behaviors)
 local DashStrike = require(ServerScriptService.Server.Core.DashStrike)
+local SoulShot = require(ServerScriptService.Server.Core.SoulShot)
 local Targeting = require(ServerScriptService.Server.Core.Targeting)
 
+local BLAST_DELAY = 0.15 -- sn; atılmanın süresi (DashStrike)
+local skill = Config.Souls["soul_vengeful_shinobi"].Skill :: Types.SoulAbility
+
 local hits: { Types.Mob } = {}
+
+local function bossMultiplier(mob: Types.Mob): number
+	return if Config.Bosses[mob.TypeId] then 1 + (skill.BossDamage or 0) else 1
+end
+
+local function blast(point: Vector3, ctx: Types.Context, source: Types.DamageSource)
+	local radius = skill.BlastRadius or 0
+	ctx.SpawnEffect({ EffectId = "LightningBurst", Position = point, Radius = radius })
+	for i = 1, Targeting.InCircle(ctx, point, radius, hits) do
+		ctx.DealDamage(hits[i], (skill.BlastDamage or 0) * bossMultiplier(hits[i]), source)
+	end
+end
 
 return Behaviors.soul({
 	Id = "soul_vengeful_shinobi",
@@ -19,6 +35,11 @@ return Behaviors.soul({
 	end,
 	Tick = function(owner, passive, ctx, _dt)
 		local state = ctx.GetSoulState(owner)
+		local point: Vector3? = state.BlastPoint
+		if point and ctx.Now() >= state.BlastAt then
+			state.BlastPoint = nil
+			blast(point, ctx, state.Source)
+		end
 		if not state.Hurt then
 			return
 		end
@@ -35,21 +56,16 @@ return Behaviors.soul({
 		end
 	end,
 	Skill = function(owner, ability, _tier, ctx, source)
-		return DashStrike(owner, ability, ctx, source, "LightningDash", function(mob)
-			return if Config.Bosses[mob.TypeId] then 1 + (ability.BossDamage or 0) else 1
-		end) ~= nil
-	end,
-	Ultimate = function(owner, ability, _tier, ctx, source)
-		local origin = ctx.GetPlayerPosition(owner)
-		local radius = ability.Radius or 0
-		local spot = origin and Targeting.DensestSpot(ctx, origin, ability.Range or 0, radius)
-		if spot == nil then
+		local _, target = DashStrike(owner, ability, ctx, source, "LightningDash", bossMultiplier)
+		if target == nil then
 			return false
 		end
-		ctx.SpawnEffect({ EffectId = "GiantArrow", Position = spot, Radius = radius })
-		for i = 1, Targeting.InCircle(ctx, spot, radius, hits) do
-			ctx.DealDamage(hits[i], ability.Damage or 0, source)
-		end
+		local state = ctx.GetSoulState(owner)
+		state.BlastPoint = target
+		state.BlastAt = ctx.Now() + BLAST_DELAY
 		return true
+	end,
+	Ultimate = function(owner, ability, _tier, ctx, source)
+		return SoulShot(owner, ability, ctx, source, "GiantArrow") ~= nil
 	end,
 })

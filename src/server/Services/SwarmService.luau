@@ -1194,9 +1194,10 @@ local function tickSoulSlot(
 )
 	local used = soulUsed[slot]
 	local remaining = math.max((soulCooldowns[slot][player] or 0) - dt, 0)
+	local recast = soulRuntime:CanRecast(player, slot, runTime)
 	if soulRequests[slot][player] then
 		soulRequests[slot][player] = nil
-		if remaining <= 0 and not used[player.UserId] then
+		if (remaining <= 0 or recast) and not used[player.UserId] then
 			local source = soulSources[player]
 			if source == nil or source.SourceId ~= soulId then
 				source = { Owner = player, SourceId = soulId }
@@ -1206,21 +1207,23 @@ local function tickSoulSlot(
 			if done then
 				soulActivations += 1
 				if ability.SceneTime then
-					ctx.ProtectPlayer(player, ability.SceneTime)
+					ctx.ProtectPlayer(player, SoulRuntime.SceneProtection(ability.SceneTime))
 					Remotes.SoulScene:FireClient(player, soulId)
 				end
 				if ability.OncePerRun then
 					used[player.UserId] = true
-				else
+				elseif not recast then
 					remaining = ability.Cooldown
 				end
+				recast = soulRuntime:CanRecast(player, slot, runTime)
 			elseif notice then
 				Remotes.Notice:FireClient(player, notice)
 			end
 		end
 	end
 	soulCooldowns[slot][player] = remaining
-	local shown = if used[player.UserId] then -1 else math.ceil(remaining)
+	-- İkinci basış beklenirken tuş hazır görünür.
+	local shown = if used[player.UserId] then -1 elseif recast then 0 else math.ceil(remaining)
 	if shownCooldowns[slot][player] ~= shown then
 		shownCooldowns[slot][player] = shown
 		player:SetAttribute("SoulAbility", soulId)

@@ -801,17 +801,23 @@ local function tickSoulSlot(
 )
 	local remaining = math.max(trainee.Cooldowns[slot] - dt, 0)
 	trainee.Cooldowns[slot] = remaining
+	local recast = soulRuntime:CanRecast(player, slot, trainTime)
 	if trainee.Requests[slot] then
 		trainee.Requests[slot] = false
-		if remaining <= 0 then
+		if remaining <= 0 or recast then
 			local done, notice =
 				activate(player, ability, trainee.SoulTier, ctx, trainee.SoulSource :: Types.DamageSource)
 			if done then
 				if ability.SceneTime then
-					ctx.ProtectPlayer(player, ability.SceneTime)
+					ctx.ProtectPlayer(player, SoulRuntime.SceneProtection(ability.SceneTime))
 					Remotes.SoulScene:FireClient(player, trainee.SoulId)
 				end
-				trainee.Cooldowns[slot] = if ability.OncePerRun then SETTINGS.OncePerRunCooldown else ability.Cooldown
+				if not recast then
+					trainee.Cooldowns[slot] = if ability.OncePerRun
+						then SETTINGS.OncePerRunCooldown
+						else ability.Cooldown
+				end
+				recast = soulRuntime:CanRecast(player, slot, trainTime)
 			elseif notice then
 				-- "Düşünce dirileceksin": alanda düşmek için kuklanın vurması gerekir.
 				if notice == "UI.Notice.SelfRevive" and not trainee.DummyHits then
@@ -821,7 +827,7 @@ local function tickSoulSlot(
 			end
 		end
 	end
-	local shown = math.ceil(trainee.Cooldowns[slot])
+	local shown = if recast then 0 else math.ceil(trainee.Cooldowns[slot])
 	if trainee.ShownCooldowns[slot] ~= shown then
 		trainee.ShownCooldowns[slot] = shown
 		player:SetAttribute(`Soul{slot}Cooldown`, shown)

@@ -22,6 +22,9 @@ local visuals: Types.VisualSettings = {
 		"CrescentGreatSlash", -- The Demon of the Crescent Moon tek büyük yarım ay kesik (~38 stud; yoksa büyütülmüş Crescent)
 		"CrescentSlash", -- The Demon of the Crescent Moon kesik barajı hilali (~19 stud; yoksa büyütülmüş Crescent)
 		"CrescentBarrage", -- The Demon of the Crescent Moon her yöne hilal yağmuru (~12 stud; yoksa büyütülmüş Crescent)
+		"GiantArrow", -- Vengeful Shinobi dev oku (8 stud geniş, 12 stud uzun)
+		"SpiralShuriken", -- Dattebayo dev shurikeni (10 stud çap)
+		"RedOrb", -- The Honored One Kırmızı küresi (4 stud çap)
 	},
 	Effects = {
 		"SpiritPulse", -- silah kaldırıldı; sıra kaymasın diye ad listede kalıyor
@@ -74,12 +77,12 @@ local visuals: Types.VisualSettings = {
 		"MagicBeam", -- The Slayer ışını (ışın boyunca halkalar)
 		"Hellfire", -- The Slayer cehennem alevi, tekrar eder (Radius = yanan alan)
 		"ChakraShare", -- Dattebayo güç paylaşımı, tekrar eder (Position = güç alan oyuncu)
-		"SpiralShuriken", -- Dattebayo dönen shuriken, tekrar eder (Radius = vuruş alanı)
+		"SpiralShuriken", -- Dattebayo shurikeninin patlaması (Radius = vuruş alanı)
 		"GreatCleave", -- The Black Swordsman biçişi (Position = öndeki alanın ortası)
 		"BerserkAura", -- The Black Swordsman zırhı, ulti boyunca tekrar eder (Position = oyuncu)
 		"LightningBurst", -- Vengeful Shinobi elektrik patlaması (Radius = vuruş alanı)
 		"LightningDash", -- Vengeful Shinobi atılması (yol boyunca halkalar)
-		"GiantArrow", -- Vengeful Shinobi dev oku (Radius = vuruş alanı)
+		"GiantArrow", -- kullanılmıyor (dev ok artık mermi); sıra kaymasın diye listede
 		"BlueVoid", -- The Honored One Mavi, çekerken tekrar eder (Position = çekim noktası)
 		"RedBurst", -- The Honored One Kırmızı (Radius = vuruş alanı)
 		"EndlessVoid", -- The Honored One ultisi (Position = oyuncu, Radius = donan alan)
