@@ -157,16 +157,14 @@ local config: Types.BossConfig = {
 		},
 	},
 	Phases = PHASES,
-	-- Hard ve Insane: diken halkaları 1. fazda 4, 2. fazda 6; taban can Hard'da 2, Insane'de 2.5 katı (Ekin: Hard'da 3 kişiyle 12 sn'de
-	-- düşüyordu).
+	-- Hard ve Insane: diken halkaları 1. fazda 4, 2. fazda 6. Ek can katı yok: taban can 12000 -> 30000 olunca Hard 2 / Insane 2.5
+	-- katı kalktı (Insane canı aynı kaldı, Hard %25 arttı).
 	DifficultyOverrides = {
 		Hard = {
-			HealthMultiplier = 2,
 			Attacks = { blood_spikes = { Count = 4 }, blood_spikes_p2 = { Count = 6 } },
 		},
 		-- Insane (Ekin): dikenler 6 / 8, çağırma iki katı (30 Tiny + 6 Bloated), 1. faz daha sık.
 		Insane = {
-			HealthMultiplier = 2.5,
 			Attacks = { blood_spikes = { Count = 6 }, blood_spikes_p2 = { Count = 8 }, summon = { Count = 2 } },
 			Phases = INSANE_PHASES,
 		},
