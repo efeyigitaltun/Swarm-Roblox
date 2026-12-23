@@ -37,6 +37,10 @@ Soul ikonları, 36 Soul'un hepsi (Efe, 2026-12-23). Dosya adı = Soul ID'si (`so
 - Kaynaklar siyah zeminli 2048x2048 JPG'ydi: zemin silindi (parlama yarı saydam, yüz ve saç opak), içerik ortalanıp karenin ~%96'sına sığdırıldı.
 - Hidora Games grubuna yüklenir; ID'ler `Config/Souls/<id>` `IconAssetId` alanına yazılır.
 
+## ui/lobi-envanter-soul/
+
+Lobi menüsü, envanter ve Soul çağırma ekranlarının tasarımı ve kesilmiş parçaları (Kişi 3, 2026-12-23). Henüz oyunda değil; ayrıntı klasördeki `README.md`'de.
+
 ## Doku sınırı
 
 Ekip kararı 1024x1024 (UI hariç); sürü moblarında 512x512 ve altı. CLAUDE.md bütçe tablosu bununla aynı.
