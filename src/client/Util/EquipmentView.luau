@@ -139,6 +139,15 @@ local function newCard(name: string, parent: Instance, textSize: number): Card
 	}
 end
 
+-- İkonu olmayan kartta yazılar ortaya gelir.
+function EquipmentView.setIcon(card: Card, id: string?)
+	local shown = id ~= nil and id ~= "" and id ~= "rbxassetid://0"
+	card.Icon.Image = if shown then id :: string else ""
+	card.Name.Position = UDim2.fromScale(0.5, if shown then 0.855 else 0.4)
+	card.Name.Size = UDim2.fromScale(0.88, if shown then 0.135 else 0.32)
+	card.Name.TextWrapped = not shown
+end
+
 function EquipmentView.entry(view: View): Card
 	return newCard("ItemEntry", view.List, 13)
 end
@@ -200,7 +209,17 @@ local function buildList(root: Instance, view: any)
 	end
 	view.FilterAllLabel = text(filter("All", 0), "TitleLabel", 31, 21, 15, { Width = 52, Phone = 19 })
 	for index, slot in Config.Equipment.Slots do
-		image(filter(slot, index), `ui_inv_i_{string.lower(slot)}`, 14, 4, 34)
+		local item = filter(slot, index)
+		-- Yuva görseli yüklenene kadar düğmede yuvanın adı yazar.
+		local key = `ui_inv_i_{string.lower(slot)}`
+		if (SETTINGS.Images[key] or "") ~= "" then
+			image(item, key, 14, 4, 34)
+		else
+			UiBuild.setText(
+				text(item, "TitleLabel", 31, 21, 13, { Width = 54, Color = LILAC, Phone = 16 }),
+				"Slot." .. slot
+			)
+		end
 	end
 	view.List = make("ScrollingFrame", {
 		Name = "ListFrame",

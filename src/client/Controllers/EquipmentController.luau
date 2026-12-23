@@ -87,11 +87,11 @@ local function fillCard(card: EquipmentView.Card, item: Types.Item?, slot: strin
 	local config = item and Config.Items[item.Id]
 	DesignKit.setImage(card.Image, if item then cardKey(item.Rarity) else "ui_inv_card_empty")
 	if item then
-		card.Icon.Image = if config then config.IconAssetId else ""
+		EquipmentView.setIcon(card, config and config.IconAssetId)
 		card.Name.Text = itemName(item)
 		card.Level.Text = Text.Format("UI.Equipment.Level", item.Level)
 	else
-		card.Icon.Image = SETTINGS.Images["ui_inv_i_" .. string.lower(slot or "")] or ""
+		EquipmentView.setIcon(card, SETTINGS.Images["ui_inv_i_" .. string.lower(slot or "")])
 		card.Name.Text = if slot then Text.Get("Slot." .. slot) else ""
 		card.Level.Text = ""
 	end
@@ -174,7 +174,9 @@ local function renderDetail(item: Types.Item?, isEquipped: boolean)
 	local config = Config.Items[item.Id]
 	local maxLevel = Config.Equipment.MaxLevel
 	DesignKit.setImage(view.Hero, "ui_inv_hero_" .. string.lower(item.Rarity))
-	view.HeroIcon.Image = if config then config.IconAssetId else ""
+	-- Eşya görseli yoksa büyük alanda envanter çantası durur.
+	local hasIcon = config ~= nil and config.IconAssetId ~= "rbxassetid://0"
+	view.HeroIcon.Image = if hasIcon then config.IconAssetId else SETTINGS.Images.ui_i_bag
 	view.Name.Text = itemName(item)
 	view.Name.TextColor3 = SETTINGS.RarityColors[item.Rarity]
 	local slotName = if config then Text.Get("Slot." .. config.Slot) else ""
@@ -589,7 +591,9 @@ end
 function EquipmentController:Start()
 	local ids: { string } = {}
 	for _, item in Config.Items do
-		table.insert(ids, item.IconAssetId)
+		if item.IconAssetId ~= "rbxassetid://0" then
+			table.insert(ids, item.IconAssetId)
+		end
 	end
 	ContentProvider:PreloadAsync(ids)
 end
