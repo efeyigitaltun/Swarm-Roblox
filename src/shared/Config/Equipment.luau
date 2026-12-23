@@ -11,7 +11,7 @@ local settings: Types.EquipmentSettings = {
 	Slots = { "Head", "Body", "Hands", "Feet", "Ring", "Amulet" },
 	VisibleSlots = { "Head", "Body", "Hands", "Feet" }, -- yüzük ve kolye karakterde görünmez (Ekin)
 	StatsPerRarity = { Common = 1, Rare = 2, Epic = 2, Legendary = 3, Mythic = 3 },
-	RarityPower = { Common = 1, Rare = 1.4, Epic = 2, Legendary = 3, Mythic = 4.5 },
+	RarityPower = { Common = 1, Rare = 1.3, Epic = 1.7, Legendary = 2.2, Mythic = 2.8 },
 	-- Sıradan, Seviye 1 değer aralığı. Oranlar 0.03 = +%3; MaxHealth ve PickupRange düz sayı.
 	StatRanges = {
 		Damage = { Min = 0.02, Max = 0.04 },
@@ -25,7 +25,7 @@ local settings: Types.EquipmentSettings = {
 		Luck = { Min = 0.05, Max = 0.1 },
 		Area = { Min = 0.02, Max = 0.04 },
 	},
-	LevelPower = 0.1, -- her seviye taban değere +%10
+	LevelPower = 0.06, -- her seviye taban değere +%6 (Ekin: 0.1)
 	MaxLevel = 10,
 	-- Seviye N -> N+1 maliyeti: Base x Rarity[nadirlik] x Growth^(N-1), altın
 	UpgradeCost = {

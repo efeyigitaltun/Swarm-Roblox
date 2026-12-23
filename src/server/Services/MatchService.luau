@@ -128,7 +128,8 @@ local function runStep(player: Player, step: number)
 end
 
 local function endlessMultiplier(): number
-	return math.floor((1 + math.max(endlessWave - 1, 0) * ENDLESS.MultiplierPerWave) * 100 + 0.5) / 100
+	local multiplier = math.min(1 + math.max(endlessWave - 1, 0) * ENDLESS.MultiplierPerWave, ENDLESS.MaxMultiplier)
+	return math.floor(multiplier * 100 + 0.5) / 100
 end
 
 -- Run'da toplanan altın, zorluk çarpanıyla (run sonunda verilecek miktar). Oyuncunun "RunGold"

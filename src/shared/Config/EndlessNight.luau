@@ -2,7 +2,7 @@
 -- Endless Night (iş planı F4-1): her modda ana boss yenilince run bitmez, sonsuz dalgalar başlar ve
 -- bir çıkış portalı açılır. Değerler başlangıç değeridir, dengeyi Kişi 2 ayarlar.
 --   * Dalga = WaveLength sn. Her dalgada mob canı, mobun verdiği hasar ve doğuş hızı artar.
---   * Ödül çarpanı her dalgada (raund) MultiplierPerWave artar: 1. dalga x1, 2. dalga x1.1 ...
+--   * Ödül çarpanı her dalgada (raund) MultiplierPerWave artar: 1. dalga x1, 2. dalga x1.1 ... en fazla MaxMultiplier.
 --   * Her CheckpointEvery dalgada checkpoint: o an hayatta olan herkesin ödülü (çarpanıyla) kaydedilir.
 --   * Portala ölmeden giren, o ana kadar kazandığı her şeyi güncel çarpanla alır.
 --   * Ölen (ve dirilmeyen) son checkpoint'teki ödülünü o checkpoint'in çarpanıyla alır.
@@ -17,6 +17,7 @@ local settings: Types.EndlessSettings = {
 	WaveLength = 30, -- sn
 	CheckpointEvery = 10, -- dalga
 	MultiplierPerWave = 0.1, -- dalga (raund) başına ödül çarpanı artışı (x1 -> x1.1 -> x1.2 ...)
+	MaxMultiplier = 3, -- ödül çarpanının tavanı (Ekin)
 	-- Dalga başına artış (1. dalga = taban; 11. dalgada can x1.8 gibi)
 	HealthPerWave = 0.08,
 	DamagePerWave = 0.05,

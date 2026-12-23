@@ -1,7 +1,7 @@
 --!strict
 -- F2-5 evrimi Tsunami: weapon_aqua_splash 5. seviyede buna dönüşür. 3 sn'de bir en yakın düşmana doğru ekran
 -- genişliğinde tek dev dalga; değdiği her mobu vurur ve uzağa iter (bosslar ve Giant Demon itilmez).
--- Denge hedefi (120 mobluk test alanı): Uncommon evo ~290.
+-- Denge hedefi (120 mobluk test alanı): Uncommon evo ~290; Ekin hasarı artırdı (18.9 -> 36), bossta da Aqua Splash Sv5'in altında kalmaz.
 -- Evrim tek seviyedir: evrimden sonra seviye almaz, kart havuzundan çıkar (IsEvolution = true, MaxLevel = 1).
 local Types = require(script.Parent.Parent.Parent.Types)
 
@@ -16,7 +16,7 @@ local config: Types.WeaponConfig = {
 	IsEvolution = true,
 	MaxLevel = 1,
 	Levels = {
-		{ Damage = 18.9, Cooldown = 3, Projectiles = 1, Range = 35, Width = 40, Knockback = 15, ProjectileSpeed = 30 },
+		{ Damage = 36, Cooldown = 3, Projectiles = 1, Range = 35, Width = 40, Knockback = 15, ProjectileSpeed = 30 },
 	},
 }
 
