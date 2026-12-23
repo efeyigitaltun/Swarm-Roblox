@@ -355,11 +355,22 @@ UI.Errors.Row,"{1}x [{2}] {3}
     {4}",,,"{1}x [{2}] {3}
     {4}"
 UI.Errors.Title,Error log,,,Hata kaydı
+UI.Gacha.Again,Summon again,,,Tekrar çağır
 UI.Gacha.AutoRoll,Auto roll,,,Otomatik çağır
 UI.Gacha.AutoRollStop,Stop auto roll,,,Otomatiği durdur
 UI.Gacha.Close,Close,,,Kapat
+UI.Gacha.Copy,COPY,,,KOPYA
+UI.Gacha.CostGold,{1} gold,,,{1} altın
+UI.Gacha.CostTicket,{1} ticket,,,{1} bilet
+UI.Gacha.CostTicketMulti,{1} tickets,,,{1} bilet
+UI.Gacha.Each,each {1}%,,,tek %{1}
+UI.Gacha.Exit,EXIT,,,ÇIKIŞ
+UI.Gacha.Guarantee,Guaranteed within,,,Garanti çağırma
+UI.Gacha.New,NEW!,,,YENİ!
+UI.Gacha.OddsPanel,Summon odds,,,Çıkma oranları
 UI.Gacha.OddsTitle,Odds,,,Oranlar
 UI.Gacha.Open,Soul Summon,,,Soul Çağırma
+UI.Gacha.Percent,{1}%,,,%{1}
 UI.Gacha.Pity,Guaranteed {2} or better within {1} summons,,,{1} çağırma içinde en az {2} garanti
 UI.Gacha.Restricted,Ticket summons are disabled due to rules in your region.,,,Bölgendeki kurallar nedeniyle biletli çağırma kapalı.
 UI.Gacha.ResultDuplicate,{1} ({2}) +{3} shards,,,{1} ({2}) +{3} parça
@@ -367,6 +378,9 @@ UI.Gacha.ResultNew,{1} ({2}) NEW!,,,{1} ({2}) YENİ!
 UI.Gacha.RollGold,1 summon ({1} gold),,,1 çağırma ({1} altın)
 UI.Gacha.RollTicket,1 summon ({1} tickets),,,1 çağırma ({1} bilet)
 UI.Gacha.RollTicketMulti,{1} summons ({2} tickets),,,{1} çağırma ({2} bilet)
+UI.Gacha.Summon,Summon a Soul,,,Soul Çağır
+UI.Gacha.SummonCount,{1} summon,,,{1} çağırma
+UI.Gacha.SummonCountMulti,{1} summons,,,{1} çağırma
 UI.Gacha.Tickets,Tickets: {1},,,Bilet: {1}
 UI.Hud.Endless,Night {1} · x{2} · checkpoint in {3},,,Gece {1} · x{2} · kontrol noktasına {3}
 UI.Hud.EndlessFastActive,x{1} speed: on,,,x{1} hız: açık
@@ -479,8 +493,11 @@ UI.Shop.Tab.Passes,Game Passes,,,Game Pass
 UI.Shop.Tab.Tickets,Roll Tickets,,,Roll Biletleri
 UI.Shop.Title,Shop,,,Mağaza
 UI.Soul.Empty,You don't have any Souls yet. Summon one from Soul Summon.,,,Henüz hiç Soul'un yok. Soul Çağırma'dan bir tane çağır.
+UI.Soul.EmptySlot,Empty,,,Boş
 UI.Soul.Equip,Equip,,,Kuşan
+UI.Soul.EquipmentTab,Equipment,,,Ekipman
 UI.Soul.Equipped,Equipped,,,Kuşanıldı
+UI.Soul.EquippedSoul,Equipped Soul,,,Kuşanılan Soul
 UI.Soul.InSlot,in slot,,,yuvada
 UI.Soul.Info.Passive,Passive,,,Pasif
 UI.Soul.Info.Skill,Q · {1} s,,,Q · {1} sn
@@ -490,10 +507,13 @@ UI.Soul.MaxTier,Max Tier,,,En yüksek kademe
 UI.Soul.Open,Souls,,,Soul'lar
 UI.Soul.Shards,Shards: {1},,,Parça: {1}
 UI.Soul.Slots,Slots: {1}/{2},,,Yuva: {1}/{2}
+UI.Soul.SlotsTitle,Soul slots,,,Soul yuvaları
 UI.Soul.Tier,{1} · Tier {2}/{3},,,{1} · Kademe {2}/{3}
 UI.Soul.Title,Souls,,,Soul'lar
 UI.Soul.Unslot,Unslot,,,Yuvadan çıkar
 UI.Soul.Upgrade,Upgrade ({1} shards),,,Yükselt ({1} parça)
+UI.Soul.UpgradeCost,{1} {2} shards,,,{1} {2} shard
+UI.Soul.UpgradeShort,Upgrade,,,Yükselt
 UI.Spectate.Countdown,Your team has fallen! The run ends in {1}s unless you revive,,,Takımın düştü! Dirilmezsen run {1} sn sonra biter
 UI.Spectate.CountdownHeld,Your team has fallen! Timer paused while you buy ({1}s left),,,Takımın düştü! Satın alırken süre durdu ({1} sn kaldı)
 UI.Spectate.Dead,You fell! Spectating your team,,,Düştün! Takımını izliyorsun

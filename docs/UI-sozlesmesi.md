@@ -84,21 +84,16 @@ Düğme TextButton değilse yazı içindeki ilk TextLabel'a yazılır.
 
 ### GachaGui (sadece lobide açık)
 
-Soul roll ekranı. Oranlar Config'ten hesaplanıp `OddsLabel`'a yazılır (Roblox kuralı: her rastgele ürünün yüzdeleri görünmeli). Oyuncunun bölgesinde ücretli rastgele ürünler yasaksa biletle roll düğmeleri gizlenir.
+Tam ekran Soul çağırma ekranı (Figma "21 · Soul ekranı v3", ekran görüntüleri `art/ui/lobi-envanter-soul/`). Bu ekran şablondan değil koddan kurulur; `assets/UI/GachaGui` okunmaz.
 
-| Parça | Sınıf | Kod ne yapar |
-| --- | --- | --- |
-| `OpenButton` | GuiButton | ekranı açar/kapar |
-| `GachaFrame` | GuiObject | ana panel |
-| `GachaFrame/TitleLabel` | TextLabel | banner adı |
-| `GachaFrame/OddsLabel` | TextLabel | nadirlik ve Soul yüzdeleri, garanti kuralları (çok satırlı) |
-| `GachaFrame/TicketsLabel` | TextLabel | bilet sayısı (ya da kısıt yazısı) |
-| `GachaFrame/RollTicketButton` | GuiButton | 1 roll, bilet (kısıtlı oyuncuda gizli) |
-| `GachaFrame/RollTicketMultiButton` | GuiButton | 10 roll, bilet (kısıtlı oyuncuda gizli) |
-| `GachaFrame/RollGoldButton` | GuiButton | 1 roll, altın |
-| `GachaFrame/ResultLabel` | TextLabel | son roll'un sonucu |
-| `GachaFrame/CloseButton` | GuiButton | kapatır |
-| `GachaFrame/AutoRollButton` | GuiButton | otomatik roll aç/kapat; sadece "Otomatik Roll" Game Pass'i olana görünür |
+- **Yerleşim:** `Util/SoulScreenView`. Ölçüler tasarım pikselinde (PC 1920x1080, telefon 844x390); her grup iki yerini de bilir.
+- **Görseller:** `Config/SoulScreen` `Images` (anahtar = PNG adı). Bir görseli değiştirmek için yeni PNG'yi Hidora Games grubuna yükleyip ID'yi yazmak yeter. Boş ID düz mor kutu çizer.
+- **3D sahne:** `Util/SoulStage`. Oyuncunun karakterinin kopyası, kaide, bulanık lobi, sola kayan kamera ve Soul yutma animasyonu. Yeri ve süreleri `Config/SoulScreen`'de.
+- **Oranlar:** nadirlik yüzdeleri (toplam %100), bir Soul'un tek başına yüzdesi ve garanti sayıları her zaman ekranda (Roblox kuralı).
+- Ücretli rastgele ürünün yasak olduğu bölgede biletli düğmeler gizlenir, yalnız orada altınla tek çağırma görünür.
+- Soul ikonunun üstüne gelince / basılı tutunca `SoulInfoGui` açılır; sahip olunan ikona dokunmak kuşanır.
+- Altın kilitli yuva Pasif Ağaç'ı, zincirli yuva Mağaza'yı açar.
+- Menü düğmesi ayrı `GachaMenuGui > OpenButton`'dadır.
 
 ### SoulGui (sadece lobide açık)
 
