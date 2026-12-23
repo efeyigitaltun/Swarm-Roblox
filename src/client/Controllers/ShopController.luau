@@ -374,6 +374,24 @@ local function addEntry(key: string, order: number): Entry
 	row.LayoutOrder = order
 	local nameLabel = UiBuild.get(row, "NameLabel") :: TextLabel
 	local descLabel = UiBuild.get(row, "DescLabel") :: TextLabel
+	-- Sandık oranları karta sığmaz: açıklama kendi içinde kayar.
+	local scroll = make("ScrollingFrame", {
+		Name = "DescScroll",
+		AnchorPoint = descLabel.AnchorPoint,
+		Position = descLabel.Position,
+		Size = descLabel.Size,
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		ScrollBarThickness = 4,
+		ScrollingDirection = Enum.ScrollingDirection.Y,
+		AutomaticCanvasSize = Enum.AutomaticSize.Y,
+		CanvasSize = UDim2.new(),
+	}, descLabel.Parent :: Instance)
+	descLabel.AnchorPoint = Vector2.zero
+	descLabel.Position = UDim2.new()
+	descLabel.Size = UDim2.new(1, -6, 0, 0)
+	descLabel.AutomaticSize = Enum.AutomaticSize.Y
+	descLabel.Parent = scroll
 	local buy = UiBuild.get(row, "BuyButton") :: TextButton
 	row.Parent = listFrame
 	local entry: Entry =
@@ -513,7 +531,7 @@ function ShopController.GetState(_self: typeof(ShopController)): { [string]: any
 		Enabled = gui.Enabled,
 		Status = statusLabel.Text,
 		Rows = table.concat(rows, " | "),
-		ChestDesc = chest and (UiBuild.get(chest, "DescLabel") :: TextLabel).Text,
+		ChestDesc = chest and (UiBuild.get(chest, "DescScroll/DescLabel") :: TextLabel).Text,
 	}
 end
 
