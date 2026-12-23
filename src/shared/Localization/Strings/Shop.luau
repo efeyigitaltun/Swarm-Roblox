@@ -5,7 +5,7 @@ return {
 	["Shop.Tickets10.Name"] = "10 Roll Tickets",
 	["Shop.Tickets.Desc"] = "A ticket to roll in Soul Summon. Roll odds are shown on the Soul Summon screen.",
 	["Shop.ChestMythic.Name"] = "Mythic Chest",
-	["Shop.ChestMythic.Desc"] = "Contains one Mythic equipment item.",
+	["Shop.ChestMythic.Desc"] = "One Mythic item guaranteed, plus items from lower tiers.",
 	["Shop.ReviveStone.Name"] = "Revive Stone",
 	["Shop.ReviveStone.Desc"] = "When you fall in a run, you revive next to your team.",
 	["Shop.SoulSlot4.Name"] = "Soul Slot IV",

@@ -4,6 +4,7 @@
 local Config = require(script.Parent.Parent.Config)
 local Equipment = require(script.Parent.Equipment)
 local Gacha = require(script.Parent.Gacha)
+local Types = require(script.Parent.Parent.Types)
 
 local Chests = {}
 
@@ -25,14 +26,39 @@ function Chests.Order(): { string }
 	return ids
 end
 
--- Chest'ten çıkan item'ın oranları (nadirlik chest'in nadirliğidir; item eşit şansla, Equipment.NewItem).
-function Chests.ItemOdds(): Odds
-	local ids = Equipment.DropIds()
+-- Chest'in garanti item'ının oranları (kendi nadirliğindeki item'lar eşit şansla, Equipment.NewItem).
+function Chests.ItemOdds(chestId: string): Odds
+	local ids = Equipment.DropIds(Config.Chests.Types[chestId].Rarity)
 	local list = {}
 	for _, id in ids do
 		table.insert(list, { Id = id, Percent = 100 / #ids })
 	end
 	return list
+end
+
+-- Fazladan item'ın nadirlik yüzdeleri (yüksekten düşüğe); her biri ayrı çekilir.
+function Chests.BonusOdds(chestId: string): { { Rarity: Types.Rarity, Percent: number } }
+	local bonus = Config.Chests.Types[chestId].Bonus or {}
+	local list = {}
+	for i = #Gacha.ORDER, 1, -1 do
+		local rarity = Gacha.ORDER[i]
+		local chance = bonus[rarity] or 0
+		if chance > 0 then
+			table.insert(list, { Rarity = rarity, Percent = chance * 100 })
+		end
+	end
+	return list
+end
+
+-- Fazladan çıkan item'ların nadirlikleri (her nadirlik ayrı çekilir; boş olabilir).
+function Chests.RollBonus(random: Random, chestId: string): { Types.Rarity }
+	local rolled: { Types.Rarity } = {}
+	for _, odds in Chests.BonusOdds(chestId) do
+		if random:NextNumber() * 100 < odds.Percent then
+			table.insert(rolled, odds.Rarity)
+		end
+	end
+	return rolled
 end
 
 -- Her chest tipinin yüzdesi (toplam 100).

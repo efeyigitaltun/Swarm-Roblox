@@ -77,6 +77,7 @@ local DARK_TEXT = Color3.fromRGB(60, 35, 10)
 local BLOCKED_COLOR = Color3.fromRGB(90, 80, 75)
 local TAB_COLOR = Color3.fromRGB(70, 40, 35)
 local TAB_ACTIVE = Color3.fromRGB(150, 95, 40)
+local DESC_HEIGHT = 600 -- px; açıklamanın en uzun hâlinden büyük (kayan alan yazının boyu kadar)
 
 -- Sekmeler: ürün ne veriyorsa o sekmede durur (sırayla).
 local TABS: { string } = { "Chests", "Tickets", "Extras", "Passes" }
@@ -241,18 +242,28 @@ local function placeholderEntry(): GuiObject
 	return card
 end
 
--- Ücretli rastgele ürünün oranları (item'lar eşit şanslı, yüzde bir kez yazılır; toplam %100; CLAUDE.md kural 7).
+-- Ücretli chest'in oranları (CLAUDE.md kural 7): garanti item'lar eşit şanslı, yüzde bir kez yazılır; sonra
+-- fazladan çıkan item'ların nadirlik yüzdeleri (her biri ayrı çekilir).
 local function oddsText(product: Types.ShopProduct): string?
-	if not product.PaidRandom or product.Grant.Chests == nil then
+	local chestId = next(product.Grant.Chests or {})
+	if not product.PaidRandom or chestId == nil then
 		return nil
+	end
+	local function percentText(percent: number): string
+		return Text.Format("UI.Gacha.Percent", string.format("%.4g", percent))
 	end
 	local names = {}
 	local percent = ""
-	for _, odds in Chests.ItemOdds() do
-		percent = Text.Format("UI.Gacha.Percent", string.format("%.1f", odds.Percent))
+	for _, odds in Chests.ItemOdds(chestId) do
+		percent = percentText(odds.Percent)
 		table.insert(names, Text.Get(Config.Items[odds.Id].DisplayNameKey))
 	end
-	return Text.Format("UI.Shop.Odds", percent, table.concat(names, ", "))
+	local bonus = {}
+	for _, odds in Chests.BonusOdds(chestId) do
+		table.insert(bonus, `{Text.Get("Rarity." .. odds.Rarity)} {percentText(odds.Percent)}`)
+	end
+	local rarity = Text.Get("Rarity." .. Config.Chests.Types[chestId].Rarity)
+	return Text.Format("UI.Shop.Odds", rarity, percent, table.concat(names, ", "), table.concat(bonus, ", "))
 end
 
 -- Satın alınabilir mi, değilse düğmede ne yazar (sunucu aynı kuralları ayrıca kontrol eder).
@@ -384,14 +395,18 @@ local function addEntry(key: string, order: number): Entry
 		BorderSizePixel = 0,
 		ScrollBarThickness = 4,
 		ScrollingDirection = Enum.ScrollingDirection.Y,
-		AutomaticCanvasSize = Enum.AutomaticSize.Y,
 		CanvasSize = UDim2.new(),
-	}, descLabel.Parent :: Instance)
+	}, descLabel.Parent :: Instance) :: ScrollingFrame
 	descLabel.AnchorPoint = Vector2.zero
 	descLabel.Position = UDim2.new()
-	descLabel.Size = UDim2.new(1, -6, 0, 0)
-	descLabel.AutomaticSize = Enum.AutomaticSize.Y
+	descLabel.Size = UDim2.new(1, -6, 0, DESC_HEIGHT)
+	descLabel.TextYAlignment = Enum.TextYAlignment.Top
 	descLabel.Parent = scroll
+	local function fitCanvas()
+		scroll.CanvasSize = UDim2.fromOffset(0, descLabel.TextBounds.Y + 4)
+	end
+	descLabel:GetPropertyChangedSignal("TextBounds"):Connect(fitCanvas)
+	fitCanvas()
 	local buy = UiBuild.get(row, "BuyButton") :: TextButton
 	row.Parent = listFrame
 	local entry: Entry =

@@ -4,7 +4,7 @@
 -- Progression/Equipment.Stats ile yeniden üretilir:
 --   stat sayısı = StatsPerRarity[nadirlik] (StatPool'dan, tekrarsız)
 --   değer = StatRanges[stat] aralığında rastgele x RarityPower[nadirlik] x (1 + LevelPower x (Level - 1))
--- Chest'ten çıkan item'ın nadirliği chest'in nadirliğidir (Config/Chests Types[...].Rarity).
+-- Her item'ın tek nadirliği vardır (Config/Items Rarity); hangi chest'ten çıktığı: Config/Chests.
 local Types = require(script.Parent.Parent.Types)
 
 local settings: Types.EquipmentSettings = {

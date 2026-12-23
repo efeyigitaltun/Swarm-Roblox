@@ -34,41 +34,71 @@ Difficulty.Hard.Name,Hard,,,Zor
 Difficulty.Insane.Name,Insane,,,Çılgın
 Difficulty.Normal.Name,Normal,,,Normal
 Gacha.Standard.Name,Soul Summon,,,Soul Çağırma
+Item.BandagedHands.Name,Bandaged Hands,,,Sargılı Eller
 Item.BasementKey.Name,Basement Key,,,Bodrum Anahtarı
 Item.BerserkerArmor.Name,Berserker Armor,,,Berserker Zırhı
 Item.BerserkerGauntlets.Name,Berserker Gauntlets,,,Berserker Eldivenleri
 Item.BerserkerGreaves.Name,Berserker Greaves,,,Berserker Çizmeleri
 Item.BerserkerHelm.Name,Berserker Helm,,,Berserker Kaskı
+Item.BlackReaperRobe.Name,Black Reaper Robe,,,Kara Biçici Cübbesi
 Item.BoneMask.Name,Bone Mask,,,Kemik Maske
+Item.BoxingGloves.Name,Boxing Gloves,,,Boks Eldivenleri
+Item.ButlersWhiteGloves.Name,Butler's White Gloves,,,Uşağın Beyaz Eldivenleri
 Item.CaptainStrawHat.Name,Captain's Straw Hat,,,Kaptanın Hasır Şapkası
 Item.CardCollectorsRing.Name,Card Collector's Ring,,,Kart Koleksiyoncusunun Yüzüğü
 Item.CheckeredHaori.Name,Checkered Haori,,,Damalı Haori
+Item.CopperBand.Name,Copper Band,,,Bakır Halka
 Item.CrimsonDawnCloak.Name,Crimson Dawn Cloak,,,Kızıl Şafak Pelerini
+Item.CrimsonSunStone.Name,Crimson Sun Stone,,,Kızıl Güneş Taşı
+Item.CursedFingerRing.Name,Cursed Finger Ring,,,Lanetli Parmak Yüzüğü
+Item.DarkBlindfold.Name,Dark Blindfold,,,Kara Göz Bandı
+Item.DarkKnightHelm.Name,Dark Knight Helm,,,Kara Şövalye Miğferi
 Item.DawnRing.Name,Dawn Ring,,,Şafak Yüzüğü
+Item.DrillPendant.Name,Drill Pendant,,,Matkap Kolye
 Item.EliteBattleArmor.Name,Elite Battle Armor,,,Elit Savaş Zırhı
 Item.EmberGloves.Name,Ember Gloves,,,Kor Eldivenler
 Item.EngineBoots.Name,Engine Boots,,,Motorlu Çizmeler
+Item.FoxMask.Name,Fox Mask,,,Tilki Maskesi
 Item.FoxRing.Name,Fox Ring,,,Tilki Yüzüğü
+Item.GravityBoots.Name,Gravity Boots,,,Yerçekimi Botları
 Item.GreenCrystalNecklace.Name,Green Crystal Necklace,,,Yeşil Kristal Kolye
 Item.GrenadeGauntlets.Name,Grenade Gauntlets,,,El Bombası Kolluklar
 Item.GuildmastersRing.Name,Guildmaster's Ring,,,Lonca Ustasının Yüzüğü
 Item.HeroBoots.Name,Hero Boots,,,Kahraman Çizmeleri
 Item.HeroGloves.Name,Hero Gloves,,,Kahraman Eldivenleri
+Item.HuntersGreenJacket.Name,Hunter's Green Jacket,,,Avcının Yeşil Ceketi
+Item.LightningSneakers.Name,Lightning Sneakers,,,Yıldırım Ayakkabıları
+Item.LotusRing.Name,Lotus Ring,,,Lotus Yüzüğü
+Item.MidnightCoat.Name,Midnight Coat,,,Gece Yarısı Paltosu
 Item.MoonCharm.Name,Moon Charm,,,Ay Tılsımı
 Item.NinjaHeadband.Name,Ninja Headband,,,Ninja Alın Bandı
+Item.PilotGoggles.Name,Pilot Goggles,,,Pilot Gözlüğü
 Item.PromiseRing.Name,Promise Ring,,,Söz Yüzüğü
+Item.RedAlchemistCoat.Name,Red Alchemist Coat,,,Kızıl Simyacı Paltosu
 Item.RedBeadNecklace.Name,Red Bead Necklace,,,Kırmızı Boncuk Kolye
 Item.SacredJewelShard.Name,Sacred Jewel Shard,,,Kutsal Mücevher Parçası
 Item.ScoutCloak.Name,Scout Cloak,,,Keşif Pelerini
 Item.ScoutHood.Name,Scout Hood,,,İzci Başlığı
+Item.ShadowGauntlets.Name,Shadow Gauntlets,,,Gölge Kollukları
 Item.ShinobiSandals.Name,Shinobi Sandals,,,Şinobi Sandaletleri
+Item.SixPathsBeads.Name,Six Paths Beads,,,Altı Yol Boncukları
 Item.SnapGloves.Name,Snap Gloves,,,Kıvılcım Eldivenleri
+Item.SteelArm.Name,Steel Arm,,,Çelik Kol
 Item.StitchedMask.Name,Stitched Mask,,,Dikişli Maske
+Item.StormSkates.Name,Storm Skates,,,Fırtına Patenleri
+Item.StrawSandals.Name,Straw Sandals,,,Hasır Sandaletler
+Item.StudentCap.Name,Student Cap,,,Yırtık Okul Şapkası
+Item.SunRing.Name,Sun Ring,,,Güneş Yüzüğü
+Item.SwordsmansRing.Name,Swordsman's Ring,,,Kılıç Ustasının Yüzüğü
 Item.TimeRing.Name,Time Ring,,,Zaman Yüzüğü
 Item.WandererCoat.Name,Wanderer Coat,,,Gezgin Paltosu
 Item.WeepingEgg.Name,Weeping Egg,,,Ağlayan Yumurta
 Item.WeightedFistWraps.Name,Weighted Fist Wraps,,,Ağırlıklı Yumruk Sargısı
+Item.WhiteAdmiralCoat.Name,White Admiral Coat,,,Beyaz Amiral Paltosu
+Item.WhiteTabiSandals.Name,White Tabi Sandals,,,Beyaz Tabi Sandaletler
+Item.WhiteWhistle.Name,White Whistle,,,Beyaz Düdük
 Item.WindBoots.Name,Wind Boots,,,Rüzgâr Çizmeleri
+Item.WolfFangNecklace.Name,Wolf Fang Necklace,,,Kurt Dişi Kolye
 Item.WoodenGeta.Name,Wooden Geta,,,Tahta Geta
 Map.EndlessKeep.Name,Endless Keep,,,Sonsuz Kale
 Map.MoonlitShrine.Name,Moonlit Shrine,,,Ay Işığı Tapınağı
@@ -125,7 +155,7 @@ Rarity.Rare,Rare,,,Nadir
 Rarity.Uncommon,Uncommon,,,Nadir Olmayan
 Shop.AutoRoll.Desc,Rolls automatically in Soul Summon until you run out of tickets.,,,Biletlerin bitene kadar Soul Çağırma'da otomatik çağırır.
 Shop.AutoRoll.Name,Auto Roll,,,Otomatik Çağırma
-Shop.ChestMythic.Desc,Contains one Mythic equipment item.,,,İçinden bir Mitik ekipman çıkar.
+Shop.ChestMythic.Desc,"One Mythic item guaranteed, plus items from lower tiers.",,,"Bir Mitik item garanti, yanında alt tier'lardan item'lar."
 Shop.ChestMythic.Name,Mythic Chest,,,Mitik Sandık
 Shop.ReviveStone.Desc,"When you fall in a run, you revive next to your team.",,,Run'da düşersen takımının yanında dirilirsin.
 Shop.ReviveStone.Name,Revive Stone,,,Diriltme Taşı
@@ -511,7 +541,7 @@ UI.Run.WaitingPlayers,Waiting for the team... {1}/{2},,,Takım bekleniyor... {1}
 UI.Security.Kicked,Disconnected for sending too many invalid requests.,,,Çok fazla geçersiz istek gönderdiğin için bağlantın kesildi.
 UI.Shop.Buy,Buy,,,Satın al
 UI.Shop.Locked,Locked,,,Kilitli
-UI.Shop.Odds,"Odds, {1} each: {2}",,,"Oranlar, her biri {1}: {2}"
+UI.Shop.Odds,"{1} item, {2} each: {3}. Also: {4}. Items of the same tier are equally likely.",,,"{1} item, her biri {2}: {3}. Yanında: {4}. Aynı tier'daki item'ların şansı eşit."
 UI.Shop.Open,Shop,,,Mağaza
 UI.Shop.Owned,Owned,,,Sahipsin
 UI.Shop.Pass,Permanent (Game Pass),,,Kalıcı (Game Pass)

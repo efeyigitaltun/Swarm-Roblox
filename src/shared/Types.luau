@@ -817,7 +817,8 @@ export type GachaSettings = {
 -- Run sonu chest'leri (Config/Chests).
 export type ChestType = {
 	Id: string, -- "chest_common"; kayıtta bu tutulur, asla değişmez
-	Rarity: Rarity, -- görünen ad Rarity.<nadirlik>; açınca çıkan ekipmanın nadirliği (F3-5)
+	Rarity: Rarity, -- görünen ad Rarity.<nadirlik>; açınca bu nadirlikte bir ekipman garantidir (F3-5)
+	Bonus: { [Rarity]: number }?, -- fazladan item'lar: her nadirlik ayrı çekilir, 0.25 = %25 şansla bir tane
 	Weight: number, -- çekilme ağırlığı (oransal)
 	IconAssetId: string, -- "rbxassetid://0" = henüz yüklenmedi, ikon gizli
 }
@@ -832,6 +833,7 @@ export type ChestSettings = {
 export type EquipmentSlot = "Head" | "Body" | "Hands" | "Feet" | "Ring" | "Amulet"
 export type ItemConfig = {
 	Id: string, -- "item_ring_fox_ring"; kayıtta bu tutulur, asla değişmez
+	Rarity: Rarity?, -- item'ın tek nadirliği (tier); sadece Retired olanlarda boş olabilir
 	Slot: EquipmentSlot,
 	DisplayNameKey: string,
 	IconAssetId: string,

@@ -1,7 +1,8 @@
 --!strict
 -- Ekipman ve chest açma (iş planı F3-5). Sadece lobide.
---   * Chest açma: her chest bir item verir; item'ın nadirliği chest'in nadirliği, tipi rastgele
---     (Config/Items), statları tohumdan (Progression/Equipment). "Hepsini aç" hepsini tek istekte açar.
+--   * Chest açma: her chest kendi nadirliğinden bir item verir, yanında şansa bağlı fazladan item'lar
+--     (Config/Chests Bonus). Item o nadirliktekilerden rastgele (Config/Items), statları tohumdan
+--     (Progression/Equipment). "Hepsini aç" hepsini tek istekte açar.
 --   * Otomatik altına çevirme: AutoSellBelow nadirliğinin altındaki yeni item'lar hemen satılır.
 --   * 6 yuva (Config/Equipment Slots): her item kendi yuvasına kuşanılır; yuvadaki eskisinin yerine geçer.
 --   * Yükseltme altınla (UpgradeCost), satış altın verir (SellValue). Kuşanılan item satılamaz.
@@ -133,11 +134,22 @@ function EquipmentService.OpenChests(self: typeof(EquipmentService), player: Pla
 	end
 	local limit = count or math.huge
 	local autoRank = if data.AutoSellBelow then Equipment.Rank(data.AutoSellBelow :: Types.Rarity) else 0
+	local function receive(rarity: Types.Rarity)
+		local item = Equipment.NewItem(random, rarity, usedSeeds)
+		if Equipment.Rank(rarity) < autoRank then
+			usedSeeds[item.Seed] = nil
+			result.Sold += 1
+			result.Gold += Equipment.SellValue(item)
+		else
+			table.insert(data.Equipment, item)
+			result.Kept[rarity] = (result.Kept[rarity] or 0) + 1
+		end
+	end
 	for _, chestId in Chests.Order() do
 		local rarity = Config.Chests.Types[chestId].Rarity
+		local room = 1 + #Chests.BonusOdds(chestId) -- fazladan çıkabilecek item'lara da yer olmalı
 		while result.Opened < limit and (data.Chests[chestId] or 0) > 0 do
-			local autoSell = Equipment.Rank(rarity) < autoRank
-			if not autoSell and #data.Equipment >= Config.Account.MaxItems then
+			if Equipment.Rank(rarity) >= autoRank and #data.Equipment + room > Config.Account.MaxItems then
 				result.Full = true
 				break
 			end
@@ -146,15 +158,9 @@ function EquipmentService.OpenChests(self: typeof(EquipmentService), player: Pla
 				data.Chests[chestId] = nil
 			end
 			result.Opened += 1
-			local item = Equipment.NewItem(random, rarity, usedSeeds)
-			if autoSell then
-				usedSeeds[item.Seed] = nil
-				local gold = Equipment.SellValue(item)
-				result.Sold += 1
-				result.Gold += gold
-			else
-				table.insert(data.Equipment, item)
-				result.Kept[rarity] = (result.Kept[rarity] or 0) + 1
+			receive(rarity)
+			for _, bonus in Chests.RollBonus(random, chestId) do
+				receive(bonus)
 			end
 		end
 	end

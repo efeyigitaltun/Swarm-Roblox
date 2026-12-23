@@ -123,7 +123,7 @@ return {
 	["UI.Shop.Soon"] = "Coming soon",
 	["UI.Shop.Owned"] = "Owned",
 	["UI.Shop.Locked"] = "Locked",
-	["UI.Shop.Odds"] = "Odds, {0} each: {1}",
+	["UI.Shop.Odds"] = "{0} item, {1} each: {2}. Also: {3}. Items of the same tier are equally likely.",
 	["UI.Shop.Pass"] = "Permanent (Game Pass)",
 	["UI.Shop.Tab.Chests"] = "Chests",
 	["UI.Shop.Tab.Tickets"] = "Roll Tickets",

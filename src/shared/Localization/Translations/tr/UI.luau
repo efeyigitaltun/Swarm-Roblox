@@ -123,7 +123,7 @@ return {
 	["UI.Shop.Soon"] = "Yakında",
 	["UI.Shop.Owned"] = "Sahipsin",
 	["UI.Shop.Locked"] = "Kilitli",
-	["UI.Shop.Odds"] = "Oranlar, her biri {0}: {1}",
+	["UI.Shop.Odds"] = "{0} item, her biri {1}: {2}. Yanında: {3}. Aynı tier'daki item'ların şansı eşit.",
 	["UI.Shop.Pass"] = "Kalıcı (Game Pass)",
 	["UI.Shop.Tab.Chests"] = "Sandıklar",
 	["UI.Shop.Tab.Tickets"] = "Roll Biletleri",
