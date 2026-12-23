@@ -115,14 +115,14 @@ Slot.Feet,Feet,,,Ayaklar
 Slot.Hands,Hands,,,Eller
 Slot.Head,Head,,,Kafa
 Slot.Ring,Ring,,,Yüzük
-Soul.BlackSwordsman.Desc.Passive,"The lower your health, the faster you attack, up to 30%. 2% of your damage heals you.",,,"Canı azaldıkça saldırı hızı artar, en fazla %30. Hasarının %2'si can olur."
+Soul.BlackSwordsman.Desc.Passive,"The lower your health, the faster you attack, up to 30%. 0.25% of your damage heals you.",,,"Canı azaldıkça saldırı hızı artar, en fazla %30. Hasarının %0,25'i can olur."
 Soul.BlackSwordsman.Desc.Skill,180 damage and knockback in a 25 stud half circle in front of you.,,,Önündeki 25 stud yarım daireye 180 hasar ve itme.
 Soul.BlackSwordsman.Desc.Ultimate,"For 10 s, deal 60% more damage and cannot die. Lose 20% of your health when it ends.",,,"10 sn %60 fazla hasar ve ölmez, bitince canının %20'si gider."
 Soul.BlackSwordsman.Name,The Black Swordsman,,,Kara Kılıç Ustası
 Soul.BlastGod.Desc.Passive,"After walking 40 studs, your next hit explodes in a 6 stud area for 20 damage.",,,"40 stud yürüyünce sıradaki vuruşu 6 stud alanda patlar, 20 hasar."
 Soul.BlastGod.Desc.Skill,Leap and crash down: 70 damage and knockback in a 20 stud area.,,,"Sıçrayıp iner, 20 stud alana 70 hasar ve itme."
 Soul.BlastGod.Name,Blast God,,,Patlama Tanrısı
-Soul.BloodFiend.Desc.Passive,"Every 35 kills, a blood hammer deals 30 damage in a 10 stud area and restores 3 health.",,,"35 öldürmede bir kan çekici, 10 stud alana 30 hasar ve 3 can."
+Soul.BloodFiend.Desc.Passive,"Every 100 kills, a blood hammer deals 30 damage in a 10 stud area and restores 3 health.",,,"100 öldürmede bir kan çekici, 10 stud alana 30 hasar ve 3 can."
 Soul.BloodFiend.Name,Blood Fiend,,,Kan İblisi
 Soul.BronzeMagicKnight.Desc.Passive,A sphere that forms every 30 s blocks the next hit.,,,30 sn'de bir oluşan küre ilk darbeyi engeller.
 Soul.BronzeMagicKnight.Name,Bronze Magic Knight,,,Bronz Büyü Şövalyesi
@@ -131,7 +131,7 @@ Soul.CClassHero.Name,C-Class Hero,,,C Sınıfı Kahraman
 Soul.CrimsonArchwizard.Desc.Passive,"While Q is ready, it grows 2% stronger every second, up to 60%.",,,"Q hazır beklerken saniyede %2 güçlenir, en fazla %60."
 Soul.CrimsonArchwizard.Desc.Skill,"Slow down and chant for 2 s, then deal 250 damage in a 25 stud area.",,,"2 sn yavaşlayıp büyü okur, 25 stud alana 250 hasar."
 Soul.CrimsonArchwizard.Name,Crimson Archwizard,,,Kızıl Başbüyücü
-Soul.CrowNinja.Desc.Passive,"15% dodge chance. Grows 0.5% per kill and 2% per hit taken, up to 50%. Returns to 15% when you dodge.",,,"%15 kaçınma. Öldürme başına %0,5, yenen darbe başına %2 artar, en fazla %50. Kaçınınca %15'e döner."
+Soul.CrowNinja.Desc.Passive,"15% dodge chance. Grows 0.1% per kill and 2% per hit taken, up to 40%. Returns to 15% when you dodge.",,,"%15 kaçınma. Öldürme başına %0,1, yenen darbe başına %2 artar, en fazla %40. Kaçınınca %15'e döner."
 Soul.CrowNinja.Desc.Skill,"Black flames in a 10 stud area for 6 s, 20 damage per second. Enemies that die in them spread the fire to a nearby enemy.",,,"10 stud alanda 6 sn kara alev, saniyede 20 hasar. Alevde ölen ateşi yanındakine sıçratır."
 Soul.CrowNinja.Desc.Ultimate,Freeze enemies within 35 studs for 4 s; they take 40% more damage. Bosses do not freeze but take 20% more damage.,,,"35 stud'dakiler 4 sn donar, %40 fazla hasar alır. Boss donmaz, %20 fazla hasar alır."
 Soul.CrowNinja.Name,Crow Ninja,,,Karga Ninja
@@ -154,7 +154,7 @@ Soul.FlamePillar.Desc.Ultimate,"For 8 s, flames cover 12x15 studs in front of yo
 Soul.FlamePillar.Name,Flame Pillar,,,Alev Sütunu
 Soul.GoblinWarrior.Desc.Passive,"5% dodge chance, 8% move speed.",,,"%5 kaçınma, %8 hız."
 Soul.GoblinWarrior.Name,Goblin Warrior,,,Goblin Savaşçı
-Soul.GoddessOfWater.Desc.Passive,"Every 20 s, restore 8 health to you and teammates within 30 studs. 10% less gold.",,,"20 sn'de bir kendine ve 30 stud'daki takıma 8 can, %10 az altın."
+Soul.GoddessOfWater.Desc.Passive,"Every 20 s, restore 12 health to you and teammates within 30 studs. 10% less gold.",,,"20 sn'de bir kendine ve 30 stud'daki takıma 12 can, %10 az altın."
 Soul.GoddessOfWater.Name,Goddess of Water,,,Su Tanrıçası
 Soul.GodspeedAssassin.Desc.Passive,"Every 15 s, dodge a hit and deal 40 damage to the attacker.",,,"15 sn'de bir darbeden kaçar, vurana 40 hasar."
 Soul.GodspeedAssassin.Desc.Skill,Lightning chains between 8 enemies for 55 damage.,,,"8 düşmana zincirlenen şimşek, 55 hasar."
@@ -187,7 +187,7 @@ Soul.MrPrince.Desc.Ultimate,"For 8 s: 35% move speed, the ground you cross burns
 Soul.MrPrince.Name,Mr. Prince,,,Bay Prens
 Soul.NervousHunter.Desc.Passive,"While below 50% health: 12% dodge chance, 10% move speed.",,,"Canı %50'nin altındayken %12 kaçınma, %10 hız."
 Soul.NervousHunter.Name,Nervous Hunter,,,Gergin Avcı
-Soul.PanHime.Desc.Passive,You and teammates within 60 studs restore 0.75 health per second.,,,"Kendine ve 60 stud'daki takıma saniyede 0,75 can."
+Soul.PanHime.Desc.Passive,You and teammates within 60 studs restore 0.75 health per second (1 if you are alone).,,,"Kendine ve 60 stud'daki takıma saniyede 0,75 can (tek başınaysa 1)."
 Soul.PanHime.Desc.Skill,"A 30 point shield for the whole team, lasting 5 s.",,,Bütün takıma 5 sn süren 30'luk kalkan.
 Soul.PanHime.Desc.Ultimate,"Revive a fallen teammate with half health, or yourself if you are alone.",,,"Düşen takım arkadaşını yarım canla diriltir, tek başınaysa kendini."
 Soul.PanHime.Name,Pan Hime,,,Pan Hime
@@ -208,7 +208,7 @@ Soul.StarClown.Name,The Star Clown,,,Yıldız Palyaço
 Soul.TestSubject007.Desc.Passive,"10% less damage from bosses, 5% dodge chance.",,,"Bosslardan %10 az hasar, %5 kaçınma."
 Soul.TestSubject007.Name,Test Subject 007,,,Denek 007
 Soul.TheSlayer.Desc.Passive,"1% damage per run level, up to 25%.",,,"Her run seviyesi için %1 hasar, en fazla %25."
-Soul.TheSlayer.Desc.Skill,"3 piercing beams that travel 45 studs, 80 damage each.",,,"45 stud giden 3 delici ışın, her biri 80 hasar."
+Soul.TheSlayer.Desc.Skill,"3 piercing beams that travel 45 studs, 80 damage each. Only one beam can hit a boss.",,,"45 stud giden 3 delici ışın, her biri 80 hasar. Bossa sadece biri işler."
 Soul.TheSlayer.Desc.Ultimate,"A 22 stud area burns for 4 s, 110 damage per second.",,,"22 stud alan 4 sn yanar, saniyede 110 hasar."
 Soul.TheSlayer.Name,The Slayer,,,Katleden
 Soul.Thunderclap.Desc.Passive,While below 40% health: 20% attack speed.,,,Canı %40'ın altındayken %20 saldırı hızı.
