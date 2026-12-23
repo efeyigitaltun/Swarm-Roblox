@@ -9,8 +9,15 @@ local config: Types.SoulConfig = {
 	ModelName = "GodspeedAssassin",
 	IconAssetId = "rbxassetid://126003526133382",
 	Rarity = "Epic",
-	Tiers = { {} },
-	ShardCostPerTier = { 0 },
+	-- 1. seviye Soul'un kendi statı, sonraki her seviye üstüne eklenir (Ekin: sadece stat).
+	Tiers = {
+		{},
+		{ AttackSpeed = 0.02, MaxHealth = 4 },
+		{ AttackSpeed = 0.02, MaxHealth = 4 },
+		{ AttackSpeed = 0.02, MaxHealth = 4 },
+		{ AttackSpeed = 0.02, MaxHealth = 4 },
+	},
+	ShardCostPerTier = { 0, 5, 10, 20, 30 },
 	Passive = { Interval = 15, Damage = 40 },
 	Skill = { Cooldown = 13, Range = 25, Targets = 8, SpreadRange = 12, Damage = 55 },
 	Ultimate = {

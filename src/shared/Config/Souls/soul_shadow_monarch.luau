@@ -9,8 +9,15 @@ local config: Types.SoulConfig = {
 	ModelName = "ShadowMonarch",
 	IconAssetId = "rbxassetid://132614948544746",
 	Rarity = "Mythic",
-	Tiers = { {} },
-	ShardCostPerTier = { 0 },
+	-- 1. seviye Soul'un kendi statı, sonraki her seviye üstüne eklenir (Ekin: sadece stat).
+	Tiers = {
+		{},
+		{ Damage = 0.03, MaxHealth = 6 },
+		{ Damage = 0.03, MaxHealth = 6 },
+		{ Damage = 0.03, MaxHealth = 6 },
+		{ Damage = 0.03, MaxHealth = 6 },
+	},
+	ShardCostPerTier = { 0, 40, 40, 40, 40 },
 	Passive = { RiseChance = 0.04, Allies = 5, Duration = 15, Damage = 15, AllyInterval = 1 },
 	Skill = { Cooldown = 14, Range = 50, Targets = 5, Duration = 5, Damage = 22.5, AllyInterval = 0.67 },
 	Ultimate = {

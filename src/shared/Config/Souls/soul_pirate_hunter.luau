@@ -9,8 +9,15 @@ local config: Types.SoulConfig = {
 	ModelName = "PirateHunter",
 	IconAssetId = "rbxassetid://75878879537949",
 	Rarity = "Epic",
-	Tiers = { { CritChance = 0.08 } },
-	ShardCostPerTier = { 0 },
+	-- 1. seviye Soul'un kendi statı, sonraki her seviye üstüne eklenir (Ekin: sadece stat).
+	Tiers = {
+		{ CritChance = 0.08 },
+		{ CritDamage = 0.05, MaxHealth = 4 },
+		{ CritDamage = 0.05, MaxHealth = 4 },
+		{ CritDamage = 0.05, MaxHealth = 4 },
+		{ CritDamage = 0.05, MaxHealth = 4 },
+	},
+	ShardCostPerTier = { 0, 5, 10, 20, 30 },
 	Passive = { CritBonus = 0.2 },
 	Skill = { Cooldown = 14, Range = 22, Radius = 4, Damage = 90 },
 	Ultimate = { Cooldown = 60, Range = 12, Radius = 20, Duration = 4, DamagePerSecond = 80, Pull = 16 },

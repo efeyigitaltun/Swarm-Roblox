@@ -9,9 +9,16 @@ local config: Types.SoulConfig = {
 	ModelName = "GreatestPsychic",
 	IconAssetId = "rbxassetid://130925540715296",
 	Rarity = "Common",
-	Tiers = { {} },
-	ShardCostPerTier = { 0 },
-	Passive = { Interval = 12, Range = 12, Slow = 0.4, Duration = 2 },
+	-- 1. seviye Soul'un kendi statı, sonraki her seviye üstüne eklenir (Ekin: sadece stat).
+	Tiers = {
+		{},
+		{ Area = 0.01, MaxHealth = 2 },
+		{ Area = 0.01, MaxHealth = 2 },
+		{ Area = 0.01, MaxHealth = 2 },
+		{ Area = 0.01, MaxHealth = 2 },
+	},
+	ShardCostPerTier = { 0, 3, 6, 10, 15 },
+	Passive = { Interval = 9, Range = 12, Slow = 0.4, Duration = 2 },
 }
 
 return config
