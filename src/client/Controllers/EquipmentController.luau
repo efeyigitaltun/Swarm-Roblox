@@ -5,7 +5,6 @@
 -- Sandıklar ayrı küçük pencerededir (ChestFrame): lobide Sandık Açma bölgesine girince ya da rehberden açılır.
 -- Durum sunucudan EquipmentState ile gelir; istemci sadece istek gönderir. Statlar ve fiyatlar sunucuyla aynı saf
 -- modülden (Progression/Equipment) hesaplanır.
-local ContentProvider = game:GetService("ContentProvider")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -587,15 +586,6 @@ function EquipmentController:Init()
 	updateRole()
 end
 
--- İkonlar ekran ilk açılmadan yüklenir (diğer görselleri GachaController yükler).
-function EquipmentController:Start()
-	local ids: { string } = {}
-	for _, item in Config.Items do
-		if item.IconAssetId ~= "rbxassetid://0" then
-			table.insert(ids, item.IconAssetId)
-		end
-	end
-	ContentProvider:PreloadAsync(ids)
-end
+function EquipmentController:Start() end
 
 return EquipmentController
