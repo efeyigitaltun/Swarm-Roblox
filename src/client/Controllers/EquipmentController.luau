@@ -477,6 +477,14 @@ local function onState(payload: any)
 	if type(payload.Opened) == "table" then
 		view.ChestResult.Text = describeOpened(payload.Opened)
 	end
+	local look = {}
+	for _, item in state.Items do
+		local config = Config.Items[item.Id]
+		if config and state.Equipped[config.Slot] == item.Seed then
+			table.insert(look, item.Id)
+		end
+	end
+	SoulStage.SetLook(look)
 	render()
 end
 

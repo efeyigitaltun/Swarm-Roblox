@@ -6,6 +6,7 @@ local config: Types.ItemConfig = {
 	Slot = "Amulet",
 	DisplayNameKey = "Item.MoonCharm.Name",
 	IconAssetId = "rbxassetid://0",
+	Retired = true, -- sandıktan çıkmaz, eski kayıtlarda çalışır
 	StatPool = { "Area", "Damage", "PickupRange" },
 }
 

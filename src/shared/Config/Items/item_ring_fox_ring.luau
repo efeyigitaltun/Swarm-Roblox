@@ -6,6 +6,7 @@ local config: Types.ItemConfig = {
 	Slot = "Ring",
 	DisplayNameKey = "Item.FoxRing.Name",
 	IconAssetId = "rbxassetid://0",
+	Retired = true, -- sandıktan çıkmaz, eski kayıtlarda çalışır
 	StatPool = { "CritChance", "CritDamage", "Luck" },
 }
 

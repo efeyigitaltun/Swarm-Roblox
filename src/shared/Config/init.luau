@@ -497,7 +497,18 @@ for stat, range in Equipment.StatRanges do
 		fail("Equipment", `StatRanges.{stat}: Min > Max`)
 	end
 end
+local ITEM_RARITIES = { "Common", "Rare", "Epic", "Legendary", "Mythic" }
+local itemsPerRarity: { [string]: number } = {}
 for _, item in Items do
+	if not item.Retired then
+		if item.Rarity == nil or Equipment.RarityPower[item.Rarity] == nil then
+			fail(item.Id, "geçerli bir Rarity gerekli")
+		end
+		itemsPerRarity[item.Rarity :: string] = (itemsPerRarity[item.Rarity :: string] or 0) + 1
+		if (item.ModelName ~= nil) ~= (table.find(Equipment.VisibleSlots, item.Slot) ~= nil) then
+			fail(item.Id, "ModelName sadece ve her zaman Config/Equipment VisibleSlots yuvalarında yazılmalı")
+		end
+	end
 	if table.find(Equipment.Slots, item.Slot) == nil then
 		fail(item.Id, `Slot "{item.Slot}" Config/Equipment Slots'ta yok`)
 	end
@@ -510,8 +521,17 @@ for _, item in Items do
 		end
 	end
 end
-if next(Items) == nil then
-	fail("Equipment", "chest'ten çıkacak en az bir item olmalı (Config/Items)")
+for id, chest in Chests.Types do
+	local rank = table.find(ITEM_RARITIES, chest.Rarity) or 0
+	if itemsPerRarity[chest.Rarity] == nil then
+		fail(id, `{chest.Rarity} nadirliğinde item yok (Config/Items)`)
+	end
+	for rarity, chance in chest.Bonus or {} do
+		local bonusRank = table.find(ITEM_RARITIES, rarity)
+		if bonusRank == nil or bonusRank > rank or itemsPerRarity[rarity] == nil or chance < 0 or chance > 1 then
+			fail(id, `Bonus.{rarity}: üst nadirlik olamaz, item'ı olmalı, şans 0..1 olmalı`)
+		end
+	end
 end
 -- Pasif ağaç: dallar düğümlere açılır (her kademe bir düğüm), konumlar yönden hesaplanır.
 local TREE_STEPS: { [string]: Vector2 } = {

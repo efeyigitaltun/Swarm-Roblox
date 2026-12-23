@@ -5,7 +5,7 @@ return {
 	["Shop.Tickets10.Name"] = "10 Çağırma Bileti",
 	["Shop.Tickets.Desc"] = "Soul Çağırma'da kullanılan bilet. Oranlar Soul Çağırma ekranında yazar.",
 	["Shop.ChestMythic.Name"] = "Mitik Sandık",
-	["Shop.ChestMythic.Desc"] = "İçinden bir Mitik ekipman çıkar.",
+	["Shop.ChestMythic.Desc"] = "Bir Mitik item garanti, yanında alt tier'lardan item'lar.",
 	["Shop.ReviveStone.Name"] = "Diriltme Taşı",
 	["Shop.ReviveStone.Desc"] = "Run'da düşersen takımının yanında dirilirsin.",
 	["Shop.SoulSlot4.Name"] = "Soul Yuvası IV",

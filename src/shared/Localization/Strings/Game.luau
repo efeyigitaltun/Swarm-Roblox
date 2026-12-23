@@ -36,11 +36,11 @@ return {
 	["Stat.Bounces"] = "Bounces",
 	["Stat.GoldGain"] = "Gold Gain",
 	-- Ekipman yuvaları
-	["Slot.Head"] = "Head",
-	["Slot.Body"] = "Body",
-	["Slot.Hands"] = "Hands",
-	["Slot.Feet"] = "Feet",
+	["Slot.Head"] = "Helmet",
+	["Slot.Body"] = "Armor",
+	["Slot.Hands"] = "Gloves",
+	["Slot.Feet"] = "Boots",
 	["Slot.Ring"] = "Ring",
-	["Slot.Amulet"] = "Amulet",
+	["Slot.Amulet"] = "Necklace",
 	["Slot.Weapon"] = "Weapon",
 } :: { [string]: string }

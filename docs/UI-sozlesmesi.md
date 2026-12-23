@@ -371,6 +371,14 @@ Her harita Workspace'in kökünde `Config/Maps` `ModelName` adıyla bir Model'di
 
 Yeni harita modeli gelene kadar 2. harita (`MoonlitShrine`) düz bir yer tutucu arenayla oynanır.
 
+### Item modelleri (Kişi 3)
+
+Kask, zırh, eldiven ve çizme kuşanılınca karakterde görünür. Yüzük ve kolye görünmez, onlara model gerekmez. Model yoksa item çalışır, sadece görünmez.
+
+- Dosya: `assets/Items/<ModelName>.rbxm` (`Config/Items` `ModelName`, ör. `BerserkerHelm`), bir Model.
+- İçinde vücut parçası adlı alt Model'ler durur (R15: `Head`, `UpperTorso`, `LowerTorso`, `LeftUpperLeg`, `LeftHand`, `RightFoot` ...). Zırh tek parça takımdır: göğüslük ve pantolon aynı modelde.
+- Her alt Model'de `Root` adlı bir Part olur: o vücut parçasıyla aynı yerde, aynı yönde ve aynı boyda. Kılavuzdur, oyunda görünmez. Diğer parçalar ona göre karaktere takılır ve avatarın boyuna göre ölçeklenir.
+
 ## Yeni ekran veya parça
 
 Kodun okuduğu her yeni parça hem bu belgeye hem ilgili controller'daki `SPEC` tablosuna eklenir. Bir parçanın adı değişirse iki taraf birlikte değişir. Aksi halde oyun yer tutucuya düşer ve konsolda uyarı görünür.

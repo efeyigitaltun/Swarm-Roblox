@@ -70,14 +70,22 @@ function Equipment.Rank(rarity: Types.Rarity): number
 	return Gacha.Rank(rarity)
 end
 
--- Chest'ten çıkan yeni item: rastgele item tipi, verilen nadirlik, Seviye 1. usedSeeds'te olmayan
--- tohum seçer ve onu usedSeeds'e ekler (tohum profilde item'ın kimliğidir).
-function Equipment.NewItem(random: Random, rarity: Types.Rarity, usedSeeds: { [number]: boolean }): Types.Item
+-- Bu nadirlikte chest'ten çıkabilen item'lar (Retired olanlar hariç), ID sırasıyla.
+function Equipment.DropIds(rarity: Types.Rarity): { string }
 	local ids = {}
-	for id in Config.Items do
-		table.insert(ids, id)
+	for id, config in Config.Items do
+		if not config.Retired and config.Rarity == rarity then
+			table.insert(ids, id)
+		end
 	end
 	table.sort(ids)
+	return ids
+end
+
+-- Chest'ten çıkan yeni item: verilen nadirlikteki item'lardan biri (eşit şans), Seviye 1. usedSeeds'te olmayan
+-- tohum seçer ve onu usedSeeds'e ekler (tohum profilde item'ın kimliğidir).
+function Equipment.NewItem(random: Random, rarity: Types.Rarity, usedSeeds: { [number]: boolean }): Types.Item
+	local ids = Equipment.DropIds(rarity)
 	local seed = random:NextInteger(1, 2 ^ 31 - 1)
 	while usedSeeds[seed] do
 		seed = random:NextInteger(1, 2 ^ 31 - 1)

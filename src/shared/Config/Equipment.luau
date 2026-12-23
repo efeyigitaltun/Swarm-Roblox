@@ -4,11 +4,12 @@
 -- Progression/Equipment.Stats ile yeniden üretilir:
 --   stat sayısı = StatsPerRarity[nadirlik] (StatPool'dan, tekrarsız)
 --   değer = StatRanges[stat] aralığında rastgele x RarityPower[nadirlik] x (1 + LevelPower x (Level - 1))
--- Chest'ten çıkan item'ın nadirliği chest'in nadirliğidir (Config/Chests Types[...].Rarity).
+-- Her item'ın tek nadirliği vardır (Config/Items Rarity); hangi chest'ten çıktığı: Config/Chests.
 local Types = require(script.Parent.Parent.Types)
 
 local settings: Types.EquipmentSettings = {
 	Slots = { "Head", "Body", "Hands", "Feet", "Ring", "Amulet" },
+	VisibleSlots = { "Head", "Body", "Hands", "Feet" }, -- yüzük ve kolye karakterde görünmez (Ekin)
 	StatsPerRarity = { Common = 1, Rare = 2, Epic = 2, Legendary = 3, Mythic = 3 },
 	RarityPower = { Common = 1, Rare = 1.4, Epic = 2, Legendary = 3, Mythic = 4.5 },
 	-- Sıradan, Seviye 1 değer aralığı. Oranlar 0.03 = +%3; MaxHealth ve PickupRange düz sayı.
