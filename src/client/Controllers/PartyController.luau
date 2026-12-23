@@ -210,7 +210,7 @@ local function placeholder(screen: ScreenGui)
 	image(party, "ui_lobby_panel", 22, 37, 380, 560).Active = true
 	image(party, "ui_lobby_ribbon", 0, 19, 424, 82)
 	kit.text(party, "TitleLabel", 212, 51, 28, { Width = 300, Ink = Color3.fromRGB(28, 7, 69), Phone = 32 })
-	local close = kit.button(party, "CloseButton", "ui_lobby_close", 388, 0, 48, 48)
+	local close = kit.button(party, "CloseButton", "ui_lobby_close", 388, 0, 48, 48, 14)
 	image(close, "ui_lobby_icon_close", 11, 7, 26)
 	local members = DesignKit.frame(party, "MembersFrame", 56, 109, 312, 200)
 	for i = 1, MAX do
@@ -222,7 +222,7 @@ local function placeholder(screen: ScreenGui)
 		DesignKit.icon(card, 6, 6, 34).Name = "PictureImage"
 		image(card, "ui_lobby_icon_crown", 270, 5, 34).Name = "CrownImage"
 		kit.text(row, "NameLabel", 57, 22, 19, { Align = "Left", Width = 206, Phone = 23 })
-		local kick = kit.button(row, "KickButton", "ui_lobby_kick", 269, 5, 36, 36)
+		local kick = kit.button(row, "KickButton", "ui_lobby_kick", 269, 5, 36, 36, 6)
 		image(kick, "ui_lobby_icon_close", 8, 5, 20)
 		kick.ZIndex = 4
 	end
@@ -413,7 +413,12 @@ function PartyController:Init()
 		render()
 	end)
 	ReplicatedStorage:GetAttributeChangedSignal("ServerRole"):Connect(updateRole)
-	Text.OnChanged(render)
+	Text.OnChanged(function()
+		render()
+		if playerList.Visible then
+			openPlayerList()
+		end
+	end)
 	updateRole()
 	render()
 end

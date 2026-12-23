@@ -182,11 +182,12 @@ local STEP_KEYS: { [number]: string } = {
 local function renderTutorial()
 	local active = Onboarding.Active(state.Step) and STEP_KEYS[state.Step] ~= nil
 	-- Antrenman alanında gizlenir: kuklayı ve üstündeki DPS yazısını kapatıyordu.
-	-- Tam ekran Soul ve Envanter ekranlarında da gizlenir (Util/FullScreen).
+	-- Tam ekran Soul ve Envanter ekranlarında (Util/FullScreen) ve sandık penceresinde de gizlenir.
 	tutorialGui.Enabled = active
 		and inLobby()
 		and localPlayer:GetAttribute("InTraining") ~= true
 		and localPlayer:GetAttribute("FullScreenOpen") ~= true
+		and localPlayer:GetAttribute("ChestWindowOpen") ~= true
 	if not active then
 		return
 	end
@@ -328,6 +329,7 @@ function OnboardingController:Init()
 	ReplicatedStorage:GetAttributeChangedSignal("ServerRole"):Connect(updateRole)
 	localPlayer:GetAttributeChangedSignal("InTraining"):Connect(renderTutorial)
 	localPlayer:GetAttributeChangedSignal("FullScreenOpen"):Connect(renderTutorial)
+	localPlayer:GetAttributeChangedSignal("ChestWindowOpen"):Connect(renderTutorial)
 	updateRole()
 end
 

@@ -521,6 +521,10 @@ local function bind()
 		EquipmentView.layout(gui, view)
 	end)
 	EquipmentView.layout(gui, view)
+	-- Rehber kutusu sandık penceresinin altında kalmasın (OnboardingController).
+	view.Chest:GetPropertyChangedSignal("Visible"):Connect(function()
+		localPlayer:SetAttribute("ChestWindowOpen", view.Chest.Visible)
+	end)
 	LobbyZones.watch("zone_inventory", view.Root, true)
 	LobbyZones.watch("zone_chests", view.Chest)
 end

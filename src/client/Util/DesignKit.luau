@@ -152,7 +152,8 @@ export type Kit = {
 		x: number,
 		y: number,
 		w: number,
-		h: number
+		h: number,
+		pad: number? -- görselin dışına taşan dokunma payı (telefonda küçük kalan düğmeler)
 	) -> TextButton,
 	mirror: (button: TextButton, label: TextLabel) -> (),
 	layout: (screen: ScreenGui) -> Layout?,
@@ -242,17 +243,28 @@ function DesignKit.new(): Kit
 		x: number,
 		y: number,
 		w: number,
-		h: number
+		h: number,
+		pad: number?
 	): TextButton
+		local extra = pad or 0
 		local object = make("TextButton", {
 			Name = name,
 			AnchorPoint = Vector2.new(0.5, 0.5),
 			BackgroundTransparency = 1,
 			Position = UDim2.fromOffset(x + w / 2, y + h / 2),
-			Size = UDim2.fromOffset(w, h),
+			Size = UDim2.fromOffset(w + extra * 2, h + extra * 2),
 			Text = "",
 			TextTransparency = 1,
 		}, parent) :: TextButton
+		if extra > 0 then
+			-- İçerik görselin sol üst köşesinden ölçülmeye devam etsin.
+			make("UIPadding", {
+				PaddingTop = UDim.new(0, extra),
+				PaddingBottom = UDim.new(0, extra),
+				PaddingLeft = UDim.new(0, extra),
+				PaddingRight = UDim.new(0, extra),
+			}, object)
+		end
 		DesignKit.image(object, key, 0, 0, w, h).Name = "Card"
 		DesignKit.hover(object)
 		return object

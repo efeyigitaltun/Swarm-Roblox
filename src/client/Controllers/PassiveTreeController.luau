@@ -320,6 +320,8 @@ local function centerView()
 		return
 	end
 	local middle = cellCenter(0, 0)
+	-- Kaydırma ekran pikselidir: panel küçültülmüşse (UIScale, telefon) tuval de küçülür.
+	middle *= scroller.AbsoluteCanvasSize.X / math.max(scroller.CanvasSize.X.Offset, 1)
 	local size = scroller.AbsoluteSize
 	scroller.CanvasPosition = Vector2.new(math.max(middle.X - size.X / 2, 0), math.max(middle.Y - size.Y / 2, 0))
 end

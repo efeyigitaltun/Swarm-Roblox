@@ -35,7 +35,7 @@ export type Card = {
 	Selected: UIStroke,
 }
 export type StatRow = { Frame: Frame, Name: TextLabel, Now: TextLabel, Next: TextLabel, Arrow: TextLabel }
-export type Filter = { Button: TextButton, Image: ImageLabel }
+export type Filter = { Frame: Frame, Button: TextButton, Image: ImageLabel }
 export type View = {
 	Root: Frame,
 	EquipmentLabel: TextLabel,
@@ -160,9 +160,25 @@ function EquipmentView.layout(screen: ScreenGui, view: View): DesignKit.Layout?
 		if result.IsPhone then
 			grid.CellSize = UDim2.fromOffset(136, 151)
 			grid.CellPadding = UDim2.fromOffset(12, 13)
+			view.List.Position, view.List.Size = UDim2.fromOffset(22, 162), UDim2.fromOffset(462, 576)
 		else
 			grid.CellSize = UDim2.fromOffset(100, 111)
 			grid.CellPadding = UDim2.fromOffset(11, 11)
+			view.List.Position, view.List.Size = UDim2.fromOffset(22, 88), UDim2.fromOffset(462, 650)
+		end
+		-- Süzgeçler PC'de tek sıra; telefonda parmağa göre büyük, iki sıra (4 + 3).
+		for id, filter in view.Filters do
+			local index = if id == "All" then 0 else table.find(Config.Equipment.Slots, id) or 0
+			local w, h = if result.IsPhone then 110 else 62, if result.IsPhone then 62 else 46
+			local column, line = if result.IsPhone then index % 4 else index, if result.IsPhone then index // 4 else 0
+			filter.Frame.Position = UDim2.fromOffset(24 + column * (w + 3), 30 + line * 65)
+			filter.Frame.Size = UDim2.fromOffset(w, h)
+			filter.Image.Size = UDim2.fromOffset(w, h)
+			local label = filter.Frame:FindFirstChild("TitleLabel")
+			if label and label:IsA("TextLabel") then
+				label.Position = UDim2.fromOffset(w / 2, h / 2 - 2)
+				label.Size = UDim2.fromOffset(w - 8, label.Size.Y.Offset)
+			end
 		end
 	end
 	return result
@@ -204,10 +220,11 @@ local function buildList(root: Instance, view: any)
 	view.Filters = {}
 	local function filter(id: string, index: number): Frame
 		local item = frame(holder, `Filter_{id}`, 24 + index * 65, 30, 62, 46)
-		view.Filters[id] = { Image = image(item, "ui_inv_filter_off", 0, 0, 62, 46), Button = hit(item, "Button") }
+		view.Filters[id] =
+			{ Frame = item, Image = image(item, "ui_inv_filter_off", 0, 0, 62, 46), Button = hit(item, "Button") }
 		return item
 	end
-	view.FilterAllLabel = text(filter("All", 0), "TitleLabel", 31, 21, 16, { Width = 56, Color = LILAC, Phone = 19 })
+	view.FilterAllLabel = text(filter("All", 0), "TitleLabel", 31, 21, 16, { Width = 56, Color = LILAC, Phone = 28 })
 	for index, slot in Config.Equipment.Slots do
 		local item = filter(slot, index)
 		-- Yuva görseli yüklenene kadar düğmede yuvanın adı yazar.
@@ -216,7 +233,7 @@ local function buildList(root: Instance, view: any)
 			image(item, key, 14, 4, 34)
 		else
 			UiBuild.setText(
-				text(item, "TitleLabel", 31, 21, 16, { Width = 56, Color = LILAC, Phone = 19 }),
+				text(item, "TitleLabel", 31, 21, 16, { Width = 56, Color = LILAC, Phone = 28 }),
 				"Slot." .. slot
 			)
 		end
@@ -338,7 +355,7 @@ local function buildDetail(root: Instance, view: any)
 	end
 	image(content, "ui_inv_divider", 60, 490, 300, 16)
 	local function action(name: string, y: number, card: string, iconKey: string, dark: Color3): TextButton
-		local object = kit.button(content, name, card, 24, y, 372, 60)
+		local object = kit.button(content, name, card, 24, y, 372, 60, 8)
 		image(object, iconKey, 8, -1, 56)
 		kit.mirror(object, text(object, "TitleLabel", 212, 27, 24, { Width = 230, Ink = dark, Phone = 28 }))
 		return object
@@ -353,8 +370,8 @@ local function buildClose(root: Instance, view: any)
 	local close = group(root, "CloseFrame", "Center", 230, 60, at(885, 994, 1), nil)
 	view.CloseButton = kit.button(close, "CloseButton", "ui_btn_exit", 0, 0, 230, 60)
 	kit.mirror(view.CloseButton, text(view.CloseButton, "TitleLabel", 115, 28, 25, { Width = 190, Ink = ink.Mythic }))
-	local small = group(root, "PhoneCloseFrame", "Right", 48, 48, nil, at(806, 3, 0.62))
-	view.PhoneCloseButton = kit.button(small, "PhoneCloseButton", "ui_lobby_close", 0, 0, 48, 48)
+	local small = group(root, "PhoneCloseFrame", "Right", 48, 48, nil, at(802, 1, 0.75))
+	view.PhoneCloseButton = kit.button(small, "PhoneCloseButton", "ui_lobby_close", 0, 0, 48, 48, 6)
 	image(view.PhoneCloseButton, "ui_lobby_icon_close", 11, 7, 26)
 end
 
@@ -382,7 +399,7 @@ local function buildChest(root: Instance, view: any)
 	view.OpenOne = action("OpenOneButton", 36, 232, 236, "ui_inv_wide_blue", ink.Rare)
 	view.OpenAll = action("OpenAllButton", 288, 232, 236, "ui_inv_wide_green", ink.Uncommon)
 	view.AutoSell = action("AutoSellButton", 96, 306, 368, "ui_lobby_btn_invitefriends", ink.Epic)
-	view.ChestClose = kit.button(holder, "ChestCloseButton", "ui_lobby_close", 524, -12, 48, 48)
+	view.ChestClose = kit.button(holder, "ChestCloseButton", "ui_lobby_close", 524, -12, 48, 48, 14)
 	image(view.ChestClose, "ui_lobby_icon_close", 11, 7, 26)
 end
 

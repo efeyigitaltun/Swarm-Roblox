@@ -249,7 +249,8 @@ local function oddsText(product: Types.ShopProduct): string?
 	local parts = {}
 	for _, odds in Chests.ItemOdds() do
 		local item = Config.Items[odds.Id]
-		table.insert(parts, `{Text.Get(item.DisplayNameKey)} %{string.format("%.1f", odds.Percent)}`)
+		local percent = Text.Format("UI.Gacha.Percent", string.format("%.1f", odds.Percent))
+		table.insert(parts, `{Text.Get(item.DisplayNameKey)} {percent}`)
 	end
 	return Text.Format("UI.Shop.Odds", table.concat(parts, ", "))
 end
