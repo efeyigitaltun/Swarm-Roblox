@@ -26,6 +26,8 @@ type PlayerStats = {
 	Stats: Types.Stats,
 	-- Antrenman alanında denenen Soul'un bonusları: varsa kuşanılan Soul'unkinin (Sources.Soul) yerine geçer.
 	TrialSoul: Types.StatBonuses?,
+	-- Süreli bonuslar (Soul yetenekleri, ctx.BuffPlayer): id -> bonus. Süreyi veren motor tutar.
+	Buffs: { [string]: Types.StatBonuses }?,
 }
 
 local StatService = {
@@ -66,6 +68,9 @@ local function recompute(player: Player, entry: PlayerStats)
 	end
 	if entry.TrialSoul then
 		table.insert(list, entry.TrialSoul)
+	end
+	for _, bonuses in entry.Buffs or {} do
+		table.insert(list, bonuses)
 	end
 	entry.Stats = StatCalculator.Compute(list)
 	applyToCharacter(player, entry.Stats)
@@ -126,7 +131,22 @@ function StatService.SetTrialSoul(_self: typeof(StatService), player: Player, bo
 	recompute(player, entry)
 end
 
+-- Süreli bonus (nil = kalktı). Süreyi çağıran (Core/SoulRuntime) tutar.
+function StatService.SetBuff(_self: typeof(StatService), player: Player, id: string, bonuses: Types.StatBonuses?)
+	if bonuses == nil and players[player] == nil then
+		return -- oyuncu çıkmış
+	end
+	local entry = entryOf(player)
+	local buffs = entry.Buffs or {}
+	buffs[id] = bonuses
+	entry.Buffs = buffs
+	recompute(player, entry)
+end
+
 function StatService:Init()
+	SwarmService:SetBuffHandler(function(player, id, bonuses)
+		self:SetBuff(player, id, bonuses)
+	end)
 	SwarmService:SetStatsProvider(function(player)
 		local entry = players[player]
 		return if entry then entry.Stats else BASE

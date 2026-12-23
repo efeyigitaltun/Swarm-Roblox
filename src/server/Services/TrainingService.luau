@@ -28,8 +28,10 @@ local StatCalculator = require(ReplicatedStorage.Shared.Stats.StatCalculator)
 local Types = require(ReplicatedStorage.Shared.Types)
 local Behaviors = require(ServerScriptService.Server.Core.Behaviors)
 local Content = require(ServerScriptService.Server.Core.Content)
+local MobStatus = require(ServerScriptService.Server.Core.MobStatus)
 local PlayerAttack = require(ServerScriptService.Server.Core.PlayerAttack)
 local ServerRole = require(ServerScriptService.Server.Core.ServerRole)
+local SoulRuntime = require(ServerScriptService.Server.Core.SoulRuntime)
 local WeaponBase = require(ServerScriptService.Server.Core.WeaponBase)
 local DamageReplicator = require(ServerScriptService.Server.Net.DamageReplicator)
 local ProjectileReplicator = require(ServerScriptService.Server.Net.ProjectileReplicator)
@@ -184,7 +186,19 @@ local function onDown(player: Player, trainee: Trainee, humanoid: Humanoid)
 	end
 end
 
-local ctx: Types.Context = {
+local soulRuntime = SoulRuntime.new(function(player: Player): (string?, number)
+	local trainee = trainees[player]
+	if trainee then
+		return trainee.SoulId, trainee.SoulTier
+	end
+	return nil, 1
+end, function(player, id, bonuses)
+	StatService:SetBuff(player, id, bonuses)
+end)
+local mobStatus = MobStatus.new()
+
+local ctx: Types.Context
+ctx = {
 	FindNearestMob = function(position, range)
 		return grid:FindNearest(position, range)
 	end,
@@ -198,7 +212,14 @@ local ctx: Types.Context = {
 			return 0
 		end
 		local stats = getStats(owner)
-		local damage, crit = PlayerAttack.Roll(math.max(baseDamage, 0), stats, mob.TypeId, random)
+		local damage, crit = PlayerAttack.Roll(
+			math.max(baseDamage, 0)
+				* soulRuntime:DamageDealt(owner, mob, source, ctx)
+				* MobStatus.DamageTaken(mob, trainTime),
+			stats,
+			mob.TypeId,
+			random
+		)
 		DamageReplicator.OnHit(owner, mob, damage, crit)
 		trainee.FirstHit = trainee.FirstHit or trainTime
 		trainee.Buckets[trainee.Bucket] += damage
@@ -253,17 +274,23 @@ local ctx: Types.Context = {
 		return trainTime
 	end,
 	-- Hasar azaltma, kaçınma ve kalkan run'daki gibi (SwarmService); zorluk çarpanı ve yansıtma yoktur.
-	DamagePlayer = function(player, baseDamage, _source)
+	DamagePlayer = function(player, baseDamage, source)
 		local trainee = trainees[player]
 		local humanoid = humanoidOf(player)
 		if trainee == nil or humanoid == nil or trainTime < trainee.ProtectedUntil then
 			return
 		end
 		local stats = getStats(player)
-		if random:NextNumber() < (stats.DodgeChance or 0) then
+		if random:NextNumber() < soulRuntime:DodgeChance(player, stats.DodgeChance or 0, ctx) then
+			soulRuntime:OnDodge(player, ctx)
 			return
 		end
-		local taken = baseDamage * (1 - math.max(stats.DamageReduction or 0, 0))
+		if soulRuntime:BlocksHit(player, source, ctx) then
+			return
+		end
+		local taken = baseDamage
+			* (1 - math.max(stats.DamageReduction or 0, 0))
+			* soulRuntime:DamageTaken(player, source, ctx)
 		if trainee.Shield > 0 then
 			local absorbed = math.min(trainee.Shield, taken)
 			setShield(player, trainee, trainee.Shield - absorbed)
@@ -274,8 +301,17 @@ local ctx: Types.Context = {
 		elseif taken < humanoid.Health then
 			humanoid.Health -= taken
 		else
-			onDown(player, trainee, humanoid)
+			local protection = soulRuntime:SurvivesLethal(player, ctx)
+			if protection then
+				humanoid.Health = 1
+				trainee.ProtectedUntil = trainTime + protection
+			else
+				onDown(player, trainee, humanoid)
+				soulRuntime:Reset(player) -- run'da bir kez olan pasifler burada yeniden denenebilir
+				return
+			end
 		end
+		soulRuntime:OnHurt(player, source, ctx)
 	end,
 	HealPlayer = heal,
 	ShieldPlayer = function(player, amount, duration)
@@ -285,13 +321,33 @@ local ctx: Types.Context = {
 			trainee.ShieldUntil = trainTime + duration
 		end
 	end,
+	BuffPlayer = function(player, id, bonuses, duration)
+		if trainees[player] then
+			soulRuntime:Buff(player, id, bonuses, duration, trainTime)
+		end
+	end,
+	GetHealthRatio = function(player)
+		local humanoid = humanoidOf(player)
+		return if humanoid and humanoid.MaxHealth > 0 then humanoid.Health / humanoid.MaxHealth else 0
+	end,
+	GetSoulState = function(player)
+		return soulRuntime:State(player)
+	end,
+	WeakenMob = function(mob, bonus, duration)
+		MobStatus.Weaken(mob, bonus, duration, trainTime)
+	end,
+	BurnMob = function(mob, spec)
+		mobStatus:Burn(mob, spec, trainTime)
+	end,
+	IsBurning = MobStatus.IsBurning,
 	-- Alanda düşen takım arkadaşı olmaz: dirilten ulti tek kişilik run'daki gibi davranır.
 	ReviveTeammate = function()
 		return "Solo" :: "Solo"
 	end,
-	-- Alanda karşılığı olmayanlar: kukla itilmez, yavaşlamaz.
+	-- Alanda karşılığı olmayanlar: kukla itilmez, yavaşlamaz, donmaz.
 	PushMob = nothing,
 	SlowMob = nothing,
+	FreezeMob = nothing,
 	StunPlayer = nothing,
 	SpawnTelegraph = nothing,
 	SpawnEnemyProjectile = nothing,
@@ -467,7 +523,12 @@ local function startingSelection(player: Player): Selection
 	local soulId = data and data.EquippedSoul
 	local owned = soulId and data and data.Souls[soulId]
 	if soulId and owned and Config.Souls[soulId] then
-		return { WeaponId = id, Level = 1, SoulId = soulId, SoulTier = owned.Tier }
+		return {
+			WeaponId = id,
+			Level = 1,
+			SoulId = soulId,
+			SoulTier = math.min(owned.Tier, #Config.Souls[soulId].Tiers),
+		}
 	end
 	return { WeaponId = id, Level = 1, SoulId = nil, SoulTier = 1 }
 end
@@ -491,6 +552,7 @@ local function resetSoul(player: Player, trainee: Trainee)
 		trainee.Requests[slot] = false
 	end
 	setShield(player, trainee, 0)
+	soulRuntime:Reset(player)
 	local humanoid = humanoidOf(player)
 	if humanoid then
 		humanoid.Health = humanoid.MaxHealth
@@ -551,6 +613,7 @@ local function leave(player: Player)
 		return
 	end
 	clearProjectiles(player)
+	soulRuntime:Reset(player)
 	ProjectileReplicator.Flush() -- "bitti" kayıtları giden oyuncuya da ulaşsın
 	trainees[player] = nil
 	positions[player] = nil
@@ -707,9 +770,11 @@ local function tickSoulSlot(
 	end
 end
 
-local dummySource: Types.DamageSource = { Owner = nil, SourceId = SETTINGS.DummyMobId }
+local dummySource: Types.DamageSource = { Owner = nil, SourceId = SETTINGS.DummyMobId, Mob = dummy, MobUid = dummy.Uid }
 
 local function tickSouls(dt: number)
+	soulRuntime:StepBuffs(trainTime)
+	mobStatus:Step(ctx)
 	soulPassiveElapsed += dt
 	local passiveStep = 0
 	if soulPassiveElapsed >= SOUL_PASSIVE_STEP then
@@ -725,9 +790,7 @@ local function tickSouls(dt: number)
 		local config = soulId and Config.Souls[soulId]
 		local definition = soulId and Content.Souls[soulId]
 		if config and definition and positions[player] then
-			if passiveStep > 0 and config.Passive and definition.Passive then
-				definition.Passive(player, config.Passive, trainee.SoulTier, ctx, passiveStep)
-			end
+			soulRuntime:Tick(player, trainee.SoulTier, ctx, dt, passiveStep)
 			if config.Skill and definition.Skill then
 				tickSoulSlot(player, trainee, "Skill", config.Skill, definition.Skill, dt)
 			end

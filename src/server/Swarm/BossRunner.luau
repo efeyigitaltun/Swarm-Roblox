@@ -316,7 +316,7 @@ function BossRunner.Tick(
 	config = BossRunner.Resolve(config)
 	local state = boss.State
 	local now = ctx.Now()
-	local source: Types.DamageSource = { Owner = nil, SourceId = config.Id }
+	local source: Types.DamageSource = { Owner = nil, SourceId = config.Id, Mob = boss, MobUid = boss.Uid }
 
 	-- Faz geçişi: yeni fazın giriş saldırısı sıraya girer; fazda geri kazanılan can sayacı sıfırlanır.
 	-- Faz geri dönmez: yenilemeyle can eşiğin üstüne çıksa da boss girdiği fazda kalır.

@@ -61,19 +61,35 @@ for id, config in Config.Bosses do
 	end
 end
 
--- Soul'un Config'teki pasifi, Q'su ve ultisi ile davranış modülündeki fonksiyonlar birebir eşleşmeli.
+-- Soul'un Config'teki Q'su ve ultisi davranış modülündeki fonksiyonlarla birebir eşleşmeli; Config'te Passive varsa
+-- modülde en az bir pasif kancası olmalı (sadece stat veren pasif Tiers ile verilir, modül istemez).
+local PASSIVE_HOOKS = {
+	"Passive",
+	"Tick",
+	"DamageDealt",
+	"DamageTaken",
+	"DodgeChance",
+	"OnDodge",
+	"BlocksHit",
+	"SurvivesLethal",
+	"OnHurt",
+	"OnKill",
+}
 for id, config in Config.Souls do
-	local definition = souls[id]
-	local used = false
-	for _, part in { "Passive", "Skill", "Ultimate" } do
-		local inConfig = (config :: any)[part] ~= nil
-		local inBehavior = definition ~= nil and (definition :: any)[part] ~= nil
-		used = used or inConfig
-		if inConfig ~= inBehavior then
+	local definition = souls[id] :: any
+	for _, part in { "Skill", "Ultimate" } do
+		if ((config :: any)[part] ~= nil) ~= (definition ~= nil and definition[part] ~= nil) then
 			fail(id, `{part} Config'te ve src/server/Souls altındaki davranışta birlikte olmalı`)
 		end
 	end
-	if definition and not used then
+	local hooked = false
+	for _, hook in PASSIVE_HOOKS do
+		hooked = hooked or (definition ~= nil and definition[hook] ~= nil)
+	end
+	if config.Passive and not hooked then
+		fail(id, "Config'te Passive var ama src/server/Souls altındaki davranışta pasif kancası yok")
+	end
+	if definition and not (config.Passive or config.Skill or config.Ultimate) then
 		fail(id, "davranış modülü var ama Config'te Passive, Skill ya da Ultimate yok")
 	end
 end

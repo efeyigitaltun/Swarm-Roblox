@@ -51,7 +51,7 @@ return Behaviors.mob({
 				Damage = params.BallDamage,
 				HitRadius = params.BallRadius,
 				VisualId = "CannonBall",
-			}, { Owner = nil, SourceId = mob.TypeId })
+			}, { Owner = nil, SourceId = mob.TypeId, Mob = mob, MobUid = mob.Uid })
 		end
 	end,
 })
