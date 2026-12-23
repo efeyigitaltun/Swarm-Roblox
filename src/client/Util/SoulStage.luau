@@ -4,8 +4,8 @@
 --   * SetAura: kuşanılan Soul'un nadirlik rengi karakterin arkasında parlar.
 --   * Swallow: uçan Soul ikonu ele gelir, el ağza gider, Soul yutulur, karakter parıldar.
 --   * Close: kamera, bulanıklık ve kontroller eski hâline döner, kopya silinir.
--- Eklemler elle (Motor6D C0) hareket eder: R6 ve R15'te aynı çalışır, animasyon asset'i gerekmez. Ekleme bulunamazsa
--- (alışılmadık avatar) Soul doğrudan ağza uçar.
+-- Eklemler elle (Transform, animasyonun üstüne) hareket eder: R6'da Motor6D, R15'te AnimationConstraint. Animasyon
+-- asset'i gerekmez. Eklem bulunamazsa (alışılmadık avatar) Soul doğrudan ağza uçar.
 local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -20,7 +20,13 @@ local CENTER_Y = 0.51 -- karakterin ortası ekranın bu yüksekliğinde
 local TILT = math.rad(4) -- kamera hafif yukarıdan bakar
 local FULL_TURN = math.pi * 2
 
-type Joint = { Motor: Motor6D, Rest: CFrame }
+type Joint = {
+	Motor: Motor6D | AnimationConstraint,
+	Rest: CFrame, -- eklemin bağlı olduğu parçadaki dönüşü
+	Offset: CFrame?, -- animasyonun üstüne eklenen poz
+	Base: CFrame, -- animasyonun son verdiği poz
+	Written: CFrame?, -- bizim son yazdığımız (animasyon durduysa üst üste binmesin)
+}
 type Pose = { Pitch: number, Yaw: number, Roll: number }
 type Swallow = {
 	Icon: GuiObject,
@@ -41,6 +47,7 @@ local clone: Model? = nil
 local cloneHead: BasePart? = nil
 local cloneHand: BasePart? = nil
 local joints: { [string]: Joint } = {}
+local poseConnection: RBXScriptConnection? = nil
 local height = 6
 local openedAt = 0
 local targetShare = 0.18 -- karakterin ekrandaki yatay yeri (0..1)
@@ -123,11 +130,15 @@ local function glow(name: string, image: string, size: number, back: number): Im
 	return label
 end
 
-local function findJoint(model: Model, names: { string }): Motor6D?
-	for _, name in names do
-		local found = model:FindFirstChild(name, true)
-		if found and found:IsA("Motor6D") then
-			return found
+local function findJoint(model: Model, names: { string }): Joint?
+	for _, object in model:GetDescendants() do
+		if table.find(names, object.Name) == nil then
+			continue
+		end
+		if object:IsA("Motor6D") then
+			return { Motor = object, Rest = object.C0.Rotation, Base = object.Transform }
+		elseif object:IsA("AnimationConstraint") and object.Attachment0 then
+			return { Motor = object, Rest = object.Attachment0.CFrame.Rotation, Base = object.Transform }
 		end
 	end
 	return nil
@@ -147,14 +158,32 @@ local function bend(name: string, pose: Pose)
 	if joint == nil then
 		return
 	end
-	local rest = joint.Rest
 	local turn = CFrame.Angles(0, 0, pose.Roll) * CFrame.Angles(0, pose.Yaw, 0) * CFrame.Angles(pose.Pitch, 0, 0)
-	joint.Motor.C0 = CFrame.new(rest.Position) * turn * rest.Rotation
+	joint.Offset = joint.Rest:Inverse() * turn * joint.Rest
+end
+
+-- Animasyondan sonra, fizikten önce (PreSimulation) pozları eklemlere yazar.
+local function applyPose()
+	for _, joint in joints do
+		local motor = joint.Motor
+		local offset = joint.Offset
+		if offset == nil then
+			continue
+		end
+		if motor.Transform ~= joint.Written then
+			joint.Base = motor.Transform
+		end
+		motor.Transform = offset * joint.Base
+		joint.Written = motor.Transform
+	end
 end
 
 local function restPose()
 	for _, joint in joints do
-		joint.Motor.C0 = joint.Rest
+		if joint.Offset then
+			joint.Motor.Transform = joint.Base
+		end
+		joint.Offset, joint.Written = nil, nil
 	end
 end
 
@@ -223,9 +252,9 @@ local function buildClone(): Model?
 
 	table.clear(joints)
 	for name, aliases in JOINT_NAMES do
-		local motor = findJoint(copy, aliases)
-		if motor then
-			joints[name] = { Motor = motor, Rest = motor.C0 }
+		local joint = findJoint(copy, aliases)
+		if joint then
+			joints[name] = joint
 		end
 	end
 	local head = copy:FindFirstChild("Head")
@@ -539,6 +568,7 @@ function SoulStage.Open()
 	blur = dof
 	openedAt = os.clock()
 	RunService:BindToRenderStep(RENDER_NAME, Enum.RenderPriority.Camera.Value + 1, step)
+	poseConnection = RunService.PreSimulation:Connect(applyPose)
 end
 
 function SoulStage.Close()
@@ -548,6 +578,10 @@ function SoulStage.Close()
 	endSwallow()
 	isOpen = false
 	RunService:UnbindFromRenderStep(RENDER_NAME)
+	if poseConnection then
+		poseConnection:Disconnect()
+		poseConnection = nil
+	end
 	if folder then
 		folder:Destroy()
 	end

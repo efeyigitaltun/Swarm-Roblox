@@ -8,7 +8,7 @@ local StarterGui = game:GetService("StarterGui")
 local localPlayer = Players.LocalPlayer :: Player
 
 -- Tam ekranda da açık kalanlar (TutorialGui'yi kendi controller'ı gizler).
-local KEEP_GUIS = { SoulInfoGui = true, NoticeGui = true, TouchGui = true, TutorialGui = true }
+local KEEP_GUIS = { SoulInfoGui = true, NoticeGui = true, TouchGui = true, TutorialGui = true, PreloadGui = true }
 -- Rol run'a dönerse bunları kendi controller'ları kapatır: geri açılmaz.
 local LOBBY_GUIS = {
 	GachaGui = true,

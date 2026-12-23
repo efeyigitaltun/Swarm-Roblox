@@ -810,16 +810,38 @@ end
 
 -- Görseller oyuncu ekranı açmadan arka planda yüklenir; yoksa ilk çağırmada kartlar boş dönüyordu.
 function GachaController:Start()
-	local ids: { string } = {}
-	for _, id in SETTINGS.Images do
+	if ReplicatedStorage:GetAttribute("ServerRole") == "Run" then
+		return
+	end
+	-- PreloadAsync düz ID metnini görsel olarak yüklemez: ImageLabel gerekir. İndirilen görsel ekranda hiç
+	-- çizilmezse ilk açılışta yine geç gelir; bu yüzden etiketler köşede 1 piksel, neredeyse saydam durur.
+	local screen = UiBuild.make("ScreenGui", { Name = "PreloadGui", ResetOnSpawn = false, DisplayOrder = -100 })
+	local labels: { Instance } = {}
+	local function add(id: string)
 		if id ~= "" then
-			table.insert(ids, id)
+			local label = UiBuild.make("ImageLabel", {
+				BackgroundTransparency = 1,
+				Image = id,
+				ImageTransparency = 0.99,
+				Size = UDim2.fromOffset(1, 1),
+			}, screen)
+			table.insert(labels, label)
 		end
 	end
-	for _, soul in Config.Souls do
-		table.insert(ids, soul.IconAssetId)
+	for _, id in SETTINGS.Images do
+		add(id)
 	end
-	ContentProvider:PreloadAsync(ids)
+	for _, soul in Config.Souls do
+		add(soul.IconAssetId)
+	end
+	-- Run'da lobi ekranları açılmaz: görseller bellekte tutulmaz.
+	ReplicatedStorage:GetAttributeChangedSignal("ServerRole"):Connect(function()
+		if ReplicatedStorage:GetAttribute("ServerRole") == "Run" then
+			screen:Destroy()
+		end
+	end)
+	screen.Parent = localPlayer:WaitForChild("PlayerGui")
+	ContentProvider:PreloadAsync(labels)
 end
 
 return GachaController
