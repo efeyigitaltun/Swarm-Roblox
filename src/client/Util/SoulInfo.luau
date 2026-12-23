@@ -62,7 +62,7 @@ local function placeholder(screen: ScreenGui)
 		Size = UDim2.fromOffset(PC_WIDTH, 0),
 		AutomaticSize = Enum.AutomaticSize.Y,
 		BackgroundColor3 = UiBuild.PANEL,
-		BackgroundTransparency = 0.05,
+		BackgroundTransparency = 0,
 		BorderSizePixel = 0,
 		Visible = false,
 	}, screen) :: Frame
@@ -176,11 +176,19 @@ local function hide()
 	card.Visible = false
 end
 
+-- Parça ekranda mı: üstündekilerin hepsi açık ve parçanın ortası listenin görünen alanında.
 local function isVisible(object: GuiObject): boolean
+	local center = object.AbsolutePosition + object.AbsoluteSize / 2
 	local current: Instance? = object
 	while current do
 		if current:IsA("GuiObject") and not current.Visible then
 			return false
+		elseif current:IsA("ScrollingFrame") then
+			local low = current.AbsolutePosition
+			local high = low + current.AbsoluteSize
+			if center.X < low.X or center.X > high.X or center.Y < low.Y or center.Y > high.Y then
+				return false
+			end
 		elseif current:IsA("ScreenGui") then
 			return current.Enabled
 		end
@@ -196,6 +204,7 @@ local function show(target: GuiObject, getSoul: GetSoul, pin: boolean)
 	end
 	anchor, anchorSoul, pinned = target, getSoul, pin
 	draw(soulId)
+	card.Active = pin -- açık kalan karta dokunmak alttaki düğmeye basmasın
 	card.Visible = true
 	place()
 	if watching then

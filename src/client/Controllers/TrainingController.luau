@@ -427,7 +427,7 @@ local function buildList()
 		end, {
 			AnchorPoint = Vector2.new(1, 0),
 			Position = UDim2.new(1, -3, 0, 3),
-			Size = UDim2.fromOffset(28, 28),
+			Size = UDim2.fromOffset(36, 36),
 		})
 		soulButtons[id] = entry
 	end
