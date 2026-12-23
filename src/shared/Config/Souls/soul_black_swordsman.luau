@@ -7,7 +7,7 @@ local config: Types.SoulConfig = {
 	DisplayNameKey = "Soul.BlackSwordsman.Name",
 	DescriptionKey = "Soul.BlackSwordsman.Desc",
 	ModelName = "BlackSwordsman",
-	IconAssetId = "rbxassetid://0",
+	IconAssetId = "rbxassetid://93094865815172",
 	Rarity = "Legendary",
 	Tiers = { { LifeSteal = 0.02 } },
 	ShardCostPerTier = { 0 },

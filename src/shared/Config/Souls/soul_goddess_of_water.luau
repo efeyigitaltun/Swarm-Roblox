@@ -7,7 +7,7 @@ local config: Types.SoulConfig = {
 	DisplayNameKey = "Soul.GoddessOfWater.Name",
 	DescriptionKey = "Soul.GoddessOfWater.Desc",
 	ModelName = "GoddessOfWater",
-	IconAssetId = "rbxassetid://0",
+	IconAssetId = "rbxassetid://122400689028091",
 	Rarity = "Uncommon",
 	Tiers = { { GoldGain = -0.1 } },
 	ShardCostPerTier = { 0 },

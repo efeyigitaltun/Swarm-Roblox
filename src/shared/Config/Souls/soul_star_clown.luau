@@ -7,7 +7,7 @@ local config: Types.SoulConfig = {
 	DisplayNameKey = "Soul.StarClown.Name",
 	DescriptionKey = "Soul.StarClown.Desc",
 	ModelName = "StarClown",
-	IconAssetId = "rbxassetid://0",
+	IconAssetId = "rbxassetid://84519149525734",
 	Rarity = "Uncommon",
 	Tiers = { { DodgeChance = 0.1 } },
 	ShardCostPerTier = { 0 },
