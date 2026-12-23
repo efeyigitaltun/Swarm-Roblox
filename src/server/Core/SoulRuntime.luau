@@ -79,6 +79,12 @@ function SoulRuntime.DamageDealt(
 	return if hook then hook(player, passive, ctx, mob, source) else 1
 end
 
+function SoulRuntime.CritDealt(self: SoulRuntime, player: Player, ctx: Types.Context): number
+	local definition, passive = definitionOf(self, player)
+	local hook = definition and definition.CritDealt
+	return if hook then hook(player, passive, ctx) else 1
+end
+
 -- Oyuncunun aldığı hasarın çarpanı.
 function SoulRuntime.DamageTaken(
 	self: SoulRuntime,
@@ -122,6 +128,19 @@ function SoulRuntime.SurvivesLethal(self: SoulRuntime, player: Player, ctx: Type
 	local definition, passive = definitionOf(self, player)
 	local hook = definition and definition.SurvivesLethal
 	return if hook then hook(player, passive, ctx) else nil
+end
+
+function SoulRuntime.OnHit(
+	self: SoulRuntime,
+	player: Player,
+	mob: Types.Mob,
+	source: Types.DamageSource,
+	ctx: Types.Context
+)
+	local definition, passive = definitionOf(self, player)
+	if definition and definition.OnHit then
+		definition.OnHit(player, passive, ctx, mob, source)
+	end
 end
 
 -- Oyuncu hasar aldıktan sonra. Vuran mob hâlâ yaşıyorsa kancaya verilir.

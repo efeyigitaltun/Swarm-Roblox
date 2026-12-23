@@ -57,6 +57,9 @@ function SpatialGrid.Rebuild(self: SpatialGrid, mobs: { Types.Mob }, count: numb
 	local cells = self.Cells
 	for i = 1, count do
 		local mob = mobs[i]
+		if mob.State.Ally then
+			continue -- oyuncunun yanındaki mob hedef alınmaz (Swarm/Allies)
+		end
 		local p = mob.Position
 		local key = keyOf(math.floor(p.X / size), math.floor(p.Z / size))
 		local n = counts[key]

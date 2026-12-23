@@ -1,0 +1,29 @@
+--!strict
+-- Mr. Prince (Epic): aşçı: takım arkadaşlarına yemek bırakır; yanan tekmeler.
+local Types = require(script.Parent.Parent.Parent.Types)
+
+local config: Types.SoulConfig = {
+	Id = "soul_mr_prince",
+	DisplayNameKey = "Soul.MrPrince.Name",
+	DescriptionKey = "Soul.MrPrince.Desc",
+	ModelName = "MrPrince",
+	IconAssetId = "rbxassetid://0",
+	Rarity = "Epic",
+	Tiers = { {} },
+	ShardCostPerTier = { 0 },
+	Passive = { Interval = 25, Heal = 10, PickupRange = 4, FoodDuration = 60 },
+	Skill = { Cooldown = 13, Range = 20, Hits = 2, Damage = 55, BurnPerSecond = 8, BurnDuration = 3 },
+	Ultimate = {
+		Cooldown = 65,
+		Duration = 8,
+		MoveSpeed = 0.35,
+		Radius = 4,
+		DamagePerSecond = 25,
+		TrailDuration = 2,
+		Interval = 1,
+		Range = 20,
+		Damage = 40,
+	},
+}
+
+return config

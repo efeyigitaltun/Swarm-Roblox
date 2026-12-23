@@ -51,6 +51,7 @@ return {
 	["UI.Gacha.ResultDuplicate"] = "{0} ({1}) +{2} shards",
 	["UI.Gacha.Restricted"] = "Ticket summons are disabled due to rules in your region.",
 	["UI.Notice.NotEnoughShards"] = "Not enough {0} shards ({1} needed)",
+	["UI.Notice.NoShadows"] = "No room for shadow soldiers here",
 	["UI.Notice.NoFallenTeammate"] = "No teammate has fallen",
 	["UI.Notice.SelfRevive"] = "You will revive by yourself when you fall",
 	["UI.Notice.TrainingRevived"] = "Your Soul revived you!",

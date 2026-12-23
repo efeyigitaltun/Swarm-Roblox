@@ -1,0 +1,38 @@
+--!strict
+-- Soul atılma vuruşu: oyuncu baktığı yöne ability.Range kadar atılır, yolun ability.Radius yakınındaki her düşman bir kez
+-- ability.Damage alır. Yol boyunca EffectId halkaları çizilir. Dönüş: yolun başı ve sonu (oyuncu yoksa nil).
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerScriptService = game:GetService("ServerScriptService")
+
+local Types = require(ReplicatedStorage.Shared.Types)
+local Targeting = require(ServerScriptService.Server.Core.Targeting)
+
+local DASH_TIME = 0.15 -- sn
+local RINGS = 5 -- yol boyunca çizilen halka sayısı
+
+local hits: { Types.Mob } = {}
+
+return function(
+	owner: Player,
+	ability: Types.SoulAbility,
+	ctx: Types.Context,
+	source: Types.DamageSource,
+	effectId: string,
+	multiplier: ((mob: Types.Mob) -> number)?
+): (Vector3?, Vector3?)
+	local origin = ctx.GetPlayerPosition(owner)
+	if origin == nil then
+		return nil, nil
+	end
+	local radius = ability.Radius or 0
+	local facing = ctx.GetPlayerFacing(owner) or Vector3.zAxis
+	local target = ctx.DashPlayer(owner, facing, ability.Range or 0, DASH_TIME)
+	for i = 1, RINGS do
+		ctx.SpawnEffect({ EffectId = effectId, Position = origin:Lerp(target, i / RINGS), Radius = radius })
+	end
+	for i = 1, Targeting.InLine(ctx, origin, target, radius, hits) do
+		local mob = hits[i]
+		ctx.DealDamage(mob, (ability.Damage or 0) * (if multiplier then multiplier(mob) else 1), source)
+	end
+	return origin, target
+end

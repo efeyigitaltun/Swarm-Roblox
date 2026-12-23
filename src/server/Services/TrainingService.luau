@@ -29,6 +29,7 @@ local Types = require(ReplicatedStorage.Shared.Types)
 local Behaviors = require(ServerScriptService.Server.Core.Behaviors)
 local Content = require(ServerScriptService.Server.Core.Content)
 local MobStatus = require(ServerScriptService.Server.Core.MobStatus)
+local PlayerDash = require(ServerScriptService.Server.Core.PlayerDash)
 local PlayerAttack = require(ServerScriptService.Server.Core.PlayerAttack)
 local ServerRole = require(ServerScriptService.Server.Core.ServerRole)
 local SoulRuntime = require(ServerScriptService.Server.Core.SoulRuntime)
@@ -197,6 +198,17 @@ end, function(player, id, bonuses)
 end)
 local mobStatus = MobStatus.new()
 
+-- Atılan oyuncu alanın dışına çıkmasın (dışarı çıkmak antrenmanı bitirir).
+local DASH_MARGIN = 3
+local function confine(position: Vector3): Vector3
+	local reach = half - DASH_MARGIN
+	return Vector3.new(
+		math.clamp(position.X, center.X - reach, center.X + reach),
+		position.Y,
+		math.clamp(position.Z, center.Z - reach, center.Z + reach)
+	)
+end
+
 local ctx: Types.Context
 ctx = {
 	FindNearestMob = function(position, range)
@@ -220,6 +232,9 @@ ctx = {
 			mob.TypeId,
 			random
 		)
+		if crit then
+			damage *= soulRuntime:CritDealt(owner, ctx)
+		end
 		DamageReplicator.OnHit(owner, mob, damage, crit)
 		trainee.FirstHit = trainee.FirstHit or trainTime
 		trainee.Buckets[trainee.Bucket] += damage
@@ -230,6 +245,9 @@ ctx = {
 		end
 		if (stats.LifeSteal or 0) > 0 and damage > 0 then
 			lifeSteal(trainee.StatSteal, owner, damage * stats.LifeSteal, Config.StatRules.LifeStealPerSecond)
+		end
+		if damage > 0 and not mobStatus.Ticking then
+			soulRuntime:OnHit(owner, mob, source, ctx)
 		end
 		return damage
 	end,
@@ -326,6 +344,19 @@ ctx = {
 			soulRuntime:Buff(player, id, bonuses, duration, trainTime)
 		end
 	end,
+	DashPlayer = function(player, direction, distance, duration, height)
+		local from = positions[player]
+		if from == nil then
+			return Vector3.zero
+		end
+		return PlayerDash.Move(player, from, direction, distance, duration, height or 0, confine)
+	end,
+	ProtectPlayer = function(player, duration)
+		local trainee = trainees[player]
+		if trainee then
+			trainee.ProtectedUntil = math.max(trainee.ProtectedUntil, trainTime + duration)
+		end
+	end,
 	GetHealthRatio = function(player)
 		local humanoid = humanoidOf(player)
 		return if humanoid and humanoid.MaxHealth > 0 then humanoid.Health / humanoid.MaxHealth else 0
@@ -348,9 +379,32 @@ ctx = {
 	PushMob = nothing,
 	SlowMob = nothing,
 	FreezeMob = nothing,
+	-- Alanda asker yoktur.
+	SummonAlly = function()
+		return false
+	end,
+	ConvertMob = function()
+		return false
+	end,
+	CountAllies = function()
+		return 0
+	end,
+	WasBossKilled = function()
+		return false
+	end,
+	DrainHealth = function(player, ratio)
+		local humanoid = humanoidOf(player)
+		if humanoid then
+			humanoid.Health = math.max(humanoid.Health - humanoid.MaxHealth * ratio, 1)
+		end
+	end,
+	GetRunLevel = function()
+		return 1
+	end,
 	StunPlayer = nothing,
 	SpawnTelegraph = nothing,
 	SpawnEnemyProjectile = nothing,
+	CutEnemyProjectiles = nothing,
 	DespawnMob = nothing,
 	SpawnMob = function()
 		return false
@@ -753,6 +807,10 @@ local function tickSoulSlot(
 			local done, notice =
 				activate(player, ability, trainee.SoulTier, ctx, trainee.SoulSource :: Types.DamageSource)
 			if done then
+				if ability.SceneTime then
+					ctx.ProtectPlayer(player, ability.SceneTime)
+					Remotes.SoulScene:FireClient(player, trainee.SoulId)
+				end
 				trainee.Cooldowns[slot] = if ability.OncePerRun then SETTINGS.OncePerRunCooldown else ability.Cooldown
 			elseif notice then
 				-- "Düşünce dirileceksin": alanda düşmek için kuklanın vurması gerekir.

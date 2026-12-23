@@ -1,0 +1,91 @@
+--!strict
+-- Godspeed Assassin. Pasif: aralıklarla bir darbeden kaçar ve vuranı çarpar. Q: zincirlenen şimşek.
+-- Ulti: çok hızlanır, yanından geçtiği düşmanları çarpar.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerScriptService = game:GetService("ServerScriptService")
+
+local Config = require(ReplicatedStorage.Shared.Config)
+local Types = require(ReplicatedStorage.Shared.Types)
+local Behaviors = require(ServerScriptService.Server.Core.Behaviors)
+local Targeting = require(ServerScriptService.Server.Core.Targeting)
+
+local config = Config.Souls["soul_godspeed_assassin"]
+local ultimate = config.Ultimate :: Types.SoulAbility
+local BONUSES: Types.StatBonuses = { MoveSpeed = ultimate.MoveSpeed or 0, AttackSpeed = ultimate.AttackSpeed or 0 }
+
+local hits: { Types.Mob } = {}
+local chained: { [Types.Mob]: boolean } = {}
+
+local function notChained(mob: Types.Mob): boolean
+	return not chained[mob]
+end
+
+return Behaviors.soul({
+	Id = "soul_godspeed_assassin",
+	BlocksHit = function(owner, passive, ctx, source)
+		local state = ctx.GetSoulState(owner)
+		local now = ctx.Now()
+		if now < (state.ReadyAt or 0) then
+			return false
+		end
+		state.ReadyAt = now + passive.Interval
+		local attacker = source.Mob
+		if attacker and attacker.Alive and attacker.Uid == source.MobUid then
+			ctx.SpawnEffect({ EffectId = "GodspeedSpark", Position = attacker.Position, Radius = 3 })
+			ctx.DealDamage(attacker, passive.Damage, state.Source)
+		end
+		return true
+	end,
+	Tick = function(owner, _passive, ctx, _dt)
+		local state = ctx.GetSoulState(owner)
+		local now = ctx.Now()
+		if state.SpeedUntil == nil then
+			return
+		end
+		if now >= state.SpeedUntil then
+			state.SpeedUntil, state.Shocked = nil, nil
+			return
+		end
+		local origin = ctx.GetPlayerPosition(owner)
+		if origin == nil then
+			return
+		end
+		local shocked: { [number]: number } = state.Shocked -- mob Uid'si -> yeniden çarpılabileceği an
+		for i = 1, Targeting.InCircle(ctx, origin, ultimate.Radius or 0, hits) do
+			local mob = hits[i]
+			if now >= (shocked[mob.Uid] or 0) then
+				shocked[mob.Uid] = now + (ultimate.Interval or 1)
+				ctx.SpawnEffect({ EffectId = "GodspeedSpark", Position = mob.Position, Radius = 2.5 })
+				ctx.DealDamage(mob, ultimate.Damage or 0, state.Source)
+			end
+		end
+	end,
+	Skill = function(owner, ability, _tier, ctx, source)
+		local origin = ctx.GetPlayerPosition(owner)
+		local target = origin and ctx.FindNearestMob(origin, ability.Range or 0)
+		if target == nil then
+			return false
+		end
+		table.clear(chained)
+		for _ = 1, ability.Targets or 1 do
+			if target == nil then
+				break
+			end
+			chained[target] = true
+			local position = target.Position
+			ctx.SpawnEffect({ EffectId = "Lightning", Position = position, Radius = 3 })
+			ctx.DealDamage(target, ability.Damage or 0, source)
+			Targeting.Nearest(ctx, position, ability.SpreadRange or 0, 1, hits, notChained)
+			target = hits[1]
+		end
+		return true
+	end,
+	Ultimate = function(owner, ability, _tier, ctx, _source)
+		local state = ctx.GetSoulState(owner)
+		local duration = ability.Duration or 0
+		state.SpeedUntil = ctx.Now() + duration
+		state.Shocked = {}
+		ctx.BuffPlayer(owner, "soul_godspeed_assassin", BONUSES, duration)
+		return true
+	end,
+})

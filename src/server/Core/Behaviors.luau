@@ -66,6 +66,8 @@ export type SoulDefinition = {
 		ctx: Types.Context,
 		source: Types.DamageSource
 	) -> number)?,
+	-- Kritik vuruş hasarının ek çarpanı.
+	CritDealt: ((owner: Player, passive: Types.SoulPassive, ctx: Types.Context) -> number)?,
 	-- Kaçınma ihtimali; base statlardan gelen (tavanlı) değerdir. OnDodge: kaçınma tetiklendi.
 	DodgeChance: ((owner: Player, passive: Types.SoulPassive, ctx: Types.Context, base: number) -> number)?,
 	OnDodge: ((owner: Player, passive: Types.SoulPassive, ctx: Types.Context) -> ())?,
@@ -78,6 +80,15 @@ export type SoulDefinition = {
 	) -> boolean)?,
 	-- Öldürecek darbede: sayı dönerse oyuncu 1 canla kalır ve o kadar sn hasar almaz; nil: ölür.
 	SurvivesLethal: ((owner: Player, passive: Types.SoulPassive, ctx: Types.Context) -> number?)?,
+	-- Oyuncunun vuruşu bir moba işledi (silah ya da yetenek; süreli hasar sayılmaz). Mob hâlâ yaşıyor. Başka moblara
+	-- burada hasar vermeyin: duruma yazıp Tick'te verin.
+	OnHit: ((
+		owner: Player,
+		passive: Types.SoulPassive,
+		ctx: Types.Context,
+		mob: Types.Mob,
+		source: Types.DamageSource
+	) -> ())?,
 	-- Hasar alındı; attacker: vuran mob (belli değilse ya da öldüyse nil).
 	OnHurt: ((owner: Player, passive: Types.SoulPassive, ctx: Types.Context, attacker: Types.Mob?) -> ())?,
 	-- Oyuncu bir mobu öldürdü. Başka moblara burada hasar vermeyin (iç içe ölüm): duruma yazıp Tick'te verin.

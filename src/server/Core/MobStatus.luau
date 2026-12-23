@@ -20,10 +20,11 @@ type Burn = {
 local MobStatus = {}
 MobStatus.__index = MobStatus
 
-export type MobStatus = typeof(setmetatable({} :: { Burns: { Burn } }, MobStatus))
+-- Ticking: şu an süreli hasar vuruluyor (vuruş kancaları bu hasarda çalışmaz).
+export type MobStatus = typeof(setmetatable({} :: { Burns: { Burn }, Ticking: boolean }, MobStatus))
 
 function MobStatus.new(): MobStatus
-	return setmetatable({ Burns = {} }, MobStatus)
+	return setmetatable({ Burns = {}, Ticking = false }, MobStatus)
 end
 
 function MobStatus.Freeze(mob: Types.Mob, duration: number, now: number)
@@ -87,13 +88,16 @@ function MobStatus.Step(self: MobStatus, ctx: Types.Context)
 			if spec.EffectId then
 				ctx.SpawnEffect({ EffectId = spec.EffectId, Position = mob.Position, Radius = EFFECT_RADIUS })
 			end
+			self.Ticking = true
 			ctx.DealDamage(mob, spec.DamagePerSecond * TICK, spec.Source)
+			self.Ticking = false
 			same = mob.Alive and mob.Uid == burn.Uid
 		end
 		if not same or burn.NextTick > burn.Until + 1e-3 then
 			burns[i] = burns[#burns]
 			burns[#burns] = nil
-			if same then
+			-- Durum bu arada temizlenmiş olabilir (oyuncunun yanına geçen mob).
+			if same and mob.State.Burns then
 				mob.State.Burns[spec.Kind] = nil
 			end
 		end

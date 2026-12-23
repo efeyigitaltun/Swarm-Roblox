@@ -129,6 +129,22 @@ function EnemyProjectiles.Step(
 	end
 end
 
+-- Alandaki mermileri yok eder (oyuncunun kestiği mermiler).
+function EnemyProjectiles.CutInRadius(self: EnemyProjectiles, position: Vector3, radius: number, finish: EndFn)
+	local active = self.Active
+	for i = #active, 1, -1 do
+		local s = active[i]
+		local dx, dz = s.X - position.X, s.Z - position.Z
+		local reach = radius + s.HitRadius
+		if dx * dx + dz * dz <= reach * reach then
+			finish(s.Id)
+			active[i] = active[#active]
+			active[#active] = nil
+			table.insert(self.Free, s)
+		end
+	end
+end
+
 function EnemyProjectiles.Clear(self: EnemyProjectiles)
 	for _, s in self.Active do
 		table.insert(self.Free, s)

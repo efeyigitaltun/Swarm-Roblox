@@ -1,0 +1,63 @@
+--!strict
+-- Pirate Hunter. Pasif: kritikleri güçlü. Q: keserek atılır. Ulti: önünde açılan kılıç hortumu düşmanları içine çeker (boss çekilmez).
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerScriptService = game:GetService("ServerScriptService")
+
+local Config = require(ReplicatedStorage.Shared.Config)
+local Types = require(ReplicatedStorage.Shared.Types)
+local Behaviors = require(ServerScriptService.Server.Core.Behaviors)
+local DashStrike = require(ServerScriptService.Server.Core.DashStrike)
+local SoulZones = require(ServerScriptService.Server.Core.SoulZones)
+local Targeting = require(ServerScriptService.Server.Core.Targeting)
+
+local PULL_STOP = 2 -- stud; merkeze bu kadar yaklaşan düşman daha çekilmez
+local ultimate = Config.Souls["soul_pirate_hunter"].Ultimate :: Types.SoulAbility
+
+local hits: { Types.Mob } = {}
+
+return Behaviors.soul({
+	Id = "soul_pirate_hunter",
+	CritDealt = function(_owner, passive, _ctx)
+		return 1 + passive.CritBonus
+	end,
+	Tick = function(owner, _passive, ctx, dt)
+		local state = ctx.GetSoulState(owner)
+		local center: Vector3? = state.Tornado
+		if center and ctx.Now() < state.TornadoUntil then
+			for i = 1, Targeting.InCircle(ctx, center, ultimate.Radius or 0, hits) do
+				local mob = hits[i]
+				local toward = Vector3.new(center.X - mob.Position.X, 0, center.Z - mob.Position.Z)
+				local left = toward.Magnitude - PULL_STOP
+				if left > 0 then
+					ctx.PushMob(mob, toward.Unit * math.min((ultimate.Pull or 0) * dt, left))
+				end
+			end
+		end
+		SoulZones.Step(state, ctx)
+	end,
+	Skill = function(owner, ability, _tier, ctx, source)
+		return DashStrike(owner, ability, ctx, source, "TripleSlash") ~= nil
+	end,
+	Ultimate = function(owner, ability, _tier, ctx, _source)
+		local origin = ctx.GetPlayerPosition(owner)
+		if origin == nil then
+			return false
+		end
+		local facing = ctx.GetPlayerFacing(owner) or Vector3.zAxis
+		local center = origin + facing * (ability.Range or 0)
+		local state = ctx.GetSoulState(owner)
+		local now = ctx.Now()
+		state.Tornado = center
+		state.TornadoUntil = now + (ability.Duration or 0)
+		SoulZones.Add(state, {
+			From = center,
+			To = center,
+			Radius = ability.Radius or 0,
+			DamagePerSecond = ability.DamagePerSecond or 0,
+			Until = state.TornadoUntil,
+			EffectId = "SwordTornado",
+			Rings = 1,
+		}, now)
+		return true
+	end,
+})
