@@ -1,6 +1,7 @@
 --!strict
 -- Envanter ekranının parçalarını kurar (Figma "Envanter v8"). Mantık EquipmentController'da, yardımcılar Util/DesignKit.
---   EquipmentFrame (tam ekran): solda item listesi, ortada karakter (Util/SoulStage) ve 6 yuva, altında toplam bonus,
+--   EquipmentFrame (tam ekran): solda item listesi, ortada karakter (Util/SoulStage), 6 ekipman yuvası ve
+--   silah yuvası, altında toplam bonus,
 --   sağda seçili item. ChestFrame: Sandık Açma bölgesinin küçük penceresi.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -15,6 +16,10 @@ local YELLOW, LILAC = DesignKit.YELLOW, DesignKit.LILAC
 local GREEN = Color3.fromRGB(141, 245, 130)
 local ink = SETTINGS.RarityInk
 
+-- Listedeki süzgeçler, soldan sağa 4 + 4.
+local WEAPON = "Weapon"
+local FILTERS = { "All", WEAPON, table.unpack(Config.Equipment.Slots) }
+
 -- Yuvaların yeri: PC ve telefon (sol üst köşe, tasarım pikseli). Karakterin iki yanında yay çizer.
 local SLOT_PLACES: { [string]: { any } } = {
 	Head = { at(594, 170, 1), at(260, 30, 0.493) },
@@ -23,6 +28,8 @@ local SLOT_PLACES: { [string]: { any } } = {
 	Amulet = { at(1268, 170, 1), at(554, 30, 0.493) },
 	Ring = { at(1302, 355, 1), at(568, 113, 0.493) },
 	Feet = { at(1268, 540, 1), at(554, 196, 0.493) },
+	-- Karakterin önünde, kaidenin üstünde: iki yan simetrik kalır.
+	Weapon = { at(942, 672, 0.85), at(412, 220, 0.42) },
 }
 
 export type Card = {
@@ -43,17 +50,19 @@ export type View = {
 	SoulLabel: TextLabel,
 	TicketsLabel: TextLabel,
 	GoldLabel: TextLabel,
-	Filters: { [string]: Filter }, -- "All" ve yuvalar
+	Filters: { [string]: Filter }, -- "All", "Weapon" ve yuvalar
 	FilterAllLabel: TextLabel,
 	List: ScrollingFrame,
 	CountLabel: TextLabel,
-	Slots: { [string]: Card },
+	Slots: { [string]: Card }, -- yuvalar ve "Weapon"
 	DetailContent: Frame,
 	Hero: ImageLabel,
 	HeroIcon: ImageLabel,
 	Name: TextLabel,
 	Level: TextLabel,
+	LevelBar: Frame,
 	LevelCells: { Frame },
+	Description: TextLabel, -- silahın açıklaması (ekipmanda gizli)
 	NextLevel: TextLabel,
 	StatRows: { StatRow },
 	Empty: TextLabel,
@@ -78,6 +87,7 @@ export type View = {
 
 local EquipmentView = {}
 EquipmentView.GREEN = GREEN
+EquipmentView.WEAPON = WEAPON
 
 local kit = DesignKit.new()
 local group, text = kit.group, kit.text
@@ -164,14 +174,14 @@ function EquipmentView.layout(screen: ScreenGui, view: View): DesignKit.Layout?
 		else
 			grid.CellSize = UDim2.fromOffset(100, 111)
 			grid.CellPadding = UDim2.fromOffset(11, 11)
-			view.List.Position, view.List.Size = UDim2.fromOffset(22, 88), UDim2.fromOffset(462, 650)
+			view.List.Position, view.List.Size = UDim2.fromOffset(22, 128), UDim2.fromOffset(462, 610)
 		end
-		-- Süzgeçler PC'de tek sıra; telefonda parmağa göre büyük, iki sıra (4 + 3).
-		for id, filter in view.Filters do
-			local index = if id == "All" then 0 else table.find(Config.Equipment.Slots, id) or 0
-			local w, h = if result.IsPhone then 110 else 62, if result.IsPhone then 62 else 46
-			local column, line = if result.IsPhone then index % 4 else index, if result.IsPhone then index // 4 else 0
-			filter.Frame.Position = UDim2.fromOffset(24 + column * (w + 3), 30 + line * 65)
+		-- Süzgeçler iki sıra (4 + 4); telefonda parmağa göre daha yüksek.
+		for index, id in FILTERS do
+			local filter = view.Filters[id]
+			local w, h = 110, if result.IsPhone then 62 else 44
+			local column, line = (index - 1) % 4, (index - 1) // 4
+			filter.Frame.Position = UDim2.fromOffset(24 + column * (w + 3), 30 + line * (h + 3))
 			filter.Frame.Size = UDim2.fromOffset(w, h)
 			filter.Image.Size = UDim2.fromOffset(w, h)
 			local label = filter.Frame:FindFirstChild("TitleLabel")
@@ -219,13 +229,16 @@ local function buildList(root: Instance, view: any)
 	image(holder, "ui_inv_list_panel", 0, 0, 500, 800)
 	view.Filters = {}
 	local function filter(id: string, index: number): Frame
-		local item = frame(holder, `Filter_{id}`, 24 + index * 65, 30, 62, 46)
+		local item = frame(holder, `Filter_{id}`, 24 + index * 65, 30, 62, 46) -- asıl yeri: EquipmentView.layout
 		view.Filters[id] =
 			{ Frame = item, Image = image(item, "ui_inv_filter_off", 0, 0, 62, 46), Button = hit(item, "Button") }
 		return item
 	end
 	view.FilterAllLabel = text(filter("All", 0), "TitleLabel", 31, 21, 16, { Width = 56, Color = LILAC, Phone = 28 })
-	for index, slot in Config.Equipment.Slots do
+	for index, slot in FILTERS do
+		if slot == "All" then
+			continue
+		end
 		local item = filter(slot, index)
 		-- Yuva görseli yüklenene kadar düğmede yuvanın adı yazar.
 		local key = `ui_inv_i_{string.lower(slot)}`
@@ -240,8 +253,8 @@ local function buildList(root: Instance, view: any)
 	end
 	view.List = make("ScrollingFrame", {
 		Name = "ListFrame",
-		Position = UDim2.fromOffset(22, 88),
-		Size = UDim2.fromOffset(462, 650),
+		Position = UDim2.fromOffset(22, 128),
+		Size = UDim2.fromOffset(462, 610),
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		ScrollBarThickness = 7,
@@ -262,8 +275,7 @@ end
 
 local function buildSlots(root: Instance, view: any)
 	view.Slots = {}
-	for _, slot in Config.Equipment.Slots do
-		local place = SLOT_PLACES[slot]
+	for slot, place in SLOT_PLACES do
 		local holder = group(root, `Slot_{slot}`, "Center", 138, 152, place[1], place[2])
 		local card = newCard("Card", holder, 18)
 		card.Button.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -311,6 +323,7 @@ local function buildDetail(root: Instance, view: any)
 		BackgroundColor3 = Color3.fromRGB(18, 10, 44),
 	}, content) :: Frame
 	make("UICorner", { CornerRadius = UDim.new(0, 8) }, bar)
+	view.LevelBar = bar
 	view.LevelCells = {}
 	local count = Config.Equipment.MaxLevel
 	local step = (372 - 6) / count
@@ -353,6 +366,9 @@ local function buildDetail(root: Instance, view: any)
 			}),
 		})
 	end
+	view.Description = text(content, "DescriptionLabel", 210, 380, 160, { Width = 350, Plain = true })
+	view.Description.TextWrapped = true
+	make("UITextSizeConstraint", { MaxTextSize = 24 }, view.Description)
 	image(content, "ui_inv_divider", 60, 490, 300, 16)
 	local function action(name: string, y: number, card: string, iconKey: string, dark: Color3): TextButton
 		local object = kit.button(content, name, card, 24, y, 372, 60, 8)

@@ -40,4 +40,5 @@ return {
 	["Slot.Feet"] = "Ayaklar",
 	["Slot.Ring"] = "Yüzük",
 	["Slot.Amulet"] = "Kolye",
+	["Slot.Weapon"] = "Silah",
 } :: { [string]: string }

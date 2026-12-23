@@ -214,7 +214,7 @@ Düğümün `State` niteliği `Owned` / `Available` / `Teaser` (`?`) / `Hidden` 
 
 ### Lobi yer tutucuları (telefon)
 
-Sağ menü (`Util/LobbyMenu`, Figma "Lobi v7"): dört büyük düğme (Soul, Envanter, Pasif Ağaç, Mağaza) ve üstte iki küçük düğme (Günlük, Başarımlar; alınacak ödül varsa kırmızı ünlem). Telefonda (ekran yüksekliği 500 ve altı) büyükler 2x2 dizilir. `SoulGui` ve `WeaponGui` düğmeleri menüde yoktur (gizli): Soul'lar envanterin sekmesinden, silah seçimi rehberden açılır. Altın çubuğu (`GoldGui`) PC'de sol altta, telefonda üstte; run'da sağda. Lobide oyuncu listesi kapalıdır (menünün yeri). Ortadaki yer tutucu paneller ekrana sığacak en büyük ölçekte çizilir (`UiBuild.fitPanel`) ve açıkken diğer düğmelerin üstüne çıkar. Tam ekranlar (`Util/FullScreen`: Soul, Envanter) açıkken diğer ekranlar gizlenir.
+Sağ menü (`Util/LobbyMenu`, Figma "Lobi v7"): dört büyük düğme (Soul, Envanter, Pasif Ağaç, Mağaza) ve üstte iki küçük düğme (Günlük, Başarımlar; alınacak ödül varsa kırmızı ünlem). Telefonda (ekran yüksekliği 500 ve altı) büyükler 2x2 dizilir. `SoulGui` düğmesi menüde yoktur (gizli): Soul'lar envanterin sekmesinden açılır. Silah da envanterde kuşanılır (silah yuvası ve "Silah" süzgeci); ayrı silah ekranı yoktur. Altın çubuğu (`GoldGui`) PC'de sol altta, telefonda üstte; run'da sağda. Lobide oyuncu listesi kapalıdır (menünün yeri). Ortadaki yer tutucu paneller ekrana sığacak en büyük ölçekte çizilir (`UiBuild.fitPanel`) ve açıkken diğer düğmelerin üstüne çıkar. Tam ekranlar (`Util/FullScreen`: Soul, Envanter) açıkken diğer ekranlar gizlenir.
 
 ### PartyGui (sadece lobide açık)
 
@@ -241,20 +241,6 @@ Sağ menü (`Util/LobbyMenu`, Figma "Lobi v7"): dört büyük düğme (Soul, Env
 - `PlayerListFrame` içinde `EntryButton` (TextButton) varsa, her oyuncu için o kopyalanır; yoksa düz düğme çizilir.
 - Düğmelerin eklenmesini istediğiniz yer `EntriesFrame` adlı bir çerçeveyse kod oraya ekler (ör. `ScrollingFrame` içinde `UIListLayout` ile).
 
-### WeaponGui (sadece lobide açık)
-
-Run'a girilen başlangıç silahını seçme. Controller: `OnboardingController`.
-
-| Parça | Sınıf | Ne yapar |
-| --- | --- | --- |
-| `OpenButton` | GuiButton | paneli aç/kapat |
-| `WeaponFrame` | GuiObject | panel |
-| `WeaponFrame/TitleLabel` | TextLabel | başlık |
-| `WeaponFrame/ListFrame` | GuiObject | her silah için bir düğme eklenir (`UIListLayout` önerilir) |
-| `WeaponFrame/CloseButton` | GuiButton | kapat |
-
-İsteğe bağlı: `ListFrame` içinde `WeaponTemplate` (GuiButton, içinde isteğe bağlı `NameLabel`) varsa her silah için kopyalanır. Kuşanılan silahın düğmesi vurgulanır.
-
 ### TutorialGui (sadece lobide, rehber bitene kadar)
 
 Yeni oyuncu rehberi: silah kuş, bedava roll, kısa Easy run, chest aç. Controller: `OnboardingController`.
@@ -264,7 +250,7 @@ Yeni oyuncu rehberi: silah kuş, bedava roll, kısa Easy run, chest aç. Control
 | `TutorialFrame` | GuiObject | panel |
 | `TutorialFrame/StepLabel` | TextLabel | "Getting started 2/4" |
 | `TutorialFrame/HintLabel` | TextLabel | adımın açıklaması (bedava roll sonucu da burada) |
-| `TutorialFrame/ActionButton` | GuiButton | adımın düğmesi: silah seç, bedava roll, portala git, envanteri aç |
+| `TutorialFrame/ActionButton` | GuiButton | adımın düğmesi: silah seç (Envanter'i silahlarla açar), bedava roll, portala git, envanteri aç |
 | `TutorialFrame/SkipButton` | GuiButton | rehberi geç |
 
 ### DailyGui (sadece lobide açık)

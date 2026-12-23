@@ -21,7 +21,6 @@ local LOBBY_GUIS = {
 	ShopGui = true,
 	DailyGui = true,
 	TreeGui = true,
-	WeaponGui = true,
 	RoomGui = true,
 }
 local HIDDEN_CORE = { Enum.CoreGuiType.PlayerList, Enum.CoreGuiType.Chat }
