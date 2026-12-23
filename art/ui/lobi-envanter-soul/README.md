@@ -19,7 +19,7 @@ Ortadaki karakter yer tutucudur; oyunda oyuncunun kendi Roblox karakteri olacak.
 
 Yazısız, şeffaf PNG'ler. `envanter/`, `soul/` ve `soul-efekt/` boyutları tasarımdaki (1920x1080) ölçünün 2 katıdır.
 
-- `lobi/`: lobi menüsü ve parti paneli
+- `lobi/`: lobi menüsü (v7) ve parti paneli
 - `envanter/`: envanter panelleri, kartlar, butonlar, ikonlar
 - `soul/`: oran satırları, yuvalar, zincir, shard'lar, sekmeler, butonlar
 - `soul-efekt/`: çağırma çemberi, parlama, ışın, kıvılcım
