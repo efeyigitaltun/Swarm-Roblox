@@ -25,6 +25,7 @@ local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local Text = require(ReplicatedStorage.Shared.Localization.Text)
 local Types = require(ReplicatedStorage.Shared.Types)
 local SoulHud = require(script.Parent.Parent.Util.SoulHud)
+local SoulInfo = require(script.Parent.Parent.Util.SoulInfo)
 local UiBuild = require(script.Parent.Parent.Util.UiBuild)
 
 local make, label, button = UiBuild.make, UiBuild.label, UiBuild.button
@@ -421,6 +422,13 @@ local function buildList()
 				requestSoul(id, 1)
 			end
 		end)
+		SoulInfo.BindRow(entry, function()
+			return id
+		end, {
+			AnchorPoint = Vector2.new(1, 0),
+			Position = UDim2.new(1, -3, 0, 3),
+			Size = UDim2.fromOffset(36, 36),
+		})
 		soulButtons[id] = entry
 	end
 end

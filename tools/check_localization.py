@@ -58,6 +58,21 @@ def main():
                         if key not in source:
                             print(f"{path}: tanımsız anahtar {key}")
                             problems += 1
+    # Her Soul'un pasifi ve varsa Q / ultisi için açıklama metni (Util/SoulInfo) var mı.
+    souls = os.path.join(ROOT, "shared", "Config", "Souls")
+    for name in sorted(os.listdir(souls)):
+        if name.startswith("_") or not name.endswith(".luau"):
+            continue
+        with open(os.path.join(souls, name), encoding="utf-8") as f:
+            text = f.read()
+        prefix = re.search(r'DescriptionKey = "([^"]+)"', text)
+        if not prefix:
+            continue
+        for part in ("Passive", "Skill", "Ultimate"):
+            needed = part == "Passive" or re.search(rf"^\t{part} = \{{", text, re.M)
+            if needed and f"{prefix.group(1)}.{part}" not in source:
+                print(f"{name}: açıklama metni eksik: {prefix.group(1)}.{part}")
+                problems += 1
     if problems:
         print(f"{problems} lokalizasyon sorunu")
         return 1

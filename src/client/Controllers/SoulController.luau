@@ -4,13 +4,15 @@
 -- Sözleşme (docs/UI-sozlesmesi.md):
 --   SoulGui > OpenButton, SoulFrame > TitleLabel, SlotsLabel, ShardsLabel, ListFrame, CloseButton
 --   İsteğe bağlı: SoulFrame/ListFrame/EntryTemplate (NameLabel, TierLabel, EquipButton,
---   UnslotButton, UpgradeButton, IconImage); yoksa yer tutucu satır çizilir.
+--   UnslotButton, UpgradeButton, IconImage, InfoButton); yoksa yer tutucu satır çizilir.
+-- Satırın üzerine gelince ya da "i"ye basınca yetenek açıklamaları açılır (Util/SoulInfo).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Gacha = require(ReplicatedStorage.Shared.Progression.Gacha)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local Text = require(ReplicatedStorage.Shared.Localization.Text)
+local SoulInfo = require(script.Parent.Parent.Util.SoulInfo)
 local UiBuild = require(script.Parent.Parent.Util.UiBuild)
 
 local make, label, button = UiBuild.make, UiBuild.label, UiBuild.button
@@ -103,7 +105,7 @@ local function placeholderEntry(): GuiObject
 	make("UICorner", { CornerRadius = UDim.new(0, 8) }, row)
 	label("NameLabel", row, {
 		Position = UDim2.fromOffset(10, 4),
-		Size = UDim2.new(0.45, 0, 0, 28),
+		Size = UDim2.new(0.45, -34, 0, 28),
 		TextXAlignment = Enum.TextXAlignment.Left,
 	})
 	label("TierLabel", row, {
@@ -156,6 +158,13 @@ local function newEntry(): GuiObject
 			Remotes.SoulRequest:FireServer("Upgrade", soulId)
 		end
 	end)
+	SoulInfo.BindRow(entry, function()
+		return entry:GetAttribute("SoulId") :: string?
+	end, {
+		AnchorPoint = Vector2.new(1, 0),
+		Position = UDim2.new(0.45, 6, 0, 4),
+		Size = UDim2.fromOffset(28, 28),
+	})
 	entry.Parent = list
 	return entry
 end

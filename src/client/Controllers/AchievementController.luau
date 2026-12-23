@@ -12,6 +12,7 @@ local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local Text = require(ReplicatedStorage.Shared.Localization.Text)
 local Types = require(ReplicatedStorage.Shared.Types)
 local Sfx = require(script.Parent.Parent.Util.Sfx)
+local SoulInfo = require(script.Parent.Parent.Util.SoulInfo)
 local UiBuild = require(script.Parent.Parent.Util.UiBuild)
 
 local make, label, button = UiBuild.make, UiBuild.label, UiBuild.button
@@ -38,7 +39,15 @@ type State = {
 	Owned: { [string]: number },
 	Seen: { string },
 }
-type Row = { Frame: GuiObject, Name: TextLabel, Progress: TextLabel, Claim: GuiButton, Id: string? }
+type Row = {
+	Frame: GuiObject,
+	Name: TextLabel,
+	Progress: TextLabel,
+	Claim: GuiButton,
+	Info: GuiButton,
+	Id: string?,
+	SoulId: string?,
+}
 
 local AchievementController = {}
 
@@ -165,12 +174,23 @@ local function getRow(index: number): Row
 	rowFrame.Visible = true
 	rowFrame.LayoutOrder = index
 	rowFrame.Parent = listFrame
-	local created: Row = {
+	local created: Row
+	-- Soul dex satırında yetenek açıklamaları; başarımlarda ve görülmemiş Soul'da gizli.
+	local info = SoulInfo.BindRow(rowFrame, function()
+		return created.SoulId
+	end, {
+		AnchorPoint = Vector2.new(1, 0.5),
+		Position = UDim2.new(1, -10, 0.5, 0),
+		Size = UDim2.fromOffset(34, 34),
+	})
+	created = {
 		Frame = rowFrame,
 		Name = UiBuild.get(rowFrame, "NameLabel"),
 		Progress = UiBuild.get(rowFrame, "ProgressLabel"),
 		Claim = UiBuild.get(rowFrame, "ClaimButton"),
+		Info = info,
 		Id = nil,
+		SoulId = nil,
 	}
 	created.Claim.Activated:Connect(function()
 		if created.Id then
@@ -210,6 +230,8 @@ local function renderAchievements(current: State): (number, boolean)
 		local claimed = table.find(current.Claimed, achievement.Id) ~= nil
 		local done = progress >= achievement.Target
 		row.Id = achievement.Id
+		row.SoulId = nil
+		row.Info.Visible = false
 		row.Frame.Visible = true
 		row.Name.Text = Text.Get(achievement.NameKey)
 		UiBuild.setIcon(row.Frame, nil)
@@ -244,6 +266,8 @@ local function renderDex(current: State): number
 		row.Claim.Visible = false
 		local tier = current.Owned[soul.Id]
 		local seen = table.find(current.Seen, soul.Id) ~= nil
+		row.SoulId = if tier or seen then soul.Id else nil
+		row.Info.Visible = row.SoulId ~= nil
 		local rarity = Text.Get(`Rarity.{soul.Rarity}`)
 		if tier then
 			ownedCount += 1
