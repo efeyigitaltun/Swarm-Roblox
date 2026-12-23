@@ -12,6 +12,7 @@ local UserInputService = game:GetService("UserInputService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
+local SoulInfo = require(script.Parent.SoulInfo)
 local UiBuild = require(script.Parent.UiBuild)
 
 type Slot = "Skill" | "Ultimate"
@@ -50,7 +51,14 @@ function SoulHud.BindButton(button: GuiObject, slot: Slot, skillButton: Instance
 		Text = "",
 		ZIndex = 10,
 	}, button) :: TextButton
+	-- Üzerine gelince (telefonda basılı tutunca) yetenek açıklamaları.
+	local readingInfo = SoulInfo.BindAbility(hit, function()
+		return player:GetAttribute("SoulAbility") :: string?
+	end)
 	hit.Activated:Connect(function()
+		if readingInfo() then
+			return
+		end
 		Remotes.SoulCast:FireServer(slot)
 	end)
 

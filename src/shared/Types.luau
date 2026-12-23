@@ -341,7 +341,7 @@ export type SoulPassive = { [string]: number }
 export type SoulConfig = {
 	Id: string, -- "soul_crow_ninja"
 	DisplayNameKey: string,
-	DescriptionKey: string,
+	DescriptionKey: string, -- ön ek: metinler <DescriptionKey>.Passive, varsa .Skill ve .Ultimate (Util/SoulInfo)
 	ModelName: string,
 	IconAssetId: string,
 	Rarity: Rarity,

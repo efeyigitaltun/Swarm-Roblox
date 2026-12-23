@@ -25,7 +25,7 @@ Soul özgün bir karakter olmalı. Var olan bir anime karakterinin adı, saç/k�
 2. **Pasif, Q ve ulti**: sürekli stat veren pasif sadece `Tiers` ile verilir. Diğerleri için Config'te `Passive = { ... }` (sayılar), `Skill` (Q; Rare ve üstü) ve `Ultimate` (R; Epic ve üstü) ver, `src/server/Souls/_Template.luau`'yu `src/server/Souls/<id>.luau` olarak kopyala: `Behaviors.soul({ Id, <pasif kancaları>, Skill, Ultimate })`. Pasif kancaları (`Passive`, `Tick`, `DamageDealt`, `BlocksHit`, `OnHurt`, `OnKill` ...) `src/server/Core/Behaviors.luau`'da açıklanır. Tam örnek: `soul_crow_ninja`. Davranış sunucuda çalışır, sayıları Config'ten okur, hasarı `ctx.DealDamage` ile verir, oyuncu başına durumu `ctx.GetSoulState(owner)`'a yazar, Instance yaratmaz. Aynı modül antrenman alanında da çalışır.
 3. **Gacha tablosu**: Soul'u nadirliğinin havuzuna ekle (GachaService'in nadirlik tablosu Config'te). Olasılık yüzdeleri toplamı %100 kalmalı; oranları değiştirmen gerekiyorsa kullanıcıya sor, çünkü bunlar oyuncuya gösterilen yasal olasılıklar.
 4. **Profil**: Soul'lar profilde ID ile tutulur (`Souls[id] = { Tier }`). Yeni alan gerekmiyorsa şemaya dokunma. Gerekiyorsa `veri-semasi` skill'ini izle.
-5. **Lokalizasyon**: `DisplayNameKey` = `Soul.<PascalAd>.Name`.
+5. **Lokalizasyon**: `DisplayNameKey` = `Soul.<PascalAd>.Name`, `DescriptionKey` = `Soul.<PascalAd>.Desc`. Açıklama metinleri `Soul.<PascalAd>.Desc.Passive` ve (varsa) `.Desc.Skill`, `.Desc.Ultimate` anahtarlarıyla iki dilde eklenir; oyuncu bunları Soul kartında okur. Bekleme süresini metne yazma, kart onu Config'ten gösterir. Sayılar Config ile aynı olmalı.
 6. **Kontrol**: `stylua src`, `selene src`, `rojo build -o Swarm.rbxl` temiz.
 
 ## Bitirirken

@@ -124,8 +124,21 @@ Sahip olunan Soul'lar, Tier, parçalar; kuşanma, slottan çıkarma ve güçlend
 | `UnslotButton` | GuiButton | slottaysa görünür |
 | `UpgradeButton` | GuiButton | "Güçlendir (15 parça)" / "En üst Tier" |
 | `IconImage` (isteğe bağlı) | ImageLabel | Soul ikonu (`Config/Souls` `IconAssetId`); ikon yüklenmemişse gizli |
+| `InfoButton` (isteğe bağlı) | GuiButton | açıklama kartını açar (`SoulInfoGui`); yoksa kod küçük bir "i" düğmesi koyar |
 
 Satırın `SoulId` niteliği ve Soul'un nadirliği tasarımda renk için kullanılabilir.
+
+### SoulInfoGui (Soul açıklama kartı)
+
+Soul'un pasifini, Q'sunu ve ultisini anlatan kart. Kod: `Util/SoulInfo`. Tek kart vardır; Ruhlar ekranı, Soul dex, antrenman alanının Soul listesi ve Q / ulti düğmeleri onu kullanır. PC'de fareyle üzerine gelince, telefonda "i" düğmesine dokununca ya da Q / ulti düğmesine basılı tutunca açılır. Kod kartı ilgili satırın yanına yerleştirir.
+
+| Parça | Sınıf | Ne yapar |
+| --- | --- | --- |
+| `InfoFrame` | GuiObject | kart; yüksekliği metne göre büyümeli (`AutomaticSize = Y` ve `UIListLayout`), konumunu kod yazar |
+| `InfoFrame/NameLabel`, `RarityLabel` | TextLabel | Soul adı ve nadirliği (nadirlik rengini kod yazar; varsa `RarityStroke` UIStroke da) |
+| `InfoFrame/PassiveTitleLabel`, `PassiveTextLabel` | TextLabel | "Pasif" ve açıklaması |
+| `InfoFrame/SkillTitleLabel`, `SkillTextLabel` | TextLabel | "Q · 14 sn" ve açıklaması; Q yoksa gizli |
+| `InfoFrame/UltimateTitleLabel`, `UltimateTextLabel` | TextLabel | "R · Ulti · 60 sn" ve açıklaması; ulti yoksa gizli |
 
 ### EquipmentGui (sadece lobide açık)
 

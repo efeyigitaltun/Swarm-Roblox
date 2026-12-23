@@ -115,77 +115,110 @@ Slot.Feet,Feet,,,Ayaklar
 Slot.Hands,Hands,,,Eller
 Slot.Head,Head,,,Kafa
 Slot.Ring,Ring,,,Yüzük
-Soul.BlackSwordsman.Desc,"Passive: the lower your health, the faster you attack, up to 30%. 2% of the damage you deal heals you. Q: cleave a half circle in front of you for 180 damage and push enemies back. Ultimate: for 10 seconds, deal 60% more damage and your health cannot drop below 1. Afterwards you lose 20% of your maximum health.",,,"Pasif: canın azaldıkça saldırı hızın artar, en fazla %30. Verdiğin hasarın %2'si can olur. Q: önündeki yarım daireyi biçer, 180 hasar verir ve düşmanları itersin. Ulti: 10 saniye %60 fazla hasar verirsin ve canın 1'in altına inmez. Bitince en yüksek canının %20'sini kaybedersin."
+Soul.BlackSwordsman.Desc.Passive,"The lower your health, the faster you attack, up to 30%. 2% of your damage heals you.",,,"Canı azaldıkça saldırı hızı artar, en fazla %30. Hasarının %2'si can olur."
+Soul.BlackSwordsman.Desc.Skill,180 damage and knockback in a 25 stud half circle in front of you.,,,Önündeki 25 stud yarım daireye 180 hasar ve itme.
+Soul.BlackSwordsman.Desc.Ultimate,"For 10 s, deal 60% more damage and cannot die. Lose 20% of your health when it ends.",,,"10 sn %60 fazla hasar ve ölmez, bitince canının %20'si gider."
 Soul.BlackSwordsman.Name,The Black Swordsman,,,Kara Kılıç Ustası
-Soul.BlastGod.Desc,"Passive: after every 40 studs you walk, your next hit explodes for 20 damage. Q: leap into the air and crash down, dealing 70 damage within 20 studs and pushing enemies back.",,,"Pasif: her 40 stud yürüyüşte sıradaki vuruşun patlar ve 20 hasar verir. Q: havaya fırlayıp yere çakılır, 20 stud içinde 70 hasar verir ve düşmanları itersin."
+Soul.BlastGod.Desc.Passive,"After walking 40 studs, your next hit explodes in a 6 stud area for 20 damage.",,,"40 stud yürüyünce sıradaki vuruşu 6 stud alanda patlar, 20 hasar."
+Soul.BlastGod.Desc.Skill,Leap and crash down: 70 damage and knockback in a 20 stud area.,,,"Sıçrayıp iner, 20 stud alana 70 hasar ve itme."
 Soul.BlastGod.Name,Blast God,,,Patlama Tanrısı
-Soul.BloodFiend.Desc,"Passive: every 35 kills, a blood hammer strikes a 10 stud area for 30 damage and restores 3 health.",,,"Pasif: her 35 öldürmede kandan bir çekiç iner, 10 stud alanda 30 hasar verir ve sana 3 can kazandırır."
+Soul.BloodFiend.Desc.Passive,"Every 35 kills, a blood hammer deals 30 damage in a 10 stud area and restores 3 health.",,,"35 öldürmede bir kan çekici, 10 stud alana 30 hasar ve 3 can."
 Soul.BloodFiend.Name,Blood Fiend,,,Kan İblisi
-Soul.BronzeMagicKnight.Desc,Passive: a bronze sphere fully blocks the next hit. It re-forms after 30 seconds.,,,Pasif: bronz bir küre gelen ilk darbeyi tamamen engeller. 30 saniye sonra yeniden oluşur.
+Soul.BronzeMagicKnight.Desc.Passive,A sphere that forms every 30 s blocks the next hit.,,,30 sn'de bir oluşan küre ilk darbeyi engeller.
 Soul.BronzeMagicKnight.Name,Bronze Magic Knight,,,Bronz Büyü Şövalyesi
-Soul.CClassHero.Desc,"Passive: once per run, a hit that would defeat you leaves you at 1 health and you take no damage for 2 seconds.",,,"Pasif: run başına bir kez, seni düşürecek darbede 1 canla ayakta kalır ve 2 saniye hasar almazsın."
+Soul.CClassHero.Desc.Passive,"Once per run, survive a killing blow with 1 health and take no damage for 2 s.",,,"Run'da 1 kez öldürecek darbede 1 canla kalır, 2 sn hasar almaz."
 Soul.CClassHero.Name,C-Class Hero,,,C Sınıfı Kahraman
-Soul.CrimsonArchwizard.Desc,"Passive: while your Q is ready, it grows 2% stronger every second, up to 60%. Q: chant for 2 seconds while slowed, then blow up the most crowded spot for 250 damage in a 25 stud area.",,,"Pasif: Q yeteneğin hazır beklerken her saniye %2 güçlenir, en fazla %60. Q: yavaşlayarak 2 saniye büyü okur, sonra en kalabalık noktada 25 stud alana 250 hasarlık patlama yaratırsın."
+Soul.CrimsonArchwizard.Desc.Passive,"While Q is ready, it grows 2% stronger every second, up to 60%.",,,"Q hazır beklerken saniyede %2 güçlenir, en fazla %60."
+Soul.CrimsonArchwizard.Desc.Skill,"Slow down and chant for 2 s, then deal 250 damage in a 25 stud area.",,,"2 sn yavaşlayıp büyü okur, 25 stud alana 250 hasar."
 Soul.CrimsonArchwizard.Name,Crimson Archwizard,,,Kızıl Başbüyücü
-Soul.CrowNinja.Desc,"Passive: 15% dodge chance that grows with every kill and every hit you take, up to 50%, and resets when you dodge. Q: black flames burn the most crowded spot and spread from fallen enemies. Ultimate: freezes nearby enemies for 4 seconds and makes them take more damage.",,,"Pasif: %15 kaçınma; her öldürmede ve yediğin her darbede artar, en fazla %50 olur, kaçınınca başa döner. Q: en kalabalık noktayı kara alevle yakar, ölen düşmanın alevi yanındakine sıçrar. Ulti: yakındaki düşmanları 4 saniye dondurur ve daha fazla hasar almalarını sağlar."
+Soul.CrowNinja.Desc.Passive,"15% dodge chance. Grows 0.5% per kill and 2% per hit taken, up to 50%. Returns to 15% when you dodge.",,,"%15 kaçınma. Öldürme başına %0,5, yenen darbe başına %2 artar, en fazla %50. Kaçınınca %15'e döner."
+Soul.CrowNinja.Desc.Skill,"Black flames in a 10 stud area for 6 s, 20 damage per second. Enemies that die in them spread the fire to a nearby enemy.",,,"10 stud alanda 6 sn kara alev, saniyede 20 hasar. Alevde ölen ateşi yanındakine sıçratır."
+Soul.CrowNinja.Desc.Ultimate,Freeze enemies within 35 studs for 4 s; they take 40% more damage. Bosses do not freeze but take 20% more damage.,,,"35 stud'dakiler 4 sn donar, %40 fazla hasar alır. Boss donmaz, %20 fazla hasar alır."
 Soul.CrowNinja.Name,Crow Ninja,,,Karga Ninja
-Soul.Dattebayo.Desc,"Passive: when you drop below 30% health, restore 6 health per second for 5 seconds. Recharges in 60 seconds. Q: share your power with teammates within 40 studs for 3 seconds: 6 health per second, 20% damage and 20% attack speed. Ultimate: throw a giant spinning shuriken that shreds a 22 stud area for 420 damage over 3 seconds.",,,"Pasif: canın %30'un altına inince 5 saniye boyunca saniyede 6 can yenilersin. 60 saniyede bir. Q: gücünü 40 stud içindeki takım arkadaşlarınla 3 saniye paylaşırsın: saniyede 6 can, %20 hasar ve %20 saldırı hızı. Ulti: 22 stud alanda 3 saniye dönen dev bir shuriken fırlatır, toplam 420 hasar verirsin."
+Soul.Dattebayo.Desc.Passive,"When you drop below 30% health, restore 6 health per second for 5 s (once every 60 s).",,,Canı %30'un altına inince 5 sn saniyede 6 can (60 sn'de bir).
+Soul.Dattebayo.Desc.Skill,"You and teammates within 40 studs get 6 health per second, 20% damage and 20% attack speed for 3 s.",,,"40 stud'daki takımla 3 sn saniyede 6 can, %20 hasar, %20 saldırı hızı."
+Soul.Dattebayo.Desc.Ultimate,"A shuriken spins in a 22 stud area for 3 s, 420 damage in total.",,,"22 stud alanda 3 sn dönen shuriken, toplam 420 hasar."
 Soul.Dattebayo.Name,Dattebayo,,,Dattebayo
-Soul.DemonGirl.Desc,Passive: enemies that hit you burn for 3 seconds (8 damage per second). Regenerate 0.5 health per second.,,,"Pasif: sana vuran düşman 3 saniye yanar (saniyede 8 hasar). Saniyede 0,5 can yenilersin."
+Soul.DemonGirl.Desc.Passive,Enemies that hit you burn for 3 s (8 per second). Regenerate 0.5 health per second.,,,"Ona vuran 3 sn yanar (saniyede 8), saniyede 0,5 can yeniler."
 Soul.DemonGirl.Name,Demon Girl,,,İblis Kız
-Soul.DesertBandit.Desc,"Passive: every 6 seconds, claw the nearest enemy 5 times for 8 damage each.",,,"Pasif: 6 saniyede bir en yakın düşmana 5 hızlı pençe atarsın, her biri 8 hasar verir."
+Soul.DesertBandit.Desc.Passive,"Every 6 s, claw the nearest enemy 5 times for 8 damage each.",,,"6 sn'de bir en yakın düşmana 5 pençe, her biri 8 hasar."
 Soul.DesertBandit.Name,Desert Bandit,,,Çöl Haydudu
-Soul.DevilChild.Desc,"Passive: every 6 seconds, hands hold the 3 nearest enemies in place for 1 second. Q: giant hands crush enemies within 18 studs for 50 damage and hold them for 1.5 seconds.",,,"Pasif: 6 saniyede bir yerden çıkan eller en yakın 3 düşmanı 1 saniye tutar. Q: dev eller 18 stud içindeki düşmanları ezer, 50 hasar verir ve 1,5 saniye tutar."
+Soul.DevilChild.Desc.Passive,"Every 6 s, hold the 3 nearest enemies for 1 s.",,,6 sn'de bir en yakın 3 düşmanı 1 sn tutar.
+Soul.DevilChild.Desc.Skill,50 damage within 18 studs and hold enemies for 1.5 s.,,,"18 stud içine 50 hasar, 1,5 sn tutar."
 Soul.DevilChild.Name,Devil Child,,,Şeytan Çocuk
-Soul.FangOverFang.Desc,Passive: deal 8% more damage to enemies below 30% health and gain 30% pickup range.,,,"Pasif: canı %30'un altındaki düşmanlara %8 fazla hasar verirsin, toplama menzilin %30 artar."
+Soul.FangOverFang.Desc.Passive,"8% more damage to enemies below 30% health, 30% pickup range.",,,"Canı %30'un altındaki düşmana %8 fazla hasar, %30 toplama menzili."
 Soul.FangOverFang.Name,Fang Over Fang,,,Diş Üstüne Diş
-Soul.FlamePillar.Desc,"Passive: the lower your health, the more damage you deal, up to 25%. Q: dash forward for 80 damage and leave a burning trail for 3 seconds. Ultimate: for 8 seconds, blazing flames charge in front of you for 40 damage per second.",,,"Pasif: canın azaldıkça hasarın artar, en fazla %25. Q: ileri atılıp 80 hasar verir, ardında 3 saniye yanan bir iz bırakırsın. Ulti: 8 saniye boyunca önünde ilerleyen alevler saniyede 40 hasar verir."
+Soul.FlamePillar.Desc.Passive,"The lower your health, the more damage you deal, up to 25%.",,,"Canı azaldıkça hasarı artar, en fazla %25."
+Soul.FlamePillar.Desc.Skill,Dash 25 studs for 80 damage and leave a trail that burns for 3 s (10 per second).,,,"25 stud atılır, 80 hasar, 3 sn yanan iz (saniyede 10)."
+Soul.FlamePillar.Desc.Ultimate,"For 8 s, flames cover 12x15 studs in front of you for 40 damage per second.",,,"8 sn önündeki 12x15 stud alev, saniyede 40 hasar."
 Soul.FlamePillar.Name,Flame Pillar,,,Alev Sütunu
-Soul.GoblinWarrior.Desc,Passive: 5% dodge chance and 8% move speed.,,,Pasif: %5 kaçınma ve %8 hareket hızı.
+Soul.GoblinWarrior.Desc.Passive,"5% dodge chance, 8% move speed.",,,"%5 kaçınma, %8 hız."
 Soul.GoblinWarrior.Name,Goblin Warrior,,,Goblin Savaşçı
-Soul.GoddessOfWater.Desc,"Passive: every 20 seconds, restore 8 health to you and teammates within 30 studs. You earn 10% less gold.",,,Pasif: 20 saniyede bir sana ve 30 stud içindeki takım arkadaşlarına 8 can verir. %10 daha az altın kazanırsın.
+Soul.GoddessOfWater.Desc.Passive,"Every 20 s, restore 8 health to you and teammates within 30 studs. 10% less gold.",,,"20 sn'de bir kendine ve 30 stud'daki takıma 8 can, %10 az altın."
 Soul.GoddessOfWater.Name,Goddess of Water,,,Su Tanrıçası
-Soul.GodspeedAssassin.Desc,"Passive: every 15 seconds, dodge a hit and shock the attacker for 40 damage. Q: lightning chains between 8 enemies for 55 damage each. Ultimate: for 8 seconds, gain 60% move speed and 40% attack speed, and enemies you pass take 30 damage.",,,"Pasif: 15 saniyede bir gelen darbeden kaçar ve vurana 40 elektrik hasarı verirsin. Q: şimşek 8 düşmana zincirlenir, her birine 55 hasar verir. Ulti: 8 saniye %60 hareket hızı ve %40 saldırı hızı kazanırsın, yanından geçtiğin düşmanlar 30 hasar alır."
+Soul.GodspeedAssassin.Desc.Passive,"Every 15 s, dodge a hit and deal 40 damage to the attacker.",,,"15 sn'de bir darbeden kaçar, vurana 40 hasar."
+Soul.GodspeedAssassin.Desc.Skill,Lightning chains between 8 enemies for 55 damage.,,,"8 düşmana zincirlenen şimşek, 55 hasar."
+Soul.GodspeedAssassin.Desc.Ultimate,"For 8 s: 60% move speed, 40% attack speed and 30 damage to enemies you pass.",,,"8 sn %60 hız, %40 saldırı hızı, yanından geçtiklerine 30 hasar."
 Soul.GodspeedAssassin.Name,Godspeed Assassin,,,Tanrı Hızı Suikastçısı
-Soul.GreatestPsychic.Desc,"Passive: every 12 seconds, slow enemies within 12 studs by 40% for 2 seconds.",,,Pasif: 12 saniyede bir 12 stud içindeki düşmanları 2 saniye %40 yavaşlatırsın.
+Soul.GreatestPsychic.Desc.Passive,"Every 12 s, slow enemies within 12 studs by 40% for 2 s.",,,12 sn'de bir 12 stud içindekileri 2 sn %40 yavaşlatır.
 Soul.GreatestPsychic.Name,Greatest Psychic,,,En Büyük Medyum
-Soul.HalfColdHalfHot.Desc,"Passive: your hits alternate between slowing by 20% and burning for 2 seconds (5 damage per second). Q: freeze enemies in front of you for 1.5 seconds, then burn the same area for 50 damage.",,,"Pasif: vuruşların sırayla %20 yavaşlatır ya da 2 saniye yakar (saniyede 5 hasar). Q: önündeki düşmanları 1,5 saniye dondurur, sonra aynı yeri yakıp 50 hasar verirsin."
+Soul.HalfColdHalfHot.Desc.Passive,Your hits alternate between slowing by 20% and burning for 2 s (5 per second).,,,Vuruşları sırayla %20 yavaşlatır ya da 2 sn yakar (saniyede 5).
+Soul.HalfColdHalfHot.Desc.Skill,"Freeze the 25 studs in front of you for 1.5 s, then deal 50 damage.",,,"Önündeki 25 stud'u 1,5 sn dondurur, sonra 50 hasar."
 Soul.HalfColdHalfHot.Name,Half-Cold Half-Hot,,,Yarı Soğuk Yarı Sıcak
-Soul.HonoredOne.Desc,"Passive: enemies within 8 studs are slowed by 40%, and once every 10 seconds a hit never reaches you. Q: Blue pulls enemies to one point, then Red explodes there for 140 damage and pushes them away. Ultimate: an endless void freezes enemies within 40 studs for 5 seconds and makes them take 50% more damage. Bosses stop for 1.5 seconds.",,,"Pasif: 8 stud içindeki düşmanlar %40 yavaşlar, 10 saniyede bir gelen darbe sana hiç ulaşmaz. Q: Mavi düşmanları tek noktaya çeker, Kırmızı orada patlar, 140 hasar verir ve iter. Ulti: sonsuz boşluk 40 stud içindeki düşmanları 5 saniye dondurur ve %50 fazla hasar almalarını sağlar. Bosslar 1,5 saniye durur."
+Soul.HonoredOne.Desc.Passive,"Enemies within 8 studs are slowed by 40%, and once every 10 s a hit never reaches you.",,,"8 stud'dakiler %40 yavaşlar, 10 sn'de bir gelen darbe ulaşmaz."
+Soul.HonoredOne.Desc.Skill,"Pull enemies within 25 studs to one point, then blast them for 140 damage and push them away.",,,"25 stud'dakileri bir noktaya çeker, orada 140 hasarla patlatıp iter."
+Soul.HonoredOne.Desc.Ultimate,Freeze enemies within 40 studs for 5 s; they take 50% more damage. Bosses stop for 1.5 s.,,,"40 stud'dakiler 5 sn donar, %50 fazla hasar alır. Boss 1,5 sn durur."
 Soul.HonoredOne.Name,The Honored One,,,Onurlandırılmış Kişi
-Soul.HumanitysStrongest.Desc,Passive: 15% more damage to bosses and 8% move speed. Q: fly to the strongest nearby enemy and slash it 4 times for 30 damage each. You take no damage while flying.,,,"Pasif: bosslara %15 fazla hasar ve %8 hareket hızı. Q: yakındaki en güçlü düşmana uçar, 4 kez 30 hasarla kesersin. Uçarken hasar almazsın."
+Soul.HumanitysStrongest.Desc.Passive,"15% more damage to bosses, 8% move speed.",,,"Bosslara %15 fazla hasar, %8 hız."
+Soul.HumanitysStrongest.Desc.Skill,Fly to the strongest enemy within 35 studs and hit it 4 times for 30 damage. You take no damage meanwhile.,,,"35 stud içindeki en güçlü düşmana uçar, 4 kez 30 hasar. Bu sırada hasar almaz."
 Soul.HumanitysStrongest.Name,Humanity's Strongest,,,İnsanlığın En Güçlüsü
-Soul.InsectPillar.Desc,Passive: your hits have a 15% chance to poison for 4 seconds (6 damage per second). Q: stab 8 nearby enemies for 35 damage and poison them. Poison works on bosses.,,,"Pasif: vuruşların %15 ihtimalle 4 saniye zehirler (saniyede 6 hasar). Q: yakındaki 8 düşmana kelebek gibi saplanır, 35 hasar verir ve kesin zehirlersin. Zehir bosslara da işler."
+Soul.InsectPillar.Desc.Passive,Your hits have a 15% chance to poison for 4 s (6 per second).,,,Vuruşları %15 ihtimalle 4 sn zehirler (saniyede 6).
+Soul.InsectPillar.Desc.Skill,35 damage and guaranteed poison to 8 enemies within 20 studs.,,,20 stud'daki 8 düşmana 35 hasar ve kesin zehir.
 Soul.InsectPillar.Name,Insect Pillar,,,Böcek Sütunu
-Soul.LovePillar.Desc,"Passive: 12% larger area and 15 more health. Q: whip your sword around you 6 times for 16 damage each, cutting enemy projectiles too. Ultimate: for 8 seconds, gain 40% attack speed and 25% move speed, and whip around you every second for 25 damage.",,,"Pasif: %12 alan ve 15 can. Q: kılıcını çevrende 6 kez savurur, her biri 16 hasar verir ve düşman mermilerini de kesersin. Ulti: 8 saniye %40 saldırı hızı ve %25 hareket hızı kazanır, her saniye çevrene 25 hasarlık kırbaç turu atarsın."
+Soul.LovePillar.Desc.Passive,"12% area, +15 health.",,,"%12 alan, +15 can."
+Soul.LovePillar.Desc.Skill,Strike within 18 studs 6 times for 16 damage and cut enemy projectiles.,,,"18 stud'a 6 kez 16 hasar, düşman mermilerini keser."
+Soul.LovePillar.Desc.Ultimate,"For 8 s: 40% attack speed, 25% move speed and a 25 damage whip every second.",,,"8 sn %40 saldırı hızı, %25 hız, saniyede bir 25 hasarlık kırbaç."
 Soul.LovePillar.Name,Love Pillar,,,Aşk Sütunu
-Soul.MightyBro.Desc,Passive: you and teammates within 40 studs deal 6% more damage.,,,Pasif: sen ve 40 stud içindeki takım arkadaşların %6 fazla hasar verir.
+Soul.MightyBro.Desc.Passive,You and teammates within 40 studs deal 6% more damage.,,,Kendisi ve 40 stud'daki takım %6 fazla hasar verir.
 Soul.MightyBro.Name,The Mighty Bro,,,Kudretli Abi
-Soul.MrPrince.Desc,"Passive: every 25 seconds you leave food on the ground that restores 10 health to the teammate who takes it. Q: 2 flaming kicks on the nearest enemy for 55 damage each, burning for 3 seconds. Ultimate: for 8 seconds, gain 35% move speed, burn the ground you run on and kick the nearest enemy every second for 40 damage.",,,"Pasif: 25 saniyede bir yere, alan takım arkadaşına 10 can veren bir yemek bırakırsın. Q: en yakın düşmana 2 alevli tekme, her biri 55 hasar verir ve 3 saniye yakar. Ulti: 8 saniye %35 hareket hızı kazanır, geçtiğin yeri yakar ve her saniye en yakın düşmana 40 hasarlık tekme atarsın."
+Soul.MrPrince.Desc.Passive,"Every 25 s, drop food that restores 10 health.",,,25 sn'de bir 10 canlık yemek bırakır.
+Soul.MrPrince.Desc.Skill,"2 kicks, each dealing 55 damage and burning for 3 s (8 per second).",,,"2 tekme, her biri 55 hasar ve 3 sn yanma (saniyede 8)."
+Soul.MrPrince.Desc.Ultimate,"For 8 s: 35% move speed, the ground you cross burns (25 per second) and a 40 damage kick every second.",,,"8 sn %35 hız, geçtiği yer yanar (saniyede 25), saniyede bir 40 hasarlık tekme."
 Soul.MrPrince.Name,Mr. Prince,,,Bay Prens
-Soul.NervousHunter.Desc,"Passive: while below 50% health, gain 12% dodge chance and 10% move speed.",,,Pasif: canın %50'nin altındayken %12 kaçınma ve %10 hareket hızı kazanırsın.
+Soul.NervousHunter.Desc.Passive,"While below 50% health: 12% dodge chance, 10% move speed.",,,"Canı %50'nin altındayken %12 kaçınma, %10 hız."
 Soul.NervousHunter.Name,Nervous Hunter,,,Gergin Avcı
-Soul.PanHime.Desc,"Passive: you and nearby teammates slowly regain health. Q: shields the whole team. Ultimate: once per run, revives a fallen teammate (solo: revives you when you fall).",,,Pasif: sen ve yakındaki takım arkadaşların yavaşça can yeniler. Q: bütün takıma kalkan verir. Ulti: run başına bir kez düşen bir takım arkadaşını diriltir (tek başınaysan düşünce seni diriltir).
+Soul.PanHime.Desc.Passive,You and teammates within 60 studs restore 0.75 health per second.,,,"Kendine ve 60 stud'daki takıma saniyede 0,75 can."
+Soul.PanHime.Desc.Skill,"A 30 point shield for the whole team, lasting 5 s.",,,Bütün takıma 5 sn süren 30'luk kalkan.
+Soul.PanHime.Desc.Ultimate,"Revive a fallen teammate with half health, or yourself if you are alone.",,,"Düşen takım arkadaşını yarım canla diriltir, tek başınaysa kendini."
 Soul.PanHime.Name,Pan Hime,,,Pan Hime
-Soul.PirateHunter.Desc,"Passive: 8% critical chance, and your critical hits deal 20% more damage. Q: dash forward and cut everything in your path for 90 damage. Ultimate: a sword tornado pulls in nearby enemies for 4 seconds, dealing 80 damage per second.",,,"Pasif: %8 kritik şansı, kritik vuruşların %20 daha fazla hasar verir. Q: ileri atılıp yolundaki herkese 90 hasar verirsin. Ulti: kılıç hortumu 4 saniye yakındaki düşmanları içine çeker, saniyede 80 hasar verir."
+Soul.PirateHunter.Desc.Passive,"8% critical chance, critical hits deal 20% more damage.",,,"%8 kritik şansı, kritikler %20 fazla vurur."
+Soul.PirateHunter.Desc.Skill,Dash 22 studs for 90 damage.,,,"22 stud atılır, 90 hasar."
+Soul.PirateHunter.Desc.Ultimate,A 4 s tornado pulls in enemies within 20 studs for 80 damage per second.,,,"4 sn süren hortum 20 stud'dakileri çeker, saniyede 80 hasar."
 Soul.PirateHunter.Name,Pirate Hunter,,,Korsan Avcısı
-Soul.ShadowMonarch.Desc,"Passive: enemies you defeat have a 4% chance to rise as a shadow soldier that fights for you for 15 seconds (up to 5). Q: 5 random nearby enemies join your army for 5 seconds with 50% more damage and attack speed, then fall. Ultimate: for 15 seconds, 8 shadow soldiers and a fallen boss fight at your side.",,,"Pasif: öldürdüğün düşmanlar %4 ihtimalle 15 saniye senin için savaşan bir gölge asker olur (en fazla 5). Q: yakındaki rastgele 5 düşman 5 saniye ordunda savaşır, %50 fazla hasar ve saldırı hızı kazanır, sonra ölür. Ulti: 15 saniye boyunca 8 gölge asker ve bir boss yanında savaşır."
+Soul.ShadowMonarch.Desc.Passive,"Enemies you kill have a 4% chance to become a shadow soldier for 15 s, up to 5.",,,"Öldürdüğü düşman %4 ihtimalle 15 sn gölge asker olur, en fazla 5."
+Soul.ShadowMonarch.Desc.Skill,"5 random enemies within 50 studs fight for you for 5 s, then die.",,,"50 stud'daki rastgele 5 düşman 5 sn onun için savaşır, sonra ölür."
+Soul.ShadowMonarch.Desc.Ultimate,"For 15 s, 8 shadow soldiers and a boss fight at your side.",,,15 sn 8 gölge asker ve bir boss yanında savaşır.
 Soul.ShadowMonarch.Name,Shadow Monarch,,,Gölge Hükümdarı
-Soul.SimpleDomainUser.Desc,"Passive: every 7 seconds, automatically slash enemies within 8 studs for 15 damage.",,,"Pasif: 7 saniyede bir 8 stud içindeki düşmanları kendiliğinden keser, 15 hasar verirsin."
+Soul.SimpleDomainUser.Desc.Passive,"Every 7 s, deal 15 damage within 8 studs.",,,7 sn'de bir 8 stud içine 15 hasar.
 Soul.SimpleDomainUser.Name,Simple Domain User,,,Basit Alan Kullanıcısı
-Soul.SniperKing.Desc,Passive: deal 15% more damage to enemies more than 25 studs away.,,,Pasif: 25 stud'dan uzaktaki düşmanlara %15 fazla hasar verirsin.
+Soul.SniperKing.Desc.Passive,15% more damage to enemies more than 25 studs away.,,,25 stud'dan uzaktaki düşmanlara %15 fazla hasar.
 Soul.SniperKing.Name,Sniper King,,,Keskin Nişancı Kral
-Soul.StarClown.Desc,Passive: 10% dodge chance.,,,Pasif: %10 kaçınma.
+Soul.StarClown.Desc.Passive,10% dodge chance.,,,%10 kaçınma.
 Soul.StarClown.Name,The Star Clown,,,Yıldız Palyaço
-Soul.TestSubject007.Desc,Passive: take 10% less damage from bosses and gain 5% dodge chance.,,,Pasif: bosslardan %10 az hasar alırsın ve %5 kaçınma kazanırsın.
+Soul.TestSubject007.Desc.Passive,"10% less damage from bosses, 5% dodge chance.",,,"Bosslardan %10 az hasar, %5 kaçınma."
 Soul.TestSubject007.Name,Test Subject 007,,,Denek 007
-Soul.TheSlayer.Desc,"Passive: deal 1% more damage for every level you reach in the run, up to 25%. Q: fire 3 piercing beams of magic for 80 damage each. Ultimate: hellfire burns a 22 stud area for 4 seconds, dealing 110 damage per second.",,,"Pasif: run'da ulaştığın her seviye için %1 fazla hasar verirsin, en fazla %25. Q: herkesi delen 3 büyü ışını atarsın, her biri 80 hasar verir. Ulti: cehennem alevi 22 stud alanı 4 saniye yakar, saniyede 110 hasar verir."
+Soul.TheSlayer.Desc.Passive,"1% damage per run level, up to 25%.",,,"Her run seviyesi için %1 hasar, en fazla %25."
+Soul.TheSlayer.Desc.Skill,"3 piercing beams that travel 45 studs, 80 damage each.",,,"45 stud giden 3 delici ışın, her biri 80 hasar."
+Soul.TheSlayer.Desc.Ultimate,"A 22 stud area burns for 4 s, 110 damage per second.",,,"22 stud alan 4 sn yanar, saniyede 110 hasar."
 Soul.TheSlayer.Name,The Slayer,,,Katleden
-Soul.Thunderclap.Desc,"Passive: while below 40% health, gain 20% attack speed. Q: dash forward like lightning and deal 60 damage to everything in your path. Below 40% health you dash 3 times in a row.",,,"Pasif: canın %40'ın altındayken %20 saldırı hızı kazanırsın. Q: şimşek gibi ileri atılır, yolundaki herkese 60 hasar verirsin. Canın %40'ın altındaysa art arda 3 kez atılırsın."
+Soul.Thunderclap.Desc.Passive,While below 40% health: 20% attack speed.,,,Canı %40'ın altındayken %20 saldırı hızı.
+Soul.Thunderclap.Desc.Skill,"Dash 30 studs for 60 damage. Below 40% health, dash 3 times.",,,"30 stud atılır, 60 hasar. Canı %40'ın altındaysa 3 kez atılır."
 Soul.Thunderclap.Name,Thunderclap,,,Gök Gürültüsü
-Soul.VengefulShinobi.Desc,"Passive: when you take damage, lightning bursts from your body for 30 damage within 8 studs and freezes enemies for 1 second. Recharges in 6 seconds. Q: dash forward with lightning for 110 damage, 50% more against bosses. Ultimate: fire a colossal arrow that strikes a 28 stud area for 450 damage.",,,"Pasif: hasar alınca vücudundan elektrik yayılır, 8 stud içinde 30 hasar verir ve düşmanları 1 saniye dondurur. 6 saniyede bir. Q: şimşekle ileri atılır, 110 hasar verirsin; bosslara %50 fazla. Ulti: dev bir ok 28 stud alana 450 hasar verir."
+Soul.VengefulShinobi.Desc.Passive,"When you take damage, deal 30 damage within 8 studs and freeze enemies for 1 s (once every 6 s).",,,Hasar alınca 8 stud'a 30 hasar ve 1 sn donma (6 sn'de bir).
+Soul.VengefulShinobi.Desc.Skill,"Dash 28 studs for 110 damage, 50% more to bosses.",,,"28 stud atılır, 110 hasar, bossa %50 fazla."
+Soul.VengefulShinobi.Desc.Ultimate,An arrow deals 450 damage in a 28 stud area.,,,28 stud alana 450 hasarlık ok.
 Soul.VengefulShinobi.Name,Vengeful Shinobi,,,İntikamcı Shinobi
-Soul.WeaponMaster.Desc,"Passive: Shuriken, Katana and Kunai, including their evolutions, deal 10% more damage.",,,"Pasif: Shuriken, Katana ve Kunai, evrimleri dahil, %10 fazla hasar verir."
+Soul.WeaponMaster.Desc.Passive,"Shuriken, Katana, Kunai and their evolutions deal 10% more damage.",,,"Shuriken, Katana, Kunai ve evrimleri %10 fazla vurur."
 Soul.WeaponMaster.Name,Weapon Master,,,Silah Ustası
 Stat.Area,Area,,,Alan
 Stat.AttackSpeed,Attack speed,,,Saldırı hızı
@@ -449,6 +482,10 @@ UI.Soul.Empty,You don't have any Souls yet. Summon one from Soul Summon.,,,Henü
 UI.Soul.Equip,Equip,,,Kuşan
 UI.Soul.Equipped,Equipped,,,Kuşanıldı
 UI.Soul.InSlot,in slot,,,yuvada
+UI.Soul.Info.Passive,Passive,,,Pasif
+UI.Soul.Info.Skill,Q · {1} s,,,Q · {1} sn
+UI.Soul.Info.Ultimate,R · Ultimate · {1} s,,,R · Ulti · {1} sn
+UI.Soul.Info.UltimateOnce,R · Ultimate · once per run,,,R · Ulti · run'da 1 kez
 UI.Soul.MaxTier,Max Tier,,,En yüksek kademe
 UI.Soul.Open,Souls,,,Soul'lar
 UI.Soul.Shards,Shards: {1},,,Parça: {1}
