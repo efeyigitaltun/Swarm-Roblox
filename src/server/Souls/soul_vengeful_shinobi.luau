@@ -8,6 +8,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Types = require(ReplicatedStorage.Shared.Types)
 local Behaviors = require(ServerScriptService.Server.Core.Behaviors)
 local DashStrike = require(ServerScriptService.Server.Core.DashStrike)
+local SoulShot = require(ServerScriptService.Server.Core.SoulShot)
 local Targeting = require(ServerScriptService.Server.Core.Targeting)
 
 local BLAST_DELAY = 0.15 -- sn; atılmanın süresi (DashStrike)
@@ -65,21 +66,6 @@ return Behaviors.soul({
 		return true
 	end,
 	Ultimate = function(owner, ability, _tier, ctx, source)
-		local origin = ctx.GetPlayerPosition(owner)
-		if origin == nil then
-			return false
-		end
-		ctx.SpawnProjectile({
-			Origin = origin,
-			Direction = ctx.GetPlayerFacing(owner) or Vector3.zAxis,
-			Speed = ability.ProjectileSpeed or 0,
-			Range = ability.Range or 0,
-			Pierce = math.huge,
-			Damage = ability.Damage or 0,
-			-- Motor mermileri Area statıyla büyütür; Soul yeteneklerinin alanı sabittir.
-			HitRadius = (ability.Width or 0) / 2 / (1 + (ctx.GetStats(owner).Area or 0)),
-			VisualId = "GiantArrow",
-		}, source)
-		return true
+		return SoulShot(owner, ability, ctx, source, "GiantArrow") ~= nil
 	end,
 })

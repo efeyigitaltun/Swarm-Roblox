@@ -89,7 +89,7 @@ return {
 	["Soul.Dattebayo.Name"] = "Dattebayo",
 	["Soul.Dattebayo.Desc.Passive"] = "When you drop below 30% health, restore 6 health per second for 5 s (once every 60 s).",
 	["Soul.Dattebayo.Desc.Skill"] = "You and teammates within 40 studs get 6 health per second, 20% damage and 20% attack speed for 3 s.",
-	["Soul.Dattebayo.Desc.Ultimate"] = "A shuriken spins in a 22 stud area for 3 s, 420 damage in total.",
+	["Soul.Dattebayo.Desc.Ultimate"] = "A giant shuriken flies 70 studs ahead, 120 damage to every enemy in its path. It ends in a 22 stud blast for 300 damage.",
 	["Soul.BlackSwordsman.Name"] = "The Black Swordsman",
 	["Soul.BlackSwordsman.Desc.Passive"] = "The lower your health, the faster you attack, up to 30%. 2% of your damage heals you.",
 	["Soul.BlackSwordsman.Desc.Skill"] = "180 damage and knockback in a 25 stud half circle in front of you.",

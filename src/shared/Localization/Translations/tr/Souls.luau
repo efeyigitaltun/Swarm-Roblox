@@ -89,7 +89,7 @@ return {
 	["Soul.Dattebayo.Name"] = "Dattebayo",
 	["Soul.Dattebayo.Desc.Passive"] = "Canı %30'un altına inince 5 sn saniyede 6 can (60 sn'de bir).",
 	["Soul.Dattebayo.Desc.Skill"] = "40 stud'daki takımla 3 sn saniyede 6 can, %20 hasar, %20 saldırı hızı.",
-	["Soul.Dattebayo.Desc.Ultimate"] = "22 stud alanda 3 sn dönen shuriken, toplam 420 hasar.",
+	["Soul.Dattebayo.Desc.Ultimate"] = "Baktığı yöne 70 stud uçan dev shuriken, yolundaki her düşmana 120 hasar. Vardığı yerde 22 stud patlama, 300 hasar.",
 	["Soul.BlackSwordsman.Name"] = "Kara Kılıç Ustası",
 	["Soul.BlackSwordsman.Desc.Passive"] = "Canı azaldıkça saldırı hızı artar, en fazla %30. Hasarının %2'si can olur.",
 	["Soul.BlackSwordsman.Desc.Skill"] = "Önündeki 25 stud yarım daireye 180 hasar ve itme.",

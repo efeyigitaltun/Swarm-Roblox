@@ -137,7 +137,7 @@ Soul.CrowNinja.Desc.Ultimate,Freeze enemies within 35 studs for 4 s; they take 4
 Soul.CrowNinja.Name,Crow Ninja,,,Karga Ninja
 Soul.Dattebayo.Desc.Passive,"When you drop below 30% health, restore 6 health per second for 5 s (once every 60 s).",,,Canı %30'un altına inince 5 sn saniyede 6 can (60 sn'de bir).
 Soul.Dattebayo.Desc.Skill,"You and teammates within 40 studs get 6 health per second, 20% damage and 20% attack speed for 3 s.",,,"40 stud'daki takımla 3 sn saniyede 6 can, %20 hasar, %20 saldırı hızı."
-Soul.Dattebayo.Desc.Ultimate,"A shuriken spins in a 22 stud area for 3 s, 420 damage in total.",,,"22 stud alanda 3 sn dönen shuriken, toplam 420 hasar."
+Soul.Dattebayo.Desc.Ultimate,"A giant shuriken flies 70 studs ahead, 120 damage to every enemy in its path. It ends in a 22 stud blast for 300 damage.",,,"Baktığı yöne 70 stud uçan dev shuriken, yolundaki her düşmana 120 hasar. Vardığı yerde 22 stud patlama, 300 hasar."
 Soul.Dattebayo.Name,Dattebayo,,,Dattebayo
 Soul.DemonGirl.Desc.Passive,Enemies that hit you burn for 3 s (8 per second). Regenerate 0.5 health per second.,,,"Ona vuran 3 sn yanar (saniyede 8), saniyede 0,5 can yeniler."
 Soul.DemonGirl.Name,Demon Girl,,,İblis Kız
