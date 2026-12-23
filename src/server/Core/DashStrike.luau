@@ -1,6 +1,7 @@
 --!strict
 -- Soul atılma vuruşu: oyuncu baktığı yöne ability.Range kadar atılır, yolun ability.Radius yakınındaki her düşman bir kez
 -- ability.Damage alır. Yol boyunca EffectId halkaları çizilir. Dönüş: yolun başı ve sonu (oyuncu yoksa nil).
+-- ability.Protection verilirse oyuncu atılırken ve atılma bittikten sonra o kadar sn hasar almaz.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
@@ -27,6 +28,9 @@ return function(
 	local radius = ability.Radius or 0
 	local facing = ctx.GetPlayerFacing(owner) or Vector3.zAxis
 	local target = ctx.DashPlayer(owner, facing, ability.Range or 0, DASH_TIME)
+	if ability.Protection then
+		ctx.ProtectPlayer(owner, DASH_TIME + ability.Protection)
+	end
 	for i = 1, RINGS do
 		ctx.SpawnEffect({ EffectId = effectId, Position = origin:Lerp(target, i / RINGS), Radius = radius })
 	end

@@ -77,6 +77,10 @@ local EFFECT_POOL_SIZES: { [string]: number } = {
 	MagicBeam = 24,
 	ShadowAura = 48,
 }
+-- Aynı anda az uçan iri mermiler: MaxProjectiles kadar kopya gerekmez.
+local SHOT_POOL_SIZES: { [string]: number } = {
+	GiantArrow = 8,
+}
 local DEFAULT_POOL_SIZE = 40 -- Visuals listesinde olmayan ad için
 local FLAT = CFrame.Angles(0, 0, math.pi / 2) -- silindiri yere yatır
 
@@ -138,6 +142,10 @@ local PLACEHOLDER_BALLS: { [string]: number } = {
 	BossFist = 4, -- Upper Moon yumruğu: çap = 2 x ProjectileRadius (Config)
 }
 
+local PLACEHOLDER_BLOCKS: { [string]: Vector3 } = {
+	GiantArrow = Vector3.new(8, 1, 12), -- genişlik (Config Width), kalınlık, boy
+}
+
 -- Kendi modeli henüz yoksa başka bir modelin büyütülmüş kopyasıyla çizilen mermiler (Kişi 3 modeli gelince
 -- Assets'teki model kullanılır). Crescent modeli ~10 stud genişliğinde.
 local SCALED_FALLBACKS: { [string]: { Base: string, Scale: number } } = {
@@ -154,7 +162,7 @@ local function projectilePlaceholder(name: string): BasePart
 		part.Shape = Enum.PartType.Ball
 		part.Size = Vector3.new(ball, ball, ball)
 	else
-		part.Size = Vector3.new(0.3, 0.3, 1.8)
+		part.Size = PLACEHOLDER_BLOCKS[name] or Vector3.new(0.3, 0.3, 1.8)
 	end
 	part.Material = Enum.Material.Neon
 	part.Color = ModelTemplate.PlaceholderColor(name)
@@ -464,7 +472,8 @@ function ProjectileRenderer:Init()
 	folder.Name = "ProjectileModels"
 	shotPools[0] = buildPool(folder, "Projectiles", "Default", DEFAULT_POOL_SIZE, projectilePlaceholder)
 	for index, name in Config.Visuals.Projectiles do
-		shotPools[index] = buildPool(folder, "Projectiles", name, MAX_SHOTS, projectilePlaceholder)
+		local size = SHOT_POOL_SIZES[name] or MAX_SHOTS
+		shotPools[index] = buildPool(folder, "Projectiles", name, size, projectilePlaceholder)
 	end
 	effectPools[0] = buildPool(folder, "Effects", "Default", EFFECT_POOL_SIZE, effectPlaceholder)
 	for index, name in Config.Visuals.Effects do

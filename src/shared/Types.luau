@@ -329,6 +329,10 @@ export type SoulAbility = {
 	BossDamage: number?, -- çağrılan bossun vuruşu
 	BossInterval: number?, -- sn
 	BossRadius: number?, -- stud; çağrılan bossun vuruş alanı
+	Protection: number?, -- sn; atılma bittikten sonra hasar almama süresi (atılırken de almaz)
+	BlastRadius: number?, -- stud; yeteneğin bittiği yerdeki patlama
+	BlastDamage: number?,
+	ProjectileSpeed: number?, -- stud/sn
 	SceneTime: number?, -- sn; ultiyi atanın gördüğü sahne (run durmaz, bu sırada hasar almaz)
 	SceneColor: Color3?,
 	SceneAnimationId: string?, -- sahnede karakterin oynadığı animasyon (Kişi 3); yoksa sadece kamera

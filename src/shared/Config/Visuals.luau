@@ -22,6 +22,7 @@ local visuals: Types.VisualSettings = {
 		"CrescentGreatSlash", -- The Demon of the Crescent Moon tek büyük yarım ay kesik (~38 stud; yoksa büyütülmüş Crescent)
 		"CrescentSlash", -- The Demon of the Crescent Moon kesik barajı hilali (~19 stud; yoksa büyütülmüş Crescent)
 		"CrescentBarrage", -- The Demon of the Crescent Moon her yöne hilal yağmuru (~12 stud; yoksa büyütülmüş Crescent)
+		"GiantArrow", -- Vengeful Shinobi dev oku (8 stud geniş, 12 stud uzun)
 	},
 	Effects = {
 		"SpiritPulse", -- silah kaldırıldı; sıra kaymasın diye ad listede kalıyor
@@ -79,7 +80,7 @@ local visuals: Types.VisualSettings = {
 		"BerserkAura", -- The Black Swordsman zırhı, ulti boyunca tekrar eder (Position = oyuncu)
 		"LightningBurst", -- Vengeful Shinobi elektrik patlaması (Radius = vuruş alanı)
 		"LightningDash", -- Vengeful Shinobi atılması (yol boyunca halkalar)
-		"GiantArrow", -- Vengeful Shinobi dev oku (Radius = vuruş alanı)
+		"GiantArrow", -- kullanılmıyor (dev ok artık mermi); sıra kaymasın diye listede
 		"BlueVoid", -- The Honored One Mavi, çekerken tekrar eder (Position = çekim noktası)
 		"RedBurst", -- The Honored One Kırmızı (Radius = vuruş alanı)
 		"EndlessVoid", -- The Honored One ultisi (Position = oyuncu, Radius = donan alan)

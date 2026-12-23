@@ -215,8 +215,8 @@ Soul.Thunderclap.Desc.Passive,While below 40% health: 20% attack speed.,,,Canı 
 Soul.Thunderclap.Desc.Skill,"Dash 30 studs for 60 damage. Below 40% health, dash 3 times.",,,"30 stud atılır, 60 hasar. Canı %40'ın altındaysa 3 kez atılır."
 Soul.Thunderclap.Name,Thunderclap,,,Gök Gürültüsü
 Soul.VengefulShinobi.Desc.Passive,"When you take damage, deal 30 damage within 8 studs and freeze enemies for 1 s (once every 6 s).",,,Hasar alınca 8 stud'a 30 hasar ve 1 sn donma (6 sn'de bir).
-Soul.VengefulShinobi.Desc.Skill,"Dash 28 studs for 110 damage, 50% more to bosses.",,,"28 stud atılır, 110 hasar, bossa %50 fazla."
-Soul.VengefulShinobi.Desc.Ultimate,An arrow deals 450 damage in a 28 stud area.,,,28 stud alana 450 hasarlık ok.
+Soul.VengefulShinobi.Desc.Skill,"Dash 28 studs for 110 damage, then a 6 stud blast deals 40. 50% more to bosses. You take no damage during the dash and for 1 s after it.",,,"28 stud atılır, 110 hasar; vardığı yerde 6 stud patlama, 40 hasar. Bossa %50 fazla. Atılırken ve sonraki 1 sn hasar almaz."
+Soul.VengefulShinobi.Desc.Ultimate,Fire a giant arrow 80 studs ahead. It pierces every enemy in its path for 450 damage.,,,"Baktığı yöne 80 stud giden dev ok, yolundaki her düşmana 450 hasar."
 Soul.VengefulShinobi.Name,Vengeful Shinobi,,,İntikamcı Shinobi
 Soul.WeaponMaster.Desc.Passive,"Shuriken, Katana, Kunai and their evolutions deal 10% more damage.",,,"Shuriken, Katana, Kunai ve evrimleri %10 fazla vurur."
 Soul.WeaponMaster.Name,Weapon Master,,,Silah Ustası
