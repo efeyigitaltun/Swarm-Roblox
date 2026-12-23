@@ -11,7 +11,7 @@ local config: Types.SoulConfig = {
 	Rarity = "Uncommon",
 	Tiers = { { GoldGain = -0.1 } },
 	ShardCostPerTier = { 0 },
-	Passive = { Interval = 20, Range = 30, Heal = 8 },
+	Passive = { Interval = 20, Range = 30, Heal = 12 },
 }
 
 return config

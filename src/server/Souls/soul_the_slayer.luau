@@ -4,6 +4,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
+local Config = require(ReplicatedStorage.Shared.Config)
 local Types = require(ReplicatedStorage.Shared.Types)
 local Behaviors = require(ServerScriptService.Server.Core.Behaviors)
 local SoulZones = require(ServerScriptService.Server.Core.SoulZones)
@@ -29,6 +30,7 @@ return Behaviors.soul({
 		local facing = ctx.GetPlayerFacing(owner) or Vector3.zAxis
 		local beams = ability.Targets or 1
 		local radius = ability.Radius or 0
+		local struck: { [Types.Mob]: boolean } = {} -- iri gövdeli bossa ışınların sadece biri işler (Ekin)
 		for beam = 1, beams do
 			local spread = if beams > 1 then (beam - 1) / (beams - 1) - 0.5 else 0
 			local angle = math.rad((ability.Angle or 0) * spread)
@@ -39,7 +41,11 @@ return Behaviors.soul({
 				ctx.SpawnEffect({ EffectId = "MagicBeam", Position = origin:Lerp(target, i / RINGS), Radius = radius })
 			end
 			for i = 1, Targeting.InLine(ctx, origin, target, radius, hits) do
-				ctx.DealDamage(hits[i], ability.Damage or 0, source)
+				local mob = hits[i]
+				if not struck[mob] then
+					struck[mob] = Config.Bosses[mob.TypeId] ~= nil
+					ctx.DealDamage(mob, ability.Damage or 0, source)
+				end
 			end
 		end
 		return true

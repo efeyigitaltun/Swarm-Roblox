@@ -9,7 +9,7 @@ local config: Types.SoulConfig = {
 	ModelName = "BlackSwordsman",
 	IconAssetId = "rbxassetid://93094865815172",
 	Rarity = "Legendary",
-	Tiers = { { LifeSteal = 0.02 } },
+	Tiers = { { LifeSteal = 0.0025 } },
 	ShardCostPerTier = { 0 },
 	Passive = { MaxAttackSpeed = 0.3 },
 	Skill = { Cooldown = 13, Range = 25, Angle = 180, Damage = 180, Push = 8 },
