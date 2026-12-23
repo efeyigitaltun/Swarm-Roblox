@@ -11,7 +11,8 @@ local config: Types.SoulConfig = {
 	Rarity = "Mythic",
 	Tiers = { {} }, -- Tier bonusları henüz belirlenmedi
 	ShardCostPerTier = { 0 },
-	Passive = { HealPerSecond = 0.75, Range = 60 },
+	-- SoloHealPerSecond: ayakta takım arkadaşı yokken (Ekin)
+	Passive = { HealPerSecond = 0.75, SoloHealPerSecond = 1, Range = 60 },
 	Skill = { Cooldown = 18, Shield = 30, Duration = 5 }, -- Range yok: bütün takım
 	Ultimate = {
 		Cooldown = 0,

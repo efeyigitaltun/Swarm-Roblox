@@ -13,8 +13,9 @@ return Behaviors.soul({
 			return
 		end
 		local range = passive.Range or 0
-		local amount = (passive.HealPerSecond or 0) * dt
-		for _, player in ctx.GetPlayers() do
+		local players = ctx.GetPlayers()
+		local amount = (if #players == 1 then passive.SoloHealPerSecond else passive.HealPerSecond) * dt
+		for _, player in players do
 			local position = ctx.GetPlayerPosition(player)
 			if position then
 				local dx, dz = position.X - origin.X, position.Z - origin.Z
