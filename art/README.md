@@ -30,6 +30,13 @@ Mağaza kartlarındaki ürün ve Game Pass ikonları (Efe, 2026-12-20). Dosya ad
 - 8 ikon var: `tickets_1`, `tickets_10`, `revive_stone`, `soul_slot_4`, `soul_slot_5`, `vip`, `soul_slots`, `auto_roll`. `chest_mythic` ikonu yok.
 - Hidora Games grubuna yüklü; ID'ler `Config/Shop` `IconAssetId` alanlarında.
 
+## ruhlar/
+
+Soul ikonları, 36 Soul'un hepsi (Efe, 2026-12-23). Dosya adı = Soul ID'si (`soul_crow_ninja.png`). Boyut 512x512, şeffaf arka plan, yazı yok.
+
+- Kaynaklar siyah zeminli 2048x2048 JPG'ydi: zemin silindi (parlama yarı saydam, yüz ve saç opak), içerik ortalanıp karenin ~%96'sına sığdırıldı.
+- Hidora Games grubuna yüklenir; ID'ler `Config/Souls/<id>` `IconAssetId` alanına yazılır.
+
 ## Doku sınırı
 
 Ekip kararı 1024x1024 (UI hariç); sürü moblarında 512x512 ve altı. CLAUDE.md bütçe tablosu bununla aynı.
