@@ -510,7 +510,7 @@ export type SoundSettings = {
 	TeammateVolume: number, -- takım arkadaşının silah seslerinin çarpanı (0..1)
 	MaxWeaponSounds: number, -- aynı anda çalan en fazla silah sesi
 	WeaponTreble: number, -- dB; tüm silah seslerinin tizi bu kadar değişir (negatif = kısık, -30..0)
-	WeaponSoundGap: { [string]: number }, -- silah ID'si -> aynı anın en kısa tekrar aralığı (sn)
+	WeaponSoundGap: number, -- sn; bir silahın aynı anının en kısa tekrar aralığı
 	WeaponSounds: { [string]: { [string]: { string } } }, -- silah ID'si -> an -> sırayla çalan sesler
 	ChargeLead: number, -- sn; Charge sesi atıştan bu kadar önce
 }
