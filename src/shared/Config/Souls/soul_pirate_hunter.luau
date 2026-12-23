@@ -7,7 +7,7 @@ local config: Types.SoulConfig = {
 	DisplayNameKey = "Soul.PirateHunter.Name",
 	DescriptionKey = "Soul.PirateHunter.Desc",
 	ModelName = "PirateHunter",
-	IconAssetId = "rbxassetid://0",
+	IconAssetId = "rbxassetid://75878879537949",
 	Rarity = "Epic",
 	Tiers = { { CritChance = 0.08 } },
 	ShardCostPerTier = { 0 },

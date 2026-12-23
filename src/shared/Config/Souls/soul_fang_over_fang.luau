@@ -7,7 +7,7 @@ local config: Types.SoulConfig = {
 	DisplayNameKey = "Soul.FangOverFang.Name",
 	DescriptionKey = "Soul.FangOverFang.Desc",
 	ModelName = "FangOverFang",
-	IconAssetId = "rbxassetid://0",
+	IconAssetId = "rbxassetid://137631947662649",
 	Rarity = "Common",
 	Tiers = { { PickupRange = 2.4 } },
 	ShardCostPerTier = { 0 },

@@ -7,7 +7,7 @@
 --       UltimateButton, HealthBarFrame > HealthFillFrame (can), ShieldFillFrame (kalkan, canın sağında)
 --     BodyFrame (sadece panel açıkken): WeaponsTabButton, SoulsTabButton, WeaponLabel, TotalLabel, BestLabel,
 --       ListFrame, LevelsFrame, HitButton, ResetButton, ExitButton
---     ListFrame'de "WeaponTemplate" (GuiButton; içinde isteğe bağlı IconImage ve NameLabel) varsa her silah
+--     ListFrame'de "WeaponTemplate" (GuiButton; içinde isteğe bağlı IconImage NameLabel ve RarityLabel) varsa her silah
 --     ve Soul için kopyalanır, LevelsFrame'de "LevelTemplate" (TextButton) varsa her seviye / Tier için.
 --
 -- Alana gelince panel kapalıdır: görüşü kapatmaz. İki sekme (silahlar, Soul'lar) aynı listeyi paylaşır.
@@ -212,7 +212,7 @@ local function placeholder(screen: ScreenGui)
 	local list = make("ScrollingFrame", {
 		Name = "ListFrame",
 		LayoutOrder = 2,
-		Size = UDim2.new(1, 0, 0, 118),
+		Size = UDim2.new(1, 0, 0, 134),
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		ScrollBarThickness = 6,
@@ -336,7 +336,7 @@ local function sortedSouls(): { string }
 end
 
 local function weaponPlaceholder(rarity: string): TextButton
-	local entry = button("WeaponTemplate", listFrame, "", { Size = UDim2.fromOffset(96, 104) })
+	local entry = button("WeaponTemplate", listFrame, "", { Size = UDim2.fromOffset(96, 120) })
 	make("UIStroke", {
 		Name = "RarityStroke",
 		Color = RARITY_COLORS[rarity] or RARITY_COLORS.Common,
@@ -351,13 +351,17 @@ local function weaponPlaceholder(rarity: string): TextButton
 		BackgroundTransparency = 1,
 		ScaleType = Enum.ScaleType.Fit,
 	}, entry)
-	label("NameLabel", entry, {
-		Position = UDim2.new(0, 3, 1, -40),
+	label("RarityLabel", entry, {
+		Position = UDim2.fromOffset(3, 62),
+		Size = UDim2.new(1, -6, 0, 14),
+	})
+	local nameLabel = label("NameLabel", entry, {
+		Position = UDim2.new(0, 3, 1, -42),
 		Size = UDim2.new(1, -6, 0, 38),
-		TextScaled = false,
-		TextSize = 16,
 		TextWrapped = true,
 	})
+	-- Uzun adlar (üç kelime) yazı küçülerek sığar.
+	make("UITextSizeConstraint", { MaxTextSize = 16 }, nameLabel)
 	return entry
 end
 
@@ -385,6 +389,11 @@ local function buildEntry(id: string, order: number, rarity: string, nameKey: st
 	local nameLabel = entry:FindFirstChild("NameLabel", true)
 	if nameLabel then
 		UiBuild.setText(nameLabel, nameKey)
+	end
+	local rarityLabel = entry:FindFirstChild("RarityLabel", true)
+	if rarityLabel and rarityLabel:IsA("TextLabel") then
+		rarityLabel.TextColor3 = RARITY_COLORS[rarity] or RARITY_COLORS.Common
+		UiBuild.setText(rarityLabel, `Rarity.{rarity}`)
 	end
 	return entry
 end

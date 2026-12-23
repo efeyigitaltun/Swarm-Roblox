@@ -7,7 +7,7 @@ local config: Types.SoulConfig = {
 	DisplayNameKey = "Soul.LovePillar.Name",
 	DescriptionKey = "Soul.LovePillar.Desc",
 	ModelName = "LovePillar",
-	IconAssetId = "rbxassetid://0",
+	IconAssetId = "rbxassetid://126906309643808",
 	Rarity = "Epic",
 	Tiers = { { Area = 0.12, MaxHealth = 15 } },
 	ShardCostPerTier = { 0 },
