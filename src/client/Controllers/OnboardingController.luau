@@ -14,6 +14,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Onboarding = require(ReplicatedStorage.Shared.Progression.Onboarding)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local Text = require(ReplicatedStorage.Shared.Localization.Text)
+local LobbyMenu = require(script.Parent.Parent.Util.LobbyMenu)
 local UiBuild = require(script.Parent.Parent.Util.UiBuild)
 
 local make, label, button = UiBuild.make, UiBuild.label, UiBuild.button
@@ -53,10 +54,7 @@ local hintLabel: TextLabel
 local actionButton: GuiButton
 
 local function weaponPlaceholder(screen: ScreenGui)
-	local menuButton = button("OpenButton", screen, "", {
-		BackgroundColor3 = UiBuild.ACCENT,
-	})
-	UiBuild.menuSlot(menuButton, 6)
+	LobbyMenu.hidden(screen)
 	local panel = make("Frame", {
 		Name = "WeaponFrame",
 		AnchorPoint = Vector2.new(0.5, 0.5),
@@ -184,11 +182,11 @@ local STEP_KEYS: { [number]: string } = {
 local function renderTutorial()
 	local active = Onboarding.Active(state.Step) and STEP_KEYS[state.Step] ~= nil
 	-- Antrenman alanında gizlenir: kuklayı ve üstündeki DPS yazısını kapatıyordu.
-	-- Tam ekran Soul ekranında da gizlenir (GachaController niteliği yalnız istemcide yazar).
+	-- Tam ekran Soul ve Envanter ekranlarında da gizlenir (Util/FullScreen).
 	tutorialGui.Enabled = active
 		and inLobby()
 		and localPlayer:GetAttribute("InTraining") ~= true
-		and localPlayer:GetAttribute("SoulScreenOpen") ~= true
+		and localPlayer:GetAttribute("FullScreenOpen") ~= true
 	if not active then
 		return
 	end
@@ -231,11 +229,11 @@ local function onRollResult(payload: any)
 	end
 end
 
--- Başka bir ekranın çerçevesini açar (rehberin "envanteri aç" düğmesi).
+-- Başka bir ekranın çerçevesini açar (rehberin "sandığı aç" düğmesi).
 local function openFrame(guiName: string, frameName: string)
 	local playerGui = localPlayer:FindFirstChildOfClass("PlayerGui")
 	local screen = playerGui and playerGui:FindFirstChild(guiName)
-	local target = screen and screen:FindFirstChild(frameName)
+	local target = screen and screen:FindFirstChild(frameName, true)
 	if target and target:IsA("GuiObject") then
 		target.Visible = true
 	end
@@ -249,7 +247,7 @@ local function onAction()
 	elseif state.Step == Steps.Run then
 		Remotes.TutorialRequest:FireServer("GoPortal")
 	elseif state.Step == Steps.Chest then
-		openFrame("EquipmentGui", "EquipmentFrame")
+		openFrame("EquipmentGui", "ChestFrame")
 	end
 end
 
@@ -329,7 +327,7 @@ function OnboardingController:Init()
 	end)
 	ReplicatedStorage:GetAttributeChangedSignal("ServerRole"):Connect(updateRole)
 	localPlayer:GetAttributeChangedSignal("InTraining"):Connect(renderTutorial)
-	localPlayer:GetAttributeChangedSignal("SoulScreenOpen"):Connect(renderTutorial)
+	localPlayer:GetAttributeChangedSignal("FullScreenOpen"):Connect(renderTutorial)
 	updateRole()
 end
 

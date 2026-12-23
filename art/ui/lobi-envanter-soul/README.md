@@ -1,6 +1,6 @@
 # Lobi, envanter ve Soul ekranları (tasarım)
 
-Kişi 3'ün lobi menüsü, envanter ve Soul çağırma tasarımı. **Oyunda yok**: henüz Roblox'a yüklenmedi, `assets/UI/` şablonu yapılmadı.
+Kişi 3'ün lobi menüsü, envanter ve Soul çağırma tasarımı. Oyunda koddan kurulur (`Util/DesignKit`, `SoulScreenView`, `EquipmentView`, `LobbyMenu`); asset ID'leri `Config/UiImages`.
 
 Kaynak: Figma, https://www.figma.com/design/h7SoKqoXk8JZ526mZNbpX5 (Lobi v7, Envanter v8, Soul ekranı v3 sayfaları)
 

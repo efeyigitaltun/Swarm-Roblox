@@ -327,10 +327,10 @@ UI.Equipment.Chests,Chests: {1},,,Sandıklar: {1}
 UI.Equipment.Count,{1} items,,,{1} eşya
 UI.Equipment.DetailLevel,Level {1} · {2} · {3},,,Seviye {1} · {2} · {3}
 UI.Equipment.Equip,Equip,,,Kuşan
-UI.Equipment.Equipped,Equipped,,,Kuşanıldı
 UI.Equipment.ItemName,{1} +{2} · {3},,,{1} +{2} · {3}
 UI.Equipment.Level,Level {1},,,Seviye {1}
 UI.Equipment.MaxLevel,Max level,,,En yüksek seviye
+UI.Equipment.NextLevel,Level {1},,,Seviye {1}
 UI.Equipment.NoBonus,Nothing equipped,,,Kuşanılan ekipman yok
 UI.Equipment.NoChests,No unopened chests,,,Açılmamış sandık yok
 UI.Equipment.NothingSelected,Nothing selected,,,Hiçbir şey seçilmedi
@@ -341,7 +341,6 @@ UI.Equipment.Opened,Opened {1} chests: {2},,,{1} sandık açıldı: {2}
 UI.Equipment.Sell,Sell ({1}),,,Sat ({1})
 UI.Equipment.SlotEmpty,{1}: empty,,,{1}: boş
 UI.Equipment.SlotItem,{1}: {2},,,{1}: {2}
-UI.Equipment.Title,Inventory,,,Envanter
 UI.Equipment.TotalTitle,Equipment bonus,,,Ekipman bonusu
 UI.Equipment.Unequip,Unequip,,,Çıkar
 UI.Equipment.Upgrade,Upgrade ({1}),,,Yükselt ({1})
@@ -369,7 +368,7 @@ UI.Gacha.Guarantee,Guaranteed within,,,Garanti çağırma
 UI.Gacha.New,NEW!,,,YENİ!
 UI.Gacha.OddsPanel,Summon odds,,,Çıkma oranları
 UI.Gacha.OddsTitle,Odds,,,Oranlar
-UI.Gacha.Open,Soul Summon,,,Soul Çağırma
+UI.Gacha.Open,Soul Summon,,,Soul Çağır
 UI.Gacha.Percent,{1}%,,,%{1}
 UI.Gacha.Pity,Guaranteed {2} or better within {1} summons,,,{1} çağırma içinde en az {2} garanti
 UI.Gacha.Restricted,Ticket summons are disabled due to rules in your region.,,,Bölgendeki kurallar nedeniyle biletli çağırma kapalı.
@@ -385,7 +384,6 @@ UI.Gacha.UseTickets,Use {1} tickets,,,{1} bilet at
 UI.Hud.Endless,Night {1} · x{2} · checkpoint in {3},,,Gece {1} · x{2} · kontrol noktasına {3}
 UI.Hud.EndlessFastActive,x{1} speed: on,,,x{1} hız: açık
 UI.Hud.EndlessFastVote,x{1} speed {2}/{3},,,x{1} hız {2}/{3}
-UI.Hud.Gold,Gold: {1},,,Altın: {1}
 UI.Hud.Level,{1} lvl,,,Sv {1}
 UI.Hud.NightBanner,Night {1},,,Gece {1}
 UI.Hud.Round,Round {1},,,Raund {1}
@@ -437,6 +435,7 @@ UI.Notice.TrainingDown,You fell! Health refilled,,,Düştün! Canın dolduruldu
 UI.Notice.TrainingRevived,Your Soul revived you!,,,Soul'un seni diriltti!
 UI.Notice.TrainingSelfRevive,"Turn on dummy attacks: when you fall, your Soul revives you",,,Kuklanın vuruşunu aç: düşünce Soul'un seni diriltir
 UI.Party.Accept,Accept,,,Kabul et
+UI.Party.Count,{1}/{2},,,{1}/{2}
 UI.Party.Decline,Decline,,,Reddet
 UI.Party.FollowLeader,"When the leader enters a portal, you'll go together",,,Lider portala girince birlikte gidersiniz
 UI.Party.Invite,Invite,,,Davet et
@@ -447,7 +446,6 @@ UI.Party.Leader,{1} (leader),,,{1} (lider)
 UI.Party.Leave,Leave,,,Ayrıl
 UI.Party.NoPlayers,No one on this server to invite,,,Bu sunucuda davet edilecek kimse yok
 UI.Party.QuickJoin,Quick join,,,Hızlı katıl
-UI.Party.Solo,You're on your own,,,Tek başınasın
 UI.Party.Title,Party,,,Parti
 UI.Room.Cancel,Cancel,,,İptal
 UI.Room.Counting,Starting soon. Leave the room or press Cancel to stop.,,,Birazdan başlıyor. Durdurmak için odadan çık ya da İptal'e bas.
@@ -571,8 +569,8 @@ UI.Tree.SoulSlots,+{1} Soul slot,,,+{1} Soul yuvası
 UI.Tree.Title,Passive Tree,,,Pasif Ağaç
 UI.Tree.Unlock,Unlock ({1} gold),,,Aç ({1} altın)
 UI.Tree.WeaponSlots,+{1} weapon slot,,,+{1} silah yuvası
-UI.Tutorial.Chest.Action,Open inventory,,,Envanteri aç
-UI.Tutorial.Chest.Hint,You earned a chest. Open it in the Inventory!,,,Bir sandık kazandın. Envanterde aç!
+UI.Tutorial.Chest.Action,Open chest,,,Sandığı aç
+UI.Tutorial.Chest.Hint,You earned a chest. Time to open it!,,,Bir sandık kazandın. Hadi açalım!
 UI.Tutorial.Roll.Action,Free roll,,,Bedava çağır
 UI.Tutorial.Roll.Hint,"Your first Soul roll is free, and at least {1}!",,,İlk Soul çağırman bedava ve en az {1}!
 UI.Tutorial.RollResult,You got {1} ({2})! Equip it in Souls.,,,{1} ({2}) kazandın! Soul'lar ekranından kuşan.

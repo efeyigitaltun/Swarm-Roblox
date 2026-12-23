@@ -93,9 +93,13 @@ function LobbyZones.bind(id: string, frame: GuiObject, openButton: GuiButton, fu
 end
 
 -- Ekranı bölgeye bağlar ama menü düğmesine dokunmaz (Envanter, Sandık, Günlük: düğme her yerde açar).
--- Aynı ekran birden çok bölgeye bağlanabilir (Envanter ve Sandık Açma aynı ekran).
-function LobbyZones.watch(id: string, frame: GuiObject)
-	table.insert(bindings, { Id = id, Frame = frame, Inside = false, LeaveRadius = RADIUS })
+function LobbyZones.watch(id: string, frame: GuiObject, fullScreen: boolean?)
+	table.insert(bindings, {
+		Id = id,
+		Frame = frame,
+		Inside = false,
+		LeaveRadius = if fullScreen then RADIUS * FULL_SCREEN_LEAVE else RADIUS,
+	})
 	startLoop()
 end
 

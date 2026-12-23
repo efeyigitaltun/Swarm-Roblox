@@ -287,22 +287,6 @@ function UiBuild.onViewport(callback: (isPhone: boolean, viewport: Vector2) -> (
 	update()
 end
 
--- Lobi menüsü (yer tutucu düğmeler): sağda sırayla. PC'de tek sütun; telefonda Roblox üst çubuğunun
--- altından başlayan iki sütun, zıplama tuşunun üstünde kalır. index 0 = altın göstergesi.
-function UiBuild.menuSlot(object: GuiObject, index: number)
-	UiBuild.onViewport(function(isPhone)
-		object.AnchorPoint = Vector2.new(1, 0)
-		if isPhone then
-			local column, row = index % 2, index // 2
-			object.Position = UDim2.new(1, -6 - column * 112, 0, 6 + row * 30)
-			object.Size = UDim2.fromOffset(108, 26)
-		else
-			object.Position = UDim2.new(1, -8, 0.3, index * 34)
-			object.Size = UDim2.fromOffset(130, 30)
-		end
-	end)
-end
-
 -- Yer tutucu çerçeveyi kısa ekranlarda (telefon) küçültür. Kişi 3'ün şablonlarına uygulanmaz;
 -- onların ölçeklemesi tasarımın kendisindedir.
 function UiBuild.fitHeight(frame: GuiObject)

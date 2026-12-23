@@ -11,6 +11,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local Text = require(ReplicatedStorage.Shared.Localization.Text)
 local Types = require(ReplicatedStorage.Shared.Types)
+local LobbyMenu = require(script.Parent.Parent.Util.LobbyMenu)
 local Sfx = require(script.Parent.Parent.Util.Sfx)
 local SoulInfo = require(script.Parent.Parent.Util.SoulInfo)
 local UiBuild = require(script.Parent.Parent.Util.UiBuild)
@@ -66,10 +67,7 @@ local rowTemplate: GuiObject? = nil
 local rows: { Row } = {}
 
 local function placeholder(screen: ScreenGui)
-	local menuButton = button("OpenButton", screen, "", {
-		BackgroundColor3 = Color3.fromRGB(170, 120, 40),
-	})
-	UiBuild.menuSlot(menuButton, 8)
+	LobbyMenu.button(screen, "Achievements")
 	local panel = make("Frame", {
 		Name = "AchievementsFrame",
 		AnchorPoint = Vector2.new(0.5, 0.5),
@@ -313,6 +311,7 @@ local function render()
 	end
 	achievementsTab.BackgroundColor3 = if tab == "Achievements" then UiBuild.ACCENT else UiBuild.BUTTON
 	dexTab.BackgroundColor3 = if tab == "Dex" then UiBuild.ACCENT else UiBuild.BUTTON
+	openButton:SetAttribute("Ready", ready)
 	UiBuild.setTexts(gui, { OpenButton = if ready then "UI.Achievements.OpenReady" else "UI.Achievements.Open" })
 end
 

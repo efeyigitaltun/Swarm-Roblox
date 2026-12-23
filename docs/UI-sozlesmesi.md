@@ -137,50 +137,9 @@ Soul'un pasifini, Q'sunu ve ultisini anlatan kart. Kod: `Util/SoulInfo`. Tek kar
 
 ### EquipmentGui (sadece lobide açık)
 
-Envanter. Düzen (yer tutucu): üstte sandıklar ve sandık düğmeleri; solda yuva filtreleri ve item kartları (ızgara); ortada 6 ekipman yuvası ve kuşanılanların toplam bonusu; sağda seçili item'ın ayrıntısı. Karta ya da yuvaya tıklamak item'ı seçer; kuşan/çıkar, yükselt ve sat düğmeleri sağdaki panelde. Kartlar koddan çoğaltılır; en fazla 100 item gösterilir (kuşanılanlar ve en iyiler önce).
+Envanter, tam ekran. Figma tasarımı koddan kurulur (`Util/EquipmentView`), `assets/UI` şablonu kullanılmaz; görsel ID'leri `Config/UiImages`. Solda yuva filtreleri ve kartlar (`ListPanel`), ortada oyuncunun kendi karakteri (`Util/SoulStage`), etrafında 6 yuva (`Slot_<yuva>`), altında toplam bonus (`BonusPanel`), sağda seçili item (`DetailFrame`: ad, seviye çubuğu, şimdiki ve sonraki seviyenin statları, yükselt / kuşan / sat). `Soul'lar` sekmesi Soul çağırma ekranını açar. En fazla 100 kart gösterilir (kuşanılanlar ve en iyiler önce).
 
-| Parça | Sınıf | Kod ne yapar |
-| --- | --- | --- |
-| `OpenButton` | GuiButton | ekranı açar/kapar |
-| `EquipmentFrame` | GuiObject | ana panel |
-| `EquipmentFrame/TitleLabel` | TextLabel | başlık |
-| `EquipmentFrame/ChestsLabel` | TextLabel | "Sandık: 3 Sıradan, 1 Nadir" |
-| `EquipmentFrame/OpenOneButton` | GuiButton | 1 sandık açar |
-| `EquipmentFrame/OpenAllButton` | GuiButton | hepsini açar |
-| `EquipmentFrame/AutoSellButton` | GuiButton | otomatik satışı değiştirir: kapalı → Nadir altı → Epik altı → Efsanevi altı |
-| `EquipmentFrame/ResultLabel` | TextLabel | son açılışın sonucu |
-| `EquipmentFrame/ListFrame` | GuiObject | kartların konduğu yer (ScrollingFrame + UIGridLayout önerilir; kartlar LayoutOrder alır) |
-| `EquipmentFrame/SlotsFrame` | GuiObject | 6 yuva kartının durduğu yer |
-| `EquipmentFrame/TotalLabel` | TextLabel | kuşanılanların toplam bonusu, alt alta |
-| `EquipmentFrame/DetailFrame` | GuiObject | seçili item paneli |
-| `EquipmentFrame/DetailFrame/NameLabel` | TextLabel | item adı (panelin arka planı nadirlik rengine boyanır; `KeepColor = true` kapatır) |
-| `EquipmentFrame/DetailFrame/LevelLabel` | TextLabel | "Seviye 3 · Destansı · Eller" |
-| `EquipmentFrame/DetailFrame/StatsLabel` | TextLabel | statlar alt alta; `ValuesLabel` varsa sadece stat adları |
-| `EquipmentFrame/DetailFrame/EmptyLabel` | TextLabel | "Hiçbir şey seçilmedi" (seçim yokken tek görünen) |
-| `EquipmentFrame/DetailFrame/EquipButton` | GuiButton | "Kuşan" / "Çıkar" |
-| `EquipmentFrame/DetailFrame/UpgradeButton` | GuiButton | "Yükselt (120)" / "En yüksek seviye" |
-| `EquipmentFrame/DetailFrame/SellButton` | GuiButton | "Sat (15)"; kuşanılan item'da gizli |
-| `EquipmentFrame/CloseButton` | GuiButton | kapatır |
-
-İsteğe bağlı:
-- `EquipmentFrame/DetailFrame/IconImage`: seçili item'ın ikonu.
-- `EquipmentFrame/DetailFrame/ValuesLabel`: stat değerleri alt alta (sağa yaslı ikinci sütun: "Can … +120").
-- `EquipmentFrame/SlotsFrame/Slot_<yuva>` (`Slot_Head`, `Slot_Body`, `Slot_Hands`, `Slot_Feet`, `Slot_Ring`, `Slot_Amulet`): yuva kartı (`NameLabel`, `LevelLabel`, `IconImage`); boşsa yuvanın adı yazılır. Tıklayınca kuşanılan item seçilir ve liste o yuvaya süzülür.
-- `EquipmentFrame/FilterFrame/Filter_All` ve `Filter_<yuva>`: liste süzgeci (seçili olanın `SelectedStroke` UIStroke'u açılır).
-- `EquipmentFrame/TotalTitleLabel`: "Ekipman bonusu" başlığı.
-- `EquipmentFrame/ChestIconsFrame`: içinde her sandık tipi için `chest_common` ... `chest_mythic` adlı GuiObject (`IconImage`, `CountLabel`); sadece sahip olunan ve ikonu olan tip görünür.
-
-İsteğe bağlı kart şablonu `EquipmentFrame/ListFrame/EntryTemplate` (gizlenir, her item için kopyalanır; GuiButton değilse üstüne görünmez bir düğme konur):
-
-| Parça | Sınıf | Kod ne yapar |
-| --- | --- | --- |
-| `NameLabel` | TextLabel | "Kor Eldiven" |
-| `LevelLabel` (isteğe bağlı) | TextLabel | "Seviye 3" |
-| `EquippedLabel` (isteğe bağlı) | GuiObject | kuşanılan item'da görünür |
-| `IconImage` (isteğe bağlı) | ImageLabel | ekipman ikonu (`Config/Items` `IconAssetId`); ikon yüklenmemişse gizli |
-| `SelectedStroke` (isteğe bağlı) | UIStroke | seçili kartta açılır |
-
-Kartın arka plan rengi nadirliğe göre boyanır (kartın `KeepColor = true` niteliği bunu kapatır); `Seed` ve `Rarity` nitelikleri de tasarımda kullanılabilir.
+Sandıklar ayrı küçük penceredir: `ChestFrame` (sandık sayıları, 1 aç, hepsini aç, otomatik sat, son açılışın sonucu). `zone_chests` bölgesine girince ve rehberin sandık adımında açılır. Menü düğmesi `EquipmentMenuGui`'dedir.
 
 ### ShopGui (sadece lobide açık)
 
@@ -255,9 +214,11 @@ Düğümün `State` niteliği `Owned` / `Available` / `Teaser` (`?`) / `Hidden` 
 
 ### Lobi yer tutucuları (telefon)
 
-Kişi 3'ün şablonu olmayan lobi ekranlarında (Gacha, Ruhlar, Envanter, Pasif Ağaç, Mağaza, Silahlar, Günlük) açma düğmeleri sağ kenarda sıralanır (`UiBuild.menuSlot`); telefonda (ekran yüksekliği 500 ve altı) iki sütun olur ve zıplama tuşunun üstünde kalır. Ortadaki paneller ekrana sığacak en büyük ölçekte çizilir (`UiBuild.fitPanel`) ve açıkken diğer düğmelerin üstüne çıkar. Şablon gelince bunlar şablonun kendi yerleşimiyle değişir.
+Sağ menü (`Util/LobbyMenu`, Figma "Lobi v7"): dört büyük düğme (Soul, Envanter, Pasif Ağaç, Mağaza) ve üstte iki küçük düğme (Günlük, Başarımlar; alınacak ödül varsa kırmızı ünlem). Telefonda (ekran yüksekliği 500 ve altı) büyükler 2x2 dizilir. `SoulGui` ve `WeaponGui` düğmeleri menüde yoktur (gizli): Soul'lar envanterin sekmesinden, silah seçimi rehberden açılır. Altın çubuğu (`GoldGui`) PC'de sol altta, telefonda üstte; run'da sağda. Lobide oyuncu listesi kapalıdır (menünün yeri). Ortadaki yer tutucu paneller ekrana sığacak en büyük ölçekte çizilir (`UiBuild.fitPanel`) ve açıkken diğer düğmelerin üstüne çıkar. Tam ekranlar (`Util/FullScreen`: Soul, Envanter) açıkken diğer ekranlar gizlenir.
 
 ### PartyGui (sadece lobide açık)
+
+Şablon yoksa Figma tasarımı koddan kurulur: panel kapalı başlar, sol üstteki `ToggleButton` (kişi sayısı ve partidekilerin yüzleri) açar, `PartyFrame/CloseButton` kapatır; boş yerler de görünür, lider taçla gösterilir.
 
 | Parça | Sınıf | Kod ne yapar |
 | --- | --- | --- |
@@ -407,7 +368,7 @@ Bölgeler `Config/Lobby` `Zones` (yarıçap `ZoneRadius`). Model `Workspace.Lobb
 | `zone_statues` | güneybatı köşe | (işaret) |
 | `zone_rewards` | kuzeydoğu | `DailyGui` açılır (menü düğmesi her yerde açar) |
 | `zone_shop` | doğu | `ShopGui` açılır; menü düğmesi buraya ışınlar |
-| `zone_chests` | güneydoğu | `EquipmentGui` açılır (sandık açma orada) |
+| `zone_chests` | güneydoğu | `EquipmentGui` `ChestFrame` açılır (sandık açma) |
 | `zone_afk` | güneydoğu köşe | (işaret) |
 
 ### Harita modelleri (Kişi 3)

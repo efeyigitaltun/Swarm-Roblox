@@ -44,6 +44,7 @@ local joints: { [string]: Joint } = {}
 local height = 6
 local openedAt = 0
 local targetShare = 0.18 -- karakterin ekrandaki yatay yeri (0..1)
+local targetHeight = CENTER_Y -- karakterin ortasının ekrandaki yüksekliği
 local savedType: Enum.CameraType = Enum.CameraType.Custom
 local savedCFrame = CFrame.identity
 local savedFov = 70
@@ -463,7 +464,7 @@ local function step()
 	local slide = ramp(os.clock() - openedAt, 0.12, 0.12 + STAGE.SlideTime)
 	local share = 0.5 + (targetShare - 0.5) * slide
 	local side = (0.5 - share) * width
-	local lookY = height / 2 + (CENTER_Y - 0.5) * visible
+	local lookY = height / 2 + (targetHeight - 0.5) * visible
 	camera.CameraType = Enum.CameraType.Scriptable
 	camera.FieldOfView = STAGE.FieldOfView
 	camera.CFrame = origin() * CFrame.new(side, lookY, 0) * CFrame.Angles(-TILT, 0, 0) * CFrame.new(0, 0, distance)
@@ -506,8 +507,9 @@ function SoulStage.IsOpen(): boolean
 end
 
 -- Karakterin ekrandaki yatay yeri (0 = sol kenar, 1 = sağ kenar).
-function SoulStage.SetShare(share: number)
+function SoulStage.SetShare(share: number, centerY: number?)
 	targetShare = share
+	targetHeight = centerY or CENTER_Y
 end
 
 function SoulStage.Open()

@@ -20,6 +20,7 @@ local StatText = require(ReplicatedStorage.Shared.Stats.StatText)
 local Text = require(ReplicatedStorage.Shared.Localization.Text)
 local Tree = require(ReplicatedStorage.Shared.Progression.PassiveTree)
 local Types = require(ReplicatedStorage.Shared.Types)
+local LobbyMenu = require(script.Parent.Parent.Util.LobbyMenu)
 local Sfx = require(script.Parent.Parent.Util.Sfx)
 local UiBuild = require(script.Parent.Parent.Util.UiBuild)
 
@@ -75,8 +76,7 @@ local weaponSlots, soulSlots = 1, 1
 local selected: string? = nil
 
 local function placeholder(screen: ScreenGui)
-	local menuButton = button("OpenButton", screen, "", {})
-	UiBuild.menuSlot(menuButton, 4)
+	LobbyMenu.button(screen, "Tree")
 	local panel = make("Frame", {
 		Name = "TreeFrame",
 		AnchorPoint = Vector2.new(0.5, 0.5),

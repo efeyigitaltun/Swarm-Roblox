@@ -1,16 +1,12 @@
 --!strict
--- Envanter ekranı (lobide). Düzen: solda yuva filtreleri ve item kartları (ızgara), ortada 6 ekipman
--- yuvası ve kuşanılanların toplam bonusu, sağda seçili item'ın ayrıntısı (kuşan/çıkar, yükselt, sat).
--- Üstte açılmamış sandıklar, "1 aç", "hepsini aç" ve otomatik altına çevirme. Durum sunucudan
--- EquipmentState ile gelir; istemci sadece istek gönderir. Statlar ve fiyatlar sunucuyla aynı saf
+-- Envanter ekranı (lobide, tam ekran). Solda yuva filtreleri ve item kartları, ortada oyuncunun karakteri
+-- (Util/SoulStage), etrafında 6 yuva ve altında toplam bonus, sağda seçili item'ın ayrıntısı (kuşan/çıkar, yükselt,
+-- sat). Parçalar ve yerleşim: Util/EquipmentView (Figma tasarımı, koddan kurulur).
+-- Sandıklar ayrı küçük pencerededir (ChestFrame): lobide Sandık Açma bölgesine girince ya da rehberden açılır.
+-- Durum sunucudan EquipmentState ile gelir; istemci sadece istek gönderir. Statlar ve fiyatlar sunucuyla aynı saf
 -- modülden (Progression/Equipment) hesaplanır.
--- Sözleşme (docs/UI-sozlesmesi.md):
---   EquipmentGui > OpenButton, EquipmentFrame > TitleLabel, ChestsLabel, OpenOneButton, OpenAllButton,
---   AutoSellButton, ResultLabel, ListFrame, SlotsFrame, TotalLabel, CloseButton,
---   DetailFrame > NameLabel, LevelLabel, StatsLabel, EmptyLabel, EquipButton, UpgradeButton, SellButton
---   İsteğe bağlı: SlotsFrame > Slot_<yuva> (NameLabel, IconImage), FilterFrame > Filter_All, Filter_<yuva>
---   İsteğe bağlı: ListFrame/EntryTemplate (NameLabel; isteğe bağlı LevelLabel, EquippedLabel, IconImage)
---   İsteğe bağlı: ChestIconsFrame > her sandık tipi için chest_<tip> (IconImage, CountLabel)
+local ContentProvider = game:GetService("ContentProvider")
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Chests = require(ReplicatedStorage.Shared.Progression.Chests)
@@ -18,56 +14,25 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Equipment = require(ReplicatedStorage.Shared.Progression.Equipment)
 local Gacha = require(ReplicatedStorage.Shared.Progression.Gacha)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
+local SETTINGS = require(ReplicatedStorage.Shared.Config.SoulScreen)
 local StatText = require(ReplicatedStorage.Shared.Stats.StatText)
 local Text = require(ReplicatedStorage.Shared.Localization.Text)
 local Types = require(ReplicatedStorage.Shared.Types)
+local DesignKit = require(script.Parent.Parent.Util.DesignKit)
+local EquipmentView = require(script.Parent.Parent.Util.EquipmentView)
+local FullScreen = require(script.Parent.Parent.Util.FullScreen)
+local LobbyMenu = require(script.Parent.Parent.Util.LobbyMenu)
 local LobbyZones = require(script.Parent.Parent.Util.LobbyZones)
 local Sfx = require(script.Parent.Parent.Util.Sfx)
+local SoulStage = require(script.Parent.Parent.Util.SoulStage)
 local UiBuild = require(script.Parent.Parent.Util.UiBuild)
-
-local make, label, button = UiBuild.make, UiBuild.label, UiBuild.button
 
 local MAX_ROWS = 100 -- listede en fazla bu kadar item gösterilir (kuşanılanlar ve en iyiler önce)
 -- Otomatik satış seçenekleri, sırayla dönülür: kapalı, sonra "<nadirlik> altı".
 local AUTO_SELL_CYCLE: { string } = { "None", "Rare", "Epic", "Legendary" }
-
--- Görsel sabitler (yer tutucu; Kişi 3'ün şablonu kendi renklerini kullanır).
-local RARITY_COLORS: { [string]: Color3 } = {
-	Common = Color3.fromRGB(150, 150, 160),
-	Uncommon = Color3.fromRGB(70, 170, 80),
-	Rare = Color3.fromRGB(60, 130, 230),
-	Epic = Color3.fromRGB(150, 70, 220),
-	Legendary = Color3.fromRGB(230, 150, 30),
-	Mythic = Color3.fromRGB(220, 50, 70),
-}
-local EMPTY_SLOT = Color3.fromRGB(45, 45, 60)
-local SELECTED_STROKE = Color3.fromRGB(255, 255, 255)
-
-local SPEC: UiBuild.Spec = {
-	OpenButton = "GuiButton",
-	EquipmentFrame = "GuiObject",
-	["EquipmentFrame/TitleLabel"] = "TextLabel",
-	["EquipmentFrame/ChestsLabel"] = "TextLabel",
-	["EquipmentFrame/OpenOneButton"] = "GuiButton",
-	["EquipmentFrame/OpenAllButton"] = "GuiButton",
-	["EquipmentFrame/AutoSellButton"] = "GuiButton",
-	["EquipmentFrame/ResultLabel"] = "TextLabel",
-	["EquipmentFrame/ListFrame"] = "GuiObject",
-	["EquipmentFrame/SlotsFrame"] = "GuiObject",
-	["EquipmentFrame/TotalLabel"] = "TextLabel",
-	["EquipmentFrame/DetailFrame"] = "GuiObject",
-	["EquipmentFrame/DetailFrame/NameLabel"] = "TextLabel",
-	["EquipmentFrame/DetailFrame/LevelLabel"] = "TextLabel",
-	["EquipmentFrame/DetailFrame/StatsLabel"] = "TextLabel",
-	["EquipmentFrame/DetailFrame/EmptyLabel"] = "TextLabel",
-	["EquipmentFrame/DetailFrame/EquipButton"] = "GuiButton",
-	["EquipmentFrame/DetailFrame/UpgradeButton"] = "GuiButton",
-	["EquipmentFrame/DetailFrame/SellButton"] = "GuiButton",
-	["EquipmentFrame/CloseButton"] = "GuiButton",
-}
-local ENTRY_SPEC: UiBuild.Spec = {
-	NameLabel = "TextLabel",
-}
+local STAGE_SHARE, STAGE_HEIGHT = 0.521, 0.42 -- karakterin ekrandaki yeri (yuvaların ortası, bonus panelinin üstü)
+local CELL_ON, CELL_OFF = Color3.fromRGB(255, 203, 61), Color3.fromRGB(52, 40, 110)
+local DIM = 0.55 -- basılamayan düğme, boş yuvanın ikonu
 
 type State = {
 	Items: { Types.Item },
@@ -78,322 +43,16 @@ type State = {
 
 local EquipmentController = {}
 
+local localPlayer = Players.LocalPlayer :: Player
 local gui: ScreenGui
-local frame: GuiObject
-local list: GuiObject
-local chestsLabel: TextLabel
-local resultLabel: TextLabel
-local totalLabel: TextLabel
-local autoSellButton: TextButton
-local detail: {
-	Frame: GuiObject,
-	Name: TextLabel,
-	Level: TextLabel,
-	Stats: TextLabel,
-	Empty: TextLabel,
-	Equip: TextButton,
-	Upgrade: TextButton,
-	Sell: TextButton,
-}
-local entryTemplate: GuiObject? = nil
-local entries: { GuiObject } = {}
+local menuGui: ScreenGui
+local view: EquipmentView.View
+local entries: { EquipmentView.Card } = {}
 local loaded = false -- ilk durum geldi mi (o ana kadar ses yok)
 local state: State = { Items = {}, Equipped = {}, Chests = {}, AutoSell = nil }
 local selectedSeed: number? = nil -- sağ panelde gösterilen item
 local filterSlot: string? = nil -- nil = tümü
-
-local function stroke(parent: Instance)
-	make("UIStroke", {
-		Name = "SelectedStroke",
-		Thickness = 3,
-		Color = SELECTED_STROKE,
-		ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-		Enabled = false,
-	}, parent)
-end
-
-local function setSelected(target: Instance, on: boolean)
-	local found = target:FindFirstChild("SelectedStroke")
-	if found and found:IsA("UIStroke") then
-		found.Enabled = on
-	end
-end
-
--- Kart / yuva yer tutucusu: üstte ikon, altta seviye ve ad.
-local function placeholderCard(name: string, parent: Instance?): TextButton
-	local card = make("TextButton", {
-		Name = name,
-		Text = "",
-		AutoButtonColor = true,
-		BackgroundColor3 = EMPTY_SLOT,
-		BackgroundTransparency = 0.15,
-		BorderSizePixel = 0,
-	}, parent) :: TextButton
-	make("UICorner", { CornerRadius = UDim.new(0, 6) }, card)
-	stroke(card)
-	make("ImageLabel", {
-		Name = "IconImage",
-		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, 4),
-		Size = UDim2.new(1, -16, 0.55, 0),
-		BackgroundTransparency = 1,
-		ScaleType = Enum.ScaleType.Fit,
-		Visible = false,
-	}, card)
-	label("EquippedLabel", card, {
-		Position = UDim2.fromOffset(4, 2),
-		Size = UDim2.fromOffset(18, 18),
-		Text = "E",
-		TextColor3 = Color3.fromRGB(120, 255, 140),
-		TextStrokeTransparency = 0,
-		Visible = false,
-	})
-	label("LevelLabel", card, {
-		Position = UDim2.new(0, 4, 0.58, 0),
-		Size = UDim2.new(1, -8, 0.17, 0),
-		TextColor3 = Color3.fromRGB(255, 225, 120),
-		TextStrokeTransparency = 0.3,
-	})
-	label("NameLabel", card, {
-		Position = UDim2.new(0, 4, 0.76, 0),
-		Size = UDim2.new(1, -8, 0.22, 0),
-		TextStrokeTransparency = 0.3,
-		TextWrapped = true,
-	})
-	return card
-end
-
-local function placeholder(screen: ScreenGui)
-	local menuButton = button("OpenButton", screen, "", {})
-	UiBuild.menuSlot(menuButton, 3)
-	local panel = make("Frame", {
-		Name = "EquipmentFrame",
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0.5, 0.5),
-		Size = UDim2.fromOffset(1040, 620),
-		BackgroundColor3 = UiBuild.PANEL,
-		BackgroundTransparency = 0.1,
-		Visible = false,
-	}, screen) :: Frame
-	make("UICorner", { CornerRadius = UDim.new(0, 10) }, panel)
-	UiBuild.fitPanel(panel)
-	local small = { TextScaled = false, TextSize = 14, Font = Enum.Font.Gotham }
-
-	-- Üst satır: başlık, sandık ikonları, sandık düğmeleri.
-	label("TitleLabel", panel, {
-		Position = UDim2.fromOffset(16, 8),
-		Size = UDim2.fromOffset(200, 34),
-		TextXAlignment = Enum.TextXAlignment.Left,
-	})
-	local chestIcons = make("Frame", {
-		Name = "ChestIconsFrame",
-		Position = UDim2.fromOffset(224, 7),
-		Size = UDim2.fromOffset(240, 36),
-		BackgroundTransparency = 1,
-	}, panel) :: Frame
-	make("UIListLayout", {
-		FillDirection = Enum.FillDirection.Horizontal,
-		Padding = UDim.new(0, 4),
-		SortOrder = Enum.SortOrder.LayoutOrder,
-	}, chestIcons)
-	for i, id in Chests.Order() do
-		local slot = make("Frame", {
-			Name = id,
-			LayoutOrder = i,
-			Size = UDim2.fromOffset(36, 36),
-			BackgroundTransparency = 1,
-			Visible = false,
-		}, chestIcons) :: Frame
-		make("ImageLabel", {
-			Name = "IconImage",
-			Size = UDim2.fromScale(1, 1),
-			BackgroundTransparency = 1,
-			ScaleType = Enum.ScaleType.Fit,
-		}, slot)
-		label("CountLabel", slot, {
-			AnchorPoint = Vector2.new(1, 1),
-			Position = UDim2.fromScale(1, 1),
-			Size = UDim2.fromScale(1, 0.42),
-			TextXAlignment = Enum.TextXAlignment.Right,
-			TextStrokeTransparency = 0,
-			ZIndex = 2,
-		})
-	end
-	button("OpenOneButton", panel, "", {
-		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.new(1, -374, 0, 10),
-		Size = UDim2.fromOffset(140, 30),
-	})
-	button("OpenAllButton", panel, "", {
-		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.new(1, -226, 0, 10),
-		Size = UDim2.fromOffset(120, 30),
-		BackgroundColor3 = UiBuild.ACCENT,
-	})
-	button("AutoSellButton", panel, "", {
-		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.new(1, -12, 0, 10),
-		Size = UDim2.fromOffset(206, 30),
-	})
-	-- Altta ortada çıkış.
-	button("CloseButton", panel, "", {
-		AnchorPoint = Vector2.new(0.5, 1),
-		Position = UDim2.new(0.5, 0, 1, -10),
-		Size = UDim2.fromOffset(180, 40),
-		BackgroundColor3 = Color3.fromRGB(190, 70, 70),
-	})
-	-- İkinci satır: sandık sayıları ve son açılışın sonucu.
-	local chests = label("ChestsLabel", panel, {
-		Position = UDim2.fromOffset(16, 46),
-		Size = UDim2.new(0.4, -16, 0, 22),
-		TextXAlignment = Enum.TextXAlignment.Left,
-	})
-	local result = label("ResultLabel", panel, {
-		Position = UDim2.new(0.4, 0, 0, 46),
-		Size = UDim2.new(0.6, -16, 0, 22),
-		TextXAlignment = Enum.TextXAlignment.Right,
-		TextTruncate = Enum.TextTruncate.AtEnd,
-	})
-	for key, value in small do
-		(chests :: any)[key] = value
-	end
-	for key, value in small do
-		(result :: any)[key] = value
-	end
-
-	-- Sol: yuva filtreleri + item kartları.
-	local filters = make("Frame", {
-		Name = "FilterFrame",
-		Position = UDim2.fromOffset(12, 76),
-		Size = UDim2.fromOffset(360, 30),
-		BackgroundTransparency = 1,
-	}, panel) :: Frame
-	make("UIListLayout", {
-		FillDirection = Enum.FillDirection.Horizontal,
-		Padding = UDim.new(0, 4),
-		SortOrder = Enum.SortOrder.LayoutOrder,
-	}, filters)
-	local allButton = button("Filter_All", filters, "", { Size = UDim2.fromOffset(66, 30), LayoutOrder = 0 })
-	stroke(allButton)
-	for i, slot in Config.Equipment.Slots do
-		local filter = button(`Filter_{slot}`, filters, "", { Size = UDim2.fromOffset(45, 30), LayoutOrder = i })
-		filter.TextScaled = false
-		filter.TextSize = 11
-		stroke(filter)
-	end
-	local scroll = make("ScrollingFrame", {
-		Name = "ListFrame",
-		Position = UDim2.fromOffset(12, 112),
-		Size = UDim2.new(0, 366, 1, -172),
-		BackgroundTransparency = 1,
-		BorderSizePixel = 0,
-		ScrollBarThickness = 6,
-		AutomaticCanvasSize = Enum.AutomaticSize.Y,
-		CanvasSize = UDim2.new(),
-	}, panel)
-	make("UIGridLayout", {
-		CellSize = UDim2.fromOffset(84, 104),
-		CellPadding = UDim2.fromOffset(6, 6),
-		SortOrder = Enum.SortOrder.LayoutOrder,
-	}, scroll)
-	make("UIPadding", { PaddingTop = UDim.new(0, 3), PaddingLeft = UDim.new(0, 3) }, scroll)
-
-	-- Orta: 6 yuva (ilk üçü solda, kalanı sağda) ve aralarında toplam bonus.
-	local slots = make("Frame", {
-		Name = "SlotsFrame",
-		Position = UDim2.fromOffset(390, 76),
-		Size = UDim2.new(0, 360, 1, -136),
-		BackgroundTransparency = 1,
-	}, panel) :: Frame
-	local half = math.ceil(#Config.Equipment.Slots / 2)
-	for i, slot in Config.Equipment.Slots do
-		local column = if i <= half then 0 else 1
-		local row = if i <= half then i - 1 else i - half - 1
-		local card = placeholderCard(`Slot_{slot}`, slots)
-		card.Position = UDim2.new(column, if column == 0 then 0 else -104, 0, row * 164)
-		card.Size = UDim2.fromOffset(104, 150)
-	end
-	label("TotalTitleLabel", slots, {
-		Position = UDim2.fromOffset(112, 0),
-		Size = UDim2.new(1, -224, 0, 24),
-	})
-	local total = label("TotalLabel", slots, {
-		Position = UDim2.fromOffset(112, 30),
-		Size = UDim2.new(1, -224, 1, -30),
-		TextYAlignment = Enum.TextYAlignment.Top,
-		TextWrapped = true,
-	})
-	for key, value in small do
-		(total :: any)[key] = value
-	end
-
-	-- Sağ: seçili item'ın ayrıntısı.
-	local panelDetail = make("Frame", {
-		Name = "DetailFrame",
-		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.new(1, -12, 0, 76),
-		Size = UDim2.new(0, 270, 1, -136),
-		BackgroundColor3 = UiBuild.BUTTON,
-		BackgroundTransparency = 0.6,
-	}, panel) :: Frame
-	make("UICorner", { CornerRadius = UDim.new(0, 8) }, panelDetail)
-	make("ImageLabel", {
-		Name = "IconImage",
-		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, 8),
-		Size = UDim2.fromOffset(90, 90),
-		BackgroundTransparency = 1,
-		ScaleType = Enum.ScaleType.Fit,
-		Visible = false,
-	}, panelDetail)
-	label("NameLabel", panelDetail, {
-		Position = UDim2.fromOffset(10, 100),
-		Size = UDim2.new(1, -20, 0, 34),
-		TextStrokeTransparency = 0.4,
-	})
-	label("LevelLabel", panelDetail, {
-		Position = UDim2.fromOffset(10, 136),
-		Size = UDim2.new(1, -20, 0, 22),
-		TextColor3 = Color3.fromRGB(255, 225, 120),
-		TextStrokeTransparency = 0.4,
-	})
-	-- Statlar iki sütun: solda adlar (StatsLabel), sağda değerler (ValuesLabel).
-	for _, name in { "StatsLabel", "ValuesLabel" } do
-		label(name, panelDetail, {
-			Position = UDim2.fromOffset(14, 168),
-			Size = UDim2.new(1, -28, 1, -320),
-			TextScaled = false,
-			TextSize = 18,
-			LineHeight = 1.15,
-			TextXAlignment = if name == "StatsLabel" then Enum.TextXAlignment.Left else Enum.TextXAlignment.Right,
-			TextYAlignment = Enum.TextYAlignment.Top,
-			TextStrokeTransparency = 0.5,
-		})
-	end
-	label("EmptyLabel", panelDetail, {
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0.5, 0.45),
-		Size = UDim2.new(1, -20, 0, 34),
-	})
-	-- Düğmeler alt alta: yükselt, kuşan/çıkar, sat.
-	for i, name in { "UpgradeButton", "EquipButton", "SellButton" } do
-		button(name, panelDetail, "", {
-			AnchorPoint = Vector2.new(0.5, 1),
-			Position = UDim2.new(0.5, 0, 1, -10 - (3 - i) * 46),
-			Size = UDim2.new(1, -20, 0, 40),
-			BackgroundColor3 = if name == "UpgradeButton"
-				then Color3.fromRGB(110, 130, 60)
-				elseif name == "SellButton" then Color3.fromRGB(130, 60, 60)
-				else UiBuild.ACCENT,
-		})
-	end
-end
-
-local function setText(target: Instance?, text: string)
-	if target and (target:IsA("TextLabel") or target:IsA("TextButton")) then
-		(target :: TextLabel).Text = text
-	end
-end
+local wasOpen = false
 
 local function itemName(item: Types.Item): string
 	local config = Config.Items[item.Id]
@@ -404,60 +63,42 @@ local function fullName(item: Types.Item): string
 	return Text.Format("UI.Equipment.ItemName", itemName(item), item.Level, Text.Get("Rarity." .. item.Rarity))
 end
 
--- Statlar alt alta: "Hasar +%5" satırları, ayrıca ad ve değer sütunları (sağ panel için).
-local function statColumns(bonuses: Types.StatBonuses): (string, string, string)
-	local stats = {}
-	for stat in bonuses do
-		table.insert(stats, stat)
-	end
-	table.sort(stats)
-	local lines, names, values = {}, {}, {}
-	for _, stat in stats do
+-- Stat adı ve görünen değeri ("Hasar", "+%5"), ada göre sıralı.
+local function statRows(bonuses: Types.StatBonuses): { { Stat: string, Name: string, Value: string } }
+	local rows = {}
+	for stat, value in bonuses :: any do
 		local name = Text.Get("Stat." .. stat)
-		local line = StatText.Format({ [stat] = bonuses[stat] } :: any)
-		table.insert(lines, line)
-		table.insert(names, name)
-		table.insert(values, string.sub(line, #name + 2))
+		local line = StatText.Format({ [stat] = value } :: any)
+		table.insert(rows, { Stat = stat, Name = name, Value = string.sub(line, #name + 2) })
 	end
-	return table.concat(lines, "\n"), table.concat(names, "\n"), table.concat(values, "\n")
+	table.sort(rows, function(a, b)
+		return a.Stat < b.Stat
+	end)
+	return rows
 end
 
-local function statLines(bonuses: Types.StatBonuses): string
-	return (statColumns(bonuses))
+local function cardKey(rarity: string): string
+	-- Sıradan ekipmanda Uncommon yok (Config/Equipment); yine de gelirse Soul ekranının kartı kullanılır.
+	return if rarity == "Uncommon" then "ui_soul_card_uncommon" else "ui_card_" .. string.lower(rarity)
 end
 
 -- Kartı (liste ya da yuva) bir item'la doldurur; item nil ise boş yuva.
-local function fillCard(card: Instance, item: Types.Item?, emptyText: string, equipped: boolean)
-	if card:IsA("GuiObject") and card:GetAttribute("KeepColor") ~= true then
-		card.BackgroundColor3 = if item then RARITY_COLORS[item.Rarity] or EMPTY_SLOT else EMPTY_SLOT
-	end
+local function fillCard(card: EquipmentView.Card, item: Types.Item?, slot: string?)
 	local config = item and Config.Items[item.Id]
-	UiBuild.setIcon(card, config and config.IconAssetId)
-	setText(card:FindFirstChild("NameLabel", true), if item then itemName(item) else emptyText)
-	setText(card:FindFirstChild("LevelLabel", true), if item then Text.Format("UI.Equipment.Level", item.Level) else "")
-	local mark = card:FindFirstChild("EquippedLabel", true)
-	if mark and mark:IsA("GuiObject") then
-		mark.Visible = equipped
-	end
-	card:SetAttribute("Seed", if item then item.Seed else nil)
-	card:SetAttribute("Rarity", if item then item.Rarity else nil)
-end
-
--- Karta tıklanınca çağrılır (kart düğme değilse üstüne görünmez bir düğme konur).
-local function onClick(card: GuiObject, callback: () -> ())
-	local target: GuiButton
-	if card:IsA("GuiButton") then
-		target = card
+	DesignKit.setImage(card.Image, if item then cardKey(item.Rarity) else "ui_inv_card_empty")
+	if item then
+		card.Icon.Image = if config then config.IconAssetId else ""
+		card.Name.Text = itemName(item)
+		card.Level.Text = Text.Format("UI.Equipment.Level", item.Level)
 	else
-		target = make("TextButton", {
-			Name = "SelectButton",
-			Text = "",
-			BackgroundTransparency = 1,
-			Size = UDim2.fromScale(1, 1),
-			ZIndex = card.ZIndex + 5,
-		}, card) :: TextButton
+		card.Icon.Image = SETTINGS.Images["ui_inv_i_" .. string.lower(slot or "")] or ""
+		card.Name.Text = if slot then Text.Get("Slot." .. slot) else ""
+		card.Level.Text = ""
 	end
-	target.Activated:Connect(callback)
+	card.Icon.ImageTransparency = if item then 0 else DIM
+	card.Name.TextColor3 = if item then Color3.new(1, 1, 1) else DesignKit.LILAC
+	card.Button:SetAttribute("Seed", if item then item.Seed else nil)
+	card.Button:SetAttribute("Rarity", if item then item.Rarity else nil)
 end
 
 local render: () -> ()
@@ -467,19 +108,15 @@ local function selectItem(seed: number?)
 	render()
 end
 
-local function newEntry(): GuiObject
-	local template = entryTemplate
-	local entry = if template then template:Clone() else placeholderCard("ItemEntry", nil)
-	entry.Name = "ItemEntry"
-	entry.Visible = true
-	onClick(entry, function()
-		local seed = entry:GetAttribute("Seed")
+local function newEntry(): EquipmentView.Card
+	local card = EquipmentView.entry(view)
+	card.Button.Activated:Connect(function()
+		local seed = card.Button:GetAttribute("Seed")
 		if type(seed) == "number" then
 			selectItem(seed)
 		end
 	end)
-	entry.Parent = list
-	return entry
+	return card
 end
 
 local function equippedSet(): { [number]: boolean }
@@ -519,114 +156,130 @@ local function sortedItems(equipped: { [number]: boolean }): { Types.Item }
 	return items
 end
 
-local function renderChestIcon(id: string, count: number)
-	local slot = UiBuild.find(frame, `ChestIconsFrame/{id}`)
-	if not (slot and slot:IsA("GuiObject")) then
-		return
+local function setDim(button: TextButton, dim: boolean)
+	button:SetAttribute("Blocked", dim)
+	for _, object in button:GetDescendants() do
+		if object:IsA("ImageLabel") then
+			object.ImageTransparency = if dim then DIM else 0
+		end
 	end
-	UiBuild.setIcon(slot, Config.Chests.Types[id].IconAssetId)
-	local icon = slot:FindFirstChild("IconImage", true)
-	slot.Visible = count > 0 and icon ~= nil and icon:IsA("ImageLabel") and icon.Visible
-	setText(slot:FindFirstChild("CountLabel", true), `x{count}`)
 end
 
-local function renderDetail(item: Types.Item?, equipped: { [number]: boolean })
-	local has = item ~= nil
-	detail.Empty.Visible = not has
-	for _, part in
-		{ detail.Name, detail.Level, detail.Stats, detail.Equip, detail.Upgrade, detail.Sell } :: { GuiObject }
-	do
-		part.Visible = has
-	end
-	local valuesLabel = detail.Frame:FindFirstChild("ValuesLabel", true)
-	if valuesLabel and valuesLabel:IsA("GuiObject") then
-		valuesLabel.Visible = has
-	end
-	if detail.Frame:GetAttribute("KeepColor") ~= true then
-		detail.Frame.BackgroundColor3 = if item then RARITY_COLORS[item.Rarity] or UiBuild.BUTTON else UiBuild.BUTTON
-	end
+local function renderDetail(item: Types.Item?, isEquipped: boolean)
+	view.Empty.Visible = item == nil
+	view.DetailContent.Visible = item ~= nil
 	if item == nil then
-		UiBuild.setIcon(detail.Frame, nil)
 		return
 	end
 	local config = Config.Items[item.Id]
-	UiBuild.setIcon(detail.Frame, config and config.IconAssetId)
-	detail.Name.Text = itemName(item)
+	local maxLevel = Config.Equipment.MaxLevel
+	DesignKit.setImage(view.Hero, "ui_inv_hero_" .. string.lower(item.Rarity))
+	view.HeroIcon.Image = if config then config.IconAssetId else ""
+	view.Name.Text = itemName(item)
+	view.Name.TextColor3 = SETTINGS.RarityColors[item.Rarity]
 	local slotName = if config then Text.Get("Slot." .. config.Slot) else ""
-	detail.Level.Text =
-		Text.Format("UI.Equipment.DetailLevel", item.Level, Text.Get("Rarity." .. item.Rarity), slotName)
-	local lines, names, values = statColumns(Equipment.Stats(item))
-	if valuesLabel and valuesLabel:IsA("TextLabel") then
-		detail.Stats.Text = names
-		valuesLabel.Text = values
-	else
-		detail.Stats.Text = lines
+	view.Level.Text = Text.Format("UI.Equipment.DetailLevel", item.Level, Text.Get("Rarity." .. item.Rarity), slotName)
+	for index, cell in view.LevelCells do
+		cell.BackgroundColor3 = if index <= item.Level then CELL_ON else CELL_OFF
 	end
-	local isEquipped = equipped[item.Seed] == true
-	detail.Equip.Text = Text.Get(if isEquipped then "UI.Equipment.Unequip" else "UI.Equipment.Equip")
+
+	-- Şimdiki ve bir sonraki seviyenin değerleri yan yana.
+	local canGrow = item.Level < maxLevel
+	view.NextLevel.Text = if canGrow then Text.Format("UI.Equipment.NextLevel", item.Level + 1) else ""
+	local now = statRows(Equipment.Stats(item))
+	local grown = table.clone(item)
+	grown.Level = math.min(item.Level + 1, maxLevel)
+	local later = statRows(Equipment.Stats(grown))
+	for index, row in view.StatRows do
+		local stat = now[index]
+		row.Frame.Visible = stat ~= nil
+		if stat then
+			row.Name.Text = stat.Name
+			row.Now.Text = stat.Value
+			row.Arrow.Text = if canGrow then "›" else ""
+			row.Next.Text = if canGrow and later[index] then later[index].Value else ""
+		end
+	end
+
+	view.Equip.Text = Text.Get(if isEquipped then "UI.Equipment.Unequip" else "UI.Equipment.Equip")
 	local cost = Equipment.UpgradeCost(item)
-	detail.Upgrade.Text = if cost then Text.Format("UI.Equipment.Upgrade", cost) else Text.Get("UI.Equipment.MaxLevel")
-	detail.Sell.Visible = not isEquipped
-	detail.Sell.Text = Text.Format("UI.Equipment.Sell", Equipment.SellValue(item))
+	view.Upgrade.Text = if cost
+		then Text.Format("UI.Equipment.Upgrade", DesignKit.number(cost))
+		else Text.Get("UI.Equipment.MaxLevel")
+	setDim(view.Upgrade, cost == nil)
+	view.Sell.Visible = not isEquipped
+	view.Sell.Text = Text.Format("UI.Equipment.Sell", DesignKit.number(Equipment.SellValue(item)))
+end
+
+local function renderMoney()
+	view.GoldLabel.Text = DesignKit.number(tonumber(localPlayer:GetAttribute("Gold")) or 0)
+	view.TicketsLabel.Text = DesignKit.number(tonumber(localPlayer:GetAttribute("RollTickets")) or 0)
+end
+
+local function renderChest()
+	local parts = {}
+	for _, id in Chests.Order() do
+		local count = state.Chests[id]
+		if count and count > 0 then
+			table.insert(parts, `{count} {Text.Get("Rarity." .. Config.Chests.Types[id].Rarity)}`)
+		end
+	end
+	view.ChestCount.Text = if #parts > 0
+		then Text.Format("UI.Equipment.Chests", table.concat(parts, ", "))
+		else Text.Get("UI.Equipment.NoChests")
+	setDim(view.OpenOne, #parts == 0)
+	setDim(view.OpenAll, #parts == 0)
+	view.AutoSell.Text = if state.AutoSell
+		then Text.Format("UI.Equipment.AutoSell", Text.Get("Rarity." .. state.AutoSell))
+		else Text.Get("UI.Equipment.AutoSellOff")
+end
+
+local function renderBonus(equippedItems: { Types.Item })
+	local rows = if #equippedItems > 0 then statRows(Equipment.Total(equippedItems)) else {}
+	view.BonusEmpty.Visible = #rows == 0
+	for index, cell in view.BonusCells do
+		local row = rows[index]
+		cell.Frame.Visible = row ~= nil
+		if row then
+			cell.Name.Text = row.Name
+			cell.Value.Text = row.Value
+		end
+	end
 end
 
 function render()
-	local chestParts = {}
-	for _, id in Chests.Order() do
-		local count = state.Chests[id]
-		renderChestIcon(id, count or 0)
-		if count and count > 0 then
-			table.insert(chestParts, `{count} {Text.Get("Rarity." .. Config.Chests.Types[id].Rarity)}`)
-		end
-	end
-	chestsLabel.Text = if #chestParts > 0
-		then Text.Format("UI.Equipment.Chests", table.concat(chestParts, ", "))
-		else Text.Get("UI.Equipment.NoChests")
-	autoSellButton.Text = if state.AutoSell
-		then Text.Format("UI.Equipment.AutoSell", Text.Get("Rarity." .. state.AutoSell))
-		else Text.Get("UI.Equipment.AutoSellOff")
+	renderChest()
+	renderMoney()
 
 	local bySeed: { [number]: Types.Item } = {}
 	for _, item in state.Items do
 		bySeed[item.Seed] = item
 	end
-	if selectedSeed and bySeed[selectedSeed] == nil then
-		selectedSeed = nil -- satıldı
+	local equipped = equippedSet()
+	local items = sortedItems(equipped)
+	if selectedSeed == nil or bySeed[selectedSeed] == nil then
+		selectedSeed = if items[1] then items[1].Seed else nil -- ilk açılış ya da seçili item satıldı
 	end
 
 	-- Yuvalar ve toplam bonus.
 	local equippedItems = {}
-	for _, slot in Config.Equipment.Slots do
+	for slot, card in view.Slots do
 		local seed = state.Equipped[slot]
-		local item = seed and bySeed[seed]
+		local item = if seed then bySeed[seed] else nil
 		if item then
 			table.insert(equippedItems, item)
 		end
-		local card = UiBuild.find(frame, `SlotsFrame/Slot_{slot}`)
-		if card then
-			fillCard(card, item or nil, Text.Get("Slot." .. slot), false)
-			setSelected(card, item ~= nil and item.Seed == selectedSeed)
-		end
+		fillCard(card, item, slot)
+		card.Selected.Enabled = item ~= nil and item.Seed == selectedSeed
 	end
-	totalLabel.Text = if #equippedItems > 0
-		then statLines(Equipment.Total(equippedItems))
-		else Text.Get("UI.Equipment.NoBonus")
+	renderBonus(equippedItems)
 
-	-- Filtre düğmeleri.
-	local allFilter = UiBuild.find(frame, "FilterFrame/Filter_All")
-	if allFilter then
-		setSelected(allFilter, filterSlot == nil)
-	end
-	for _, slot in Config.Equipment.Slots do
-		local filter = UiBuild.find(frame, `FilterFrame/Filter_{slot}`)
-		if filter then
-			setSelected(filter, filterSlot == slot)
-		end
+	for id, filter in view.Filters do
+		local on = id == (filterSlot or "All")
+		DesignKit.setImage(filter.Image, if on then "ui_inv_filter_on" else "ui_inv_filter_off")
 	end
 
 	-- Kartlar.
-	local equipped = equippedSet()
-	local items = sortedItems(equipped)
 	local shown = math.min(#items, MAX_ROWS)
 	for i = 1, shown do
 		local item = items[i]
@@ -635,16 +288,21 @@ function render()
 			entry = newEntry()
 			entries[i] = entry
 		end
-		entry.LayoutOrder = i
-		entry.Visible = true
-		fillCard(entry, item, "", equipped[item.Seed] == true)
-		setSelected(entry, item.Seed == selectedSeed)
+		entry.Button.LayoutOrder = i
+		entry.Button.Visible = true
+		fillCard(entry, item, nil)
+		entry.Check.Visible = equipped[item.Seed] == true
+		entry.Selected.Enabled = item.Seed == selectedSeed
 	end
 	for i = shown + 1, #entries do
-		entries[i].Visible = false
+		entries[i].Button.Visible = false
 	end
+	view.CountLabel.Text = Text.Format("UI.Equipment.Count", #items)
 
-	renderDetail(if selectedSeed then bySeed[selectedSeed] else nil, equipped)
+	renderDetail(
+		if selectedSeed then bySeed[selectedSeed] else nil,
+		selectedSeed ~= nil and equipped[selectedSeed] == true
+	)
 end
 
 local function describeOpened(opened: any): string
@@ -712,17 +370,37 @@ local function onState(payload: any)
 	end
 	loaded = true
 	if type(payload.Opened) == "table" then
-		resultLabel.Text = describeOpened(payload.Opened)
+		view.ChestResult.Text = describeOpened(payload.Opened)
 	end
 	render()
 end
 
+local function onVisible()
+	local open = view.Root.Visible
+	if open == wasOpen then
+		return
+	end
+	wasOpen = open
+	if open then
+		view.Chest.Visible = false
+		FullScreen.Enter(gui)
+		SoulStage.SetShare(STAGE_SHARE, STAGE_HEIGHT)
+		SoulStage.Open()
+		render()
+	else
+		SoulStage.Close()
+		FullScreen.Leave(gui)
+	end
+end
+
 local function updateRole()
 	local lobby = ReplicatedStorage:GetAttribute("ServerRole") ~= "Run"
-	gui.Enabled = lobby
 	if not lobby then
-		frame.Visible = false
+		view.Root.Visible = false
+		view.Chest.Visible = false
 	end
+	gui.Enabled = lobby
+	menuGui.Enabled = lobby
 end
 
 local function slotOf(seed: number): string?
@@ -734,133 +412,112 @@ local function slotOf(seed: number): string?
 	return nil
 end
 
-local function bind()
-	gui = UiBuild.screen("EquipmentGui", SPEC, placeholder)
-	frame = UiBuild.get(gui, "EquipmentFrame")
-	list = UiBuild.get(gui, "EquipmentFrame/ListFrame")
-	chestsLabel = UiBuild.get(gui, "EquipmentFrame/ChestsLabel")
-	resultLabel = UiBuild.get(gui, "EquipmentFrame/ResultLabel")
-	totalLabel = UiBuild.get(gui, "EquipmentFrame/TotalLabel")
-	autoSellButton = UiBuild.get(gui, "EquipmentFrame/AutoSellButton")
-	detail = {
-		Frame = UiBuild.get(gui, "EquipmentFrame/DetailFrame"),
-		Name = UiBuild.get(gui, "EquipmentFrame/DetailFrame/NameLabel"),
-		Level = UiBuild.get(gui, "EquipmentFrame/DetailFrame/LevelLabel"),
-		Stats = UiBuild.get(gui, "EquipmentFrame/DetailFrame/StatsLabel"),
-		Empty = UiBuild.get(gui, "EquipmentFrame/DetailFrame/EmptyLabel"),
-		Equip = UiBuild.get(gui, "EquipmentFrame/DetailFrame/EquipButton"),
-		Upgrade = UiBuild.get(gui, "EquipmentFrame/DetailFrame/UpgradeButton"),
-		Sell = UiBuild.get(gui, "EquipmentFrame/DetailFrame/SellButton"),
-	}
-	resultLabel.Text = ""
-	local template = list:FindFirstChild("EntryTemplate")
-	if template and template:IsA("GuiObject") then
-		local missing = UiBuild.missing(template, ENTRY_SPEC)
-		if #missing == 0 then
-			template.Visible = false
-			entryTemplate = template
-		else
-			warn(
-				`[UI] EquipmentGui EntryTemplate eksik: {table.concat(missing, ", ")}. Yer tutucu kart kullanılıyor.`
-			)
-		end
-	end
-	local texts: { [string]: string } = {
-		OpenButton = "UI.Equipment.Open",
-		["EquipmentFrame/TitleLabel"] = "UI.Equipment.Title",
-		["EquipmentFrame/OpenOneButton"] = "UI.Equipment.OpenOne",
-		["EquipmentFrame/OpenAllButton"] = "UI.Equipment.OpenAll",
-		["EquipmentFrame/CloseButton"] = "UI.Gacha.Close",
-		["EquipmentFrame/DetailFrame/EmptyLabel"] = "UI.Equipment.NothingSelected",
-	}
-	if UiBuild.find(gui, "EquipmentFrame/TotalTitleLabel") then
-		texts["EquipmentFrame/TotalTitleLabel"] = "UI.Equipment.TotalTitle"
-	end
-	if UiBuild.find(gui, "EquipmentFrame/FilterFrame/Filter_All") then
-		texts["EquipmentFrame/FilterFrame/Filter_All"] = "UI.Equipment.All"
-	end
-	for _, slot in Config.Equipment.Slots do
-		local path = `EquipmentFrame/FilterFrame/Filter_{slot}`
-		if UiBuild.find(gui, path) then
-			texts[path] = "Slot." .. slot
-		end
-	end
-	UiBuild.setTexts(gui, texts)
+local function request(action: string, value: any?)
+	Remotes.EquipmentRequest:FireServer(action, value)
+end
 
-	-- Filtreler: Tümü + her yuva.
-	local allFilter = UiBuild.find(frame, "FilterFrame/Filter_All")
-	if allFilter and allFilter:IsA("GuiObject") then
-		onClick(allFilter, function()
-			filterSlot = nil
+local function bind()
+	gui = UiBuild.make("ScreenGui", {
+		Name = "EquipmentGui",
+		ResetOnSpawn = false,
+		IgnoreGuiInset = true,
+		ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+	}) :: ScreenGui
+	-- Menü düğmesi kendi ekranında: envanter açıkken gizlenir.
+	menuGui = UiBuild.make("ScreenGui", { Name = "EquipmentMenuGui", ResetOnSpawn = false }) :: ScreenGui
+	local openButton = LobbyMenu.button(menuGui, "Inventory")
+	view = EquipmentView.build(gui)
+	local playerGui = localPlayer:WaitForChild("PlayerGui")
+	menuGui.Parent = playerGui
+	gui.Parent = playerGui
+
+	UiBuild.setText(openButton, "UI.Equipment.Open")
+	UiBuild.setText(view.EquipmentLabel, "UI.Soul.EquipmentTab")
+	UiBuild.setText(view.SoulLabel, "UI.Soul.Open")
+	UiBuild.setText(view.FilterAllLabel, "UI.Equipment.All")
+	UiBuild.setText(view.BonusTitle, "UI.Equipment.TotalTitle")
+	UiBuild.setText(view.BonusEmpty, "UI.Equipment.NoBonus")
+	UiBuild.setText(view.Empty, "UI.Equipment.NothingSelected")
+	UiBuild.setText(view.CloseButton, "UI.Gacha.Close")
+	UiBuild.setText(view.ChestTitle, "UI.Lobby.Zone.Chests")
+	UiBuild.setText(view.OpenOne, "UI.Equipment.OpenOne")
+	UiBuild.setText(view.OpenAll, "UI.Equipment.OpenAll")
+
+	for id, filter in view.Filters do
+		filter.Button.Activated:Connect(function()
+			filterSlot = if id == "All" then nil else id
 			render()
 		end)
 	end
-	for _, slot in Config.Equipment.Slots do
-		local filter = UiBuild.find(frame, `FilterFrame/Filter_{slot}`)
-		if filter and filter:IsA("GuiObject") then
-			onClick(filter, function()
-				filterSlot = slot
-				render()
-			end)
-		end
-		-- Yuvaya tıklayınca kuşanılan item seçilir ve liste o yuvaya süzülür.
-		local card = UiBuild.find(frame, `SlotsFrame/Slot_{slot}`)
-		if card and card:IsA("GuiObject") then
-			onClick(card, function()
-				filterSlot = slot
-				local seed = state.Equipped[slot]
-				selectedSeed = if type(seed) == "number" then seed else selectedSeed
-				render()
-			end)
-		end
+	-- Yuvaya tıklayınca kuşanılan item seçilir ve liste o yuvaya süzülür.
+	for slot, card in view.Slots do
+		card.Button.Activated:Connect(function()
+			filterSlot = slot
+			selectedSeed = state.Equipped[slot] or selectedSeed
+			render()
+		end)
 	end
 
-	detail.Equip.Activated:Connect(function()
+	view.Equip.Activated:Connect(function()
 		local seed = selectedSeed
 		if seed == nil then
 			return
 		end
 		local slot = slotOf(seed)
 		if slot then
-			Remotes.EquipmentRequest:FireServer("Unequip", slot)
+			request("Unequip", slot)
 		else
-			Remotes.EquipmentRequest:FireServer("Equip", seed)
+			request("Equip", seed)
 		end
 	end)
-	detail.Upgrade.Activated:Connect(function()
-		if selectedSeed then
-			Remotes.EquipmentRequest:FireServer("Upgrade", selectedSeed)
+	view.Upgrade.Activated:Connect(function()
+		if selectedSeed and not view.Upgrade:GetAttribute("Blocked") then
+			request("Upgrade", selectedSeed)
 		end
 	end)
-	detail.Sell.Activated:Connect(function()
+	view.Sell.Activated:Connect(function()
 		if selectedSeed then
-			Remotes.EquipmentRequest:FireServer("Sell", selectedSeed)
+			request("Sell", selectedSeed)
 		end
+	end)
+	view.OpenOne.Activated:Connect(function()
+		request("OpenOne")
+	end)
+	view.OpenAll.Activated:Connect(function()
+		request("OpenAll")
+	end)
+	view.AutoSell.Activated:Connect(function()
+		local index = table.find(AUTO_SELL_CYCLE, state.AutoSell or "None") or 1
+		request("AutoSell", AUTO_SELL_CYCLE[index % #AUTO_SELL_CYCLE + 1])
+	end)
+	view.ChestClose.Activated:Connect(function()
+		view.Chest.Visible = false
 	end)
 
-	local openButton = UiBuild.get(gui, "OpenButton") :: GuiButton
-	local closeButton = UiBuild.get(gui, "EquipmentFrame/CloseButton") :: GuiButton
-	local openOne = UiBuild.get(gui, "EquipmentFrame/OpenOneButton") :: GuiButton
-	local openAll = UiBuild.get(gui, "EquipmentFrame/OpenAllButton") :: GuiButton
 	openButton.Activated:Connect(function()
-		frame.Visible = not frame.Visible
+		view.Root.Visible = true
 	end)
-	-- Lobide Envanter Salonu'na ya da Sandık Açma'ya girince de açılır (Config/Lobby Zones).
-	LobbyZones.watch("zone_inventory", frame)
-	LobbyZones.watch("zone_chests", frame)
-	closeButton.Activated:Connect(function()
-		frame.Visible = false
+	for _, close in { view.CloseButton, view.PhoneCloseButton } do
+		close.Activated:Connect(function()
+			view.Root.Visible = false
+		end)
+	end
+	-- Soul'lar sekmesi: bu ekran kapanır, Soul ekranı açılır.
+	view.SoulTab.Activated:Connect(function()
+		view.Root.Visible = false
+		local screen = playerGui:FindFirstChild("GachaGui")
+		local target = screen and screen:FindFirstChild("GachaFrame")
+		if target and target:IsA("GuiObject") then
+			target.Visible = true
+		end
 	end)
-	openOne.Activated:Connect(function()
-		Remotes.EquipmentRequest:FireServer("OpenOne")
+	view.Root:GetPropertyChangedSignal("Visible"):Connect(onVisible)
+	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+		EquipmentView.layout(gui, view)
 	end)
-	openAll.Activated:Connect(function()
-		Remotes.EquipmentRequest:FireServer("OpenAll")
-	end)
-	autoSellButton.Activated:Connect(function()
-		local index = table.find(AUTO_SELL_CYCLE, state.AutoSell or "None") or 1
-		Remotes.EquipmentRequest:FireServer("AutoSell", AUTO_SELL_CYCLE[index % #AUTO_SELL_CYCLE + 1])
-	end)
+	EquipmentView.layout(gui, view)
+	LobbyZones.watch("zone_inventory", view.Root, true)
+	LobbyZones.watch("zone_chests", view.Chest)
 end
 
 -- Test için: ekranın görünen hali.
@@ -883,26 +540,31 @@ function EquipmentController.GetState(_self: typeof(EquipmentController)): { [st
 	end
 	local cards = {}
 	for _, entry in entries do
-		if entry.Visible and #cards < 8 then
-			local name = entry:FindFirstChild("NameLabel", true) :: TextLabel
-			table.insert(cards, `{name.Text} ({entry:GetAttribute("Rarity")})`)
+		if entry.Button.Visible and #cards < 8 then
+			table.insert(cards, `{entry.Name.Text} ({entry.Button:GetAttribute("Rarity")})`)
+		end
+	end
+	local total = {}
+	for _, cell in view.BonusCells do
+		if cell.Frame.Visible then
+			table.insert(total, `{cell.Name.Text} {cell.Value.Text}`)
 		end
 	end
 	return {
 		Enabled = gui.Enabled,
-		Chests = chestsLabel.Text,
-		AutoSell = autoSellButton.Text,
+		Chests = view.ChestCount.Text,
+		AutoSell = view.AutoSell.Text,
 		Slots = table.concat(slotLines, "   "),
-		Total = totalLabel.Text,
+		Total = table.concat(total, "\n"),
 		Filter = filterSlot or "All",
-		Result = resultLabel.Text,
+		Result = view.ChestResult.Text,
 		ItemCount = #state.Items,
 		Cards = table.concat(cards, "\n"),
-		Selected = if detail.Name.Visible
-			then `{detail.Name.Text} | {detail.Level.Text} | {detail.Equip.Text} | {detail.Upgrade.Text} | {if detail.Sell.Visible
-				then detail.Sell.Text
+		Selected = if view.DetailContent.Visible
+			then `{view.Name.Text} | {view.Level.Text} | {view.Equip.Text} | {view.Upgrade.Text} | {if view.Sell.Visible
+				then view.Sell.Text
 				else "-"}`
-			else detail.Empty.Text,
+			else view.Empty.Text,
 	}
 end
 
@@ -917,10 +579,19 @@ function EquipmentController:Init()
 	render()
 	Remotes.EquipmentState.OnClientEvent:Connect(onState)
 	Text.OnChanged(render)
+	localPlayer:GetAttributeChangedSignal("Gold"):Connect(renderMoney)
+	localPlayer:GetAttributeChangedSignal("RollTickets"):Connect(renderMoney)
 	ReplicatedStorage:GetAttributeChangedSignal("ServerRole"):Connect(updateRole)
 	updateRole()
 end
 
-function EquipmentController:Start() end
+-- İkonlar ekran ilk açılmadan yüklenir (diğer görselleri GachaController yükler).
+function EquipmentController:Start()
+	local ids: { string } = {}
+	for _, item in Config.Items do
+		table.insert(ids, item.IconAssetId)
+	end
+	ContentProvider:PreloadAsync(ids)
+end
 
 return EquipmentController

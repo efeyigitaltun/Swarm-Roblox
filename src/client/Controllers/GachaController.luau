@@ -12,12 +12,14 @@ local ContentProvider = game:GetService("ContentProvider")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
-local StarterGui = game:GetService("StarterGui")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Gacha = require(ReplicatedStorage.Shared.Progression.Gacha)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local Text = require(ReplicatedStorage.Shared.Localization.Text)
+local DesignKit = require(script.Parent.Parent.Util.DesignKit)
+local FullScreen = require(script.Parent.Parent.Util.FullScreen)
+local LobbyMenu = require(script.Parent.Parent.Util.LobbyMenu)
 local LobbyZones = require(script.Parent.Parent.Util.LobbyZones)
 local Sfx = require(script.Parent.Parent.Util.Sfx)
 local SoulInfo = require(script.Parent.Parent.Util.SoulInfo)
@@ -27,28 +29,13 @@ local UiBuild = require(script.Parent.Parent.Util.UiBuild)
 
 local SETTINGS = require(ReplicatedStorage.Shared.Config.SoulScreen)
 
+local number = DesignKit.number
+
 local REEL_TARGET = 24 -- sonuç şeridin bu kartında durur
 local REEL_STEP = SoulScreenView.REEL_STEP
 local RING_SPEED = 10 -- derece/sn
 local FLASH_TIME = 0.45 -- sn
 local DIM = 0.6 -- sahip olunmayan Soul ve basılamayan düğme
--- Bu ekran açıkken gizlenmeyenler.
-local KEEP_GUIS = { GachaGui = true, SoulInfoGui = true, NoticeGui = true, TouchGui = true, TutorialGui = true }
--- Rol run'a dönerse bunları kendi controller'ları kapatır: geri açılmaz.
-local LOBBY_GUIS = {
-	GachaMenuGui = true,
-	PartyGui = true,
-	SoulGui = true,
-	EquipmentGui = true,
-	AchievementsGui = true,
-	ShopGui = true,
-	DailyGui = true,
-	TreeGui = true,
-	WeaponGui = true,
-	RoomGui = true,
-}
-local HIDDEN_CORE = { Enum.CoreGuiType.PlayerList, Enum.CoreGuiType.Chat }
-
 type Phase = "Idle" | "Waiting" | "Reel" | "Result"
 type Result = { SoulId: string, New: boolean, Shards: number }
 type State = {
@@ -82,8 +69,6 @@ local lastCount = 1
 local autoRolling = false
 local state: State = { Souls = {}, Slots = {}, SlotCount = 1, Equipped = nil, Shards = {} }
 local flyFrom: { Position: Vector2, Size: number, SoulId: string }? = nil -- yutma nereden başlasın
-local hiddenGuis: { ScreenGui } = {}
-local hiddenCore: { Enum.CoreGuiType } = {}
 local wasOpen = false
 local flashStart = -math.huge
 
@@ -94,12 +79,6 @@ end
 
 local function soulName(soulId: string): string
 	return Text.Get(Config.Souls[soulId].DisplayNameKey)
-end
-
-local function number(value: number): string
-	local digits = tostring(math.floor(value))
-	local grouped = string.gsub(string.reverse(digits), "(%d%d%d)", "%1,")
-	return (string.gsub(string.reverse(grouped), "^,", ""))
 end
 
 local function percent(value: number): string
@@ -610,39 +589,6 @@ local function onSoulState(payload: any)
 end
 
 -- Açılış ve kapanış ----------------------------------------------------------------------------
-local function hideOthers()
-	local playerGui = localPlayer:FindFirstChildOfClass("PlayerGui")
-	if playerGui == nil then
-		return
-	end
-	for _, screen in playerGui:GetChildren() do
-		if screen:IsA("ScreenGui") and screen.Enabled and not KEEP_GUIS[screen.Name] then
-			screen.Enabled = false
-			table.insert(hiddenGuis, screen)
-		end
-	end
-	for _, kind in HIDDEN_CORE do
-		if StarterGui:GetCoreGuiEnabled(kind) then
-			StarterGui:SetCoreGuiEnabled(kind, false)
-			table.insert(hiddenCore, kind)
-		end
-	end
-end
-
-local function showOthers()
-	local run = ReplicatedStorage:GetAttribute("ServerRole") == "Run"
-	for _, screen in hiddenGuis do
-		if not (run and LOBBY_GUIS[screen.Name]) then
-			screen.Enabled = true
-		end
-	end
-	table.clear(hiddenGuis)
-	for _, kind in hiddenCore do
-		StarterGui:SetCoreGuiEnabled(kind, true)
-	end
-	table.clear(hiddenCore)
-end
-
 local function step()
 	local now = os.clock()
 	view.PortalRing.Rotation = (now * RING_SPEED) % 360
@@ -670,9 +616,8 @@ local function onVisible()
 		return
 	end
 	wasOpen = frame.Visible
-	localPlayer:SetAttribute("SoulScreenOpen", wasOpen) -- rehber kutusu gizlensin (OnboardingController)
 	if wasOpen then
-		hideOthers()
+		FullScreen.Enter(gui)
 		phase, results = "Idle", {}
 		SoulStage.SetShare(SoulScreenView.layout(gui))
 		SoulStage.Open()
@@ -688,7 +633,7 @@ local function onVisible()
 		end
 		Sfx.Stop("SoulRoll")
 		SoulStage.Close()
-		showOthers()
+		FullScreen.Leave(gui)
 	end
 end
 
@@ -710,8 +655,7 @@ local function bind()
 	}) :: ScreenGui
 	-- Menü düğmesi diğerleriyle aynı hizada dursun diye kendi ekranında (o ekranda üst çubuk payı var).
 	local menu = UiBuild.make("ScreenGui", { Name = "GachaMenuGui", ResetOnSpawn = false }) :: ScreenGui
-	openButton = UiBuild.button("OpenButton", menu, "", { BackgroundColor3 = UiBuild.ACCENT })
-	UiBuild.menuSlot(openButton, 1)
+	openButton = LobbyMenu.button(menu, "Soul")
 	frame = UiBuild.make("Frame", {
 		Name = "GachaFrame",
 		BackgroundTransparency = 1,

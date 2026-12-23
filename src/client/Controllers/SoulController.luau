@@ -12,6 +12,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Gacha = require(ReplicatedStorage.Shared.Progression.Gacha)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local Text = require(ReplicatedStorage.Shared.Localization.Text)
+local LobbyMenu = require(script.Parent.Parent.Util.LobbyMenu)
 local SoulInfo = require(script.Parent.Parent.Util.SoulInfo)
 local UiBuild = require(script.Parent.Parent.Util.UiBuild)
 
@@ -54,8 +55,7 @@ local entries: { GuiObject } = {}
 local state: State = { Souls = {}, Slots = {}, SlotCount = 1, Equipped = nil, Shards = {} }
 
 local function placeholder(screen: ScreenGui)
-	local menuButton = button("OpenButton", screen, "", {})
-	UiBuild.menuSlot(menuButton, 2)
+	LobbyMenu.hidden(screen)
 	local panel = make("Frame", {
 		Name = "SoulFrame",
 		AnchorPoint = Vector2.new(0.5, 0.5),

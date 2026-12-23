@@ -1,194 +1,33 @@
 --!strict
 -- Soul çağırma ekranının parçalarını kurar ve yerleştirir (Figma "21 · Soul ekranı v3"). Mantık GachaController'da.
--- Her grup tasarım pikselinde (PC 1920x1080) bir kez kurulur; ekran değişince UIScale ile PC ya da telefon (844x390)
--- yerine taşınır. Soldaki gruplar sol kenara, sağdakiler sağ kenara tutunur.
-local GuiService = game:GetService("GuiService")
+-- Yardımcılar ve PC/telefon yerleşimi: Util/DesignKit.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local SETTINGS = require(ReplicatedStorage.Shared.Config.SoulScreen)
+local DesignKit = require(script.Parent.DesignKit)
 local UiBuild = require(script.Parent.UiBuild)
 
 local make = UiBuild.make
-
-local PC = Vector2.new(1920, 1080)
-local PHONE = Vector2.new(844, 390)
-local PHONE_MAX_HEIGHT = 500
-local LINE = 1.22 -- Montserrat satır yüksekliği / yazı boyu
-local INK = Color3.fromRGB(18, 10, 44)
-local YELLOW = Color3.fromRGB(255, 226, 122)
-local CREAM = Color3.fromRGB(255, 233, 160)
-local LILAC = Color3.fromRGB(201, 185, 255)
-local FALLBACK = Color3.fromRGB(58, 40, 120) -- görseli henüz yüklenmemiş parça
-local HEAVY = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.Heavy)
-local BOLD = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.ExtraBold)
+local kit = DesignKit.new()
+local group, text = kit.group, kit.text
+local at, frame, image, icon, hit = DesignKit.at, DesignKit.frame, DesignKit.image, DesignKit.icon, DesignKit.hit
+local INK, HEAVY = DesignKit.INK, DesignKit.HEAVY
+local YELLOW, CREAM, LILAC = DesignKit.YELLOW, DesignKit.CREAM, DesignKit.LILAC
 
 local ink = SETTINGS.RarityInk
 local colors = SETTINGS.RarityColors
 
-type Side = "Left" | "Center" | "Right"
-type Place = { X: number, Y: number, Scale: number }
-type Group = { Frame: Frame, Scale: UIScale, Side: Side, Pc: Place, Phone: Place }
-type TextOptions = {
-	Color: Color3?,
-	Ink: Color3?,
-	Align: ("Left" | "Right")?,
-	Width: number?,
-	Phone: number?, -- telefonda yazı boyu
-	Plain: boolean?, -- kenarsız, ince
-}
-
 local SoulScreenView = {}
 SoulScreenView.YELLOW, SoulScreenView.CREAM, SoulScreenView.LILAC = YELLOW, CREAM, LILAC
+SoulScreenView.setImage = DesignKit.setImage
 
-local groups: { Group } = {}
-local texts: { { Label: TextLabel, Y: number, Size: number, Phone: number } } = {}
-local strokes: { { Stroke: UIStroke, Size: number, Group: Group? } } = {}
-
--- Kurma yardımcıları -------------------------------------------------------------------------
-local function frame(parent: Instance, name: string, x: number, y: number, w: number, h: number): Frame
-	return make("Frame", {
-		Name = name,
-		BackgroundTransparency = 1,
-		Position = UDim2.fromOffset(x, y),
-		Size = UDim2.fromOffset(w, h),
-	}, parent)
-end
-
-function SoulScreenView.setImage(target: ImageLabel | ImageButton, key: string)
-	local id = SETTINGS.Images[key] or ""
-	target.Image = id
-	target.BackgroundTransparency = if id == "" and not string.find(key, "_fx_") then 0.25 else 1
-end
-
-local function image(parent: Instance, key: string, x: number, y: number, w: number, h: number?): ImageLabel
-	local object = make("ImageLabel", {
-		Name = key,
-		BackgroundColor3 = FALLBACK,
-		BorderSizePixel = 0,
-		Position = UDim2.fromOffset(x, y),
-		Size = UDim2.fromOffset(w, h or w),
-	}, parent) :: ImageLabel
-	SoulScreenView.setImage(object, key)
-	return object
-end
-
-local function icon(parent: Instance, x: number, y: number, size: number): ImageLabel
-	return make("ImageLabel", {
-		Name = "IconImage",
-		BackgroundTransparency = 1,
-		Position = UDim2.fromOffset(x, y),
-		Size = UDim2.fromOffset(size, size),
-		ScaleType = Enum.ScaleType.Fit,
-	}, parent)
-end
-
--- Görünmez dokunma alanı: grubun tamamı düğme olur.
-local function hit(parent: Instance, name: string): TextButton
-	return make("TextButton", {
-		Name = name,
-		BackgroundTransparency = 1,
-		Text = "",
-		Size = UDim2.fromScale(1, 1),
-		ZIndex = 5,
-	}, parent)
-end
-
-local function groupOf(object: Instance): Group?
-	for _, group in groups do
-		if object:IsDescendantOf(group.Frame) then
-			return group
-		end
-	end
-	return nil
-end
-
--- x: hizaya göre sol, orta ya da sağ; y: satırın ortası. Yazı satıra ve Width'e sığacak kadar küçülür.
-local function text(
-	parent: Instance,
-	name: string,
-	x: number,
-	y: number,
-	size: number,
-	options: TextOptions?
-): TextLabel
-	local o: TextOptions = options or {}
-	local align = o.Align
-	local object = make("TextLabel", {
-		Name = name,
-		BackgroundTransparency = 1,
-		AnchorPoint = Vector2.new(if align == "Left" then 0 elseif align == "Right" then 1 else 0.5, 0.5),
-		Position = UDim2.fromOffset(x, y),
-		Size = UDim2.fromOffset(o.Width or 400, size * LINE),
-		TextXAlignment = if align == "Left"
-			then Enum.TextXAlignment.Left
-			elseif align == "Right" then Enum.TextXAlignment.Right
-			else Enum.TextXAlignment.Center,
-		FontFace = if o.Plain then BOLD else HEAVY,
-		TextColor3 = o.Color or Color3.new(1, 1, 1),
-		TextScaled = true,
-		Text = "",
-		ZIndex = 3,
-	}, parent) :: TextLabel
-	table.insert(texts, { Label = object, Y = y, Size = size, Phone = o.Phone or size })
-	if not o.Plain then
-		local stroke = make("UIStroke", {
-			Color = o.Ink or INK,
-			LineJoinMode = Enum.LineJoinMode.Round,
-		}, object) :: UIStroke
-		table.insert(strokes, { Stroke = stroke, Size = size, Group = groupOf(object) })
-	end
-	return object
-end
-
-local function group(root: Instance, name: string, side: Side, w: number, h: number, pc: Place, phone: Place): Frame
-	local object = frame(root, name, 0, 0, w, h)
-	local scale = make("UIScale", {}, object) :: UIScale
-	table.insert(groups, { Frame = object, Scale = scale, Side = side, Pc = pc, Phone = phone })
-	return object
-end
-
-local function at(x: number, y: number, scale: number): Place
-	return { X = x, Y = y, Scale = scale }
-end
-
--- Yerleşim -------------------------------------------------------------------------------------
 -- Dönen değer: karakterin ekrandaki yatay yeri (Util/SoulStage SetShare).
 function SoulScreenView.layout(screen: ScreenGui): number
-	local area = screen.AbsoluteSize
-	if area.X <= 0 or area.Y <= 0 then
+	local result = kit.layout(screen)
+	if result == nil then
 		return 0.18
 	end
-	local isPhone = area.Y <= PHONE_MAX_HEIGHT
-	local base = if isPhone then PHONE else PC
-	local fit = math.min(area.X / base.X, area.Y / base.Y)
-	local top = (area.Y - base.Y * fit) / 2
-	for _, item in groups do
-		local place = if isPhone then item.Phone else item.Pc
-		local x = if item.Side == "Left"
-			then place.X * fit
-			elseif item.Side == "Right" then area.X - (base.X - place.X) * fit
-			else area.X / 2 + (place.X - base.X / 2) * fit
-		-- Telefonda sol üstte Roblox'un kendi düğmeleri var: sekmeler onların sağından başlar.
-		if isPhone and item.Frame.Name == "TabsFrame" then
-			x = math.max(x, GuiService.TopbarInset.Min.X + 6)
-		end
-		if item.Frame.Name == "CloseFrame" then
-			item.Frame.Visible = not isPhone
-		elseif item.Frame.Name == "PhoneCloseFrame" then
-			item.Frame.Visible = isPhone
-		end
-		item.Scale.Scale = place.Scale * fit
-		item.Frame.Position = UDim2.fromOffset(math.round(x), math.round(top + place.Y * fit))
-	end
-	for _, item in texts do
-		local size = if isPhone then item.Phone else item.Size
-		item.Label.Size = UDim2.new(item.Label.Size.X, UDim.new(0, size * LINE))
-	end
-	for _, item in strokes do
-		local scale = if item.Group then item.Group.Scale.Scale else fit
-		item.Stroke.Thickness = math.max(item.Size * 0.13 * scale, 1)
-	end
-	return (if isPhone then 131 else 349) * fit / area.X
+	return (if result.IsPhone then 131 else 349) * result.Fit / result.Area.X
 end
 
 -- Parçalar --------------------------------------------------------------------------------------
@@ -536,13 +375,13 @@ local function buildPlateAndClose(root: Instance, view: any)
 	view.PlateName = text(plate, "NameLabel", 206, 31, 25, { Width = 210, Ink = ink.Epic, Phone = 28 })
 	view.PlateHint = text(plate, "HintLabel", 206, 56, 14.5, { Width = 210, Color = YELLOW, Plain = true, Phone = 18 })
 
-	local close = group(root, "CloseFrame", "Center", 230, 60, at(885, 994, 1), at(885, 994, 1))
+	local close = group(root, "CloseFrame", "Center", 230, 60, at(885, 994, 1), nil)
 	view.CloseButton = hit(close, "CloseButton")
 	image(close, "ui_btn_exit", 0, 0, 230, 60)
 	view.CloseLabel = text(close, "TitleLabel", 115, 28, 25, { Width = 190, Ink = ink.Mythic })
 
 	-- Telefonda sağ üstte küçük çarpı.
-	local small = group(root, "PhoneCloseFrame", "Right", 32, 32, at(802, 4, 1), at(802, 4, 1))
+	local small = group(root, "PhoneCloseFrame", "Right", 32, 32, nil, at(802, 4, 1))
 	view.PhoneCloseButton = make("TextButton", {
 		Name = "PhoneCloseButton",
 		Size = UDim2.fromScale(1, 1),
