@@ -893,10 +893,8 @@ do
 	if Sounds.MaxWeaponSounds < 1 or Sounds.MaxWeaponSounds % 1 ~= 0 then
 		fail("Sounds", "MaxWeaponSounds pozitif tam sayı olmalı")
 	end
-	for weaponId, gap in Sounds.WeaponSoundGap do
-		if Weapons[weaponId] == nil or gap < 0 then
-			fail("Sounds", `WeaponSoundGap: {weaponId} bilinmeyen silah ya da negatif süre`)
-		end
+	if Sounds.WeaponSoundGap < 0 then
+		fail("Sounds", "WeaponSoundGap 0 ya da büyük olmalı")
 	end
 end
 

@@ -56,19 +56,16 @@ function WeaponBase.Sound(self: Weapon, ctx: Types.Context, event: string)
 	if names == nil or #names == 0 then
 		return
 	end
-	local gap = Config.Sounds.WeaponSoundGap[self.Id]
-	if gap then
-		local times = soundTimes[self]
-		if times == nil then
-			times = {}
-			soundTimes[self] = times
-		end
-		local now = ctx.Now()
-		if now - (times[event] or -math.huge) < gap then
-			return
-		end
-		times[event] = now
+	local times = soundTimes[self]
+	if times == nil then
+		times = {}
+		soundTimes[self] = times
 	end
+	local now = ctx.Now()
+	if now - (times[event] or -math.huge) < Config.Sounds.WeaponSoundGap then
+		return
+	end
+	times[event] = now
 	local turns = soundTurns[self]
 	if turns == nil then
 		turns = {}
