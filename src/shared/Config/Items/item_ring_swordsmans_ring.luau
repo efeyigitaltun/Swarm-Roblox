@@ -6,7 +6,7 @@ local config: Types.ItemConfig = {
 	Rarity = "Common",
 	Slot = "Ring",
 	DisplayNameKey = "Item.SwordsmansRing.Name",
-	IconAssetId = "rbxassetid://0",
+	IconAssetId = "rbxassetid://100633574674185",
 	StatPool = { "AttackSpeed", "CritDamage", "MaxHealth" },
 }
 

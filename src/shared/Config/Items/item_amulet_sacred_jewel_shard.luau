@@ -6,7 +6,7 @@ local config: Types.ItemConfig = {
 	Rarity = "Legendary",
 	Slot = "Amulet",
 	DisplayNameKey = "Item.SacredJewelShard.Name",
-	IconAssetId = "rbxassetid://0",
+	IconAssetId = "rbxassetid://94382377645376",
 	StatPool = { "Luck", "CritChance", "CritDamage" },
 }
 

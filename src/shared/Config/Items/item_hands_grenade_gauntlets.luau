@@ -6,7 +6,7 @@ local config: Types.ItemConfig = {
 	Rarity = "Epic",
 	Slot = "Hands",
 	DisplayNameKey = "Item.GrenadeGauntlets.Name",
-	IconAssetId = "rbxassetid://0",
+	IconAssetId = "rbxassetid://122862897561844",
 	ModelName = "GrenadeGauntlets",
 	StatPool = { "Damage", "Area", "CritDamage" },
 }

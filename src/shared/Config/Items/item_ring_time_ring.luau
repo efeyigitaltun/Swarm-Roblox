@@ -6,7 +6,7 @@ local config: Types.ItemConfig = {
 	Rarity = "Rare",
 	Slot = "Ring",
 	DisplayNameKey = "Item.TimeRing.Name",
-	IconAssetId = "rbxassetid://0",
+	IconAssetId = "rbxassetid://109285368967115",
 	StatPool = { "AttackSpeed", "MoveSpeed", "Area" },
 }
 

@@ -6,7 +6,7 @@ local config: Types.ItemConfig = {
 	Rarity = "Common",
 	Slot = "Feet",
 	DisplayNameKey = "Item.WhiteTabiSandals.Name",
-	IconAssetId = "rbxassetid://0",
+	IconAssetId = "rbxassetid://127423921190419",
 	ModelName = "WhiteTabiSandals",
 	StatPool = { "MoveSpeed", "CritChance", "MaxHealth" },
 }

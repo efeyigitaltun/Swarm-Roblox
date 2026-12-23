@@ -6,7 +6,7 @@ local config: Types.ItemConfig = {
 	Rarity = "Rare",
 	Slot = "Amulet",
 	DisplayNameKey = "Item.WhiteWhistle.Name",
-	IconAssetId = "rbxassetid://0",
+	IconAssetId = "rbxassetid://83590765150276",
 	StatPool = { "PickupRange", "Luck", "MaxHealth" },
 }
 

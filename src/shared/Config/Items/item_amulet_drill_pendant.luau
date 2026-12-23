@@ -6,7 +6,7 @@ local config: Types.ItemConfig = {
 	Rarity = "Common",
 	Slot = "Amulet",
 	DisplayNameKey = "Item.DrillPendant.Name",
-	IconAssetId = "rbxassetid://0",
+	IconAssetId = "rbxassetid://91924474637378",
 	StatPool = { "Damage", "Area", "CritDamage" },
 }
 

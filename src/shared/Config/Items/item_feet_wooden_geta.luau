@@ -6,7 +6,7 @@ local config: Types.ItemConfig = {
 	Rarity = "Rare",
 	Slot = "Feet",
 	DisplayNameKey = "Item.WoodenGeta.Name",
-	IconAssetId = "rbxassetid://0",
+	IconAssetId = "rbxassetid://79523520323033",
 	ModelName = "WoodenGeta",
 	StatPool = { "Luck", "PickupRange", "DamageReduction" },
 }

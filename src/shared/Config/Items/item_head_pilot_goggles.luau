@@ -6,7 +6,7 @@ local config: Types.ItemConfig = {
 	Rarity = "Common",
 	Slot = "Head",
 	DisplayNameKey = "Item.PilotGoggles.Name",
-	IconAssetId = "rbxassetid://0",
+	IconAssetId = "rbxassetid://136237630155178",
 	ModelName = "PilotGoggles",
 	StatPool = { "PickupRange", "Luck", "AttackSpeed" },
 }

@@ -6,7 +6,7 @@ local config: Types.ItemConfig = {
 	Rarity = "Legendary",
 	Slot = "Ring",
 	DisplayNameKey = "Item.CursedFingerRing.Name",
-	IconAssetId = "rbxassetid://0",
+	IconAssetId = "rbxassetid://105606216173273",
 	StatPool = { "Damage", "CritChance", "CritDamage" },
 }
 

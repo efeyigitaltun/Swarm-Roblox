@@ -6,7 +6,7 @@ local config: Types.ItemConfig = {
 	Rarity = "Legendary",
 	Slot = "Head",
 	DisplayNameKey = "Item.DarkKnightHelm.Name",
-	IconAssetId = "rbxassetid://0",
+	IconAssetId = "rbxassetid://105060764460225",
 	ModelName = "DarkKnightHelm",
 	StatPool = { "DamageReduction", "MaxHealth", "Damage" },
 }
