@@ -17,6 +17,7 @@ local Chests = require(ReplicatedStorage.Shared.Progression.Chests)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local Text = require(ReplicatedStorage.Shared.Localization.Text)
 local Types = require(ReplicatedStorage.Shared.Types)
+local LobbyMenu = require(script.Parent.Parent.Util.LobbyMenu)
 local LobbyZones = require(script.Parent.Parent.Util.LobbyZones)
 local Sfx = require(script.Parent.Parent.Util.Sfx)
 local UiBuild = require(script.Parent.Parent.Util.UiBuild)
@@ -97,10 +98,7 @@ end
 -- Düzen (örnek ekran): üstte para göstergesi, altında sekmeler ve sağda X; ortada büyük altın başlık
 -- (seçili sekme); altında ürün kartları ızgarası.
 local function placeholder(screen: ScreenGui)
-	local menuButton = button("OpenButton", screen, "", {
-		BackgroundColor3 = Color3.fromRGB(150, 110, 30),
-	})
-	UiBuild.menuSlot(menuButton, 5)
+	LobbyMenu.button(screen, "Shop")
 	local panel = make("Frame", {
 		Name = "ShopFrame",
 		AnchorPoint = Vector2.new(0.5, 0.5),
@@ -251,7 +249,8 @@ local function oddsText(product: Types.ShopProduct): string?
 	local parts = {}
 	for _, odds in Chests.ItemOdds() do
 		local item = Config.Items[odds.Id]
-		table.insert(parts, `{Text.Get(item.DisplayNameKey)} %{string.format("%.1f", odds.Percent)}`)
+		local percent = Text.Format("UI.Gacha.Percent", string.format("%.1f", odds.Percent))
+		table.insert(parts, `{Text.Get(item.DisplayNameKey)} {percent}`)
 	end
 	return Text.Format("UI.Shop.Odds", table.concat(parts, ", "))
 end

@@ -19,7 +19,6 @@ local PANELS: { [string]: string } = {
 	ShopGui = "ShopFrame",
 	DailyGui = "DailyFrame",
 	AchievementsGui = "AchievementsFrame",
-	WeaponGui = "WeaponFrame",
 	RoomGui = "RoomFrame",
 	TrainingGui = "TrainingFrame",
 }

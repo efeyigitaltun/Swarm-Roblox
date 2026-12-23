@@ -115,6 +115,7 @@ Slot.Feet,Feet,,,Ayaklar
 Slot.Hands,Hands,,,Eller
 Slot.Head,Head,,,Kafa
 Slot.Ring,Ring,,,Yüzük
+Slot.Weapon,Weapon,,,Silah
 Soul.BlackSwordsman.Desc.Passive,"The lower your health, the faster you attack, up to 30%. 0.25% of your damage heals you.",,,"Canı azaldıkça saldırı hızı artar, en fazla %30. Hasarının %0,25'i can olur."
 Soul.BlackSwordsman.Desc.Skill,180 damage and knockback in a 25 stud half circle in front of you.,,,Önündeki 25 stud yarım daireye 180 hasar ve itme.
 Soul.BlackSwordsman.Desc.Ultimate,"For 10 s, deal 60% more damage and cannot die. Lose 20% of your health when it ends.",,,"10 sn %60 fazla hasar ve ölmez, bitince canının %20'si gider."
@@ -331,7 +332,8 @@ UI.Equipment.Equipped,Equipped,,,Kuşanıldı
 UI.Equipment.ItemName,{1} +{2} · {3},,,{1} +{2} · {3}
 UI.Equipment.Level,Level {1},,,Seviye {1}
 UI.Equipment.MaxLevel,Max level,,,En yüksek seviye
-UI.Equipment.NoBonus,Nothing equipped,,,Kuşanılan ekipman yok
+UI.Equipment.NextLevel,Level {1},,,Seviye {1}
+UI.Equipment.NoBonus,No equipment bonus yet,,,Henüz ekipman bonusu yok
 UI.Equipment.NoChests,No unopened chests,,,Açılmamış sandık yok
 UI.Equipment.NothingSelected,Nothing selected,,,Hiçbir şey seçilmedi
 UI.Equipment.Open,Inventory,,,Envanter
@@ -341,10 +343,10 @@ UI.Equipment.Opened,Opened {1} chests: {2},,,{1} sandık açıldı: {2}
 UI.Equipment.Sell,Sell ({1}),,,Sat ({1})
 UI.Equipment.SlotEmpty,{1}: empty,,,{1}: boş
 UI.Equipment.SlotItem,{1}: {2},,,{1}: {2}
-UI.Equipment.Title,Inventory,,,Envanter
 UI.Equipment.TotalTitle,Equipment bonus,,,Ekipman bonusu
 UI.Equipment.Unequip,Unequip,,,Çıkar
 UI.Equipment.Upgrade,Upgrade ({1}),,,Yükselt ({1})
+UI.Equipment.WeaponDetail,{1} · {2},,,{1} · {2}
 UI.Errors.Empty,No errors recorded,,,Kayıtlı hata yok
 UI.Errors.Global,All servers,,,Tüm sunucular
 UI.Errors.Loading,Loading...,,,Yükleniyor...
@@ -355,11 +357,22 @@ UI.Errors.Row,"{1}x [{2}] {3}
     {4}",,,"{1}x [{2}] {3}
     {4}"
 UI.Errors.Title,Error log,,,Hata kaydı
+UI.Gacha.Again,Summon again,,,Tekrar çağır
 UI.Gacha.AutoRoll,Auto roll,,,Otomatik çağır
 UI.Gacha.AutoRollStop,Stop auto roll,,,Otomatiği durdur
 UI.Gacha.Close,Close,,,Kapat
+UI.Gacha.Copy,COPY,,,KOPYA
+UI.Gacha.CostGold,{1} gold,,,{1} altın
+UI.Gacha.CostTicket,{1} ticket,,,{1} bilet
+UI.Gacha.CostTicketMulti,{1} tickets,,,{1} bilet
+UI.Gacha.Each,each {1}%,,,tek %{1}
+UI.Gacha.Exit,EXIT,,,ÇIKIŞ
+UI.Gacha.Guarantee,Guaranteed within,,,Garanti çağırma
+UI.Gacha.New,NEW!,,,YENİ!
+UI.Gacha.OddsPanel,Summon odds,,,Çıkma oranları
 UI.Gacha.OddsTitle,Odds,,,Oranlar
-UI.Gacha.Open,Soul Summon,,,Soul Çağırma
+UI.Gacha.Open,Soul Summon,,,Soul Çağır
+UI.Gacha.Percent,{1}%,,,%{1}
 UI.Gacha.Pity,Guaranteed {2} or better within {1} summons,,,{1} çağırma içinde en az {2} garanti
 UI.Gacha.Restricted,Ticket summons are disabled due to rules in your region.,,,Bölgendeki kurallar nedeniyle biletli çağırma kapalı.
 UI.Gacha.ResultDuplicate,{1} ({2}) +{3} shards,,,{1} ({2}) +{3} parça
@@ -367,11 +380,13 @@ UI.Gacha.ResultNew,{1} ({2}) NEW!,,,{1} ({2}) YENİ!
 UI.Gacha.RollGold,1 summon ({1} gold),,,1 çağırma ({1} altın)
 UI.Gacha.RollTicket,1 summon ({1} tickets),,,1 çağırma ({1} bilet)
 UI.Gacha.RollTicketMulti,{1} summons ({2} tickets),,,{1} çağırma ({2} bilet)
+UI.Gacha.Summon,Summon a Soul,,,Soul Çağır
+UI.Gacha.SummonCount,{1} summon,,,{1} çağırma
 UI.Gacha.Tickets,Tickets: {1},,,Bilet: {1}
+UI.Gacha.UseTickets,Use {1} tickets,,,{1} bilet at
 UI.Hud.Endless,Night {1} · x{2} · checkpoint in {3},,,Gece {1} · x{2} · kontrol noktasına {3}
 UI.Hud.EndlessFastActive,x{1} speed: on,,,x{1} hız: açık
 UI.Hud.EndlessFastVote,x{1} speed {2}/{3},,,x{1} hız {2}/{3}
-UI.Hud.Gold,Gold: {1},,,Altın: {1}
 UI.Hud.Level,{1} lvl,,,Sv {1}
 UI.Hud.NightBanner,Night {1},,,Gece {1}
 UI.Hud.Round,Round {1},,,Raund {1}
@@ -423,6 +438,7 @@ UI.Notice.TrainingDown,You fell! Health refilled,,,Düştün! Canın dolduruldu
 UI.Notice.TrainingRevived,Your Soul revived you!,,,Soul'un seni diriltti!
 UI.Notice.TrainingSelfRevive,"Turn on dummy attacks: when you fall, your Soul revives you",,,Kuklanın vuruşunu aç: düşünce Soul'un seni diriltir
 UI.Party.Accept,Accept,,,Kabul et
+UI.Party.Count,{1}/{2},,,{1}/{2}
 UI.Party.Decline,Decline,,,Reddet
 UI.Party.FollowLeader,"When the leader enters a portal, you'll go together",,,Lider portala girince birlikte gidersiniz
 UI.Party.Invite,Invite,,,Davet et
@@ -433,7 +449,6 @@ UI.Party.Leader,{1} (leader),,,{1} (lider)
 UI.Party.Leave,Leave,,,Ayrıl
 UI.Party.NoPlayers,No one on this server to invite,,,Bu sunucuda davet edilecek kimse yok
 UI.Party.QuickJoin,Quick join,,,Hızlı katıl
-UI.Party.Solo,You're on your own,,,Tek başınasın
 UI.Party.Title,Party,,,Parti
 UI.Room.Cancel,Cancel,,,İptal
 UI.Room.Counting,Starting soon. Leave the room or press Cancel to stop.,,,Birazdan başlıyor. Durdurmak için odadan çık ya da İptal'e bas.
@@ -479,8 +494,11 @@ UI.Shop.Tab.Passes,Game Passes,,,Game Pass
 UI.Shop.Tab.Tickets,Roll Tickets,,,Roll Biletleri
 UI.Shop.Title,Shop,,,Mağaza
 UI.Soul.Empty,You don't have any Souls yet. Summon one from Soul Summon.,,,Henüz hiç Soul'un yok. Soul Çağırma'dan bir tane çağır.
+UI.Soul.EmptySlot,Empty,,,Boş
 UI.Soul.Equip,Equip,,,Kuşan
+UI.Soul.EquipmentTab,Equipment,,,Ekipman
 UI.Soul.Equipped,Equipped,,,Kuşanıldı
+UI.Soul.EquippedSoul,Equipped Soul,,,Kuşanılan Soul
 UI.Soul.InSlot,in slot,,,yuvada
 UI.Soul.Info.Passive,Passive,,,Pasif
 UI.Soul.Info.Skill,Q · {1} s,,,Q · {1} sn
@@ -490,10 +508,13 @@ UI.Soul.MaxTier,Max Tier,,,En yüksek kademe
 UI.Soul.Open,Souls,,,Soul'lar
 UI.Soul.Shards,Shards: {1},,,Parça: {1}
 UI.Soul.Slots,Slots: {1}/{2},,,Yuva: {1}/{2}
+UI.Soul.SlotsTitle,Soul slots,,,Soul yuvaları
 UI.Soul.Tier,{1} · Tier {2}/{3},,,{1} · Kademe {2}/{3}
 UI.Soul.Title,Souls,,,Soul'lar
 UI.Soul.Unslot,Unslot,,,Yuvadan çıkar
 UI.Soul.Upgrade,Upgrade ({1} shards),,,Yükselt ({1} parça)
+UI.Soul.UpgradeCost,{1} {2} shards,,,{1} {2} shard
+UI.Soul.UpgradeShort,Upgrade,,,Yükselt
 UI.Spectate.Countdown,Your team has fallen! The run ends in {1}s unless you revive,,,Takımın düştü! Dirilmezsen run {1} sn sonra biter
 UI.Spectate.CountdownHeld,Your team has fallen! Timer paused while you buy ({1}s left),,,Takımın düştü! Satın alırken süre durdu ({1} sn kaldı)
 UI.Spectate.Dead,You fell! Spectating your team,,,Düştün! Takımını izliyorsun
@@ -551,8 +572,8 @@ UI.Tree.SoulSlots,+{1} Soul slot,,,+{1} Soul yuvası
 UI.Tree.Title,Passive Tree,,,Pasif Ağaç
 UI.Tree.Unlock,Unlock ({1} gold),,,Aç ({1} altın)
 UI.Tree.WeaponSlots,+{1} weapon slot,,,+{1} silah yuvası
-UI.Tutorial.Chest.Action,Open inventory,,,Envanteri aç
-UI.Tutorial.Chest.Hint,You earned a chest. Open it in the Inventory!,,,Bir sandık kazandın. Envanterde aç!
+UI.Tutorial.Chest.Action,Open chest,,,Sandığı aç
+UI.Tutorial.Chest.Hint,You earned a chest. Time to open it!,,,Bir sandık kazandın. Hadi açalım!
 UI.Tutorial.Roll.Action,Free roll,,,Bedava çağır
 UI.Tutorial.Roll.Hint,"Your first Soul roll is free, and at least {1}!",,,İlk Soul çağırman bedava ve en az {1}!
 UI.Tutorial.RollResult,You got {1} ({2})! Equip it in Souls.,,,{1} ({2}) kazandın! Soul'lar ekranından kuşan.
@@ -562,9 +583,6 @@ UI.Tutorial.Skip,Skip,,,Geç
 UI.Tutorial.Title,Getting started {1}/4,,,Başlangıç {1}/4
 UI.Tutorial.Weapon.Action,Choose weapon,,,Silah seç
 UI.Tutorial.Weapon.Hint,Pick the weapon you start every run with.,,,Her run'a başlayacağın silahı seç.
-UI.Weapon.Equipped,{1} (equipped),,,{1} (kuşanıldı)
-UI.Weapon.Open,Weapons,,,Silahlar
-UI.Weapon.Title,Starting weapon,,,Başlangıç silahı
 Weapon.AquaSplash.Desc,Sends a water wave toward the nearest enemy that pierces and pushes back every enemy it hits.,,,"En yakın düşmana doğru, değdiği her düşmanı delip geri iten bir su dalgası gönderir."
 Weapon.AquaSplash.Name,Aqua Splash,,,Su Dalgası
 Weapon.Bloodshot.Desc,Fires a rapid burst of blood bullets at the nearest enemy. Each hit heals you a little.,,,En yakın düşmana hızlı seri kan mermisi atar. Her isabet seni biraz iyileştirir.

@@ -15,6 +15,7 @@
 -- UI bir kez kurulur; sadece değer değişince güncellenir (her kare yeniden oluşturma yok).
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local StarterGui = game:GetService("StarterGui")
 
 local CardImages = require(ReplicatedStorage.Shared.Config.CardImages)
 local Config = require(ReplicatedStorage.Shared.Config)
@@ -23,6 +24,7 @@ local Text = require(ReplicatedStorage.Shared.Localization.Text)
 local Types = require(ReplicatedStorage.Shared.Types)
 local Sfx = require(script.Parent.Parent.Util.Sfx)
 local SoulHud = require(script.Parent.Parent.Util.SoulHud)
+local DesignKit = require(script.Parent.Parent.Util.DesignKit)
 local UiBuild = require(script.Parent.Parent.Util.UiBuild)
 
 -- Görsel sabitler (Kişi 3 değiştirecek).
@@ -220,14 +222,39 @@ local function placeholderNotice(gui: ScreenGui)
 	})
 end
 
+-- Altın çubuğu (Figma "Lobi v7"): lobide sol altta, telefonda üstte; run'da sağda (sol alt HUD'un).
+local goldLayout: (() -> ())? = nil
+
 local function placeholderGold(gui: ScreenGui)
-	-- Lobi menüsünün ilk yeri (sağ kenar; UiBuild.menuSlot).
-	local gold = label("GoldLabel", gui, {
-		BackgroundColor3 = PANEL,
-		BackgroundTransparency = 0.25,
-		TextColor3 = Color3.fromRGB(255, 210, 80),
+	local kit = DesignKit.new()
+	local at = DesignKit.at
+	local lobbyFrame = kit.group(gui, "LobbyGoldFrame", "Left", 304, 56, at(34, 992, 1), nil)
+	local phoneFrame = kit.group(gui, "PhoneGoldFrame", "Right", 304, 56, nil, at(543, 12, 0.518))
+	local runFrame = kit.group(gui, "RunGoldFrame", "Right", 304, 56, at(1590, 324, 1), at(680, 6, 0.518))
+	local bar = make("Frame", { Name = "GoldBar", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1) })
+	DesignKit.image(bar, "ui_lobby_goldbar", 14, 0, 290, 56)
+	DesignKit.image(bar, "ui_i_gold", 0, 0, 56)
+	kit.text(bar, "GoldLabel", 280, 27, 26, {
+		Align = "Right",
+		Width = 210,
+		Color = DesignKit.YELLOW,
+		Ink = Color3.fromRGB(63, 31, 2),
+		Phone = 30,
 	})
-	UiBuild.menuSlot(gold, 0)
+	bar.Parent = lobbyFrame
+	local function place(layout: DesignKit.Layout)
+		local run = ReplicatedStorage:GetAttribute("ServerRole") == "Run"
+		bar.Parent = if run then runFrame elseif layout.IsPhone then phoneFrame else lobbyFrame
+		local stroke = bar:FindFirstChildWhichIsA("UIStroke", true) :: UIStroke
+		stroke.Thickness = math.max(26 * 0.13 * layout.Fit * (if layout.IsPhone then 0.518 else 1), 1)
+	end
+	kit.follow(gui, place)
+	goldLayout = function()
+		local layout = kit.layout(gui)
+		if layout then
+			place(layout)
+		end
+	end
 end
 
 -- Bağlama --------------------------------------------------------------------------------
@@ -651,14 +678,20 @@ end
 local function updateGold()
 	local player = Players.LocalPlayer
 	if ReplicatedStorage:GetAttribute("ServerRole") == "Run" then
-		goldLabel.Text = Text.Format("UI.Run.Gold", player:GetAttribute("RunGold") or 0)
+		goldLabel.Text = DesignKit.number(tonumber(player:GetAttribute("RunGold")) or 0)
 	else
-		goldLabel.Text = Text.Format("UI.Hud.Gold", player:GetAttribute("Gold") or 0)
+		goldLabel.Text = DesignKit.number(tonumber(player:GetAttribute("Gold")) or 0)
 	end
 end
 
 local function updateRole()
-	hudGui.Enabled = ReplicatedStorage:GetAttribute("ServerRole") == "Run"
+	local run = ReplicatedStorage:GetAttribute("ServerRole") == "Run"
+	hudGui.Enabled = run
+	-- Lobide sağ üst menünün yeri: oyuncu listesi sadece run'da görünür.
+	StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.PlayerList, run)
+	if goldLayout then
+		goldLayout()
+	end
 	local waiting = ReplicatedStorage:GetAttribute("RunWaiting") == true
 	teamWaitLabel.Visible = waiting
 	if waiting then

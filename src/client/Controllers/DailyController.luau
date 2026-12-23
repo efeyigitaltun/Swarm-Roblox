@@ -12,6 +12,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local Text = require(ReplicatedStorage.Shared.Localization.Text)
 local Types = require(ReplicatedStorage.Shared.Types)
+local LobbyMenu = require(script.Parent.Parent.Util.LobbyMenu)
 local LobbyZones = require(script.Parent.Parent.Util.LobbyZones)
 local Sfx = require(script.Parent.Parent.Util.Sfx)
 local UiBuild = require(script.Parent.Parent.Util.UiBuild)
@@ -57,10 +58,7 @@ for _, quest in Config.Daily.Quests do
 end
 
 local function placeholder(screen: ScreenGui)
-	local menuButton = button("OpenButton", screen, "", {
-		BackgroundColor3 = Color3.fromRGB(40, 140, 90),
-	})
-	UiBuild.menuSlot(menuButton, 7)
+	LobbyMenu.button(screen, "Daily")
 	local panel = make("Frame", {
 		Name = "DailyFrame",
 		AnchorPoint = Vector2.new(0.5, 0.5),
@@ -224,6 +222,7 @@ local function render()
 	for index = #current.Quests + 1, #rows do
 		rows[index].Frame.Visible = false
 	end
+	openButton:SetAttribute("Ready", ready)
 	UiBuild.setTexts(gui, { OpenButton = if ready then "UI.Daily.OpenReady" else "UI.Daily.Open" })
 	updateReset()
 end

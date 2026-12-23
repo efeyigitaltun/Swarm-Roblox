@@ -140,7 +140,7 @@ function TestController:Init()
 	local scale = UiBuild.make("UIScale", {}, panel) :: UIScale
 	UiBuild.onViewport(function(isPhone)
 		panel.AnchorPoint = if isPhone then Vector2.new(0.5, 1) else Vector2.new(0, 1)
-		panel.Position = if isPhone then UDim2.new(0.5, 0, 1, -4) else UDim2.new(0, 8, 1, -8)
+		panel.Position = if isPhone then UDim2.new(0.5, 0, 1, -4) else UDim2.new(0, 8, 1, -76) -- altın çubuğunun üstü
 		scale.Scale = if isPhone then 0.7 else 1
 	end)
 	local title = UiBuild.label("TitleLabel", panel, {

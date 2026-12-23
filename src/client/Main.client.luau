@@ -22,7 +22,7 @@ local CONTROLLER_ORDER = {
 	"LobbySceneController", -- lobide yüzen koi balıkları, gökyüzü bulutları ve giriş kamerası
 	"RoomController", -- lobi odası penceresi (oda sahibi harita ve zorluk seçer)
 	"TrainingController", -- antrenman alanının ekranı: silah seçimi, DPS göstergesi (lobi)
-	"OnboardingController", -- yeni oyuncu rehberi ve silah seçimi (lobi)
+	"OnboardingController", -- yeni oyuncu rehberi (lobi)
 	"TestController",
 	"RunController",
 	"DashController", -- Soul atılmaları (karakterin kısa, akıcı taşınması)
