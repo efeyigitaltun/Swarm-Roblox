@@ -1,17 +1,19 @@
 --!strict
 -- The Honored One. Pasif: yakınındaki düşmanlar yavaşlar, aralıklarla bir darbe ona ulaşmaz. Q: Mavi ilerideki
--- noktaya çeker; Q'ya yeniden basınca Kırmızı uçar, ilk düşmanda ya da yolunun sonunda patlar. Ulti: sahne bitince çevresindeki düşmanlar donar ve daha çok hasar alır.
+-- noktaya çeker; Q'ya yeniden basınca Kırmızı o noktaya uçar ve toplananları patlatır. Ulti: sahne bitince haritadaki
+-- bütün düşmanlar donar ve daha çok hasar alır. Bosslar çekilmez (ctx.PushMob), ulti onlara da işler.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Types = require(ReplicatedStorage.Shared.Types)
 local Behaviors = require(ServerScriptService.Server.Core.Behaviors)
-local SoulShot = require(ServerScriptService.Server.Core.SoulShot)
 local Targeting = require(ServerScriptService.Server.Core.Targeting)
 
 local SLOW_TIME = 0.8 -- sn; pasif yarım saniyede bir yeniler, uzaklaşan düşmanda bu sürede kalkar
 local PULL_STOP = 1.5 -- stud; noktaya bu kadar yaklaşan düşman daha çekilmez
+local RED_WIDTH = 4 -- stud; Kırmızı küresinin çapı (sadece görsel)
+local VOID_RADIUS = 40 -- stud; ulti efektinin çizilen yarıçapı (etki bütün haritada)
 local EFFECT_EVERY = 0.3 -- sn; efekt istemcide 0.35 sn yaşar
 local config = Config.Souls["soul_honored_one"]
 local skill = config.Skill :: Types.SoulAbility
@@ -49,7 +51,7 @@ local function openVoid(owner: Player, ctx: Types.Context)
 		return
 	end
 	local range, duration = ultimate.Range or 0, ultimate.Duration or 0
-	ctx.SpawnEffect({ EffectId = "EndlessVoid", Position = origin, Radius = range })
+	ctx.SpawnEffect({ EffectId = "EndlessVoid", Position = origin, Radius = VOID_RADIUS })
 	for i = 1, Targeting.InCircle(ctx, origin, range, hits) do
 		local mob = hits[i]
 		local weaken = if Config.Bosses[mob.TypeId] then ultimate.BossWeaken else ultimate.Weaken
@@ -106,17 +108,29 @@ return Behaviors.soul({
 		local state = ctx.GetSoulState(owner)
 		local now = ctx.Now()
 		if now < (state.RecastUntil or 0) then
-			local target, flightTime = SoulShot(owner, ability, ctx, source, "RedOrb", function(mob)
-				state.RedPoint = nil
-				state.BluePoint = nil
-				explode(mob.Position, ctx, source)
-			end)
-			if target == nil then
+			local from = ctx.GetPlayerPosition(owner)
+			local target: Vector3? = state.BluePoint
+			if from == nil or target == nil then
 				return false
+			end
+			local path = Vector3.new(target.X - from.X, 0, target.Z - from.Z)
+			local distance, speed = path.Magnitude, ability.ProjectileSpeed or 1
+			if distance > 1 then
+				ctx.SpawnProjectile({
+					Origin = from,
+					Direction = path.Unit,
+					Speed = speed,
+					Range = distance,
+					Pierce = 1,
+					Damage = 0,
+					HitRadius = RED_WIDTH / 2,
+					VisualId = "RedOrb",
+					NoHit = true, -- yolda kimseye çarpmaz, hasarı patlama verir
+				}, source)
 			end
 			state.RecastUntil = nil
 			state.RedPoint = target
-			state.RedAt = now + flightTime
+			state.RedAt = now + distance / speed
 			-- Mavi, Kırmızı varana kadar düşmanları tutar.
 			state.BlueUntil = math.max(state.BlueUntil, state.RedAt)
 			return true

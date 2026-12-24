@@ -934,6 +934,14 @@ do
 	if Sounds.WeaponSoundGap < 0 then
 		fail("Sounds", "WeaponSoundGap 0 ya da büyük olmalı")
 	end
+	for weaponId, gaps in Sounds.WeaponSoundGaps do
+		for event, gap in gaps do
+			local events = Sounds.WeaponSounds[weaponId]
+			if events == nil or events[event] == nil or gap < 0 then
+				fail("Sounds", `WeaponSoundGaps: {weaponId}.{event} WeaponSounds'ta olmalı, süre 0 ya da büyük`)
+			end
+		end
+	end
 end
 
 -- Boss sinematiği.
