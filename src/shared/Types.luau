@@ -542,6 +542,7 @@ export type DamageNumberSettings = {
 export type EndlessSettings = {
 	Enabled: boolean,
 	XpScale: number, -- Endless Night'ta moblardan düşen XP çarpanı (0 = XP yok, seviye atlanmaz)
+	GoldScale: number, -- Endless Night'ta moblardan düşen altın çarpanı (0 = altın yok, sadece ödül çarpanı büyür)
 	WaveSet: string, -- Config/Waves
 	WaveLength: number,
 	CheckpointEvery: number,

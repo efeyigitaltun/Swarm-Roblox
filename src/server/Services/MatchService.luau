@@ -1219,7 +1219,7 @@ local function onMobKilled(mob: Types.Mob)
 			table.insert(recipients, player)
 		end
 	end
-	local goldDrop = Config.Units[mob.TypeId].GoldDrop
+	local goldDrop = Config.Units[mob.TypeId].GoldDrop * (if endless then ENDLESS.GoldScale else 1)
 	ledger:Credit("Gold", goldDrop, recipients)
 	if goldDrop > 0 then
 		for _, player in recipients do

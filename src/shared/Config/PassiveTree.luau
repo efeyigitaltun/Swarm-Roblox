@@ -321,7 +321,7 @@ local settings: Types.PassiveTreeConfig = {
 			Direction = "UpRight",
 			BaseCost = 800,
 			CostGrowth = 1.8,
-			Perks = { OfflineGoldPerHour = 10 },
+			Perks = { OfflineGoldPerHour = 40 },
 		},
 		{
 			Key = "card_banish",
@@ -355,7 +355,7 @@ local settings: Types.PassiveTreeConfig = {
 			Direction = "UpRight",
 			BaseCost = 500,
 			CostGrowth = 1.6,
-			Perks = { DailyLoginGold = 50 },
+			Perks = { DailyLoginGold = 200 },
 		},
 	},
 	-- Yuva tavanları (ağaç + satın alma toplamı bunu geçemez). Silah tavanı Progression.MaxWeapons.
