@@ -335,7 +335,7 @@ export type SoulAbility = {
 	BossDamage: number?, -- çağrılan bossun vuruşu
 	BossInterval: number?, -- sn
 	BossRadius: number?, -- stud; çağrılan bossun vuruş alanı
-	Protection: number?, -- sn; atılma bittikten sonra hasar almama süresi (atılırken de almaz)
+	Protection: number?, -- sn; atılma ya da sıçrama bittikten sonra hasar almama süresi (atılırken de almaz)
 	BlastRadius: number?, -- stud; yeteneğin bittiği yerdeki patlama
 	BlastDamage: number?,
 	ProjectileSpeed: number?, -- stud/sn

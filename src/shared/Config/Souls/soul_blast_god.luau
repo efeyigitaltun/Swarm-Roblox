@@ -19,7 +19,16 @@ local config: Types.SoulConfig = {
 	},
 	ShardCostPerTier = { 0, 4, 8, 14, 20 },
 	Passive = { WalkDistance = 40, Radius = 6, Damage = 20 },
-	Skill = { Cooldown = 20, CastTime = 0.8, LeapHeight = 20, AirSpeed = 14, Range = 25, Damage = 70, Push = 8 },
+	Skill = {
+		Cooldown = 20,
+		CastTime = 0.8,
+		LeapHeight = 20,
+		AirSpeed = 14,
+		Range = 25,
+		Damage = 70,
+		Push = 8,
+		Protection = 0.5,
+	},
 }
 
 return config

@@ -67,6 +67,7 @@ return Behaviors.soul({
 	Skill = function(owner, ability, _tier, ctx, _source)
 		local castTime = ability.CastTime or 0
 		ctx.DashPlayer(owner, Vector3.zero, 0, castTime, ability.LeapHeight, ability.AirSpeed)
+		ctx.ProtectPlayer(owner, castTime + (ability.Protection or 0)) -- havadayken ve inince kısa süre hasar almaz (Ekin)
 		ctx.GetSoulState(owner).LandAt = ctx.Now() + castTime
 		return true
 	end,
