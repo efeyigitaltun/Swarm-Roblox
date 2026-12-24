@@ -1,10 +1,11 @@
 --!strict
--- F2-4 Sand Tornado: Cooldown sn'de bir Projectiles + ProjectileCount kadar hortum çıkar (eşit açılarla).
--- Hortumlar Duration sn boyunca oyuncunun çevresinde OrbitRadius yarıçapında OrbitSpeed tur/sn döner ve
--- oyuncuyu takip eder. Hortumun Area alanındaki (Area statı büyütür) mob Damage alır ve SlowDuration sn
--- Slow oranında yavaşlar. Permanent ise (evrimi Desert Storm) hortumlar hiç kaybolmaz, Cooldown kullanılmaz.
--- Bu modül weapon_desert_storm tarafından da kullanılır. Aynı mob, kaç hortuma değerse değsin, HitInterval sn'de bir vurulur
--- (saldırı hızı statı bu aralığı da kısaltır).
+-- F2-4 Sand Tornado: Cooldown sn'de bir Projectiles + ProjectileCount kadar hortum oyuncudan çıkar. İlki en yakın
+-- moba, diğerleri eşit açılarla etrafa gider. Hortum Duration sn boyunca ProjectileSpeed ile hafif zikzak çizerek
+-- (ZigzagWidth, ZigzagTime) uzaklaşır; oyuncuyu takip etmez. PullRadius içindeki mobları PullSpeed ile kendine çeker,
+-- Area alanındaki mob Damage alır ve SlowDuration sn Slow oranında yavaşlar (Area statı iki alanı da büyütür;
+-- bosslar ve Giant Demon çekilmez, yavaşlamaz). Aynı mob, kaç hortuma değerse değsin, HitInterval sn'de bir vurulur
+-- (saldırı hızı statı bu aralığı da kısaltır) ve aynı anda tek hortum tarafından çekilir.
+-- Bu modül evrimi weapon_desert_storm tarafından da kullanılır.
 -- Hortumlar sunucuda tutulur; istemciye "SandTornado" efekti gider.
 local ServerScriptService = game:GetService("ServerScriptService")
 
@@ -12,9 +13,15 @@ local WeaponBase = require(ServerScriptService.Server.Core.WeaponBase)
 local MobHitTimer = require(script.Parent._MobHitTimer)
 
 local EFFECT_EVERY = 0.2 -- hortum görselinin yenilenme aralığı (sn; istemcide efekt 0.35 sn yaşar)
-local PERMANENT_SOUND_EVERY = 4.8 -- sn; kalıcı hortum sesinin tekrarı (Desert Storm dosyası sessiz başı atlanınca ~4.9 sn)
+local PULL_STOP = 1 -- stud: mob hortumun merkezine bundan yakınsa çekilmez (titremesin)
 
-type Tornado = { Angle: number, Until: number }
+type Tornado = {
+	Origin: Vector3, -- çıktığı nokta
+	Direction: Vector3, -- gidiş yönü (XZ, birim)
+	Side: number, -- zikzağın ilk açıldığı yan (1 ya da -1)
+	Start: number,
+	Until: number,
+}
 type State = {
 	Tornadoes: { Tornado },
 	NextCast: number,
@@ -26,6 +33,7 @@ type State = {
 local rng = Random.new()
 local states: { [any]: State } = setmetatable({}, { __mode = "k" }) :: any
 local found = {} -- FindMobsInRadius sonuç tablosu (tekrar kullanılır)
+local pulled: { [number]: boolean } = {} -- bu tick'te çekilen moblar (Uid; tekrar kullanılır)
 
 return WeaponBase.define({
 	Id = "weapon_sand_tornado",
@@ -43,63 +51,76 @@ return WeaponBase.define({
 		local dt = math.clamp(now - state.LastUpdate, 0, 1)
 		state.LastUpdate = now
 		local tornadoes = state.Tornadoes
+		local attackSpeed = math.max(1 + (stats.AttackSpeed or 0), 0.1)
+		local speed = level.ProjectileSpeed or 10
+		local duration = level.Duration or 3
 
-		if level.Permanent then
-			-- Evrim Desert Storm: hortumlar hiç kaybolmaz; sayı değişince (ya da evrimden kalan süreli
-			-- hortumlar varsa) eşit açılarla yeniden dizilir.
-			local count = level.Projectiles + (stats.ProjectileCount or 0)
-			if #tornadoes ~= count or (tornadoes[1] and tornadoes[1].Until ~= math.huge) then
-				local base = if tornadoes[1] then tornadoes[1].Angle else 0
-				table.clear(tornadoes)
-				for i = 0, count - 1 do
-					table.insert(tornadoes, { Angle = base + 2 * math.pi * i / count, Until = math.huge })
-				end
-			end
-			-- Kalıcı hortumların sesi: dosya bitince yeniden (rüzgâr hiç susmaz ama üst üste binmez).
-			if now >= state.NextCast then
-				weapon:Sound(ctx, "Fire")
-				state.NextCast = now + PERMANENT_SOUND_EVERY
-			end
-		elseif now >= state.NextCast then
+		if now >= state.NextCast then
 			local count = level.Projectiles + (stats.ProjectileCount or 0)
 			local base = rng:NextNumber() * 2 * math.pi
+			local target = ctx.FindNearestMob(origin, speed * duration)
+			if target then
+				base = math.atan2(target.Position.Z - origin.Z, target.Position.X - origin.X)
+			end
 			for i = 0, count - 1 do
-				table.insert(tornadoes, { Angle = base + 2 * math.pi * i / count, Until = now + (level.Duration or 3) })
+				local angle = base + 2 * math.pi * i / count
+				table.insert(tornadoes, {
+					Origin = origin,
+					Direction = Vector3.new(math.cos(angle), 0, math.sin(angle)),
+					Side = if rng:NextNumber() < 0.5 then 1 else -1,
+					Start = now,
+					Until = now + duration,
+				})
 			end
 			weapon:Sound(ctx, "Fire")
-			state.NextCast = now + level.Cooldown / math.max(1 + (stats.AttackSpeed or 0), 0.1)
+			state.NextCast = now + level.Cooldown / attackSpeed
 		end
 		if #tornadoes == 0 then
 			return false
 		end
 
-		local orbit = level.OrbitRadius or 7
-		local spin = 2 * math.pi * (level.OrbitSpeed or 0.5) * dt
-		local hitRadius = (level.Area or 5) * (1 + (stats.Area or 0))
-		local interval = (level.HitInterval or 0.5) / math.max(1 + (stats.AttackSpeed or 0), 0.1)
+		local areaScale = 1 + (stats.Area or 0)
+		local hitRadius = (level.Area or 5) * areaScale
+		local pullRadius = math.max((level.PullRadius or 0) * areaScale, hitRadius)
+		local pullStep = (level.PullSpeed or 0) * dt
+		local zigzagWidth = level.ZigzagWidth or 0
+		local zigzagSpin = 2 * math.pi / math.max(level.ZigzagTime or 1, 0.1)
+		local interval = (level.HitInterval or 0.5) / attackSpeed
 		local slowFactor = 1 - (level.Slow or 0)
 		local slowDuration = level.SlowDuration or 1
 		local drawEffect = now >= state.NextEffect
 		if drawEffect then
 			state.NextEffect = now + EFFECT_EVERY
 		end
+		table.clear(pulled)
 		for t = #tornadoes, 1, -1 do
 			local tornado = tornadoes[t]
 			if now >= tornado.Until then
 				table.remove(tornadoes, t)
 				continue
 			end
-			tornado.Angle += spin
-			local position = origin + Vector3.new(math.cos(tornado.Angle) * orbit, 0, math.sin(tornado.Angle) * orbit)
-			local count = ctx.FindMobsInRadius(position, hitRadius, found)
+			local age = now - tornado.Start
+			local direction = tornado.Direction
+			local side = math.sin(age * zigzagSpin) * zigzagWidth * tornado.Side
+			local position = tornado.Origin
+				+ direction * (speed * age)
+				+ Vector3.new(-direction.Z * side, 0, direction.X * side)
+			local count = ctx.FindMobsInRadius(position, pullRadius, found)
 			for i = 1, count do
 				local mob = found[i]
 				found[i] = nil :: any
-				if MobHitTimer.Ready(state.Hits, mob, now, interval) then
+				local dx, dz = position.X - mob.Position.X, position.Z - mob.Position.Z
+				local distance = math.sqrt(dx * dx + dz * dz)
+				if distance <= hitRadius and MobHitTimer.Ready(state.Hits, mob, now, interval) then
 					ctx.DealDamage(mob, level.Damage, weapon.Source)
 					if slowFactor < 1 then
 						ctx.SlowMob(mob, slowFactor, slowDuration)
 					end
+				end
+				if pullStep > 0 and distance > PULL_STOP and not pulled[mob.Uid] then
+					pulled[mob.Uid] = true
+					local step = math.min(pullStep, distance - PULL_STOP) / distance
+					ctx.PushMob(mob, Vector3.new(dx * step, 0, dz * step))
 				end
 			end
 			if drawEffect then
