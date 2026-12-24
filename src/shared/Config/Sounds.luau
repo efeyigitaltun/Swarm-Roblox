@@ -83,9 +83,31 @@ local settings: Types.SoundSettings = {
 			Voices = 3,
 			PitchVariance = 0.06,
 		},
+		KunaiThrow2 = {
+			Id = "rbxassetid://118093612783120",
+			Volume = 0.53,
+			MinInterval = 0.06,
+			Voices = 3,
+			PitchVariance = 0.06,
+		},
+		KunaiThrow3 = {
+			Id = "rbxassetid://94303475810529",
+			StartAt = 0.1, -- başı 0.13 sn sessiz
+			Volume = 0.8,
+			MinInterval = 0.06,
+			Voices = 3,
+			PitchVariance = 0.06,
+		},
 		ShurikenThrow = {
 			Id = "rbxassetid://119868279005714",
 			Volume = 0.68,
+			MinInterval = 0.1,
+			Voices = 2,
+			PitchVariance = 0.05,
+		},
+		ShurikenThrow2 = {
+			Id = "rbxassetid://138269694368715",
+			Volume = 0.4,
 			MinInterval = 0.1,
 			Voices = 2,
 			PitchVariance = 0.05,
@@ -96,6 +118,9 @@ local settings: Types.SoundSettings = {
 		MoonSlash2 = { Id = "rbxassetid://74215939319319", Volume = 0.76, MinInterval = 0.1, Voices = 2 },
 		SunAxeSwing = { Id = "rbxassetid://126128891354871", Volume = 0.21, MinInterval = 0.15, Voices = 2 },
 		PrideAxeSwing = { Id = "rbxassetid://126340427970736", Volume = 0.23, MinInterval = 0.15, Voices = 2 },
+		-- Sun Axe ve Pride Axe ortak savurma sesleri
+		AxeSwing1 = { Id = "rbxassetid://137628815514180", Volume = 0.4, MinInterval = 0.15, Voices = 2 },
+		AxeSwing2 = { Id = "rbxassetid://136324267541416", Volume = 0.36, MinInterval = 0.15, Voices = 2 },
 		-- Yerde kalan ateş (Sun/Pride Axe, Lava Staff, Eruption): dosya 5 sn, ilk 1.6 sn'si çalar
 		FireBurn = { Id = "rbxassetid://82555625627924", Volume = 0.51, MinInterval = 1, Voices = 2, EndAt = 1.6 },
 		Thunder1 = {
@@ -249,14 +274,14 @@ local settings: Types.SoundSettings = {
 	-- Ekin: silah sesleri çok sık. Aynı silahın aynı anı (WeaponSounds) bundan sık çalmaz (sn; sunucuda).
 	WeaponSoundGap = 2,
 	WeaponSounds = {
-		weapon_kunai = { Fire = { "KunaiThrow" } },
-		weapon_kunai_storm = { Fire = { "KunaiThrow" } },
-		weapon_shuriken = { Fire = { "ShurikenThrow" } },
-		weapon_shuriken_barrage = { Fire = { "ShurikenThrow" } },
+		weapon_kunai = { Fire = { "KunaiThrow", "KunaiThrow2", "KunaiThrow3" } },
+		weapon_kunai_storm = { Fire = { "KunaiThrow", "KunaiThrow2", "KunaiThrow3" } },
+		weapon_shuriken = { Fire = { "ShurikenThrow", "ShurikenThrow2" } },
+		weapon_shuriken_barrage = { Fire = { "ShurikenThrow", "ShurikenThrow2" } },
 		weapon_katana = { Fire = { "KatanaSlash1", "KatanaSlash2" } },
 		weapon_moon_slash = { Fire = { "MoonSlash1", "MoonSlash2" } },
-		weapon_sun_axe = { Fire = { "SunAxeSwing" }, Burn = { "FireBurn" } },
-		weapon_pride_axe = { Fire = { "PrideAxeSwing" }, Burn = { "FireBurn" } },
+		weapon_sun_axe = { Fire = { "SunAxeSwing", "AxeSwing1", "AxeSwing2" }, Burn = { "FireBurn" } },
+		weapon_pride_axe = { Fire = { "PrideAxeSwing", "AxeSwing1", "AxeSwing2" }, Burn = { "FireBurn" } },
 		weapon_thunderbolt = { Fire = { "Thunder1", "Thunder2" } },
 		weapon_storm_cloud = { Fire = { "StormCloud1", "StormCloud2" } },
 		weapon_aqua_splash = { Fire = { "AquaSplash" } },
