@@ -3,7 +3,7 @@
 -- oyuncunun çevresinde OrbitRadius yarıçapında döner. Hortumun Area alanındaki mob HitInterval sn'de bir
 -- Damage alır ve SlowDuration sn Slow oranında yavaşlar (bosslar ve Giant Demon yavaşlamaz).
 -- Bir mob birden çok hortuma değse de HitInterval'da bir vurulur.
--- Denge (tahmini sürü DPS Sv1-5): ~36/49/81/97/137. Hedef Sv5 ~130.
+-- Denge (tahmini sürü DPS Sv1-5): ~48/64/108/128/193. Ekin: hasar ~+%30-40.
 local Types = require(script.Parent.Parent.Parent.Types)
 
 local config: Types.WeaponConfig = {
@@ -18,7 +18,7 @@ local config: Types.WeaponConfig = {
 	-- Range bu silahta kullanılmaz.
 	Levels = {
 		{
-			Damage = 6.4,
+			Damage = 8.5,
 			Cooldown = 4,
 			Projectiles = 1,
 			Range = 0,
@@ -31,7 +31,7 @@ local config: Types.WeaponConfig = {
 			OrbitSpeed = 0.5,
 		},
 		{
-			Damage = 7.6,
+			Damage = 10,
 			Cooldown = 4,
 			Projectiles = 1,
 			Range = 0,
@@ -44,7 +44,7 @@ local config: Types.WeaponConfig = {
 			OrbitSpeed = 0.5,
 		},
 		{
-			Damage = 6.4,
+			Damage = 8.5,
 			Cooldown = 4,
 			Projectiles = 2,
 			Range = 0,
@@ -57,7 +57,7 @@ local config: Types.WeaponConfig = {
 			OrbitSpeed = 0.5,
 		},
 		{
-			Damage = 7.6,
+			Damage = 10,
 			Cooldown = 4,
 			Projectiles = 2,
 			Range = 0,
@@ -70,7 +70,7 @@ local config: Types.WeaponConfig = {
 			OrbitSpeed = 0.5,
 		},
 		{
-			Damage = 6.4,
+			Damage = 9,
 			Cooldown = 4,
 			Projectiles = 3,
 			Range = 0,

@@ -3,7 +3,7 @@
 -- her mobu bir kez vurur ve dalga yönünde iter (Knockback; bosslar ve Giant Demon itilmez).
 -- Projectiles = dalga sayısı: 2 dalga = biri ileri biri geri; ProjectileCount statı dalgaları eşit açılarla çoğaltır.
 -- Range = dalganın gittiği mesafe, Width = dalga genişliği, ProjectileSpeed = dalga hızı (stud/sn).
--- Denge (120 mobluk test alanı, tahmini sürü DPS Sv1-5): ~25/33/64/90/127. Hedef Sv5 ~130.
+-- Denge (120 mobluk test alanı, tahmini sürü DPS Sv1-5): ~30/40/78/109/154. Ekin: hasar ~+%21.
 local Types = require(script.Parent.Parent.Parent.Types)
 
 local config: Types.WeaponConfig = {
@@ -16,11 +16,11 @@ local config: Types.WeaponConfig = {
 	IsStarter = false,
 	MaxLevel = 5,
 	Levels = {
-		{ Damage = 12.7, Cooldown = 2.4, Projectiles = 1, Range = 18, Width = 5, Knockback = 5, ProjectileSpeed = 30 },
-		{ Damage = 13.9, Cooldown = 2.4, Projectiles = 1, Range = 18, Width = 6, Knockback = 5, ProjectileSpeed = 30 },
-		{ Damage = 15.2, Cooldown = 2.4, Projectiles = 2, Range = 18, Width = 6, Knockback = 5, ProjectileSpeed = 30 },
-		{ Damage = 17.7, Cooldown = 2.2, Projectiles = 2, Range = 20, Width = 6, Knockback = 5, ProjectileSpeed = 30 },
-		{ Damage = 21.5, Cooldown = 2.2, Projectiles = 2, Range = 20, Width = 7, Knockback = 8, ProjectileSpeed = 30 },
+		{ Damage = 15.5, Cooldown = 2.4, Projectiles = 1, Range = 18, Width = 5, Knockback = 5, ProjectileSpeed = 30 },
+		{ Damage = 17, Cooldown = 2.4, Projectiles = 1, Range = 18, Width = 6, Knockback = 5, ProjectileSpeed = 30 },
+		{ Damage = 18.5, Cooldown = 2.4, Projectiles = 2, Range = 18, Width = 6, Knockback = 5, ProjectileSpeed = 30 },
+		{ Damage = 21.5, Cooldown = 2.2, Projectiles = 2, Range = 20, Width = 6, Knockback = 5, ProjectileSpeed = 30 },
+		{ Damage = 26, Cooldown = 2.2, Projectiles = 2, Range = 20, Width = 7, Knockback = 8, ProjectileSpeed = 30 },
 	},
 	EvolvesInto = "weapon_tsunami",
 }

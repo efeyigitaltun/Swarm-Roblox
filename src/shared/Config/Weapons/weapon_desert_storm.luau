@@ -17,7 +17,7 @@ local config: Types.WeaponConfig = {
 	MaxLevel = 1,
 	Levels = {
 		{
-			Damage = 11.3,
+			Damage = 20, -- Ekin: 11.3 -> 20
 			Cooldown = 0.1,
 			Projectiles = 3,
 			Range = 0,
