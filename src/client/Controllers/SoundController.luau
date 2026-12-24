@@ -15,6 +15,7 @@ local PANELS: { [string]: string } = {
 	GachaGui = "GachaFrame",
 	SoulGui = "SoulFrame",
 	EquipmentGui = "EquipmentFrame",
+	ChestGui = "ChestFrame",
 	TreeGui = "TreeFrame",
 	ShopGui = "ShopFrame",
 	DailyGui = "DailyFrame",

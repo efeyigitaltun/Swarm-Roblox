@@ -4,45 +4,36 @@
 -- Okunan oyuncu nitelikleri (SwarmService yazar): SoulAbility (Soul ID'si), SoulSkillCooldown ve
 -- SoulUltimateCooldown (kalan sn; 0 hazır, -1 bu run'da kullanıldı), SoulShield (kalan kalkan; herkeste görünür),
 -- SoulGuard (true: gelen ilk darbeyi engelleyen küre hazır; Core/SoulRuntime yazar, herkeste görünür).
--- HudGui > SoulAbilitiesFrame > SkillButton, UltiButton. Bekleme yazısı ve perdesi UltiButton'da yoksa
--- SkillButton'dan kopyalanır.
+-- HudGui > SoulAbilitiesFrame > PassiveFrame, SkillButton, UltiButton (Util/HudView.ability).
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
+local HudView = require(script.Parent.HudView)
 local SoulInfo = require(script.Parent.SoulInfo)
 local UiBuild = require(script.Parent.UiBuild)
 
 type Slot = "Skill" | "Ultimate"
 
 local BUTTONS: { [Slot]: string } = { Skill = "SkillButton", Ultimate = "UltiButton" }
-local KEYS: { [Slot]: string } = { Skill = "Q", Ultimate = "R" }
 local SLOT_OF_KEY: { [Enum.KeyCode]: Slot } = {
 	[Enum.KeyCode.Q] = "Skill",
 	[Enum.KeyCode.R] = "Ultimate",
 }
+local READY = TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out) -- hazır olunca büyüyüp yerine oturur
 local SHIELD_COLOR = Color3.fromRGB(255, 200, 90)
 local GUARD_COLOR = Color3.fromRGB(190, 120, 60) -- gelen ilk darbeyi engelleyen küre
 
 local SoulHud = {}
 
 -- Bir yetenek düğmesini bağlar (run HUD'ı ve antrenman ekranı). Soul'da o yetenek yoksa düğme gizlenir.
-function SoulHud.BindButton(button: GuiObject, slot: Slot, skillButton: Instance?)
+function SoulHud.BindButton(button: GuiObject, slot: Slot)
 	local player = Players.LocalPlayer
-	if skillButton and skillButton ~= button then
-		for name, zIndex in { CooldownOverlay = 4, CooldownLabel = 5 } do
-			local source = skillButton:FindFirstChild(name)
-			if source and source:IsA("GuiObject") and button:FindFirstChild(name) == nil then
-				local copy = source:Clone()
-				copy.ZIndex = zIndex
-				copy.Parent = button
-			end
-		end
-	end
-	local overlay = button:FindFirstChild("CooldownOverlay")
-	local cooldownLabel = button:FindFirstChild("CooldownLabel")
+	local cooldownLabel = button:FindFirstChild("CooldownLabel") :: TextLabel
+	local icon = button:FindFirstChild("IconImage") :: ImageLabel
 
 	local hit = UiBuild.make("TextButton", {
 		Name = "HitButton",
@@ -62,6 +53,8 @@ function SoulHud.BindButton(button: GuiObject, slot: Slot, skillButton: Instance
 		Remotes.SoulCast:FireServer(slot)
 	end)
 
+	local scale = button:FindFirstChildOfClass("UIScale")
+	local total, before = 0, 0 -- beklemenin tamamı: örtünün ne kadarının açılacağı
 	local function update()
 		local soulId = player:GetAttribute("SoulAbility")
 		local soul = if type(soulId) == "string" then Config.Souls[soulId] else nil
@@ -70,16 +63,17 @@ function SoulHud.BindButton(button: GuiObject, slot: Slot, skillButton: Instance
 		if soul == nil or ability == nil then
 			return
 		end
-		UiBuild.setIcon(button, soul.IconAssetId)
 		local remaining = tonumber(player:GetAttribute(`Soul{slot}Cooldown`)) or 0
-		if cooldownLabel and cooldownLabel:IsA("TextLabel") then
-			-- Hazırken tuşun harfi yazar (telefonda tuş rozeti gizli, ikon da olmayabilir).
-			cooldownLabel.Text = if remaining > 0 then tostring(remaining) elseif remaining < 0 then "" else KEYS[slot]
+		total = if remaining > 0 then math.max(total, remaining) else 0
+		-- Beklerken örtü açılır ve kalan saniye yazar; bu run'da kullanılmışsa hep kapalı kalır.
+		cooldownLabel.Text = if remaining > 0 then tostring(math.ceil(remaining)) else ""
+		icon.ImageTransparency = if remaining < 0 then 0.5 else 0
+		HudView.setCooldown(button, if remaining < 0 then 1 elseif total > 0 then remaining / total else 0)
+		if remaining == 0 and before > 0 and scale then
+			scale.Scale = 1.2
+			TweenService:Create(scale, READY, { Scale = 1 }):Play()
 		end
-		if overlay and overlay:IsA("GuiObject") then
-			local ratio = if remaining < 0 then 1 else math.clamp(remaining / math.max(ability.Cooldown, 1), 0, 1)
-			overlay.Size = UDim2.new(overlay.Size.X.Scale, overlay.Size.X.Offset, ratio, 0)
-		end
+		before = remaining
 	end
 	player:GetAttributeChangedSignal("SoulAbility"):Connect(update)
 	player:GetAttributeChangedSignal(`Soul{slot}Cooldown`):Connect(update)
@@ -121,13 +115,40 @@ local function watchShield(player: Player)
 	update()
 end
 
+-- Pasif kendiliğinden çalışır: sadece kuşanılan Soul'un ikonu ve açıklaması.
+local function bindPassive(passive: GuiObject)
+	local player = Players.LocalPlayer
+	local function soulId(): string?
+		local id = player:GetAttribute("SoulAbility")
+		return if type(id) == "string" and Config.Souls[id] then id else nil
+	end
+	local hit = UiBuild.make("TextButton", {
+		Name = "HitButton",
+		Size = UDim2.fromScale(1, 1),
+		BackgroundTransparency = 1,
+		Text = "",
+		ZIndex = 10,
+	}, passive) :: TextButton
+	SoulInfo.BindAbility(hit, soulId)
+	local function update()
+		local id = soulId()
+		passive.Visible = id ~= nil
+		UiBuild.setIcon(passive, id and Config.Souls[id].IconAssetId)
+	end
+	player:GetAttributeChangedSignal("SoulAbility"):Connect(update)
+	update()
+end
+
 function SoulHud.Bind(hud: ScreenGui)
-	local skillButton = UiBuild.find(hud, "SoulAbilitiesFrame/SkillButton")
 	for slot, name in BUTTONS do
 		local button = UiBuild.find(hud, `SoulAbilitiesFrame/{name}`)
 		if button and button:IsA("GuiObject") then
-			SoulHud.BindButton(button, slot, skillButton)
+			SoulHud.BindButton(button, slot)
 		end
+	end
+	local passive = UiBuild.find(hud, "SoulAbilitiesFrame/PassiveFrame")
+	if passive and passive:IsA("GuiObject") then
+		bindPassive(passive)
 	end
 	UserInputService.InputBegan:Connect(function(input, processed)
 		local slot = SLOT_OF_KEY[input.KeyCode]

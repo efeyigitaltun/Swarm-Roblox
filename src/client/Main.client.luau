@@ -11,6 +11,7 @@ local CONTROLLER_ORDER = {
 	"GachaController",
 	"SoulController",
 	"EquipmentController",
+	"ChestController", -- sandık açma ekranı (lobi)
 	"PassiveTreeController",
 	"ShopController",
 	"DailyController", -- günlük ödül ve görevler (lobi)

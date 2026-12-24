@@ -13,6 +13,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Text = require(ReplicatedStorage.Shared.Localization.Text)
 local StatText = require(ReplicatedStorage.Shared.Stats.StatText)
 local Types = require(ReplicatedStorage.Shared.Types)
+local DesignKit = require(script.Parent.DesignKit)
 local UiBuild = require(script.Parent.UiBuild)
 
 local make, label, button = UiBuild.make, UiBuild.label, UiBuild.button
@@ -35,14 +36,8 @@ local MARGIN = 8 -- kart ile satır ve ekran kenarı arası (piksel)
 local WATCH_INTERVAL = 0.1 -- sn; kart açıkken bağlı olduğu parça hâlâ görünüyor mu
 local TAP_GRACE = 0.1 -- sn; uzun basma bitince gelen dokunma yeteneği atmasın
 local TITLE_COLOR = Color3.fromRGB(255, 215, 90)
-local RARITY_COLORS: { [string]: Color3 } = {
-	Common = Color3.fromRGB(200, 200, 200),
-	Uncommon = Color3.fromRGB(90, 200, 90),
-	Rare = Color3.fromRGB(80, 160, 255),
-	Epic = Color3.fromRGB(180, 90, 255),
-	Legendary = Color3.fromRGB(255, 170, 40),
-	Mythic = Color3.fromRGB(255, 70, 90),
-}
+local FAMILY = "rbxasset://fonts/families/Montserrat.json"
+local HEAVY, MEDIUM = Font.new(FAMILY, Enum.FontWeight.Heavy), Font.new(FAMILY, Enum.FontWeight.SemiBold)
 
 type GetSoul = () -> string?
 
@@ -62,21 +57,21 @@ local function placeholder(screen: ScreenGui)
 		Name = "InfoFrame",
 		Size = UDim2.fromOffset(PC_WIDTH, 0),
 		AutomaticSize = Enum.AutomaticSize.Y,
-		BackgroundColor3 = UiBuild.PANEL,
-		BackgroundTransparency = 0,
+		BackgroundColor3 = DesignKit.SLATE,
+		BackgroundTransparency = 0.08,
 		BorderSizePixel = 0,
 		Visible = false,
 	}, screen) :: Frame
-	make("UICorner", { CornerRadius = UDim.new(0, 10) }, panel)
-	make("UIStroke", { Name = "RarityStroke", Thickness = 2 }, panel)
-	make("UIListLayout", { Padding = UDim.new(0, 3), SortOrder = Enum.SortOrder.LayoutOrder }, panel)
+	make("UICorner", { CornerRadius = UDim.new(0, 18) }, panel)
+	make("UIStroke", { Name = "RarityStroke", Thickness = 3 }, panel)
+	make("UIListLayout", { Padding = UDim.new(0, 4), SortOrder = Enum.SortOrder.LayoutOrder }, panel)
 	make("UIPadding", {
-		PaddingLeft = UDim.new(0, 12),
-		PaddingRight = UDim.new(0, 12),
-		PaddingTop = UDim.new(0, 8),
-		PaddingBottom = UDim.new(0, 10),
+		PaddingLeft = UDim.new(0, 18),
+		PaddingRight = UDim.new(0, 18),
+		PaddingTop = UDim.new(0, 12),
+		PaddingBottom = UDim.new(0, 16),
 	}, panel)
-	local function line(name: string, order: number, props: { [string]: any })
+	local function line(name: string, order: number, props: { [string]: any }, font: Font?)
 		local base: { [string]: any } = {
 			LayoutOrder = order,
 			Size = UDim2.fromScale(1, 0),
@@ -88,13 +83,13 @@ local function placeholder(screen: ScreenGui)
 		for key, value in props do
 			base[key] = value
 		end
-		label(name, panel, base)
+		label(name, panel, base).FontFace = font or HEAVY
 	end
-	line("NameLabel", 1, { TextSize = 20 })
+	line("NameLabel", 1, { TextSize = 23 })
 	line("RarityLabel", 2, { TextSize = 14 })
 	for index, part in { "Passive", "Skill", "Ultimate" } do
 		line(`{part}TitleLabel`, index * 2 + 1, { TextSize = 15, TextColor3 = TITLE_COLOR })
-		line(`{part}TextLabel`, index * 2 + 2, { TextSize = 15, Font = Enum.Font.Gotham })
+		line(`{part}TextLabel`, index * 2 + 2, { TextSize = 15, TextColor3 = Color3.fromRGB(226, 216, 255) }, MEDIUM)
 	end
 	UiBuild.onViewport(function(isPhone)
 		panel.Size = UDim2.fromOffset(if isPhone then PHONE_WIDTH else PC_WIDTH, 0)
@@ -119,7 +114,7 @@ end
 local function draw(soulId: string)
 	local soul = Config.Souls[soulId]
 	shownSoul = soulId
-	local color = RARITY_COLORS[soul.Rarity] or RARITY_COLORS.Common
+	local color = DesignKit.TILE_COLORS[soul.Rarity].Top
 	local nameLabel: TextLabel = UiBuild.get(card, "NameLabel")
 	nameLabel.Text = Text.Get(soul.DisplayNameKey)
 	local rarityLabel: TextLabel = UiBuild.get(card, "RarityLabel")
@@ -288,7 +283,16 @@ function SoulInfo.BindRow(row: GuiObject, getSoul: GetSoul, props: { [string]: a
 	if found and found:IsA("GuiButton") then
 		info = found
 	else
-		info = button("InfoButton", row, "i", { BackgroundColor3 = UiBuild.ACCENT, ZIndex = 5 })
+		info = button("InfoButton", row, "i", {
+			BackgroundColor3 = Color3.new(1, 1, 1),
+			TextColor3 = DesignKit.INK,
+			ZIndex = 5,
+		})
+		info.FontFace = HEAVY
+		local corner = info:FindFirstChildOfClass("UICorner")
+		if corner then
+			corner.CornerRadius = UDim.new(0.5, 0)
+		end
 		for key, value in props do
 			(info :: any)[key] = value
 		end

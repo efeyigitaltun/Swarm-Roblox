@@ -69,6 +69,8 @@ local topBar: Frame
 local bottomBar: Frame
 local flash: Frame
 local titleLabel: TextLabel
+local band: Frame
+local bandColor: UIGradient
 local subtitleLabel: TextLabel
 local vfxFolder: Folder
 local ring: Part
@@ -110,7 +112,7 @@ local function makeLabel(name: string, size: number, y: number): TextLabel
 	label.AnchorPoint = Vector2.new(0.5, 0.5)
 	label.Position = UDim2.fromScale(0.5, y)
 	label.Size = UDim2.fromScale(0.9, size)
-	label.Font = Enum.Font.GothamBlack
+	label.FontFace = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.Heavy)
 	label.TextScaled = true
 	label.TextColor3 = Color3.new(1, 1, 1)
 	label.TextStrokeTransparency = 0.2
@@ -152,8 +154,25 @@ local function build()
 	flash.Parent = gui
 
 	titleLabel = makeLabel("TitleLabel", 0.1, 0.8)
-	subtitleLabel = makeLabel("SubtitleLabel", 0.045, 0.71)
-	subtitleLabel.Font = Enum.Font.GothamBold
+	subtitleLabel = makeLabel("SubtitleLabel", 0.045, 0.695)
+	-- İsmin arkasında boss renginde eğik şerit.
+	band = Instance.new("Frame")
+	band.Name = "BandFrame"
+	band.AnchorPoint = Vector2.new(0.5, 0.5)
+	band.BackgroundColor3 = Color3.new(1, 1, 1)
+	band.BorderSizePixel = 0
+	band.Position = UDim2.fromScale(0.5, 0.8)
+	band.Rotation = -2
+	band.Size = UDim2.fromScale(0, 0.13)
+	band.ZIndex = 0
+	bandColor = Instance.new("UIGradient")
+	bandColor.Rotation = 90
+	bandColor.Parent = band
+	local edge = Instance.new("UIStroke")
+	edge.Color = Color3.fromRGB(18, 10, 44)
+	edge.Thickness = 5
+	edge.Parent = band
+	band.Parent = gui
 	gui.Parent = localPlayer:WaitForChild("PlayerGui")
 
 	local folder = Instance.new("Folder")
@@ -323,6 +342,8 @@ local function step()
 	titleLabel.TextStrokeTransparency = 1 - textAlpha * 0.8
 	subtitleLabel.TextTransparency = 1 - textAlpha
 	subtitleLabel.TextStrokeTransparency = 1 - textAlpha * 0.8
+	band.Size = UDim2.fromScale(1.2 * smooth(textIn) * smooth((1 - p) / 0.14), 0.13)
+	band.Visible = textAlpha > 0
 	-- Yazı içeri girerken hafifçe büyür.
 	titleLabel.Size = UDim2.fromScale(0.9, 0.1 * (0.85 + 0.15 * smooth(textIn)))
 
@@ -418,14 +439,16 @@ local function onCinematic()
 	}
 	active = shot
 
-	titleLabel.Text = string.upper(Text.Get(boss.DisplayNameKey))
-	titleLabel.TextColor3 = Color3.new(1, 1, 1):Lerp(color, 0.55)
+	titleLabel.Text = Text.Upper(Text.Get(boss.DisplayNameKey))
+	titleLabel.TextColor3 = Color3.new(1, 1, 1)
+	bandColor.Color =
+		ColorSequence.new(color:Lerp(Color3.new(1, 1, 1), 0.2), color:Lerp(Color3.fromRGB(18, 10, 44), 0.35))
 	local subtitleKey = if kind == "Death"
 		then "UI.Boss.CinematicDefeated"
 		elseif boss.Kind == "MainBoss" then "UI.Boss.CinematicMain"
 		else "UI.Boss.CinematicMid"
-	subtitleLabel.Text = string.upper(Text.Get(subtitleKey))
-	subtitleLabel.TextColor3 = color
+	subtitleLabel.Text = Text.Upper(Text.Get(subtitleKey))
+	subtitleLabel.TextColor3 = color:Lerp(Color3.new(1, 1, 1), 0.6) -- koyu boss renginde de okunsun
 	ring.Color = color
 	pillar.Color = color
 	grade.Enabled = true

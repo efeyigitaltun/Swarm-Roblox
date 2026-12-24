@@ -9,9 +9,10 @@
 --
 -- Dal alanları (Types.PassiveTreeBranch):
 --   Key        düğüm ID'leri "node_<Key>_<kademe>"; yayınlandıktan sonra Key DEĞİŞMEZ, Tiers sadece artar
---   NameKey    görünen ad (Localization/Strings/PassiveTree); ekranda sonuna I, II ... eklenir
+--   NameKey    görünen ad (Localization/Strings/PassiveTree); ekranda sonuna 1, 2 ... eklenir
 --   From / FromTier  hangi dalın hangi kademesinden çıkar (yoksa ortadan); o dal listede önce yazılır
---   Direction  ekranda uzandığı yön; ana kollar Left/Right/Up/Down, yan dallar çapraz
+--   Direction  ekranda uzandığı yön; ana kollar Left/Right/Up/Down, yan dallar çapraz;
+--              FirstStep ilk kademeyi başka yöne koyar (iki düğüm aynı altıgene düşerse oyun açılışta söyler)
 --   BaseCost, CostGrowth  kademe fiyatı = BaseCost x CostGrowth^(kademe-1), yuvarlanır; ya da Costs elle
 --   Stats / Perks / WeaponSlots / SoulSlots  KADEME BAŞINA ödül (20 kademe x 0.02 Hasar = +%40)
 --   Ids        eski yayınlanmış düğüm ID'leri (oyuncu kayıtları bozulmasın diye)
@@ -233,6 +234,7 @@ local settings: Types.PassiveTreeConfig = {
 			From = "move_speed",
 			FromTier = 2,
 			Direction = "DownLeft",
+			FirstStep = "Left", -- çapraz komşusu Hareket Hızı 3
 			BaseCost = 100,
 			CostGrowth = GROWTH,
 			Stats = { PickupRange = 0.4 },

@@ -63,6 +63,7 @@ type Portal = {
 	Queue: { Player }, -- giriş sırasına göre
 	State: PortalState,
 	Deadline: number, -- geri sayımın bittiği an (os.clock)
+	EndsAt: number?, -- aynı an, istemcinin geri sayımı için sunucu saatiyle (GetServerTimeNow)
 	LastText: string,
 }
 
@@ -441,13 +442,20 @@ local function sendRoomState(portal: Portal)
 			table.insert(allowed, mode.Id)
 		end
 	end
+	local members = {}
+	for index, member in portal.Queue do
+		local data = DataService:GetData(member)
+		members[index] = { UserId = member.UserId, Soul = if data then data.EquippedSoul else nil }
+	end
 	local state = {
 		Room = portal.Id,
 		Map = portal.Map,
 		Difficulty = portal.Difficulty,
 		Allowed = allowed,
 		Started = portal.Started,
-		Count = #portal.Queue,
+		EndsAt = if portal.Started and portal.State == "Countdown" then portal.EndsAt else nil,
+		Owner = owner.UserId,
+		Players = members,
 		Max = SETTINGS.MaxPlayers,
 	}
 	local signature = HttpService:JSONEncode(state)
@@ -613,9 +621,11 @@ local function updatePortal(portal: Portal, now: number)
 	if portal.State == "Idle" then
 		portal.State = "Countdown"
 		portal.Deadline = now + SETTINGS.Countdown
+		portal.EndsAt = workspace:GetServerTimeNow() + SETTINGS.Countdown
 	end
-	if count >= SETTINGS.MaxPlayers then
-		portal.Deadline = math.min(portal.Deadline, now + SETTINGS.FullCountdown)
+	if count >= SETTINGS.MaxPlayers and portal.Deadline > now + SETTINGS.FullCountdown then
+		portal.Deadline = now + SETTINGS.FullCountdown
+		portal.EndsAt = workspace:GetServerTimeNow() + SETTINGS.FullCountdown
 	end
 	local remaining = portal.Deadline - now
 	if remaining > 0 then

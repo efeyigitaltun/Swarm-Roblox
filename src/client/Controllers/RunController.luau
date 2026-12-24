@@ -1,22 +1,23 @@
 --!strict
--- Run'a özel ekranlar. Kişi 3'ün tasarımı assets/UI/RunGui altındaysa o kullanılır, yoksa yer
--- tutucu (Util/UiBuild, docs/UI-sozlesmesi.md). Sözleşme:
+-- Run'a özel ekranlar (parçaları Util/RunView kurar, adlar docs/UI-sozlesmesi.md):
 --
---   RunGui > BossFrame > BossNameLabel, BossBarFrame > BossFillFrame (+ isteğe bağlı BossHealthLabel)
+--   RunGui > BossFrame > BossNameLabel, FaceFrame, MainTagFrame, BossBarFrame > BossFillFrame, BossHealthLabel
 --            ReplicatedStorage "BossId" / "BossHealth" (0..1) / "BossHP" / "BossMaxHP" niteliklerinden; boss yoksa gizli.
---   RunGui > ResultFrame > ResultTitleLabel, ResultStatsLabel, ReturnLabel, ReturnButton
+--   RunGui > ResultFrame > ResultTitleLabel, InfoLabel (harita ve zorluk), StageFrame (takımın karakterleri), Stat_1..
+--            (süre, öldürme, seviye), Reward_1.. (altın ve sandıklar), UnlockedFrame (yeni zorluk), ReturnLabel,
+--            ReturnButton, ResultReviveButton
 --            Remotes.RunEnded ile gelen özet (Types.RunSummary); lobiye dönüşe geri sayar.
 --            ReturnButton: beklemeden lobiye dön (basılmazsa süre bitince otomatik).
---            İsteğe bağlı ResultReviveButton: takım düşünce açılan yenilgi ekranında (özet Pending)
---            diril ve run'a devam et; şablonda yoksa ReturnButton kopyalanır, ikisi yan yana durur.
---   RunGui > SpectateFrame > DeadLabel, WatchingLabel, PrevButton, NextButton, ReviveButton
+--            ResultReviveButton: takım düşünce açılan yenilgi ekranında (özet Pending) diril ve run'a devam et.
+--   RunGui > SpectateFrame > TitleLabel, DeadLabel, WatchingLabel, PrevButton, NextButton, ReviveButton
 --            Oyuncunun "OutOfRun" niteliği true iken: kamera yaşayan bir takım arkadaşını izler.
 --            ReviveButton: diriltme taşı varsa "Diril (N taş)", yoksa "Diriltme taşı al" (satın alma
 --            penceresini sunucu açar; alınan taş hemen kullanılır).
+-- Oyuncunun "RunOverlay" niteliği HUD'a neyin gizleneceğini söyler: "Down" (düştü), "Result" (sonuç ekranı) ya da nil.
 --
 -- Sersemleme: sunucu sersemleyen karakterin "StunEndsAt" niteliğine bitişi (sunucu saati) yazar.
 -- Sersemleyen her oyuncunun başında "SERSEMLEDİ" işareti çıkar (takım arkadaşları da görür);
--- oyuncu kendisi sersemleyince ekranda kalan süreyle yazı. İsteğe bağlı şablon parçası: "StunLabel".
+-- oyuncu kendisi sersemleyince ekranda kalan süreyle yazı ("StunLabel").
 --
 -- Varış: karakter doğunca ya da sunucu onu taşıyınca (karakterin "SwarmArrive" niteliği) ayağının
 -- altındaki zemin akışla yüklenene kadar karakter yerinde sabit tutulur; yoksa telefonda zemin
@@ -40,36 +41,53 @@ local Chests = require(ReplicatedStorage.Shared.Progression.Chests)
 local Difficulty = require(ReplicatedStorage.Shared.Progression.Difficulty)
 local Maps = require(ReplicatedStorage.Shared.Progression.Maps)
 local Text = require(ReplicatedStorage.Shared.Localization.Text)
+local DesignKit = require(script.Parent.Parent.Util.DesignKit)
+local RunView = require(script.Parent.Parent.Util.RunView)
 local Sfx = require(script.Parent.Parent.Util.Sfx)
+local TeamStage = require(script.Parent.Parent.Util.TeamStage)
 local UiBuild = require(script.Parent.Parent.Util.UiBuild)
 
-local make, label, button = UiBuild.make, UiBuild.label, UiBuild.button
+local make, label = UiBuild.make, UiBuild.label
 
 local RunController = {}
 
 local localPlayer = Players.LocalPlayer :: Player
+local view: RunView.View
 local gui: ScreenGui
 local bossFrame: GuiObject
 local bossName: TextLabel
 local bossFill: GuiObject
 local bossHealthLabel: TextLabel
+local result: RunView.Result
 local resultFrame: GuiObject
 local resultTitle: TextLabel
-local resultStats: TextLabel
 local returnLabel: TextLabel
-local returnButton: GuiButton
-local resultReviveButton: GuiButton
-local returnLayout: { Position: UDim2, Size: UDim2 }
+local returnButton: TextButton
+local resultReviveButton: TextButton
+local statValues: { TextLabel } = {} -- süre, öldürme, seviye
+local resultStep: RBXScriptConnection? = nil
 local returning = false
-local rewardGoldLabel: TextLabel? = nil
 local grayEffect: ColorCorrectionEffect
 local resultToken = 0
 local lastSummary: { [string]: any }? = nil
 local spectateFrame: GuiObject
 local watchingLabel: TextLabel
-local reviveButton: GuiButton
+local reviveButton: TextButton
+local stunLabel: TextLabel
 local watched: Player? = nil
 local watchConnection: RBXScriptConnection? = nil
+
+-- HUD'ın hangi parçaları gizlenecek (UIController okur).
+local function updateOverlay()
+	localPlayer:SetAttribute(
+		"RunOverlay",
+		if not gui.Enabled
+			then nil
+			elseif resultFrame.Visible then "Result"
+			elseif spectateFrame.Visible then "Down"
+			else nil
+	)
+end
 
 -- İzleme ---------------------------------------------------------------------------------
 -- Ölüp izleyici olan (Endless Night portalından çıkan izlemez: sonuç ekranındadır).
@@ -101,6 +119,7 @@ watch = function(step: number)
 	end
 	local list = candidates()
 	local camera = workspace.CurrentCamera
+	view.Down.Previous.Visible, view.Down.Next.Visible = #list > 1, #list > 1
 	if #list == 0 then
 		watched = nil
 		watchingLabel.Text = Text.Get("UI.Spectate.NoOne")
@@ -126,6 +145,7 @@ local function updateSpectate()
 	-- Ölünce ekran griye döner (sadece bu istemcide).
 	grayEffect.Enabled = out
 	spectateFrame.Visible = out and not resultFrame.Visible
+	updateOverlay()
 	if out then
 		watch(0)
 	else
@@ -159,19 +179,9 @@ local REGEN_TEXT: { [string]: string } = {
 	Off = "UI.Boss.RegenOff",
 	Invulnerable = "UI.Boss.Invulnerable",
 }
-local REGEN_COLOR: { [string]: Color3 } = {
-	Fast = Color3.fromRGB(90, 220, 110),
-	Normal = Color3.fromRGB(170, 200, 90),
-	Invulnerable = Color3.fromRGB(200, 200, 210),
-}
-local bossFillColor: Color3
-
--- 12345 -> "12,345"
-local function groupDigits(value: number): string
-	local text = tostring(math.max(math.floor(value), 0))
-	local out = string.reverse((string.gsub(string.reverse(text), "(%d%d%d)", "%1,")))
-	return if string.sub(out, 1, 1) == "," then string.sub(out, 2) else out
-end
+-- Can yenileyen bossta çubuğun rengi (DesignKit.setBarColor); listede yoksa kırmızı.
+local REGEN_COLOR: { [string]: string } = { Fast = "Green", Normal = "Green", Invulnerable = "Blue" }
+local ENDLESS_BOSS_OFFSET = 100 -- Endless Night'ta kontrol noktası çubuğunun altına iner (tasarım pikseli)
 
 local function updateBoss()
 	local bossId = ReplicatedStorage:GetAttribute("BossId")
@@ -182,33 +192,39 @@ local function updateBoss()
 	end
 	local health = ReplicatedStorage:GetAttribute("BossHealth")
 	local ratio = if type(health) == "number" then math.clamp(health, 0, 1) else 1
-	-- Can yenileyen boss: durum adın yanında, can çubuğunun rengi de duruma göre (yer tutucu, Kişi 3 çizer).
+	-- Can yenileyen boss: durum adın yanında, can çubuğunun rengi de duruma göre.
 	local regen = ReplicatedStorage:GetAttribute("BossRegen")
 	local regenKey = type(regen) == "string" and REGEN_TEXT[regen]
 	bossName.Text = if regenKey
 		then `{Text.Get(config.DisplayNameKey)} · {Text.Get(regenKey)}`
 		else Text.Get(config.DisplayNameKey)
-	bossFill.BackgroundColor3 = if type(regen) == "string" and REGEN_COLOR[regen]
-		then REGEN_COLOR[regen]
-		else bossFillColor
+	DesignKit.setBarColor(bossFill, if type(regen) == "string" then REGEN_COLOR[regen] or "Red" else "Red")
 	bossFill.Size = UDim2.fromScale(ratio, 1)
 	-- Can sayısı barın üstünde: "8,432 / 12,000", hasar yedikçe azalır.
 	local hp = ReplicatedStorage:GetAttribute("BossHP")
 	local maxHp = ReplicatedStorage:GetAttribute("BossMaxHP")
 	if type(hp) == "number" and type(maxHp) == "number" and maxHp > 0 then
-		bossHealthLabel.Text = `{groupDigits(hp)} / {groupDigits(maxHp)}`
+		bossHealthLabel.Text = `{DesignKit.number(hp)} / {DesignKit.number(maxHp)}`
 		bossHealthLabel.Visible = true
 	else
 		bossHealthLabel.Visible = false
 	end
-	bossFrame.Visible = true
+	local night = type(ReplicatedStorage:GetAttribute("EndlessWave")) == "number"
+	bossFrame.Position = UDim2.fromOffset(0, if night then ENDLESS_BOSS_OFFSET else 0)
+	DesignKit.setImage(view.Boss.Face, `ui_{config.Id}`)
+	view.Boss.Face.BackgroundTransparency = 1
+	view.Boss.Tag.Visible = config.Kind == "MainBoss"
+	bossFrame.Visible = not resultFrame.Visible
 end
 
+-- Kart seçilirken (UIController yazar: "CardPickOpen") boss çubuğu kartların başlığıyla üst üste gelmesin.
 local function updateRole()
-	gui.Enabled = ReplicatedStorage:GetAttribute("ServerRole") == "Run"
-	if not gui.Enabled then
+	local run = ReplicatedStorage:GetAttribute("ServerRole") == "Run"
+	gui.Enabled = run and Players.LocalPlayer:GetAttribute("CardPickOpen") ~= true
+	if not run then
 		resultFrame.Visible = false
 	end
+	updateOverlay()
 end
 
 -- Sonuç ekranının yazıları (dil değişince de yeniden yazılır).
@@ -223,53 +239,97 @@ local function writeResult(summary: any)
 		Fallen = "UI.Run.Fallen",
 	}
 	resultTitle.Text = Text.Get(titles[summary.Result] or "UI.Run.Defeat")
-	resultTitle.TextColor3 = if victory then Color3.fromRGB(255, 215, 90) else Color3.fromRGB(230, 90, 90)
-	local lines = {
-		Text.Format("UI.Run.Difficulty", difficultyName(summary.Difficulty)),
-		Text.Format("UI.Run.Map", Text.Get(Maps.Resolve(summary.Map).NameKey)),
-		Text.Format("UI.Run.Time", formatTime(tonumber(summary.Time) or 0)),
-		Text.Format("UI.Run.Kills", tonumber(summary.Kills) or 0),
-		Text.Format("UI.Run.Level", tonumber(summary.Level) or 1),
-		Text.Format("UI.Run.Gold", tonumber(summary.Gold) or 0),
-	}
+	local info = { Text.Get(Maps.Resolve(summary.Map).NameKey), difficultyName(summary.Difficulty) }
 	if type(summary.EndlessWave) == "number" then
-		table.insert(lines, 2, Text.Format("UI.Run.Endless", summary.EndlessWave, tonumber(summary.Multiplier) or 1))
+		table.insert(info, Text.Format("UI.Run.Endless", summary.EndlessWave, tonumber(summary.Multiplier) or 1))
 	end
-	if type(summary.Chests) == "table" then
-		local parts = {}
-		for _, id in Chests.Order() do
-			local count = tonumber(summary.Chests[id])
-			if count and count > 0 then
-				table.insert(parts, `{count} {Text.Get("Rarity." .. Config.Chests.Types[id].Rarity)}`)
-			end
+	result.Info.Text = table.concat(info, " · ")
+	statValues[1].Text = formatTime(tonumber(summary.Time) or 0)
+	statValues[2].Text = DesignKit.number(tonumber(summary.Kills) or 0)
+	statValues[3].Text = tostring(tonumber(summary.Level) or 1)
+
+	-- Ödüller: altın, sonra düşük nadirlikten yükseğe sandıklar.
+	local list = {
+		{
+			Image = "ui_i_gold",
+			Color = "Gold",
+			Count = `+{DesignKit.number(tonumber(summary.Gold) or 0)}`,
+			Name = Text.Get("UI.Run.Gold"),
+		},
+	}
+	for _, id in Chests.Order() do
+		local count = type(summary.Chests) == "table" and tonumber(summary.Chests[id]) or 0
+		if count > 0 then
+			local rarity = Config.Chests.Types[id].Rarity
+			table.insert(list, {
+				Image = DesignKit.chestImage(id),
+				Color = rarity,
+				Count = `x{count}`,
+				Name = Text.Format("UI.Chest.Name", Text.Get(`Rarity.{rarity}`)),
+			})
 		end
-		table.insert(lines, Text.Format("UI.Run.Chests", if #parts > 0 then table.concat(parts, ", ") else "0"))
 	end
-	if type(summary.Unlocked) == "string" then
-		table.insert(lines, Text.Format("UI.Run.Unlocked", difficultyName(summary.Unlocked)))
+	RunView.layoutResult(result, victory, #list, summary.Pending == true)
+	for index, reward in result.Rewards do
+		local entry = list[index]
+		reward.Tile.Frame.Visible = entry ~= nil
+		if entry then
+			DesignKit.setTile(reward.Tile, entry.Color)
+			DesignKit.setImage(reward.Icon, entry.Image)
+			reward.Icon.BackgroundTransparency = 1
+			reward.Count.Text, reward.Name.Text = entry.Count, entry.Name
+		end
 	end
-	resultStats.Text = table.concat(lines, "\n")
-	if rewardGoldLabel then
-		rewardGoldLabel.Text = `+{tonumber(summary.Gold) or 0}`
+
+	local unlocked = if type(summary.Unlocked) == "string" then summary.Unlocked else nil
+	result.Unlocked.Visible = unlocked ~= nil
+	if unlocked then
+		result.UnlockedLabel.Text = Text.Format("UI.Run.Unlocked", difficultyName(unlocked))
+		DesignKit.setImage(result.UnlockedFace, `ui_mode_{string.lower(unlocked)}`)
+		result.UnlockedFace.BackgroundTransparency = 1
 	end
 end
 
--- Yenilgi ekranında (özet Pending) "Lobiye dön" ile "Diril" yan yana; normal sonuçta sadece dönüş.
-local function layoutResultButtons(pending: boolean)
-	resultReviveButton.Visible = pending
-	if not pending then
-		returnButton.Position = returnLayout.Position
-		returnButton.Size = returnLayout.Size
-		return
+-- Sonuç ekranı açıkken: ışınlar döner, zaferde konfeti yağar ve takım zıplar.
+local function stepResult(delta: number)
+	local now = os.clock()
+	result.Rays.Rotation = now * 6 % 360
+	if result.StageFrame.Visible then
+		result.Stage:Step(delta)
+		for index, piece in result.Confetti do
+			local way = (index * 0.237 + now * (0.1 + index % 5 * 0.018)) % 1
+			piece.Position = UDim2.fromOffset(index * 191 % 1920 + math.sin(now * 1.4 + index) * 30, way * 1240 - 80)
+			piece.Rotation = (now * (90 + index % 4 * 40) + index * 50) % 360
+		end
 	end
-	local width = returnLayout.Size.X
-	local half = UDim.new(width.Scale / 2, width.Offset / 2 - 4)
-	local quarter = UDim.new(width.Scale / 4, width.Offset / 4 + 2)
-	local y = returnLayout.Position.Y
-	returnButton.Size = UDim2.new(half, returnLayout.Size.Y)
-	returnButton.Position = UDim2.new(returnLayout.Position.X - quarter, y)
-	resultReviveButton.Size = returnButton.Size
-	resultReviveButton.Position = UDim2.new(returnLayout.Position.X + quarter, y)
+end
+
+local function openResult(victory: boolean)
+	if victory then
+		result.Stage:Open()
+		local members: { TeamStage.Member } = {}
+		for _, player in Players:GetPlayers() do
+			local member = { UserId = player.UserId, Name = player.DisplayName }
+			table.insert(members, if player == localPlayer then 1 else #members + 1, member)
+		end
+		result.Stage:Set(members)
+		result.Stage:SetMotion("Hop")
+		for _, slot in result.Stage.Slots do
+			slot.Tag.Visible = false
+		end
+	end
+	RunView.playResult(result)
+	if resultStep == nil then
+		resultStep = RunService.RenderStepped:Connect(stepResult)
+	end
+end
+
+local function closeResult()
+	if resultStep then
+		resultStep:Disconnect()
+		resultStep = nil
+	end
+	result.Stage:Close()
 end
 
 -- Yenilgi ekranının kalan süresi (sunucu "DefeatAt" ya da satın alma sürerken "DefeatHeld").
@@ -298,8 +358,12 @@ local function showResult(summary: any)
 	end
 	writeResult(summary)
 	resultFrame.Visible = true
+	if not wasShowing then
+		openResult(summary.Result ~= "Defeat")
+	end
 	bossFrame.Visible = false
 	spectateFrame.Visible = false
+	updateOverlay()
 
 	resultToken += 1
 	local token = resultToken
@@ -308,7 +372,6 @@ local function showResult(summary: any)
 	returning = not pending and remaining <= 0 and wasShowing
 	returnButton.Visible = not returning
 	returnButton.Active = true
-	layoutResultButtons(pending)
 	task.spawn(function()
 		while token == resultToken and (pending or remaining >= 0) do
 			if pending then
@@ -334,7 +397,6 @@ local function onDefeatResumed()
 	lastSummary = nil
 	resultFrame.Visible = false
 	returning = false
-	layoutResultButtons(false)
 	updateSpectate()
 	updateBoss()
 end
@@ -431,7 +493,6 @@ end
 
 -- Sersemleme ------------------------------------------------------------------------------
 local STUN_REFRESH = 0.1 -- sn; kalan süre yazısının yenilenme aralığı
-local stunLabel: TextLabel
 local stunBadges: { [Player]: TextLabel } = {}
 local stunToken: { [Player]: number } = {}
 
@@ -520,210 +581,48 @@ local function trackStun(player: Player)
 	player.CharacterAdded:Connect(onCharacter)
 end
 
-local SPEC: UiBuild.Spec = {
-	BossFrame = "GuiObject",
-	["BossFrame/BossNameLabel"] = "TextLabel",
-	["BossFrame/BossFillFrame"] = "GuiObject", -- genişliği (Size.X.Scale) 0..1 boss canı
-	ResultFrame = "GuiObject",
-	["ResultFrame/ResultTitleLabel"] = "TextLabel",
-	["ResultFrame/ResultStatsLabel"] = "TextLabel",
-	["ResultFrame/ReturnLabel"] = "TextLabel",
-	["ResultFrame/ReturnButton"] = "GuiButton",
-	SpectateFrame = "GuiObject",
-	["SpectateFrame/DeadLabel"] = "TextLabel",
-	["SpectateFrame/WatchingLabel"] = "TextLabel",
-	["SpectateFrame/PrevButton"] = "GuiButton",
-	["SpectateFrame/NextButton"] = "GuiButton",
-	["SpectateFrame/ReviveButton"] = "GuiButton",
-}
-
-local function placeholder(screen: ScreenGui)
-	local boss = make("Frame", {
-		Name = "BossFrame",
-		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, 70),
-		Size = UDim2.new(0.5, 0, 0, 46),
-		BackgroundTransparency = 1,
-		Visible = false,
-	}, screen)
-	label("BossNameLabel", boss, { Size = UDim2.new(1, 0, 0, 20) })
-	local bar = make("Frame", {
-		Name = "BossBarFrame",
-		Position = UDim2.fromOffset(0, 24),
-		Size = UDim2.new(1, 0, 0, 18),
-		BackgroundColor3 = UiBuild.PANEL,
-		BorderSizePixel = 0,
-	}, boss)
-	make("UICorner", { CornerRadius = UDim.new(0, 6) }, bar)
-	local fill = make("Frame", {
-		Name = "BossFillFrame",
-		Size = UDim2.fromScale(1, 1),
-		BackgroundColor3 = Color3.fromRGB(200, 60, 60),
-		BorderSizePixel = 0,
-	}, bar)
-	make("UICorner", { CornerRadius = UDim.new(0, 6) }, fill)
-
-	local result = make("Frame", {
-		Name = "ResultFrame",
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0.5, 0.5),
-		Size = UDim2.fromOffset(340, 320),
-		BackgroundColor3 = UiBuild.PANEL,
-		BackgroundTransparency = 0.1,
-		BorderSizePixel = 0,
-		Visible = false,
-	}, screen) :: Frame
-	make("UICorner", { CornerRadius = UDim.new(0, 10) }, result)
-	UiBuild.fitHeight(result)
-	label("ResultTitleLabel", result, {
-		Position = UDim2.fromOffset(10, 12),
-		Size = UDim2.new(1, -20, 0, 44),
-	})
-	label("ResultStatsLabel", result, {
-		Position = UDim2.fromOffset(20, 64),
-		Size = UDim2.new(1, -40, 0, 160),
-		Font = Enum.Font.Gotham,
-		TextXAlignment = Enum.TextXAlignment.Left,
-	})
-	UiBuild.button("ReturnButton", result, "", {
-		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 1, -86),
-		Size = UDim2.fromOffset(180, 34),
-	})
-	label("ReturnLabel", result, {
-		Position = UDim2.new(0, 10, 1, -44),
-		Size = UDim2.new(1, -20, 0, 30),
-		Font = Enum.Font.Gotham,
-		TextColor3 = Color3.fromRGB(190, 190, 205),
-	})
-
-	local spectate = make("Frame", {
-		Name = "SpectateFrame",
-		AnchorPoint = Vector2.new(0.5, 1),
-		Position = UDim2.new(0.5, 0, 1, -20),
-		Size = UDim2.fromOffset(360, 110),
-		BackgroundColor3 = UiBuild.PANEL,
-		BackgroundTransparency = 0.2,
-		BorderSizePixel = 0,
-		Visible = false,
-	}, screen) :: Frame
-	make("UICorner", { CornerRadius = UDim.new(0, 10) }, spectate)
-	UiBuild.fitHeight(spectate)
-	label("DeadLabel", spectate, {
-		Position = UDim2.fromOffset(10, 6),
-		Size = UDim2.new(1, -20, 0, 24),
-		TextColor3 = Color3.fromRGB(230, 90, 90),
-	})
-	label("WatchingLabel", spectate, {
-		Position = UDim2.fromOffset(50, 36),
-		Size = UDim2.new(1, -100, 0, 26),
-		Font = Enum.Font.Gotham,
-	})
-	button("PrevButton", spectate, "", {
-		Position = UDim2.fromOffset(10, 34),
-		Size = UDim2.fromOffset(34, 30),
-	})
-	button("NextButton", spectate, "", {
-		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.new(1, -10, 0, 34),
-		Size = UDim2.fromOffset(34, 30),
-	})
-	button("ReviveButton", spectate, "", {
-		AnchorPoint = Vector2.new(0.5, 1),
-		Position = UDim2.new(0.5, 0, 1, -8),
-		Size = UDim2.fromOffset(160, 32),
-		BackgroundColor3 = UiBuild.ACCENT,
-	})
-end
-
 local function bind()
-	gui = UiBuild.screen("RunGui", SPEC, placeholder, { Enabled = false, DisplayOrder = 5 })
-	UiBuild.bindLayout(gui)
-	-- İsteğe bağlı ödül kutusu (Kişi 3 şablonu): "RewardGoldLabel" bu run'da kazanılan altın.
-	local rewardGold = UiBuild.find(gui, "RewardGoldLabel")
-	rewardGoldLabel = if rewardGold and rewardGold:IsA("TextLabel") then rewardGold else nil
-	-- Sersemleme yazısı: şablonda "StunLabel" yoksa ekranın ortasının biraz üstüne yer tutucu.
-	local stun = UiBuild.find(gui, "StunLabel")
-	stunLabel = if stun and stun:IsA("TextLabel")
-		then stun
-		else label("StunLabel", gui, {
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.fromScale(0.5, 0.36),
-			Size = UDim2.fromOffset(260, 34),
-			TextColor3 = Color3.fromRGB(255, 220, 70),
-			TextStrokeTransparency = 0.2,
-		})
-	stunLabel.Visible = false
+	view = RunView.build(localPlayer:WaitForChild("PlayerGui"))
+	gui, result = view.Gui, view.Result
+	bossFrame, bossName = view.Boss.Frame, view.Boss.Name
+	bossFill, bossHealthLabel = view.Boss.Bar.Fill, view.Boss.Bar.Label
+	resultFrame, resultTitle, returnLabel = result.Root, result.Title, result.Note
+	returnButton, resultReviveButton = result.Return, result.Revive
+	for index, stat in result.Stats do
+		statValues[index] = stat.Value
+	end
+	spectateFrame, watchingLabel, reviveButton = view.Down.Root, view.Down.Watching, view.Down.Revive
+	stunLabel = view.Stun
+	resultFrame:GetPropertyChangedSignal("Visible"):Connect(function()
+		DesignKit.setBlur(resultFrame, resultFrame.Visible)
+		if not resultFrame.Visible then
+			closeResult()
+		end
+	end)
 	-- Ölüm filtresi: kurulumda bir kez yaratılır, sadece açılıp kapanır.
 	grayEffect = make("ColorCorrectionEffect", {
 		Name = "SwarmSpectateGray",
-		Saturation = -1,
-		Contrast = 0.1,
+		Saturation = -0.6,
+		Contrast = 0.05,
 		Brightness = -0.05,
 		Enabled = false,
 	}, Lighting)
 	local get = UiBuild.get
-	bossFrame = get(gui, "BossFrame")
-	bossName = get(gui, "BossFrame/BossNameLabel")
-	bossFill = get(gui, "BossFrame/BossFillFrame")
-	bossFillColor = bossFill.BackgroundColor3
-	-- Can sayısı: şablonda "BossHealthLabel" yoksa barın ortasına yazı kurulur.
-	local healthText = UiBuild.find(bossFrame, "BossHealthLabel")
-	bossHealthLabel = if healthText and healthText:IsA("TextLabel")
-		then healthText
-		else label("BossHealthLabel", bossFill.Parent or bossFrame, {
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.fromScale(0.5, 0.5),
-			Size = UDim2.fromScale(1, 0.8),
-			TextScaled = true,
-			TextColor3 = Color3.new(1, 1, 1),
-			TextStrokeTransparency = 0.2,
-			ZIndex = bossFill.ZIndex + 1,
-		})
-	bossHealthLabel.Visible = false
-	resultFrame = get(gui, "ResultFrame")
-	resultTitle = get(gui, "ResultFrame/ResultTitleLabel")
-	resultStats = get(gui, "ResultFrame/ResultStatsLabel")
-	returnLabel = get(gui, "ResultFrame/ReturnLabel")
-	returnButton = get(gui, "ResultFrame/ReturnButton")
-	returnLayout = { Position = returnButton.Position, Size = returnButton.Size }
-	-- Yenilgi ekranındaki "Diril": şablonda yoksa dönüş düğmesinin kopyası (aynı görünüm).
-	local revivePart = UiBuild.find(resultFrame, "ResultReviveButton")
-	if revivePart and revivePart:IsA("GuiButton") then
-		resultReviveButton = revivePart
-	else
-		resultReviveButton = returnButton:Clone()
-		resultReviveButton.Name = "ResultReviveButton"
-		resultReviveButton.BackgroundColor3 = UiBuild.ACCENT
-		resultReviveButton.Parent = returnButton.Parent
-	end
-	resultReviveButton.Visible = false
-	spectateFrame = get(gui, "SpectateFrame")
-	watchingLabel = get(gui, "SpectateFrame/WatchingLabel")
-	reviveButton = get(gui, "SpectateFrame/ReviveButton")
 	UiBuild.setTexts(gui, {
-		["SpectateFrame/DeadLabel"] = "UI.Spectate.Dead",
+		["SpectateFrame/TitleLabel"] = "UI.Spectate.Title",
 		["ResultFrame/ReturnButton"] = "UI.Run.ReturnButton",
-		["SpectateFrame/PrevButton"] = "UI.Spectate.Prev",
-		["SpectateFrame/NextButton"] = "UI.Spectate.Next",
-		RewardTitleLabel = "UI.Run.Reward",
 	})
-	bossFrame.Visible = false
-	resultFrame.Visible = false
-	spectateFrame.Visible = false
 	local function updateRevive()
 		local stones = tonumber(localPlayer:GetAttribute("ReviveStones")) or 0
 		local text = if stones > 0 then Text.Format("UI.Spectate.Revive", stones) else Text.Get("UI.Spectate.ReviveBuy")
 		for _, target in { reviveButton, resultReviveButton } do
-			if target:IsA("TextButton") then
-				target.Text = text
-			end
+			target.Text = text
 		end
 	end
 	localPlayer:GetAttributeChangedSignal("ReviveStones"):Connect(updateRevive)
 	updateRevive()
 
-	-- Herkes düşünce: "Takım düştü! 8 sn içinde dirilmezsen run biter" geri sayımı (sunucu "DefeatAt");
+	-- Herkes düşünce başlığın altında: "Takım düştü! 8 sn içinde dirilmezsen run biter" geri sayımı (sunucu "DefeatAt");
 	-- diriltme taşı satın alma penceresi açıkken sayaç durur (sunucu "DefeatHeld" = kalan sn).
 	local deadLabel = get(gui, "SpectateFrame/DeadLabel") :: TextLabel
 	local countdownToken = 0
@@ -737,7 +636,7 @@ local function bind()
 			return
 		end
 		if type(defeatAt) ~= "number" then
-			deadLabel.Text = Text.Get("UI.Spectate.Dead")
+			deadLabel.Text = "" -- takım ayakta; kimin izlendiği altta yazar
 			return
 		end
 		task.spawn(function()
@@ -793,14 +692,15 @@ function RunController.GetState(_self: typeof(RunController)): { [string]: any }
 		BossHealthText = bossHealthLabel.Text,
 		ResultVisible = resultFrame.Visible,
 		ResultTitle = resultTitle.Text,
-		ResultStats = resultStats.Text,
+		ResultInfo = result.Info.Text,
+		ResultStats = `{statValues[1].Text} | {statValues[2].Text} | {statValues[3].Text}`,
 		SpectateVisible = spectateFrame.Visible,
 		Watching = watchingLabel.Text,
 		ReviveVisible = reviveButton.Visible,
-		ReviveText = if reviveButton:IsA("TextButton") then reviveButton.Text else "",
+		ReviveText = reviveButton.Text,
 		ResultReviveVisible = resultReviveButton.Visible,
 		HurtTint = hurtEffect.Enabled,
-		DeadText = (spectateFrame:FindFirstChild("DeadLabel") :: TextLabel).Text,
+		DeadText = view.Down.Dead.Text,
 		CameraSubject = (function()
 			local subject = workspace.CurrentCamera.CameraSubject
 			local model = subject and subject.Parent
@@ -817,9 +717,10 @@ end
 function RunController:Init()
 	bind()
 	bindHurt()
-	for _, attribute in { "BossId", "BossHealth", "BossHP", "BossMaxHP", "BossRegen" } do
+	for _, attribute in { "BossId", "BossHealth", "BossHP", "BossMaxHP", "BossRegen", "EndlessWave" } do
 		ReplicatedStorage:GetAttributeChangedSignal(attribute):Connect(updateBoss)
 	end
+	Players.LocalPlayer:GetAttributeChangedSignal("CardPickOpen"):Connect(updateRole)
 	ReplicatedStorage:GetAttributeChangedSignal("ServerRole"):Connect(function()
 		updateRole()
 		updateSpectate()

@@ -22,7 +22,7 @@ local settings: Types.LeaderboardSettings = {
 			-- Pano: Workspace.Lobby.<BoardName> (Kişi 3'ün parçası; ön yüzüne tablo çizilir), yoksa
 			-- Position'a yer tutucu konur; ön yüzü Facing yönüne bakar (yola ve doğma noktasına).
 			BoardName = "EndlessBoard",
-			GuiName = "EndlessBoardGui", -- assets/UI şablonu (SurfaceGui)
+			GuiName = "EndlessBoardGui", -- istemcinin kurduğu SurfaceGui'nin adı
 			-- Kasumi'deki "HAYATTA KALMA" panosunun önü (haritanın sabit yazısının ve başlığının önüne çizilir).
 			Position = Vector3.new(-66.204, 5.8, 92.612),
 			Facing = Vector3.new(0.5, 0, 0.9),

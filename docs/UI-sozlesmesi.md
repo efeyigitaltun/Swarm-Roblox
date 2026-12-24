@@ -16,79 +16,69 @@ Kod, ekranları **adla** bulur. Yerleşim, boyut, renk, font, görsel ve animasy
 - **Ölçekleme**: tasarım hem telefona (en küçük hedef: Galaxy A06, yatayda 705x338 görüntü alanı) hem PC'ye sığmalı. `UIScale`, `UIAspectRatioConstraint` ve `UITextSizeConstraint` serbesttir.
 - Telefonda sol alt köşede hareket çubuğu, sağ altta zıplama düğmesi vardır. Oralara tıklanabilir parça koymayın.
 
+## Koddan kurulan ekranlar
+
+Lobi ekranları **çerçevesizdir** ve şablondan değil koddan kurulur: `Util/DesignKit` `kit.screen` arkadaki oyunu bulanıklaştırıp karartır, solda başlık ve sekmeleri, sağda para ve kapatma düğmesini (`CloseButton`) koyar; içerik bütün alana dağılır. Renkli kart `kit.tile`, düğme `kit.gloss` / `kit.soft`, koyu kutu `kit.slate`. Yazı tipi Montserrat. Ölçüler tasarım pikselindedir (PC 1920x1080, telefon 844x390). Görsel ID'leri `Config/UiImages`, kaynak PNG'ler `art/ui/ekran`, `art/ui/run`, `art/ui/kart`, `art/ui/pencereler` ve `art/ui/lobi-envanter-soul/parcalar`. Aynı anda tek ekran açıktır (`Util/FullScreen.Bind`): yenisi açılınca öncekini kapatır, açıkken HUD ve menü düğmeleri gizlenir.
+
+| Ekran | Çerçeve | Kod | İçindekiler |
+| --- | --- | --- | --- |
+| `EquipmentGui` | `EquipmentFrame` | `Util/EquipmentView` | sol liste ve süzgeçler, ortada karakter ve altıgen yuvalar (göz düğmesi eşyayı karakterde gizler), sağda seçili eşya; `SoulTab` Soul tarafına geçer |
+| `GachaGui` | `GachaFrame` | `Util/SoulScreenView` | karakter, dönen Soul'lar, çağırma, Soul yuvaları, çıkma oranları, parçalar |
+| `ChestGui` | `ChestFrame` | `Util/ChestView` | 5 sandık, aç / hepsini aç, içinden çıkabilecekler ve yüzdeleri, otomatik sat, açılma animasyonu; `zone_chests` ve rehber açar |
+| `TreeGui` | `TreeFrame` | `Util/TreeView` | altıgen ağaç (sürükle, yakınlaştır), sağda seçili kademe |
+| `ShopGui` | `ShopFrame` | `Util/ShopView` | ürün kartları; ücretli rastgele üründe `OddsButton` ile oranlar ve Soul sayfası (`Util/SoulDetail`) |
+| `DailyGui` | `DailyFrame` | `DailyController` | 7 gün, 3 görev, sıfırlanma süresi |
+| `AchievementsGui` | `AchievementsFrame` | `AchievementController` | Başarımlar ve Soul Rehberi sekmeleri |
+| `RoomGui` | `RoomFrame` | `Util/RoomView` | arkada haritanın görünümü, harita ve zorluk kartları, takımın karakterleri, bosslar, Başlat, geri sayım |
+
 ## Ekranlar
 
 ### HudGui (sadece run'da açık)
 
+`Util/HudView.hud` kurar; mantık `UIController`. `assets/UI/HudGui` şablonu konursa aynı parçalar aranır.
+
 | Parça | Sınıf | Kod ne yapar |
 | --- | --- | --- |
-| `XpBarFrame` | GuiObject | çerçeve |
 | `XpBarFrame/XpFillFrame` | GuiObject | genişlik = takım XP oranı |
-| `LevelLabel` | TextLabel | "3 lvl" |
-| `WaitingLabel` | TextLabel | kart seçtikten sonra "Diğer oyuncular seçiyor..." (görünürlüğü kodda) |
-| `TeamWaitLabel` | TextLabel | run başında diğer oyuncular beklenirken |
+| `LevelLabel` | TextLabel | takım seviyesi (sadece sayı) |
+| `HealthBarFrame/HealthFillFrame`, `HealthLabel` | GuiObject, TextLabel | yerel karakterin canı ("140 / 200") |
+| `WeaponSlotsFrame > WeaponSlot_1..6` | GuiObject | `TileFrame` (nadirlik rengi, ikon, seviye noktaları `PipsFrame`, evrimde `EvolvedFrame`), `EmptyFrame`, `LockImage` (ağaçtan açılmamış yuva) |
 | `TimerLabel` | TextLabel | run süresi "MM:SS" (kart seçerken durur) |
-
-İsteğe bağlı (varsa kod kullanır):
-
-- `HealthBarFrame/HealthFillFrame` genişliği ve `HealthLabel` ("140 / 200") yerel karakterin canından. Roblox'un kendi can göstergesi (CoreGui Health) run'da kapalıdır.
-- `RoundLabel` (TextLabel): "Raund 3", Endless Night'ta gizli (yerine Endless yazısı). `RoundBannerLabel` (TextLabel): yeni raund ya da gece başlayınca ekranın ortasında 2 sn "Raund 4" / "Gece 2". Yoksa ikisi için de yer tutucu çizilir (raund yazısı süre kutusunun altında).
-- `RootFrame > UIScale`: ScreenGui'nin `DesignHeight` niteliği (PC tasarımı 1080) varsa tasarım ekran yüksekliğine ölçeklenir. Ekran `PhoneMaxHeight` (500) ve altındaysa telefon yerleşimi: parçaların `PhonePosition`, `PhoneSize`, `PhoneAnchorPoint`, `PhoneTextSize`, `PhoneVisible` nitelikleri uygulanır ve ölçek `PhoneDesignHeight`a (390) göre hesaplanır.
-- `WeaponSlotsFrame > WeaponSlot_1..` (`WeaponIcon` ImageLabel, `SlotLevelLabel`): run'daki silahlar sırayla; boş yuvada ikon ve seviye gizli. İkon `Config/CardImages` `WeaponIcons`'tan, yoksa silahın `IconAssetId`'sinden. Silah slotu içindeki seviye yazısının adı `SlotLevelLabel`; `LevelLabel` adı HUD'da tek olmalı.
-- `SoulAbilitiesFrame > SkillButton` (`CooldownLabel` kalan saniye, `CooldownOverlay` yüksekliği kalan süre oranı): kuşanılan Soul'un Q yeteneği varsa görünür. `UltiButton` aynı şekilde ultiyi (R) gösterir; içinde `CooldownLabel` / `CooldownOverlay` yoksa `SkillButton`'dakiler kopyalanır. İkisine de koddan görünmez bir dokunma düğmesi konur; hazırken yazıda tuşun harfi görünür. `PassiveFrame` gizlenir. Düğmelerin içinde `IconImage` (ImageLabel) varsa Soul'un ikonu konur.
-- `EndlessSpeedButton` (GuiButton; içinde `SpeedLabel` TextLabel varsa metin oraya yazılır): Endless Night'ta görünür, basınca oyuncunun x2 hız oyu açılır/kapanır ("x2 hız 1/2", açıkken "x2 hız: açık"). Kod düğmeye `Voted` (oyuncu oy verdi) ve `Fast` (hız açık) niteliklerini yazar; renk/görsel bunlara göre seçilebilir. Yoksa Endless yazısının altına yer tutucu düğme çizilir.
-- Sadece büyük harf çizen yazı tipleri (`Bangers`) için metin kodda büyük harfe çevrilir (yoksa "i" noktalı "İ" çizilir). Yeni böyle bir yazı tipi kullanılırsa `UiBuild` `CAPS_FONTS`'a eklenir.
+| `RoundLabel` / `EndlessLabel` | TextLabel | "Raund 3"; Endless Night'ta yerine "Gece 6 · ödül x1.6" |
+| `EndlessFrame > Step_1.., CheckpointLabel`, `EndlessSpeedButton` | GuiObject, TextLabel, TextButton | sadece Endless Night'ta: kontrol noktasına kalan dalgalar; oyunu veren oyuncuda düğme yeşil |
+| `RoundBannerLabel` | TextLabel | yeni raund ya da gece başlayınca ortada 2 sn |
+| `WaitingLabel`, `TeamWaitLabel` | TextLabel | kart seçiminde / run başında beklenenler |
+| `SoulAbilitiesFrame > PassiveFrame, SkillButton, UltiButton` | GuiObject | `Util/SoulHud`: ikon, `CooldownLabel` kalan saniye; Soul'da yoksa gizli |
 
 ### CardPickGui (seviye atlayınca açılır)
 
+`Util/CardStage` kurar ve animasyonları oynatır (kartlar alevli arka yüzle gelir ve döner; Efsanevi ve evrim kartı ayrı açılır); mantık `UIController`. Şablonla değiştirilmez. Evrim seçilince `EvolveGui` (`Util/EvolveScene`) sahnesi oynar, run o sırada `Config/Progression` `EvolveSceneTime` kadar durur. Kart ekranı açıkken HUD'ın silah yuvaları dışındaki parçaları ve boss çubuğu gizlidir.
+
 | Parça | Sınıf | Kod ne yapar |
 | --- | --- | --- |
-| `CardPickFrame` | GuiObject | çerçeve |
-| `TitleLabel` | TextLabel | başlık |
-| `TimerLabel` | TextLabel | kalan saniye |
-| `Card1Button` … `Card3Button` | GuiButton | tıklanınca kart seçilir; teklif azsa fazlası gizlenir |
-| `CardNButton/NameLabel` | TextLabel | kart adı |
-| `CardNButton/KindLabel` | TextLabel | "Seviye 2 · Nadir" gibi |
-| `CardNButton/DescLabel` | TextLabel | açıklama (uzun olabilir: `TextScaled` + `UITextSizeConstraint` önerilir) |
+| `CardPickFrame`, `TitleLabel`, `SubtitleLabel`, `TimerLabel` | | çerçeve, başlık (özel kart açılınca "Efsanevi kart!" / "Evrim hazır!"), alt yazı, kalan saniye |
+| `Card1Button` … `Card3Button` | GuiButton | tıklanınca kart seçilir; teklif azsa fazlası gizlenir. Kartlar açılırken ilk tıklama sadece açılışı bitirir. İçinde `BackImage` (arka yüz), `IconImage`, `NameLabel`, `KindLabel` ("Seviye 2 · Nadir"), `DescLabel` |
+| `RerollButton`, `SkipButton`, `BanishButton` | GuiButton | pasif ağaçtan gelen haklar (sayısı üstünde, `CountLabel`); hakkı yoksa gizli. Sürgün'e basınca sonraki kart tıklaması o kartı havuzdan çıkarır |
+| `PickWaitingLabel` | TextLabel | seçtikten sonra beklenen oyuncular |
 
 Kart sayısı `Config/Progression` `CardOptions` kadardır, şu an 3.
 
-İsteğe bağlı kart hakları (pasif ağaçtan, run başına; şablonda yoksa kod `CardPickFrame`'in altına yer tutucu düğme koyar):
-
-| Parça | Sınıf | Kod ne yapar |
-| --- | --- | --- |
-| `RerollButton` | GuiButton | "Yenile (2)": teklif yenilenir; hakkı yoksa gizli |
-| `SkipButton` | GuiButton | "Atla (1)": kart almadan geçer; hakkı yoksa gizli |
-| `BanishButton` | GuiButton | "Sürgün (1)": basınca "Sürgün edilecek kartı seç" yazar, sonraki kart tıklaması o kartı (yeni silah ya da pasif) run boyunca havuzdan çıkarır |
-
-Düğme TextButton değilse yazı içindeki ilk TextLabel'a yazılır.
-
-İsteğe bağlı nadirlik gösterimi:
-- Kartta `RarityStroke` adlı bir `UIStroke` varsa, kod onu nadirlik rengine boyar.
-- Kod ayrıca karta `Rarity` niteliğini yazar (`Common`, `Rare`, `Epic`, `Legendary`, `Mythic`). Kendi renk veya çerçevenizi bu niteliğe göre seçebilirsiniz.
-- Kartta `FrameImage` adlı bir `ImageLabel` varsa, kod ona nadirliğe göre kart çerçevesini koyar (`Config/CardImages` `Frames`). Silah kartının nadirliği silahın Config'indeki `Rarity`'dir (evo kartında evrimleşmiş silahınki), pasif kartınki sunucunun çektiği. Çerçevesi olmayan nadirlik (şimdilik Uncommon) gri Common çerçevesini nadirlik rengine boyanmış kullanır.
-- Ekranda `PickWaitingLabel` varsa, kart seçildikten sonra henüz seçmeyenlerin adıyla ("Kaiser bekleniyor...") görünür; HUD'daki `WaitingLabel` da aynı yazıyı gösterir; seçilmeyen kartların `FrameImage`/`IconImage` görselleri soluklaşır.
-- Kartta `IconImage` adlı bir `ImageLabel` varsa, silahın ya da pasifin ikonunu koyar (`Config/CardImages` `WeaponIcons`, `PassiveIcons`); ikon yoksa gizler.
-
 ### NoticeGui (her zaman açık)
 
-| Parça | Sınıf | Kod ne yapar |
-| --- | --- | --- |
-| `NoticeLabel` | TextLabel | kısa bildirim (ör. "Zor kilitli: önce Normal modunu bitirin"); 3 sn görünür |
+`NoticeFrame > NoticeLabel` (TextLabel): kısa bildirim (ör. "Zor kilitli: önce Normal modunu bitirin"); çerçeve 3 sn görünür.
 
 ### GoldGui (her zaman açık)
 
 | Parça | Sınıf | Kod ne yapar |
 | --- | --- | --- |
-| `GoldLabel` | TextLabel | sağ kenarda (sağ üst köşe Roblox'un oyuncu listesi); lobide "Altın: 1460" (profil), run'da "Altın: +24" (bu run'da toplanan, zorluk çarpanıyla) |
+| `GoldLabel` | TextLabel | lobide profildeki altın |
+| `RunGoldLabel` | TextLabel | run'da sağ üstte "+24" (bu run'da toplanan, zorluk çarpanıyla) |
 
 ### GachaGui (sadece lobide açık)
 
-Tam ekran Soul çağırma ekranı (Figma "21 · Soul ekranı v3", ekran görüntüleri `art/ui/lobi-envanter-soul/`). Bu ekran şablondan değil koddan kurulur; `assets/UI/GachaGui` okunmaz.
+Envanter penceresinin Soul tarafı (`Util/SoulScreenView`, `GachaController`).
 
-- **Yerleşim:** `Util/SoulScreenView`. Ölçüler tasarım pikselinde (PC 1920x1080, telefon 844x390); her grup iki yerini de bilir.
-- **Görseller:** `Config/SoulScreen` `Images` (anahtar = PNG adı). Bir görseli değiştirmek için yeni PNG'yi Hidora Games grubuna yükleyip ID'yi yazmak yeter. Boş ID düz mor kutu çizer.
-- **3D sahne:** `Util/SoulStage`. Oyuncunun karakterinin kopyası, kaide, bulanık lobi, sola kayan kamera ve Soul yutma animasyonu. Yeri ve süreleri `Config/SoulScreen`'de.
+- **3D sahne:** `Util/SoulStage`. Oyuncunun karakterinin kopyası pencerenin içindeki bir ViewportFrame'de durur (Ekipman tarafında da aynı); Soul yutma animasyonu. Süreler `Config/SoulScreen`.
 - **Oranlar:** nadirlik yüzdeleri (toplam %100), bir Soul'un tek başına yüzdesi ve garanti sayıları her zaman ekranda (Roblox kuralı).
 - Ücretli rastgele ürünün yasak olduğu bölgede biletli düğmeler gizlenir, yalnız orada altınla tek çağırma görünür.
 - Soul ikonunun üstüne gelince / basılı tutunca `SoulInfoGui` açılır; sahip olunan ikona dokunmak kuşanır.
@@ -135,82 +125,17 @@ Soul'un pasifini, Q'sunu ve ultisini anlatan kart. Kod: `Util/SoulInfo`. Tek kar
 | `InfoFrame/SkillTitleLabel`, `SkillTextLabel` | TextLabel | "Q · 14 sn" ve açıklaması; Q yoksa gizli |
 | `InfoFrame/UltimateTitleLabel`, `UltimateTextLabel` | TextLabel | "R · Ulti · 60 sn" ve açıklaması; ulti yoksa gizli |
 
-### EquipmentGui (sadece lobide açık)
-
-Envanter, tam ekran. Figma tasarımı koddan kurulur (`Util/EquipmentView`), `assets/UI` şablonu kullanılmaz; görsel ID'leri `Config/UiImages`. Solda yuva filtreleri ve kartlar (`ListPanel`), ortada oyuncunun kendi karakteri (`Util/SoulStage`), etrafında 6 yuva (`Slot_<yuva>`), altında toplam bonus (`BonusPanel`), sağda seçili item (`DetailFrame`: ad, seviye çubuğu, şimdiki ve sonraki seviyenin statları, yükselt / kuşan / sat). `Soul'lar` sekmesi Soul çağırma ekranını açar. En fazla 100 kart gösterilir (kuşanılanlar ve en iyiler önce).
-
-Sandıklar ayrı küçük penceredir: `ChestFrame` (sandık sayıları, 1 aç, hepsini aç, otomatik sat, son açılışın sonucu). `zone_chests` bölgesine girince ve rehberin sandık adımında açılır. Menü düğmesi `EquipmentMenuGui`'dedir.
-
-### ShopGui (sadece lobide açık)
-
-Mağaza. Düzen: üstte para göstergesi (`StatusLabel`), altında sekmeler ve sağda Kapat, ortada büyük başlık (seçili sekmenin adı), altında ürün kartları ızgarası (ad, büyük ikon, açıklama, altın fiyat düğmesi). Kartlar `Config/Shop`'tan koddan çizilir (önce ürünler, sonra Game Pass'ler); fiyat Roblox'tan okunur. Sekme üründen çıkar: sandık veren ürün Sandıklar, bilet veren Roll Biletleri, diğerleri Ekstralar, Game Pass'ler Game Pass sekmesinde; boş kalan sekme gizlenir. Ücretli rastgele ürünlerin (roll bileti, Mitik sandık, otomatik roll) satırı PolicyService kısıtlı oyuncuda gizlenir.
-
-| Parça | Sınıf | Kod ne yapar |
-| --- | --- | --- |
-| `OpenButton` | GuiButton | ekranı açar/kapar |
-| `ShopFrame` | GuiObject | ana panel |
-| `ShopFrame/TitleLabel` | TextLabel | seçili sekmenin adı (sekme yoksa "Mağaza") |
-| `ShopFrame/TabsFrame` (isteğe bağlı) | GuiObject | içinde `Tab_Chests`, `Tab_Tickets`, `Tab_Extras`, `Tab_Passes` (GuiButton): sekmeyi seçer, boşsa gizlenir. Yoksa bütün ürünler tek listede |
-| `ShopFrame/StatusLabel` | TextLabel | "Diriltme taşı: 1" |
-| `ShopFrame/ListFrame` | GuiObject | kartların konduğu yer (ScrollingFrame + UIGridLayout önerilir; kartlar LayoutOrder alır) |
-| `ShopFrame/CloseButton` | GuiButton | kapatır |
-
-İsteğe bağlı satır şablonu `ShopFrame/ListFrame/EntryTemplate` (GuiObject; gizlenir, her ürün için kopyalanır):
-
-| Parça | Sınıf | Kod ne yapar |
-| --- | --- | --- |
-| `NameLabel` | TextLabel | ürün adı |
-| `DescLabel` | TextLabel | açıklama; ücretli rastgele üründe oranlar da burada |
-| `BuyButton` | TextButton | "49 R$" / "Sahipsin" / "Kilitli" / "Yakında"; `Blocked` niteliği alınamıyorsa true |
-| `IconImage` (isteğe bağlı) | ImageLabel | ürün sandık veriyorsa sandığın ikonu (`Config/Chests` `IconAssetId`); ikon yüklenmemişse gizli |
-
-### TreeGui (sadece lobide açık)
-
-Pasif ağaç. Düğümler `Config/PassiveTree` dallarından koddan üretilir ve çizilir: ortada "Yetenek Ağacı", solda Can, sağda Hasar, aşağıda Hız, yukarıda Şans kolu, yan dallar çapraz. Konum Column/Row (ortası 0,0; eksi olabilir), önkoşullar çizgiyle bağlanır (açılmış yol altın rengi). Ağaç başta küçüktür: sadece açılmış, açılabilir ve onların bir sonrası (`?`) görünür, açtıkça genişler. 383 düğüm olduğu için `NodesFrame` ScrollingFrame olmalı; kod tuval boyutunu verir, açılınca ortaya kaydırır, fareyle sürükleyerek gezilir.
-
-| Parça | Sınıf | Kod ne yapar |
-| --- | --- | --- |
-| `OpenButton` | GuiButton | ekranı açar/kapar |
-| `TreeFrame` | GuiObject | ana panel |
-| `TreeFrame/TitleLabel` | TextLabel | başlık |
-| `TreeFrame/SlotsLabel` | TextLabel | "Silah yuvası: 3 · Ruh yuvası: 2" |
-| `TreeFrame/NodesFrame` | GuiObject | düğümlerin konduğu yer (ScrollingFrame önerilir) |
-| `TreeFrame/DetailLabel` | TextLabel | seçili düğümün etkisi ve önkoşulu |
-| `TreeFrame/UnlockButton` | GuiButton | "Aç (500 altın)" / "Açıldı" / "Kilitli" |
-| `TreeFrame/CloseButton` | GuiButton | kapatır |
-
-İsteğe bağlı düğüm şablonu `TreeFrame/NodesFrame/NodeTemplate` (GuiButton; gizlenir, her düğüm için kopyalanır):
-
-| Parça | Sınıf | Kod ne yapar |
-| --- | --- | --- |
-| `NameLabel` | TextLabel | düğüm adı ve kademe ("Hasar VII"); bir sonraki adımda `?` |
-| `CostLabel` | TextLabel | "500 altın" (sadece açılabilir düğümde) |
-
-Düğümün `State` niteliği `Owned` / `Available` / `Teaser` (`?`) / `Hidden` (gizli); `Branch` niteliği dalın Key'i (`damage`, `max_health`, `card_reroll` ...; ikon seçmek için), `Tier` kademe. Şablon kullanılınca renkleri tasarım verir (kod sadece yer tutucuyu boyar).
-
-İsteğe bağlı orta düğüm `TreeFrame/NodesFrame/CenterTemplate` (GuiObject): ortadaki "Yetenek Ağacı" görseli; yoksa yer tutucu.
-
 ### RunGui (sadece run'da açık)
 
-| Parça | Sınıf | Kod ne yapar |
-| --- | --- | --- |
-| `BossFrame` | GuiObject | boss varken görünür |
-| `BossFrame/BossNameLabel` | TextLabel | boss adı |
-| `BossFrame/BossFillFrame` | GuiObject | genişlik = boss canı |
-| `BossFrame/BossHealthLabel` (isteğe bağlı) | TextLabel | kalan / toplam can sayısı ("8,432 / 12,000"), hasar yedikçe azalır; şablonda yoksa kod barın ortasına kurar |
-| `ResultFrame` | GuiObject | run bitince görünür |
-| `ResultFrame/ResultTitleLabel` | TextLabel | "Zafer!" / "Takım düştü"; rengini kod verir |
-| `ResultFrame/ResultStatsLabel` | TextLabel | zorluk, süre, öldürme, seviye, altın, açılan mod (6 satıra kadar) |
-| `ResultFrame/ReturnLabel` | TextLabel | lobiye dönüş geri sayımı |
-| `ResultFrame/ReturnButton` | GuiButton | "Lobiye dön": beklemeden döner (basılmazsa geri sayım bitince otomatik) |
-| `ResultFrame/ResultReviveButton` (isteğe bağlı) | GuiButton | takım düşünce açılan yenilgi ekranında "Diril": run kaldığı yerden sürer. Yoksa `ReturnButton` kopyalanır; yenilgi ekranında ikisi yan yana (yarım genişlik) durur |
-| `SpectateFrame` | GuiObject | ölünce görünür |
-| `SpectateFrame/DeadLabel` | TextLabel | "Düştün! Takımını izliyorsun" |
-| `SpectateFrame/WatchingLabel` | TextLabel | izlenen oyuncu |
-| `SpectateFrame/PrevButton`, `NextButton` | GuiButton | izlenen oyuncuyu değiştirir |
-| `SpectateFrame/ReviveButton` | GuiButton | diriltme: taş varsa "Diril (2 taş)", yoksa "Diriltme taşı al" (satın alma penceresi; alınan taş hemen kullanılır). TextButton ise yazıyı kod koyar |
+`Util/RunView` koddan kurar (şablon okunmaz); mantık `RunController`.
 
-İsteğe bağlı: `RewardGoldLabel` (bu run'da kazanılan altın, "+19"), `RewardTitleLabel` ("ÖDÜL"), `StunLabel` (oyuncu sersemleyince "Sersemledin! 0.8 sn"; görünürlüğü kodda, yoksa ekranın ortasının üstünde yer tutucu). Sersemleyen her oyuncunun başında "SERSEMLEDİ" işareti çıkar (kod kurar, şablon gerekmez). Ölünce ekran gri olur, hasar alınca kısa bir an kızarır ve kamera hafifçe yana yatar (kod Lighting'e `ColorCorrectionEffect` koyar, şablon gerekmez). Ölçek/telefon yerleşimi HudGui ile aynı (`RootFrame > UIScale`, `Phone*` nitelikleri).
+| Parça | Kod ne yapar |
+| --- | --- |
+| `BossFrame > FaceImage, BossNameLabel, MainTagFrame, BossBarFrame > BossFillFrame, BossHealthLabel` | boss varken görünür: yüzü (`ui_<boss id>`), ana bossta "ANA BOSS" etiketi, çubuk ve "8,432 / 12,000". Can yenileyen bossta çubuk yeşil, vurulamazken mavi |
+| `SpectateFrame > DeadLabel, WatchingFrame > WatchingLabel, PrevButton, NextButton, ReviveButton` | ölünce: izlenen oyuncu ve diriltme taşı ("Diril (2 taş)" ya da "Diriltme taşı al") |
+| `ResultFrame > ResultTitleLabel, InfoLabel, Stat_1..3, Reward_1.., UnlockedFrame` | run bitince: başlık (zaferde altın ve konfeti, yenilgide kırmızı), harita ve zorluk, süre / öldürme / seviye, altın ve sandıklar, açılan zorluk; solda takımın karakterleri (`Util/TeamStage`) |
+| `ResultFrame > ReturnButton, ReturnLabel, ResultReviveButton` | beklemeden lobiye dön, geri sayım; takım düşünce açılan yenilgi ekranında "Diril" |
+| `StunLabel` | oyuncu sersemleyince "Sersemledin! 0.8 sn" |
 
 ### Lobi yer tutucuları (telefon)
 
@@ -253,90 +178,13 @@ Yeni oyuncu rehberi: silah kuş, bedava roll, kısa Easy run, chest aç. Control
 | `TutorialFrame/ActionButton` | GuiButton | adımın düğmesi: silah seç (Envanter'i silahlarla açar), bedava roll, portala git, envanteri aç |
 | `TutorialFrame/SkipButton` | GuiButton | rehberi geç |
 
-### DailyGui (sadece lobide açık)
-
-Günlük giriş ödülü ve 3 günlük görev. Controller: `DailyController`.
-
-| Parça | Sınıf | Ne yapar |
-| --- | --- | --- |
-| `OpenButton` | GuiButton | paneli aç/kapat; alınacak ödül varsa yazısı "Daily (!)" olur |
-| `DailyFrame` | GuiObject | panel |
-| `DailyFrame/TitleLabel` | TextLabel | başlık |
-| `DailyFrame/StreakLabel` | TextLabel | giriş serisi ve bugünkü ödül |
-| `DailyFrame/ClaimButton` | GuiButton | giriş ödülünü al (alındıysa soluk) |
-| `DailyFrame/QuestsFrame` | GuiObject | her görev için bir satır eklenir (`UIListLayout` önerilir) |
-| `DailyFrame/ResetLabel` | TextLabel | yeni görevlere kalan süre (00:00 UTC) |
-| `DailyFrame/CloseButton` | GuiButton | kapat |
-
-İsteğe bağlı: `QuestsFrame` içinde `QuestTemplate` (GuiObject; içinde `NameLabel`, `ProgressLabel` TextLabel ve `ClaimButton` GuiButton) varsa her görev için kopyalanır.
-
-### AchievementsGui (sadece lobide açık)
-
-Başarımlar ve Soul dex. Controller: `AchievementController`.
-
-| Parça | Sınıf | Ne yapar |
-| --- | --- | --- |
-| `OpenButton` | GuiButton | paneli aç/kapat; alınacak ödül varsa yazısı "Achievements (!)" olur |
-| `AchievementsFrame` | GuiObject | panel |
-| `AchievementsFrame/TitleLabel` | TextLabel | başlık |
-| `AchievementsFrame/AchievementsTab` | GuiButton | başarımlar sekmesi (seçili sekme vurgulu renk alır) |
-| `AchievementsFrame/DexTab` | GuiButton | Soul dex sekmesi |
-| `AchievementsFrame/CountLabel` | TextLabel | "2/12 claimed" ya da "1 owned · 0 seen · 1 total" |
-| `AchievementsFrame/ListFrame` | GuiObject | her başarım ya da Soul için bir satır eklenir (`ScrollingFrame` + `UIListLayout` önerilir) |
-| `AchievementsFrame/CloseButton` | GuiButton | kapat |
-
-İsteğe bağlı: `ListFrame` içinde `RowTemplate` (GuiObject; içinde `NameLabel`, `ProgressLabel` TextLabel ve `ClaimButton` GuiButton) varsa her satır için kopyalanır. Soul dex satırlarında `ClaimButton` gizlenir.
-
 ### EndlessBoardGui ve KillsBoardGui (SurfaceGui, lobideki panolar)
 
-Haftalık liderlik tabloları. Controller: `LeaderboardController`. Güneyden avluya giden yolun iki yanında: solda en uzun hayatta kalma (`EndlessBoardGui`, pano `Workspace.Lobby.EndlessBoard`), sağda bir run'da en çok öldürme (`KillsBoardGui`, pano `Workspace.Lobby.KillsBoard`). Adlar ve yerler `Config/Leaderboard` `Boards`'ta. Şablon `assets/UI/<GuiName>` bir **SurfaceGui**'dir (ScreenGui değil); tablo pano parçasının ön yüzüne (Front) çizilir. Pano yoksa yer tutucu konur. İki şablon aynı parçaları kullanır.
-
-| Parça | Sınıf | Ne yapar |
-| --- | --- | --- |
-| `TitleLabel` | TextLabel | başlık |
-| `RowsFrame` | GuiObject | içinde `Row_1` .. `Row_10` (GuiObject; her birinde `RankLabel`, `NameLabel`, `ValueLabel` TextLabel; eski `WaveLabel` adı da kabul edilir). Boş sıralar gizlenir |
-| `EmptyLabel` | TextLabel | bu hafta kimse yoksa görünür |
-| `YouLabel` | TextLabel | oyuncunun bu haftaki en iyisi |
-| `ResetLabel` | TextLabel | haftalık sıfırlamaya kalan süre (Pazartesi 00:00 UTC) |
-
-### RoomGui (sadece lobide, oda sahibine)
-
-Lobi odası penceresi. Controller: `RoomController`. Boş odaya giren lider ya da tek oyuncu odanın sahibi olur ve bu pencere açılır; odadan çıkınca kapanır. Değerleri sunucu gönderir (`Remotes.RoomState`), seçimi sunucu doğrular.
-
-| Parça | Sınıf | Ne yapar |
-| --- | --- | --- |
-| `RoomFrame` | GuiObject | pencere; oda sahibiyken görünür |
-| `RoomFrame/RoomTitleLabel` | TextLabel | "Odan" |
-| `RoomFrame/RoomMapButton` | TextButton | "Harita: <ad>"; basınca sıradaki harita |
-| `RoomFrame/RoomDifficultyButton` | TextButton | "Zorluk: <ad>"; basınca odadakilerin hepsinin açtığı sıradaki zorluk |
-| `RoomFrame/RoomPlayersLabel` | TextLabel | "2/4 oyuncu" |
-| `RoomFrame/RoomHintLabel` | TextLabel | ne yapılacağı (seçip Başlat / geri sayım sürüyor) |
-| `RoomFrame/RoomStartButton` | TextButton | "Başlat" (geri sayımı başlatır) / "İptal" |
+Haftalık liderlik tabloları; `LeaderboardController` koddan kurar ve `Workspace.Lobby.EndlessBoard` / `KillsBoard` parçasının ön yüzüne çizer. İlk 10 iki sütundadır (`Row_1`..: `RankLabel`, `NameLabel`, `ValueLabel`); altta oyuncunun en iyisi (`YouLabel`) ve sıfırlanmaya kalan süre (`ResetLabel`). Tuval panonun en-boy oranına uyar.
 
 ### TrainingGui (sadece antrenman alanında)
 
-Silah deneme ekranı. Controller: `TrainingController`. Oyuncu dojo bölgesinden antrenman alanına ışınlanınca açılır, çıkınca kapanır. Bütün silahlar, evrimler ve Soul'lar listelenir; hasarı ve yetenekleri sunucu hesaplar.
-
-| Parça | Sınıf | Ne yapar |
-| --- | --- | --- |
-| `TrainingFrame` | GuiObject | pencere; alandayken görünür. Kuklayı kapatmayacak yerde olmalı (yer tutucu: alt orta) |
-| `TrainingFrame/ToggleButton` | GuiButton | paneli açar / kapatır ("Silah / Soul seç" / "Paneli kapat"). Alana gelince panel kapalıdır |
-| `TrainingFrame/BodyFrame` | GuiObject | sadece panel açıkken görünür; sekmeler, liste, seviyeler, `WeaponLabel`, `TotalLabel`, `BestLabel`, `HitButton`, `ResetButton`, `ExitButton` bunun içinde olmalı. Dışındakiler (`ToggleButton`, `DpsLabel`, `HealthLabel`, `HealthBarFrame`, `SkillButton`, `UltimateButton`) her zaman görünen küçük şerittir |
-| `TrainingFrame/WeaponLabel` | TextLabel | "Kunai · Sv 3"; Soul sekmesinde "Pan Hime · Sv 1" |
-| `TrainingFrame/DpsLabel` | TextLabel | son `DpsWindow` sn'nin DPS'i |
-| `TrainingFrame/TotalLabel` | TextLabel | sıfırlamadan beri toplam hasar |
-| `TrainingFrame/BestLabel` | TextLabel | en yüksek tek vuruş |
-| `TrainingFrame/WeaponsTabButton`, `SoulsTabButton` | GuiButton | liste silahları / Soul'ları gösterir |
-| `TrainingFrame/ListFrame` | GuiObject | her silah ve Soul için bir düğme eklenir, sadece açık sekmeninkiler görünür (yatay `UIListLayout` önerilir) |
-| `TrainingFrame/LevelsFrame` | GuiObject | her seviye için bir düğme eklenir (evrimde gizli); Soul sekmesinde Tier'lar |
-| `TrainingFrame/HitButton` | GuiButton | "Kukla vuruyor: Açık / Kapalı" |
-| `TrainingFrame/HealthLabel` | TextLabel | "Can 88 / 100 (+30 kalkan)" |
-| `TrainingFrame/HealthBarFrame/HealthFillFrame`, `ShieldFillFrame` | GuiObject | can barı: genişlikleri canın ve kalkanın oranı; kalkan canın sağında başlar (kod X konumunu ve genişliği yazar). Şeritte her zaman görünür |
-| `TrainingFrame/SkillButton`, `UltimateButton` | GuiObject | denenen Soul'un Q ve ultisi; `HudGui`'deki `SkillButton` gibi (`CooldownLabel`, `CooldownOverlay`, isteğe bağlı `IconImage`), yetenek yoksa gizli |
-| `TrainingFrame/ResetButton` | GuiButton | sayaçları ve Soul beklemelerini sıfırla, canı doldur |
-| `TrainingFrame/ExitButton` | GuiButton | lobiye dön |
-
-İsteğe bağlı: `ListFrame` içinde `WeaponTemplate` (GuiButton; içinde `IconImage`, `NameLabel`, `RarityStroke`, `RarityLabel`: nadirlik adı, rengini kod yazar), `LevelsFrame` içinde `LevelTemplate` (TextButton).
+`TrainingController` kurar. Alandayken altta küçük şerit durur (`BarFrame`: `ToggleButton`, `DpsLabel`, `HealthBarFrame` > `HealthFillFrame` ve `ShieldFillFrame`, `HealthLabel`, `SkillButton`, `UltimateButton`). Düğmeye basınca üstünde panel açılır (`BodyFrame`: `WeaponsTabButton`, `SoulsTabButton`, `WeaponLabel`, `ListFrame`, `LevelsFrame`, `HitButton`, `ResetButton`, `ExitButton`, `BigDpsLabel`, `TotalLabel`, `BestLabel`). Alana gelince panel kapalıdır.
 
 Alanın modeli: `Workspace.Lobby.TrainingArena` (Model; pivotu zeminin ortasında, zemin `Config/Training` `ArenaSize` boyunda), içinde `Dummy` (kukla: Model ya da BasePart). Kukla parçalarında `CanQuery = false` (yer efektleri üstüne çizilmesin) ve `CanCollide = false` (iz bırakan silahlar için içinden yürünür) olsun. Yoksa kod yer tutucu ahşap zemin, çit, fener ve kukla kurar.
 
@@ -349,12 +197,12 @@ Bölgeler `Config/Lobby` `Zones` (yarıçap `ZoneRadius`). Model `Workspace.Lobb
 | Bölge | Yer | Girince |
 | --- | --- | --- |
 | `zone_dojo` | kuzeybatı | oyuncu antrenman alanına ışınlanır, `TrainingGui` açılır |
-| `zone_gacha` | batı | `GachaGui` açılır; menü düğmesi buraya ışınlar |
+| `zone_gacha` | batı | `GachaGui` açılır (menü düğmesi her yerde açar) |
 | `zone_inventory` | güneybatı | `EquipmentGui` açılır (menü düğmesi her yerde açar) |
 | `zone_statues` | güneybatı köşe | (işaret) |
 | `zone_rewards` | kuzeydoğu | `DailyGui` açılır (menü düğmesi her yerde açar) |
-| `zone_shop` | doğu | `ShopGui` açılır; menü düğmesi buraya ışınlar |
-| `zone_chests` | güneydoğu | `EquipmentGui` `ChestFrame` açılır (sandık açma) |
+| `zone_shop` | doğu | `ShopGui` açılır (menü düğmesi her yerde açar) |
+| `zone_chests` | güneydoğu | `ChestGui` açılır (sandık açma) |
 | `zone_afk` | güneydoğu köşe | (işaret) |
 
 ### Harita modelleri (Kişi 3)

@@ -1,441 +1,392 @@
 --!strict
--- Envanter ekranının parçalarını kurar (Figma "Envanter v8"). Mantık EquipmentController'da, yardımcılar Util/DesignKit.
---   EquipmentFrame (tam ekran): solda item listesi, ortada karakter (Util/SoulStage), 6 ekipman yuvası ve
---   silah yuvası, altında toplam bonus,
---   sağda seçili item. ChestFrame: Sandık Açma bölgesinin küçük penceresi.
+-- Envanter ekranının Ekipman tarafını kurar. Mantık EquipmentController'da, yardımcılar Util/DesignKit. Soul tarafı
+-- ayrı ekrandadır (Util/SoulScreenView); iki sekme aynı ekran gibi görünür. Sandık açma: Util/ChestView.
+--   EquipmentFrame: solda süzgeçler ve item kartları, ortada karakter (Util/SoulStage), etrafında altıgen yuvalar,
+--   altında toplam bonus, sağda seçili item.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
-local SETTINGS = require(ReplicatedStorage.Shared.Config.SoulScreen)
 local DesignKit = require(script.Parent.DesignKit)
 local UiBuild = require(script.Parent.UiBuild)
 
 local make = UiBuild.make
-local at, frame, image, hit = DesignKit.at, DesignKit.frame, DesignKit.image, DesignKit.hit
-local YELLOW, LILAC = DesignKit.YELLOW, DesignKit.LILAC
-local GREEN = Color3.fromRGB(141, 245, 130)
-local ink = SETTINGS.RarityInk
+local frame, image = DesignKit.frame, DesignKit.image
+local LILAC, GREEN = DesignKit.LILAC, Color3.fromRGB(125, 240, 154)
+local WHITE = Color3.new(1, 1, 1)
+local INNER = Color3.fromRGB(21, 13, 48)
 
--- Listedeki süzgeçler, soldan sağa 4 + 4.
+-- Listedeki süzgeçler, soldan sağa.
 local WEAPON = "Weapon"
 local FILTERS = { "All", WEAPON, table.unpack(Config.Equipment.Slots) }
+local CARD, GAP = 128, 16
 
--- Yuvaların yeri: PC ve telefon (sol üst köşe, tasarım pikseli). Karakterin iki yanında yay çizer.
-local SLOT_PLACES: { [string]: { any } } = {
-	Head = { at(594, 170, 1), at(260, 30, 0.493) },
-	Body = { at(560, 355, 1), at(246, 113, 0.493) },
-	Hands = { at(594, 540, 1), at(260, 196, 0.493) },
-	Amulet = { at(1268, 170, 1), at(554, 30, 0.493) },
-	Ring = { at(1302, 355, 1), at(568, 113, 0.493) },
-	Feet = { at(1268, 540, 1), at(554, 196, 0.493) },
-	-- Karakterin önünde, kaidenin üstünde: iki yan simetrik kalır.
-	Weapon = { at(942, 672, 0.85), at(412, 220, 0.42) },
+-- Altıgen yuvaların yeri: x, y, genişlik (tasarım pikseli).
+local SLOT_PLACES: { [string]: Vector3 } = {
+	Head = Vector3.new(690, 190, 142),
+	Body = Vector3.new(662, 356, 142),
+	Hands = Vector3.new(690, 522, 142),
+	Amulet = Vector3.new(1090, 190, 142),
+	Ring = Vector3.new(1118, 356, 142),
+	Feet = Vector3.new(1090, 522, 142),
+	Weapon = Vector3.new(883, 694, 156),
 }
+local HEX_RATIO = 1.125
 
 export type Card = {
 	Button: TextButton,
-	Image: ImageLabel,
+	Edge: UIGradient, -- nadirlik kenarı
+	Inner: UIGradient,
 	Icon: ImageLabel,
+	Pill: Frame,
+	PillFill: UIGradient,
 	Level: TextLabel,
-	Name: TextLabel,
-	Check: ImageLabel,
-	Selected: UIStroke,
+	Check: Frame,
+	Selected: Frame,
 }
 export type StatRow = { Frame: Frame, Name: TextLabel, Now: TextLabel, Next: TextLabel, Arrow: TextLabel }
-export type Filter = { Frame: Frame, Button: TextButton, Image: ImageLabel }
+export type Filter = { Button: TextButton, Glyph: ImageLabel? }
+export type BonusCell = { Frame: Frame, Name: TextLabel, Value: TextLabel }
+export type Eye = { Button: TextButton, Image: ImageLabel }
 export type View = {
+	Screen: DesignKit.Screen,
 	Root: Frame,
+	Title: TextLabel,
 	EquipmentLabel: TextLabel,
 	SoulTab: TextButton,
 	SoulLabel: TextLabel,
-	TicketsLabel: TextLabel,
 	GoldLabel: TextLabel,
 	Filters: { [string]: Filter }, -- "All", "Weapon" ve yuvalar
 	FilterAllLabel: TextLabel,
 	List: ScrollingFrame,
 	CountLabel: TextLabel,
+	Stage: Frame, -- karakterin yeri
 	Slots: { [string]: Card }, -- yuvalar ve "Weapon"
+	Eyes: { [string]: Eye }, -- karakterde görünen yuvalar: göster / gizle
 	DetailContent: Frame,
-	Hero: ImageLabel,
+	Halo: ImageLabel,
 	HeroIcon: ImageLabel,
 	Name: TextLabel,
 	Level: TextLabel,
-	LevelBar: Frame,
-	LevelCells: { Frame },
 	Description: TextLabel, -- silahın açıklaması (ekipmanda gizli)
-	NextLevel: TextLabel,
 	StatRows: { StatRow },
 	Empty: TextLabel,
 	Upgrade: TextButton,
+	UpgradePrice: Frame,
 	Equip: TextButton,
+	EquipWide: TextButton, -- silahta tek düğme
 	Sell: TextButton,
-	Bonus: Frame,
-	BonusTitle: TextLabel,
-	BonusCells: { { Frame: Frame, Name: TextLabel, Value: TextLabel } },
+	BonusCells: { BonusCell },
 	BonusEmpty: TextLabel,
 	CloseButton: TextButton,
-	PhoneCloseButton: TextButton,
-	Chest: Frame,
-	ChestTitle: TextLabel,
-	ChestCount: TextLabel,
-	ChestResult: TextLabel,
-	OpenOne: TextButton,
-	OpenAll: TextButton,
-	AutoSell: TextButton,
-	ChestClose: TextButton,
 }
 
 local EquipmentView = {}
-EquipmentView.GREEN = GREEN
 EquipmentView.WEAPON = WEAPON
 
-local kit = DesignKit.new()
-local group, text = kit.group, kit.text
+local kit = DesignKit.new(1.3)
+local text = kit.text
 
--- Kart: her boyda aynı görünsün diye içi orana göre yerleşir. textSize: tasarımdaki yazı boyu.
-local function newCard(name: string, parent: Instance, textSize: number): Card
+local function gradient(parent: Instance, rotation: number?): UIGradient
+	return make("UIGradient", { Rotation = rotation or 90 }, parent)
+end
+
+local function levelPill(parent: Instance, x: number, y: number): (Frame, UIGradient, TextLabel)
+	local pill = frame(parent, "LevelPill", x - 33, y - 14, 66, 28)
+	pill.BackgroundColor3 = WHITE
+	pill.BackgroundTransparency = 0
+	pill.ZIndex = 4
+	make("UICorner", { CornerRadius = UDim.new(0, 13) }, pill)
+	local fill = gradient(pill)
+	return pill, fill, text(pill, "LevelLabel", 33, 14, 17, { Width = 60, Clean = true, Phone = 22 })
+end
+
+local function selectFrame(parent: Instance, x: number, y: number, w: number, h: number): Frame
+	local object = frame(parent, "SelectFrame", x, y, w, h)
+	object.Visible = false
+	kit.border(object, WHITE, 5, 30)
+	return object
+end
+
+-- Listedeki kare kart.
+local function squareCard(name: string, parent: Instance): Card
 	local button = make("TextButton", {
 		Name = name,
 		BackgroundTransparency = 1,
-		Size = UDim2.fromScale(1, 1),
+		Size = UDim2.fromOffset(CARD, CARD),
 		Text = "",
 	}, parent) :: TextButton
-	local card = image(button, "ui_inv_card_empty", 0, 0, 0)
-	card.Name = "Card"
-	card.Size = UDim2.fromScale(1, 1)
-	local icon = DesignKit.icon(button, 0, 0, 0)
-	icon.AnchorPoint = Vector2.new(0.5, 0)
-	icon.Position = UDim2.fromScale(0.5, 0.03)
-	icon.Size = UDim2.fromScale(0.66, 0.6)
-	local function line(lineName: string, y: number, color: Color3): TextLabel
-		local label = make("TextLabel", {
-			Name = lineName,
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			BackgroundTransparency = 1,
-			Position = UDim2.fromScale(0.5, y),
-			Size = UDim2.fromScale(0.92, 0.135),
-			FontFace = DesignKit.HEAVY,
-			TextColor3 = color,
-			TextScaled = true,
-			Text = "",
-			ZIndex = 3,
-		}, button) :: TextLabel
-		kit.stroke(label, textSize)
-		return label
-	end
-	local level = line("LevelLabel", 0.72, YELLOW)
-	local nameLabel = line("NameLabel", 0.855, Color3.new(1, 1, 1))
-	local check = image(button, "ui_inv_i_check", 0, 0, 0)
-	check.AnchorPoint = Vector2.new(1, 0)
-	check.Position = UDim2.fromScale(1.02, -0.01)
-	check.Size = UDim2.fromScale(0.24, 0.21)
-	check.ZIndex = 4
+	local shadow = frame(button, "ShadowFrame", 0, 7, CARD, CARD)
+	shadow.BackgroundColor3 = Color3.fromRGB(8, 4, 22)
+	shadow.BackgroundTransparency = 0.55
+	make("UICorner", { CornerRadius = UDim.new(0, 24) }, shadow)
+	local edge = frame(button, "EdgeFrame", 0, 0, CARD, CARD)
+	edge.BackgroundColor3 = WHITE
+	edge.BackgroundTransparency = 0
+	make("UICorner", { CornerRadius = UDim.new(0, 24) }, edge)
+	local inner = frame(button, "InnerFrame", 6, 6, CARD - 12, CARD - 12)
+	inner.BackgroundColor3 = WHITE
+	inner.BackgroundTransparency = 0
+	make("UICorner", { CornerRadius = UDim.new(0, 19) }, inner)
+	local icon = DesignKit.icon(button, 16, 14, 96)
+	local pill, fill, level = levelPill(button, CARD / 2, CARD - 3)
+	local check = frame(button, "CheckFrame", -8, -8, 38, 38)
+	check.BackgroundColor3 = DesignKit.ACTIVE
+	check.BackgroundTransparency = 0
+	check.ZIndex = 5
 	check.Visible = false
-	make("UICorner", { CornerRadius = UDim.new(0.1, 0) }, button)
-	local selected = make("UIStroke", {
-		Color = Color3.new(1, 1, 1),
-		Thickness = 3,
-		ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-		Enabled = false,
-	}, button) :: UIStroke
+	kit.border(check, INNER, 4, 19)
+	local sword = image(check, "ui_inv_i_weapon", 9, 9, 20)
+	sword.ImageColor3 = Color3.fromRGB(58, 28, 0)
+	sword.BackgroundTransparency = 1
 	return {
 		Button = button,
-		Image = card,
+		Edge = gradient(edge),
+		Inner = gradient(inner),
 		Icon = icon,
+		Pill = pill,
+		PillFill = fill,
 		Level = level,
-		Name = nameLabel,
 		Check = check,
-		Selected = selected,
+		Selected = selectFrame(button, -4, -4, CARD + 8, CARD + 8),
 	}
 end
 
--- İkonu olmayan kartta yazılar ortaya gelir.
-function EquipmentView.setIcon(card: Card, id: string?, empty: boolean?)
-	local shown = id ~= nil and id ~= "" and id ~= "rbxassetid://0"
-	card.Icon.Image = if shown then id :: string else ""
-	card.Name.Position = UDim2.fromScale(0.5, if shown then 0.855 else 0.4)
-	card.Name.Size = UDim2.fromScale(0.88, if shown then 0.135 elseif empty then 0.15 else 0.32)
-	card.Name.TextWrapped = not shown
+-- Karakterin etrafındaki altıgen yuva.
+local function hexCard(name: string, parent: Instance, place: Vector3): Card
+	local w, h = place.Z, place.Z * HEX_RATIO
+	local button = make("TextButton", {
+		Name = name,
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		BackgroundTransparency = 1,
+		Position = UDim2.fromOffset(place.X + w / 2, place.Y + h / 2),
+		Size = UDim2.fromOffset(w, h),
+		Text = "",
+		ZIndex = 3,
+	}, parent) :: TextButton
+	local function hex(hexName: string, inset: number, y: number): ImageLabel
+		local item = image(button, "ui_hex", inset, inset * HEX_RATIO + y, w - inset * 2, (w - inset * 2) * HEX_RATIO)
+		item.Name = hexName
+		item.BackgroundTransparency = 1
+		return item
+	end
+	local shadow = hex("ShadowImage", 0, 8)
+	shadow.ImageColor3 = Color3.fromRGB(8, 4, 22)
+	shadow.ImageTransparency = 0.5
+	local selected = hex("SelectFrame", -7, 0)
+	selected.Visible = false
+	local edge, inner = hex("EdgeImage", 0, 0), hex("InnerImage", 7, 0)
+	local icon = DesignKit.icon(button, w * 0.19, h * 0.19, w * 0.62)
+	local pill, fill, level = levelPill(button, w / 2, h - 18)
+	local check = frame(button, "CheckFrame", 0, 0, 0, 0)
+	check.Visible = false
+	DesignKit.hover(button)
+	return {
+		Button = button,
+		Edge = gradient(edge),
+		Inner = gradient(inner),
+		Icon = icon,
+		Pill = pill,
+		PillFill = fill,
+		Level = level,
+		Check = check,
+		Selected = selected :: any,
+	}
+end
+
+-- Kartı doldurur. rarity nil: boş yuva; glyph: ikonu olmayan yuvanın soluk simgesi. level "" ise etiket gizlenir.
+function EquipmentView.setCard(card: Card, rarity: string?, icon: string?, level: string, glyph: string?)
+	local tone = if rarity then DesignKit.RARITY_EDGE[rarity] else nil
+	card.Edge.Color = if tone
+		then ColorSequence.new(tone.Top, tone.Bottom)
+		else ColorSequence.new(Color3.fromRGB(104, 90, 160), Color3.fromRGB(74, 62, 122))
+	card.Inner.Color = if tone
+		then ColorSequence.new(tone.Ink:Lerp(tone.Bottom, 0.3), tone.Ink)
+		else ColorSequence.new(INNER)
+	local shown = icon ~= nil and icon ~= "" and icon ~= "rbxassetid://0"
+	if shown then
+		card.Icon.Image = icon :: string
+	else
+		DesignKit.setImage(card.Icon, glyph or "ui_fx_none")
+		card.Icon.BackgroundTransparency = 1
+	end
+	card.Icon.ImageColor3 = if shown then WHITE else Color3.fromRGB(122, 104, 196)
+	card.Icon.ImageTransparency = if shown then 0 else 0.35
+	card.Pill.Visible = level ~= ""
+	card.Level.Text = level
+	if tone then
+		card.PillFill.Color = ColorSequence.new(tone.Top:Lerp(tone.Bottom, 0.35), tone.Bottom)
+	end
 end
 
 function EquipmentView.entry(view: View): Card
-	return newCard("ItemEntry", view.List, 13)
+	return squareCard("ItemEntry", view.List)
 end
 
-function EquipmentView.layout(screen: ScreenGui, view: View): DesignKit.Layout?
-	local result = kit.layout(screen)
-	if result then
-		local grid = view.List:FindFirstChildOfClass("UIGridLayout") :: UIGridLayout
-		-- Telefonda 3, PC'de 4 sütun (liste 450 tasarım pikseli geniş).
-		if result.IsPhone then
-			grid.CellSize = UDim2.fromOffset(136, 151)
-			grid.CellPadding = UDim2.fromOffset(12, 13)
-			view.List.Position, view.List.Size = UDim2.fromOffset(22, 162), UDim2.fromOffset(462, 576)
-		else
-			grid.CellSize = UDim2.fromOffset(100, 111)
-			grid.CellPadding = UDim2.fromOffset(11, 11)
-			view.List.Position, view.List.Size = UDim2.fromOffset(22, 128), UDim2.fromOffset(462, 610)
-		end
-		-- Süzgeçler iki sıra (4 + 4); telefonda parmağa göre daha yüksek.
-		for index, id in FILTERS do
-			local filter = view.Filters[id]
-			local w, h = 110, if result.IsPhone then 62 else 44
-			local column, line = (index - 1) % 4, (index - 1) // 4
-			filter.Frame.Position = UDim2.fromOffset(24 + column * (w + 3), 30 + line * (h + 3))
-			filter.Frame.Size = UDim2.fromOffset(w, h)
-			filter.Image.Size = UDim2.fromOffset(w, h)
-			local label = filter.Frame:FindFirstChild("TitleLabel")
-			if label and label:IsA("TextLabel") then
-				label.Position = UDim2.fromOffset(w / 2, h / 2 - 2)
-				label.Size = UDim2.fromOffset(w - 8, label.Size.Y.Offset)
+function EquipmentView.layout(screen: ScreenGui): DesignKit.Layout?
+	return kit.layout(screen)
+end
+
+function EquipmentView.setFilter(filter: Filter, active: boolean)
+	filter.Button.BackgroundColor3 = if active then DesignKit.ACTIVE else Color3.new()
+	filter.Button.BackgroundTransparency = if active then 0 else 0.65
+	local label = filter.Button:FindFirstChild("TitleLabel")
+	local ink = if active then Color3.fromRGB(58, 28, 0) else Color3.fromRGB(217, 208, 255)
+	if filter.Glyph then
+		filter.Glyph.ImageColor3 = ink
+	elseif label and label:IsA("TextLabel") then
+		label.TextColor3 = ink
+	end
+end
+
+-- Toplam bonus kutuları: 6'ya kadar 3, 8'e kadar 4, fazlası 5 sütun.
+function EquipmentView.setBonus(view: View, rows: { { Name: string, Value: string } })
+	local columns = if #rows > 8 then 5 elseif #rows > 6 then 4 else 3
+	local width = (542 - (columns - 1) * 9) / columns
+	view.BonusEmpty.Visible = #rows == 0
+	for index, cell in view.BonusCells do
+		local row = rows[index]
+		cell.Frame.Visible = row ~= nil
+		if row then
+			local column, line = (index - 1) % columns, (index - 1) // columns
+			cell.Frame.Position = UDim2.fromOffset(690 + column * (width + 9), 896 + line * 73)
+			cell.Frame.Size = UDim2.fromOffset(width, 64)
+			for _, label in { cell.Name, cell.Value } do
+				label.Position = UDim2.fromOffset(width / 2, label.Position.Y.Offset)
+				label.Size = UDim2.new(UDim.new(0, width - 12), label.Size.Y)
 			end
+			cell.Name.Text = row.Name
+			cell.Value.Text = row.Value
 		end
 	end
-	return result
 end
 
-local function buildTop(root: Instance, view: any)
-	local tabs = group(root, "TabsFrame", "Left", 464, 64, at(44, 84, 1), at(12, 6, 0.445))
-	local function tab(name: string, index: number, card: string, iconKey: string, active: boolean)
-		local item = frame(tabs, name, index * 238, 0, 226, 64)
-		image(item, card, 0, 0, 226, 64)
-		image(item, iconKey, 12, 1, 56).ImageTransparency = if active then 0 else 0.25
-		local label = text(item, "TitleLabel", 143, 30, 24, {
-			Width = 140,
-			Color = if active then nil else LILAC,
-			Ink = if active then Color3.fromRGB(63, 24, 2) else nil,
-		})
-		return hit(item, "Button"), label
-	end
-	local _, equipmentLabel = tab("EquipmentTab", 0, "ui_soul_tab_on_equip", "ui_i_bag", true)
-	view.EquipmentLabel = equipmentLabel
-	view.SoulTab, view.SoulLabel = tab("SoulTab", 1, "ui_soul_tab_idle", "ui_i_soul", false)
-
-	local money = group(root, "CurrencyFrame", "Right", 464, 64, at(1406, 84, 1), at(590, 6, 0.445))
-	image(money, "ui_soul_bar_money", 0, 0, 226, 64)
-	image(money, "ui_soul_i_ticket", 10, 2, 60)
-	view.TicketsLabel = text(money, "TicketsLabel", 143, 32, 24, {
-		Width = 140,
-		Color = Color3.fromRGB(205, 234, 255),
-		Ink = ink.Rare,
-	})
-	image(money, "ui_soul_bar_money", 238, 0, 226, 64)
-	image(money, "ui_i_gold", 252, 6, 52)
-	view.GoldLabel = text(money, "GoldLabel", 381, 32, 24, { Width = 140, Color = YELLOW, Ink = ink.Legendary })
-end
-
-local function buildList(root: Instance, view: any)
-	local holder = group(root, "ListPanel", "Left", 500, 800, at(40, 148, 1), at(9, 34, 0.435))
-	image(holder, "ui_inv_list_panel", 0, 0, 500, 800)
+local function buildList(panel: Instance, view: any)
 	view.Filters = {}
-	local function filter(id: string, index: number): Frame
-		local item = frame(holder, `Filter_{id}`, 24 + index * 65, 30, 62, 46) -- asıl yeri: EquipmentView.layout
-		view.Filters[id] =
-			{ Frame = item, Image = image(item, "ui_inv_filter_off", 0, 0, 62, 46), Button = hit(item, "Button") }
-		return item
-	end
-	view.FilterAllLabel = text(filter("All", 0), "TitleLabel", 31, 21, 16, { Width = 56, Color = LILAC, Phone = 28 })
-	for index, slot in FILTERS do
-		if slot == "All" then
-			continue
-		end
-		local item = filter(slot, index)
-		-- Yuva görseli yüklenene kadar düğmede yuvanın adı yazar.
-		local key = `ui_inv_i_{string.lower(slot)}`
-		if (SETTINGS.Images[key] or "") ~= "" then
-			image(item, key, 14, 4, 34)
+	for index, id in FILTERS do
+		local button = make("TextButton", {
+			Name = `Filter_{id}`,
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromOffset(121.5 + (index - 1) * 71, 196),
+			Size = UDim2.fromOffset(63, 56),
+			Text = "",
+		}, panel) :: TextButton
+		make("UICorner", { CornerRadius = UDim.new(0, 16) }, button)
+		DesignKit.hover(button)
+		local glyph: ImageLabel? = nil
+		if id == "All" then
+			view.FilterAllLabel = text(button, "TitleLabel", 31.5, 28, 17, { Width = 58, Clean = true, Phone = 20 })
 		else
-			UiBuild.setText(
-				text(item, "TitleLabel", 31, 21, 16, { Width = 56, Color = LILAC, Phone = 28 }),
-				"Slot." .. slot
-			)
+			glyph = image(button, "ui_inv_i_" .. string.lower(id), 15, 12, 32)
+			glyph.BackgroundTransparency = 1
 		end
+		view.Filters[id] = { Button = button, Glyph = glyph }
 	end
 	view.List = make("ScrollingFrame", {
 		Name = "ListFrame",
-		Position = UDim2.fromOffset(22, 128),
-		Size = UDim2.fromOffset(462, 610),
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
-		ScrollBarThickness = 7,
-		ScrollBarImageColor3 = YELLOW,
+		Position = UDim2.fromOffset(76, 238),
+		Size = UDim2.fromOffset(600, 768),
+		ScrollBarThickness = 6,
+		ScrollBarImageColor3 = DesignKit.ACTIVE,
+		ScrollBarImageTransparency = 0.3,
 		ScrollingDirection = Enum.ScrollingDirection.Y,
 		AutomaticCanvasSize = Enum.AutomaticSize.Y,
 		CanvasSize = UDim2.new(),
-	}, holder)
-	make("UIGridLayout", { SortOrder = Enum.SortOrder.LayoutOrder }, view.List)
-	-- Seçili kartın kenarı kırpılmasın.
-	make("UIPadding", {
-		PaddingTop = UDim.new(0, 5),
-		PaddingLeft = UDim.new(0, 5),
-		PaddingBottom = UDim.new(0, 8),
+	}, panel)
+	make("UIGridLayout", {
+		SortOrder = Enum.SortOrder.LayoutOrder,
+		CellSize = UDim2.fromOffset(CARD, CARD),
+		CellPadding = UDim2.fromOffset(GAP, GAP),
+		FillDirectionMaxCells = 4,
 	}, view.List)
-	view.CountLabel = text(holder, "CountLabel", 250, 761, 18, { Color = LILAC, Phone = 22 })
+	-- Seçili kartın kenarı ve kuşanma işareti kırpılmasın.
+	make("UIPadding", {
+		PaddingTop = UDim.new(0, 14),
+		PaddingLeft = UDim.new(0, 14),
+		PaddingBottom = UDim.new(0, 24),
+	}, view.List)
+	view.CountLabel = text(panel, "CountLabel", 90, 1026, 19, { Align = "Left", Color = LILAC, Plain = true })
 end
 
-local function buildSlots(root: Instance, view: any)
-	view.Slots = {}
+local function buildCharacter(panel: Instance, view: any)
+	view.Stage = frame(panel, "StageFrame", 738, 190, 445, 578)
+	view.Slots, view.Eyes = {}, {}
 	for slot, place in SLOT_PLACES do
-		local holder = group(root, `Slot_{slot}`, "Center", 138, 152, place[1], place[2])
-		local card = newCard("Card", holder, 18)
-		card.Button.AnchorPoint = Vector2.new(0.5, 0.5)
-		card.Button.Position = UDim2.fromScale(0.5, 0.5)
-		DesignKit.hover(card.Button)
-		view.Slots[slot] = card
+		view.Slots[slot] = hexCard(`Slot_{slot}`, panel, place)
 	end
-end
-
-local function buildBonus(root: Instance, view: any)
-	local holder = group(root, "BonusPanel", "Center", 700, 172, at(650, 804, 1), at(250, 286, 0.546))
-	image(holder, "ui_inv_bonus_panel", 0, 0, 700, 172)
-	view.Bonus = holder
-	view.BonusTitle = text(holder, "TotalTitleLabel", 350, 30, 19, { Color = YELLOW, Phone = 23 })
-	view.BonusEmpty = text(holder, "EmptyLabel", 350, 96, 19, { Color = LILAC, Plain = true, Phone = 23 })
+	for _, slot in Config.Equipment.VisibleSlots do
+		local place = SLOT_PLACES[slot]
+		local button = make("TextButton", {
+			Name = `Eye_{slot}`,
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			BackgroundColor3 = Color3.fromRGB(122, 118, 144),
+			Position = UDim2.fromOffset(place.X + 130, place.Y + 30),
+			Size = UDim2.fromOffset(34, 34),
+			Text = "",
+			ZIndex = 5,
+		}, panel) :: TextButton
+		kit.border(button, INNER, 4, 17)
+		DesignKit.hover(button)
+		local eye = image(button, "ui_g_eye", 7, 7, 20)
+		eye.BackgroundTransparency = 1
+		view.Eyes[slot] = { Button = button, Image = eye }
+	end
+	view.BonusEmpty = text(panel, "EmptyLabel", 961, 960, 19, { Width = 520, Color = LILAC, Plain = true })
 	view.BonusCells = {}
-	-- 10 stat var: 5 sütun, 2 satır.
 	for index = 1, 10 do
-		local column, line = (index - 1) % 5, (index - 1) // 5
-		local cell = frame(holder, `Cell_{index}`, 24 + column * 131, 48 + line * 54, 127, 48)
-		image(cell, "ui_inv_bonus_cell", 0, 0, 127, 48)
+		local cell = kit.slate(panel, `Cell_{index}`, 690, 896, 174, 64, 16)
 		table.insert(view.BonusCells, {
 			Frame = cell,
-			Name = text(cell, "NameLabel", 63, 14, 13.5, { Width = 118, Color = LILAC, Plain = true, Phone = 18 }),
-			Value = text(cell, "ValueLabel", 63, 33, 16, { Width = 118, Color = GREEN, Plain = true, Phone = 20 }),
+			Name = text(cell, "NameLabel", 87, 20, 15, { Width = 160, Color = LILAC, Plain = true }),
+			Value = text(cell, "ValueLabel", 87, 44, 21, { Width = 160, Clean = true }),
 		})
 	end
 end
 
-local function buildDetail(root: Instance, view: any)
-	local holder = group(root, "DetailFrame", "Right", 420, 800, at(1460, 148, 1), at(652, 34, 0.435))
-	image(holder, "ui_inv_detail_panel", 0, 0, 420, 800)
-
-	local content = frame(holder, "ContentFrame", 0, 0, 420, 800)
+local function buildDetail(panel: Instance, view: any)
+	local content = frame(panel, "ContentFrame", 1340, 150, 490, 870)
 	view.DetailContent = content
-	view.Hero = image(content, "ui_inv_hero_common", 24, 28, 372, 150)
-	view.HeroIcon = DesignKit.icon(content, 138, 30, 144)
-	view.Name = text(content, "NameLabel", 210, 209, 33, { Width = 368, Phone = 36 })
-	view.Level = text(content, "LevelLabel", 210, 246, 18, { Width = 368, Color = YELLOW, Phone = 23 })
-	-- Seviye çubuğu: her seviye bir kutu.
-	local bar = make("Frame", {
-		Name = "LevelBar",
-		Position = UDim2.fromOffset(24, 268),
-		Size = UDim2.fromOffset(372, 26),
-		BackgroundColor3 = Color3.fromRGB(18, 10, 44),
-	}, content) :: Frame
-	make("UICorner", { CornerRadius = UDim.new(0, 8) }, bar)
-	view.LevelBar = bar
-	view.LevelCells = {}
-	local count = Config.Equipment.MaxLevel
-	local step = (372 - 6) / count
-	for index = 1, count do
-		local cell = make("Frame", {
-			Name = `Cell_{index}`,
-			Position = UDim2.fromOffset(4 + (index - 1) * step, 4),
-			Size = UDim2.fromOffset(step - 2, 18),
-			BorderSizePixel = 0,
-		}, bar) :: Frame
-		make("UICorner", { CornerRadius = UDim.new(0, 5) }, cell)
-		table.insert(view.LevelCells, cell)
-	end
-	view.NextLevel = text(content, "NextLevelLabel", 390, 309, 14, {
-		Align = "Right",
-		Width = 200,
-		Color = GREEN,
-		Plain = true,
-		Phone = 19,
-	})
+	view.Halo = image(content, "ui_fx_glow", 5, -90, 480)
+	view.Halo.ImageTransparency = 0.35
+	view.HeroIcon = DesignKit.icon(content, 125, 20, 240)
+	view.HeroIcon.ZIndex = 2
+	view.Name = text(content, "NameLabel", 245, 303, 46, { Width = 490, Clean = true })
+	view.Level = text(content, "LevelLabel", 245, 349, 21, { Width = 490, Clean = true })
 	view.StatRows = {}
 	local most = 1
 	for _, amount in Config.Equipment.StatsPerRarity do
 		most = math.max(most, amount)
 	end
 	for index = 1, most do
-		local row = frame(content, `Stat_{index}`, 24, 324 + (index - 1) * 45, 372, 38)
-		image(row, "ui_inv_stat_row", 0, 0, 372, 38)
+		local row = kit.slate(content, `Stat_{index}`, 0, 384 + (index - 1) * 64, 490, 54, 16)
 		table.insert(view.StatRows, {
 			Frame = row,
-			Name = text(row, "NameLabel", 12, 19, 17, { Align = "Left", Width = 178, Plain = true, Phone = 22 }),
-			Now = text(row, "NowLabel", 274, 19, 17, { Align = "Right", Width = 80, Plain = true, Phone = 22 }),
-			Arrow = text(row, "ArrowLabel", 286, 18, 17, { Width = 14, Color = LILAC, Plain = true, Phone = 22 }),
-			Next = text(row, "NextLabel", 362, 19, 17, {
-				Align = "Right",
-				Width = 66,
-				Color = GREEN,
-				Plain = true,
-				Phone = 22,
-			}),
+			Name = text(row, "NameLabel", 20, 27, 22, { Align = "Left", Width = 240, Plain = true }),
+			Now = text(row, "NowLabel", 366, 27, 22, { Align = "Right", Width = 104, Clean = true }),
+			Arrow = text(row, "ArrowLabel", 380, 26, 22, { Width = 14, Color = DesignKit.DIM, Plain = true }),
+			Next = text(row, "NextLabel", 472, 27, 22, { Align = "Right", Width = 80, Color = GREEN, Clean = true }),
 		})
 	end
-	view.Description = text(content, "DescriptionLabel", 210, 380, 160, { Width = 350, Plain = true })
-	view.Description.TextWrapped = true
-	make("UITextSizeConstraint", { MaxTextSize = 24 }, view.Description)
-	image(content, "ui_inv_divider", 60, 490, 300, 16)
-	local function action(name: string, y: number, card: string, iconKey: string, dark: Color3): TextButton
-		local object = kit.button(content, name, card, 24, y, 372, 60, 8)
-		image(object, iconKey, 8, -1, 56)
-		kit.mirror(object, text(object, "TitleLabel", 212, 27, 24, { Width = 230, Ink = dark, Phone = 28 }))
-		return object
-	end
-	view.Upgrade = action("UpgradeButton", 528, "ui_inv_wide_green", "ui_inv_i_upgrade", ink.Uncommon)
-	view.Equip = action("EquipButton", 606, "ui_inv_wide_blue", "ui_i_equip", ink.Rare)
-	view.Sell = action("SellButton", 684, "ui_inv_wide_red", "ui_inv_i_sell", ink.Mythic)
-	view.Empty = text(holder, "EmptyLabel", 210, 380, 22, { Width = 350, Color = LILAC, Phone = 27 })
-end
-
-local function buildClose(root: Instance, view: any)
-	local close = group(root, "CloseFrame", "Center", 230, 60, at(885, 994, 1), nil)
-	view.CloseButton = kit.button(close, "CloseButton", "ui_btn_exit", 0, 0, 230, 60)
-	kit.mirror(view.CloseButton, text(view.CloseButton, "TitleLabel", 115, 28, 25, { Width = 190, Ink = ink.Mythic }))
-	local small = group(root, "PhoneCloseFrame", "Right", 48, 48, nil, at(802, 1, 0.75))
-	view.PhoneCloseButton = kit.button(small, "PhoneCloseButton", "ui_lobby_close", 0, 0, 48, 48, 6)
-	image(view.PhoneCloseButton, "ui_lobby_icon_close", 11, 7, 26)
-end
-
-local function buildChest(root: Instance, view: any)
-	local holder = group(root, "ChestGroup", "Center", 560, 400, at(680, 420, 1), at(272, 144, 0.54))
-	image(DesignKit.panel(holder, 0, 0, 560, 400), "ui_i_bag", 40, 84, 130)
-	view.ChestTitle = text(holder, "TitleLabel", 280, 50, 28, { Color = YELLOW, Width = 420, Phone = 32 })
-	-- İki satıra kadar: kutu yüksek, yazı boyu sınırlı.
-	view.ChestCount = text(holder, "ChestsLabel", 190, 118, 44, { Align = "Left", Width = 330, Plain = true })
-	view.ChestResult = text(holder, "ResultLabel", 190, 184, 44, {
-		Align = "Left",
-		Width = 330,
-		Color = GREEN,
-		Plain = true,
-	})
-	for _, object in { view.ChestCount, view.ChestResult } do
-		object.TextWrapped = true
-		make("UITextSizeConstraint", { MaxTextSize = 22 }, object)
-	end
-	local function action(name: string, x: number, y: number, w: number, card: string, dark: Color3): TextButton
-		local object = kit.button(holder, name, card, x, y, w, 58)
-		kit.mirror(object, text(object, "TitleLabel", w / 2, 26, 21, { Width = w - 60, Ink = dark, Phone = 25 }))
-		return object
-	end
-	view.OpenOne = action("OpenOneButton", 36, 232, 236, "ui_inv_wide_blue", ink.Rare)
-	view.OpenAll = action("OpenAllButton", 288, 232, 236, "ui_inv_wide_green", ink.Uncommon)
-	view.AutoSell = action("AutoSellButton", 96, 306, 368, "ui_lobby_btn_invitefriends", ink.Epic)
-	view.ChestClose = kit.button(holder, "ChestCloseButton", "ui_lobby_close", 524, -12, 48, 48, 14)
-	image(view.ChestClose, "ui_lobby_icon_close", 11, 7, 26)
+	view.Description = text(content, "DescriptionLabel", 245, 470, 22, { Width = 470, Plain = true, Lines = 6 })
+	view.Upgrade = kit.soft(content, "UpgradeButton", "Green", 0, 658, 490, 86, 29, { Icon = "ui_g_up", Price = true })
+	view.UpgradePrice = view.Upgrade:FindFirstChild("PriceFrame")
+	view.Equip = kit.soft(content, "EquipButton", "Blue", 0, 754, 238, 86, 27, { Icon = "ui_inv_i_weapon" })
+	view.Sell = kit.soft(content, "SellButton", "Red", 252, 754, 238, 86, 27, { Icon = "ui_g_bag", Price = true })
+	view.EquipWide = kit.soft(content, "EquipWideButton", "Blue", 0, 754, 490, 86, 29, { Icon = "ui_inv_i_weapon" })
+	view.Empty = text(panel, "EmptyLabel", 1585, 460, 22, { Width = 450, Color = LILAC, Plain = true })
 end
 
 function EquipmentView.build(screen: ScreenGui): View
-	local function root(name: string): Frame
-		return make("Frame", {
-			Name = name,
-			BackgroundTransparency = 1,
-			Size = UDim2.fromScale(1, 1),
-			Visible = false,
-		}, screen)
-	end
-	local view: any = { Root = root("EquipmentFrame"), Chest = root("ChestFrame") }
-	buildSlots(view.Root, view)
-	buildBonus(view.Root, view)
-	buildList(view.Root, view)
-	buildDetail(view.Root, view)
-	buildTop(view.Root, view)
-	buildClose(view.Root, view)
-	buildChest(view.Chest, view)
+	local window = kit.screen(screen, "EquipmentFrame")
+	local view: any = { Screen = window, Root = window.Root, Title = window.Title, CloseButton = window.Close }
+	local _, equipmentLabel = kit.tab(window, "EquipmentTab", true)
+	view.EquipmentLabel = equipmentLabel
+	view.SoulTab, view.SoulLabel = kit.tab(window, "SoulTab", false)
+	view.GoldLabel = kit.coin(window, "Gold", "ui_i_gold")
+	buildList(window.Panel, view)
+	buildCharacter(window.Panel, view)
+	buildDetail(window.Panel, view)
 	return view :: View
 end
 

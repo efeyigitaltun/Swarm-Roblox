@@ -131,6 +131,12 @@ local Migrations: { [number]: Step } = {
 			profile.LastOnline = 0
 		end
 	end,
+	-- v15 -> v16: karakterde gizlenen ekipman yuvaları. Eski hesapta hepsi görünür.
+	[15] = function(profile)
+		if type(profile.HiddenSlots) ~= "table" then
+			profile.HiddenSlots = {}
+		end
+	end,
 }
 
 -- Profili yerinde günceller. steps/target sadece test içindir (varsayılan: gerçek adımlar ve

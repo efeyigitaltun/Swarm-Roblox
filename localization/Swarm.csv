@@ -26,6 +26,8 @@ Boss.DemonLord.Name,Demon Lord,,,İblis Lordu
 Boss.StoneGolem.Name,Stone Golem,,,Taş Golem
 Boss.UpperMoonWarrior.Name,Upper Moon Warrior,,,Üst Ay Savaşçısı
 Card.Evolve,EVOLUTION,,,EVRİM
+Card.EvolveFrom,{1} is evolving,,,{1} evrimleşiyor
+Card.New,NEW,,,YENİ
 Card.NewWeapon,New weapon,,,Yeni silah
 Card.Passive,Level {1},,,Seviye {1}
 Card.UpgradeWeapon,Level {1},,,Seviye {1}
@@ -326,19 +328,18 @@ Tree.SoulSlot.Name,Soul Slot,,,Soul Yuvası
 Tree.Thorns.Name,Thorns,,,Dikenler
 Tree.WeaponSlot.Name,Weapon Slot,,,Silah Yuvası
 Tree.XpGain.Name,XP Gain,,,XP Kazanımı
-UI.Achievements.Count,{1}/{2} claimed,,,{1}/{2} alındı
 UI.Achievements.Open,Achievements,,,Başarımlar
 UI.Achievements.OpenReady,Achievements (!),,,Başarımlar (!)
 UI.Achievements.Tab,Achievements,,,Başarımlar
 UI.Achievements.Title,Achievements,,,Başarımlar
 UI.Board.Empty,No one has braved the night yet,,,Bu hafta henüz kimse geceye meydan okumadı
 UI.Board.Kills.Empty,No runs finished yet this week,,,Bu hafta henüz biten run yok
-UI.Board.Kills.Title,Most kills in a run: this week,,,Bir run'da en çok öldürme: bu hafta
+UI.Board.Kills.Title,Most kills this week,,,Bu hafta en çok öldürme
 UI.Board.Kills.Value,{1} kills,,,{1} öldürme
 UI.Board.Kills.You,Your best this week: {1} kills,,,Bu haftaki en iyin: {1} öldürme
 UI.Board.Kills.YouNone,Finish a run to get on the board,,,Tabloya girmek için bir run bitir
 UI.Board.Reset,Resets in {1}d {2}h {3}m,,,Sıfırlanmaya {1}g {2}s {3}dk
-UI.Board.Title,Longest survival: this week,,,En uzun hayatta kalma: bu hafta
+UI.Board.Title,Longest survival this week,,,Bu hafta en uzun hayatta kalma
 UI.Board.Wave,Wave {1},,,Dalga {1}
 UI.Board.You,Your best this week: wave {1},,,Bu haftaki en iyin: dalga {1}
 UI.Board.YouNone,Beat a main boss to enter the Endless Night,,,Sonsuz Gece'ye girmek için bir ana bossu yen
@@ -346,66 +347,84 @@ UI.Boss.CinematicDefeated,Defeated,,,Yenildi
 UI.Boss.CinematicMain,Final Boss,,,Son Boss
 UI.Boss.CinematicMid,Boss,,,Boss
 UI.Boss.Invulnerable,Invulnerable,,,Hasar almıyor
+UI.Boss.MainTag,MAIN BOSS,,,ANA BOSS
 UI.Boss.Regen,Regenerating,,,Yeniliyor
 UI.Boss.RegenFast,Regenerating fast!,,,Hızlı yeniliyor!
 UI.Boss.RegenOff,Regeneration exhausted,,,Yenileme tükendi
 UI.Boss.RegenPaused,Regeneration stopped,,,Yenileme durdu
-UI.CardPick.Banish,Banish ({1}),,,Sürgün ({1})
+UI.CardPick.Banish,Banish,,,Sürgün
 UI.CardPick.BanishPick,Pick a card to banish,,,Sürgün edilecek kartı seç
-UI.CardPick.Reroll,Reroll ({1}),,,Yenile ({1})
-UI.CardPick.Skip,Skip ({1}),,,Atla ({1})
-UI.CardPick.Timer,{1}s,,,{1} sn
-UI.CardPick.Title,Level up! Choose a card,,,Seviye atladın! Bir kart seç
+UI.CardPick.EvolveScene,EVOLUTION!,,,EVRİM!
+UI.CardPick.EvolveTitle,Evolution ready!,,,Evrim hazır!
+UI.CardPick.LegendaryTitle,Legendary card!,,,Efsanevi kart!
+UI.CardPick.Reroll,Reroll,,,Yenile
+UI.CardPick.Skip,Skip,,,Atla
+UI.CardPick.Subtitle,Choose a card,,,Bir kart seç
+UI.CardPick.Timer,{1},,,{1}
+UI.CardPick.Title,Level up!,,,Seviye atladın!
 UI.CardPick.Waiting,Waiting for other players...,,,Diğer oyuncular bekleniyor...
 UI.CardPick.WaitingFor,Waiting for {1}...,,,{1} bekleniyor...
+UI.Chest.Again,Open again,,,Tekrar aç
+UI.Chest.AutoSell,Auto-sell,,,Otomatik sat
+UI.Chest.AutoSellHint,{1} and below turn into gold right away.,,,{1} ve altı hemen altına çevrilir.
+UI.Chest.AutoSellNone,Everything goes to your inventory.,,,Çıkan her şey envanterine gider.
+UI.Chest.AutoSellOff,Off,,,Kapalı
+UI.Chest.Back,Back,,,Geri
+UI.Chest.Count,You have {1},,,{1} tane var
+UI.Chest.Done,Okay,,,Tamam
+UI.Chest.Drop,"Contains one of these, always {1}",,,"İçinden biri çıkar, hepsi {1}"
+UI.Chest.Extra,Also inside,,,Yanında bunlar da çıktı
+UI.Chest.Kept,Everything went to your inventory,,,Hepsi envanterine eklendi
+UI.Chest.Name,{1} Chest,,,{1} Sandık
+UI.Chest.None,None left,,,Hiç kalmadı
+UI.Chest.Open,Open,,,Aç
+UI.Chest.Opened,{1} chests opened,,,{1} sandık açıldı
+UI.Chest.SellFor,Sell {1},,,Sat {1}
+UI.Chest.Skip,Tap to skip,,,Geçmek için dokun
+UI.Chest.SoldFor,Sold +{1},,,Satıldı +{1}
+UI.Chest.Title,Chests,,,Sandıklar
 UI.Daily.Claim,Claim,,,Al
 UI.Daily.Claimed,Claimed,,,Alındı
+UI.Daily.Day,Day {1},,,{1}. gün
+UI.Daily.InDays,In {1} days,,,{1} gün sonra
+UI.Daily.NewQuests,New quests in,,,Yeni görevlere
 UI.Daily.Open,Daily,,,Günlük
 UI.Daily.OpenReady,Daily (!),,,Günlük (!)
-UI.Daily.Progress,{1}/{2},,,{1}/{2}
-UI.Daily.Reset,New quests in {1},,,Yeni görevlere {1}
-UI.Daily.Reward.Chest,{1} {2} chest,,,{1} {2} sandık
-UI.Daily.Reward.Gold,{1} gold,,,{1} altın
-UI.Daily.Reward.Tickets,{1} roll ticket(s),,,{1} çağırma bileti
-UI.Daily.Streak,Login streak: day {1}. Reward: {2},,,Giriş serisi: {1}. gün. Ödül: {2}
-UI.Daily.Title,Daily rewards,,,Günlük ödüller
+UI.Daily.Quests,Today's quests,,,Bugünün görevleri
+UI.Daily.Short,Daily,,,Günlük
+UI.Daily.Streak,Login streak: day {1},,,Giriş serisi: {1}. gün
+UI.Daily.Tomorrow,Tomorrow,,,Yarın
 UI.Data.LoadFailed,Your profile couldn't be loaded. Please rejoin.,,,Profilin yüklenemedi. Lütfen yeniden katıl.
 UI.Data.NewerVersion,The game was updated. Please rejoin.,,,Oyun güncellendi. Lütfen yeniden katıl.
 UI.Data.SessionEnded,Your profile was opened on another server.,,,Profilin başka bir sunucuda açıldı.
-UI.Dex.Count,{1} owned · {2} seen · {3} total,,,{1} sahip · {2} görüldü · {3} toplam
-UI.Dex.Owned,{1} · Owned · Level {2},,,{1} · Sahipsin · Seviye {2}
-UI.Dex.Seen,{1} · Seen on a teammate,,,{1} · Bir takım arkadaşında görüldü
+UI.Dex.Have,Owned,,,Sende
+UI.Dex.Hidden,You have not met this Soul yet. Summon it or see it on a teammate.,,,Bu Soul'la henüz karşılaşmadın. Çağırarak ya da bir takım arkadaşında görerek bulabilirsin.
+UI.Dex.Missing,{1} not found,,,{1} bulunmadı
+UI.Dex.Owned,{1} owned,,,{1} sende
+UI.Dex.Seen,{1} seen,,,{1} görüldü
+UI.Dex.SeenShort,Seen,,,Görüldü
 UI.Dex.Tab,Soul Dex,,,Soul Rehberi
+UI.Dex.Tier,Level {1},,,Seviye {1}
 UI.Dex.Unknown,???,,,???
-UI.Dex.UnknownHint,{1} · Not discovered yet,,,{1} · Henüz keşfedilmedi
 UI.Endless.PortalLeave,Leave,,,Çık
 UI.Endless.PortalName,Exit portal,,,Çıkış portalı
 UI.Equipment.All,All,,,Tümü
-UI.Equipment.AutoSell,Auto-sell: below {1},,,Otomatik sat: {1} altı
-UI.Equipment.AutoSellOff,Auto-sell: off,,,Otomatik sat: kapalı
 UI.Equipment.AutoSold,{1} items turned into gold (+{2} gold),,,{1} eşya altına çevrildi (+{2} altın)
-UI.Equipment.Chests,Chests: {1},,,Sandıklar: {1}
 UI.Equipment.Count,{1} items,,,{1} eşya
-UI.Equipment.DetailLevel,Level {1} · {2} · {3},,,Seviye {1} · {2} · {3}
+UI.Equipment.DetailLevel,{2} · {3} · Level {1},,,{2} · {3} · Seviye {1}
 UI.Equipment.Equip,Equip,,,Kuşan
 UI.Equipment.Equipped,Equipped,,,Kuşanıldı
 UI.Equipment.ItemName,{1} +{2} · {3},,,{1} +{2} · {3}
-UI.Equipment.Level,Level {1},,,Seviye {1}
+UI.Equipment.LevelShort,Lv {1},,,Sv {1}
 UI.Equipment.MaxLevel,Max level,,,En yüksek seviye
-UI.Equipment.NextLevel,Level {1},,,Seviye {1}
 UI.Equipment.NoBonus,No equipment bonus yet,,,Henüz ekipman bonusu yok
-UI.Equipment.NoChests,No unopened chests,,,Açılmamış sandık yok
 UI.Equipment.NothingSelected,Nothing selected,,,Hiçbir şey seçilmedi
 UI.Equipment.Open,Inventory,,,Envanter
-UI.Equipment.OpenAll,Open all,,,Hepsini aç
-UI.Equipment.OpenOne,Open 1 chest,,,1 sandık aç
-UI.Equipment.Opened,Opened {1} chests: {2},,,{1} sandık açıldı: {2}
-UI.Equipment.Sell,Sell ({1}),,,Sat ({1})
+UI.Equipment.OpenAll,Open all ({1}),,,Hepsini aç ({1})
+UI.Equipment.SellShort,Sell,,,Sat
 UI.Equipment.SlotEmpty,{1}: empty,,,{1}: boş
 UI.Equipment.SlotItem,{1}: {2},,,{1}: {2}
-UI.Equipment.TotalTitle,Equipment bonus,,,Ekipman bonusu
 UI.Equipment.Unequip,Unequip,,,Çıkar
-UI.Equipment.Upgrade,Upgrade ({1}),,,Yükselt ({1})
 UI.Equipment.WeaponDetail,{1} · {2},,,{1} · {2}
 UI.Errors.Empty,No errors recorded,,,Kayıtlı hata yok
 UI.Errors.Global,All servers,,,Tüm sunucular
@@ -423,34 +442,23 @@ UI.Gacha.AutoRollStop,Stop auto roll,,,Otomatiği durdur
 UI.Gacha.Close,Close,,,Kapat
 UI.Gacha.Copy,COPY,,,KOPYA
 UI.Gacha.CostGold,{1} gold,,,{1} altın
-UI.Gacha.CostTicket,{1} ticket,,,{1} bilet
-UI.Gacha.CostTicketMulti,{1} tickets,,,{1} bilet
 UI.Gacha.Each,each {1}%,,,tek %{1}
-UI.Gacha.Exit,EXIT,,,ÇIKIŞ
 UI.Gacha.Guarantee,Guaranteed within,,,Garanti çağırma
 UI.Gacha.New,NEW!,,,YENİ!
 UI.Gacha.OddsPanel,Summon odds,,,Çıkma oranları
-UI.Gacha.OddsTitle,Odds,,,Oranlar
 UI.Gacha.Open,Soul Summon,,,Soul Çağır
 UI.Gacha.Percent,{1}%,,,%{1}
-UI.Gacha.Pity,Guaranteed {2} or better within {1} summons,,,{1} çağırma içinde en az {2} garanti
 UI.Gacha.Restricted,Ticket summons are disabled due to rules in your region.,,,Bölgendeki kurallar nedeniyle biletli çağırma kapalı.
-UI.Gacha.ResultDuplicate,{1} ({2}) +{3} shards,,,{1} ({2}) +{3} parça
-UI.Gacha.ResultNew,{1} ({2}) NEW!,,,{1} ({2}) YENİ!
-UI.Gacha.RollGold,1 summon ({1} gold),,,1 çağırma ({1} altın)
-UI.Gacha.RollTicket,1 summon ({1} tickets),,,1 çağırma ({1} bilet)
-UI.Gacha.RollTicketMulti,{1} summons ({2} tickets),,,{1} çağırma ({2} bilet)
 UI.Gacha.Summon,Summon a Soul,,,Soul Çağır
-UI.Gacha.SummonCount,{1} summon,,,{1} çağırma
-UI.Gacha.Tickets,Tickets: {1},,,Bilet: {1}
 UI.Gacha.UseTickets,Use {1} tickets,,,{1} bilet at
-UI.Hud.Endless,Night {1} · x{2} · checkpoint in {3},,,Gece {1} · x{2} · kontrol noktasına {3}
+UI.Hud.Checkpoint,Checkpoint in {1} waves,,,Kontrol noktasına {1} dalga
+UI.Hud.Endless,Night {1} · reward x{2},,,Gece {1} · ödül x{2}
 UI.Hud.EndlessFastActive,x{1} speed: on,,,x{1} hız: açık
 UI.Hud.EndlessFastVote,x{1} speed {2}/{3},,,x{1} hız {2}/{3}
-UI.Hud.Level,{1} lvl,,,Sv {1}
+UI.Hud.Evolved,EVO,,,EVRİM
+UI.Hud.Level,LEVEL,,,SEVİYE
 UI.Hud.NightBanner,Night {1},,,Gece {1}
 UI.Hud.Round,Round {1},,,Raund {1}
-UI.Hud.WeaponLevel,Lv {1},,,Sv {1}
 UI.Lobby.PortalCountdown,"{4} · {5}
 {1}/{2} players
 {3}s",,,"{4} · {5}
@@ -477,7 +485,7 @@ UI.Lobby.Zone.RunGate,Run Portal,,,Run Portalı
 UI.Lobby.Zone.Statues,Mob Statues,,,Mob Heykelleri
 UI.Notice.AchievementDone,Achievement complete: {1}!,,,Başarım tamamlandı: {1}!
 UI.Notice.DifficultyLocked,{1} is locked: finish {2} first,,,{1} kilitli: önce {2} modunu bitir
-UI.Notice.EndlessCheckpoint,Checkpoint: wave {1} cleared! Reward x{2},,,Kontrol noktası: {1}. dalga geçildi! Ödül x{2}
+UI.Notice.EndlessCheckpoint,Checkpoint: Night {1} cleared! Reward x{2},,,Kontrol noktası: Gece {1} geçildi! Ödül x{2}
 UI.Notice.EndlessFastOff,Speed back to normal,,,Hız normale döndü
 UI.Notice.EndlessFastOn,Speed x{1}! Waves come faster,,,Hız x{1}! Dalgalar daha hızlı geliyor
 UI.Notice.EndlessStart,Endless Night begins! The exit portal is open,,,Sonsuz Gece başladı! Çıkış portalı açık
@@ -510,54 +518,87 @@ UI.Party.Leave,Leave,,,Ayrıl
 UI.Party.NoPlayers,No one on this server to invite,,,Bu sunucuda davet edilecek kimse yok
 UI.Party.QuickJoin,Quick join,,,Hızlı katıl
 UI.Party.Title,Party,,,Parti
+UI.Reward.More,+ {1},,,+ {1}
+UI.Reward.Ticket,1 Ticket,,,1 Bilet
+UI.Reward.Tickets,{1} Tickets,,,{1} Bilet
+UI.Room.Bosses,Bosses,,,Bosslar
 UI.Room.Cancel,Cancel,,,İptal
-UI.Room.Counting,Starting soon. Leave the room or press Cancel to stop.,,,Birazdan başlıyor. Durdurmak için odadan çık ya da İptal'e bas.
-UI.Room.Difficulty,Difficulty: {1},,,Zorluk: {1}
-UI.Room.Hint,"Pick a map and difficulty, then press Start. Others join by stepping in.",,,"Haritayı ve zorluğu seç, sonra Başlat'a bas. Diğerleri odaya girerek katılır."
-UI.Room.Map,Map: {1},,,Harita: {1}
-UI.Room.Players,{1}/{2} players,,,{1}/{2} oyuncu
+UI.Room.Empty,Open spot,,,Boş yer
+UI.Room.Leaving,Off to the run...,,,Run'a gidiliyor...
+UI.Room.Locked,Beat {1} first,,,Önce {1} bitmeli
+UI.Room.MainBoss,MAIN BOSS,,,ANA BOSS
+UI.Room.Pick,{1} · {2},,,{1} · {2}
+UI.Room.Seats,Players {1}/{2},,,Oyuncular {1}/{2}
 UI.Room.Start,Start,,,Başlat
 UI.Room.Title,Your room,,,Odan
-UI.Run.Chests,Chests: {1},,,Sandıklar: {1}
+UI.Room.You,You,,,Sen
 UI.Run.Complete,Training complete!,,,Eğitim tamamlandı!
 UI.Run.Defeat,Your team has fallen,,,Takımın düştü
-UI.Run.Difficulty,Difficulty: {1},,,Zorluk: {1}
-UI.Run.Endless,"Endless Night: wave {1}, reward x{2}",,,"Sonsuz Gece: dalga {1}, ödül x{2}"
+UI.Run.Endless,"Endless Night: Night {1}, reward x{2}",,,"Sonsuz Gece: Gece {1}, ödül x{2}"
 UI.Run.Escaped,You escaped the night!,,,Geceden kaçtın!
 UI.Run.Fallen,The night took you,,,Gece seni aldı
-UI.Run.Gold,Gold: +{1},,,Altın: +{1}
-UI.Run.Kills,Kills: {1},,,Öldürme: {1}
-UI.Run.Level,Level: {1},,,Seviye: {1}
-UI.Run.Map,Map: {1},,,Harita: {1}
+UI.Run.Gold,Gold,,,Altın
+UI.Run.KillsTitle,Kills,,,Öldürme
+UI.Run.LevelTitle,Level,,,Seviye
 UI.Run.ReturnButton,Return to lobby,,,Lobiye dön
 UI.Run.Returning,Returning to the lobby in {1}s,,,{1} sn içinde lobiye dönülüyor
 UI.Run.ReturningHeld,Timer paused while you buy ({1}s left),,,Satın alırken süre durdu ({1} sn kaldı)
 UI.Run.ReturningNow,Returning to the lobby...,,,Lobiye dönülüyor...
-UI.Run.Reward,REWARD,,,ÖDÜL
-UI.Run.Time,Time: {1},,,Süre: {1}
+UI.Run.RewardTitle,Rewards,,,Ödüller
+UI.Run.TimeTitle,Time,,,Süre
 UI.Run.Unlocked,New difficulty unlocked: {1}!,,,Yeni zorluk açıldı: {1}!
 UI.Run.Victory,Victory!,,,Zafer!
 UI.Run.WaitingPlayers,Waiting for the team... {1}/{2},,,Takım bekleniyor... {1}/{2}
 UI.Security.Kicked,Disconnected for sending too many invalid requests.,,,Çok fazla geçersiz istek gönderdiğin için bağlantın kesildi.
+UI.Shop.Bundle,BUNDLE,,,PAKET
 UI.Shop.Buy,Buy,,,Satın al
+UI.Shop.Card.auto_roll.Sub,Uses all tickets,,,Kendisi çağırır
+UI.Shop.Card.auto_roll.Title,Auto Summon,,,Oto Çağırma
+UI.Shop.Card.chest_mythic.Big,MYTHIC,,,MİTİK
+UI.Shop.Card.chest_mythic.Sub,Mythic guaranteed,,,Mitik garanti
+UI.Shop.Card.chest_mythic.Title,CHEST,,,SANDIK
+UI.Shop.Card.revive_stone.Sub,Get back up,,,Düşünce diril
+UI.Shop.Card.revive_stone.Title,Revive Stone,,,Diriltme Taşı
+UI.Shop.Card.soul_slot_4.Sub,+1 Soul slot,,,+1 Soul yuvası
+UI.Shop.Card.soul_slot_4.Title,Slot IV,,,Yuva IV
+UI.Shop.Card.soul_slot_5.Sub,+1 Soul slot,,,+1 Soul yuvası
+UI.Shop.Card.soul_slot_5.Title,Slot V,,,Yuva V
+UI.Shop.Card.soul_slots.Big,+2,,,+2
+UI.Shop.Card.soul_slots.Sub,IV and V,,,IV ve V
+UI.Shop.Card.soul_slots.Title,SOUL SLOTS,,,SOUL YUVASI
+UI.Shop.Card.tickets_1.Sub,Summon 1 Soul,,,1 Soul çağır
+UI.Shop.Card.tickets_1.Title,1 Ticket,,,1 Bilet
+UI.Shop.Card.tickets_10.Big,x10,,,x10
+UI.Shop.Card.tickets_10.Sub,Summon 10 Souls,,,10 Soul çağır
+UI.Shop.Card.tickets_10.Title,TICKETS,,,BİLET
+UI.Shop.Card.vip.Big,VIP,,,VIP
+UI.Shop.Card.vip.Sub,"After every run, forever",,,"Her run sonunda, kalıcı"
+UI.Shop.Card.vip.Title,+20% GOLD,,,+%20 ALTIN
+UI.Shop.Have,Owned: {1},,,Sende: {1}
 UI.Shop.Locked,Locked,,,Kilitli
-UI.Shop.Odds,"{1} item, {2} each: {3}. Also: {4}. Items of the same tier are equally likely.",,,"{1} item, her biri {2}: {3}. Yanında: {4}. Aynı tier'daki item'ların şansı eşit."
+UI.Shop.NeedFirst,First IV,,,Önce IV
+UI.Shop.Odds.Back,‹ Odds,,,‹ Oranlar
+UI.Shop.Odds.BonusTitle,Can also contain,,,Yanında bunlar da çıkabilir
+UI.Shop.Odds.Chance,Chance {1},,,Oran {1}
+UI.Shop.Odds.Each,{1} each,,,Her biri {1}
+UI.Shop.Odds.Have,Owned,,,Sende var
+UI.Shop.Odds.Missing,Not owned,,,Sende yok
+UI.Shop.Odds.Owned,You own {1}/{2},,,Sende {1}/{2}
+UI.Shop.Odds.Pity,{1} guarantee,,,{1} garantisi
+UI.Shop.OddsTitle,Odds,,,Oranlar
 UI.Shop.Open,Shop,,,Mağaza
 UI.Shop.Owned,Owned,,,Sahipsin
-UI.Shop.Pass,Permanent (Game Pass),,,Kalıcı (Game Pass)
-UI.Shop.Price,{1} R$,,,{1} R$
+UI.Shop.Permanent,Permanent,,,Kalıcı
+UI.Shop.PermanentTag,PERMANENT,,,KALICI
 UI.Shop.Soon,Coming soon,,,Yakında
-UI.Shop.Status,Revive stones: {1},,,Diriltme taşı: {1}
-UI.Shop.Tab.Chests,Chests,,,Sandıklar
-UI.Shop.Tab.Extras,Extras,,,Ekstralar
-UI.Shop.Tab.Passes,Game Passes,,,Game Pass
-UI.Shop.Tab.Tickets,Roll Tickets,,,Roll Biletleri
 UI.Shop.Title,Shop,,,Mağaza
+UI.Soul.Cooldown,{1}s cooldown,,,{1} sn bekleme
 UI.Soul.Empty,You don't have any Souls yet. Summon one from Soul Summon.,,,Henüz hiç Soul'un yok. Soul Çağırma'dan bir tane çağır.
 UI.Soul.EmptySlot,Empty,,,Boş
 UI.Soul.Equip,Equip,,,Kuşan
 UI.Soul.EquipmentTab,Equipment,,,Ekipman
 UI.Soul.Equipped,Equipped,,,Kuşanıldı
+UI.Soul.EquippedSoul,Equipped Soul,,,Kuşanılan Soul
 UI.Soul.InSlot,in slot,,,yuvada
 UI.Soul.Info.Passive,Passive,,,Pasif
 UI.Soul.Info.PerLevel,Each level (max {1}): {2},,,Her seviye (en fazla {1}): {2}
@@ -566,7 +607,11 @@ UI.Soul.Info.Ultimate,R · Ultimate · {1} s,,,R · Ulti · {1} sn
 UI.Soul.Info.UltimateOnce,R · Ultimate · once per run,,,R · Ulti · run'da 1 kez
 UI.Soul.Level,Level {1}/{2},,,Seviye {1}/{2}
 UI.Soul.MaxTier,Max Level,,,En yüksek seviye
+UI.Soul.OncePerRun,once per run,,,run'da 1 kez
 UI.Soul.Open,Souls,,,Soul'lar
+UI.Soul.Part.Passive,PASSIVE,,,PASİF
+UI.Soul.Part.Skill,SKILL,,,YETENEK
+UI.Soul.Part.Ultimate,ULTIMATE,,,ULTİ
 UI.Soul.Shards,Shards: {1},,,Parça: {1}
 UI.Soul.Slots,Slots: {1}/{2},,,Yuva: {1}/{2}
 UI.Soul.SlotsTitle,Soul slots,,,Soul yuvaları
@@ -574,16 +619,13 @@ UI.Soul.Tier,{1} · Level {2}/{3},,,{1} · Seviye {2}/{3}
 UI.Soul.Title,Souls,,,Soul'lar
 UI.Soul.Unslot,Unslot,,,Yuvadan çıkar
 UI.Soul.Upgrade,Upgrade ({1} shards),,,Yükselt ({1} parça)
-UI.Soul.UpgradeCost,{1} {2} shards,,,{1} {2} parça
 UI.Soul.UpgradeShort,Upgrade,,,Yükselt
 UI.Spectate.Countdown,Your team has fallen! The run ends in {1}s unless you revive,,,Takımın düştü! Dirilmezsen run {1} sn sonra biter
 UI.Spectate.CountdownHeld,Your team has fallen! Timer paused while you buy ({1}s left),,,Takımın düştü! Satın alırken süre durdu ({1} sn kaldı)
-UI.Spectate.Dead,You fell! Spectating your team,,,Düştün! Takımını izliyorsun
-UI.Spectate.Next,>,,,>
 UI.Spectate.NoOne,No one left to watch,,,İzlenecek kimse kalmadı
-UI.Spectate.Prev,<,,,<
-UI.Spectate.Revive,Revive ({1} stones),,,Diril ({1} taş)
+UI.Spectate.Revive,Revive (you have {1}),,,Diril ({1} taşın var)
 UI.Spectate.ReviveBuy,Buy a revive stone,,,Diriltme taşı al
+UI.Spectate.Title,You're down!,,,Düştün!
 UI.Spectate.Watching,Watching {1},,,{1} izleniyor
 UI.Stun.Badge,STUNNED,,,SERSEMLEDİ
 UI.Stun.Self,Stunned! {1}s,,,Sersemledin! {1} sn
@@ -614,8 +656,9 @@ UI.Training.TitleEvolution,{1} · Evolution,,,{1} · Evrim
 UI.Training.Total,Total: {1},,,Toplam: {1}
 UI.Training.WeaponsTab,Weapons,,,Silahlar
 UI.Tree.Center,Skill Tree,,,Yetenek Ağacı
-UI.Tree.Cost,{1} gold,,,{1} altın
-UI.Tree.Locked,Locked,,,Kilitli
+UI.Tree.Next,Opens next,,,Açınca sırada
+UI.Tree.NextOwned,Continues from here,,,Buradan devam eder
+UI.Tree.NoGold,Not enough gold,,,Altın yetmiyor
 UI.Tree.Open,Passive Tree,,,Pasif Ağaç
 UI.Tree.Owned,Unlocked,,,Açık
 UI.Tree.Perk.BonusChestChance,+{1}% chance of an extra chest after a run,,,Run sonunda +%{1} ekstra sandık şansı
@@ -626,13 +669,13 @@ UI.Tree.Perk.DailyLoginGold,+{1} gold on daily login,,,Günlük girişte +{1} al
 UI.Tree.Perk.FriendGoldBonus,+{1}% run gold when playing with a friend,,,Arkadaşla oynayınca run altınına +%{1}
 UI.Tree.Perk.OfflineGoldPerHour,+{1} gold per hour while offline,,,Çevrimdışıyken saatte +{1} altın
 UI.Tree.Pick,Pick a node,,,Bir düğüm seç
-UI.Tree.Progress,Tier {1}/{2} · total: {3},,,Kademe {1}/{2} · toplam: {3}
 UI.Tree.Requires,Requires: {1},,,Gerekli: {1}
-UI.Tree.Slots,Weapon slots: {1} · Soul slots: {2},,,Silah yuvası: {1} · Soul yuvası: {2}
-UI.Tree.SoulSlots,+{1} Soul slot,,,+{1} Soul yuvası
+UI.Tree.SoulSlotChip,Soul slots {1},,,Soul yuvası {1}
+UI.Tree.ThisTier,This tier,,,Bu kademe
 UI.Tree.Title,Passive Tree,,,Pasif Ağaç
-UI.Tree.Unlock,Unlock ({1} gold),,,Aç ({1} altın)
-UI.Tree.WeaponSlots,+{1} weapon slot,,,+{1} silah yuvası
+UI.Tree.Total,Total,,,Toplam
+UI.Tree.UnlockShort,Unlock,,,Aç
+UI.Tree.WeaponSlotChip,Weapon slots {1},,,Silah yuvası {1}
 UI.Tutorial.Chest.Action,Open chest,,,Sandığı aç
 UI.Tutorial.Chest.Hint,You earned a chest. Time to open it!,,,Bir sandık kazandın. Hadi açalım!
 UI.Tutorial.Roll.Action,Free roll,,,Bedava çağır

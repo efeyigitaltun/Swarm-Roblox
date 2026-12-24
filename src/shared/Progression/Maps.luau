@@ -28,10 +28,4 @@ function Maps.Resolve(id: any): Types.MapConfig
 	return Maps.Get(id) or Maps.Get(Config.Maps.Default) :: Types.MapConfig
 end
 
--- Sıradaki harita (seçim düğmesi döngüsü).
-function Maps.NextOf(id: any): Types.MapConfig
-	local index = Maps.IndexOf(id) or 0
-	return MAPS[index % #MAPS + 1]
-end
-
 return Maps

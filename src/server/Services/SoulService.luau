@@ -60,8 +60,10 @@ function SoulService.Publish(_self: typeof(SoulService), player: Player)
 		Souls = data.Souls,
 		Slots = data.SoulSlots,
 		SlotCount = select(2, Tree.Slots(data.UnlockedSlots, data.TreeNodes, passSoulSlots(player))),
+		TreeSlots = Tree.Bonuses(data.TreeNodes).SoulSlots, -- ağaçtan açılanlar: kilitli yuvanın yolunu ekran bilir
 		Equipped = data.EquippedSoul,
 		Shards = data.Shards,
+		Pity = data.Pity, -- mağazadaki garanti çubukları
 	})
 end
 
