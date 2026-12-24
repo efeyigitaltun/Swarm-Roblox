@@ -13,6 +13,8 @@ local settings: Types.ProgressionSettings = {
 
 	PickTimeout = 20,
 	CardOptions = 3,
+	-- Evrim seçilince oyuncunun ekranında oynayan sahne kadar run durur (oyuncu tıklayıp atlayabilir).
+	EvolveSceneTime = 3.1,
 	-- Kart çekiliş ağırlıkları: pasif kart 1'dir. Garanti değildir.
 	-- Evrim kartı ağırlıktan bağımsızdır (hazır olunca her zaman teklif edilir).
 	NewWeaponWeight = 1.7,

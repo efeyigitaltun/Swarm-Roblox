@@ -1,34 +1,23 @@
 --!strict
--- Soul çağırma ekranının parçalarını kurar ve yerleştirir (Figma "21 · Soul ekranı v3"). Mantık GachaController'da.
--- Yardımcılar ve PC/telefon yerleşimi: Util/DesignKit.
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
+-- Envanter ekranının Soul tarafını kurar: solda karakter ve kuşanılan Soul, ortada dönen Soul'lar (atlıkarınca), çağırma
+-- düğmeleri ve Soul yuvaları, sağda oranlar ve shard'lar. Mantık GachaController'da; yardımcılar Util/DesignKit.
 
-local SETTINGS = require(ReplicatedStorage.Shared.Config.SoulScreen)
 local DesignKit = require(script.Parent.DesignKit)
 local UiBuild = require(script.Parent.UiBuild)
 
 local make = UiBuild.make
-local kit = DesignKit.new()
-local group, text = kit.group, kit.text
-local at, frame, image, icon, hit = DesignKit.at, DesignKit.frame, DesignKit.image, DesignKit.icon, DesignKit.hit
-local INK, HEAVY = DesignKit.INK, DesignKit.HEAVY
-local YELLOW, CREAM, LILAC = DesignKit.YELLOW, DesignKit.CREAM, DesignKit.LILAC
-
-local ink = SETTINGS.RarityInk
-local colors = SETTINGS.RarityColors
+local kit = DesignKit.new(1.3)
+local text = kit.text
+local frame, image, icon, hit = DesignKit.frame, DesignKit.image, DesignKit.icon, DesignKit.hit
+local LILAC = DesignKit.LILAC
+local WHITE = Color3.new(1, 1, 1)
+local INK = Color3.fromRGB(21, 13, 48)
+local NIGHT = Color3.fromRGB(18, 11, 42)
+local EDGE = DesignKit.RARITY_EDGE
 
 local SoulScreenView = {}
-SoulScreenView.YELLOW, SoulScreenView.CREAM, SoulScreenView.LILAC = YELLOW, CREAM, LILAC
 SoulScreenView.setImage = DesignKit.setImage
-
--- Dönen değer: karakterin ekrandaki yatay yeri (Util/SoulStage SetShare).
-function SoulScreenView.layout(screen: ScreenGui): number
-	local result = kit.layout(screen)
-	if result == nil then
-		return 0.18
-	end
-	return (if result.IsPhone then 131 else 349) * result.Fit / result.Area.X
-end
+SoulScreenView.layout = kit.layout
 
 -- Parçalar --------------------------------------------------------------------------------------
 export type Rate = {
@@ -39,25 +28,25 @@ export type Rate = {
 	Icons: { [string]: ImageButton },
 }
 export type Slot = {
-	Card: ImageLabel,
+	Frame: Frame,
+	Edge: UIGradient,
+	Inner: UIGradient,
+	Foot: UIGradient,
 	Icon: ImageLabel,
-	Name: TextLabel,
-	State: TextLabel,
+	Lock: ImageLabel,
+	Chains: { ImageLabel },
 	Coin: ImageLabel,
+	State: TextLabel,
 	Button: TextButton,
 	RemoveButton: TextButton,
 }
-export type Action = {
-	Frame: Frame,
-	Card: ImageLabel,
-	Icon: ImageLabel,
-	Title: TextLabel,
-	Sub: TextLabel,
-	Button: TextButton,
-}
-export type Card = { Card: ImageLabel, Icon: ImageLabel, New: TextLabel, Button: TextButton, Selected: UIStroke }
+export type Seat = { Frame: Frame, Scale: UIScale, Disc: ImageLabel, Glow: ImageLabel, Icon: ImageLabel }
+export type TrayCell = { Button: TextButton, Icon: ImageLabel, Disc: ImageLabel }
 export type View = {
+	Screen: DesignKit.Screen,
 	Root: Frame,
+	Title: TextLabel,
+	Stage: Frame, -- karakterin yeri
 	EquipmentTab: TextButton,
 	EquipmentLabel: TextLabel,
 	SoulLabel: TextLabel,
@@ -66,356 +55,437 @@ export type View = {
 	RatesTitle: TextLabel,
 	GuaranteeLabel: TextLabel,
 	Rates: { [string]: Rate },
-	Shards: { [string]: { Card: ImageLabel, Icon: ImageLabel, Label: TextLabel } },
+	Shards: { [string]: { Frame: Frame, Icon: ImageLabel, Label: TextLabel, Edge: UIStroke } },
 	SlotsTitle: TextLabel,
 	Slots: { Slot },
 	Plate: Frame,
+	PlateFill: UIGradient,
 	PlateIcon: ImageLabel,
-	PlateName: TextLabel,
 	PlateHint: TextLabel,
-	CloseLabel: TextLabel,
+	PlateName: TextLabel,
+	PlateRarity: TextLabel,
+	PlateRarityFill: UIGradient,
+	PlateTier: TextLabel,
+	PlateUpgrade: TextButton,
+	PlateUpgradeIcon: ImageLabel,
 	CloseButton: TextButton,
-	PhoneCloseButton: TextButton,
-	PortalCore: ImageLabel,
-	PortalRing: ImageLabel,
-	Idle: Frame,
-	IdleLabel: TextLabel,
-	Reel: CanvasGroup,
-	Pointer: ImageLabel,
-	ReelCount: TextLabel,
+	Rays: ImageLabel,
+	Halo: ImageLabel,
+	Seats: { Seat },
+	Center: Frame, -- ortadaki Soul'un yeri (yutma buradan başlar)
 	SkipButton: TextButton,
-	ReelCards: { { Frame: Frame, Card: ImageLabel, Icon: ImageLabel } },
-	Result: Frame,
-	ResultIcon: ImageLabel,
-	ResultName: TextLabel,
-	ResultRarity: TextLabel,
-	NewTag: ImageLabel,
-	NewLabel: TextLabel,
-	CopyTag: ImageLabel,
-	CopyLabel: TextLabel,
-	GainIcon: ImageLabel,
-	GainLabel: TextLabel,
-	Grid: Frame,
-	GridCards: { Card },
+	NameLabel: TextLabel,
+	RarityLabel: TextLabel,
+	Tag: Frame,
+	TagFill: UIGradient,
+	TagLabel: TextLabel,
+	TagIcon: ImageLabel,
+	Tray: { TrayCell },
 	Flash: ImageLabel,
-	Actions: { Action },
+	Actions: { TextButton },
 	AutoButton: TextButton,
 	NoteLabel: TextLabel,
 	FlyIcon: ImageLabel,
 }
 
-SoulScreenView.REEL_STEP = 150 -- şeritteki kartların aralığı
-SoulScreenView.REEL_WIDTH = 720
+local CENTER = Vector2.new(945, 322) -- ortadaki Soul
+local SEATS = 9
+-- Ortadan uzaklığa (0..4) göre yatay yer, boy ve görünürlük.
+local PLACE_X = { 0, 196, 292, 346, 380 }
+local PLACE_SCALE = { 1, 0.62, 0.42, 0.33, 0.26 }
+local PLACE_ALPHA = { 1, 0.8, 0.5, 0.25, 0 }
 
-local function buildTabs(root: Instance, view: any)
-	local holder = group(root, "TabsFrame", "Left", 464, 64, at(44, 84, 1), at(12, 6, 0.445))
-	local function tab(
-		name: string,
-		index: number,
-		card: string,
-		iconKey: string,
-		active: boolean
-	): (TextButton, TextLabel)
-		local item = frame(holder, name, index * 238, 0, 226, 64)
-		image(item, card, 0, 0, 226, 64)
-		image(item, iconKey, 12, 1, 56).ImageTransparency = if active then 0 else 0.25
-		local label = text(item, "TitleLabel", 143, 30, 24, {
-			Width = 140,
-			Color = if active then nil else LILAC,
-			Ink = if active then ink.Rare else INK,
-		})
-		return hit(item, "Button"), label
+local function sample(list: { number }, distance: number): number
+	local index = math.clamp(distance, 0, #list - 1)
+	local low = math.floor(index)
+	local from = list[low + 1]
+	return from + ((list[low + 2] or from) - from) * (index - low)
+end
+
+-- Bir Soul'u atlıkarıncada yerine koyar. offset: ortadan kaç Soul uzakta (kesirli); fade: yandakilerin soluklaşması 0..1.
+function SoulScreenView.place(seat: Seat, offset: number, fade: number)
+	local distance = math.abs(offset)
+	local alpha = sample(PLACE_ALPHA, distance) * (1 - fade * math.min(distance, 1))
+	seat.Frame.Visible = alpha > 0.02
+	if not seat.Frame.Visible then
+		return
 	end
-	view.EquipmentTab, view.EquipmentLabel = tab("EquipmentTab", 0, "ui_soul_tab_idle", "ui_i_equip", false)
-	local _, soulLabel = tab("SoulTab", 1, "ui_soul_tab_on_soul", "ui_i_soul", true)
-	view.SoulLabel = soulLabel
+	seat.Frame.Position = UDim2.fromOffset(CENTER.X + math.sign(offset) * sample(PLACE_X, distance), CENTER.Y)
+	seat.Scale.Scale = sample(PLACE_SCALE, distance)
+	seat.Frame.ZIndex = 9 - math.min(math.round(distance * 2), 7)
+	seat.Icon.ImageTransparency = 1 - alpha
+	seat.Disc.ImageTransparency = 1 - alpha
+	seat.Glow.ImageTransparency = 1 - alpha * 0.7
 end
 
-local function buildMoney(root: Instance, view: any)
-	local holder = group(root, "CurrencyFrame", "Right", 464, 64, at(1412, 84, 1), at(590, 6, 0.445))
-	image(holder, "ui_soul_bar_money", 0, 0, 226, 64)
-	image(holder, "ui_soul_i_ticket", 10, 2, 60)
-	view.TicketsLabel = text(holder, "TicketsLabel", 143, 32, 24, {
-		Width = 140,
-		Color = Color3.fromRGB(205, 234, 255),
-		Ink = ink.Rare,
-	})
-	image(holder, "ui_soul_bar_money", 238, 0, 226, 64)
-	image(holder, "ui_i_gold", 252, 6, 52)
-	view.GoldLabel = text(holder, "GoldLabel", 381, 32, 24, { Width = 140, Color = YELLOW, Ink = ink.Legendary })
+function SoulScreenView.fillSeat(seat: Seat, iconId: string, rarity: string)
+	if seat.Icon.Image ~= iconId then
+		seat.Icon.Image = iconId
+		seat.Disc.ImageColor3 = EDGE[rarity].Top
+		seat.Glow.ImageColor3 = EDGE[rarity].Bottom
+	end
 end
 
--- order: yukarıdan aşağıya nadirlikler; pool: nadirlik -> Soul ID'leri; pity: { Rarity, Every }.
-local function buildRates(root: Instance, view: any, order: { string }, pool: { [string]: { string } }, pity: { any })
-	local holder = group(root, "RatesFrame", "Right", 472, 800, at(1408, 150, 1), at(651.8, 36, 0.385))
-	image(holder, "ui_soul_rates_panel", 0, 0, 472, 800)
-	view.RatesTitle = text(holder, "TitleLabel", 236, 37, 23, { Color = YELLOW, Phone = 27 })
+local function round(target: GuiObject, radius: number)
+	make("UICorner", { CornerRadius = UDim.new(0, radius) }, target)
+end
+
+local function solid(parent: Instance, name: string, x: number, y: number, w: number, h: number, radius: number): Frame
+	local object = frame(parent, name, x, y, w, h)
+	object.BackgroundColor3 = WHITE
+	object.BackgroundTransparency = 0
+	round(object, radius)
+	return object
+end
+
+local function fill(parent: Instance, rotation: number?): UIGradient
+	return make("UIGradient", { Rotation = rotation or 90 }, parent)
+end
+
+-- order: yukarıdan aşağıya nadirlikler; pool: nadirlik -> Soul ID'leri.
+local function buildRates(panel: Instance, view: any, order: { string }, pool: { [string]: { string } })
+	view.RatesTitle = text(panel, "RatesTitleLabel", 1340, 178, 25, { Align = "Left", Clean = true })
 	view.Rates = {}
 	for index, rarity in order do
-		local key = string.lower(rarity)
-		local row = frame(holder, `Rate_{rarity}`, 20, 64 + (index - 1) * 114, 432, 102)
-		local framed = rarity == "Mythic" or rarity == "Legendary" -- süslü çerçeve satırdan taşar
-		if framed then
-			image(row, `ui_soul_row_{key}`, -8, -8, 448, 118)
-		else
-			image(row, `ui_soul_row_{key}`, 0, 0, 432, 102)
-		end
-		image(row, `ui_soul_gem_{key}`, 13, 6, 40)
+		local tone = EDGE[rarity]
+		local y = 206 + (index - 1) * 108
+		local bar = solid(panel, `Bar_{rarity}`, 1340, y, 60, 98, 16)
+		bar.BackgroundColor3 = tone.Top
+		local row = solid(panel, `Rate_{rarity}`, 1344, y, 486, 98, 14)
+		row.ZIndex = 2
+		local gradient = fill(row, 0)
+		gradient.Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, tone.Bottom:Lerp(NIGHT, 0.15)),
+			ColorSequenceKeypoint.new(0.45, tone.Bottom:Lerp(NIGHT, 0.55)),
+			ColorSequenceKeypoint.new(1, NIGHT),
+		})
+		image(row, `ui_soul_gem_{string.lower(rarity)}`, 12, 8, 38).BackgroundTransparency = 1
 		local rate: Rate = {
-			Name = text(row, "NameLabel", 60, 27, 22, { Align = "Left", Width = 184, Ink = ink[rarity], Phone = 27 }),
-			Percent = text(row, "PercentLabel", 416, 27, 30, {
+			Name = text(row, "NameLabel", 64, 28, 22, { Align = "Left", Width = 210, Clean = true }),
+			Percent = text(row, "PercentLabel", 468, 28, 29, {
 				Align = "Right",
 				Width = 100,
-				Ink = ink[rarity],
-				Phone = 34,
+				Color = tone.Top,
+				Clean = true,
 			}),
-			Each = text(row, "EachLabel", 324, 28, 17, { Align = "Right", Width = 84, Plain = true, Phone = 20 }),
-			Count = text(row, "CountLabel", 416, 71, 15, { Align = "Right", Width = 46, Plain = true, Phone = 18 }),
+			Each = text(row, "EachLabel", 362, 29, 15, { Align = "Right", Width = 96, Plain = true }),
+			Count = text(row, "CountLabel", 468, 74, 17, { Align = "Right", Width = 60, Plain = true }),
 			Icons = {},
 		}
 		local souls = pool[rarity] or {}
-		local gap = math.min(35.5, 355 / math.max(#souls, 1))
+		local gap = math.min(40, 392 / math.max(#souls, 1))
 		for slot, soulId in souls do
 			rate.Icons[soulId] = make("ImageButton", {
 				Name = soulId,
 				BackgroundTransparency = 1,
-				Position = UDim2.fromOffset(15 + (slot - 1) * gap, 53),
-				Size = UDim2.fromOffset(math.min(gap, 35), math.min(gap, 35)),
+				Position = UDim2.fromOffset(14 + (slot - 1) * gap, 50),
+				Size = UDim2.fromOffset(38, 42),
 				ScaleType = Enum.ScaleType.Fit,
 				ZIndex = 4,
 			}, row) :: ImageButton
 		end
 		view.Rates[rarity] = rate
 	end
-	view.GuaranteeLabel = text(holder, "GuaranteeLabel", 22, 765, 17, {
-		Align = "Left",
-		Width = 180,
-		Color = YELLOW,
-		Phone = 20,
-	})
-	for index, rule in pity do
-		local x = 224 + (index - 1) * 80
-		image(holder, `ui_soul_gem_{string.lower(rule.Rarity)}`, x, 749, 30)
-		text(holder, `Pity_{rule.Rarity}`, x + 34, 765, 18, { Align = "Left", Width = 46, Phone = 21 }).Text =
-			tostring(rule.Every)
-	end
-end
-
-local function buildShards(root: Instance, view: any, order: { string })
-	local holder = group(root, "ShardsFrame", "Right", 472, 104, at(1408, 948, 1), at(651.8, 343, 0.385))
-	image(holder, "ui_soul_shard_strip", 0, 0, 472, 104)
 	view.Shards = {}
 	for index = #order, 1, -1 do
 		local rarity = order[index]
-		local cell = frame(holder, `Shard_{rarity}`, 16 + (#order - index) * 74, 12, 70, 76)
+		local cell = kit.slate(panel, `Shard_{rarity}`, 1340 + (#order - index) * 83, 858, 75, 88, 16)
+		local edge = kit.border(cell, EDGE[rarity].Top, 3)
+		edge.Enabled = false
 		view.Shards[rarity] = {
-			Card = image(cell, "ui_soul_shard_cell", 0, 0, 70, 76),
-			Icon = image(cell, `ui_soul_shard_{string.lower(rarity)}`, 10, 1, 50),
-			Label = text(cell, "CountLabel", 35, 62, 20, { Width = 62, Color = colors[rarity], Phone = 24 }),
+			Frame = cell,
+			Icon = image(cell, `ui_soul_shard_{string.lower(rarity)}`, 16, 6, 44),
+			Label = text(cell, "CountLabel", 37.5, 68, 19, { Width = 68, Clean = true }),
+			Edge = edge,
 		}
 	end
 end
 
-local function buildSlots(root: Instance, view: any, count: number)
-	local holder = group(root, "SoulSlotsFrame", "Center", 740, 240, at(630, 710, 1), at(245, 263, 0.5))
-	image(holder, "ui_soul_slot_panel", 0, 0, 740, 240)
-	view.SlotsTitle = text(holder, "TitleLabel", 370, 31, 22, { Color = YELLOW, Phone = 26 })
+local function buildSlots(panel: Instance, view: any, count: number)
+	view.SlotsTitle = text(panel, "SlotsTitleLabel", CENTER.X, 798, 21, { Color = LILAC, Plain = true })
 	view.Slots = {}
 	for index = 1, count do
-		local cell = frame(holder, `SoulSlot_{index}`, 16 + (index - 1) * 144, 52, 132, 160)
-		local slot: Slot = {
-			Card = image(cell, "ui_soul_slot_empty", 0, 0, 132, 160),
-			Icon = icon(cell, 21, 3, 90),
-			Name = text(cell, "NameLabel", 66, 104, 17, { Width = 116, Ink = ink.Epic, Phone = 19 }),
-			State = text(cell, "StateLabel", 66, 140, 18, { Width = 116, Phone = 21 }),
-			Coin = image(cell, "ui_i_gold", 14, 123, 33),
-			Button = hit(cell, "Button"),
-			RemoveButton = make("TextButton", {
-				Name = "RemoveButton",
-				AnchorPoint = Vector2.new(0.5, 0.5),
-				Position = UDim2.fromOffset(118, 14),
-				Size = UDim2.fromOffset(34, 34),
-				BackgroundColor3 = Color3.fromRGB(214, 48, 66),
-				FontFace = HEAVY,
-				Text = "X",
-				TextColor3 = Color3.new(1, 1, 1),
-				TextSize = 18,
-				ZIndex = 6,
-			}, cell),
-		}
-		make("UICorner", { CornerRadius = UDim.new(0, 10) }, slot.RemoveButton)
-		make("UIStroke", {
-			Color = ink.Mythic,
-			Thickness = 2,
-			ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-		}, slot.RemoveButton)
-		table.insert(view.Slots, slot)
-	end
-end
-
-local function buildStage(root: Instance, view: any, gridCount: number)
-	local holder = group(root, "StageFrame", "Center", 700, 480, at(650, 104, 1), at(287, 17, 0.405))
-	view.PortalCore = image(holder, "ui_fx_portal_idle_core", 90, -20, 520)
-	view.PortalRing = image(holder, "ui_fx_portal_idle_ring", 110, 0, 480)
-
-	local idle = frame(holder, "IdleFrame", 0, 0, 700, 480)
-	image(idle, "ui_i_soul", 222, 86, 256)
-	view.Idle = idle
-	view.IdleLabel = text(idle, "TitleLabel", 350, 394, 40, { Width = 460, Ink = ink.Rare, Phone = 46 })
-
-	local reel = make("CanvasGroup", {
-		Name = "ReelFrame",
-		BackgroundTransparency = 1,
-		Position = UDim2.fromOffset(-10, 125),
-		Size = UDim2.fromOffset(SoulScreenView.REEL_WIDTH, 170),
-		Visible = false,
-	}, holder) :: CanvasGroup
-	make("UIGradient", {
-		Transparency = NumberSequence.new({
-			NumberSequenceKeypoint.new(0, 1),
-			NumberSequenceKeypoint.new(0.22, 0),
-			NumberSequenceKeypoint.new(0.78, 0),
-			NumberSequenceKeypoint.new(1, 1),
-		}),
-	}, reel)
-	view.Reel = reel
-	view.ReelCards = {}
-	-- Görünen genişlik 720 / 150 = 5 kart; bir de kenardan giren. Kartlar dönerek yeniden kullanılır.
-	for index = 1, 7 do
-		local cell = frame(reel, `Card_{index}`, 0, 10, 136, 150)
-		table.insert(view.ReelCards, {
+		local cell = frame(panel, `SoulSlot_{index}`, 621 + (index - 1) * 132, 824, 120, 120)
+		local shadow = solid(cell, "ShadowFrame", -3, 5, 126, 126, 16)
+		shadow.BackgroundColor3 = INK
+		shadow.BackgroundTransparency = 0.3
+		local edge = solid(cell, "EdgeFrame", 0, 0, 120, 120, 13)
+		kit.border(edge, INK, 3)
+		local inner = solid(cell, "InnerFrame", 4, 4, 112, 112, 9)
+		local lock = image(cell, "ui_i_padlock", 34, 16, 53, 63)
+		local chains = {}
+		for _, key in { "ui_soul_chain_a", "ui_soul_chain_b" } do
+			local chain = image(cell, key, 4, 4, 112, 84)
+			chain.BackgroundTransparency = 1
+			table.insert(chains, chain)
+		end
+		lock.ZIndex = 3
+		lock.BackgroundTransparency = 1
+		local picture = icon(cell, 18, -2, 84)
+		picture.ZIndex = 3
+		local foot = solid(cell, "FootFrame", 4, 84, 112, 32, 8)
+		foot.ZIndex = 4
+		local line = frame(foot, "LineFrame", 0, 0, 112, 32)
+		make("UIListLayout", {
+			FillDirection = Enum.FillDirection.Horizontal,
+			HorizontalAlignment = Enum.HorizontalAlignment.Center,
+			VerticalAlignment = Enum.VerticalAlignment.Center,
+			SortOrder = Enum.SortOrder.LayoutOrder,
+			Padding = UDim.new(0, 5),
+		}, line)
+		local coin = image(line, "ui_i_gold", 0, 0, 24)
+		local state = text(line, "StateLabel", 0, 0, 16, { Flow = true, Clean = true, Phone = 18 })
+		state.LayoutOrder = 2
+		local button = hit(cell, "Button")
+		local remove = make("TextButton", {
+			Name = "RemoveButton",
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromOffset(114, 6),
+			Size = UDim2.fromOffset(32, 32),
+			BackgroundColor3 = Color3.fromRGB(224, 52, 82),
+			Text = "",
+			ZIndex = 6,
+		}, cell) :: TextButton
+		kit.border(remove, INK, 3, 11)
+		image(remove, "ui_g_close", 9, 9, 14).BackgroundTransparency = 1
+		table.insert(view.Slots, {
 			Frame = cell,
-			Card = image(cell, "ui_card_common", 0, 0, 136, 150),
-			Icon = icon(cell, 10, 8, 116),
+			Edge = fill(edge),
+			Inner = fill(inner),
+			Foot = fill(foot),
+			Icon = picture,
+			Lock = lock,
+			Chains = chains,
+			Coin = coin,
+			State = state,
+			Button = button,
+			RemoveButton = remove,
 		})
 	end
-	view.Pointer = image(holder, "ui_soul_pointer", 320, 88, 60, 44)
-	view.Pointer.Visible = false
-	view.ReelCount = text(holder, "ReelCountLabel", 350, 336, 30, { Width = 200, Color = YELLOW, Phone = 36 })
-	view.SkipButton = hit(holder, "SkipButton")
-	view.SkipButton.Visible = false
-
-	local result = frame(holder, "ResultFrame", 0, 0, 700, 480)
-	result.Visible = false
-	view.Result = result
-	view.ResultIcon = icon(result, 205, 40, 290)
-	view.ResultName = text(result, "NameLabel", 350, 374, 46, { Width = 640, Phone = 52 })
-	view.ResultRarity = text(result, "RarityLabel", 350, 420, 27, { Phone = 32 })
-	view.NewTag = image(result, "ui_soul_new", 462, 66, 132, 49)
-	view.NewLabel = text(view.NewTag, "Label", 66, 22, 25, { Width = 112, Ink = ink.Uncommon })
-	view.CopyTag = image(result, "ui_soul_tag_copy", 478, 66, 150, 49)
-	view.CopyLabel = text(view.CopyTag, "Label", 75, 22, 24, { Width = 126, Ink = ink.Epic })
-	view.GainIcon = image(result, "ui_soul_shard_common", 548, 146, 84)
-	view.GainLabel = text(result, "GainLabel", 640, 190, 38, { Align = "Left", Width = 110 })
-
-	local grid = frame(holder, "GridFrame", -10, 60, 720, 340)
-	grid.Visible = false
-	view.Grid = grid
-	view.GridCards = {}
-	for index = 1, gridCount do
-		local column, line = (index - 1) % 5, (index - 1) // 5
-		local cell = frame(grid, `Card_{index}`, 4 + column * 144, line * 172, 136, 150)
-		local card: Card = {
-			Card = image(cell, "ui_card_common", 0, 0, 136, 150),
-			Icon = icon(cell, 10, 6, 116),
-			New = text(cell, "TagLabel", 68, 132, 22, { Width = 124, Phone = 26 }),
-			Button = hit(cell, "Button"),
-			Selected = make("UIStroke", { Color = Color3.new(1, 1, 1), Thickness = 3, Enabled = false }, cell),
-		}
-		make("UICorner", { CornerRadius = UDim.new(0, 14) }, cell)
-		table.insert(view.GridCards, card)
-	end
-
-	view.Flash = image(holder, "ui_fx_flash", -250, -360, 1200)
-	view.Flash.ImageTransparency = 1
-	view.Flash.ZIndex = 8
+	view.GuaranteeLabel = text(panel, "GuaranteeLabel", CENTER.X, 726, 18, { Width = 640, Color = LILAC, Plain = true })
 end
 
-local function buildActions(root: Instance, view: any)
-	local holder = group(root, "RollButtonsFrame", "Center", 732, 84, at(634, 610, 1), at(247, 214, 0.497))
+local GREEN_FOOT = ColorSequence.new(Color3.fromRGB(95, 220, 134), Color3.fromRGB(36, 168, 90))
+local GOLD_FOOT = ColorSequence.new(Color3.fromRGB(255, 207, 85), Color3.fromRGB(239, 148, 23))
+
+-- Yuvanın görünüşü. kind: "Soul" (icon ve rarity dolu), "Empty", "Gold" (altınla açılır), "Robux" (mağazadan açılır).
+function SoulScreenView.setSlot(slot: Slot, kind: string, state: string, iconId: string?, rarity: string?)
+	local tone = if rarity then EDGE[rarity] else nil
+	slot.Icon.Visible = kind ~= "Gold" and kind ~= "Robux"
+	slot.Lock.Visible = kind == "Gold" or kind == "Robux"
+	slot.RemoveButton.Visible = kind == "Soul"
+	slot.Coin.Visible = slot.Lock.Visible
+	for _, chain in slot.Chains do
+		chain.Visible = kind == "Robux"
+	end
+	slot.State.Text = state
+	slot.State.TextColor3 = WHITE
+	if kind == "Soul" and tone then
+		slot.Icon.Image = iconId or ""
+		slot.Icon.ImageColor3, slot.Icon.ImageTransparency = WHITE, 0
+		slot.Edge.Color = ColorSequence.new(tone.Top, tone.Bottom)
+		slot.Inner.Color = ColorSequence.new(tone.Top:Lerp(WHITE, 0.12), tone.Bottom)
+		slot.Foot.Color = GREEN_FOOT
+	elseif kind == "Empty" then
+		DesignKit.setImage(slot.Icon, "ui_g_flame")
+		slot.Icon.BackgroundTransparency = 1
+		slot.Icon.ImageColor3, slot.Icon.ImageTransparency = Color3.fromRGB(122, 104, 196), 0.3
+		slot.Edge.Color = ColorSequence.new(Color3.fromRGB(104, 88, 176), Color3.fromRGB(66, 52, 126))
+		slot.Inner.Color = ColorSequence.new(Color3.fromRGB(55, 42, 110), Color3.fromRGB(23, 16, 48))
+		slot.Foot.Color = ColorSequence.new(Color3.fromRGB(59, 45, 120))
+		slot.State.TextColor3 = LILAC
+	elseif kind == "Gold" then
+		DesignKit.setImage(slot.Lock, "ui_i_padlock_gold")
+		DesignKit.setImage(slot.Coin, "ui_i_gold")
+		slot.Edge.Color = ColorSequence.new(Color3.fromRGB(255, 212, 94), Color3.fromRGB(226, 130, 12))
+		slot.Inner.Color = ColorSequence.new(Color3.fromRGB(140, 90, 26), Color3.fromRGB(51, 32, 15))
+		slot.Foot.Color = GOLD_FOOT
+		slot.State.TextColor3 = Color3.fromRGB(58, 31, 0)
+	else
+		DesignKit.setImage(slot.Lock, "ui_i_padlock")
+		DesignKit.setImage(slot.Coin, "ui_soul_i_robux")
+		slot.Edge.Color = ColorSequence.new(Color3.fromRGB(185, 196, 222), Color3.fromRGB(93, 104, 131))
+		slot.Inner.Color = ColorSequence.new(Color3.fromRGB(78, 88, 122), Color3.fromRGB(31, 34, 56))
+		slot.Foot.Color = GREEN_FOOT
+	end
+	slot.Lock.BackgroundTransparency = 1
+end
+
+local function buildSummon(panel: Instance, view: any, trayCount: number)
+	view.Halo = image(panel, "ui_fx_glow", CENTER.X - 380, CENTER.Y - 290, 760, 580)
+	view.Rays = image(panel, "ui_fx_burst_soft", CENTER.X - 450, CENTER.Y - 450, 900)
+	view.Rays.ImageTransparency = 0.8
+	view.Seats = {}
+	for index = 1, SEATS do
+		local cell = frame(panel, `Seat_{index}`, CENTER.X, CENTER.Y, 300, 300)
+		cell.AnchorPoint = Vector2.new(0.5, 0.5)
+		local seat: Seat = {
+			Frame = cell,
+			Scale = make("UIScale", {}, cell),
+			Glow = image(cell, "ui_fx_glow", 0, 10, 300),
+			Disc = image(cell, "ui_fx_disc", 52, 244, 196, 50),
+			Icon = icon(cell, 19, 2, 262),
+		}
+		seat.Icon.ZIndex = 2
+		table.insert(view.Seats, seat)
+	end
+	view.Center = frame(panel, "CenterFrame", CENTER.X - 131, CENTER.Y - 148, 262, 262)
+	view.NameLabel = text(panel, "NameLabel", CENTER.X, 524, 42, { Width = 700, Clean = true })
+	view.RarityLabel = text(panel, "RarityLabel", CENTER.X, 562, 21, { Clean = true })
+	view.NameLabel.ZIndex, view.RarityLabel.ZIndex = 10, 10
+
+	local tag = solid(panel, "TagFrame", 1032, 176, 0, 46, 16)
+	tag.AutomaticSize = Enum.AutomaticSize.X
+	tag.Rotation = 7
+	tag.ZIndex = 10
+	make("UIPadding", { PaddingLeft = UDim.new(0, 18), PaddingRight = UDim.new(0, 18) }, tag)
+	make("UIListLayout", {
+		FillDirection = Enum.FillDirection.Horizontal,
+		VerticalAlignment = Enum.VerticalAlignment.Center,
+		SortOrder = Enum.SortOrder.LayoutOrder,
+		Padding = UDim.new(0, 6),
+	}, tag)
+	view.Tag, view.TagFill = tag, fill(tag)
+	view.TagLabel = text(tag, "TagLabel", 0, 0, 22, { Flow = true, Clean = true })
+	view.TagIcon = image(tag, "ui_soul_shard_common", 0, 0, 32)
+	view.TagIcon.LayoutOrder = 2
+
+	view.Tray = {}
+	for index = 1, trayCount do
+		local button = make("TextButton", {
+			Name = `Tray_{index}`,
+			BackgroundTransparency = 1,
+			Position = UDim2.fromOffset(CENTER.X - trayCount * 37 + (index - 1) * 74, 508),
+			Size = UDim2.fromOffset(66, 72),
+			Text = "",
+			Visible = false,
+			ZIndex = 10,
+		}, panel) :: TextButton
+		table.insert(view.Tray, {
+			Button = button,
+			Disc = image(button, "ui_fx_disc", 2, 54, 62, 16),
+			Icon = icon(button, 3, 0, 60),
+		})
+	end
+
+	view.SkipButton = make("TextButton", {
+		Name = "SkipButton",
+		BackgroundTransparency = 1,
+		Position = UDim2.fromOffset(560, 150),
+		Size = UDim2.fromOffset(760, 440),
+		Text = "",
+		Visible = false,
+		ZIndex = 12,
+	}, panel) :: TextButton
+	view.Flash = image(panel, "ui_fx_flash", CENTER.X - 380, CENTER.Y - 380, 760)
+	view.Flash.ImageTransparency = 1
+	view.Flash.ZIndex = 11
+end
+
+local function buildActions(panel: Instance, view: any)
 	view.Actions = {}
 	for index, name in { "Roll1Button", "Roll10Button", "EquipButton", "AgainButton" } do
-		local item = frame(holder, name, ((index - 1) % 2) * 374, 0, 358, 84)
-		local card = if index == 2
-			then "ui_soul_roll_purple_wide"
-			elseif index == 3 then "ui_soul_roll_green"
-			else "ui_soul_roll_blue_wide"
-		local dark = if index == 2 then ink.Epic elseif index == 3 then ink.Uncommon else ink.Rare
-		table.insert(view.Actions, {
-			Frame = item,
-			Card = image(item, card, 0, 0, 358, 84),
-			Icon = image(item, if index == 3 then "ui_i_equip" else "ui_soul_i_ticket", 16, 6, 68),
-			Title = text(item, "TitleLabel", 212, 29, 25, { Width = 240, Ink = dark, Phone = 28 }),
-			Sub = text(item, "CostLabel", 212, 58, 18, { Width = 240, Ink = dark, Color = CREAM, Phone = 22 }),
-			Button = hit(item, "Button"),
-		})
+		local left = index % 2 == 1
+		local button =
+			kit.soft(panel, name, if left then "Blue" else "Purple", if left then 640 else 952, 612, 302, 84, 27, {
+				Icon = if index == 3 then "ui_inv_i_weapon" else "ui_soul_i_ticket",
+				IconSize = if index == 3 then 34 else 50,
+			})
+		table.insert(view.Actions, button)
 	end
-	view.NoteLabel = text(holder, "NoteLabel", 366, 42, 24, { Width = 700, Phone = 28 })
+	view.NoteLabel = text(panel, "NoteLabel", CENTER.X, 652, 22, { Width = 640, Plain = true })
 	view.NoteLabel.Visible = false
-
-	local auto = group(root, "AutoRollFrame", "Center", 230, 44, at(885, 562, 1), at(371.8, 190, 0.497))
-	view.AutoButton = make("TextButton", {
-		Name = "AutoRollButton",
-		Size = UDim2.fromScale(1, 1),
-		BackgroundColor3 = Color3.fromRGB(46, 30, 104),
-		FontFace = HEAVY,
-		TextColor3 = LILAC,
-		TextSize = 18,
-		Text = "",
-	}, auto)
-	make("UICorner", { CornerRadius = UDim.new(0, 12) }, view.AutoButton)
-	make("UIStroke", { Color = LILAC, Thickness = 2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, view.AutoButton)
+	view.AutoButton = kit.soft(panel, "AutoRollButton", "Grey", 1060, 748, 209, 44, 17)
 end
 
-local function buildPlateAndClose(root: Instance, view: any)
-	local plate = group(root, "EquippedSoulPlate", "Left", 340, 78, at(180, 952, 1), at(48, 344, 0.5))
-	image(plate, "ui_soul_plate_name", 0, 0, 340, 78)
+local function buildCharacter(panel: Instance, view: any)
+	view.Stage = frame(panel, "StageFrame", 85, 190, 450, 580)
+	local plate = frame(panel, "EquippedSoulPlate", 84, 824, 452, 120)
+	local shadow = solid(plate, "ShadowFrame", -3, 5, 458, 126, 16)
+	shadow.BackgroundColor3 = INK
+	shadow.BackgroundTransparency = 0.3
+	local body = solid(plate, "BodyFrame", 0, 0, 452, 120, 13)
+	view.PlateFill = fill(body, 15)
+	kit.border(frame(plate, "EdgeFrame", 4, 4, 444, 112), WHITE, 4, 10).Transparency = 0.84
 	view.Plate = plate
-	view.PlateIcon = icon(plate, 22, 3, 68)
-	view.PlateName = text(plate, "NameLabel", 206, 31, 25, { Width = 210, Ink = ink.Epic, Phone = 28 })
-	view.PlateHint = text(plate, "HintLabel", 206, 56, 14.5, { Width = 210, Color = YELLOW, Plain = true, Phone = 18 })
+	view.PlateIcon = icon(plate, 0, -44, 158)
+	view.PlateIcon.ZIndex = 3
+	view.PlateHint = text(plate, "HintLabel", 160, 24, 14, { Align = "Left", Width = 280, Plain = true })
+	view.PlateName = text(plate, "NameLabel", 160, 51, 29, { Align = "Left", Width = 280, Clean = true })
+	local chips = frame(plate, "ChipsFrame", 160, 74, 290, 32)
+	make("UIListLayout", {
+		FillDirection = Enum.FillDirection.Horizontal,
+		VerticalAlignment = Enum.VerticalAlignment.Center,
+		SortOrder = Enum.SortOrder.LayoutOrder,
+		Padding = UDim.new(0, 8),
+	}, chips)
+	local function chip(name: string, order: number, className: string): (GuiObject, TextLabel)
+		local object = make(className, {
+			Name = name,
+			AutomaticSize = Enum.AutomaticSize.X,
+			BackgroundColor3 = Color3.new(),
+			BackgroundTransparency = 0.62,
+			LayoutOrder = order,
+			Size = UDim2.fromOffset(0, 30),
+		}, chips) :: GuiObject
+		round(object, 12)
+		make("UIPadding", { PaddingLeft = UDim.new(0, 12), PaddingRight = UDim.new(0, 12) }, object)
+		make("UIListLayout", {
+			FillDirection = Enum.FillDirection.Horizontal,
+			VerticalAlignment = Enum.VerticalAlignment.Center,
+			SortOrder = Enum.SortOrder.LayoutOrder,
+			Padding = UDim.new(0, 4),
+		}, object)
+		return object, text(object, "ChipLabel", 0, 0, 15, { Flow = true, Clean = true, Phone = 18 })
+	end
+	local rarityChip, rarityLabel = chip("RarityFrame", 1, "Frame")
+	rarityChip.BackgroundColor3, rarityChip.BackgroundTransparency = WHITE, 0
+	rarityLabel.TextColor3 = INK
+	view.PlateRarity, view.PlateRarityFill = rarityLabel, fill(rarityChip)
+	local _, tierLabel = chip("TierFrame", 2, "Frame")
+	view.PlateTier = tierLabel
+	local upgrade, upgradeLabel = chip("UpgradeButton", 3, "TextButton")
+	local button = upgrade :: TextButton
+	button.Text = ""
+	button.BackgroundColor3, button.BackgroundTransparency = Color3.fromRGB(43, 178, 96), 0
+	view.PlateUpgrade = button
+	kit.mirror(button, upgradeLabel)
+	view.PlateUpgradeIcon = image(button, "ui_soul_shard_common", 0, 0, 24)
+	view.PlateUpgradeIcon.LayoutOrder = 2
+end
 
-	local close = group(root, "CloseFrame", "Center", 230, 60, at(885, 994, 1), nil)
-	view.CloseButton = hit(close, "CloseButton")
-	image(close, "ui_btn_exit", 0, 0, 230, 60)
-	view.CloseLabel = text(close, "TitleLabel", 115, 28, 25, { Width = 190, Ink = ink.Mythic })
-
-	-- Telefonda sağ üstte küçük çarpı.
-	local small = group(root, "PhoneCloseFrame", "Right", 32, 32, nil, at(802, 4, 1))
-	view.PhoneCloseButton = make("TextButton", {
-		Name = "PhoneCloseButton",
-		Size = UDim2.fromScale(1, 1),
-		BackgroundColor3 = Color3.fromRGB(226, 52, 70),
-		FontFace = HEAVY,
-		TextColor3 = Color3.new(1, 1, 1),
-		TextSize = 18,
-		Text = "X",
-	}, small)
-	make("UICorner", { CornerRadius = UDim.new(0, 8) }, view.PhoneCloseButton)
-	make("UIStroke", {
-		Color = ink.Mythic,
-		Thickness = 2,
-		ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-	}, view.PhoneCloseButton)
+function SoulScreenView.setPlate(view: View, iconId: string, rarity: string)
+	local tone = EDGE[rarity]
+	view.PlateIcon.Image = iconId
+	view.PlateFill.Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, tone.Top),
+		ColorSequenceKeypoint.new(0.42, tone.Bottom),
+		ColorSequenceKeypoint.new(1, Color3.fromRGB(27, 17, 64)),
+	})
+	view.PlateRarityFill.Color = ColorSequence.new(tone.Top)
+	DesignKit.setImage(view.PlateUpgradeIcon, `ui_soul_shard_{string.lower(rarity)}`)
 end
 
 function SoulScreenView.build(
-	root: Frame,
+	screen: ScreenGui,
 	order: { string },
 	pool: { [string]: { string } },
-	pity: { any },
 	slotCount: number,
-	gridCount: number
+	trayCount: number
 ): View
-	local view: any = { Root = root }
-	buildStage(root, view, gridCount)
-	buildTabs(root, view)
-	buildMoney(root, view)
-	buildRates(root, view, order, pool, pity)
-	buildShards(root, view, order)
-	buildSlots(root, view, slotCount)
-	buildActions(root, view)
-	buildPlateAndClose(root, view)
+	local window = kit.screen(screen, "GachaFrame")
+	local panel = window.Panel
+	local view: any = { Screen = window, Root = window.Root, Title = window.Title, CloseButton = window.Close }
+	view.EquipmentTab, view.EquipmentLabel = kit.tab(window, "EquipmentTab", false)
+	local _, soulLabel = kit.tab(window, "SoulTab", true)
+	view.SoulLabel = soulLabel
+	view.GoldLabel = kit.coin(window, "Gold", "ui_i_gold")
+	view.TicketsLabel = kit.coin(window, "Tickets", "ui_soul_i_ticket")
+	buildSummon(panel, view, trayCount)
+	buildCharacter(panel, view)
+	buildRates(panel, view, order, pool)
+	buildActions(panel, view)
+	buildSlots(panel, view, slotCount)
 	view.FlyIcon = make("ImageLabel", {
 		Name = "FlyIcon",
 		AnchorPoint = Vector2.new(0.5, 0.5),
@@ -423,7 +493,7 @@ function SoulScreenView.build(
 		ScaleType = Enum.ScaleType.Fit,
 		Visible = false,
 		ZIndex = 20,
-	}, root)
+	}, window.Root)
 	return view :: View
 end
 

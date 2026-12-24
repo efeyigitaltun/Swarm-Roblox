@@ -1,21 +1,19 @@
 --!strict
--- Envanter ekranı (lobide, tam ekran). Solda yuva filtreleri ve item kartları, ortada oyuncunun karakteri
+-- Envanter penceresi (lobide). Solda yuva filtreleri ve item kartları, ortada oyuncunun karakteri
 -- (Util/SoulStage), etrafında 6 yuva, önünde silah yuvası ve altında toplam bonus, sağda seçili item'ın ayrıntısı
--- (kuşan/çıkar, yükselt, sat). Silahlar da burada kuşanılır (run'a girilen silah; çıkarılamaz, başkasıyla değişir):
+-- (kuşan/çıkar, yükselt, sat). Yuvadaki göz: item kuşanılı kalır, karakterde görünmez. Silahlar da burada kuşanılır (run'a girilen silah; çıkarılamaz, başkasıyla değişir):
 -- listesi OnboardingController'dan SetWeapons ile gelir, istek WeaponRequest. Parçalar ve yerleşim: Util/EquipmentView (Figma tasarımı, koddan kurulur).
--- Sandıklar ayrı küçük pencerededir (ChestFrame): lobide Sandık Açma bölgesine girince ya da rehberden açılır.
+-- Sandıklar ayrı ekrandadır: ChestController.
 -- Durum sunucudan EquipmentState ile gelir; istemci sadece istek gönderir. Statlar ve fiyatlar sunucuyla aynı saf
 -- modülden (Progression/Equipment) hesaplanır.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local CardImages = require(ReplicatedStorage.Shared.Config.CardImages)
-local Chests = require(ReplicatedStorage.Shared.Progression.Chests)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Equipment = require(ReplicatedStorage.Shared.Progression.Equipment)
 local Gacha = require(ReplicatedStorage.Shared.Progression.Gacha)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
-local SETTINGS = require(ReplicatedStorage.Shared.Config.SoulScreen)
 local StatText = require(ReplicatedStorage.Shared.Stats.StatText)
 local Text = require(ReplicatedStorage.Shared.Localization.Text)
 local Types = require(ReplicatedStorage.Shared.Types)
@@ -29,18 +27,12 @@ local SoulStage = require(script.Parent.Parent.Util.SoulStage)
 local UiBuild = require(script.Parent.Parent.Util.UiBuild)
 
 local MAX_ROWS = 100 -- listede en fazla bu kadar item gösterilir (kuşanılanlar ve en iyiler önce)
--- Otomatik satış seçenekleri, sırayla dönülür: kapalı, sonra "<nadirlik> altı".
-local AUTO_SELL_CYCLE: { string } = { "None", "Rare", "Epic", "Legendary" }
 local WEAPON = EquipmentView.WEAPON -- silah yuvasının ve süzgecinin adı
-local STAGE_SHARE, STAGE_HEIGHT = 0.521, 0.395 -- karakterin ekrandaki yeri (yuvaların ortası, bonus panelinin üstü)
-local CELL_ON, CELL_OFF = Color3.fromRGB(255, 203, 61), Color3.fromRGB(52, 40, 110)
-local DIM = 0.55 -- basılamayan düğme, boş yuvanın ikonu
 
 type State = {
 	Items: { Types.Item },
 	Equipped: { [string]: number },
-	Chests: { [string]: number },
-	AutoSell: string?,
+	Hidden: { [string]: boolean },
 }
 
 local EquipmentController = {}
@@ -51,7 +43,7 @@ local menuGui: ScreenGui
 local view: EquipmentView.View
 local entries: { EquipmentView.Card } = {}
 local loaded = false -- ilk durum geldi mi (o ana kadar ses yok)
-local state: State = { Items = {}, Equipped = {}, Chests = {}, AutoSell = nil }
+local state: State = { Items = {}, Equipped = {}, Hidden = {} }
 local weapons: { string } = {} -- sahip olunan silahlar (evrimler hariç)
 local equippedWeapon = ""
 local choosingWeapon = false -- rehberin silah adımı: kuşanılı silah da onaylanabilir
@@ -83,26 +75,17 @@ local function statRows(bonuses: Types.StatBonuses): { { Stat: string, Name: str
 	return rows
 end
 
-local function cardKey(rarity: string): string
-	-- Sıradan ekipmanda Uncommon yok (Config/Equipment); yine de gelirse Soul ekranının kartı kullanılır.
-	return if rarity == "Uncommon" then "ui_soul_card_uncommon" else "ui_card_" .. string.lower(rarity)
-end
-
 -- Kartı (liste ya da yuva) bir item'la doldurur; item nil ise boş yuva.
 local function fillCard(card: EquipmentView.Card, item: Types.Item?, slot: string?)
 	local config = item and Config.Items[item.Id]
-	DesignKit.setImage(card.Image, if item then cardKey(item.Rarity) else "ui_inv_card_empty")
-	if item then
-		EquipmentView.setIcon(card, config and config.IconAssetId)
-		card.Name.Text = itemName(item)
-		card.Level.Text = Text.Format("UI.Equipment.Level", item.Level)
-	else
-		EquipmentView.setIcon(card, SETTINGS.Images["ui_inv_i_" .. string.lower(slot or "")], true)
-		card.Name.Text = if slot then Text.Get("Slot." .. slot) else ""
-		card.Level.Text = ""
-	end
-	card.Icon.ImageTransparency = if item then 0 else DIM
-	card.Name.TextColor3 = if item then Color3.new(1, 1, 1) else DesignKit.LILAC
+	local glyph = if config then config.Slot else slot
+	EquipmentView.setCard(
+		card,
+		if item then item.Rarity else nil,
+		if config then config.IconAssetId else nil,
+		if item then Text.Format("UI.Equipment.LevelShort", item.Level) else "",
+		if glyph then "ui_inv_i_" .. string.lower(glyph) else nil
+	)
 	card.Button:SetAttribute("Weapon", nil)
 	card.Button:SetAttribute("Seed", if item then item.Seed else nil)
 	card.Button:SetAttribute("Rarity", if item then item.Rarity else nil)
@@ -119,12 +102,7 @@ local function fillWeapon(card: EquipmentView.Card, id: string)
 		fillCard(card, nil, WEAPON)
 		return
 	end
-	DesignKit.setImage(card.Image, cardKey(config.Rarity))
-	EquipmentView.setIcon(card, CardImages.WeaponIcons[id])
-	card.Icon.ImageTransparency = 0
-	card.Name.Text = weaponName(id)
-	card.Name.TextColor3 = Color3.new(1, 1, 1)
-	card.Level.Text = Text.Get("Rarity." .. config.Rarity)
+	EquipmentView.setCard(card, config.Rarity, CardImages.WeaponIcons[id], "", "ui_inv_i_weapon")
 	card.Button:SetAttribute("Weapon", id)
 	card.Button:SetAttribute("Seed", nil)
 	card.Button:SetAttribute("Rarity", config.Rarity)
@@ -193,13 +171,13 @@ local function sortedItems(equipped: { [number]: boolean }): { Types.Item }
 	return items
 end
 
-local function setDim(button: TextButton, dim: boolean)
-	button:SetAttribute("Blocked", dim)
-	for _, object in button:GetDescendants() do
-		if object:IsA("ImageLabel") then
-			object.ImageTransparency = if dim then DIM else 0
-		end
-	end
+local function showHero(rarity: string, icon: string?, name: string, line: string)
+	local tone = DesignKit.RARITY_EDGE[rarity]
+	view.Halo.ImageColor3 = tone.Bottom
+	view.HeroIcon.Image = icon or ""
+	view.Name.Text = name
+	view.Level.Text = line
+	view.Level.TextColor3 = tone.Top
 end
 
 -- Silah ayrıntısı: açıklama ve kuşan düğmesi; seviye, stat, yükseltme ve satış yok.
@@ -210,29 +188,35 @@ local function renderWeaponDetail(id: string)
 	if config == nil then
 		return
 	end
-	-- Uncommon'ın hero görseli yok; başlangıç silahları Common.
-	local hero = "ui_inv_hero_" .. string.lower(config.Rarity)
-	DesignKit.setImage(view.Hero, if SETTINGS.Images[hero] then hero else "ui_inv_hero_common")
-	view.HeroIcon.Image = CardImages.WeaponIcons[id] or SETTINGS.Images.ui_i_bag
-	view.Name.Text = weaponName(id)
-	view.Name.TextColor3 = SETTINGS.RarityColors[config.Rarity]
-	view.Level.Text =
+	showHero(
+		config.Rarity,
+		CardImages.WeaponIcons[id],
+		weaponName(id),
 		Text.Format("UI.Equipment.WeaponDetail", Text.Get("Rarity." .. config.Rarity), Text.Get("Slot.Weapon"))
+	)
 	view.Description.Text = Text.Get(config.DescriptionKey)
-	view.NextLevel.Text = ""
 	for _, row in view.StatRows do
 		row.Frame.Visible = false
 	end
 	local fixed = id == equippedWeapon and not choosingWeapon
-	view.Equip.Text = Text.Get(if fixed then "UI.Equipment.Equipped" else "UI.Equipment.Equip")
-	setDim(view.Equip, fixed)
+	view.EquipWide.Text = Text.Get(if fixed then "UI.Equipment.Equipped" else "UI.Equipment.Equip")
+	DesignKit.setEnabled(view.EquipWide, not fixed)
+end
+
+local function setPrice(button: TextButton, price: number?)
+	local holder = button:FindFirstChild("PriceFrame") :: Frame
+	holder.Visible = price ~= nil
+	local label = holder:FindFirstChild("PriceLabel") :: TextLabel
+	label.Text = if price then DesignKit.number(price) else ""
 end
 
 local function renderDetail(item: Types.Item?, isEquipped: boolean)
-	view.LevelBar.Visible = selectedWeapon == nil
-	view.Description.Visible = selectedWeapon ~= nil
-	view.Upgrade.Visible = selectedWeapon == nil
-	view.Sell.Visible = selectedWeapon == nil and not isEquipped
+	local isWeapon = selectedWeapon ~= nil
+	view.Description.Visible = isWeapon
+	view.Upgrade.Visible = not isWeapon
+	view.Equip.Visible = not isWeapon
+	view.Sell.Visible = not isWeapon
+	view.EquipWide.Visible = isWeapon
 	if selectedWeapon then
 		renderWeaponDetail(selectedWeapon)
 		return
@@ -244,21 +228,16 @@ local function renderDetail(item: Types.Item?, isEquipped: boolean)
 	end
 	local config = Config.Items[item.Id]
 	local maxLevel = Config.Equipment.MaxLevel
-	DesignKit.setImage(view.Hero, "ui_inv_hero_" .. string.lower(item.Rarity))
-	-- Eşya görseli yoksa büyük alanda envanter çantası durur.
-	local hasIcon = config ~= nil and config.IconAssetId ~= "rbxassetid://0"
-	view.HeroIcon.Image = if hasIcon then config.IconAssetId else SETTINGS.Images.ui_i_bag
-	view.Name.Text = itemName(item)
-	view.Name.TextColor3 = SETTINGS.RarityColors[item.Rarity]
 	local slotName = if config then Text.Get("Slot." .. config.Slot) else ""
-	view.Level.Text = Text.Format("UI.Equipment.DetailLevel", item.Level, Text.Get("Rarity." .. item.Rarity), slotName)
-	for index, cell in view.LevelCells do
-		cell.BackgroundColor3 = if index <= item.Level then CELL_ON else CELL_OFF
-	end
+	showHero(
+		item.Rarity,
+		if config then config.IconAssetId else nil,
+		itemName(item),
+		Text.Format("UI.Equipment.DetailLevel", item.Level, Text.Get("Rarity." .. item.Rarity), slotName)
+	)
 
 	-- Şimdiki ve bir sonraki seviyenin değerleri yan yana.
 	local canGrow = item.Level < maxLevel
-	view.NextLevel.Text = if canGrow then Text.Format("UI.Equipment.NextLevel", item.Level + 1) else ""
 	local now = statRows(Equipment.Stats(item))
 	local grown = table.clone(item)
 	grown.Level = math.min(item.Level + 1, maxLevel)
@@ -268,60 +247,28 @@ local function renderDetail(item: Types.Item?, isEquipped: boolean)
 		row.Frame.Visible = stat ~= nil
 		if stat then
 			row.Name.Text = stat.Name
-			row.Now.Text = stat.Value
 			row.Arrow.Text = if canGrow then "›" else ""
 			row.Next.Text = if canGrow and later[index] then later[index].Value else ""
+			row.Now.Position = UDim2.fromOffset(if canGrow then 366 else 472, 27)
+			row.Now.Text = stat.Value
 		end
 	end
 
-	setDim(view.Equip, false)
 	view.Equip.Text = Text.Get(if isEquipped then "UI.Equipment.Unequip" else "UI.Equipment.Equip")
 	local cost = Equipment.UpgradeCost(item)
-	view.Upgrade.Text = if cost
-		then Text.Format("UI.Equipment.Upgrade", DesignKit.number(cost))
-		else Text.Get("UI.Equipment.MaxLevel")
-	setDim(view.Upgrade, cost == nil)
-	view.Sell.Text = Text.Format("UI.Equipment.Sell", DesignKit.number(Equipment.SellValue(item)))
+	view.Upgrade.Text = Text.Get(if cost then "UI.Soul.UpgradeShort" else "UI.Equipment.MaxLevel")
+	setPrice(view.Upgrade, cost)
+	DesignKit.setEnabled(view.Upgrade, cost ~= nil)
+	view.Sell.Text = Text.Get("UI.Equipment.SellShort")
+	setPrice(view.Sell, Equipment.SellValue(item))
+	DesignKit.setEnabled(view.Sell, not isEquipped) -- kuşanılan item satılamaz
 end
 
 local function renderMoney()
 	view.GoldLabel.Text = DesignKit.number(tonumber(localPlayer:GetAttribute("Gold")) or 0)
-	view.TicketsLabel.Text = DesignKit.number(tonumber(localPlayer:GetAttribute("RollTickets")) or 0)
-end
-
-local function renderChest()
-	local parts = {}
-	for _, id in Chests.Order() do
-		local count = state.Chests[id]
-		if count and count > 0 then
-			table.insert(parts, `{count} {Text.Get("Rarity." .. Config.Chests.Types[id].Rarity)}`)
-		end
-	end
-	view.ChestCount.Text = if #parts > 0
-		then Text.Format("UI.Equipment.Chests", table.concat(parts, ", "))
-		else Text.Get("UI.Equipment.NoChests")
-	setDim(view.OpenOne, #parts == 0)
-	setDim(view.OpenAll, #parts == 0)
-	view.AutoSell.Text = if state.AutoSell
-		then Text.Format("UI.Equipment.AutoSell", Text.Get("Rarity." .. state.AutoSell))
-		else Text.Get("UI.Equipment.AutoSellOff")
-end
-
-local function renderBonus(equippedItems: { Types.Item })
-	local rows = if #equippedItems > 0 then statRows(Equipment.Total(equippedItems)) else {}
-	view.BonusEmpty.Visible = #rows == 0
-	for index, cell in view.BonusCells do
-		local row = rows[index]
-		cell.Frame.Visible = row ~= nil
-		if row then
-			cell.Name.Text = row.Name
-			cell.Value.Text = row.Value
-		end
-	end
 end
 
 function render()
-	renderChest()
 	renderMoney()
 
 	local bySeed: { [number]: Types.Item } = {}
@@ -355,7 +302,7 @@ function render()
 	for slot, card in view.Slots do
 		if slot == WEAPON then
 			fillWeapon(card, equippedWeapon)
-			card.Selected.Enabled = selectedWeapon ~= nil and selectedWeapon == equippedWeapon
+			card.Selected.Visible = selectedWeapon ~= nil and selectedWeapon == equippedWeapon
 			continue
 		end
 		local seed = state.Equipped[slot]
@@ -364,17 +311,17 @@ function render()
 			table.insert(equippedItems, item)
 		end
 		fillCard(card, item, slot)
-		card.Selected.Enabled = item ~= nil and item.Seed == selectedSeed
+		card.Selected.Visible = item ~= nil and item.Seed == selectedSeed
 	end
-	renderBonus(equippedItems)
+	EquipmentView.setBonus(view, if #equippedItems > 0 then statRows(Equipment.Total(equippedItems)) else {})
+	for slot, eye in view.Eyes do
+		eye.Button.Visible = state.Equipped[slot] ~= nil
+		DesignKit.setImage(eye.Image, if state.Hidden[slot] then "ui_g_eye_off" else "ui_g_eye")
+		eye.Image.BackgroundTransparency = 1
+	end
 
 	for id, filter in view.Filters do
-		local on = id == (filterSlot or "All")
-		DesignKit.setImage(filter.Image, if on then "ui_inv_filter_on" else "ui_inv_filter_off")
-		local label = filter.Image.Parent and filter.Image.Parent:FindFirstChild("TitleLabel")
-		if label and label:IsA("TextLabel") then
-			label.TextColor3 = if on then Color3.new(1, 1, 1) else DesignKit.LILAC
-		end
+		EquipmentView.setFilter(filter, id == (filterSlot or "All"))
 	end
 
 	-- Kartlar.
@@ -391,12 +338,12 @@ function render()
 		if weapon then
 			fillWeapon(entry, weapon)
 			entry.Check.Visible = weapon == equippedWeapon
-			entry.Selected.Enabled = weapon == selectedWeapon
+			entry.Selected.Visible = weapon == selectedWeapon
 		else
 			local item = items[i - #shownWeapons]
 			fillCard(entry, item, nil)
 			entry.Check.Visible = equipped[item.Seed] == true
-			entry.Selected.Enabled = item.Seed == selectedSeed
+			entry.Selected.Visible = item.Seed == selectedSeed
 		end
 	end
 	for i = shown + 1, #entries do
@@ -410,37 +357,8 @@ function render()
 	)
 end
 
-local function describeOpened(opened: any): string
-	local lines = {}
-	local kept = {}
-	for _, rarity in Gacha.ORDER do
-		local count = type(opened.Kept) == "table" and tonumber(opened.Kept[rarity])
-		if count and count > 0 then
-			table.insert(kept, `{count} {Text.Get("Rarity." .. rarity)}`)
-		end
-	end
-	if #kept > 0 then
-		table.insert(lines, Text.Format("UI.Equipment.Opened", tonumber(opened.Opened) or 0, table.concat(kept, ", ")))
-	end
-	local sold = tonumber(opened.Sold) or 0
-	if sold > 0 then
-		table.insert(lines, Text.Format("UI.Equipment.AutoSold", sold, tonumber(opened.Gold) or 0))
-	end
-	return table.concat(lines, "  ·  ")
-end
-
 -- Yeni durumu eskisiyle karşılaştırıp olan işin sesini çalar (sunucu kabul ettiyse durum değişir).
-local function playChange(old: State, new: State, opened: boolean)
-	if opened then
-		local best: string? = nil
-		for _, id in Chests.Order() do -- düşük nadirlikten yükseğe
-			if (new.Chests[id] or 0) < (old.Chests[id] or 0) then
-				best = Config.Chests.Types[id].Rarity
-			end
-		end
-		Sfx.Play(best and Config.Sounds.ChestSounds[best] or "ChestOpen")
-		return
-	end
+local function playChange(old: State, new: State)
 	for slot, seed in new.Equipped do
 		if old.Equipped[slot] ~= seed then
 			Sfx.Play(Config.Sounds.EquipSounds[slot] or "EquipItem")
@@ -467,20 +385,16 @@ local function onState(payload: any)
 	state = {
 		Items = payload.Items,
 		Equipped = if type(payload.Equipped) == "table" then payload.Equipped else {},
-		Chests = if type(payload.Chests) == "table" then payload.Chests else {},
-		AutoSell = if type(payload.AutoSell) == "string" then payload.AutoSell else nil,
+		Hidden = if type(payload.Hidden) == "table" then payload.Hidden else {},
 	}
-	if loaded then
-		playChange(old, state, type(payload.Opened) == "table")
+	if loaded and type(payload.Opened) ~= "table" then
+		playChange(old, state)
 	end
 	loaded = true
-	if type(payload.Opened) == "table" then
-		view.ChestResult.Text = describeOpened(payload.Opened)
-	end
 	local look = {}
 	for _, item in state.Items do
 		local config = Config.Items[item.Id]
-		if config and state.Equipped[config.Slot] == item.Seed then
+		if config and state.Equipped[config.Slot] == item.Seed and not state.Hidden[config.Slot] then
 			table.insert(look, item.Id)
 		end
 	end
@@ -495,14 +409,10 @@ local function onVisible()
 	end
 	wasOpen = open
 	if open then
-		view.Chest.Visible = false
-		FullScreen.Enter(gui)
-		SoulStage.SetShare(STAGE_SHARE, STAGE_HEIGHT)
-		SoulStage.Open()
+		SoulStage.Open(view.Stage)
 		render()
 	else
 		SoulStage.Close()
-		FullScreen.Leave(gui)
 	end
 end
 
@@ -510,7 +420,6 @@ local function updateRole()
 	local lobby = ReplicatedStorage:GetAttribute("ServerRole") ~= "Run"
 	if not lobby then
 		view.Root.Visible = false
-		view.Chest.Visible = false
 	end
 	gui.Enabled = lobby
 	menuGui.Enabled = lobby
@@ -542,19 +451,16 @@ local function bind()
 	view = EquipmentView.build(gui)
 	local playerGui = localPlayer:WaitForChild("PlayerGui")
 	menuGui.Parent = playerGui
+	FullScreen.Bind(gui, view.Root)
 	gui.Parent = playerGui
 
 	UiBuild.setText(openButton, "UI.Equipment.Open")
+	UiBuild.setText(view.Title, "UI.Equipment.Open")
 	UiBuild.setText(view.EquipmentLabel, "UI.Soul.EquipmentTab")
 	UiBuild.setText(view.SoulLabel, "UI.Soul.Open")
 	UiBuild.setText(view.FilterAllLabel, "UI.Equipment.All")
-	UiBuild.setText(view.BonusTitle, "UI.Equipment.TotalTitle")
 	UiBuild.setText(view.BonusEmpty, "UI.Equipment.NoBonus")
 	UiBuild.setText(view.Empty, "UI.Equipment.NothingSelected")
-	UiBuild.setText(view.CloseButton, "UI.Gacha.Exit")
-	UiBuild.setText(view.ChestTitle, "UI.Lobby.Zone.Chests")
-	UiBuild.setText(view.OpenOne, "UI.Equipment.OpenOne")
-	UiBuild.setText(view.OpenAll, "UI.Equipment.OpenAll")
 
 	for id, filter in view.Filters do
 		filter.Button.Activated:Connect(function()
@@ -576,13 +482,18 @@ local function bind()
 		end)
 	end
 
-	view.Equip.Activated:Connect(function()
-		if selectedWeapon then
-			if not view.Equip:GetAttribute("Blocked") then
-				Remotes.WeaponRequest:FireServer("Equip", selectedWeapon)
-			end
-			return
+	for slot, eye in view.Eyes do
+		eye.Button.Activated:Connect(function()
+			request("Hide", slot)
+		end)
+	end
+
+	view.EquipWide.Activated:Connect(function()
+		if selectedWeapon and not view.EquipWide:GetAttribute("Blocked") then
+			Remotes.WeaponRequest:FireServer("Equip", selectedWeapon)
 		end
+	end)
+	view.Equip.Activated:Connect(function()
 		local seed = selectedSeed
 		if seed == nil then
 			return
@@ -600,32 +511,16 @@ local function bind()
 		end
 	end)
 	view.Sell.Activated:Connect(function()
-		if selectedSeed then
+		if selectedSeed and not view.Sell:GetAttribute("Blocked") then
 			request("Sell", selectedSeed)
 		end
 	end)
-	view.OpenOne.Activated:Connect(function()
-		request("OpenOne")
-	end)
-	view.OpenAll.Activated:Connect(function()
-		request("OpenAll")
-	end)
-	view.AutoSell.Activated:Connect(function()
-		local index = table.find(AUTO_SELL_CYCLE, state.AutoSell or "None") or 1
-		request("AutoSell", AUTO_SELL_CYCLE[index % #AUTO_SELL_CYCLE + 1])
-	end)
-	view.ChestClose.Activated:Connect(function()
-		view.Chest.Visible = false
-	end)
-
 	openButton.Activated:Connect(function()
 		view.Root.Visible = true
 	end)
-	for _, close in { view.CloseButton, view.PhoneCloseButton } do
-		close.Activated:Connect(function()
-			view.Root.Visible = false
-		end)
-	end
+	view.CloseButton.Activated:Connect(function()
+		view.Root.Visible = false
+	end)
 	-- Soul'lar sekmesi: bu ekran kapanır, Soul ekranı açılır.
 	view.SoulTab.Activated:Connect(function()
 		view.Root.Visible = false
@@ -637,15 +532,10 @@ local function bind()
 	end)
 	view.Root:GetPropertyChangedSignal("Visible"):Connect(onVisible)
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
-		EquipmentView.layout(gui, view)
+		EquipmentView.layout(gui)
 	end)
-	EquipmentView.layout(gui, view)
-	-- Rehber kutusu sandık penceresinin altında kalmasın (OnboardingController).
-	view.Chest:GetPropertyChangedSignal("Visible"):Connect(function()
-		localPlayer:SetAttribute("ChestWindowOpen", view.Chest.Visible)
-	end)
+	EquipmentView.layout(gui)
 	LobbyZones.watch("zone_inventory", view.Root, true)
-	LobbyZones.watch("zone_chests", view.Chest)
 end
 
 -- Sahip olunan ve kuşanılan silah (OnboardingController, sunucunun TutorialState'inden). choosing: rehberin silah
@@ -699,7 +589,12 @@ function EquipmentController.GetState(_self: typeof(EquipmentController)): { [st
 	local cards = {}
 	for _, entry in entries do
 		if entry.Button.Visible and #cards < 8 then
-			table.insert(cards, `{entry.Name.Text} ({entry.Button:GetAttribute("Rarity")})`)
+			table.insert(
+				cards,
+				`{entry.Button:GetAttribute("Seed") or entry.Button:GetAttribute("Weapon")} ({entry.Button:GetAttribute(
+					"Rarity"
+				)}) {entry.Level.Text}`
+			)
 		end
 	end
 	local total = {}
@@ -710,12 +605,9 @@ function EquipmentController.GetState(_self: typeof(EquipmentController)): { [st
 	end
 	return {
 		Enabled = gui.Enabled,
-		Chests = view.ChestCount.Text,
-		AutoSell = view.AutoSell.Text,
 		Slots = table.concat(slotLines, "   "),
 		Total = table.concat(total, "\n"),
 		Filter = filterSlot or "All",
-		Result = view.ChestResult.Text,
 		ItemCount = #state.Items,
 		Weapon = weaponName(equippedWeapon),
 		Cards = table.concat(cards, "\n"),
@@ -739,7 +631,6 @@ function EquipmentController:Init()
 	Remotes.EquipmentState.OnClientEvent:Connect(onState)
 	Text.OnChanged(render)
 	localPlayer:GetAttributeChangedSignal("Gold"):Connect(renderMoney)
-	localPlayer:GetAttributeChangedSignal("RollTickets"):Connect(renderMoney)
 	ReplicatedStorage:GetAttributeChangedSignal("ServerRole"):Connect(updateRole)
 	updateRole()
 end

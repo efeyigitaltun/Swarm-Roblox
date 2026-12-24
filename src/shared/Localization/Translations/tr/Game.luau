@@ -16,6 +16,8 @@ return {
 	["Card.NewWeapon"] = "Yeni silah",
 	["Card.UpgradeWeapon"] = "Seviye {0}",
 	["Card.Evolve"] = "EVRİM",
+	["Card.EvolveFrom"] = "{0} evrimleşiyor",
+	["Card.New"] = "YENİ",
 	["Card.Passive"] = "Seviye {0}",
 	["Stat.MaxHealth"] = "Can",
 	["Stat.Damage"] = "Hasar",

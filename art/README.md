@@ -44,6 +44,18 @@ Ekipman ikonları (Efe, 2026-12-24). Dosya adı = item ID'si (`item_head_fox_mas
 - Kaynaklar siyah zeminli JPG'ydi: zemin silindi (parlama yarı saydam, gövde opak), içerik ortalanıp karenin ~%95'ine sığdırıldı.
 - Hidora Games grubuna yüklenir; ID'ler `Config/Items/<id>` `IconAssetId` alanına yazılır.
 
+## ui/pencereler/
+
+Lobi pencereleri, pasif ağaç, sandıklar ve run ekranının parçaları (39 PNG; dosya adı = `Config/UiImages` anahtarı). Tasarım: Figma sayfa 22-26. Hidora Games grubuna yüklenir, ID `UiImages`'a yazılır.
+
+## ui/ekran/, ui/run/, ui/kart/
+
+Çerçevesiz ekranların parçaları (Kişi 3, 2026-12-24; dosya adı = `Config/UiImages` anahtarı). Hidora Games grubuna yüklenir, ID `UiImages`'a yazılır.
+
+- `ekran/`: lobi ekranları. 3D sandıklar (`ui_chest3d_*`, kapalı ve açık), pasif ağaç altıgenleri (`ui_node_*`), harita görselleri (`ui_room_*`), simgeler (`ui_g_*` beyazdır, rengini kod verir).
+- `run/`: savaş ekranı, boss yüzleri, zorluk yüzleri, ışınlar.
+- `kart/`: seviye kartının alevli arkası ve rengini kodun verdiği ön yüzü.
+
 ## ui/lobi-envanter-soul/
 
 Lobi menüsü, envanter ve Soul çağırma ekranlarının tasarımı ve kesilmiş parçaları (Kişi 3, 2026-12-23). Henüz oyunda değil; ayrıntı klasördeki `README.md`'de.

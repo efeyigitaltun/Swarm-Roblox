@@ -444,7 +444,7 @@ export type LeaderboardBoard = {
 	StoreName: string, -- OrderedDataStore adı; asla değişmez
 	MaxValue: number, -- bundan büyük değer yazılmaz
 	BoardName: string, -- pano parçası Workspace.Lobby.<BoardName>
-	GuiName: string, -- assets/UI/<GuiName> SurfaceGui şablonu
+	GuiName: string, -- istemcinin kurduğu SurfaceGui'nin adı
 	Position: Vector3, -- yer tutucu panonun merkezi
 	Facing: Vector3, -- yer tutucu panonun ön yüzünün baktığı yön (XZ)
 	TitleKey: string,
@@ -876,12 +876,13 @@ export type TreeDirection = "Left" | "Right" | "Up" | "Down" | "UpLeft" | "UpRig
 -- Bir dal: aynı ödülü veren art arda düğümler (Hasar I, Hasar II ...). Config/init dalları düğümlere açar.
 export type PassiveTreeBranch = {
 	Key: string, -- düğüm ID'leri "node_<Key>_<kademe>"; Key ve kademe yayınlandıktan sonra değişmez
-	NameKey: string, -- dalın adı; ekranda sonuna kademe numarası (I, II ...) eklenir
+	NameKey: string, -- dalın adı; ekranda sonuna kademe numarası (1, 2 ...) eklenir
 	Tiers: number, -- kaç kademe
 	NumberOffset: number?, -- görünen numaraya eklenen (Silah Yuvası III'ten başlar: 2)
 	From: string?, -- hangi dalın Key'inden çıkar (nil = ortadaki Yetenek Ağacı); o dal listede önce yazılır
 	FromTier: number?, -- From dalının kaçıncı kademesinden çıkar (varsayılan 1)
-	Direction: TreeDirection, -- ekranda hangi yöne uzar (her kademe bir hücre)
+	Direction: TreeDirection, -- ekranda hangi yöne uzar (her kademe bitişik bir altıgen)
+	FirstStep: TreeDirection?, -- ilk kademe başka yöne (komşu altıgen doluysa)
 	BaseCost: number, -- 1. kademenin altın fiyatı
 	CostGrowth: number, -- her kademede fiyat çarpanı (1.2 = %20 pahalanır)
 	Costs: { number }?, -- kademe fiyatları elle (verilirse BaseCost/CostGrowth yerine)
@@ -1074,6 +1075,7 @@ export type ProgressionSettings = {
 	XpScalePerExtraPlayer: number, -- 1'den fazla her oyuncu için gereken XP çarpanına eklenir (0.5 = +%50)
 	PickTimeout: number, -- saniye; seçmeyen oyuncuya rastgele kart
 	CardOptions: number, -- seviye başına sunulan kart sayısı
+	EvolveSceneTime: number, -- saniye; evrim sahnesi sürerken run bekler
 	NewWeaponWeight: number, -- yeni silah kartının çekiliş ağırlığı (pasif kart = 1)
 	UpgradeWeaponWeight: number, -- silah yükseltme kartının çekiliş ağırlığı (pasif kart = 1)
 	MaxWeapons: number, -- run'da aynı anda taşınabilecek silah

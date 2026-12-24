@@ -411,6 +411,9 @@ end
 if Progression.PickTimeout <= 0 then
 	fail("Progression", "PickTimeout 0'dan büyük olmalı")
 end
+if Progression.EvolveSceneTime < 2 then
+	fail("Progression", "EvolveSceneTime en az 2 olmalı (sahnedeki patlama 1,6. saniyede)")
+end
 if Progression.MaxOrbs < 1 or Progression.MaxOrbs > 65535 or Progression.MaxOrbs % 1 ~= 0 then
 	fail("Progression", "MaxOrbs 1 ile 65535 arasında tam sayı olmalı")
 end
@@ -533,10 +536,12 @@ for id, chest in Chests.Types do
 		end
 	end
 end
--- Pasif ağaç: dallar düğümlere açılır (her kademe bir düğüm), konumlar yönden hesaplanır.
+-- Pasif ağaç: dallar düğümlere açılır (her kademe bir düğüm), konumlar yönden hesaplanır. Düğümler bitişik
+-- altıgendir; Column yarım altıgen sayılır: yandaki komşu ±2, üst/alt satırdaki komşu ±1. Dik kollar (Up/Down)
+-- bu yüzden zikzak iner: tek kademeler yarım altıgen solda.
 local TREE_STEPS: { [string]: Vector2 } = {
-	Left = Vector2.new(-1, 0),
-	Right = Vector2.new(1, 0),
+	Left = Vector2.new(-2, 0),
+	Right = Vector2.new(2, 0),
 	Up = Vector2.new(0, -1),
 	Down = Vector2.new(0, 1),
 	UpLeft = Vector2.new(-1, -1),
@@ -577,6 +582,11 @@ for _, branch in PassiveTreeRaw.Branches do
 			fail(`tree:{key}`, `bilinmeyen stat "{stat}"`)
 		end
 	end
+	local vertical = branch.Direction == "Up" or branch.Direction == "Down"
+	local firstStep = step
+	if branch.FirstStep then
+		firstStep = TREE_STEPS[branch.FirstStep] or step
+	end
 	local origin = Vector2.zero
 	local parentId: string? = nil
 	if branch.From then
@@ -599,7 +609,9 @@ for _, branch in PassiveTreeRaw.Branches do
 		elseif parentId then
 			table.insert(requires, parentId)
 		end
-		local position = origin + step * tier
+		local position = if vertical
+			then origin + step * tier - Vector2.new(tier % 2, 0)
+			else origin + firstStep + step * (tier - 1)
 		local node: Types.PassiveTreeNode = {
 			Id = id,
 			NameKey = branch.NameKey,

@@ -1,6 +1,6 @@
 --!strict
--- Soul çağırma ekranı (lobide, tam ekran). Oranlar Config/Gacha'dan, Progression/Gacha.Odds ile hesaplanıp gösterilir
--- (toplam %100; CLAUDE.md kural 7). Parçalar ve yerleşim: Util/SoulScreenView (Figma tasarımı, koddan kurulur; görsel
+-- Envanter penceresinin Soul tarafı (lobide): çağırma, yuvalar, oranlar. Oranlar Config/Gacha'dan, Progression/Gacha.Odds ile hesaplanıp gösterilir
+-- (toplam %100; CLAUDE.md kural 7). Parçalar ve yerleşim: Util/SoulScreenView (koddan kurulur; görsel
 -- ID'leri Config/SoulScreen). Karakter, kamera ve yutma animasyonu: Util/SoulStage.
 --   * Sunucuya sadece istek gider: çağırma (banner, adet, ödeme) ve Soul kuşanma/çıkarma/yükseltme. Sonuç RollResult,
 --     durum SoulState ile gelir. Şerit animasyonu sonuç geldikten sonra oynar, sonucu değiştirmez.
@@ -32,10 +32,10 @@ local SETTINGS = require(ReplicatedStorage.Shared.Config.SoulScreen)
 local number = DesignKit.number
 
 local REEL_TARGET = 24 -- sonuç şeridin bu kartında durur
-local REEL_STEP = SoulScreenView.REEL_STEP
-local RING_SPEED = 10 -- derece/sn
+local RAY_SPEED = 8 -- ışınların dönüşü, derece/sn
+local IDLE_SPEED = 0.35 -- boştayken geçen Soul/sn
 local FLASH_TIME = 0.45 -- sn
-local DIM = 0.6 -- sahip olunmayan Soul ve basılamayan düğme
+local DIM = 0.65 -- sahip olunmayan Soul
 type Phase = "Idle" | "Waiting" | "Reel" | "Result"
 type Result = { SoulId: string, New: boolean, Shards: number }
 type State = {
@@ -63,6 +63,7 @@ local phaseStart = 0
 local results: { Result } = {}
 local selected = 1 -- results içindeki seçili sonuç
 local reelSouls: { string } = {}
+local idleSouls: { string } = {} -- boştayken dönenler
 local reelTime = SETTINGS.ReelTime
 local landed = false -- şerit bu bilette durdu mu
 local lastCount = 1
@@ -137,6 +138,7 @@ local function renderOwned()
 			local has = state.Souls[soulId] ~= nil
 			owned += if has then 1 else 0
 			object.ImageTransparency = if has then 0 else DIM
+			object.ImageColor3 = if has then Color3.new(1, 1, 1) else Color3.fromRGB(120, 112, 150)
 		end
 		rate.Count.Text = `{owned}/{#(pool[rarity :: any] or {})}`
 	end
@@ -149,14 +151,9 @@ local function renderOwned()
 		local count = state.Shards[rarity] or 0
 		cell.Label.Text = number(count)
 		cell.Icon.ImageTransparency = if count > 0 then 0 else 0.5
-		SoulScreenView.setImage(cell.Card, if rarity == gained then "ui_soul_shard_cell_on" else "ui_soul_shard_cell")
+		cell.Edge.Enabled = rarity == gained
 	end
 end
-
-local SLOT_CARDS = {
-	Legendary = "ui_soul_slot_on_mythic",
-	Mythic = "ui_soul_slot_on_mythic",
-}
 
 local function renderSlots()
 	-- Kilitli yuvalar sırayla: önce pasif ağaçtan altınla açılanlar, sonra mağazadakiler (Robux).
@@ -170,30 +167,14 @@ local function renderSlots()
 	for index, slot in view.Slots do
 		local soulId = state.Slots[index]
 		local soul = soulId and Config.Souls[soulId]
-		slot.Icon.Visible = soul ~= nil
-		slot.Name.Visible = soul ~= nil
-		slot.RemoveButton.Visible = soul ~= nil
-		slot.Coin.Visible = false
-		slot.State.Position = UDim2.fromOffset(66, 140)
-		slot.State.Size = UDim2.new(UDim.new(0, 116), slot.State.Size.Y)
-		slot.State.TextColor3 = Color3.new(1, 1, 1)
 		if soul and soulId then
-			SoulScreenView.setImage(slot.Card, SLOT_CARDS[soul.Rarity] or "ui_soul_slot_on_epic")
-			slot.Icon.Image = soul.IconAssetId
-			slot.Name.Text = soulName(soulId)
-			slot.State.Text = Text.Get(if soulId == state.Equipped then "UI.Soul.Equipped" else "UI.Soul.Equip")
+			local key = if soulId == state.Equipped then "UI.Soul.Equipped" else "UI.Soul.Equip"
+			SoulScreenView.setSlot(slot, "Soul", Text.Get(key), soul.IconAssetId, soul.Rarity)
 		elseif index <= state.SlotCount then
-			SoulScreenView.setImage(slot.Card, "ui_soul_slot_empty")
-			slot.State.Text = Text.Get("UI.Soul.EmptySlot")
-			slot.State.TextColor3 = SoulScreenView.LILAC
+			SoulScreenView.setSlot(slot, "Empty", Text.Get("UI.Soul.EmptySlot"))
 		else
 			local cost = treeCosts[index - baseSlots]
-			SoulScreenView.setImage(slot.Card, if cost then "ui_soul_slot_gold" else "ui_soul_slot_chained")
-			SoulScreenView.setImage(slot.Coin, if cost then "ui_i_gold" else "ui_soul_i_robux")
-			slot.Coin.Visible = true
-			slot.State.Position = UDim2.fromOffset(84, 140)
-			slot.State.Size = UDim2.new(UDim.new(0, 78), slot.State.Size.Y)
-			slot.State.Text = if cost then number(cost) else "Robux"
+			SoulScreenView.setSlot(slot, if cost then "Gold" else "Robux", if cost then number(cost) else "Robux")
 		end
 	end
 end
@@ -203,34 +184,38 @@ local function renderPlate()
 	local soul = soulId and Config.Souls[soulId]
 	view.Plate.Visible = soul ~= nil
 	if soul and soulId then
-		view.PlateIcon.Image = soul.IconAssetId
+		SoulScreenView.setPlate(view, soul.IconAssetId, soul.Rarity)
 		view.PlateName.Text = soulName(soulId)
-		view.PlateName.TextColor3 = SETTINGS.RarityColors[soul.Rarity]
+		view.PlateRarity.Text = rarityName(soul.Rarity)
+		local owned = state.Souls[soulId]
+		local tier = if owned then owned.Tier else 1
+		view.PlateTier.Text = Text.Format("UI.Soul.TierShort", tier)
+		-- Tier yükseltme: aynı nadirlikten shard ile.
+		local cost = soul.ShardCostPerTier[tier + 1]
+		view.PlateUpgrade.Visible = canUpgrade(soulId)
+		if cost then
+			view.PlateUpgrade.Text = `{Text.Get("UI.Soul.UpgradeShort")} {cost}`
+			view.PlateUpgrade.BackgroundColor3 = if (state.Shards[soul.Rarity] or 0) >= cost
+				then Color3.fromRGB(43, 178, 96)
+				else Color3.fromRGB(92, 98, 124)
+		end
 	end
 	SoulStage.SetAura(if soul then SETTINGS.RarityColors[soul.Rarity] else nil)
 end
 
-local function setAction(index: number, visible: boolean, title: string?, sub: string?, enabled: boolean?)
+local function setAction(index: number, visible: boolean, title: string?, enabled: boolean?, iconKey: string?)
 	local action = view.Actions[index]
-	action.Frame.Visible = visible
+	action.Visible = visible
 	if not visible then
 		return
 	end
-	local on = enabled ~= false
-	action.Title.Text = title or ""
-	action.Sub.Text = sub or ""
-	-- Alt yazısı olmayan düğmede başlık ortada.
-	action.Title.Position = UDim2.fromOffset(212, if sub and sub ~= "" then 29 else 40)
-	action.Card.ImageTransparency = if on then 0 else 0.45
-	action.Icon.ImageTransparency = if on then 0 else 0.45
-	action.Title.TextTransparency = if on then 0 else 0.35
-	action.Sub.TextTransparency = if on then 0 else 0.35
-	action.Button.Active = on
-end
-
-local function costText(count: number): string
-	local cost = banner.TicketCost * count
-	return Text.Format(if cost == 1 then "UI.Gacha.CostTicket" else "UI.Gacha.CostTicketMulti", cost)
+	action.Text = title or ""
+	local icon = action:FindFirstChild("IconImage", true)
+	if iconKey and icon and icon:IsA("ImageLabel") then
+		SoulScreenView.setImage(icon, iconKey)
+		icon.BackgroundTransparency = 1
+	end
+	DesignKit.setEnabled(action, enabled ~= false)
 end
 
 local function renderActions()
@@ -241,110 +226,105 @@ local function renderActions()
 	view.NoteLabel.Visible = restricted and gold == nil and result == nil
 	view.NoteLabel.Text = Text.Get("UI.Gacha.Restricted")
 	local iconKey = if gold then "ui_i_gold" else "ui_soul_i_ticket"
-	SoulScreenView.setImage(view.Actions[1].Icon, iconKey)
-	SoulScreenView.setImage(view.Actions[4].Icon, iconKey)
 	local canRoll = not restricted or gold ~= nil
-	local single = if gold then Text.Format("UI.Gacha.CostGold", number(gold)) else costText(1)
-	setAction(1, result == nil and canRoll, Text.Format("UI.Gacha.SummonCount", 1), single, not busy)
+	setAction(
+		1,
+		result == nil and canRoll,
+		if gold
+			then Text.Format("UI.Gacha.CostGold", number(gold))
+			else Text.Format("UI.Gacha.UseTickets", banner.TicketCost),
+		not busy,
+		iconKey
+	)
 	setAction(
 		2,
 		result == nil and not restricted,
 		Text.Format("UI.Gacha.UseTickets", banner.TicketCost * banner.MultiCount),
-		"",
 		not busy
 	)
-	if result then
-		local soul = Config.Souls[result.SoulId]
-		local equipped = state.Equipped == result.SoulId
-		SoulScreenView.setImage(view.Actions[3].Icon, "ui_i_equip")
-		if equipped and canUpgrade(result.SoulId) then
-			local cost = soul.ShardCostPerTier[state.Souls[result.SoulId].Tier + 1]
-			SoulScreenView.setImage(view.Actions[3].Icon, `ui_soul_shard_{string.lower(soul.Rarity)}`)
-			setAction(
-				3,
-				true,
-				Text.Get("UI.Soul.UpgradeShort"),
-				Text.Format("UI.Soul.UpgradeCost", cost, rarityName(soul.Rarity)),
-				(state.Shards[soul.Rarity] or 0) >= cost
-			)
-		else
-			local key = if equipped then "UI.Soul.Equipped" else "UI.Soul.Equip"
-			setAction(3, true, Text.Get(key), "", not busy and not equipped)
-		end
-	else
-		setAction(3, false)
-	end
-	local again = if gold then single else costText(lastCount)
-	setAction(4, result ~= nil and canRoll, Text.Get("UI.Gacha.Again"), again, not busy)
+	local equipped = result ~= nil and state.Equipped == result.SoulId
+	setAction(
+		3,
+		result ~= nil,
+		Text.Get(if equipped then "UI.Soul.Equipped" else "UI.Soul.Equip"),
+		not busy and not equipped
+	)
+	setAction(4, result ~= nil and canRoll, Text.Get("UI.Gacha.Again"), not busy, iconKey)
 	view.AutoButton.Visible = not restricted and localPlayer:GetAttribute("PassAutoRoll") == true
 	view.AutoButton.Text = Text.Get(if autoRolling then "UI.Gacha.AutoRollStop" else "UI.Gacha.AutoRoll")
+	DesignKit.setSoft(view.AutoButton, if autoRolling then "Red" else "Grey")
 end
 
-local function setPortal(rarity: string?)
-	local core, ring = "ui_fx_portal_idle_core", "ui_fx_portal_idle_ring"
-	local tint = Color3.new(1, 1, 1)
-	if rarity == "Epic" or rarity == "Mythic" then
-		local key = string.lower(rarity)
-		core, ring = `ui_fx_portal_{key}_core`, `ui_fx_portal_{key}_ring`
-	elseif rarity then
-		core, tint = "ui_fx_flash", SETTINGS.RarityColors[rarity]
+-- Atlıkarıncanın arkasındaki ışık ortadaki Soul'un rengini alır; sonuçta güçlenir.
+local function setMood(rarity: string?, strong: boolean)
+	local tone = if rarity then DesignKit.RARITY_EDGE[rarity] else nil
+	view.Rays.ImageColor3 = if tone then tone.Top else Color3.fromRGB(168, 134, 255)
+	view.Halo.ImageColor3 = if tone then tone.Bottom else Color3.fromRGB(122, 75, 255)
+	view.Rays.ImageTransparency = if strong then 0.4 else 0.8
+	view.Halo.ImageTransparency = if strong then 0.15 else 0.45
+end
+
+local function drawSeats(list: { string }, position: number, fade: number, loop: boolean)
+	local middle = math.round(position)
+	local half = #view.Seats // 2
+	for index, seat in view.Seats do
+		-- Her koltuk sırasına göre sabit bir Soul'u taşır: kaydıkça resim değişmez, dışarı çıkınca öteki uca geçer.
+		local at = middle + (index - 1 - middle - half) % #view.Seats - half
+		local soulId = list[if loop then (at - 1) % #list + 1 else at]
+		if soulId == nil then
+			seat.Frame.Visible = false
+			continue
+		end
+		local soul = Config.Souls[soulId]
+		SoulScreenView.fillSeat(seat, soul.IconAssetId, soul.Rarity)
+		SoulScreenView.place(seat, at - position, fade)
 	end
-	SoulScreenView.setImage(view.PortalCore, core)
-	SoulScreenView.setImage(view.PortalRing, ring)
-	view.PortalCore.ImageColor3 = tint
-	view.PortalCore.ImageTransparency = if core == "ui_fx_flash" then 0.35 else 0
 end
 
 local function renderStage()
 	local showing = phase == "Result"
 	local multi = #results > 1
-	view.Idle.Visible = phase == "Idle" or phase == "Waiting"
-	view.Reel.Visible = phase == "Reel"
-	view.Pointer.Visible = phase == "Reel"
-	view.SkipButton.Visible = phase == "Reel" and multi
-	view.ReelCount.Visible = phase == "Reel" and multi
-	view.ReelCount.Text = `{selected}/{#results}`
-	view.Result.Visible = showing and not multi
-	view.Grid.Visible = showing and multi
+	local idle = phase == "Idle" or phase == "Waiting"
 	local result = results[selected]
-	if not showing or result == nil then
-		setPortal(nil)
-		return
-	end
-	local soul = Config.Souls[result.SoulId]
-	setPortal(soul.Rarity)
-	if multi then
-		for index, card in view.GridCards do
-			local entry = results[index]
-			card.Button.Visible = entry ~= nil
-			card.Card.Visible = entry ~= nil
-			card.Icon.Visible = entry ~= nil
-			card.New.Visible = entry ~= nil
-			card.Selected.Enabled = entry ~= nil and index == selected
-			if entry then
-				local rarity = Config.Souls[entry.SoulId].Rarity
-				local key = if rarity == "Uncommon" then "ui_soul_card_uncommon" else `ui_card_{string.lower(rarity)}`
-				SoulScreenView.setImage(card.Card, key)
-				card.Icon.Image = Config.Souls[entry.SoulId].IconAssetId
-				card.New.Text = if entry.New then Text.Get("UI.Gacha.New") else `+{entry.Shards}`
-				card.New.TextColor3 = if entry.New
-					then SETTINGS.RarityColors.Uncommon
-					else SETTINGS.RarityColors[rarity]
-			end
+	local soul = if showing and result then Config.Souls[result.SoulId] else nil
+	view.SkipButton.Visible = phase == "Reel" and multi
+	view.NameLabel.Visible = (idle or soul ~= nil) and not (multi and not idle)
+	view.RarityLabel.Visible = soul ~= nil and not multi
+	view.Tag.Visible = soul ~= nil
+	-- 10 bilet: çıkanlar altta sırayla dizilir.
+	for index, cell in view.Tray do
+		local entry = if multi and not idle then results[index] else nil
+		local open = entry ~= nil and (showing or index < selected or (index == selected and landed))
+		cell.Button.Visible = entry ~= nil
+		cell.Icon.Visible = open
+		cell.Disc.ImageTransparency = if open then (if showing and index == selected then 0 else 0.35) else 0.8
+		if entry then
+			local config = Config.Souls[entry.SoulId]
+			cell.Icon.Image = config.IconAssetId
+			cell.Disc.ImageColor3 = if open then DesignKit.RARITY_EDGE[config.Rarity].Top else Color3.new(1, 1, 1)
+			cell.Icon.ImageTransparency = if not showing or index == selected then 0 else 0.35
 		end
+	end
+	if soul == nil or result == nil then
+		view.NameLabel.Text = Text.Get("UI.Gacha.Summon")
+		setMood(nil, false)
 		return
 	end
-	view.ResultIcon.Image = soul.IconAssetId
-	view.ResultName.Text = soulName(result.SoulId)
-	view.ResultRarity.Text = rarityName(soul.Rarity)
-	view.ResultRarity.TextColor3 = SETTINGS.RarityColors[soul.Rarity]
-	view.NewTag.Visible = result.New
-	view.CopyTag.Visible = not result.New
-	view.GainIcon.Visible = result.Shards > 0
-	view.GainLabel.Visible = result.Shards > 0
-	view.GainLabel.Text = `+{result.Shards}`
-	view.GainLabel.TextColor3 = SETTINGS.RarityColors[soul.Rarity]
-	SoulScreenView.setImage(view.GainIcon, `ui_soul_shard_{string.lower(soul.Rarity)}`)
+	setMood(soul.Rarity, true)
+	local tone = DesignKit.RARITY_EDGE[soul.Rarity]
+	view.NameLabel.Text = soulName(result.SoulId)
+	view.RarityLabel.Text = rarityName(soul.Rarity)
+	view.RarityLabel.TextColor3 = tone.Top
+	-- Yeni Soul'da yeşil etiket, kopyada kazanılan shard.
+	view.TagLabel.Text = if result.New then Text.Get("UI.Gacha.New") else `{Text.Get("UI.Gacha.Copy")} +{result.Shards}`
+	view.TagLabel.TextColor3 = if result.New then Color3.fromRGB(6, 51, 26) else Color3.new(1, 1, 1)
+	view.TagFill.Color = if result.New
+		then ColorSequence.new(Color3.fromRGB(143, 240, 127), Color3.fromRGB(47, 174, 85))
+		else ColorSequence.new(tone.Bottom, tone.Ink)
+	view.TagIcon.Visible = result.Shards > 0
+	SoulScreenView.setImage(view.TagIcon, `ui_soul_shard_{string.lower(soul.Rarity)}`)
+	reelSouls[REEL_TARGET] = result.SoulId
+	drawSeats(reelSouls, REEL_TARGET, 0.65, false)
 end
 
 local function render()
@@ -364,16 +344,17 @@ end
 
 local function writeTexts()
 	openButton.Text = Text.Get("UI.Gacha.Open")
+	view.Title.Text = Text.Get("UI.Equipment.Open")
 	view.EquipmentLabel.Text = Text.Get("UI.Soul.EquipmentTab")
 	view.SoulLabel.Text = Text.Get("UI.Soul.Title")
 	view.RatesTitle.Text = Text.Get("UI.Gacha.OddsPanel")
-	view.GuaranteeLabel.Text = Text.Get("UI.Gacha.Guarantee")
+	local pity = {}
+	for _, rule in banner.Pity do
+		table.insert(pity, `{rarityName(rule.Rarity)} {rule.Every}`)
+	end
+	view.GuaranteeLabel.Text = `{Text.Get("UI.Gacha.Guarantee")}: {table.concat(pity, " · ")}`
 	view.SlotsTitle.Text = Text.Get("UI.Soul.SlotsTitle")
 	view.PlateHint.Text = Text.Get("UI.Soul.EquippedSoul")
-	view.CloseLabel.Text = Text.Get("UI.Gacha.Exit")
-	view.IdleLabel.Text = Text.Get("UI.Gacha.Summon")
-	view.NewLabel.Text = Text.Get("UI.Gacha.New")
-	view.CopyLabel.Text = Text.Get("UI.Gacha.Copy")
 	renderOdds()
 	render()
 end
@@ -435,7 +416,7 @@ local function fillReel(target: string)
 		table.insert(all, soulId)
 	end
 	table.clear(reelSouls)
-	for index = 1, REEL_TARGET + 4 do
+	for index = 1, REEL_TARGET + 5 do
 		reelSouls[index] = all[math.random(#all)]
 	end
 	reelSouls[REEL_TARGET] = target
@@ -443,26 +424,10 @@ end
 
 local function drawReel(progress: number)
 	local eased = 1 - (1 - progress) ^ 4
-	-- position: ortadaki kartın (kesirli) sırası.
-	local position = 1.5 + (REEL_TARGET - 1.5) * eased
-	local first = math.max(math.floor(position) - 3, 1)
-	for offset, cell in view.ReelCards do
-		local index = first + offset - 1
-		local soulId = reelSouls[index]
-		cell.Frame.Visible = soulId ~= nil
-		if soulId then
-			local x = SoulScreenView.REEL_WIDTH / 2 + (index - position) * REEL_STEP - 68
-			cell.Frame.Position = UDim2.fromOffset(x, 10)
-			local soul = Config.Souls[soulId]
-			if cell.Icon.Image ~= soul.IconAssetId then
-				local key = if soul.Rarity == "Uncommon"
-					then "ui_soul_card_uncommon"
-					else `ui_card_{string.lower(soul.Rarity)}`
-				SoulScreenView.setImage(cell.Card, key)
-				cell.Icon.Image = soul.IconAssetId
-			end
-		end
-	end
+	-- position: ortadaki Soul'un (kesirli) sırası.
+	local position = 5 + (REEL_TARGET - 5) * eased
+	drawSeats(reelSouls, position, 0, false)
+	setMood(Config.Souls[reelSouls[math.clamp(math.round(position), 1, #reelSouls)]].Rarity, progress >= 1)
 end
 
 local function flash()
@@ -476,6 +441,9 @@ end
 local function finishReel()
 	selected = bestIndex(results)
 	flash()
+	if #reelSouls == 0 then
+		fillReel(results[selected].SoulId)
+	end
 	setPhase("Result")
 end
 
@@ -504,6 +472,8 @@ local function stepReel(elapsed: number)
 	if elapsed >= reelTime and not landed then
 		landed = true
 		flash()
+		renderStage()
+		drawReel(1)
 	end
 	if elapsed >= reelTime + SETTINGS.MultiPause then
 		if selected < #results then
@@ -581,7 +551,7 @@ local function onSoulState(payload: any)
 			local color = SETTINGS.RarityColors[soul.Rarity]
 			SoulStage.Swallow(view.FlyIcon, from.Position, from.Size, color, render)
 			if phase == "Result" and #results == 1 then
-				setPhase("Idle") -- Soul portaldan çıkıp karaktere uçar
+				setPhase("Idle") -- Soul ortadan çıkıp karaktere uçar
 			end
 		end
 	end
@@ -591,10 +561,13 @@ end
 -- Açılış ve kapanış ----------------------------------------------------------------------------
 local function step()
 	local now = os.clock()
-	view.PortalRing.Rotation = (now * RING_SPEED) % 360
+	view.Rays.Rotation = (now * RAY_SPEED) % 360
 	local fade = (now - flashStart) / FLASH_TIME
 	view.Flash.ImageTransparency = math.clamp(fade, 0, 1)
 	local elapsed = now - phaseStart
+	if phase == "Idle" or phase == "Waiting" then
+		drawSeats(idleSouls, now * IDLE_SPEED, 0.15, true)
+	end
 	if phase == "Waiting" and elapsed > SETTINGS.ResponseTimeout then
 		autoRolling = false
 		setPhase("Idle")
@@ -617,10 +590,12 @@ local function onVisible()
 	end
 	wasOpen = frame.Visible
 	if wasOpen then
-		FullScreen.Enter(gui)
 		phase, results = "Idle", {}
-		SoulStage.SetShare(SoulScreenView.layout(gui))
-		SoulStage.Open()
+		SoulStage.Open(view.Stage)
+		table.clear(idleSouls)
+		for soulId in Config.Souls do
+			table.insert(idleSouls, math.random(#idleSouls + 1), soulId)
+		end
 		connection = RunService.Heartbeat:Connect(step)
 		render()
 	else
@@ -633,7 +608,6 @@ local function onVisible()
 		end
 		Sfx.Stop("SoulRoll")
 		SoulStage.Close()
-		FullScreen.Leave(gui)
 	end
 end
 
@@ -656,18 +630,13 @@ local function bind()
 	-- Menü düğmesi diğerleriyle aynı hizada dursun diye kendi ekranında (o ekranda üst çubuk payı var).
 	local menu = UiBuild.make("ScreenGui", { Name = "GachaMenuGui", ResetOnSpawn = false }) :: ScreenGui
 	openButton = LobbyMenu.button(menu, "Soul")
-	frame = UiBuild.make("Frame", {
-		Name = "GachaFrame",
-		BackgroundTransparency = 1,
-		Size = UDim2.fromScale(1, 1),
-		Visible = false,
-	}, gui) :: Frame
 	local order: { string } = {}
 	for index = #Gacha.ORDER, 1, -1 do
 		table.insert(order, Gacha.ORDER[index])
 	end
-	view =
-		SoulScreenView.build(frame, order, pool :: any, banner.Pity, Config.PassiveTree.MaxSoulSlots, banner.MultiCount)
+	view = SoulScreenView.build(gui, order, pool :: any, Config.PassiveTree.MaxSoulSlots, banner.MultiCount)
+	frame = view.Root
+	FullScreen.Bind(gui, frame)
 	local playerGui = localPlayer:WaitForChild("PlayerGui")
 	menu.Parent = playerGui
 	menuGui = menu
@@ -706,34 +675,33 @@ local function bind()
 			end
 		end)
 	end
-	for index, card in view.GridCards do
-		card.Button.Activated:Connect(function()
+	for index, cell in view.Tray do
+		cell.Button.Activated:Connect(function()
 			if phase == "Result" and results[index] then
 				selected = index
 				render()
 			end
 		end)
 	end
-	view.Actions[1].Button.Activated:Connect(function()
+	view.PlateUpgrade.Activated:Connect(function()
+		if state.Equipped and canUpgrade(state.Equipped) then
+			Remotes.SoulRequest:FireServer("Upgrade", state.Equipped)
+		end
+	end)
+	view.Actions[1].Activated:Connect(function()
 		roll(1)
 	end)
-	view.Actions[2].Button.Activated:Connect(function()
+	view.Actions[2].Activated:Connect(function()
 		roll(banner.MultiCount)
 	end)
-	view.Actions[3].Button.Activated:Connect(function()
+	view.Actions[3].Activated:Connect(function()
 		local result = results[selected]
 		if phase ~= "Result" or result == nil then
 			return
 		end
-		if state.Equipped == result.SoulId then
-			if canUpgrade(result.SoulId) then
-				Remotes.SoulRequest:FireServer("Upgrade", result.SoulId)
-			end
-		else
-			equip(result.SoulId, if #results > 1 then view.GridCards[selected].Icon else view.ResultIcon)
-		end
+		equip(result.SoulId, view.Center)
 	end)
-	view.Actions[4].Button.Activated:Connect(function()
+	view.Actions[4].Activated:Connect(function()
 		roll(lastCount)
 	end)
 	-- Biletler dönerken portala dokununca hepsi birden açılır.
@@ -748,19 +716,20 @@ local function bind()
 	view.EquipmentTab.Activated:Connect(function()
 		goTo("EquipmentGui", "EquipmentFrame")
 	end)
-	for _, close in { view.CloseButton, view.PhoneCloseButton } do
-		close.Activated:Connect(function()
-			frame.Visible = false
-		end)
-	end
+	view.CloseButton.Activated:Connect(function()
+		frame.Visible = false
+	end)
 	frame:GetPropertyChangedSignal("Visible"):Connect(onVisible)
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
-		SoulStage.SetShare(SoulScreenView.layout(gui))
+		SoulScreenView.layout(gui)
 		renderSlots()
 	end)
 	SoulScreenView.layout(gui)
-	-- Menü düğmesi oyuncuyu lobideki bölgeye ışınlar; ekran bölgeye girince açılır (Util/LobbyZones).
-	LobbyZones.bind("zone_gacha", frame, openButton, true)
+	-- Menü düğmesi ekranı her yerde açar; bölgeye girince de açılır (Util/LobbyZones).
+	openButton.Activated:Connect(function()
+		frame.Visible = not frame.Visible
+	end)
+	LobbyZones.watch("zone_gacha", frame, true)
 end
 
 -- Test için: otomatik çağırma düğmesine basmak gibi (ekranı açar; düğme gizliyse bir şey yapmaz).
@@ -787,7 +756,7 @@ function GachaController.GetState(_self: typeof(GachaController)): { [string]: a
 		Phase = phase,
 		Odds = table.concat(odds, "\n"),
 		Tickets = view.TicketsLabel.Text,
-		TicketButtons = view.Actions[1].Frame.Visible and view.Actions[2].Frame.Visible,
+		TicketButtons = view.Actions[1].Visible and view.Actions[2].Visible,
 		AutoRoll = if view.AutoButton.Visible then (if autoRolling then "on" else "off") else "-",
 		Equipped = state.Equipped,
 		Swallowing = SoulStage.IsSwallowing(),

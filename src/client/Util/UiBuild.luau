@@ -11,9 +11,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local Config = require(ReplicatedStorage.Shared.Config)
 local Text = require(ReplicatedStorage.Shared.Localization.Text)
-local Types = require(ReplicatedStorage.Shared.Types)
 
 -- Parça yolu -> sınıf (IsA ile). Yol "/" ile ayrılır: "Member1Frame/NameLabel" = Member1Frame'in
 -- altındaki NameLabel. Her adım altındaki tüm derinlikte aranır, ara çerçeveler serbesttir.
@@ -25,26 +23,7 @@ UiBuild.PANEL = Color3.fromRGB(25, 25, 35)
 UiBuild.BUTTON = Color3.fromRGB(60, 60, 85)
 UiBuild.ACCENT = Color3.fromRGB(110, 80, 230)
 
--- Yer tutucu ekranlar bu yükseklik (piksel) için tasarlandı; daha kısa ekranda (telefon) küçülür.
-local DESIGN_HEIGHT = 720
 local MIN_SCALE = 0.5
-
--- "100 gold, 1 Rare chest"
-function UiBuild.rewardText(reward: Types.DailyReward): string
-	local parts = {}
-	if reward.Gold then
-		table.insert(parts, Text.Format("UI.Daily.Reward.Gold", reward.Gold))
-	end
-	if reward.RollTickets then
-		table.insert(parts, Text.Format("UI.Daily.Reward.Tickets", reward.RollTickets))
-	end
-	for chestId, count in reward.Chests or {} do
-		local chest = Config.Chests.Types[chestId]
-		local rarity = if chest then Text.Get(`Rarity.{chest.Rarity}`) else chestId
-		table.insert(parts, Text.Format("UI.Daily.Reward.Chest", count, rarity))
-	end
-	return table.concat(parts, ", ")
-end
 
 function UiBuild.make<T>(className: string, props: { [string]: any }, parent: Instance?): T
 	local instance = Instance.new(className :: any)
@@ -287,22 +266,6 @@ function UiBuild.onViewport(callback: (isPhone: boolean, viewport: Vector2) -> (
 	update()
 end
 
--- Yer tutucu çerçeveyi kısa ekranlarda (telefon) küçültür. Kişi 3'ün şablonlarına uygulanmaz;
--- onların ölçeklemesi tasarımın kendisindedir.
-function UiBuild.fitHeight(frame: GuiObject)
-	local scale = UiBuild.make("UIScale", { Name = "FitScale" }, frame) :: UIScale
-	local function update()
-		local camera = workspace.CurrentCamera
-		local height = if camera then camera.ViewportSize.Y else DESIGN_HEIGHT
-		scale.Scale = math.clamp(height / DESIGN_HEIGHT, MIN_SCALE, 1)
-	end
-	update()
-	local camera = workspace.CurrentCamera
-	if camera then
-		camera:GetPropertyChangedSignal("ViewportSize"):Connect(update)
-	end
-end
-
 -- Ortadaki büyük panel (yer tutucu): ekrana sığacak en büyük ölçek (en fazla 1, en az MIN_SCALE).
 -- Telefonda yazılar okunur kalsın diye sabit tasarım yüksekliği yerine panelin kendi boyutu
 -- kullanılır. Panel açıkken ekranı diğer lobi düğmelerinin üstüne çıkar.
@@ -331,67 +294,6 @@ function UiBuild.fitPanel(panel: GuiObject)
 		screen.DisplayOrder = if panel.Visible then 2 else 0
 		update()
 	end)
-end
-
--- İsteğe bağlı ölçek/yerleşim (Kişi 3 şablonu): RootFrame > UIScale tasarımı ekran yüksekliğine
--- ölçekler (ScreenGui "DesignHeight" niteliği). Kısa ekranda ("PhoneMaxHeight" altı) parçaların
--- Phone* nitelikleri (PhonePosition, PhoneSize, PhoneAnchorPoint, PhoneTextSize, PhoneVisible)
--- uygulanır ve ölçek "PhoneDesignHeight"a göre hesaplanır. Sadece ekran boyutu değişince çalışır.
-local PHONE_PROPS = {
-	PhonePosition = "Position",
-	PhoneSize = "Size",
-	PhoneAnchorPoint = "AnchorPoint",
-	PhoneTextSize = "TextSize",
-	PhoneVisible = "Visible",
-}
-
-function UiBuild.bindLayout(gui: ScreenGui)
-	local root = gui:FindFirstChild("RootFrame")
-	local scaler = root and root:FindFirstChildOfClass("UIScale")
-	local designHeight = gui:GetAttribute("DesignHeight")
-	if not (root and root:IsA("GuiObject") and scaler and typeof(designHeight) == "number") then
-		return
-	end
-	local phoneHeight = gui:GetAttribute("PhoneDesignHeight")
-	local phoneMax = gui:GetAttribute("PhoneMaxHeight")
-
-	-- Phone* niteliği olan her parçanın PC değerleri bir kez saklanır.
-	local entries: { { object: Instance, pc: { [string]: any }, phone: { [string]: any } } } = {}
-	for _, object in root:GetDescendants() do
-		local pc, phone = {}, {}
-		local found = false
-		for attribute, property in PHONE_PROPS do
-			local value = object:GetAttribute(attribute)
-			if value ~= nil then
-				pc[property] = (object :: any)[property]
-				phone[property] = value
-				found = true
-			end
-		end
-		if found then
-			table.insert(entries, { object = object, pc = pc, phone = phone })
-		end
-	end
-
-	local camera = workspace.CurrentCamera
-	local lastPhone: boolean? = nil
-	local function apply()
-		local viewport = camera.ViewportSize
-		local isPhone = typeof(phoneHeight) == "number" and typeof(phoneMax) == "number" and viewport.Y <= phoneMax
-		local scale = viewport.Y / (if isPhone then phoneHeight else designHeight)
-		scaler.Scale = scale
-		root.Size = UDim2.fromScale(1 / scale, 1 / scale)
-		if isPhone ~= lastPhone then
-			lastPhone = isPhone
-			for _, entry in entries do
-				for property, value in (if isPhone then entry.phone else entry.pc) do
-					(entry.object :: any)[property] = value
-				end
-			end
-		end
-	end
-	camera:GetPropertyChangedSignal("ViewportSize"):Connect(apply)
-	apply()
 end
 
 return UiBuild

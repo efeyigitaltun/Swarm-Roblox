@@ -11,10 +11,10 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Onboarding = require(ReplicatedStorage.Shared.Progression.Onboarding)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local Text = require(ReplicatedStorage.Shared.Localization.Text)
+local DesignKit = require(script.Parent.Parent.Util.DesignKit)
 local UiBuild = require(script.Parent.Parent.Util.UiBuild)
 local EquipmentController = require(script.Parent.EquipmentController)
 
-local make, label, button = UiBuild.make, UiBuild.label, UiBuild.button
 local Steps = Onboarding.Steps
 
 local TUTORIAL_SPEC: UiBuild.Spec = {
@@ -38,44 +38,37 @@ local stepLabel: TextLabel
 local hintLabel: TextLabel
 local actionButton: GuiButton
 
-local function tutorialPlaceholder(screen: ScreenGui)
-	local panel = make("Frame", {
-		Name = "TutorialFrame",
-		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, 70),
-		Size = UDim2.fromOffset(460, 128),
-		BackgroundColor3 = UiBuild.PANEL,
-		BackgroundTransparency = 0.1,
-	}, screen) :: Frame
-	make("UICorner", { CornerRadius = UDim.new(0, 10) }, panel)
-	make("UIStroke", { Color = UiBuild.ACCENT, Thickness = 2 }, panel)
-	UiBuild.fitHeight(panel)
-	label("StepLabel", panel, {
-		Position = UDim2.fromOffset(14, 8),
-		Size = UDim2.new(1, -28, 0, 24),
-		TextXAlignment = Enum.TextXAlignment.Left,
-		TextColor3 = Color3.fromRGB(255, 215, 90),
-	})
-	label("HintLabel", panel, {
-		Position = UDim2.fromOffset(14, 36),
-		Size = UDim2.new(1, -28, 0, 40),
-		TextScaled = false,
-		TextSize = 16,
-		TextWrapped = true,
-		TextXAlignment = Enum.TextXAlignment.Left,
-		TextYAlignment = Enum.TextYAlignment.Top,
-		Font = Enum.Font.Gotham,
-	})
-	button("ActionButton", panel, "", {
-		Position = UDim2.new(0, 14, 1, -42),
-		Size = UDim2.fromOffset(200, 34),
-		BackgroundColor3 = UiBuild.ACCENT,
-	})
-	button("SkipButton", panel, "", {
-		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.new(1, -14, 1, -42),
-		Size = UDim2.fromOffset(90, 34),
-	})
+local STEP_COUNT = 4
+local STEP_ICONS: { [number]: string } = {
+	[Steps.Weapon] = "ui_i_equip",
+	[Steps.Roll] = "ui_i_soul",
+	[Steps.Run] = "ui_lobby_icon_quickjoin",
+	[Steps.Chest] = "ui_i_bag",
+}
+local stepIcon: ImageLabel? = nil
+local stepDots: { Frame } = {}
+
+local function buildTutorial(screen: ScreenGui)
+	local kit = DesignKit.new(1.18)
+	screen.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+	local group =
+		kit.group(screen, "TutorialGroup", "Center", 620, 210, DesignKit.at(650, 800, 1), DesignKit.at(267, 270, 0.5))
+	local panel = kit.slate(group, "TutorialFrame", 0, 0, 620, 210, 32)
+	panel.BackgroundTransparency = 0.15
+	local icon = DesignKit.image(panel, "ui_i_bag", 26, 34, 130)
+	icon.BackgroundTransparency = 1
+	stepIcon = icon
+	kit.text(panel, "StepLabel", 178, 42, 24, { Align = "Left", Width = 204, Color = DesignKit.YELLOW })
+	for index = 1, STEP_COUNT do
+		local dot = DesignKit.frame(panel, `Step_{index}`, 390 + (index - 1) * 52, 36, 46, 13)
+		dot.BackgroundTransparency = 0
+		kit.border(dot, DesignKit.INK, 3, 6)
+		stepDots[index] = dot
+	end
+	kit.text(panel, "HintLabel", 178, 84, 17, { Align = "Left", Width = 416, Plain = true, Lines = 3 })
+	kit.gloss(panel, "ActionButton", "Green", 178, 122, 280, 66, 27)
+	kit.gloss(panel, "SkipButton", "Grey", 472, 122, 122, 66, 22)
+	kit.follow(screen)
 end
 
 local function inLobby(): boolean
@@ -92,17 +85,27 @@ local STEP_KEYS: { [number]: string } = {
 local function renderTutorial()
 	local active = Onboarding.Active(state.Step) and STEP_KEYS[state.Step] ~= nil
 	-- Antrenman alanında gizlenir: kuklayı ve üstündeki DPS yazısını kapatıyordu.
-	-- Tam ekran Soul ve Envanter ekranlarında (Util/FullScreen) ve sandık penceresinde de gizlenir.
+	-- Tam ekran Soul ve Envanter ekranlarında (Util/FullScreen), sandık ve oda pencerelerinde de gizlenir.
 	tutorialGui.Enabled = active
 		and inLobby()
 		and localPlayer:GetAttribute("InTraining") ~= true
 		and localPlayer:GetAttribute("FullScreenOpen") ~= true
 		and localPlayer:GetAttribute("ChestWindowOpen") ~= true
+		and localPlayer:GetAttribute("RoomWindowOpen") ~= true
 	if not active then
 		return
 	end
 	local key = STEP_KEYS[state.Step]
 	stepLabel.Text = Text.Format("UI.Tutorial.Title", state.Step)
+	if stepIcon then
+		DesignKit.setImage(stepIcon, STEP_ICONS[state.Step])
+	end
+	for index, dot in stepDots do
+		dot.BackgroundColor3 = if index < state.Step
+			then DesignKit.GREEN
+			elseif index == state.Step then DesignKit.YELLOW
+			else DesignKit.WELL
+	end
 	local hint = if state.Step == Steps.Roll
 		then Text.Format("UI.Tutorial.Roll.Hint", Text.Get(`Rarity.{Config.Onboarding.FreeRollMinRarity}`))
 		else Text.Get(`UI.Tutorial.{key}.Hint`)
@@ -154,14 +157,13 @@ local function onAction()
 	elseif state.Step == Steps.Run then
 		Remotes.TutorialRequest:FireServer("GoPortal")
 	elseif state.Step == Steps.Chest then
-		openFrame("EquipmentGui", "ChestFrame")
+		openFrame("ChestGui", "ChestFrame")
 	end
 end
 
 local function bind()
 	-- Rehber diğer panellerin (Envanter, Günlük ...) arkasında kalır, onları örtmez.
-	tutorialGui =
-		UiBuild.screen("TutorialGui", TUTORIAL_SPEC, tutorialPlaceholder, { Enabled = false, DisplayOrder = -1 })
+	tutorialGui = UiBuild.screen("TutorialGui", TUTORIAL_SPEC, buildTutorial, { Enabled = false, DisplayOrder = -1 })
 	stepLabel = UiBuild.get(tutorialGui, "TutorialFrame/StepLabel")
 	hintLabel = UiBuild.get(tutorialGui, "TutorialFrame/HintLabel")
 	actionButton = UiBuild.get(tutorialGui, "TutorialFrame/ActionButton")
@@ -194,6 +196,7 @@ function OnboardingController:Init()
 	localPlayer:GetAttributeChangedSignal("InTraining"):Connect(renderTutorial)
 	localPlayer:GetAttributeChangedSignal("FullScreenOpen"):Connect(renderTutorial)
 	localPlayer:GetAttributeChangedSignal("ChestWindowOpen"):Connect(renderTutorial)
+	localPlayer:GetAttributeChangedSignal("RoomWindowOpen"):Connect(renderTutorial)
 	renderTutorial()
 end
 

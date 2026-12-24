@@ -4,10 +4,8 @@
 -- sıralar), "BoardWeekEnd" (haftanın bittiği an, UTC sn) ve oyuncunun "BoardBest_<Id>" niteliği.
 -- Her pano Workspace.Lobby.<BoardName> parçasının ön yüzüne çizilir (SurfaceGui PlayerGui'de,
 -- Adornee = pano).
---   <GuiName> > TitleLabel, RowsFrame > Row_1..Row_N (RankLabel, NameLabel, ValueLabel),
---               EmptyLabel, YouLabel, ResetLabel
--- Kişi 3'ün şablonu assets/UI/<GuiName> varsa (SurfaceGui) o kopyalanır; eksik parçada yer tutucu.
--- Eski şablonlardaki WaveLabel da ValueLabel yerine kabul edilir.
+--   <GuiName> > TitleLabel, Row_1..Row_N (RankLabel, NameLabel, ValueLabel), EmptyLabel, YouLabel, ResetLabel
+-- Tasarım 1400x930 pikseldir; tuval panonun oranına göre büyür, tablo ortada kalır.
 local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -15,18 +13,19 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Text = require(ReplicatedStorage.Shared.Localization.Text)
 local Types = require(ReplicatedStorage.Shared.Types)
+local DesignKit = require(script.Parent.Parent.Util.DesignKit)
 local UiBuild = require(script.Parent.Parent.Util.UiBuild)
 
 local SETTINGS = Config.Leaderboard
 local localPlayer = Players.LocalPlayer
-local label = UiBuild.label
 local make = UiBuild.make
 
 local LeaderboardController = {}
 
-type Row = { Frame: GuiObject, Rank: TextLabel, Name: TextLabel, Value: TextLabel }
+type Row = { Frame: Frame, Rank: TextLabel, Name: TextLabel, Value: TextLabel }
 
 type Panel = {
+	Surface: SurfaceGui,
 	Board: Types.LeaderboardBoard,
 	Rows: { Row },
 	You: TextLabel,
@@ -36,101 +35,93 @@ type Panel = {
 
 local panels: { Panel } = {}
 
-local function buildPlaceholder(name: string): SurfaceGui
+local WIDTH, HEIGHT = 1400, 930 -- tasarım pikseli
+local ROW_W, ROW_H, ROW_STEP = 654, 100, 116
+local ROWS_PER_COLUMN = 5
+local TOP_COLORS = { "Gold", "Grey", "Orange" } -- ilk üç sıranın rengi
+
+local function build(board: Types.LeaderboardBoard, part: BasePart): Panel
+	local kit = DesignKit.new()
+	local ratio = part.Size.X / math.max(part.Size.Y, 0.1)
+	local canvas = if ratio > WIDTH / HEIGHT
+		then Vector2.new(HEIGHT * ratio, HEIGHT)
+		else Vector2.new(WIDTH, WIDTH / ratio)
 	local surface = make("SurfaceGui", {
-		Name = name,
+		Name = board.GuiName,
+		Adornee = part,
 		Face = Enum.NormalId.Front,
-		SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud,
-		PixelsPerStud = 40,
+		SizingMode = Enum.SurfaceGuiSizingMode.FixedSize,
+		CanvasSize = canvas,
 		LightInfluence = 0,
 		ResetOnSpawn = false,
+		ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
 	}) :: SurfaceGui
-	local back = make("Frame", {
-		Name = "BackFrame",
-		Size = UDim2.fromScale(1, 1),
-		BackgroundColor3 = Color3.fromRGB(28, 22, 40),
-	}, surface)
-	make("UIPadding", {
-		PaddingTop = UDim.new(0.04, 0),
-		PaddingBottom = UDim.new(0.04, 0),
-		PaddingLeft = UDim.new(0.05, 0),
-		PaddingRight = UDim.new(0.05, 0),
+	-- Panonun tamamı: mor geçiş ve ışınlar.
+	local back = DesignKit.frame(surface, "BackFrame", 0, 0, canvas.X, canvas.Y)
+	back.BackgroundTransparency = 0
+	back.BackgroundColor3 = Color3.new(1, 1, 1)
+	make("UIGradient", {
+		Rotation = 90,
+		Color = ColorSequence.new(Color3.fromRGB(122, 74, 238), Color3.fromRGB(52, 22, 130)),
 	}, back)
-	label("TitleLabel", back, {
-		Size = UDim2.fromScale(1, 0.12),
-		Font = Enum.Font.Bangers,
-		TextColor3 = Color3.fromRGB(190, 150, 255),
-	})
-	local list = make("Frame", {
-		Name = "RowsFrame",
-		Position = UDim2.fromScale(0, 0.15),
-		Size = UDim2.fromScale(1, 0.66),
-		BackgroundTransparency = 1,
-	}, back)
-	make("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder }, list)
-	for i = 1, SETTINGS.TopCount do
-		local row = make("Frame", {
-			Name = `Row_{i}`,
-			LayoutOrder = i,
-			Size = UDim2.fromScale(1, 1 / SETTINGS.TopCount),
-			BackgroundTransparency = if i % 2 == 0 then 1 else 0.85,
-			BackgroundColor3 = Color3.new(1, 1, 1),
-		}, list)
-		label("RankLabel", row, { Size = UDim2.fromScale(0.12, 0.8), Position = UDim2.fromScale(0, 0.1) })
-		label("NameLabel", row, {
-			Position = UDim2.fromScale(0.14, 0.1),
-			Size = UDim2.fromScale(0.6, 0.8),
-			TextXAlignment = Enum.TextXAlignment.Left,
-			Font = Enum.Font.Gotham,
-		})
-		label("ValueLabel", row, {
-			Position = UDim2.fromScale(0.76, 0.1),
-			Size = UDim2.fromScale(0.24, 0.8),
-			TextXAlignment = Enum.TextXAlignment.Right,
-			TextColor3 = Color3.fromRGB(255, 215, 90),
+	local rays = DesignKit.image(back, "ui_fx_burst_soft", 0, 0, canvas.X, canvas.Y)
+	rays.BackgroundTransparency = 1
+	rays.ImageTransparency = 0.8
+	rays.ScaleType = Enum.ScaleType.Crop
+	local root = DesignKit.frame(surface, "RootFrame", (canvas.X - WIDTH) / 2, (canvas.Y - HEIGHT) / 2, WIDTH, HEIGHT)
+	local title = kit.text(root, "TitleLabel", WIDTH / 2, 96, 76, { Width = 1240, Ink = Color3.fromRGB(44, 11, 108) })
+	UiBuild.setText(title, board.TitleKey)
+	local rows: { Row } = {}
+	for index = 1, SETTINGS.TopCount do
+		local column, line = (index - 1) // ROWS_PER_COLUMN, (index - 1) % ROWS_PER_COLUMN
+		local row =
+			DesignKit.frame(root, `Row_{index}`, 36 + column * (ROW_W + 20), 196 + line * ROW_STEP, ROW_W, ROW_H)
+		local color = TOP_COLORS[index]
+		if color then
+			kit.tile(row, "TileFrame", color, 0, 0, ROW_W, ROW_H, 24).Dots.Visible = false
+		else
+			kit.slate(row, "BackFrame", 0, 0, ROW_W, ROW_H, 24).BackgroundTransparency = 0.5
+		end
+		local ink = if color then DesignKit.TILE_COLORS[color].Ink else nil
+		if index == 1 then
+			local crown = DesignKit.image(row, "ui_i_crown", 88, 12, 74)
+			crown.BackgroundTransparency = 1
+			crown.ZIndex = 3
+		end
+		local nameX = if index == 1 then 174 else 100
+		table.insert(rows, {
+			Frame = row,
+			Rank = kit.text(row, "RankLabel", 50, 50, 46, {
+				Width = 80,
+				Ink = ink,
+				Color = if color then nil else DesignKit.LILAC,
+			}),
+			Name = kit.text(row, "NameLabel", nameX, 49, 38, { Align = "Left", Width = 400 - nameX, Ink = ink }),
+			Value = kit.text(row, "ValueLabel", ROW_W - 26, 49, 36, {
+				Align = "Right",
+				Width = 220,
+				Ink = ink,
+				Color = DesignKit.YELLOW,
+			}),
 		})
 	end
-	label("EmptyLabel", list, {
-		Size = UDim2.fromScale(1, 0.12),
-		LayoutOrder = 0,
-		Font = Enum.Font.Gotham,
-		TextColor3 = Color3.fromRGB(190, 190, 210),
-	})
-	label("YouLabel", back, {
-		Position = UDim2.fromScale(0, 0.83),
-		Size = UDim2.fromScale(1, 0.08),
-		TextColor3 = Color3.fromRGB(120, 230, 160),
-	})
-	label("ResetLabel", back, {
-		Position = UDim2.fromScale(0, 0.92),
-		Size = UDim2.fromScale(1, 0.07),
-		Font = Enum.Font.Gotham,
-		TextColor3 = Color3.fromRGB(190, 190, 210),
-	})
-	return surface
-end
-
-local function create(name: string): SurfaceGui
-	local assets = ReplicatedStorage:FindFirstChild("Assets")
-	local ui = assets and assets:FindFirstChild("UI")
-	local template = ui and ui:FindFirstChild(name)
-	if template and template:IsA("SurfaceGui") then
-		local clone = template:Clone()
-		local needed = { "TitleLabel", "RowsFrame", "YouLabel", "ResetLabel", "EmptyLabel" }
-		local ok = true
-		for _, part in needed do
-			if clone:FindFirstChild(part, true) == nil then
-				warn(`[UI] {name}: {part} yok, yer tutucu kullanılıyor`)
-				ok = false
-			end
-		end
-		if ok then
-			clone.ResetOnSpawn = false
-			UiBuild.capsFonts(clone)
-			return clone
-		end
-	end
-	return buildPlaceholder(name)
+	local empty = kit.text(root, "EmptyLabel", WIDTH / 2, 460, 42, { Width = 1200, Color = DesignKit.LILAC })
+	UiBuild.setText(empty, board.EmptyKey)
+	return {
+		Surface = surface,
+		Board = board,
+		Rows = rows,
+		Empty = empty,
+		You = kit.text(root, "YouLabel", WIDTH / 2, 806, 38, { Width = 1200, Color = DesignKit.GREEN }),
+		Reset = kit.text(
+			root,
+			"ResetLabel",
+			WIDTH / 2,
+			866,
+			30,
+			{ Width = 1000, Color = DesignKit.LILAC, Clean = true }
+		),
+	}
 end
 
 local function formatReset(): string
@@ -150,16 +141,18 @@ local function renderPanel(panel: Panel)
 		local entry = entries[i]
 		row.Frame.Visible = entry ~= nil
 		if entry then
-			row.Rank.Text = `#{entry.Rank}`
+			row.Rank.Text = tostring(entry.Rank)
 			row.Name.Text = tostring(entry.Name)
-			row.Value.Text = Text.Format(board.ValueKey, entry.Value)
+			row.Value.Text = Text.Format(board.ValueKey, DesignKit.number(tonumber(entry.Value) or 0))
 			local mine = entry.UserId == localPlayer.UserId
-			row.Name.TextColor3 = if mine then Color3.fromRGB(120, 230, 160) else Color3.new(1, 1, 1)
+			row.Name.TextColor3 = if mine then DesignKit.GREEN else Color3.new(1, 1, 1)
 		end
 	end
 	panel.Empty.Visible = #entries == 0
 	local best = localPlayer:GetAttribute(`BoardBest_{board.Id}`)
-	panel.You.Text = if type(best) == "number" then Text.Format(board.YouKey, best) else Text.Get(board.YouNoneKey)
+	panel.You.Text = if type(best) == "number"
+		then Text.Format(board.YouKey, DesignKit.number(best))
+		else Text.Get(board.YouNoneKey)
 	panel.Reset.Text = formatReset()
 end
 
@@ -170,34 +163,8 @@ local function render()
 end
 
 local function attach(board: Types.LeaderboardBoard, part: BasePart)
-	local surface = create(board.GuiName)
-	surface.Adornee = part
-	local title = surface:FindFirstChild("TitleLabel", true) :: TextLabel
-	UiBuild.setText(title, board.TitleKey)
-	local empty = surface:FindFirstChild("EmptyLabel", true) :: TextLabel
-	UiBuild.setText(empty, board.EmptyKey)
-	local rows: { Row } = {}
-	local list = surface:FindFirstChild("RowsFrame", true) :: Instance
-	for i = 1, SETTINGS.TopCount do
-		local frame = list:FindFirstChild(`Row_{i}`)
-		if frame and frame:IsA("GuiObject") then
-			local value = frame:FindFirstChild("ValueLabel", true) or frame:FindFirstChild("WaveLabel", true)
-			table.insert(rows, {
-				Frame = frame,
-				Rank = frame:FindFirstChild("RankLabel", true) :: TextLabel,
-				Name = frame:FindFirstChild("NameLabel", true) :: TextLabel,
-				Value = value :: TextLabel,
-			})
-		end
-	end
-	local panel: Panel = {
-		Board = board,
-		Rows = rows,
-		You = surface:FindFirstChild("YouLabel", true) :: TextLabel,
-		Reset = surface:FindFirstChild("ResetLabel", true) :: TextLabel,
-		Empty = empty,
-	}
-	surface.Parent = localPlayer:WaitForChild("PlayerGui")
+	local panel = build(board, part)
+	panel.Surface.Parent = localPlayer:WaitForChild("PlayerGui")
 	table.insert(panels, panel)
 	renderPanel(panel)
 end

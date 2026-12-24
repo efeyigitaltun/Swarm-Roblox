@@ -8,12 +8,8 @@ export type SoulScreenSettings = {
 	RarityColors: { [string]: Color3 },
 	RarityInk: { [string]: Color3 },
 	Stage: {
-		Position: Vector3,
-		Yaw: number,
 		FieldOfView: number,
 		CharacterShare: number,
-		SlideTime: number,
-		BlurFar: number,
 	},
 	ReelTime: number,
 	AutoReelTime: number,
@@ -45,13 +41,9 @@ local settings: SoulScreenSettings = {
 		Mythic = Color3.fromRGB(54, 3, 18),
 	},
 	Stage = {
-		-- Oyuncunun kopyası burada, lobinin üstünde durur; sadece ekranı açan oyuncu görür.
-		Position = Vector3.new(0, 34, 70),
-		Yaw = 0, -- derece; 0 = kamera kuzeye (Run kapısına) bakar
+		-- Oyuncunun kopyası pencerenin içinde durur (Util/SoulStage).
 		FieldOfView = 30,
-		CharacterShare = 0.55, -- karakterin boyu ekran yüksekliğinin bu kadarı
-		SlideTime = 0.7, -- sn; açılınca karakterin ortadan sola kayması
-		BlurFar = 1, -- arkadaki lobinin bulanıklığı (0..1)
+		CharacterShare = 0.74, -- karakterin boyu alanın yüksekliğinin en fazla bu kadarı
 	},
 	ReelTime = 3, -- sn; Soul şeridinin dönmesi
 	AutoReelTime = 0.9, -- otomatik çağırmada

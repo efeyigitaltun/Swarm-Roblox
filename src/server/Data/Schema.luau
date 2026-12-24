@@ -18,6 +18,7 @@
 --   v13 Stats (hesap ömrü sayaçları), Achievements (ödülü alınan başarımlar), SeenSouls (Soul dex)
 --   v14 taban silah yuvası 2 (node_weapon_slot_2 kalktı)
 --   v15 LastOnline (çevrimdışı altın için son çevrimiçi zamanı)
+--   v16 HiddenSlots (karakterde gizlenen ekipman yuvaları)
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
@@ -25,7 +26,7 @@ local Types = require(ReplicatedStorage.Shared.Types)
 
 local Schema = {}
 
-Schema.SCHEMA_VERSION = 15
+Schema.SCHEMA_VERSION = 16
 
 -- Item kısa formatı: ID + nadirlik + seviye + stat tohumu (statlar tohumdan yeniden üretilir).
 -- Profilde en fazla Config.Account.MaxItems item tutulur.
@@ -61,6 +62,7 @@ export type Profile = {
 	SoulSlots: { string },
 	Equipment: { Item },
 	EquippedItems: { [string]: number }, -- yuva (Config/Equipment Slots) -> kuşanılan item'ın Seed'i
+	HiddenSlots: { [string]: boolean }, -- kuşanılı ama karakterde gösterilmeyen yuvalar
 	-- Chest açarken bu nadirliğin ALTINDAKİ item'lar otomatik altına çevrilir (nil = kapalı).
 	AutoSellBelow: string?,
 	-- Yuva tabanı: başlangıç + satın alma. Etkin yuva = bu + pasif ağaç (Progression/PassiveTree.Slots).
@@ -101,6 +103,7 @@ function Schema.Default(): Profile
 		SoulSlots = {},
 		Equipment = {},
 		EquippedItems = {},
+		HiddenSlots = {},
 		AutoSellBelow = nil,
 		UnlockedSlots = { Weapon = 2, Soul = 1 }, -- 2 silah yuvası açık (biri lobide seçilen ilk silah)
 		TreeNodes = {},

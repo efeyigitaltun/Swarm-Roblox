@@ -16,6 +16,8 @@ return {
 	["Card.NewWeapon"] = "New weapon",
 	["Card.UpgradeWeapon"] = "Level {0}",
 	["Card.Evolve"] = "EVOLUTION",
+	["Card.EvolveFrom"] = "{0} is evolving",
+	["Card.New"] = "NEW",
 	["Card.Passive"] = "Level {0}",
 	-- Statlar (ekipman ve kart açıklamaları)
 	["Stat.MaxHealth"] = "Health",

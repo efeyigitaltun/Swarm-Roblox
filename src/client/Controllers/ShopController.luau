@@ -3,267 +3,185 @@
 -- Ücretli rastgele ürünlerin oranları satın almadan önce gösterilir; oyuncu PaidRandomItemsRestricted
 -- ise bu ürünler gizlenir (sunucu da kabul etmez). İstemci sadece ürün Key'i gönderir (ShopRequest);
 -- satın alma penceresini sunucu açar.
--- Sözleşme (docs/UI-sozlesmesi.md):
---   ShopGui > OpenButton, ShopFrame > TitleLabel, StatusLabel, ListFrame, CloseButton.
---   İsteğe bağlı: ShopFrame/ListFrame/EntryTemplate (GuiObject; NameLabel, DescLabel, BuyButton).
---   İsteğe bağlı: ShopFrame/TabsFrame > Tab_Chests, Tab_Tickets, Tab_Extras, Tab_Passes (GuiButton);
---   yoksa sekme yok, bütün ürünler tek listede ve başlık "Mağaza".
+-- Ekranı Util/ShopView kurar: ShopGui > ShopFrame > ScreenFrame > <ürün Key'i> (TitleLabel, SubLabel, BuyButton,
+--   OddsButton), OddsFrame, CloseButton.
 local MarketplaceService = game:GetService("MarketplaceService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Chests = require(ReplicatedStorage.Shared.Progression.Chests)
+local Gacha = require(ReplicatedStorage.Shared.Progression.Gacha)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local Text = require(ReplicatedStorage.Shared.Localization.Text)
 local Types = require(ReplicatedStorage.Shared.Types)
+local DesignKit = require(script.Parent.Parent.Util.DesignKit)
+local FullScreen = require(script.Parent.Parent.Util.FullScreen)
 local LobbyMenu = require(script.Parent.Parent.Util.LobbyMenu)
 local LobbyZones = require(script.Parent.Parent.Util.LobbyZones)
 local Sfx = require(script.Parent.Parent.Util.Sfx)
+local ShopView = require(script.Parent.Parent.Util.ShopView)
+local SoulDetail = require(script.Parent.Parent.Util.SoulDetail)
 local UiBuild = require(script.Parent.Parent.Util.UiBuild)
-
-local make, label, button = UiBuild.make, UiBuild.label, UiBuild.button
-
-local SPEC: UiBuild.Spec = {
-	OpenButton = "GuiButton",
-	ShopFrame = "GuiObject",
-	["ShopFrame/TitleLabel"] = "TextLabel",
-	["ShopFrame/StatusLabel"] = "TextLabel",
-	["ShopFrame/ListFrame"] = "GuiObject",
-	["ShopFrame/CloseButton"] = "GuiButton",
-}
-local ENTRY_SPEC: UiBuild.Spec = {
-	NameLabel = "TextLabel",
-	DescLabel = "TextLabel",
-	BuyButton = "TextButton",
-}
 
 type Entry = {
 	Key: string,
-	Frame: GuiObject,
-	Buy: TextButton,
+	Card: ShopView.Card,
 	Product: Types.ShopProduct?,
 	Pass: Types.ShopGamePass?,
 	Price: number?,
-	Category: string,
-	NameLabel: TextLabel,
-	DescLabel: TextLabel,
+	Name: string,
 }
 
 local ShopController = {}
 
 local localPlayer = Players.LocalPlayer :: Player
 local gui: ScreenGui
-local frame: GuiObject
-local listFrame: GuiObject
-local statusLabel: TextLabel
-local entryTemplate: GuiObject? = nil
+local view: ShopView.View
+local root: Frame
 local entries: { Entry } = {}
 local purchases: { [string]: number } = {}
 local passes: { [string]: boolean } = {}
 local requestedPasses: { [string]: boolean } = {} -- bu oturumda satın alma penceresi istenen pass'ler
 local reviveStones = 0
-local titleLabel: TextLabel
-local tabButtons: { [string]: GuiButton } = {}
-local currentTab: string? = nil -- nil = sekme yok (şablonda TabsFrame yoksa)
-local tabPicked = false -- oyuncu sekme seçti mi (seçmediyse ilk dolu sekme gösterilir)
+local ownedSouls: { [string]: any } = {}
+local pity: { [string]: number } = {}
+local shownOdds: Entry? = nil -- oran penceresi açık olan ürün
+local shownSoul: string? = nil
 
--- Görsel sabitler (yer tutucu; Kişi 3'ün şablonu kendi renklerini kullanır).
-local PANEL_COLOR = Color3.fromRGB(40, 22, 22)
-local CARD_COLOR = Color3.fromRGB(105, 38, 32)
-local GOLD = Color3.fromRGB(235, 185, 70)
-local GOLD_TEXT = Color3.fromRGB(255, 215, 110)
-local DARK_TEXT = Color3.fromRGB(60, 35, 10)
-local BLOCKED_COLOR = Color3.fromRGB(90, 80, 75)
-local TAB_COLOR = Color3.fromRGB(70, 40, 35)
-local TAB_ACTIVE = Color3.fromRGB(150, 95, 40)
-local DESC_HEIGHT = 600 -- px; açıklamanın en uzun hâlinden büyük (kayan alan yazının boyu kadar)
-
--- Sekmeler: ürün ne veriyorsa o sekmede durur (sırayla).
-local TABS: { string } = { "Chests", "Tickets", "Extras", "Passes" }
-local TAB_KEYS: { [string]: string } = {
-	Chests = "UI.Shop.Tab.Chests",
-	Tickets = "UI.Shop.Tab.Tickets",
-	Extras = "UI.Shop.Tab.Extras",
-	Passes = "UI.Shop.Tab.Passes",
+-- Kartların ekrandaki sırası (Util/ShopView satırları); listede olmayan ürün sona eklenir.
+local ORDER = {
+	"vip",
+	"tickets_10",
+	"chest_mythic",
+	"tickets_1",
+	"revive_stone",
+	"soul_slots",
+	"soul_slot_4",
+	"soul_slot_5",
+	"auto_roll",
 }
 
-local function goldStroke(parent: Instance, thickness: number)
-	make("UIStroke", {
-		Thickness = thickness,
-		Color = GOLD,
-		ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-	}, parent)
+local function percent(value: number): string
+	return Text.Format("UI.Gacha.Percent", string.format("%g", math.floor(value * 100 + 0.5) / 100))
 end
 
--- Düzen (örnek ekran): üstte para göstergesi, altında sekmeler ve sağda X; ortada büyük altın başlık
--- (seçili sekme); altında ürün kartları ızgarası.
-local function placeholder(screen: ScreenGui)
-	LobbyMenu.button(screen, "Shop")
-	local panel = make("Frame", {
-		Name = "ShopFrame",
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0.5, 0.5),
-		Size = UDim2.fromOffset(860, 560),
-		BackgroundColor3 = PANEL_COLOR,
-		BackgroundTransparency = 0.05,
-		Visible = false,
-	}, screen) :: Frame
-	make("UICorner", { CornerRadius = UDim.new(0, 10) }, panel)
-	goldStroke(panel, 2)
-	UiBuild.fitPanel(panel)
-	-- Para göstergesi (diriltme taşı).
-	local status = label("StatusLabel", panel, {
-		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, 10),
-		Size = UDim2.fromOffset(240, 30),
-		BackgroundColor3 = Color3.fromRGB(25, 15, 15),
-		BackgroundTransparency = 0,
-		TextScaled = false,
-		TextSize = 18,
-		TextColor3 = GOLD_TEXT,
-		Font = Enum.Font.GothamBold,
-	})
-	make("UICorner", { CornerRadius = UDim.new(0, 15) }, status)
-	-- Sekmeler.
-	local tabs = make("Frame", {
-		Name = "TabsFrame",
-		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, -40, 0, 50),
-		Size = UDim2.new(1, -100, 0, 40),
-		BackgroundTransparency = 1,
-	}, panel)
-	make("UIListLayout", {
-		FillDirection = Enum.FillDirection.Horizontal,
-		HorizontalAlignment = Enum.HorizontalAlignment.Center,
-		Padding = UDim.new(0, 10),
-		SortOrder = Enum.SortOrder.LayoutOrder,
-	}, tabs)
-	for index, tab in TABS do
-		local tabButton = button(`Tab_{tab}`, tabs, "", {
-			Size = UDim2.fromOffset(160, 38),
-			BackgroundColor3 = TAB_COLOR,
-			LayoutOrder = index,
-		})
-		goldStroke(tabButton, 1)
+local function soulsOf(rarity: string): { string }
+	local list = {}
+	for id, soul in Config.Souls do
+		if soul.Rarity == rarity then
+			table.insert(list, id)
+		end
 	end
-	button("CloseButton", panel, "", {
-		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.new(1, -14, 0, 52),
-		Size = UDim2.fromOffset(90, 36),
-		BackgroundColor3 = Color3.fromRGB(150, 50, 50),
-	})
-	-- Başlık: seçili sekmenin adı, iki yanında altın çizgi.
-	label("TitleLabel", panel, {
-		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, 100),
-		Size = UDim2.fromOffset(360, 40),
-		TextColor3 = GOLD_TEXT,
-		TextStrokeTransparency = 0.4,
-		Font = Enum.Font.GothamBlack,
-	})
-	for _, side in { -1, 1 } do
-		make("Frame", {
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.new(0.5, side * 270, 0, 120),
-			Size = UDim2.fromOffset(150, 3),
-			BackgroundColor3 = GOLD,
-			BorderSizePixel = 0,
-		}, panel)
-	end
-	local list = make("ScrollingFrame", {
-		Name = "ListFrame",
-		Position = UDim2.fromOffset(16, 150),
-		Size = UDim2.new(1, -32, 1, -166),
-		BackgroundTransparency = 1,
-		BorderSizePixel = 0,
-		ScrollBarThickness = 6,
-		AutomaticCanvasSize = Enum.AutomaticSize.Y,
-		CanvasSize = UDim2.new(),
-	}, panel)
-	make("UIGridLayout", {
-		CellSize = UDim2.fromOffset(260, 380),
-		CellPadding = UDim2.fromOffset(12, 12),
-		HorizontalAlignment = Enum.HorizontalAlignment.Center,
-		SortOrder = Enum.SortOrder.LayoutOrder,
-	}, list)
+	table.sort(list)
+	return list
 end
 
--- Ürün kartı: üstte ad, ortada büyük ikon, altında açıklama, en altta altın fiyat düğmesi.
-local function placeholderEntry(): GuiObject
-	local card = make("Frame", {
-		BackgroundColor3 = CARD_COLOR,
-		BorderSizePixel = 0,
-	}) :: Frame
-	make("UICorner", { CornerRadius = UDim.new(0, 6) }, card)
-	goldStroke(card, 2)
-	label("NameLabel", card, {
-		Position = UDim2.fromOffset(8, 8),
-		Size = UDim2.new(1, -16, 0, 30),
-		TextColor3 = GOLD_TEXT,
-		TextStrokeTransparency = 0.5,
-		Font = Enum.Font.GothamBlack,
-	})
-	local iconBack = make("Frame", {
-		Name = "IconBack",
-		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, 44),
-		Size = UDim2.fromOffset(150, 150),
-		BackgroundColor3 = Color3.fromRGB(140, 60, 40),
-		BorderSizePixel = 0,
-	}, card)
-	make("UICorner", { CornerRadius = UDim.new(1, 0) }, iconBack)
-	make("ImageLabel", {
-		Name = "IconImage",
-		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, 34),
-		Size = UDim2.fromOffset(170, 170),
-		BackgroundTransparency = 1,
-		ScaleType = Enum.ScaleType.Fit,
-		Visible = false,
-	}, card)
-	label("DescLabel", card, {
-		Position = UDim2.fromOffset(10, 206),
-		Size = UDim2.new(1, -20, 1, -262),
-		TextScaled = false,
-		TextSize = 13,
-		TextWrapped = true,
-		TextYAlignment = Enum.TextYAlignment.Top,
-		Font = Enum.Font.Gotham,
-	})
-	local buy = button("BuyButton", card, "", {
-		AnchorPoint = Vector2.new(0.5, 1),
-		Position = UDim2.new(0.5, 0, 1, -8),
-		Size = UDim2.new(1, -16, 0, 42),
-		BackgroundColor3 = GOLD,
-		TextColor3 = DARK_TEXT,
-	})
-	goldStroke(buy, 1)
-	return card
-end
-
--- Ücretli chest'in oranları (CLAUDE.md kural 7): garanti item'lar eşit şanslı, yüzde bir kez yazılır; sonra
--- fazladan çıkan item'ların nadirlik yüzdeleri (her biri ayrı çekilir).
-local function oddsText(product: Types.ShopProduct): string?
-	local chestId = next(product.Grant.Chests or {})
-	if not product.PaidRandom or chestId == nil then
-		return nil
-	end
-	local function percentText(percent: number): string
-		return Text.Format("UI.Gacha.Percent", string.format("%.4g", percent))
-	end
-	local names = {}
-	local percent = ""
+-- Ücretli rastgele ürünün oranları (CLAUDE.md kural 7): sandıkta eşya eşya, bilette ve otomatik
+-- çağırmada nadirliğe ve Soul'a göre.
+local function writeChestOdds(chestId: string)
+	local chest = Config.Chests.Types[chestId]
+	local items, bonus = {}, {}
 	for _, odds in Chests.ItemOdds(chestId) do
-		percent = percentText(odds.Percent)
-		table.insert(names, Text.Get(Config.Items[odds.Id].DisplayNameKey))
+		local item = Config.Items[odds.Id]
+		table.insert(items, {
+			Name = Text.Get(item.DisplayNameKey),
+			Icon = item.IconAssetId,
+			Percent = percent(odds.Percent),
+			Rarity = chest.Rarity,
+		})
 	end
-	local bonus = {}
 	for _, odds in Chests.BonusOdds(chestId) do
-		table.insert(bonus, `{Text.Get("Rarity." .. odds.Rarity)} {percentText(odds.Percent)}`)
+		table.insert(
+			bonus,
+			{ Text = `{Text.Get(`Rarity.{odds.Rarity}`)} {percent(odds.Percent)}`, Rarity = odds.Rarity }
+		)
 	end
-	local rarity = Text.Get("Rarity." .. Config.Chests.Types[chestId].Rarity)
-	return Text.Format("UI.Shop.Odds", rarity, percent, table.concat(names, ", "), table.concat(bonus, ", "))
+	view.Odds.BonusTitle.Text = Text.Get("UI.Shop.Odds.BonusTitle")
+	ShopView.showItems(view.Odds, items, bonus)
+end
+
+local function writeSoulOdds()
+	local odds, bannerId = view.Odds, Config.Gacha.DefaultBanner
+	odds.Items.Visible, odds.Souls.Visible = false, true
+	local chances = Gacha.Odds(bannerId)
+	for _, tile in odds.Rarities do
+		local souls = soulsOf(tile.Rarity)
+		local chance = chances[tile.Rarity :: Types.Rarity] or 0
+		local have = 0
+		for id, soul in tile.Souls do
+			soul.Tick.Visible = ownedSouls[id] ~= nil
+			have += if ownedSouls[id] then 1 else 0
+		end
+		tile.Name.Text = Text.Get(`Rarity.{tile.Rarity}`)
+		tile.Percent.Text = percent(chance)
+		tile.Each.Text = Text.Format("UI.Shop.Odds.Each", percent(chance / math.max(#souls, 1)))
+		tile.Owned.Text = Text.Format("UI.Shop.Odds.Owned", have, #souls)
+	end
+	for index, bar in odds.Pity do
+		local rule = Config.Gacha.Banners[bannerId].Pity[index]
+		if rule then
+			ShopView.setPity(
+				bar,
+				Text.Format("UI.Shop.Odds.Pity", Text.Get(`Rarity.{rule.Rarity}`)),
+				pity[Gacha.PityKey(bannerId, rule.Rarity)] or 0,
+				rule.Every
+			)
+		end
+	end
+end
+
+local function writeSoulDetail()
+	local odds, soulId = view.Odds, shownSoul
+	odds.Detail.Frame.Visible = soulId ~= nil
+	odds.Heading.Visible = soulId == nil
+	if soulId == nil then
+		return
+	end
+	local soul = Config.Souls[soulId]
+	DesignKit.setTile(odds.Detail, soul.Rarity)
+	odds.DetailIcon.Image = soul.IconAssetId
+	odds.DetailName.Text = Text.Get(soul.DisplayNameKey)
+	odds.DetailBack.Text = Text.Get("UI.Shop.Odds.Back")
+	local chance = (Gacha.Odds(Config.Gacha.DefaultBanner)[soul.Rarity] or 0) / #soulsOf(soul.Rarity)
+	odds.DetailTags[1].Text = Text.Get(`Rarity.{soul.Rarity}`)
+	odds.DetailTags[2].Text = Text.Format("UI.Shop.Odds.Chance", percent(chance))
+	odds.DetailTags[3].Text = Text.Get(if ownedSouls[soulId] then "UI.Shop.Odds.Have" else "UI.Shop.Odds.Missing")
+	SoulDetail.set(odds.DetailRows, soulId)
+end
+
+local function renderOdds()
+	local entry = shownOdds
+	view.Odds.Root.Visible = entry ~= nil
+	if entry == nil then
+		shownSoul = nil
+		return
+	end
+	view.Odds.Title.Text = `{entry.Name}: {Text.Get("UI.Shop.OddsTitle")}`
+	view.Odds.Icon.Image = entry.Card.Icon.Image
+	local chestId = next((entry.Product and entry.Product.Grant.Chests) or {})
+	if chestId then
+		writeChestOdds(chestId)
+	else
+		writeSoulOdds()
+	end
+	writeSoulDetail()
+end
+
+local function fillSouls()
+	for _, tile in view.Odds.Rarities do
+		local list = {}
+		for _, id in soulsOf(tile.Rarity) do
+			table.insert(list, { Id = id, Icon = Config.Souls[id].IconAssetId })
+		end
+		ShopView.fillSouls(tile, list)
+		for id, soul in tile.Souls do
+			soul.Button.Activated:Connect(function()
+				shownSoul = id
+				writeSoulDetail()
+			end)
+		end
+	end
 end
 
 -- Satın alınabilir mi, değilse düğmede ne yazar (sunucu aynı kuralları ayrıca kontrol eder).
@@ -280,7 +198,7 @@ local function blockedText(entry: Entry): string?
 			return Text.Get("UI.Shop.Owned")
 		end
 		if product.Requires and (purchases[product.Requires] or 0) == 0 then
-			return Text.Get("UI.Shop.Locked")
+			return Text.Get(if product.Requires == "soul_slot_4" then "UI.Shop.NeedFirst" else "UI.Shop.Locked")
 		end
 	elseif pass then
 		if pass.GamePassId == 0 then
@@ -298,66 +216,56 @@ local function blockedText(entry: Entry): string?
 	return nil
 end
 
+local function isPaidRandom(entry: Entry): boolean
+	return (entry.Product ~= nil and entry.Product.PaidRandom == true)
+		or (entry.Pass ~= nil and entry.Pass.AutoRoll == true)
+end
+
 -- Ürün adı ve açıklaması (dil değişince de yeniden yazılır).
 local function writeEntry(entry: Entry)
-	if entry.Product then
-		local product = entry.Product
-		local lines = { Text.Get(product.DescKey) }
-		local odds = oddsText(product)
-		if odds then
-			table.insert(lines, odds)
-		end
-		entry.NameLabel.Text = Text.Get(product.NameKey)
-		entry.DescLabel.Text = table.concat(lines, " ")
-	elseif entry.Pass then
-		local pass = entry.Pass
-		entry.NameLabel.Text = Text.Get(pass.NameKey)
-		entry.DescLabel.Text = `{Text.Get(pass.DescKey)} {Text.Get("UI.Shop.Pass")}`
+	local source = entry.Product or entry.Pass
+	if source then
+		entry.Name = Text.Get(source.NameKey)
+		ShopView.writeCard(entry.Card, entry.Key, entry.Name, Text.Get(source.DescKey))
 	end
 end
 
+local function writeBuy(button: TextButton, entry: Entry)
+	local blocked = blockedText(entry)
+	local owned = blocked == Text.Get("UI.Shop.Owned")
+	button.Text = blocked or if entry.Price then DesignKit.number(entry.Price) else Text.Get("UI.Shop.Buy")
+	local glyph = button:FindFirstChild("IconImage", true) :: ImageLabel
+	DesignKit.setImage(glyph, if owned then "ui_g_check" elseif blocked then "ui_g_lock" else "ui_soul_i_robux")
+	glyph.BackgroundTransparency = 1
+	glyph.Visible = blocked ~= Text.Get("UI.Shop.Soon")
+	DesignKit.setGloss(button, if owned then "Blue" elseif blocked then "Grey" else "Green")
+	button:SetAttribute("Blocked", blocked ~= nil)
+end
+
 local function render()
-	statusLabel.Text = Text.Format("UI.Shop.Status", reviveStones)
+	view.Screen.Title.Text = Text.Get("UI.Shop.Title")
+	view.Tickets.Text = DesignKit.number(tonumber(localPlayer:GetAttribute("RollTickets")) or 0)
+	view.Gold.Text = DesignKit.number(tonumber(localPlayer:GetAttribute("Gold")) or 0)
 	-- Nitelik gelene kadar kısıtlı say (sunucu da öyle sayar).
 	local restricted = localPlayer:GetAttribute("PaidRandomItemsRestricted") ~= false
-	local function allowed(entry: Entry): boolean
-		local paidRandom = (entry.Product and entry.Product.PaidRandom) or (entry.Pass and entry.Pass.AutoRoll)
-		return not (restricted and paidRandom)
-	end
-	-- Boş kalan sekme gizlenir; seçili sekme boşaldıysa ilk dolu sekmeye geçilir.
-	if next(tabButtons) then
-		local filled: { [string]: boolean } = {}
-		for _, entry in entries do
-			if allowed(entry) then
-				filled[entry.Category] = true
-			end
-		end
-		if not tabPicked or currentTab == nil or not filled[currentTab] then
-			currentTab = nil
-			for _, tab in TABS do
-				if filled[tab] then
-					currentTab = tab
-					break
-				end
-			end
-		end
-		for tab, tabButton in tabButtons do
-			tabButton.Visible = filled[tab] == true
-			tabButton.BackgroundColor3 = if tab == currentTab then TAB_ACTIVE else TAB_COLOR
-		end
-	end
-	titleLabel.Text = Text.Get(if currentTab then TAB_KEYS[currentTab] else "UI.Shop.Title")
+	local cards = {}
 	for _, entry in entries do
-		entry.Frame.Visible = allowed(entry) and (currentTab == nil or entry.Category == currentTab)
-		local blocked = blockedText(entry)
-		entry.Buy.Text = blocked
-			or if entry.Price then Text.Format("UI.Shop.Price", entry.Price) else Text.Get("UI.Shop.Buy")
-		entry.Buy.AutoButtonColor = blocked == nil
-		if entryTemplate == nil then
-			entry.Buy.BackgroundColor3 = if blocked then BLOCKED_COLOR else GOLD
-		end
-		entry.Buy:SetAttribute("Blocked", blocked ~= nil)
+		local card, random = entry.Card, isPaidRandom(entry)
+		card.Tile.Frame.Visible = not (restricted and random)
+		card.Odds.Visible = random
+		card.Have.Visible = entry.Product ~= nil and entry.Product.Grant.ReviveStones ~= nil
+		card.HaveLabel.Text = Text.Format("UI.Shop.Have", reviveStones)
+		writeBuy(card.Buy, entry)
+		table.insert(cards, card)
 	end
+	ShopView.arrange(cards)
+	if shownOdds and restricted then
+		shownOdds = nil
+	end
+	if shownOdds then
+		writeBuy(view.Odds.Buy, shownOdds)
+	end
+	renderOdds()
 end
 
 -- Fiyatı Roblox'tan okur (ürün oluşturulmadıysa okunmaz).
@@ -377,70 +285,46 @@ local function fetchPrice(entry: Entry)
 	end
 end
 
-local function addEntry(key: string, order: number): Entry
-	local template = entryTemplate
-	local row = if template then template:Clone() else placeholderEntry()
-	row.Name = key
-	row.Visible = true
-	row.LayoutOrder = order
-	local nameLabel = UiBuild.get(row, "NameLabel") :: TextLabel
-	local descLabel = UiBuild.get(row, "DescLabel") :: TextLabel
-	-- Sandık oranları karta sığmaz: açıklama kendi içinde kayar.
-	local scroll = make("ScrollingFrame", {
-		Name = "DescScroll",
-		AnchorPoint = descLabel.AnchorPoint,
-		Position = descLabel.Position,
-		Size = descLabel.Size,
-		BackgroundTransparency = 1,
-		BorderSizePixel = 0,
-		ScrollBarThickness = 4,
-		ScrollingDirection = Enum.ScrollingDirection.Y,
-		CanvasSize = UDim2.new(),
-	}, descLabel.Parent :: Instance) :: ScrollingFrame
-	descLabel.AnchorPoint = Vector2.zero
-	descLabel.Position = UDim2.new()
-	descLabel.Size = UDim2.new(1, -6, 0, DESC_HEIGHT)
-	descLabel.TextYAlignment = Enum.TextYAlignment.Top
-	descLabel.Parent = scroll
-	local function fitCanvas()
-		scroll.CanvasSize = UDim2.fromOffset(0, descLabel.TextBounds.Y + 4)
-	end
-	descLabel:GetPropertyChangedSignal("TextBounds"):Connect(fitCanvas)
-	fitCanvas()
-	local buy = UiBuild.get(row, "BuyButton") :: TextButton
-	row.Parent = listFrame
-	local entry: Entry =
-		{ Key = key, Frame = row, Buy = buy, NameLabel = nameLabel, DescLabel = descLabel, Category = "Extras" }
-	buy.Activated:Connect(function()
-		if blockedText(entry) == nil then
-			if entry.Pass then
-				requestedPasses[key] = true
-			end
-			Remotes.ShopRequest:FireServer(key)
+local function buy(entry: Entry)
+	if blockedText(entry) == nil then
+		if entry.Pass then
+			requestedPasses[entry.Key] = true
 		end
+		Remotes.ShopRequest:FireServer(entry.Key)
+	end
+end
+
+local function addEntry(key: string, product: Types.ShopProduct?, pass: Types.ShopGamePass?, assetId: string?)
+	local card = ShopView.card(view, key)
+	local entry: Entry = { Key = key, Card = card, Product = product, Pass = pass, Name = key }
+	-- Ürünün kendi ikonu; yoksa sandık veren üründe sandığın ikonu.
+	local chestId = next((product and product.Grant.Chests) or {})
+	if assetId == nil and chestId then
+		DesignKit.setImage(card.Icon, DesignKit.chestImage(chestId))
+		card.Icon.BackgroundTransparency = 1
+	else
+		UiBuild.setIcon(card.Tile.Frame, assetId)
+	end
+	card.Buy.Activated:Connect(function()
+		buy(entry)
+	end)
+	card.Odds.Activated:Connect(function()
+		shownOdds, shownSoul = entry, nil
+		render()
 	end)
 	table.insert(entries, entry)
-	return entry
 end
 
 local function buildEntries()
-	for index, product in Config.Shop.Products do
-		local entry = addEntry(product.Key, index)
-		entry.Product = product
-		entry.Category = if product.Grant.Chests then "Chests" elseif product.Grant.Tickets then "Tickets" else "Extras"
-		-- Ürünün kendi ikonu; yoksa sandık veren üründe sandığın ikonu.
-		local chestId = next(product.Grant.Chests or {})
-		UiBuild.setIcon(
-			entry.Frame,
-			product.IconAssetId or (if chestId then Config.Chests.Types[chestId].IconAssetId else nil)
-		)
+	for _, pass in Config.Shop.GamePasses do
+		addEntry(pass.Key, nil, pass, pass.IconAssetId)
 	end
-	for index, pass in Config.Shop.GamePasses do
-		local entry = addEntry(pass.Key, 100 + index)
-		entry.Pass = pass
-		entry.Category = "Passes"
-		UiBuild.setIcon(entry.Frame, pass.IconAssetId)
+	for _, product in Config.Shop.Products do
+		addEntry(product.Key, product, nil, product.IconAssetId)
 	end
+	table.sort(entries, function(a, b)
+		return (table.find(ORDER, a.Key) or math.huge) < (table.find(ORDER, b.Key) or math.huge)
+	end)
 	for _, entry in entries do
 		writeEntry(entry)
 		task.spawn(fetchPrice, entry)
@@ -485,53 +369,58 @@ local function updateRole()
 	local lobby = ReplicatedStorage:GetAttribute("ServerRole") ~= "Run"
 	gui.Enabled = lobby
 	if not lobby then
-		frame.Visible = false
+		root.Visible = false
+	end
+end
+
+-- Sahip olunan Soul'lar ve garanti sayaçları (oran penceresi).
+local function onSouls(payload: any)
+	if type(payload) ~= "table" then
+		return
+	end
+	ownedSouls = if type(payload.Souls) == "table" then payload.Souls else {}
+	pity = if type(payload.Pity) == "table" then payload.Pity else {}
+	if shownOdds then
+		renderOdds()
 	end
 end
 
 local function bind()
-	gui = UiBuild.screen("ShopGui", SPEC, placeholder)
-	frame = UiBuild.get(gui, "ShopFrame")
-	listFrame = UiBuild.get(gui, "ShopFrame/ListFrame")
-	statusLabel = UiBuild.get(gui, "ShopFrame/StatusLabel")
-	titleLabel = UiBuild.get(gui, "ShopFrame/TitleLabel")
-	-- Sekmeler (isteğe bağlı).
-	local tabsFrame = frame:FindFirstChild("TabsFrame")
-	if tabsFrame then
-		for _, tab in TABS do
-			local tabButton = tabsFrame:FindFirstChild(`Tab_{tab}`)
-			if tabButton and tabButton:IsA("GuiButton") then
-				tabButtons[tab] = tabButton
-				UiBuild.setText(tabButton, TAB_KEYS[tab])
-				tabButton.Activated:Connect(function()
-					currentTab = tab
-					tabPicked = true
-					render()
-				end)
-			end
-		end
-	end
-	local template = listFrame:FindFirstChild("EntryTemplate")
-	if template and template:IsA("GuiObject") then
-		local missing = UiBuild.missing(template, ENTRY_SPEC)
-		if #missing == 0 then
-			template.Visible = false
-			entryTemplate = template
-		else
-			warn(`[UI] ShopGui EntryTemplate eksik: {table.concat(missing, ", ")}. Yer tutucu satır kullanılıyor.`)
-		end
-	end
-	UiBuild.setTexts(gui, {
-		OpenButton = "UI.Shop.Open",
-		["ShopFrame/CloseButton"] = "UI.Gacha.Close",
-	})
-	local openButton = UiBuild.get(gui, "OpenButton") :: GuiButton
-	local closeButton = UiBuild.get(gui, "ShopFrame/CloseButton") :: GuiButton
-	-- Menü düğmesi oyuncuyu lobideki bölgeye ışınlar; ekran bölgeye girince açılır (Util/LobbyZones).
-	LobbyZones.bind("zone_shop", frame, openButton)
-	closeButton.Activated:Connect(function()
-		frame.Visible = false
+	local openButton: TextButton
+	gui = UiBuild.screen("ShopGui", {}, function(screen)
+		openButton = LobbyMenu.button(screen, "Shop")
+		view = ShopView.build(screen)
 	end)
+	root = view.Screen.Root
+	UiBuild.setText(openButton, "UI.Shop.Open")
+	FullScreen.Bind(gui, root)
+	-- Ekran menü düğmesiyle her yerde, bölgeye girince de kendiliğinden açılır (Util/LobbyZones).
+	LobbyZones.watch("zone_shop", root)
+	openButton.Activated:Connect(function()
+		root.Visible = not root.Visible
+	end)
+	view.Screen.Close.Activated:Connect(function()
+		root.Visible = false
+	end)
+	local odds = view.Odds
+	odds.Close.Activated:Connect(function()
+		shownOdds = nil
+		renderOdds()
+	end)
+	odds.DetailBack.Activated:Connect(function()
+		shownSoul = nil
+		writeSoulDetail()
+	end)
+	odds.Buy.Activated:Connect(function()
+		if shownOdds then
+			buy(shownOdds)
+		end
+	end)
+	root:GetPropertyChangedSignal("Visible"):Connect(function()
+		shownOdds = nil
+		renderOdds()
+	end)
+	fillSouls()
 	buildEntries()
 end
 
@@ -539,14 +428,12 @@ end
 function ShopController.GetState(_self: typeof(ShopController)): { [string]: any }
 	local rows = {}
 	for _, entry in entries do
-		table.insert(rows, `{entry.Key}={if entry.Frame.Visible then entry.Buy.Text else "gizli"}`)
+		table.insert(rows, `{entry.Key}={if entry.Card.Tile.Frame.Visible then entry.Card.Buy.Text else "gizli"}`)
 	end
-	local chest = listFrame:FindFirstChild("chest_mythic")
 	return {
 		Enabled = gui.Enabled,
-		Status = statusLabel.Text,
+		ReviveStones = reviveStones,
 		Rows = table.concat(rows, " | "),
-		ChestDesc = chest and (UiBuild.get(chest, "DescScroll/DescLabel") :: TextLabel).Text,
 	}
 end
 
@@ -554,13 +441,16 @@ function ShopController:Init()
 	bind()
 	render()
 	Remotes.ShopState.OnClientEvent:Connect(onState)
+	Remotes.SoulState.OnClientEvent:Connect(onSouls)
 	Text.OnChanged(function()
 		for _, entry in entries do
 			writeEntry(entry)
 		end
 		render()
 	end)
-	localPlayer:GetAttributeChangedSignal("PaidRandomItemsRestricted"):Connect(render)
+	for _, attribute in { "PaidRandomItemsRestricted", "RollTickets", "Gold" } do
+		localPlayer:GetAttributeChangedSignal(attribute):Connect(render)
+	end
 	ReplicatedStorage:GetAttributeChangedSignal("ServerRole"):Connect(updateRole)
 	updateRole()
 end

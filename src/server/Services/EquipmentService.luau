@@ -28,12 +28,15 @@ local StatService = require(ServerScriptService.Server.Services.StatService)
 
 type Profile = Schema.Profile
 
+export type DroppedItem = { Id: string, Rarity: string, Level: number, Seed: number, Sold: boolean }
 export type OpenResult = {
 	Opened: number,
 	Kept: { [string]: number }, -- nadirlik -> envantere giren
 	Sold: number, -- otomatik altına çevrilen
 	Gold: number, -- otomatik satıştan gelen altın
 	Full: boolean, -- envanter dolduğu için durdu
+	Chest: string?, -- açılan en iyi sandığın ID'si
+	Items: { DroppedItem }, -- çıkanlar (istemcinin açılış animasyonu), en fazla MAX_SHOWN
 }
 
 local EquipmentService = {
@@ -41,6 +44,7 @@ local EquipmentService = {
 }
 
 local random = Random.new()
+local MAX_SHOWN = 60
 
 local function findItem(data: Profile, seed: number): (Types.Item?, number?)
 	for index, item in data.Equipment do
@@ -68,9 +72,9 @@ local function dress(player: Player)
 		return
 	end
 	local ids: { string } = {}
-	for _, seed in data.EquippedItems do
+	for slot, seed in data.EquippedItems do
 		local item = findItem(data, seed)
-		if item then
+		if item and not data.HiddenSlots[slot] then
 			table.insert(ids, item.Id)
 		end
 	end
@@ -104,6 +108,7 @@ function EquipmentService.Publish(_self: typeof(EquipmentService), player: Playe
 	Remotes.EquipmentState:FireClient(player, {
 		Items = data.Equipment,
 		Equipped = data.EquippedItems,
+		Hidden = data.HiddenSlots,
 		Chests = data.Chests,
 		AutoSell = data.AutoSellBelow,
 		Opened = opened,
@@ -122,12 +127,18 @@ function EquipmentService.OnChestsOpened(_self: typeof(EquipmentService), callba
 	table.insert(openedCallbacks, callback)
 end
 
-function EquipmentService.OpenChests(self: typeof(EquipmentService), player: Player, count: number?): OpenResult?
+-- only: sadece bu tip açılır (Config/Chests ID'si); nil = hepsi.
+function EquipmentService.OpenChests(
+	self: typeof(EquipmentService),
+	player: Player,
+	count: number?,
+	only: string?
+): OpenResult?
 	local data = DataService:GetData(player)
 	if data == nil or not inLobby(data) then
 		return nil
 	end
-	local result: OpenResult = { Opened = 0, Kept = {}, Sold = 0, Gold = 0, Full = false }
+	local result: OpenResult = { Opened = 0, Kept = {}, Sold = 0, Gold = 0, Full = false, Chest = nil, Items = {} }
 	local usedSeeds: { [number]: boolean } = {}
 	for _, item in data.Equipment do
 		usedSeeds[item.Seed] = true
@@ -136,7 +147,14 @@ function EquipmentService.OpenChests(self: typeof(EquipmentService), player: Pla
 	local autoRank = if data.AutoSellBelow then Equipment.Rank(data.AutoSellBelow :: Types.Rarity) else 0
 	local function receive(rarity: Types.Rarity)
 		local item = Equipment.NewItem(random, rarity, usedSeeds)
-		if Equipment.Rank(rarity) < autoRank then
+		local sold = Equipment.Rank(rarity) < autoRank
+		if #result.Items < MAX_SHOWN then
+			table.insert(
+				result.Items,
+				{ Id = item.Id, Rarity = item.Rarity, Level = item.Level, Seed = item.Seed, Sold = sold }
+			)
+		end
+		if sold then
 			usedSeeds[item.Seed] = nil
 			result.Sold += 1
 			result.Gold += Equipment.SellValue(item)
@@ -146,6 +164,9 @@ function EquipmentService.OpenChests(self: typeof(EquipmentService), player: Pla
 		end
 	end
 	for _, chestId in Chests.Order() do
+		if only and only ~= chestId then
+			continue
+		end
 		local rarity = Config.Chests.Types[chestId].Rarity
 		local room = 1 + #Chests.BonusOdds(chestId) -- fazladan çıkabilecek item'lara da yer olmalı
 		while result.Opened < limit and (data.Chests[chestId] or 0) > 0 do
@@ -158,6 +179,7 @@ function EquipmentService.OpenChests(self: typeof(EquipmentService), player: Pla
 				data.Chests[chestId] = nil
 			end
 			result.Opened += 1
+			result.Chest = chestId
 			receive(rarity)
 			for _, bonus in Chests.RollBonus(random, chestId) do
 				receive(bonus)
@@ -264,17 +286,30 @@ function EquipmentService.SetAutoSell(self: typeof(EquipmentService), player: Pl
 	return true
 end
 
+function EquipmentService.ToggleHidden(self: typeof(EquipmentService), player: Player, slot: string)
+	local data = DataService:GetData(player)
+	if data == nil or not inLobby(data) then
+		return
+	end
+	data.HiddenSlots[slot] = if data.HiddenSlots[slot] then nil else true
+	dress(player)
+	self:Publish(player)
+end
+
 local function onRequest(player: Player, action: unknown, arg: unknown)
-	if action == "OpenOne" then
-		EquipmentService:OpenChests(player, 1)
-	elseif action == "OpenAll" then
-		local result = EquipmentService:OpenChests(player, nil)
+	if action == "OpenOne" or action == "OpenAll" then
+		local only = if type(arg) == "string" and Config.Chests.Types[arg] then arg else nil
+		local result = EquipmentService:OpenChests(player, if action == "OpenOne" then 1 else nil, only)
 		if result and result.Full then
 			Remotes.Notice:FireClient(player, "UI.Notice.InventoryFull", Config.Account.MaxItems)
 		end
 	elseif action == "Unequip" then
 		if type(arg) == "string" and table.find(Config.Equipment.Slots, arg :: any) then
 			EquipmentService:Unequip(player, arg)
+		end
+	elseif action == "Hide" then
+		if type(arg) == "string" and table.find(Config.Equipment.VisibleSlots, arg :: any) then
+			EquipmentService:ToggleHidden(player, arg)
 		end
 	elseif action == "AutoSell" then
 		if arg == "None" then

@@ -73,21 +73,6 @@ function PassiveTree.CanUnlock(unlocked: { string }, id: string): string?
 	return nil
 end
 
--- Kademe numarası Roma rakamıyla (1 -> I, 14 -> XIV). Ekrandaki ad: "<dal adı> <numara>".
-local ROMAN_VALUES = { 10, 9, 5, 4, 1 }
-local ROMAN_DIGITS = { "X", "IX", "V", "IV", "I" }
-function PassiveTree.Roman(number: number): string
-	local parts = {}
-	local rest = math.max(math.floor(number), 0)
-	for i, value in ROMAN_VALUES do
-		while rest >= value do
-			table.insert(parts, ROMAN_DIGITS[i])
-			rest -= value
-		end
-	end
-	return table.concat(parts)
-end
-
 -- Dalın kaç kademesi var (tek kademeli dallarda numara yazılmaz).
 local branchTiers: { [string]: number } = {}
 for _, branch in Config.PassiveTree.Branches do

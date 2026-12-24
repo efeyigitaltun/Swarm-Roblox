@@ -4,6 +4,8 @@
 --   * XP ortaktır: herhangi bir oyuncunun topladığı orb tüm takımın barını doldurur.
 --   * Seviye atlanınca run herkes için durur (tek duraklama). Her oyuncuya aynı anda kendi kartları
 --     sunulur; herkes seçince ya da PickTimeout dolunca run devam eder. Seçmeyene rastgele kart.
+--   * Evrim kartı seçen oyuncunun ekranında sahne oynar: tur EvolveSceneTime kadar (ya da oyuncu sahneyi
+--     atlayana kadar) onu da bekler, run ekran kapalıyken başlamaz.
 --   * Birden fazla seviye birden atlanırsa turlar duraklama bitmeden art arda gelir.
 --   * İstemci sadece "kaçıncı kartı seçtim" gönderir; seçenekler, nadirlik ve etkiler sunucuda.
 --   * Pasif kart bonusları StatService'e "Cards" kaynağı olarak verilir (tavanlar orada).
@@ -41,6 +43,7 @@ type PlayerState = {
 	Offer: { Types.CardOption }?,
 	OfferLevel: number, -- açık teklifin seviyesi (yenilemede aynı seviyeyle yeniden kurulur)
 	Resolved: boolean,
+	Scene: boolean, -- evrim sahnesini izliyor; tur bitmek için onu bekler
 	Used: Types.CardCharges, -- bu run'da harcanan kart ekranı hakları
 	Banished: { [string]: boolean }, -- sürgün edilen silah / pasif ID'leri (bu run)
 }
@@ -77,6 +80,7 @@ local function stateOf(player: Player): PlayerState
 			Offer = nil,
 			OfferLevel = 1,
 			Resolved = true,
+			Scene = false,
 			Used = { Rerolls = 0, Skips = 0, Banishes = 0 },
 			Banished = {},
 		}
@@ -337,6 +341,7 @@ local function finishRound()
 	for _, state in states do
 		state.Offer = nil
 		state.Resolved = true
+		state.Scene = false
 	end
 	if pendingLevelUps > 0 then
 		startRound()
@@ -355,7 +360,7 @@ local function checkRound()
 	end
 	local waiting: { string } = {}
 	for player, state in states do
-		if state.Offer and not state.Resolved and player.Parent then
+		if state.Offer and (not state.Resolved or state.Scene) and player.Parent then
 			table.insert(waiting, player.DisplayName)
 		end
 	end
@@ -367,7 +372,8 @@ local function checkRound()
 	finishRound()
 end
 
-local function choose(player: Player, index: number)
+-- byPlayer: kartı oyuncu seçti (süre dolunca seçilen evrimde sahne oynamaz).
+local function choose(player: Player, index: number, byPlayer: boolean?)
 	local state = states[player]
 	if state == nil or state.Resolved or state.Offer == nil then
 		return
@@ -377,6 +383,16 @@ local function choose(player: Player, index: number)
 		return
 	end
 	state.Resolved = true
+	if byPlayer and option.Kind == "Evolve" then
+		state.Scene = true
+		local token = roundToken
+		task.delay(SETTINGS.EvolveSceneTime, function()
+			if roundToken == token and state.Scene then
+				state.Scene = false
+				checkRound()
+			end
+		end)
+	end
 	apply(player, option)
 	Remotes.CardOffer:FireClient(player, nil)
 end
@@ -580,10 +596,18 @@ function ProgressionService:Init()
 		if index < 1 or index > SETTINGS.CardOptions then
 			return
 		end
-		choose(player, index)
+		choose(player, index, true)
 		checkRound()
 	end)
 	SecurityService:Guard(Remotes.CardAction, "CardAction", function(player: Player, action: unknown, index: unknown)
+		if action == "SceneDone" then -- oyuncu evrim sahnesini atladı
+			local state = states[player]
+			if state and state.Scene then
+				state.Scene = false
+				checkRound()
+			end
+			return
+		end
 		if action ~= "Reroll" and action ~= "Skip" and action ~= "Banish" then
 			return
 		end
@@ -618,6 +642,7 @@ function ProgressionService:Start()
 		local state = states[player]
 		if state and state.Offer and not state.Resolved then
 			state.Resolved = true
+			state.Scene = false
 			state.Offer = nil
 			Remotes.CardOffer:FireClient(player, nil)
 		end

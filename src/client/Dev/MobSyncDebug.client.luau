@@ -88,15 +88,17 @@ command.OnInvoke = function(action: string, ...: any): any
 		local cards = {}
 		if pick then
 			for _, button in pick:GetDescendants() do
-				if button:IsA("TextButton") and button.Visible then
-					local name = button:FindFirstChild("NameLabel") :: TextLabel
-					local kind = button:FindFirstChild("KindLabel") :: TextLabel
-					table.insert(cards, `{button.Name}: {name.Text} ({kind.Text})`)
+				if button:IsA("GuiButton") and button.Visible then
+					local name = button:FindFirstChild("NameLabel", true) :: TextLabel?
+					local kind = button:FindFirstChild("KindLabel", true) :: TextLabel?
+					if name and kind then
+						table.insert(cards, `{button.Name}: {name.Text} ({kind.Text})`)
+					end
 				end
 			end
 		end
 		local level = hud and hud:FindFirstChild("LevelLabel", true) :: TextLabel?
-		local waiting = hud and hud:FindFirstChild("WaitingLabel") :: TextLabel?
+		local waiting = hud and hud:FindFirstChild("WaitingLabel", true) :: TextLabel?
 		return {
 			PickOpen = pick and pick.Enabled,
 			Cards = table.concat(cards, " | "),
