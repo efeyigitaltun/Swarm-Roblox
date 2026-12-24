@@ -11,6 +11,7 @@ local UserInputService = game:GetService("UserInputService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Text = require(ReplicatedStorage.Shared.Localization.Text)
+local StatText = require(ReplicatedStorage.Shared.Stats.StatText)
 local Types = require(ReplicatedStorage.Shared.Types)
 local DesignKit = require(script.Parent.DesignKit)
 local UiBuild = require(script.Parent.UiBuild)
@@ -124,7 +125,12 @@ local function draw(soulId: string)
 		stroke.Color = color
 	end
 	local skill, ultimate = soul.Skill, soul.Ultimate
-	setPart("Passive", Text.Get("UI.Soul.Info.Passive"), Text.Get(`{soul.DescriptionKey}.Passive`))
+	local passive = Text.Get(`{soul.DescriptionKey}.Passive`)
+	-- Seviye bonusu her seviyede aynıdır: 2. seviyeninki gösterilir.
+	if soul.Tiers[2] then
+		passive ..= "\n" .. Text.Format("UI.Soul.Info.PerLevel", #soul.Tiers, StatText.Format(soul.Tiers[2]))
+	end
+	setPart("Passive", Text.Get("UI.Soul.Info.Passive"), passive)
 	setPart(
 		"Skill",
 		if skill then Text.Format("UI.Soul.Info.Skill", skill.Cooldown) else nil,

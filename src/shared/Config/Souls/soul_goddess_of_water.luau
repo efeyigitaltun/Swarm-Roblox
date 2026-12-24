@@ -9,9 +9,16 @@ local config: Types.SoulConfig = {
 	ModelName = "GoddessOfWater",
 	IconAssetId = "rbxassetid://122400689028091",
 	Rarity = "Uncommon",
-	Tiers = { { GoldGain = -0.1 } },
-	ShardCostPerTier = { 0 },
-	Passive = { Interval = 20, Range = 30, Heal = 12 },
+	-- 1. seviye Soul'un kendi statı, sonraki her seviye üstüne eklenir (Ekin: sadece stat).
+	Tiers = {
+		{ GoldGain = -0.1 },
+		{ DamageReduction = 0.006, MaxHealth = 3 },
+		{ DamageReduction = 0.006, MaxHealth = 3 },
+		{ DamageReduction = 0.006, MaxHealth = 3 },
+		{ DamageReduction = 0.006, MaxHealth = 3 },
+	},
+	ShardCostPerTier = { 0, 3, 6, 10, 15 },
+	Passive = { Interval = 20, Range = 30, Heal = 15 },
 }
 
 return config

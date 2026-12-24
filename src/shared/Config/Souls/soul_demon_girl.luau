@@ -9,9 +9,16 @@ local config: Types.SoulConfig = {
 	ModelName = "DemonGirl",
 	IconAssetId = "rbxassetid://127662452468935",
 	Rarity = "Uncommon",
-	Tiers = { { HealthRegen = 0.5 } },
-	ShardCostPerTier = { 0 },
-	Passive = { BurnPerSecond = 8, BurnDuration = 3 },
+	-- 1. seviye Soul'un kendi statı, sonraki her seviye üstüne eklenir (Ekin: sadece stat).
+	Tiers = {
+		{ HealthRegen = 0.6 },
+		{ Damage = 0.012, MaxHealth = 3 },
+		{ Damage = 0.012, MaxHealth = 3 },
+		{ Damage = 0.012, MaxHealth = 3 },
+		{ Damage = 0.012, MaxHealth = 3 },
+	},
+	ShardCostPerTier = { 0, 3, 6, 10, 15 },
+	Passive = { BurnPerSecond = 10, BurnDuration = 3 },
 }
 
 return config

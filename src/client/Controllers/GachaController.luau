@@ -189,10 +189,13 @@ local function renderPlate()
 		view.PlateRarity.Text = rarityName(soul.Rarity)
 		local owned = state.Souls[soulId]
 		local tier = if owned then owned.Tier else 1
-		view.PlateTier.Text = Text.Format("UI.Soul.TierShort", tier)
+		view.PlateTier.Text = Text.Format("UI.Soul.Level", tier, #soul.Tiers)
 		-- Tier yükseltme: aynı nadirlikten shard ile.
 		local cost = soul.ShardCostPerTier[tier + 1]
 		view.PlateUpgrade.Visible = canUpgrade(soulId)
+		-- Üçü yan yana sığmaz: yükseltilebilirken nadirliği plakanın rengi söyler.
+		local rarityChip = view.PlateRarity.Parent :: GuiObject
+		rarityChip.Visible = not view.PlateUpgrade.Visible
 		if cost then
 			view.PlateUpgrade.Text = `{Text.Get("UI.Soul.UpgradeShort")} {cost}`
 			view.PlateUpgrade.BackgroundColor3 = if (state.Shards[soul.Rarity] or 0) >= cost

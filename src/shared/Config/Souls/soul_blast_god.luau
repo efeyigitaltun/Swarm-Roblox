@@ -9,8 +9,15 @@ local config: Types.SoulConfig = {
 	ModelName = "BlastGod",
 	IconAssetId = "rbxassetid://95627890865216",
 	Rarity = "Rare",
-	Tiers = { {} },
-	ShardCostPerTier = { 0 },
+	-- 1. seviye Soul'un kendi statı, sonraki her seviye üstüne eklenir (Ekin: sadece stat).
+	Tiers = {
+		{},
+		{ Damage = 0.015, MaxHealth = 3 },
+		{ Damage = 0.015, MaxHealth = 3 },
+		{ Damage = 0.015, MaxHealth = 3 },
+		{ Damage = 0.015, MaxHealth = 3 },
+	},
+	ShardCostPerTier = { 0, 4, 8, 14, 20 },
 	Passive = { WalkDistance = 40, Radius = 6, Damage = 20 },
 	Skill = { Cooldown = 20, CastTime = 0.6, Range = 20, Damage = 70, Push = 8 },
 }

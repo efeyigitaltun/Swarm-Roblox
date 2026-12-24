@@ -9,9 +9,16 @@ local config: Types.SoulConfig = {
 	ModelName = "WeaponMaster",
 	IconAssetId = "rbxassetid://125936514832899",
 	Rarity = "Common",
-	Tiers = { {} },
-	ShardCostPerTier = { 0 },
-	Passive = { DamageBonus = 0.1 },
+	-- 1. seviye Soul'un kendi statı, sonraki her seviye üstüne eklenir (Ekin: sadece stat).
+	Tiers = {
+		{},
+		{ Damage = 0.01, MaxHealth = 2 },
+		{ Damage = 0.01, MaxHealth = 2 },
+		{ Damage = 0.01, MaxHealth = 2 },
+		{ Damage = 0.01, MaxHealth = 2 },
+	},
+	ShardCostPerTier = { 0, 3, 6, 10, 15 },
+	Passive = { DamageBonus = 0.12 },
 }
 
 return config

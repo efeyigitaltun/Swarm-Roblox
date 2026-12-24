@@ -9,9 +9,16 @@ local config: Types.SoulConfig = {
 	ModelName = "BronzeMagicKnight",
 	IconAssetId = "rbxassetid://96008724544330",
 	Rarity = "Common",
-	Tiers = { {} },
-	ShardCostPerTier = { 0 },
-	Passive = { Interval = 30 },
+	-- 1. seviye Soul'un kendi statı, sonraki her seviye üstüne eklenir (Ekin: sadece stat).
+	Tiers = {
+		{},
+		{ DamageReduction = 0.005, MaxHealth = 2 },
+		{ DamageReduction = 0.005, MaxHealth = 2 },
+		{ DamageReduction = 0.005, MaxHealth = 2 },
+		{ DamageReduction = 0.005, MaxHealth = 2 },
+	},
+	ShardCostPerTier = { 0, 3, 6, 10, 15 },
+	Passive = { Interval = 25 },
 }
 
 return config

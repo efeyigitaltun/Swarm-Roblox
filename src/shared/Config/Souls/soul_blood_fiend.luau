@@ -9,9 +9,16 @@ local config: Types.SoulConfig = {
 	ModelName = "BloodFiend",
 	IconAssetId = "rbxassetid://133403468386410",
 	Rarity = "Uncommon",
-	Tiers = { {} },
-	ShardCostPerTier = { 0 },
-	Passive = { Kills = 100, Range = 30, Radius = 10, Damage = 30, Heal = 3 },
+	-- 1. seviye Soul'un kendi statı, sonraki her seviye üstüne eklenir (Ekin: sadece stat).
+	Tiers = {
+		{},
+		{ Damage = 0.012, MaxHealth = 3 },
+		{ Damage = 0.012, MaxHealth = 3 },
+		{ Damage = 0.012, MaxHealth = 3 },
+		{ Damage = 0.012, MaxHealth = 3 },
+	},
+	ShardCostPerTier = { 0, 3, 6, 10, 15 },
+	Passive = { Kills = 80, Range = 30, Radius = 10, Damage = 40, Heal = 3 },
 }
 
 return config

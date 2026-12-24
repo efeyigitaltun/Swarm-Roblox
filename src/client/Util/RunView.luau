@@ -125,8 +125,8 @@ local function buildDown(kit: DesignKit.Kit, screen: ScreenGui): Down
 	shade.ImageColor3 = Color3.fromRGB(150, 10, 44)
 	shade.BackgroundTransparency = 1
 	local panel = kit.group(root, "PanelFrame", "Center", 1920, 1080, FULL_PC, FULL_PHONE)
-	local title = kit.text(panel, "TitleLabel", 960, 246, 112, { Width = 1200, Ink = BLOOD, Phone = 130 })
-	local dead = kit.text(panel, "DeadLabel", 960, 344, 30, { Width = 1200, Ink = BLOOD, Phone = 46 })
+	local title = kit.text(panel, "TitleLabel", 960, 410, 112, { Width = 1200, Ink = BLOOD, Phone = 130 })
+	local dead = kit.text(panel, "DeadLabel", 960, 508, 30, { Width = 1200, Ink = BLOOD, Phone = 46 })
 	local watching = frame(panel, "WatchingFrame", 690, 762, 540, 76)
 	make("UIListLayout", {
 		FillDirection = Enum.FillDirection.Horizontal,

@@ -8,7 +8,7 @@ local config: Types.ItemConfig = {
 	DisplayNameKey = "Item.ShadowGauntlets.Name",
 	IconAssetId = "rbxassetid://120248121989289",
 	ModelName = "ShadowGauntlets",
-	StatPool = { "Damage", "CritChance", "AttackSpeed" },
+	StatPool = { "Damage", "CritChance", "MaxHealth" },
 }
 
 return config

@@ -9,8 +9,15 @@ local config: Types.SoulConfig = {
 	ModelName = "HalfColdHalfHot",
 	IconAssetId = "rbxassetid://132136090642684",
 	Rarity = "Rare",
-	Tiers = { {} },
-	ShardCostPerTier = { 0 },
+	-- 1. seviye Soul'un kendi statı, sonraki her seviye üstüne eklenir (Ekin: sadece stat).
+	Tiers = {
+		{},
+		{ Area = 0.015, MaxHealth = 3 },
+		{ Area = 0.015, MaxHealth = 3 },
+		{ Area = 0.015, MaxHealth = 3 },
+		{ Area = 0.015, MaxHealth = 3 },
+	},
+	ShardCostPerTier = { 0, 4, 8, 14, 20 },
 	Passive = { Slow = 0.2, SlowDuration = 2, BurnPerSecond = 5, BurnDuration = 2 },
 	Skill = { Cooldown = 16, Range = 25, Angle = 90, FreezeTime = 1.5, Damage = 50 },
 }

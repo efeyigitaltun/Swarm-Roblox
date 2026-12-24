@@ -104,10 +104,10 @@ Sahip olunan Soul'lar, Tier, parçalar; kuşanma, slottan çıkarma ve güçlend
 | Parça | Sınıf | Kod ne yapar |
 | --- | --- | --- |
 | `NameLabel` | TextLabel | Soul adı (slottaysa "(slotta)") |
-| `TierLabel` | TextLabel | "Nadir · Tier 2/3" |
+| `TierLabel` | TextLabel | "Nadir · Seviye 2/5" |
 | `EquipButton` | GuiButton | "Kuşan" / "Kuşanıldı" |
 | `UnslotButton` | GuiButton | slottaysa görünür |
-| `UpgradeButton` | GuiButton | "Güçlendir (15 parça)" / "En üst Tier" |
+| `UpgradeButton` | GuiButton | "Güçlendir (15 parça)" / "En yüksek seviye" |
 | `IconImage` (isteğe bağlı) | ImageLabel | Soul ikonu (`Config/Souls` `IconAssetId`); ikon yüklenmemişse gizli |
 | `InfoButton` (isteğe bağlı) | GuiButton | açıklama kartını açar (`SoulInfoGui`); yoksa kod küçük bir "i" düğmesi koyar |
 

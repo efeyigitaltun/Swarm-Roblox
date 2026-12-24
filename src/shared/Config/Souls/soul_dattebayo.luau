@@ -9,8 +9,15 @@ local config: Types.SoulConfig = {
 	ModelName = "Dattebayo",
 	IconAssetId = "rbxassetid://81507961802134",
 	Rarity = "Legendary",
-	Tiers = { {} },
-	ShardCostPerTier = { 0 },
+	-- 1. seviye Soul'un kendi statı, sonraki her seviye üstüne eklenir (Ekin: sadece stat).
+	Tiers = {
+		{},
+		{ Damage = 0.025, MaxHealth = 5 },
+		{ Damage = 0.025, MaxHealth = 5 },
+		{ Damage = 0.025, MaxHealth = 5 },
+		{ Damage = 0.025, MaxHealth = 5 },
+	},
+	ShardCostPerTier = { 0, 15, 15, 30, 45 },
 	Passive = { Threshold = 0.3, HealPerSecond = 6, HealDuration = 5, Interval = 60 },
 	Skill = { Cooldown = 14, Range = 40, Duration = 3, HealPerSecond = 6, DamageBonus = 0.2, AttackSpeed = 0.2 },
 	-- Shuriken: Range = uçtuğu yol, Width = genişliği (yer tutucu boyu ProjectileRenderer'da), sonunda patlama

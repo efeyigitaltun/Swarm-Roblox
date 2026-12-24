@@ -439,7 +439,7 @@ local function onCinematic()
 	}
 	active = shot
 
-	titleLabel.Text = string.upper(Text.Get(boss.DisplayNameKey))
+	titleLabel.Text = Text.Upper(Text.Get(boss.DisplayNameKey))
 	titleLabel.TextColor3 = Color3.new(1, 1, 1)
 	bandColor.Color =
 		ColorSequence.new(color:Lerp(Color3.new(1, 1, 1), 0.2), color:Lerp(Color3.fromRGB(18, 10, 44), 0.35))
@@ -447,7 +447,7 @@ local function onCinematic()
 		then "UI.Boss.CinematicDefeated"
 		elseif boss.Kind == "MainBoss" then "UI.Boss.CinematicMain"
 		else "UI.Boss.CinematicMid"
-	subtitleLabel.Text = string.upper(Text.Get(subtitleKey))
+	subtitleLabel.Text = Text.Upper(Text.Get(subtitleKey))
 	subtitleLabel.TextColor3 = color
 	ring.Color = color
 	pillar.Color = color
