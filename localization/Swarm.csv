@@ -696,7 +696,7 @@ Weapon.Bloodshot.Desc,Fires a rapid burst of blood bullets at the nearest enemy.
 Weapon.Bloodshot.Name,Bloodshot,,,Kan Mermisi
 Weapon.BlossomRing.Desc,Two rings of petal blades spin in opposite directions around you.,,,İki yaprak bıçak halkası etrafında ters yönlere döner.
 Weapon.BlossomRing.Name,Blossom Ring,,,Çiçek Halkası
-Weapon.DesertStorm.Desc,"Three huge tornadoes circle around you forever, hitting and heavily slowing enemies.",,,"Üç dev hortum etrafında hiç durmadan döner, düşmanlara vurup onları çok yavaşlatır."
+Weapon.DesertStorm.Desc,"Sends out three huge tornadoes that zigzag away, dragging in enemies, hitting hard and heavily slowing them.",,,"Zikzak çizerek uzaklaşan üç dev hortum çıkarır; düşmanları içine çeker, sert vurur ve çok yavaşlatır."
 Weapon.DesertStorm.Name,Desert Storm,,,Çöl Fırtınası
 Weapon.EchoArrow.Desc,"A mighty arrow for the toughest enemy, bosses first. Moments later an echo strikes the target again for half the damage.",,,"En dayanıklı düşmana, önce bosslara, güçlü bir ok atar. Kısa süre sonra bir yankı hedefe hasarın yarısıyla tekrar vurur."
 Weapon.EchoArrow.Name,Echo Arrow,,,Yankı Oku
@@ -722,7 +722,7 @@ Weapon.PrideAxe.Desc,Throws a long line of fire that explodes along its length a
 Weapon.PrideAxe.Name,Pride Axe,,,Gurur Baltası
 Weapon.QuincyArrow.Desc,"Fires a powerful arrow at the toughest enemy in range, bosses first.",,,"Menzildeki en dayanıklı düşmana, önce bosslara, güçlü bir ok atar."
 Weapon.QuincyArrow.Name,Lichtpfeil,,,Lichtpfeil
-Weapon.SandTornado.Desc,"Summons sand tornadoes that circle around you, hitting and slowing enemies.",,,"Etrafında dönen, düşmanlara vurup onları yavaşlatan kum hortumları çağırır."
+Weapon.SandTornado.Desc,"Sends out sand tornadoes that zigzag away from you, pulling in, hitting and slowing enemies.",,,"Senden zikzak çizerek uzaklaşan, düşmanları kendine çekip vuran ve yavaşlatan kum hortumları çıkarır."
 Weapon.SandTornado.Name,Sand Tornado,,,Kum Hortumu
 Weapon.Shuriken.Desc,Throws a shuriken that bounces to the nearest enemy it hasn't hit yet.,,,Henüz vurmadığı en yakın düşmana seken bir shuriken fırlatır.
 Weapon.Shuriken.Name,Shuriken,,,Shuriken

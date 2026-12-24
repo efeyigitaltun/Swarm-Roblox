@@ -85,6 +85,10 @@ export type WeaponLevel = {
 	HitInterval: number?, -- aynı moba iki vuruş arası / yanma tik aralığı (sn)
 	Slow: number?, -- yavaşlatma oranı (0.4 = %40 yavaş)
 	SlowDuration: number?, -- yavaşlatmanın süresi (sn)
+	PullRadius: number?, -- mobları kendine çektiği yarıçap (stud; Sand Tornado)
+	PullSpeed: number?, -- çekme hızı (stud/sn; bosslar ve itilemez moblar çekilmez)
+	ZigzagWidth: number?, -- zikzak giden parçanın yolundan iki yana en çok açılması (stud)
+	ZigzagTime: number?, -- bir tam zikzak (sağ + sol) süresi (sn)
 	OrbitRadius: number?, -- oyuncu çevresinde dönen parçaların yörünge yarıçapı (stud)
 	OrbitSpeed: number?, -- yörünge hızı (tur/sn)
 	SecondOrbitRadius: number?, -- varsa parçalar iki halkaya bölünür, ikinci halka bu yarıçapta ters döner
