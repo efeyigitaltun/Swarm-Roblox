@@ -11,7 +11,7 @@ local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local WALL_GAP = 2 -- stud; kayarken duvarın bu kadar önünde durur
 local GROUND_UP = 4 -- stud; zemin ışını bu kadar yukarıdan başlar
 local GROUND_DOWN = Vector3.new(0, -16, 0)
-local MOVED_AWAY = 8 -- stud; dururken karakter bundan uzağa taşındıysa (ışınlama) hareket sürdürülmez
+local MOVED_AWAY = 12 -- stud; dururken karakter bundan uzağa taşındıysa (ışınlama) hareket sürdürülmez
 
 local DashController = {
 	Name = "DashController",
