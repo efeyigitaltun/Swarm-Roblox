@@ -44,6 +44,14 @@ Ekipman ikonları (Efe, 2026-12-24). Dosya adı = item ID'si (`item_head_fox_mas
 - Kaynaklar siyah zeminli JPG'ydi: zemin silindi (parlama yarı saydam, gövde opak), içerik ortalanıp karenin ~%95'ine sığdırıldı.
 - Hidora Games grubuna yüklenir; ID'ler `Config/Items/<id>` `IconAssetId` alanına yazılır.
 
+## efektler/crescent_moon/
+
+The Demon of the Crescent Moon'un yetenek efektleri (Kişi 3, 2026-12-25). Hepsi kodla çizildi, dış kaynak yok; saydam zemin, renkleri görselin içinde (`glow` beyazdır, rengini kod verir).
+
+- `arc` kılıç kesiğinin hilali, `wake` uçan hilalin arkasındaki iz, `scar` yerdeki kesik, `crack` yere iniş yarıkları, `sigil` ay mührü, `ring` şok halkası.
+- Parçacıklar: `shard` küçük hilal, `flare` parıltı, `streak` ince ışık çizgisi, `glow` yumuşak parlama.
+- `arc`, `crack`, `sigil` 1024x1024, diğerleri 512 ve altı. Hidora Games grubuna yüklenir; ID'ler `client/Util/CrescentMoonVFX` `TEXTURES` tablosunda.
+
 ## ui/pencereler/
 
 Lobi pencereleri, pasif ağaç, sandıklar ve run ekranının parçaları (39 PNG; dosya adı = `Config/UiImages` anahtarı). Tasarım: Figma sayfa 22-26. Hidora Games grubuna yüklenir, ID `UiImages`'a yazılır.
