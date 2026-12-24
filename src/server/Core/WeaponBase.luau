@@ -62,7 +62,8 @@ function WeaponBase.Sound(self: Weapon, ctx: Types.Context, event: string)
 		soundTimes[self] = times
 	end
 	local now = ctx.Now()
-	if now - (times[event] or -math.huge) < Config.Sounds.WeaponSoundGap then
+	local gaps = Config.Sounds.WeaponSoundGaps[self.Id]
+	if now - (times[event] or -math.huge) < (gaps and gaps[event] or Config.Sounds.WeaponSoundGap) then
 		return
 	end
 	times[event] = now
