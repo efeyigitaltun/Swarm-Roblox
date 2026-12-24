@@ -6,7 +6,7 @@ local config: Types.ItemConfig = {
 	Rarity = "Legendary",
 	Slot = "Body",
 	DisplayNameKey = "Item.CrimsonDawnCloak.Name",
-	IconAssetId = "rbxassetid://0",
+	IconAssetId = "rbxassetid://78277527928165",
 	ModelName = "CrimsonDawnCloak",
 	StatPool = { "Damage", "CritDamage", "MoveSpeed" },
 }

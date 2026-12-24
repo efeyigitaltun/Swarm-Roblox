@@ -6,7 +6,7 @@ local config: Types.ItemConfig = {
 	Rarity = "Common",
 	Slot = "Body",
 	DisplayNameKey = "Item.ScoutCloak.Name",
-	IconAssetId = "rbxassetid://0",
+	IconAssetId = "rbxassetid://131038977630510",
 	ModelName = "ScoutCloak",
 	StatPool = { "MoveSpeed", "AttackSpeed", "PickupRange" },
 }

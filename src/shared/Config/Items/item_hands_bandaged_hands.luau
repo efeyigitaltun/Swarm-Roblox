@@ -6,7 +6,7 @@ local config: Types.ItemConfig = {
 	Rarity = "Common",
 	Slot = "Hands",
 	DisplayNameKey = "Item.BandagedHands.Name",
-	IconAssetId = "rbxassetid://0",
+	IconAssetId = "rbxassetid://115382616117083",
 	ModelName = "BandagedHands",
 	StatPool = { "CritChance", "AttackSpeed", "CritDamage" },
 }

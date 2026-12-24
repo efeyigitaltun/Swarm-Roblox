@@ -6,7 +6,7 @@ local config: Types.ItemConfig = {
 	Rarity = "Epic",
 	Slot = "Amulet",
 	DisplayNameKey = "Item.CrimsonSunStone.Name",
-	IconAssetId = "rbxassetid://0",
+	IconAssetId = "rbxassetid://99677150916261",
 	StatPool = { "Area", "CritDamage", "MaxHealth" },
 }
 

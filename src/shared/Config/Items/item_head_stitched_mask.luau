@@ -6,7 +6,7 @@ local config: Types.ItemConfig = {
 	Rarity = "Rare",
 	Slot = "Head",
 	DisplayNameKey = "Item.StitchedMask.Name",
-	IconAssetId = "rbxassetid://0",
+	IconAssetId = "rbxassetid://107581881232399",
 	ModelName = "StitchedMask",
 	StatPool = { "MaxHealth", "DamageReduction", "CritDamage" },
 }

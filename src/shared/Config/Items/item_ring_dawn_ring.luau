@@ -6,7 +6,7 @@ local config: Types.ItemConfig = {
 	Rarity = "Epic",
 	Slot = "Ring",
 	DisplayNameKey = "Item.DawnRing.Name",
-	IconAssetId = "rbxassetid://0",
+	IconAssetId = "rbxassetid://129105683568478",
 	StatPool = { "Damage", "CritChance", "CritDamage" },
 }
 

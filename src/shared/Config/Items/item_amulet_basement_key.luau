@@ -6,7 +6,7 @@ local config: Types.ItemConfig = {
 	Rarity = "Common",
 	Slot = "Amulet",
 	DisplayNameKey = "Item.BasementKey.Name",
-	IconAssetId = "rbxassetid://0",
+	IconAssetId = "rbxassetid://74640232390227",
 	StatPool = { "PickupRange", "MoveSpeed", "Luck" },
 }
 

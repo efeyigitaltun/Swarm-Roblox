@@ -6,7 +6,7 @@ local config: Types.ItemConfig = {
 	Rarity = "Mythic",
 	Slot = "Ring",
 	DisplayNameKey = "Item.GuildmastersRing.Name",
-	IconAssetId = "rbxassetid://0",
+	IconAssetId = "rbxassetid://108345397767034",
 	StatPool = { "Area", "Damage", "DamageReduction" },
 }
 

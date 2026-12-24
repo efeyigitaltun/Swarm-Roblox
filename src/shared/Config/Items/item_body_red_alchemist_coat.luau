@@ -6,7 +6,7 @@ local config: Types.ItemConfig = {
 	Rarity = "Rare",
 	Slot = "Body",
 	DisplayNameKey = "Item.RedAlchemistCoat.Name",
-	IconAssetId = "rbxassetid://0",
+	IconAssetId = "rbxassetid://87004034015525",
 	ModelName = "RedAlchemistCoat",
 	StatPool = { "Area", "Damage", "Luck" },
 }

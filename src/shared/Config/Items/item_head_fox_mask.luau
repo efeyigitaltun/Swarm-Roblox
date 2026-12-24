@@ -6,7 +6,7 @@ local config: Types.ItemConfig = {
 	Rarity = "Rare",
 	Slot = "Head",
 	DisplayNameKey = "Item.FoxMask.Name",
-	IconAssetId = "rbxassetid://0",
+	IconAssetId = "rbxassetid://84813887659655",
 	ModelName = "FoxMask",
 	StatPool = { "CritChance", "MoveSpeed", "DamageReduction" },
 }

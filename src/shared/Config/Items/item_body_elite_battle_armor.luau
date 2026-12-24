@@ -6,7 +6,7 @@ local config: Types.ItemConfig = {
 	Rarity = "Epic",
 	Slot = "Body",
 	DisplayNameKey = "Item.EliteBattleArmor.Name",
-	IconAssetId = "rbxassetid://0",
+	IconAssetId = "rbxassetid://90517361500155",
 	ModelName = "EliteBattleArmor",
 	StatPool = { "DamageReduction", "MaxHealth", "Damage" },
 }

@@ -6,7 +6,7 @@ local config: Types.ItemConfig = {
 	Rarity = "Common",
 	Slot = "Amulet",
 	DisplayNameKey = "Item.WolfFangNecklace.Name",
-	IconAssetId = "rbxassetid://0",
+	IconAssetId = "rbxassetid://93800288435401",
 	StatPool = { "AttackSpeed", "MoveSpeed", "CritChance" },
 }
 

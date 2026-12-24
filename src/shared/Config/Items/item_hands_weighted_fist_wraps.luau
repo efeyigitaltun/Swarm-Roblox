@@ -6,7 +6,7 @@ local config: Types.ItemConfig = {
 	Rarity = "Common",
 	Slot = "Hands",
 	DisplayNameKey = "Item.WeightedFistWraps.Name",
-	IconAssetId = "rbxassetid://0",
+	IconAssetId = "rbxassetid://73307054694130",
 	ModelName = "WeightedFistWraps",
 	StatPool = { "AttackSpeed", "Damage", "MoveSpeed" },
 }

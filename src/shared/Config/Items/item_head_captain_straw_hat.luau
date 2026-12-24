@@ -6,7 +6,7 @@ local config: Types.ItemConfig = {
 	Rarity = "Epic",
 	Slot = "Head",
 	DisplayNameKey = "Item.CaptainStrawHat.Name",
-	IconAssetId = "rbxassetid://0",
+	IconAssetId = "rbxassetid://96843616793353",
 	ModelName = "CaptainStrawHat",
 	StatPool = { "Luck", "MaxHealth", "PickupRange" },
 }

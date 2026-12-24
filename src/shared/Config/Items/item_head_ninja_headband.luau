@@ -6,7 +6,7 @@ local config: Types.ItemConfig = {
 	Rarity = "Common",
 	Slot = "Head",
 	DisplayNameKey = "Item.NinjaHeadband.Name",
-	IconAssetId = "rbxassetid://0",
+	IconAssetId = "rbxassetid://116320121963349",
 	ModelName = "NinjaHeadband",
 	StatPool = { "CritChance", "AttackSpeed", "Luck" },
 }

@@ -6,7 +6,7 @@ local config: Types.ItemConfig = {
 	Rarity = "Rare",
 	Slot = "Body",
 	DisplayNameKey = "Item.CheckeredHaori.Name",
-	IconAssetId = "rbxassetid://0",
+	IconAssetId = "rbxassetid://74918650446269",
 	ModelName = "CheckeredHaori",
 	StatPool = { "MaxHealth", "DamageReduction", "MoveSpeed" },
 }

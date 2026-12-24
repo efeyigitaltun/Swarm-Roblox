@@ -6,7 +6,7 @@ local config: Types.ItemConfig = {
 	Rarity = "Rare",
 	Slot = "Amulet",
 	DisplayNameKey = "Item.GreenCrystalNecklace.Name",
-	IconAssetId = "rbxassetid://0",
+	IconAssetId = "rbxassetid://100860990957738",
 	StatPool = { "MaxHealth", "DamageReduction", "Luck" },
 }
 

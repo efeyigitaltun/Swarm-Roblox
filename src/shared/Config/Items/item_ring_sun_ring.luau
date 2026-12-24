@@ -6,7 +6,7 @@ local config: Types.ItemConfig = {
 	Rarity = "Epic",
 	Slot = "Ring",
 	DisplayNameKey = "Item.SunRing.Name",
-	IconAssetId = "rbxassetid://0",
+	IconAssetId = "rbxassetid://84593270384502",
 	StatPool = { "Damage", "AttackSpeed", "Area" },
 }
 
