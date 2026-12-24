@@ -8,7 +8,7 @@ local config: Types.ItemConfig = {
 	DisplayNameKey = "Item.CaptainStrawHat.Name",
 	IconAssetId = "rbxassetid://96843616793353",
 	ModelName = "CaptainStrawHat",
-	StatPool = { "Luck", "MaxHealth", "PickupRange" },
+	StatPool = { "Luck", "MaxHealth", "Damage" },
 }
 
 return config
