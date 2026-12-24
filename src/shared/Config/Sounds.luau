@@ -83,9 +83,31 @@ local settings: Types.SoundSettings = {
 			Voices = 3,
 			PitchVariance = 0.06,
 		},
+		KunaiThrow2 = {
+			Id = "rbxassetid://118093612783120",
+			Volume = 0.53,
+			MinInterval = 0.06,
+			Voices = 3,
+			PitchVariance = 0.06,
+		},
+		KunaiThrow3 = {
+			Id = "rbxassetid://94303475810529",
+			StartAt = 0.1, -- başı 0.13 sn sessiz
+			Volume = 0.8,
+			MinInterval = 0.06,
+			Voices = 3,
+			PitchVariance = 0.06,
+		},
 		ShurikenThrow = {
 			Id = "rbxassetid://119868279005714",
 			Volume = 0.68,
+			MinInterval = 0.1,
+			Voices = 2,
+			PitchVariance = 0.05,
+		},
+		ShurikenThrow2 = {
+			Id = "rbxassetid://138269694368715",
+			Volume = 0.4,
 			MinInterval = 0.1,
 			Voices = 2,
 			PitchVariance = 0.05,
@@ -96,8 +118,12 @@ local settings: Types.SoundSettings = {
 		MoonSlash2 = { Id = "rbxassetid://74215939319319", Volume = 0.76, MinInterval = 0.1, Voices = 2 },
 		SunAxeSwing = { Id = "rbxassetid://126128891354871", Volume = 0.21, MinInterval = 0.15, Voices = 2 },
 		PrideAxeSwing = { Id = "rbxassetid://126340427970736", Volume = 0.23, MinInterval = 0.15, Voices = 2 },
-		-- Yerde kalan ateş (Sun/Pride Axe, Lava Staff, Eruption): dosya 5 sn, ilk 1.6 sn'si çalar
+		-- Sun Axe ve Pride Axe ortak savurma sesleri
+		AxeSwing1 = { Id = "rbxassetid://137628815514180", Volume = 0.4, MinInterval = 0.15, Voices = 2 },
+		AxeSwing2 = { Id = "rbxassetid://136324267541416", Volume = 0.36, MinInterval = 0.15, Voices = 2 },
+		-- Yerde kalan ateş (Sun/Pride Axe, Lava Staff, Eruption): dosyalar 5-6 sn, ilk 1.6 sn'si çalar
 		FireBurn = { Id = "rbxassetid://82555625627924", Volume = 0.51, MinInterval = 1, Voices = 2, EndAt = 1.6 },
+		FireBurn2 = { Id = "rbxassetid://101541820780066", Volume = 0.2, MinInterval = 1, Voices = 2, EndAt = 1.6 },
 		Thunder1 = {
 			Id = "rbxassetid://113194639309225",
 			Volume = 0.3,
@@ -116,22 +142,67 @@ local settings: Types.SoundSettings = {
 		StormCloud1 = { Id = "rbxassetid://116644751820648", Volume = 0.22, MinInterval = 0.12, Voices = 3 },
 		StormCloud2 = { Id = "rbxassetid://138634141575642", Volume = 0.26, MinInterval = 0.12, Voices = 3 },
 		AquaSplash = { Id = "rbxassetid://83673781452193", Volume = 0.41, MinInterval = 0.2, Voices = 2 },
+		AquaSplash2 = {
+			Id = "rbxassetid://9120607006",
+			StartAt = 0.24, -- başı 0.26 sn sessiz
+			Volume = 0.38,
+			MinInterval = 0.2,
+			Voices = 2,
+		},
 		Tsunami = { Id = "rbxassetid://126832940372429", Volume = 0.28, MinInterval = 0.3, Voices = 2 },
+		Tsunami2 = {
+			Id = "rbxassetid://81685821520353",
+			StartAt = 1.3, -- dosya 5.9 sn; dalganın vurduğu kısım
+			EndAt = 3.8,
+			Volume = 0.45,
+			MinInterval = 0.3,
+			Voices = 2,
+		},
 		-- Ice Walker izi: parça 0.3 sn'de bir düşer, ses ~4 sn'de bir, dosyanın (4.9 sn) sessiz başı atlanıp 1.4 sn'si
 		IceTrail = {
 			Id = "rbxassetid://103076518786222",
 			Volume = 1,
-			MinInterval = 3.5, -- WeaponSoundGap ile birlikte ~4 sn; Ekin: çok sık tekrar ediyordu (1.2, sonra 3)
+			MinInterval = 1, -- sıklığı WeaponSoundGaps belirler
 			Voices = 2,
 			StartAt = 0.55, -- başı 0.58 sn sessiz
 			EndAt = 1.95,
 		},
+		IceTrail2 = {
+			Id = "rbxassetid://113228447668477",
+			EndAt = 1.4,
+			Volume = 0.62,
+			MinInterval = 1,
+			Voices = 2,
+		},
 		IcicleThrow = { Id = "rbxassetid://123727968316364", Volume = 0.19, MinInterval = 0.2, Voices = 2 },
+		IcicleThrow2 = {
+			Id = "rbxassetid://138164656936890",
+			StartAt = 0.13, -- başı 0.15 sn sessiz
+			Volume = 0.45,
+			MinInterval = 0.2,
+			Voices = 2,
+		},
 		SandTornado = { Id = "rbxassetid://138466406484615", Volume = 0.58, MinInterval = 0.3, Voices = 2 },
+		SandTornado2 = {
+			Id = "rbxassetid://99582001511089",
+			StartAt = 0.5, -- dosya 5 sn
+			EndAt = 3.2,
+			Volume = 0.75,
+			MinInterval = 0.3,
+			Voices = 2,
+		},
 		DesertStorm = {
 			Id = "rbxassetid://2440672174",
 			StartAt = 0.33, -- başı 0.36 sn sessiz
 			Volume = 0.9,
+			MinInterval = 0.3,
+			Voices = 2,
+		},
+		DesertStorm2 = {
+			Id = "rbxassetid://687874741",
+			StartAt = 0.5, -- düz rüzgâr döngüsü; kaydı çok kısık
+			EndAt = 3.5,
+			Volume = 1.45,
 			MinInterval = 0.3,
 			Voices = 2,
 		},
@@ -248,34 +319,39 @@ local settings: Types.SoundSettings = {
 	WeaponTreble = -6, -- dB; Ekin: silah seslerindeki tizler kısıldı (tüm silah sesleri ortak ekolayzırdan geçer)
 	-- Ekin: silah sesleri çok sık. Aynı silahın aynı anı (WeaponSounds) bundan sık çalmaz (sn; sunucuda).
 	WeaponSoundGap = 2,
+	-- Buz izi daha seyrek: iki ses dönüşümlü çalsa da ~4 sn'de bir (Ekin: çok sık tekrar ediyordu).
+	WeaponSoundGaps = {
+		weapon_ice_walker = { Fire = 4 },
+		weapon_ice_age = { Fire = 4 },
+	},
 	WeaponSounds = {
-		weapon_kunai = { Fire = { "KunaiThrow" } },
-		weapon_kunai_storm = { Fire = { "KunaiThrow" } },
-		weapon_shuriken = { Fire = { "ShurikenThrow" } },
-		weapon_shuriken_barrage = { Fire = { "ShurikenThrow" } },
+		weapon_kunai = { Fire = { "KunaiThrow", "KunaiThrow2", "KunaiThrow3" } },
+		weapon_kunai_storm = { Fire = { "KunaiThrow", "KunaiThrow2", "KunaiThrow3" } },
+		weapon_shuriken = { Fire = { "ShurikenThrow", "ShurikenThrow2" } },
+		weapon_shuriken_barrage = { Fire = { "ShurikenThrow", "ShurikenThrow2" } },
 		weapon_katana = { Fire = { "KatanaSlash1", "KatanaSlash2" } },
 		weapon_moon_slash = { Fire = { "MoonSlash1", "MoonSlash2" } },
-		weapon_sun_axe = { Fire = { "SunAxeSwing" }, Burn = { "FireBurn" } },
-		weapon_pride_axe = { Fire = { "PrideAxeSwing" }, Burn = { "FireBurn" } },
+		weapon_sun_axe = { Fire = { "SunAxeSwing", "AxeSwing1", "AxeSwing2" }, Burn = { "FireBurn", "FireBurn2" } },
+		weapon_pride_axe = { Fire = { "PrideAxeSwing", "AxeSwing1", "AxeSwing2" }, Burn = { "FireBurn", "FireBurn2" } },
 		weapon_thunderbolt = { Fire = { "Thunder1", "Thunder2" } },
 		weapon_storm_cloud = { Fire = { "StormCloud1", "StormCloud2" } },
-		weapon_aqua_splash = { Fire = { "AquaSplash" } },
-		weapon_tsunami = { Fire = { "Tsunami" } },
-		weapon_ice_walker = { Fire = { "IceTrail" } },
-		weapon_ice_age = { Fire = { "IceTrail" }, Icicle = { "IcicleThrow" } },
-		weapon_sand_tornado = { Fire = { "SandTornado" } },
-		weapon_desert_storm = { Fire = { "DesertStorm" } },
+		weapon_aqua_splash = { Fire = { "AquaSplash", "AquaSplash2" } },
+		weapon_tsunami = { Fire = { "Tsunami", "Tsunami2" } },
+		weapon_ice_walker = { Fire = { "IceTrail", "IceTrail2" } },
+		weapon_ice_age = { Fire = { "IceTrail", "IceTrail2" }, Icicle = { "IcicleThrow", "IcicleThrow2" } },
+		weapon_sand_tornado = { Fire = { "SandTornado", "SandTornado2" } },
+		weapon_desert_storm = { Fire = { "DesertStorm", "DesertStorm2" } },
 		weapon_bloodshot = { Fire = { "BloodShot1", "BloodShot2" } },
 		weapon_supernova = { Fire = { "BloodShot1", "BloodShot2" }, Star = { "BloodStar1", "BloodStar2" } },
 		weapon_lava_staff = {
 			Fire = { "LavaBall1", "LavaBall2" },
 			Land = { "LavaLand1", "LavaLand2" },
-			Burn = { "FireBurn" },
+			Burn = { "FireBurn", "FireBurn2" },
 		},
 		weapon_eruption = {
 			Fire = { "LavaBall1", "LavaBall2" },
 			Land = { "LavaLand1", "LavaLand2" },
-			Burn = { "FireBurn" },
+			Burn = { "FireBurn", "FireBurn2" },
 		},
 		weapon_quincy_arrow = { Charge = { "ArrowCharge" }, Fire = { "ArrowRelease" }, Hit = { "ArrowHit" } },
 		weapon_echo_arrow = { Charge = { "ArrowCharge" }, Fire = { "ArrowRelease" }, Hit = { "ArrowHit" } },
