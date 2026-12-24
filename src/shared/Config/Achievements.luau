@@ -28,6 +28,13 @@ local settings: Types.AchievementSettings = {
 			Reward = { RollTickets = 2 },
 		},
 		{
+			Id = "ach_kills_250000",
+			NameKey = "Achievement.Kills250000.Name",
+			Kind = "Kills",
+			Target = 250000,
+			Reward = { Gold = 25000 },
+		},
+		{
 			Id = "ach_runs_10",
 			NameKey = "Achievement.Runs10.Name",
 			Kind = "Runs",
@@ -54,6 +61,13 @@ local settings: Types.AchievementSettings = {
 			Kind = "Victories",
 			Target = 10,
 			Reward = { Chests = { chest_epic = 1 } },
+		},
+		{
+			Id = "ach_victory_100",
+			NameKey = "Achievement.Victory100.Name",
+			Kind = "Victories",
+			Target = 100,
+			Reward = { Chests = { chest_mythic = 1 } },
 		},
 		{
 			Id = "ach_difficulty_4",
@@ -96,6 +110,13 @@ local settings: Types.AchievementSettings = {
 			Kind = "SoulsOwned",
 			Target = 3,
 			Reward = { Gold = 500 },
+		},
+		{
+			Id = "ach_souls_25",
+			NameKey = "Achievement.Souls25.Name",
+			Kind = "SoulsOwned",
+			Target = 25,
+			Reward = { Chests = { chest_legendary = 3 } },
 		},
 	},
 }

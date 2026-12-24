@@ -833,7 +833,7 @@ end
 if EndlessNight.WaveLength <= 0 or EndlessNight.CheckpointEvery < 1 or EndlessNight.PortalRadius <= 0 then
 	fail("EndlessNight", "WaveLength ve PortalRadius > 0, CheckpointEvery >= 1 olmalı")
 end
-for _, field in { "MultiplierPerWave", "HealthPerWave", "DamagePerWave", "SpawnRatePerWave" } do
+for _, field in { "GoldScale", "MultiplierPerWave", "HealthPerWave", "DamagePerWave", "SpawnRatePerWave" } do
 	if (EndlessNight :: any)[field] < 0 then
 		fail("EndlessNight", `{field} negatif olamaz`)
 	end
@@ -933,6 +933,14 @@ do
 	end
 	if Sounds.WeaponSoundGap < 0 then
 		fail("Sounds", "WeaponSoundGap 0 ya da büyük olmalı")
+	end
+	for weaponId, gaps in Sounds.WeaponSoundGaps do
+		for event, gap in gaps do
+			local events = Sounds.WeaponSounds[weaponId]
+			if events == nil or events[event] == nil or gap < 0 then
+				fail("Sounds", `WeaponSoundGaps: {weaponId}.{event} WeaponSounds'ta olmalı, süre 0 ya da büyük`)
+			end
+		end
 	end
 end
 

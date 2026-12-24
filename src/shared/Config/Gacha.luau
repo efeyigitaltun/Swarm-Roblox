@@ -18,7 +18,7 @@ local settings: Types.GachaSettings = {
 				{ Rarity = "Mythic", Every = 250 },
 			},
 			TicketCost = 1,
-			GoldCost = 500,
+			GoldCost = 2000,
 			MultiCount = 10,
 		},
 	},

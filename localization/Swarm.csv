@@ -5,6 +5,7 @@ Achievement.Endless10.Name,Into the Dark,,,Karanlığa Doğru
 Achievement.Endless30.Name,Dawn Never Comes,,,Şafak Hiç Sökmez
 Achievement.Kills1000.Name,Swarm Breaker,,,Sürü Kıran
 Achievement.Kills25000.Name,Living Calamity,,,Yürüyen Felaket
+Achievement.Kills250000.Name,Swarm Annihilator,,,Sürünün Sonu
 Achievement.Kind.DifficultiesCleared,Clear {1} difficulties,,,{1} zorluk modunu bitir
 Achievement.Kind.EndlessWave,Reach wave {1} in the Endless Night,,,Sonsuz Gece'de {1}. dalgaya ulaş
 Achievement.Kind.Kills,Defeat {1} enemies,,,{1} düşman yen
@@ -17,9 +18,11 @@ Achievement.Kind.Victories,Main bosses defeated: {1},,,Yenilen ana boss: {1}
 Achievement.Minutes120.Name,Night Owl,,,Gece Kuşu
 Achievement.Rolls50.Name,Soul Seeker,,,Ruh Arayıcı
 Achievement.Runs10.Name,Regular,,,Müdavim
+Achievement.Souls25.Name,Soul Keeper,,,Ruh Muhafızı
 Achievement.Souls3.Name,Collector,,,Koleksiyoncu
 Achievement.Victory1.Name,Giant Slayer,,,Dev Avcısı
 Achievement.Victory10.Name,Boss Hunter,,,Boss Avcısı
+Achievement.Victory100.Name,Demon Bane,,,İblislerin Kâbusu
 Boss.AncientGolem.Name,Ancient Golem,,,Kadim Golem
 Boss.CrescentMoonDemon.Name,The Demon of the Crescent Moon,,,Hilal Ay İblisi
 Boss.DemonLord.Name,Demon Lord,,,İblis Lordu
@@ -229,8 +232,8 @@ Soul.HalfColdHalfHot.Desc.Passive,Your hits alternate between slowing by 20% and
 Soul.HalfColdHalfHot.Desc.Skill,"Freeze the 25 studs in front of you for 1.5 s, then deal 50 damage.",,,"Önündeki 25 stud'u 1,5 sn dondurur, sonra 50 hasar."
 Soul.HalfColdHalfHot.Name,Half-Cold Half-Hot,,,Yarı Soğuk Yarı Sıcak
 Soul.HonoredOne.Desc.Passive,"Enemies within 8 studs are slowed by 40%, and once every 10 s a hit never reaches you.",,,"8 stud'dakiler %40 yavaşlar, 10 sn'de bir gelen darbe ulaşmaz."
-Soul.HonoredOne.Desc.Skill,Blue pulls enemies within 25 studs to a point 30 studs ahead for 3 s. Press again to fire Red: it flies 50 studs and blasts the first enemy it meets for 140 damage in a 14 stud area.,,,"Mavi, 30 stud ilerideki noktaya 25 stud'dakileri 3 sn çeker. Tekrar basınca Kırmızı 50 stud uçar, ilk düşmanda patlar: 14 stud alana 140 hasar."
-Soul.HonoredOne.Desc.Ultimate,Freeze enemies within 40 studs for 5 s; they take 50% more damage. Bosses stop for 1.5 s.,,,"40 stud'dakiler 5 sn donar, %50 fazla hasar alır. Boss 1,5 sn durur."
+Soul.HonoredOne.Desc.Skill,Blue pulls enemies within 25 studs to a point 30 studs ahead for 3 s. Press again to send Red to the same point: it blasts everyone within 25 studs for 140 damage. Blue can't pull bosses.,,,"Mavi, 30 stud ilerideki noktaya 25 stud'dakileri 3 sn çeker. Tekrar basınca Kırmızı aynı noktada patlar: 25 stud'daki herkese 140 hasar. Mavi bossları çekemez."
+Soul.HonoredOne.Desc.Ultimate,Freeze every enemy on the map for 5 s; they take 50% more damage. Bosses stop for 1.5 s and take 50% more damage too.,,,"Haritadaki bütün düşmanlar 5 sn donar, %50 fazla hasar alır. Boss 1,5 sn durur, o da %50 fazla hasar alır."
 Soul.HonoredOne.Name,The Honored One,,,Onurlandırılmış Kişi
 Soul.HumanitysStrongest.Desc.Passive,"15% more damage to bosses, 8% move speed.",,,"Bosslara %15 fazla hasar, %8 hız."
 Soul.HumanitysStrongest.Desc.Skill,Fly to the strongest enemy within 35 studs and hit it 4 times for 30 damage. You take no damage meanwhile.,,,"35 stud içindeki en güçlü düşmana uçar, 4 kez 30 hasar. Bu sırada hasar almaz."

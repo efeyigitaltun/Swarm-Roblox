@@ -520,6 +520,7 @@ export type SoundSettings = {
 	MaxWeaponSounds: number, -- aynı anda çalan en fazla silah sesi
 	WeaponTreble: number, -- dB; tüm silah seslerinin tizi bu kadar değişir (negatif = kısık, -30..0)
 	WeaponSoundGap: number, -- sn; bir silahın aynı anının en kısa tekrar aralığı
+	WeaponSoundGaps: { [string]: { [string]: number } }, -- silah ID'si -> an -> WeaponSoundGap yerine geçen aralık
 	WeaponSounds: { [string]: { [string]: { string } } }, -- silah ID'si -> an -> sırayla çalan sesler
 	ChargeLead: number, -- sn; Charge sesi atıştan bu kadar önce
 }
@@ -545,6 +546,7 @@ export type DamageNumberSettings = {
 export type EndlessSettings = {
 	Enabled: boolean,
 	XpScale: number, -- Endless Night'ta moblardan düşen XP çarpanı (0 = XP yok, seviye atlanmaz)
+	GoldScale: number, -- Endless Night'ta moblardan düşen altın çarpanı (0 = altın yok, sadece ödül çarpanı büyür)
 	WaveSet: string, -- Config/Waves
 	WaveLength: number,
 	CheckpointEvery: number,

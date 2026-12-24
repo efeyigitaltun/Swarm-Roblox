@@ -21,12 +21,12 @@ local settings: Types.DailySettings = {
 	-- Kind: Kills (run'da takımın öldürdüğü mob), Runs (biten run), RunMinutes (run süresi, dk),
 	-- OpenChests (açılan chest), SoulRolls (Soul roll adedi).
 	Quests = {
-		{ Id = "quest_kills_300", Kind = "Kills", Target = 300, Reward = { Gold = 150 } },
-		{ Id = "quest_kills_1000", Kind = "Kills", Target = 1000, Reward = { Gold = 300 } },
-		{ Id = "quest_runs_2", Kind = "Runs", Target = 2, Reward = { Gold = 200 } },
+		{ Id = "quest_kills_3000", Kind = "Kills", Target = 3000, Reward = { Gold = 500 } },
+		{ Id = "quest_kills_8000", Kind = "Kills", Target = 8000, Reward = { Gold = 1000 } },
+		{ Id = "quest_runs_3", Kind = "Runs", Target = 3, Reward = { Gold = 500 } },
 		{ Id = "quest_minutes_10", Kind = "RunMinutes", Target = 10, Reward = { RollTickets = 1 } },
-		{ Id = "quest_chests_3", Kind = "OpenChests", Target = 3, Reward = { Gold = 150 } },
-		{ Id = "quest_rolls_3", Kind = "SoulRolls", Target = 3, Reward = { Chests = { chest_common = 2 } } },
+		{ Id = "quest_chests_10", Kind = "OpenChests", Target = 10, Reward = { Gold = 400 } },
+		{ Id = "quest_rolls_2", Kind = "SoulRolls", Target = 2, Reward = { Chests = { chest_rare = 2 } } },
 	},
 }
 

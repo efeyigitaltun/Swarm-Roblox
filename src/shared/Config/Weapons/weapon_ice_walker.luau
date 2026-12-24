@@ -3,7 +3,8 @@
 -- uzaklaştıysa) basılan yere Area yarıçaplı bir buz parçası düşer, Duration sn kalır. Parçanın üstündeki mob
 -- HitInterval sn'de bir Damage alır ve SlowDuration sn Slow oranında yavaşlar (bosslar ve Giant Demon yavaşlamaz).
 -- Oyuncu yerinde durursa yeni parça çıkmaz. Evrimi: weapon_ice_age.
--- Denge (sabit 120 mob, oyuncu daire çizerek yürürken, Sv1-5): ~42/56/69/86/130. Hedef Sv5 ~130.
+-- Denge (sabit 120 mob, oyuncu daire çizerek yürürken, Sv1-5): ~106/145/175/219/273. Uncommon hedefinin (~130) üstünde:
+-- Ekin izi iki kat genişletti (Area 2.5/3 -> 5/6) ve hasarı ~%10 artırdı.
 local Types = require(script.Parent.Parent.Parent.Types)
 
 local config: Types.WeaponConfig = {
@@ -18,55 +19,55 @@ local config: Types.WeaponConfig = {
 	-- Projectiles ve Range bu silahta kullanılmaz; Cooldown = iki buz parçası arası.
 	Levels = {
 		{
-			Damage = 3.7,
+			Damage = 4.1,
 			Cooldown = 0.3,
 			Projectiles = 1,
 			Range = 0,
-			Area = 2.5,
+			Area = 5,
 			Duration = 2,
 			HitInterval = 0.5,
 			Slow = 0.4,
 			SlowDuration = 1,
 		},
 		{
-			Damage = 5.1,
+			Damage = 5.6,
 			Cooldown = 0.3,
 			Projectiles = 1,
 			Range = 0,
-			Area = 2.5,
+			Area = 5,
 			Duration = 2,
 			HitInterval = 0.5,
 			Slow = 0.4,
 			SlowDuration = 1,
 		},
 		{
-			Damage = 5.1,
+			Damage = 5.6,
 			Cooldown = 0.3,
 			Projectiles = 1,
 			Range = 0,
-			Area = 2.5,
+			Area = 5,
 			Duration = 2.5,
 			HitInterval = 0.5,
 			Slow = 0.4,
 			SlowDuration = 1,
 		},
 		{
-			Damage = 6.4,
+			Damage = 7,
 			Cooldown = 0.3,
 			Projectiles = 1,
 			Range = 0,
-			Area = 2.5,
+			Area = 5,
 			Duration = 2.5,
 			HitInterval = 0.5,
 			Slow = 0.4,
 			SlowDuration = 1,
 		},
 		{
-			Damage = 6.9,
+			Damage = 7.6,
 			Cooldown = 0.3,
 			Projectiles = 1,
 			Range = 0,
-			Area = 3,
+			Area = 6,
 			Duration = 2.5,
 			HitInterval = 0.5,
 			Slow = 0.5,
