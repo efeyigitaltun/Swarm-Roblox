@@ -121,8 +121,9 @@ local settings: Types.SoundSettings = {
 		-- Sun Axe ve Pride Axe ortak savurma sesleri
 		AxeSwing1 = { Id = "rbxassetid://137628815514180", Volume = 0.4, MinInterval = 0.15, Voices = 2 },
 		AxeSwing2 = { Id = "rbxassetid://136324267541416", Volume = 0.36, MinInterval = 0.15, Voices = 2 },
-		-- Yerde kalan ateş (Sun/Pride Axe, Lava Staff, Eruption): dosya 5 sn, ilk 1.6 sn'si çalar
+		-- Yerde kalan ateş (Sun/Pride Axe, Lava Staff, Eruption): dosyalar 5-6 sn, ilk 1.6 sn'si çalar
 		FireBurn = { Id = "rbxassetid://82555625627924", Volume = 0.51, MinInterval = 1, Voices = 2, EndAt = 1.6 },
+		FireBurn2 = { Id = "rbxassetid://101541820780066", Volume = 0.2, MinInterval = 1, Voices = 2, EndAt = 1.6 },
 		Thunder1 = {
 			Id = "rbxassetid://113194639309225",
 			Volume = 0.3,
@@ -330,8 +331,8 @@ local settings: Types.SoundSettings = {
 		weapon_shuriken_barrage = { Fire = { "ShurikenThrow", "ShurikenThrow2" } },
 		weapon_katana = { Fire = { "KatanaSlash1", "KatanaSlash2" } },
 		weapon_moon_slash = { Fire = { "MoonSlash1", "MoonSlash2" } },
-		weapon_sun_axe = { Fire = { "SunAxeSwing", "AxeSwing1", "AxeSwing2" }, Burn = { "FireBurn" } },
-		weapon_pride_axe = { Fire = { "PrideAxeSwing", "AxeSwing1", "AxeSwing2" }, Burn = { "FireBurn" } },
+		weapon_sun_axe = { Fire = { "SunAxeSwing", "AxeSwing1", "AxeSwing2" }, Burn = { "FireBurn", "FireBurn2" } },
+		weapon_pride_axe = { Fire = { "PrideAxeSwing", "AxeSwing1", "AxeSwing2" }, Burn = { "FireBurn", "FireBurn2" } },
 		weapon_thunderbolt = { Fire = { "Thunder1", "Thunder2" } },
 		weapon_storm_cloud = { Fire = { "StormCloud1", "StormCloud2" } },
 		weapon_aqua_splash = { Fire = { "AquaSplash", "AquaSplash2" } },
@@ -345,12 +346,12 @@ local settings: Types.SoundSettings = {
 		weapon_lava_staff = {
 			Fire = { "LavaBall1", "LavaBall2" },
 			Land = { "LavaLand1", "LavaLand2" },
-			Burn = { "FireBurn" },
+			Burn = { "FireBurn", "FireBurn2" },
 		},
 		weapon_eruption = {
 			Fire = { "LavaBall1", "LavaBall2" },
 			Land = { "LavaLand1", "LavaLand2" },
-			Burn = { "FireBurn" },
+			Burn = { "FireBurn", "FireBurn2" },
 		},
 		weapon_quincy_arrow = { Charge = { "ArrowCharge" }, Fire = { "ArrowRelease" }, Hit = { "ArrowHit" } },
 		weapon_echo_arrow = { Charge = { "ArrowCharge" }, Fire = { "ArrowRelease" }, Hit = { "ArrowHit" } },
