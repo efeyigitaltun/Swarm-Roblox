@@ -448,7 +448,7 @@ local function onCinematic()
 		elseif boss.Kind == "MainBoss" then "UI.Boss.CinematicMain"
 		else "UI.Boss.CinematicMid"
 	subtitleLabel.Text = Text.Upper(Text.Get(subtitleKey))
-	subtitleLabel.TextColor3 = color
+	subtitleLabel.TextColor3 = color:Lerp(Color3.new(1, 1, 1), 0.6) -- koyu boss renginde de okunsun
 	ring.Color = color
 	pillar.Color = color
 	grade.Enabled = true

@@ -203,7 +203,7 @@ function ShopView.card(view: View, key: string): Card
 		h - tall - 16,
 		w - left - 16,
 		tall,
-		if spec.Row == 1 then 43 else 32,
+		if spec.Row == 1 then 43 else 28,
 		"ui_soul_i_robux",
 		true
 	)

@@ -238,9 +238,9 @@ function EquipmentView.setFilter(filter: Filter, active: boolean)
 	end
 end
 
--- Toplam bonus kutuları: 6'ya kadar 3 sütun, fazlası 5 sütun.
+-- Toplam bonus kutuları: 6'ya kadar 3, 8'e kadar 4, fazlası 5 sütun.
 function EquipmentView.setBonus(view: View, rows: { { Name: string, Value: string } })
-	local columns = if #rows > 6 then 5 else 3
+	local columns = if #rows > 8 then 5 elseif #rows > 6 then 4 else 3
 	local width = (542 - (columns - 1) * 9) / columns
 	view.BonusEmpty.Visible = #rows == 0
 	for index, cell in view.BonusCells do

@@ -112,7 +112,7 @@ local function build(screen: ScreenGui)
 	centered(newIcon)
 	newIcon.ZIndex = 7
 	fromLabel = kit.text(stage, "FromLabel", CX, 830, 54, { Width = 1200, Ink = INK })
-	titleLabel = kit.text(stage, "TitleLabel", CX, 160, 150, { Width = 1700, Color = YELLOW, Ink = INK })
+	titleLabel = kit.text(stage, "TitleLabel", CX, 110, 130, { Width = 1700, Color = YELLOW, Ink = INK })
 	titleLabel.ZIndex = 8
 	titleScale = make("UIScale", {}, titleLabel)
 	nameLabel = kit.text(stage, "NameLabel", CX, 884, 80, { Width = 1500, Ink = INK })

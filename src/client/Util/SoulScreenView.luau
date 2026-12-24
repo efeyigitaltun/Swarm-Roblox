@@ -161,14 +161,21 @@ local function buildRates(panel: Instance, view: any, order: { string }, pool: {
 		})
 		image(row, `ui_soul_gem_{string.lower(rarity)}`, 12, 8, 38).BackgroundTransparency = 1
 		local rate: Rate = {
-			Name = text(row, "NameLabel", 64, 28, 22, { Align = "Left", Width = 210, Clean = true }),
+			Name = text(
+				row,
+				"NameLabel",
+				64,
+				28,
+				22,
+				{ Align = "Left", Width = 196, Clean = true, Phone = 25, Tight = true }
+			),
 			Percent = text(row, "PercentLabel", 468, 28, 29, {
 				Align = "Right",
 				Width = 100,
 				Color = tone.Top,
 				Clean = true,
 			}),
-			Each = text(row, "EachLabel", 362, 29, 15, { Align = "Right", Width = 96, Plain = true }),
+			Each = text(row, "EachLabel", 362, 29, 15, { Align = "Right", Width = 92, Plain = true }),
 			Count = text(row, "CountLabel", 468, 74, 17, { Align = "Right", Width = 60, Plain = true }),
 			Icons = {},
 		}
@@ -234,7 +241,7 @@ local function buildSlots(panel: Instance, view: any, count: number)
 			Padding = UDim.new(0, 5),
 		}, line)
 		local coin = image(line, "ui_i_gold", 0, 0, 24)
-		local state = text(line, "StateLabel", 0, 0, 16, { Flow = true, Clean = true, Phone = 18 })
+		local state = text(line, "StateLabel", 0, 0, 16, { Flow = true, Clean = true, Phone = 20, Tight = true })
 		state.LayoutOrder = 2
 		local button = hit(cell, "Button")
 		local remove = make("TextButton", {
@@ -395,7 +402,7 @@ local function buildActions(panel: Instance, view: any)
 	end
 	view.NoteLabel = text(panel, "NoteLabel", CENTER.X, 652, 22, { Width = 640, Plain = true })
 	view.NoteLabel.Visible = false
-	view.AutoButton = kit.soft(panel, "AutoRollButton", "Grey", 1060, 748, 209, 44, 17)
+	view.AutoButton = kit.soft(panel, "AutoRollButton", "Grey", 1010, 748, 259, 44, 17)
 end
 
 local function buildCharacter(panel: Instance, view: any)
@@ -436,7 +443,7 @@ local function buildCharacter(panel: Instance, view: any)
 			SortOrder = Enum.SortOrder.LayoutOrder,
 			Padding = UDim.new(0, 4),
 		}, object)
-		return object, text(object, "ChipLabel", 0, 0, 15, { Flow = true, Clean = true, Phone = 18 })
+		return object, text(object, "ChipLabel", 0, 0, 15, { Flow = true, Clean = true, Phone = 19, Tight = true })
 	end
 	local rarityChip, rarityLabel = chip("RarityFrame", 1, "Frame")
 	rarityChip.BackgroundColor3, rarityChip.BackgroundTransparency = WHITE, 0

@@ -281,7 +281,9 @@ function TreeView.paint(node: Node, state: string, isPhone: boolean, affordable:
 	node.Name.Visible = not teaser
 	node.Teaser.Visible = teaser
 	node.Price.Visible = state == "Available"
-	node.Button.ZIndex = if state == "Available" then 2 else 1
+	-- Fiyat etiketi alttaki komşunun üstüne taşar: açılabilir düğümler önde, aralarında üst sıradaki öndedir.
+	local row = math.floor(node.Button.Position.Y.Offset / HIT_H)
+	node.Button.ZIndex = if state == "Available" then math.clamp(500 - row, 2, 1000) else 1
 	if teaser then
 		node.Teaser.Text = "?"
 		node.Teaser.TextColor3 = node.Look.Tone.Top

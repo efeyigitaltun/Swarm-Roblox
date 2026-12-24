@@ -136,7 +136,8 @@ local function buildRow(index: number): Row
 	end
 	local ready = DesignKit.frame(card, "ReadyFrame", -7, -7, CARD_W + 14, CARD_H + 14)
 	kit.border(ready, WHITE, 5, 32)
-	local hint = text(card, "HintLabel", 134, 76, 18, { Align = "Left", Width = 272, Lines = 2 })
+	local hint =
+		text(card, "HintLabel", 134, 80, 18, { Align = "Left", Width = 272, Lines = 2, Phone = 21, Tight = true })
 	hint.TextYAlignment = Enum.TextYAlignment.Top
 	local row: Row = {
 		Tile = tile,
@@ -191,7 +192,7 @@ local function buildCell(list: Instance, index: number, soul: Types.SoulConfig):
 		Padding = UDim.new(0, 4),
 	}, foot)
 	local check = icon(foot, "ui_g_check", 0, 0, 16)
-	local label = text(foot, "StateLabel", 0, 0, 15, { Flow = true, Clean = true })
+	local label = text(foot, "StateLabel", 0, 0, 15, { Flow = true, Clean = true, Phone = 21, Tight = true })
 	label.LayoutOrder = 2
 	local unknown = text(button, "UnknownLabel", CELL_W / 2, 58, 46, { Width = 80, Ink = ink })
 	unknown.Text = "?"

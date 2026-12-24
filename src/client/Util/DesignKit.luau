@@ -22,6 +22,7 @@ local PC = Vector2.new(1920, 1080)
 local PHONE = Vector2.new(844, 390)
 local PHONE_MAX_HEIGHT = 500
 local LINE = 1.22 -- Montserrat satır yüksekliği / yazı boyu
+local PHONE_MIN_TEXT = 9.5 -- telefonda (844x390) en küçük yazı boyu, piksel
 local STROKE = 0.13 -- yazı kenarı / yazı boyu
 local INK = Color3.fromRGB(18, 10, 44)
 local FALLBACK = Color3.fromRGB(58, 40, 120) -- görseli henüz yüklenmemiş parça
@@ -43,6 +44,7 @@ export type TextOptions = {
 	Phone: number?, -- telefonda yazı boyu
 	Plain: boolean?, -- kenarsız, ince
 	Clean: boolean?, -- kenarsız, kalın
+	Tight: boolean?, -- dar yer: telefonda en küçük boya büyütülmez, Phone boyunda kalır
 	Flow: boolean?, -- kutusu yazı kadar geniş (yan yana dizilen parçalar)
 	Lines: number?, -- birden çok satıra bölünen yazı (sığdırmak için küçülmez)
 }
@@ -572,7 +574,8 @@ function DesignKit.new(phoneText: number?): Kit
 	local phoneFactor = phoneText or 1
 	local phoneNow = false
 	local groups: { Group } = {}
-	local texts: { { Label: TextLabel, Size: number, Phone: number, Lines: number } } = {}
+	local texts: { { Label: TextLabel, Size: number, Phone: number, Lines: number, Group: Group?, Tight: boolean } } =
+		{}
 	local strokes: { { Stroke: UIStroke, Size: number, Group: Group? } } = {}
 	local fit = 1
 	local headers: { { Header: Frame, Panel: Frame } } = {}
@@ -636,10 +639,14 @@ function DesignKit.new(phoneText: number?): Kit
 			Text = "",
 			ZIndex = 3,
 		}, parent) :: TextLabel
-		table.insert(
-			texts,
-			{ Label = object, Size = size, Phone = o.Phone or size * phoneFactor, Lines = o.Lines or 1 }
-		)
+		table.insert(texts, {
+			Label = object,
+			Size = size,
+			Phone = o.Phone or size * phoneFactor,
+			Lines = o.Lines or 1,
+			Group = groupOf(object),
+			Tight = o.Tight == true,
+		})
 		if not o.Plain and not o.Clean then
 			kit.stroke(object, size, o.Ink)
 		end
@@ -1207,7 +1214,13 @@ function DesignKit.new(phoneText: number?): Kit
 			item.Header.Position = UDim2.fromOffset(math.max(HEADER_X, left), item.Header.Position.Y.Offset)
 		end
 		for _, item in texts do
-			local size = if isPhone then item.Phone else item.Size
+			local size = item.Size
+			if isPhone and item.Tight then
+				size = item.Phone
+			elseif isPhone then
+				local place = if item.Group then item.Group.Phone else nil
+				size = math.max(item.Phone, PHONE_MIN_TEXT / (if place then place.Scale else 1))
+			end
 			item.Label.Size = UDim2.new(item.Label.Size.X, UDim.new(0, size * LINE * item.Lines))
 			item.Label.TextSize = size
 		end

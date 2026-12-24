@@ -1,6 +1,7 @@
 --!strict
 -- Lobi pencereleri (Mağaza, Envanter, Ağaç ...): açıkken diğer ekranları, oyuncu listesini ve sohbeti gizler,
 -- kapanınca geri getirir. Bind: pencere açılıp kapandıkça kendiliğinden. Yerel oyuncunun "FullScreenOpen" niteliği açık olduğunu bildirir (rehber kutusu gizlenir).
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterGui = game:GetService("StarterGui")
@@ -32,6 +33,16 @@ local current: ScreenGui? = nil
 local frames: { [ScreenGui]: { GuiObject } } = {} -- Bind ile bağlanan pencereler
 local hiddenGuis: { ScreenGui } = {}
 local hiddenCore: { Enum.CoreGuiType } = {}
+
+-- Telefonda joystick ve zıplama düğmesi menülerin köşesine biniyordu: pencere, kart seçimi ya da sonuç açıkken gizlenir.
+local function updateTouch()
+	GuiService.TouchControlsEnabled = localPlayer:GetAttribute("FullScreenOpen") ~= true
+		and localPlayer:GetAttribute("CardPickOpen") ~= true
+		and localPlayer:GetAttribute("RunOverlay") ~= "Result"
+end
+for _, name in { "FullScreenOpen", "CardPickOpen", "RunOverlay" } do
+	localPlayer:GetAttributeChangedSignal(name):Connect(updateTouch)
+end
 
 function FullScreen.Leave(gui: ScreenGui)
 	if current ~= gui then

@@ -485,7 +485,7 @@ UI.Lobby.Zone.RunGate,Run Portal,,,Run Portalı
 UI.Lobby.Zone.Statues,Mob Statues,,,Mob Heykelleri
 UI.Notice.AchievementDone,Achievement complete: {1}!,,,Başarım tamamlandı: {1}!
 UI.Notice.DifficultyLocked,{1} is locked: finish {2} first,,,{1} kilitli: önce {2} modunu bitir
-UI.Notice.EndlessCheckpoint,Checkpoint: wave {1} cleared! Reward x{2},,,Kontrol noktası: {1}. dalga geçildi! Ödül x{2}
+UI.Notice.EndlessCheckpoint,Checkpoint: Night {1} cleared! Reward x{2},,,Kontrol noktası: Gece {1} geçildi! Ödül x{2}
 UI.Notice.EndlessFastOff,Speed back to normal,,,Hız normale döndü
 UI.Notice.EndlessFastOn,Speed x{1}! Waves come faster,,,Hız x{1}! Dalgalar daha hızlı geliyor
 UI.Notice.EndlessStart,Endless Night begins! The exit portal is open,,,Sonsuz Gece başladı! Çıkış portalı açık
@@ -534,7 +534,7 @@ UI.Room.Title,Your room,,,Odan
 UI.Room.You,You,,,Sen
 UI.Run.Complete,Training complete!,,,Eğitim tamamlandı!
 UI.Run.Defeat,Your team has fallen,,,Takımın düştü
-UI.Run.Endless,"Endless Night: wave {1}, reward x{2}",,,"Sonsuz Gece: dalga {1}, ödül x{2}"
+UI.Run.Endless,"Endless Night: Night {1}, reward x{2}",,,"Sonsuz Gece: Gece {1}, ödül x{2}"
 UI.Run.Escaped,You escaped the night!,,,Geceden kaçtın!
 UI.Run.Fallen,The night took you,,,Gece seni aldı
 UI.Run.Gold,Gold,,,Altın
@@ -552,12 +552,12 @@ UI.Run.WaitingPlayers,Waiting for the team... {1}/{2},,,Takım bekleniyor... {1}
 UI.Security.Kicked,Disconnected for sending too many invalid requests.,,,Çok fazla geçersiz istek gönderdiğin için bağlantın kesildi.
 UI.Shop.Bundle,BUNDLE,,,PAKET
 UI.Shop.Buy,Buy,,,Satın al
-UI.Shop.Card.auto_roll.Sub,Summons until your tickets run out,,,Biletin bitene kadar kendisi çağırır
+UI.Shop.Card.auto_roll.Sub,Uses all tickets,,,Kendisi çağırır
 UI.Shop.Card.auto_roll.Title,Auto Summon,,,Oto Çağırma
 UI.Shop.Card.chest_mythic.Big,MYTHIC,,,MİTİK
-UI.Shop.Card.chest_mythic.Sub,A Mythic item is guaranteed,,,Bir Mitik ekipman garanti
+UI.Shop.Card.chest_mythic.Sub,Mythic guaranteed,,,Mitik garanti
 UI.Shop.Card.chest_mythic.Title,CHEST,,,SANDIK
-UI.Shop.Card.revive_stone.Sub,Get back up next to your team,,,Düşersen takımının yanında dirilirsin
+UI.Shop.Card.revive_stone.Sub,Get back up,,,Düşünce diril
 UI.Shop.Card.revive_stone.Title,Revive Stone,,,Diriltme Taşı
 UI.Shop.Card.soul_slot_4.Sub,+1 Soul slot,,,+1 Soul yuvası
 UI.Shop.Card.soul_slot_4.Title,Slot IV,,,Yuva IV
@@ -623,7 +623,7 @@ UI.Soul.UpgradeShort,Upgrade,,,Yükselt
 UI.Spectate.Countdown,Your team has fallen! The run ends in {1}s unless you revive,,,Takımın düştü! Dirilmezsen run {1} sn sonra biter
 UI.Spectate.CountdownHeld,Your team has fallen! Timer paused while you buy ({1}s left),,,Takımın düştü! Satın alırken süre durdu ({1} sn kaldı)
 UI.Spectate.NoOne,No one left to watch,,,İzlenecek kimse kalmadı
-UI.Spectate.Revive,Revive ({1} stones),,,Diril ({1} taş)
+UI.Spectate.Revive,Revive (you have {1}),,,Diril ({1} taşın var)
 UI.Spectate.ReviveBuy,Buy a revive stone,,,Diriltme taşı al
 UI.Spectate.Title,You're down!,,,Düştün!
 UI.Spectate.Watching,Watching {1},,,{1} izleniyor

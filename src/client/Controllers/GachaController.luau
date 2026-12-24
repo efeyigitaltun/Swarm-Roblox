@@ -42,6 +42,7 @@ type State = {
 	Souls: { [string]: { Tier: number } },
 	Slots: { string },
 	SlotCount: number,
+	TreeSlots: number,
 	Equipped: string?,
 	Shards: { [string]: number },
 }
@@ -68,7 +69,7 @@ local reelTime = SETTINGS.ReelTime
 local landed = false -- şerit bu bilette durdu mu
 local lastCount = 1
 local autoRolling = false
-local state: State = { Souls = {}, Slots = {}, SlotCount = 1, Equipped = nil, Shards = {} }
+local state: State = { Souls = {}, Slots = {}, SlotCount = 1, TreeSlots = 0, Equipped = nil, Shards = {} }
 local flyFrom: { Position: Vector2, Size: number, SoulId: string }? = nil -- yutma nereden başlasın
 local wasOpen = false
 local flashStart = -math.huge
@@ -156,14 +157,14 @@ local function renderOwned()
 end
 
 local function renderSlots()
-	-- Kilitli yuvalar sırayla: önce pasif ağaçtan altınla açılanlar, sonra mağazadakiler (Robux).
+	-- Kilitli yuvalar sırayla: önce pasif ağaçta altınla açılacak olanlar, sonra mağazadakiler (Robux). Mağazadan
+	-- alınan yuva hemen açılır; o zaman sona ağacın yuvaları kalır.
 	local treeCosts: { number } = {}
 	for _, branch in Config.PassiveTree.Branches do
 		if branch.SoulSlots then
 			treeCosts = branch.Costs or {}
 		end
 	end
-	local baseSlots = 1
 	for index, slot in view.Slots do
 		local soulId = state.Slots[index]
 		local soul = soulId and Config.Souls[soulId]
@@ -173,7 +174,7 @@ local function renderSlots()
 		elseif index <= state.SlotCount then
 			SoulScreenView.setSlot(slot, "Empty", Text.Get("UI.Soul.EmptySlot"))
 		else
-			local cost = treeCosts[index - baseSlots]
+			local cost = treeCosts[index - state.SlotCount + state.TreeSlots]
 			SoulScreenView.setSlot(slot, if cost then "Gold" else "Robux", if cost then number(cost) else "Robux")
 		end
 	end
@@ -542,6 +543,7 @@ local function onSoulState(payload: any)
 		Souls = payload.Souls,
 		Slots = if type(payload.Slots) == "table" then payload.Slots else {},
 		SlotCount = tonumber(payload.SlotCount) or 1,
+		TreeSlots = tonumber(payload.TreeSlots) or 0,
 		Equipped = if type(payload.Equipped) == "string" then payload.Equipped else nil,
 		Shards = if type(payload.Shards) == "table" then payload.Shards else {},
 	}
