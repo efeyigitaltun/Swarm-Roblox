@@ -525,7 +525,7 @@ UI.Room.Bosses,Bosses,,,Bosslar
 UI.Room.Cancel,Cancel,,,İptal
 UI.Room.Empty,Open spot,,,Boş yer
 UI.Room.Leaving,Off to the run...,,,Run'a gidiliyor...
-UI.Room.Locked,Beat {1} first,,,Önce {1} modunu bitir
+UI.Room.Locked,Beat {1} first,,,Önce {1} bitmeli
 UI.Room.MainBoss,MAIN BOSS,,,ANA BOSS
 UI.Room.Pick,{1} · {2},,,{1} · {2}
 UI.Room.Seats,Players {1}/{2},,,Oyuncular {1}/{2}

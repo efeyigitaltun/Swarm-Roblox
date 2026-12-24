@@ -26,7 +26,7 @@ return {
 	["UI.Room.Title"] = "Odan",
 	["UI.Room.Start"] = "Başlat",
 	["UI.Room.Cancel"] = "İptal",
-	["UI.Room.Locked"] = "Önce {0} modunu bitir",
+	["UI.Room.Locked"] = "Önce {0} bitmeli",
 	["UI.Room.You"] = "Sen",
 	["UI.Room.Empty"] = "Boş yer",
 	["UI.Lobby.PortalJoin"] = "Katıl",

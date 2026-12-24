@@ -272,10 +272,18 @@ local RARITIES = {
 
 local function heading(parent: Instance, tone: Color3, w: number, big: boolean): (TextLabel, TextLabel)
 	local size = if big then 28 else 23
-	return text(parent, "NameLabel", if big then 64 else 58, 36, size, { Align = "Left", Width = w * 0.44, Ink = tone }),
+	return text(
+		parent,
+		"NameLabel",
+		if big then 64 else 58,
+		36,
+		size,
+		{ Align = "Left", Width = w * 0.44, Ink = tone, Phone = size + 1, Tight = true }
+	),
 		text(parent, "PercentLabel", w - 18, 36, if big then 48 else 38, {
 			Align = "Right",
 			Width = w * 0.36,
+			Phone = if big then 48 else 42,
 			Color = BRIGHT,
 			Ink = tone,
 		})

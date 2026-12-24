@@ -396,7 +396,7 @@ local function buildActions(panel: Instance, view: any)
 		local button =
 			kit.soft(panel, name, if left then "Blue" else "Purple", if left then 640 else 952, 612, 302, 84, 27, {
 				Icon = if index == 3 then "ui_inv_i_weapon" else "ui_soul_i_ticket",
-				IconSize = if index == 3 then 34 else 50,
+				IconSize = if index >= 3 then 34 else 50,
 			})
 		table.insert(view.Actions, button)
 	end

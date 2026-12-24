@@ -223,7 +223,7 @@ local function build(screen: ScreenGui)
 		Clean = true,
 		Color = DesignKit.LILAC,
 	})
-	icon(panel, "ui_run_time", 1424, 582, 32).Name = "ResetIcon"
+	icon(panel, "ui_run_time", 1460, 582, 32).Name = "ResetIcon"
 	for index = 1, Config.Daily.QuestsPerDay do
 		rows[index] = buildRow(panel, index)
 	end

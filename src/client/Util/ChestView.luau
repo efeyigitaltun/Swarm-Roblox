@@ -131,7 +131,7 @@ function ChestView.itemCard(parent: Instance, name: string, x: number, y: number
 			w / 2,
 			h - 24,
 			if w > 120 then 17 else 19,
-			{ Width = w - 12, Lines = if w > 120 then 2 else nil }
+			if w > 120 then { Width = w - 8, Lines = 2, Phone = 18.5, Tight = true } else { Width = w - 12 }
 		),
 		Sold = nil,
 		SoldLabel = nil,

@@ -921,7 +921,14 @@ function DesignKit.new(phoneText: number?): Kit
 			glyph.BackgroundTransparency = 1
 			glyph.ScaleType = Enum.ScaleType.Fit
 		end
-		local title = kit.text(content, "TitleLabel", 0, 0, size, { Flow = true, Clean = true })
+		local title = kit.text(
+			content,
+			"TitleLabel",
+			0,
+			0,
+			size,
+			{ Flow = true, Clean = true, Phone = if o.Price and w < 300 then size else nil }
+		)
 		title.LayoutOrder = 2
 		kit.mirror(object, title)
 		if o.Price then
