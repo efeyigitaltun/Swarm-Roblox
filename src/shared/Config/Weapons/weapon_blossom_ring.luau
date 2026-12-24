@@ -19,7 +19,7 @@ local config: Types.WeaponConfig = {
 	MaxLevel = 1,
 	Levels = {
 		{
-			Damage = 15.4, -- Ekin: +%10 (14), Petal ile aynı
+			Damage = 20, -- Ekin: +%30 (15.4)
 			Cooldown = 0.1,
 			Projectiles = 10,
 			Range = 0,
