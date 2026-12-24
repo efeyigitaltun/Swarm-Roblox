@@ -19,24 +19,23 @@ local config: Types.SoulConfig = {
 	},
 	ShardCostPerTier = { 0, 40, 40, 40, 40 },
 	Passive = { Range = 8, Slow = 0.4, Interval = 10 },
-	-- Mavi: BlueRange ilerideki noktaya SpreadRange içindekileri Duration boyunca çeker. Bu sürede ikinci basış Kırmızı:
-	-- Range kadar uçar, Radius alanda patlar. Bekleme ilk basıştan sayılır.
+	-- Mavi: BlueRange ilerideki noktaya SpreadRange içindekileri Duration boyunca çeker (boss çekilmez). Bu sürede ikinci
+	-- basış Kırmızı: Mavi'nin noktasına uçar, Radius alanda patlar. Bekleme ilk basıştan sayılır.
+	-- Ekin: iki alan aynı, Mavi'nin topladığı herkesi Kırmızı vurur.
 	Skill = {
 		Cooldown = 15,
 		BlueRange = 30,
 		Duration = 3,
 		SpreadRange = 25,
 		Pull = 45,
-		Range = 50,
-		Width = 4,
 		ProjectileSpeed = 90,
-		Radius = 14,
+		Radius = 25,
 		Damage = 140,
 		Push = 10,
 	},
 	Ultimate = {
 		Cooldown = 85,
-		Range = 40,
+		Range = 340, -- bütün harita (Ekin); mob alanının köşeden köşeye uzunluğu ~333
 		Duration = 5,
 		Weaken = 0.5,
 		BossWeaken = 0.5,

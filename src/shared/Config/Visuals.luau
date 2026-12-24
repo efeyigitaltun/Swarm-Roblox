@@ -85,7 +85,7 @@ local visuals: Types.VisualSettings = {
 		"GiantArrow", -- kullanılmıyor (dev ok artık mermi); sıra kaymasın diye listede
 		"BlueVoid", -- The Honored One Mavi, çekerken tekrar eder (Position = çekim noktası)
 		"RedBurst", -- The Honored One Kırmızı (Radius = vuruş alanı)
-		"EndlessVoid", -- The Honored One ultisi (Position = oyuncu, Radius = donan alan)
+		"EndlessVoid", -- The Honored One ultisi (Position = oyuncu; etki bütün haritada, Radius sadece çizim)
 		"ShadowAura", -- Shadow Monarch askerinin altındaki gölge, tekrar eder
 		"ShadowSlam", -- Shadow Monarch bossunun vuruşu (Radius = vuruş alanı)
 	},
