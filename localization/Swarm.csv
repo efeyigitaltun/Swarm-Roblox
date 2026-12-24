@@ -5,6 +5,7 @@ Achievement.Endless10.Name,Into the Dark,,,Karanlığa Doğru
 Achievement.Endless30.Name,Dawn Never Comes,,,Şafak Hiç Sökmez
 Achievement.Kills1000.Name,Swarm Breaker,,,Sürü Kıran
 Achievement.Kills25000.Name,Living Calamity,,,Yürüyen Felaket
+Achievement.Kills250000.Name,Swarm Annihilator,,,Sürünün Sonu
 Achievement.Kind.DifficultiesCleared,Clear {1} difficulties,,,{1} zorluk modunu bitir
 Achievement.Kind.EndlessWave,Reach wave {1} in the Endless Night,,,Sonsuz Gece'de {1}. dalgaya ulaş
 Achievement.Kind.Kills,Defeat {1} enemies,,,{1} düşman yen
@@ -17,9 +18,11 @@ Achievement.Kind.Victories,Main bosses defeated: {1},,,Yenilen ana boss: {1}
 Achievement.Minutes120.Name,Night Owl,,,Gece Kuşu
 Achievement.Rolls50.Name,Soul Seeker,,,Ruh Arayıcı
 Achievement.Runs10.Name,Regular,,,Müdavim
+Achievement.Souls25.Name,Soul Keeper,,,Ruh Muhafızı
 Achievement.Souls3.Name,Collector,,,Koleksiyoncu
 Achievement.Victory1.Name,Giant Slayer,,,Dev Avcısı
 Achievement.Victory10.Name,Boss Hunter,,,Boss Avcısı
+Achievement.Victory100.Name,Demon Bane,,,İblislerin Kâbusu
 Boss.AncientGolem.Name,Ancient Golem,,,Kadim Golem
 Boss.CrescentMoonDemon.Name,The Demon of the Crescent Moon,,,Hilal Ay İblisi
 Boss.DemonLord.Name,Demon Lord,,,İblis Lordu

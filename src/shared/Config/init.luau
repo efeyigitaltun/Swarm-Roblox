@@ -833,7 +833,7 @@ end
 if EndlessNight.WaveLength <= 0 or EndlessNight.CheckpointEvery < 1 or EndlessNight.PortalRadius <= 0 then
 	fail("EndlessNight", "WaveLength ve PortalRadius > 0, CheckpointEvery >= 1 olmalı")
 end
-for _, field in { "MultiplierPerWave", "HealthPerWave", "DamagePerWave", "SpawnRatePerWave" } do
+for _, field in { "GoldScale", "MultiplierPerWave", "HealthPerWave", "DamagePerWave", "SpawnRatePerWave" } do
 	if (EndlessNight :: any)[field] < 0 then
 		fail("EndlessNight", `{field} negatif olamaz`)
 	end
