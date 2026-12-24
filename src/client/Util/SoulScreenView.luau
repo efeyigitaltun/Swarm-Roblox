@@ -333,14 +333,19 @@ end
 
 local function buildActions(root: Instance, view: any)
 	local holder = group(root, "RollButtonsFrame", "Center", 732, 84, at(634, 610, 1), at(247, 214, 0.497))
+	-- Kuşanılan Soul'un seviye düğmesi: PC'de isim plakasının sağında, telefonda üstünde.
+	local upgrade = group(root, "UpgradeFrame", "Left", 358, 84, at(540, 956, 0.85), at(53, 304, 0.45))
 	view.Actions = {}
-	for index, name in { "Roll1Button", "Roll10Button", "EquipButton", "AgainButton" } do
-		local item = frame(holder, name, ((index - 1) % 2) * 374, 0, 358, 84)
+	for index, name in { "Roll1Button", "Roll10Button", "EquipButton", "AgainButton", "UpgradeButton" } do
+		local green = index == 3 or index == 5
+		local item = if index == 5
+			then frame(upgrade, name, 0, 0, 358, 84)
+			else frame(holder, name, ((index - 1) % 2) * 374, 0, 358, 84)
 		local card = if index == 2
 			then "ui_soul_roll_purple_wide"
-			elseif index == 3 then "ui_soul_roll_green"
+			elseif green then "ui_soul_roll_green"
 			else "ui_soul_roll_blue_wide"
-		local dark = if index == 2 then ink.Epic elseif index == 3 then ink.Uncommon else ink.Rare
+		local dark = if index == 2 then ink.Epic elseif green then ink.Uncommon else ink.Rare
 		table.insert(view.Actions, {
 			Frame = item,
 			Card = image(item, card, 0, 0, 358, 84),

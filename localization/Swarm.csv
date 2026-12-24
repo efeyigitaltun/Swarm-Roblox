@@ -558,13 +558,13 @@ UI.Soul.EmptySlot,Empty,,,Boş
 UI.Soul.Equip,Equip,,,Kuşan
 UI.Soul.EquipmentTab,Equipment,,,Ekipman
 UI.Soul.Equipped,Equipped,,,Kuşanıldı
-UI.Soul.EquippedSoul,Equipped Soul,,,Kuşanılan Soul
 UI.Soul.InSlot,in slot,,,yuvada
 UI.Soul.Info.Passive,Passive,,,Pasif
 UI.Soul.Info.PerLevel,Each level (max {1}): {2},,,Her seviye (en fazla {1}): {2}
 UI.Soul.Info.Skill,Q · {1} s,,,Q · {1} sn
 UI.Soul.Info.Ultimate,R · Ultimate · {1} s,,,R · Ulti · {1} sn
 UI.Soul.Info.UltimateOnce,R · Ultimate · once per run,,,R · Ulti · run'da 1 kez
+UI.Soul.Level,Level {1}/{2},,,Seviye {1}/{2}
 UI.Soul.MaxTier,Max Level,,,En yüksek seviye
 UI.Soul.Open,Souls,,,Soul'lar
 UI.Soul.Shards,Shards: {1},,,Parça: {1}
@@ -574,7 +574,7 @@ UI.Soul.Tier,{1} · Level {2}/{3},,,{1} · Seviye {2}/{3}
 UI.Soul.Title,Souls,,,Soul'lar
 UI.Soul.Unslot,Unslot,,,Yuvadan çıkar
 UI.Soul.Upgrade,Upgrade ({1} shards),,,Yükselt ({1} parça)
-UI.Soul.UpgradeCost,{1} {2} shards,,,{1} {2} shard
+UI.Soul.UpgradeCost,{1} {2} shards,,,{1} {2} parça
 UI.Soul.UpgradeShort,Upgrade,,,Yükselt
 UI.Spectate.Countdown,Your team has fallen! The run ends in {1}s unless you revive,,,Takımın düştü! Dirilmezsen run {1} sn sonra biter
 UI.Spectate.CountdownHeld,Your team has fallen! Timer paused while you buy ({1}s left),,,Takımın düştü! Satın alırken süre durdu ({1} sn kaldı)
@@ -608,7 +608,7 @@ UI.Training.Open,Choose weapon / Soul,,,Silah / Soul seç
 UI.Training.Reset,Reset,,,Sıfırla
 UI.Training.SoulTitle,{1} · Level {2},,,{1} · Sv {2}
 UI.Training.SoulsTab,Souls,,,Soul'lar
-UI.Training.Tier,Level {1},,,Sv {1}
+UI.Training.Tier,Lv {1},,,Sv {1}
 UI.Training.Title,{1} · Lv {2},,,{1} · Sv {2}
 UI.Training.TitleEvolution,{1} · Evolution,,,{1} · Evrim
 UI.Training.Total,Total: {1},,,Toplam: {1}
