@@ -18,7 +18,7 @@ local config: Types.WeaponConfig = {
 	MaxLevel = 1,
 	Levels = {
 		{
-			Damage = 6.9,
+			Damage = 7.9, -- Ekin: +%15 (6.9 -> 7.9)
 			Cooldown = 0.3,
 			Projectiles = 3,
 			Range = 35,
@@ -28,7 +28,7 @@ local config: Types.WeaponConfig = {
 			Slow = 0.5,
 			SlowDuration = 1,
 			VolleyInterval = 1.5,
-			VolleyDamage = 21.5,
+			VolleyDamage = 24.7, -- Ekin: +%15 (21.5 -> 24.7)
 			Pierce = 5,
 			ProjectileSpeed = 60,
 			Spread = 15,
