@@ -9,8 +9,15 @@ local config: Types.SoulConfig = {
 	ModelName = "LovePillar",
 	IconAssetId = "rbxassetid://126906309643808",
 	Rarity = "Epic",
-	Tiers = { { Area = 0.12, MaxHealth = 15 } },
-	ShardCostPerTier = { 0 },
+	-- 1. seviye Soul'un kendi statı, sonraki her seviye üstüne eklenir (Ekin: sadece stat).
+	Tiers = {
+		{ Area = 0.12, MaxHealth = 15 },
+		{ Area = 0.02, MaxHealth = 4 },
+		{ Area = 0.02, MaxHealth = 4 },
+		{ Area = 0.02, MaxHealth = 4 },
+		{ Area = 0.02, MaxHealth = 4 },
+	},
+	ShardCostPerTier = { 0, 5, 10, 20, 30 },
 	Skill = { Cooldown = 14, Range = 18, Hits = 6, Damage = 16 },
 	Ultimate = {
 		Cooldown = 65,

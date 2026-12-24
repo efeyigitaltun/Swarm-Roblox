@@ -9,8 +9,15 @@ local config: Types.SoulConfig = {
 	ModelName = "InsectPillar",
 	IconAssetId = "rbxassetid://110660108724783",
 	Rarity = "Rare",
-	Tiers = { {} },
-	ShardCostPerTier = { 0 },
+	-- 1. seviye Soul'un kendi statı, sonraki her seviye üstüne eklenir (Ekin: sadece stat).
+	Tiers = {
+		{},
+		{ AttackSpeed = 0.015, MaxHealth = 3 },
+		{ AttackSpeed = 0.015, MaxHealth = 3 },
+		{ AttackSpeed = 0.015, MaxHealth = 3 },
+		{ AttackSpeed = 0.015, MaxHealth = 3 },
+	},
+	ShardCostPerTier = { 0, 4, 8, 14, 20 },
 	Passive = { PoisonChance = 0.15, PoisonPerSecond = 6, PoisonDuration = 4 },
 	Skill = { Cooldown = 15, Range = 20, Targets = 8, Damage = 35 },
 }

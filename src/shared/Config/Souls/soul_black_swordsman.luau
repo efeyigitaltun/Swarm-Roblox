@@ -9,8 +9,15 @@ local config: Types.SoulConfig = {
 	ModelName = "BlackSwordsman",
 	IconAssetId = "rbxassetid://93094865815172",
 	Rarity = "Legendary",
-	Tiers = { { LifeSteal = 0.0025 } },
-	ShardCostPerTier = { 0 },
+	-- 1. seviye Soul'un kendi statı, sonraki her seviye üstüne eklenir (Ekin: sadece stat).
+	Tiers = {
+		{ LifeSteal = 0.0025 },
+		{ Damage = 0.025, MaxHealth = 5 },
+		{ Damage = 0.025, MaxHealth = 5 },
+		{ Damage = 0.025, MaxHealth = 5 },
+		{ Damage = 0.025, MaxHealth = 5 },
+	},
+	ShardCostPerTier = { 0, 15, 15, 30, 45 },
 	Passive = { MaxAttackSpeed = 0.3 },
 	Skill = { Cooldown = 13, Range = 25, Angle = 180, Damage = 180, Push = 8 },
 	Ultimate = { Cooldown = 80, Duration = 10, DamageBonus = 0.6, HealthCost = 0.2 },

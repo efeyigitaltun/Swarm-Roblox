@@ -9,8 +9,15 @@ local config: Types.SoulConfig = {
 	ModelName = "DesertBandit",
 	IconAssetId = "rbxassetid://109098223466170",
 	Rarity = "Common",
-	Tiers = { {} },
-	ShardCostPerTier = { 0 },
+	-- 1. seviye Soul'un kendi statı, sonraki her seviye üstüne eklenir (Ekin: sadece stat).
+	Tiers = {
+		{},
+		{ AttackSpeed = 0.01, MaxHealth = 2 },
+		{ AttackSpeed = 0.01, MaxHealth = 2 },
+		{ AttackSpeed = 0.01, MaxHealth = 2 },
+		{ AttackSpeed = 0.01, MaxHealth = 2 },
+	},
+	ShardCostPerTier = { 0, 3, 6, 10, 15 },
 	Passive = { Interval = 6, Hits = 5, HitInterval = 0.1, Damage = 8, Range = 30 },
 }
 
