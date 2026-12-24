@@ -752,6 +752,9 @@ for _, mode in Difficulty.Modes do
 	then
 		fail("Difficulty", `{mode.Id} BossHealth, BossDamage ve BossCooldown 0'dan büyük olmalı`)
 	end
+	if mode.BossPattern ~= nil and not difficultyIds[mode.BossPattern] then
+		fail("Difficulty", `{mode.Id}.BossPattern daha kolay bir mod olmalı: "{mode.BossPattern}"`)
+	end
 end
 for _, waveSet in Waves do
 	for i, spawn in waveSet.Bosses or {} do

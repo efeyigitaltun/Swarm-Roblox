@@ -90,7 +90,7 @@ end
 
 -- Run başlamadan: zorluk modu (DifficultyOverrides anahtarı) ve saldırı bekleme çarpanı.
 function BossRunner.SetDifficulty(mode: Types.DifficultyMode)
-	difficultyId = mode.Id
+	difficultyId = mode.BossPattern or mode.Id
 	difficultyCooldown = mode.BossCooldown or 1
 	difficultySpeed = mode.BossSpeed or 1
 end

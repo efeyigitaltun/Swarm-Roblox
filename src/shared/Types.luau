@@ -716,6 +716,7 @@ export type DifficultyMode = {
 	BossHealth: number?, -- boss canı (yoksa MobHealth)
 	BossCooldown: number?, -- boss saldırı bekleme süreleri çarpanı (yoksa 1); uyarı süreleri değişmez
 	BossSpeed: number?, -- boss hareket hızı çarpanı (yoksa 1)
+	BossPattern: string?, -- bossların DifficultyOverrides'ı bu modunkinden alınır (yoksa kendi Id'si)
 	Gold: number, -- run altını
 	Chests: number, -- chest sayısı (F3-4)
 }

@@ -32,6 +32,7 @@ Card.UpgradeWeapon,Level {1},,,Seviye {1}
 Difficulty.Easy.Name,Easy,,,Kolay
 Difficulty.Hard.Name,Hard,,,Zor
 Difficulty.Insane.Name,Insane,,,Çılgın
+Difficulty.Nightmare.Name,Nightmare,,,Kâbus
 Difficulty.Normal.Name,Normal,,,Normal
 Gacha.Standard.Name,Soul Summon,,,Soul Çağırma
 Item.BandagedHands.Name,Bandaged Hands,,,Sargılı Eller

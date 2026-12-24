@@ -5,6 +5,7 @@ return {
 	["Difficulty.Normal.Name"] = "Normal",
 	["Difficulty.Hard.Name"] = "Zor",
 	["Difficulty.Insane.Name"] = "Çılgın",
+	["Difficulty.Nightmare.Name"] = "Kâbus",
 	["Map.EndlessKeep.Name"] = "Sonsuz Kale",
 	["Map.MoonlitShrine.Name"] = "Ay Işığı Tapınağı",
 	["Rarity.Common"] = "Sıradan",

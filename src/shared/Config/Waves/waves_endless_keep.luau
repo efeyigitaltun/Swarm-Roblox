@@ -25,8 +25,8 @@ local config: Types.WaveSetConfig = {
 	DamagePerMinute = 0.5 / 6,
 	Bosses = {
 		{ Time = 180, BossId = "boss_upper_moon_warrior" }, -- ara boss (F2-1)
-		-- İkinci ara boss sadece Hard ve Insane'de; doğuş kuralları Upper Moon ile aynı (Ekin).
-		{ Time = 270, BossId = "boss_crescent_moon_demon", Difficulties = { "Hard", "Insane" } },
+		-- İkinci ara boss sadece Hard, Insane ve Nightmare'de; doğuş kuralları Upper Moon ile aynı (Ekin).
+		{ Time = 270, BossId = "boss_crescent_moon_demon", Difficulties = { "Hard", "Insane", "Nightmare" } },
 		{ Time = 360, BossId = "boss_demon_lord" }, -- ana boss (F2-2, ölünce run kazanılır)
 	},
 	Waves = {

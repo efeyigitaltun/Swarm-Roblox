@@ -43,6 +43,20 @@ local settings: Types.DifficultySettings = {
 			Gold = 2.2,
 			Chests = 2,
 		},
+		-- Tam donanımlı (Mythic) oyuncu için: Insane'i bitirene açılır. Boss saldırı desenleri Insane ile aynı.
+		{
+			Id = "Nightmare",
+			NameKey = "Difficulty.Nightmare.Name",
+			BossPattern = "Insane",
+			MobHealth = 6,
+			BossHealth = 7.5,
+			MobDamage = 5,
+			BossDamage = 2.8,
+			BossSpeed = 1.2,
+			BossCooldown = 0.6,
+			Gold = 3.5,
+			Chests = 3,
+		},
 	},
 }
 

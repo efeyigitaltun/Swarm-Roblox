@@ -116,6 +116,7 @@ local activeBosses: { Types.Mob } = {}
 -- Zorluk modu çarpanları (MatchService run başında kurar; varsayılan Normal = 1).
 local difficultyHealth, difficultyDamage, difficultyBossDamage, difficultyBossHealth = 1, 1, 1, 1
 local difficultyId = "Normal" -- dalga tablosundaki zorluğa özel bosslar için (BossSpawn.Difficulties)
+local difficultyPattern = "Normal" -- bossların DifficultyOverrides anahtarı (DifficultyMode.BossPattern)
 -- Endless Night çarpanları (MatchService dalga ilerledikçe kurar; normal run'da 1).
 local endlessHealth, endlessDamage, endlessRate = 1, 1, 1
 local xpScale = 1 -- Endless Night: Config/EndlessNight XpScale (0 = XP yok)
@@ -948,7 +949,7 @@ local function spawnBoss(bossId: string): boolean
 	end
 	local anchor = runPlayers[random:NextInteger(1, #runPlayers)]
 	local config = BOSSES[bossId]
-	local override = config.DifficultyOverrides and config.DifficultyOverrides[difficultyId]
+	local override = config.DifficultyOverrides and config.DifficultyOverrides[difficultyPattern]
 	local baseHealth = config.MaxHealth * (override and override.HealthMultiplier or 1)
 	local health = baseHealth * SCALING.BossHealth[playerCount()] * difficultyBossHealth * endlessHealth
 	local boss = pool:Spawn(bossId, bossSpawn or spawnPosition(playerPositions[anchor]), health, runTime)
@@ -1576,6 +1577,7 @@ function SwarmService.SetDifficulty(_self: typeof(SwarmService), mode: Types.Dif
 	difficultyBossDamage = mode.BossDamage or mode.MobDamage
 	difficultyBossHealth = mode.BossHealth or mode.MobHealth
 	difficultyId = mode.Id
+	difficultyPattern = mode.BossPattern or mode.Id
 	BossRunner.SetDifficulty(mode)
 end
 

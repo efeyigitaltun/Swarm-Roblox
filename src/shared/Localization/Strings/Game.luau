@@ -5,6 +5,7 @@ return {
 	["Difficulty.Normal.Name"] = "Normal",
 	["Difficulty.Hard.Name"] = "Hard",
 	["Difficulty.Insane.Name"] = "Insane",
+	["Difficulty.Nightmare.Name"] = "Nightmare",
 	["Map.EndlessKeep.Name"] = "Endless Keep",
 	["Map.MoonlitShrine.Name"] = "Moonlit Shrine",
 	["Rarity.Common"] = "Common",
