@@ -9,8 +9,15 @@ local config: Types.SoulConfig = {
 	ModelName = "HonoredOne",
 	IconAssetId = "rbxassetid://132662924002904",
 	Rarity = "Mythic",
-	Tiers = { {} },
-	ShardCostPerTier = { 0 },
+	-- 1. seviye Soul'un kendi statı, sonraki her seviye üstüne eklenir (Ekin: sadece stat).
+	Tiers = {
+		{},
+		{ Damage = 0.03, MaxHealth = 6 },
+		{ Damage = 0.03, MaxHealth = 6 },
+		{ Damage = 0.03, MaxHealth = 6 },
+		{ Damage = 0.03, MaxHealth = 6 },
+	},
+	ShardCostPerTier = { 0, 40, 40, 40, 40 },
 	Passive = { Range = 8, Slow = 0.4, Interval = 10 },
 	-- Mavi: BlueRange ilerideki noktaya SpreadRange içindekileri Duration boyunca çeker. Bu sürede ikinci basış Kırmızı:
 	-- Range kadar uçar, Radius alanda patlar. Bekleme ilk basıştan sayılır.

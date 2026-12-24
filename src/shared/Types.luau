@@ -545,6 +545,7 @@ export type EndlessSettings = {
 	WaveLength: number,
 	CheckpointEvery: number,
 	MultiplierPerWave: number, -- dalga başına ödül çarpanı artışı
+	MaxMultiplier: number, -- ödül çarpanının tavanı
 	HealthPerWave: number,
 	DamagePerWave: number,
 	SpawnRatePerWave: number,

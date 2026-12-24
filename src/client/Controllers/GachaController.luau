@@ -206,6 +206,8 @@ local function renderPlate()
 		view.PlateIcon.Image = soul.IconAssetId
 		view.PlateName.Text = soulName(soulId)
 		view.PlateName.TextColor3 = SETTINGS.RarityColors[soul.Rarity]
+		local owned = state.Souls[soulId]
+		view.PlateHint.Text = Text.Format("UI.Soul.Level", if owned then owned.Tier else 1, #soul.Tiers)
 	end
 	SoulStage.SetAura(if soul then SETTINGS.RarityColors[soul.Rarity] else nil)
 end
@@ -254,25 +256,26 @@ local function renderActions()
 		not busy
 	)
 	if result then
-		local soul = Config.Souls[result.SoulId]
 		local equipped = state.Equipped == result.SoulId
-		SoulScreenView.setImage(view.Actions[3].Icon, "ui_i_equip")
-		if equipped and canUpgrade(result.SoulId) then
-			local cost = soul.ShardCostPerTier[state.Souls[result.SoulId].Tier + 1]
-			SoulScreenView.setImage(view.Actions[3].Icon, `ui_soul_shard_{string.lower(soul.Rarity)}`)
-			setAction(
-				3,
-				true,
-				Text.Get("UI.Soul.UpgradeShort"),
-				Text.Format("UI.Soul.UpgradeCost", cost, rarityName(soul.Rarity)),
-				(state.Shards[soul.Rarity] or 0) >= cost
-			)
-		else
-			local key = if equipped then "UI.Soul.Equipped" else "UI.Soul.Equip"
-			setAction(3, true, Text.Get(key), "", not busy and not equipped)
-		end
+		local key = if equipped then "UI.Soul.Equipped" else "UI.Soul.Equip"
+		setAction(3, true, Text.Get(key), "", not busy and not equipped)
 	else
 		setAction(3, false)
+	end
+	local current = state.Equipped
+	if current and canUpgrade(current) then
+		local soul = Config.Souls[current]
+		local cost = soul.ShardCostPerTier[state.Souls[current].Tier + 1]
+		SoulScreenView.setImage(view.Actions[5].Icon, `ui_soul_shard_{string.lower(soul.Rarity)}`)
+		setAction(
+			5,
+			true,
+			Text.Get("UI.Soul.UpgradeShort"),
+			Text.Format("UI.Soul.UpgradeCost", cost, rarityName(soul.Rarity)),
+			not busy and (state.Shards[soul.Rarity] or 0) >= cost
+		)
+	else
+		setAction(5, false)
 	end
 	local again = if gold then single else costText(lastCount)
 	setAction(4, result ~= nil and canRoll, Text.Get("UI.Gacha.Again"), again, not busy)
@@ -369,7 +372,6 @@ local function writeTexts()
 	view.RatesTitle.Text = Text.Get("UI.Gacha.OddsPanel")
 	view.GuaranteeLabel.Text = Text.Get("UI.Gacha.Guarantee")
 	view.SlotsTitle.Text = Text.Get("UI.Soul.SlotsTitle")
-	view.PlateHint.Text = Text.Get("UI.Soul.EquippedSoul")
 	view.CloseLabel.Text = Text.Get("UI.Gacha.Exit")
 	view.IdleLabel.Text = Text.Get("UI.Gacha.Summon")
 	view.NewLabel.Text = Text.Get("UI.Gacha.New")
@@ -725,16 +727,18 @@ local function bind()
 		if phase ~= "Result" or result == nil then
 			return
 		end
-		if state.Equipped == result.SoulId then
-			if canUpgrade(result.SoulId) then
-				Remotes.SoulRequest:FireServer("Upgrade", result.SoulId)
-			end
-		else
+		if state.Equipped ~= result.SoulId then
 			equip(result.SoulId, if #results > 1 then view.GridCards[selected].Icon else view.ResultIcon)
 		end
 	end)
 	view.Actions[4].Button.Activated:Connect(function()
 		roll(lastCount)
+	end)
+	view.Actions[5].Button.Activated:Connect(function()
+		local soulId = state.Equipped
+		if soulId and canUpgrade(soulId) and not isBusy() then
+			Remotes.SoulRequest:FireServer("Upgrade", soulId)
+		end
 	end)
 	-- Biletler dönerken portala dokununca hepsi birden açılır.
 	view.SkipButton.Activated:Connect(function()

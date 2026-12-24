@@ -9,8 +9,15 @@ local config: Types.SoulConfig = {
 	ModelName = "VengefulShinobi",
 	IconAssetId = "rbxassetid://120254242432272",
 	Rarity = "Legendary",
-	Tiers = { {} },
-	ShardCostPerTier = { 0 },
+	-- 1. seviye Soul'un kendi statı, sonraki her seviye üstüne eklenir (Ekin: sadece stat).
+	Tiers = {
+		{},
+		{ CritChance = 0.012, MaxHealth = 5 },
+		{ CritChance = 0.012, MaxHealth = 5 },
+		{ CritChance = 0.012, MaxHealth = 5 },
+		{ CritChance = 0.012, MaxHealth = 5 },
+	},
+	ShardCostPerTier = { 0, 15, 15, 30, 45 },
 	Passive = { Interval = 6, Range = 8, Damage = 30, FreezeTime = 1 },
 	-- BossDamage: atılmanın da patlamanın da bossa fazlası
 	Skill = {

@@ -9,8 +9,15 @@ local config: Types.SoulConfig = {
 	ModelName = "DevilChild",
 	IconAssetId = "rbxassetid://134064911340025",
 	Rarity = "Rare",
-	Tiers = { {} },
-	ShardCostPerTier = { 0 },
+	-- 1. seviye Soul'un kendi statı, sonraki her seviye üstüne eklenir (Ekin: sadece stat).
+	Tiers = {
+		{},
+		{ CritDamage = 0.04, MaxHealth = 3 },
+		{ CritDamage = 0.04, MaxHealth = 3 },
+		{ CritDamage = 0.04, MaxHealth = 3 },
+		{ CritDamage = 0.04, MaxHealth = 3 },
+	},
+	ShardCostPerTier = { 0, 4, 8, 14, 20 },
 	Passive = { Interval = 6, Range = 25, Targets = 3, HoldTime = 1 },
 	Skill = { Cooldown = 16, Range = 18, FreezeTime = 1.5, Damage = 50 },
 }

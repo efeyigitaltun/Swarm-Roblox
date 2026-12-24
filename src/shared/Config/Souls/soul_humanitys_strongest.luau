@@ -9,8 +9,15 @@ local config: Types.SoulConfig = {
 	ModelName = "HumanitysStrongest",
 	IconAssetId = "rbxassetid://130259283392591",
 	Rarity = "Rare",
-	Tiers = { { BossDamage = 0.15, MoveSpeed = 0.08 } },
-	ShardCostPerTier = { 0 },
+	-- 1. seviye Soul'un kendi statı, sonraki her seviye üstüne eklenir (Ekin: sadece stat).
+	Tiers = {
+		{ BossDamage = 0.15, MoveSpeed = 0.08 },
+		{ BossDamage = 0.02, MaxHealth = 3 },
+		{ BossDamage = 0.02, MaxHealth = 3 },
+		{ BossDamage = 0.02, MaxHealth = 3 },
+		{ BossDamage = 0.02, MaxHealth = 3 },
+	},
+	ShardCostPerTier = { 0, 4, 8, 14, 20 },
 	Skill = { Cooldown = 14, Range = 35, Hits = 4, Damage = 30 },
 }
 

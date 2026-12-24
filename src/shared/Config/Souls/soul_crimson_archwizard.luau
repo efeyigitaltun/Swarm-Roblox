@@ -9,8 +9,15 @@ local config: Types.SoulConfig = {
 	ModelName = "CrimsonArchwizard",
 	IconAssetId = "rbxassetid://112327639554924",
 	Rarity = "Rare",
-	Tiers = { {} },
-	ShardCostPerTier = { 0 },
+	-- 1. seviye Soul'un kendi statı, sonraki her seviye üstüne eklenir (Ekin: sadece stat).
+	Tiers = {
+		{},
+		{ Area = 0.015, MaxHealth = 3 },
+		{ Area = 0.015, MaxHealth = 3 },
+		{ Area = 0.015, MaxHealth = 3 },
+		{ Area = 0.015, MaxHealth = 3 },
+	},
+	ShardCostPerTier = { 0, 4, 8, 14, 20 },
 	Passive = { ChargePerSecond = 0.02, MaxCharge = 0.6 },
 	Skill = { Cooldown = 60, CastTime = 2, SelfSlow = 0.5, Range = 40, Radius = 25, Damage = 250 },
 }

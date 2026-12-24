@@ -9,9 +9,16 @@ local config: Types.SoulConfig = {
 	ModelName = "CClassHero",
 	IconAssetId = "rbxassetid://76938480769964",
 	Rarity = "Common",
-	Tiers = { {} },
-	ShardCostPerTier = { 0 },
-	Passive = { Protection = 2 },
+	-- 1. seviye Soul'un kendi statı, sonraki her seviye üstüne eklenir (Ekin: sadece stat).
+	Tiers = {
+		{},
+		{ Damage = 0.01, MaxHealth = 2 },
+		{ Damage = 0.01, MaxHealth = 2 },
+		{ Damage = 0.01, MaxHealth = 2 },
+		{ Damage = 0.01, MaxHealth = 2 },
+	},
+	ShardCostPerTier = { 0, 3, 6, 10, 15 },
+	Passive = { Protection = 3 },
 }
 
 return config

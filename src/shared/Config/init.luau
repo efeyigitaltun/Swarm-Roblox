@@ -826,6 +826,9 @@ for _, field in { "MultiplierPerWave", "HealthPerWave", "DamagePerWave", "SpawnR
 		fail("EndlessNight", `{field} negatif olamaz`)
 	end
 end
+if EndlessNight.MaxMultiplier < 1 then
+	fail("EndlessNight", "MaxMultiplier en az 1 olmalı")
+end
 if EndlessNight.FastSpeed < 1 or EndlessNight.FastVoteRatio <= 0 or EndlessNight.FastVoteRatio > 1 then
 	fail("EndlessNight", "FastSpeed >= 1, FastVoteRatio 0'dan büyük ve en fazla 1 olmalı")
 end

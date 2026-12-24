@@ -48,12 +48,12 @@ local settings: Types.ChestSettings = {
 			Weight = 1,
 			IconAssetId = "rbxassetid://0",
 		},
-		-- Run'da düşmez (Weight 0); sadece mağazadan (Config/Shop chest_mythic).
+		-- Run'da çok nadir düşer (~%0.2, Ekin); mağazada da satılır (Config/Shop chest_mythic).
 		chest_mythic = {
 			Id = "chest_mythic",
 			Rarity = "Mythic",
 			Bonus = { Legendary = 0.25, Epic = 1, Rare = 1, Common = 1 },
-			Weight = 0,
+			Weight = 0.2,
 			IconAssetId = "rbxassetid://0",
 		},
 	},

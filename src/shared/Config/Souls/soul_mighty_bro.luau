@@ -9,9 +9,16 @@ local config: Types.SoulConfig = {
 	ModelName = "MightyBro",
 	IconAssetId = "rbxassetid://95938517234642",
 	Rarity = "Uncommon",
-	Tiers = { {} },
-	ShardCostPerTier = { 0 },
-	Passive = { Range = 40, DamageBonus = 0.06 },
+	-- 1. seviye Soul'un kendi statı, sonraki her seviye üstüne eklenir (Ekin: sadece stat).
+	Tiers = {
+		{},
+		{ Damage = 0.012, MaxHealth = 3 },
+		{ Damage = 0.012, MaxHealth = 3 },
+		{ Damage = 0.012, MaxHealth = 3 },
+		{ Damage = 0.012, MaxHealth = 3 },
+	},
+	ShardCostPerTier = { 0, 3, 6, 10, 15 },
+	Passive = { Range = 40, DamageBonus = 0.08 },
 }
 
 return config

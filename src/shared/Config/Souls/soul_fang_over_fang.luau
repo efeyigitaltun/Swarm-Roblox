@@ -9,9 +9,16 @@ local config: Types.SoulConfig = {
 	ModelName = "FangOverFang",
 	IconAssetId = "rbxassetid://137631947662649",
 	Rarity = "Common",
-	Tiers = { { PickupRange = 2.4 } },
-	ShardCostPerTier = { 0 },
-	Passive = { Threshold = 0.3, DamageBonus = 0.08 },
+	-- 1. seviye Soul'un kendi statı, sonraki her seviye üstüne eklenir (Ekin: sadece stat).
+	Tiers = {
+		{ PickupRange = 2.4 },
+		{ Damage = 0.01, MaxHealth = 2 },
+		{ Damage = 0.01, MaxHealth = 2 },
+		{ Damage = 0.01, MaxHealth = 2 },
+		{ Damage = 0.01, MaxHealth = 2 },
+	},
+	ShardCostPerTier = { 0, 3, 6, 10, 15 },
+	Passive = { Threshold = 0.4, DamageBonus = 0.1 },
 }
 
 return config

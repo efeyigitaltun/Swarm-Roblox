@@ -42,7 +42,7 @@ local config: Types.BossConfig = {
 	DisplayNameKey = "Boss.DemonLord.Name",
 	ModelName = "DemonLord",
 	Kind = "MainBoss",
-	MaxHealth = 12000,
+	MaxHealth = 30000, -- Ekin: 12000 -> 30000 (ara bosstan çabuk ölüyordu)
 	MoveSpeed = 11,
 	ContactDamage = 25,
 	HitboxRadius = 6,
@@ -157,16 +157,16 @@ local config: Types.BossConfig = {
 		},
 	},
 	Phases = PHASES,
-	-- Hard ve Insane: diken halkaları 1. fazda 4, 2. fazda 6; taban can Hard'da 2, Insane'de 2.5 katı (Ekin: Hard'da 3 kişiyle 12 sn'de
-	-- düşüyordu).
+	-- Taban can 30000 Hard ve Insane içindir. Ekin: Easy ve Normal'de can kısılır ki güçsüz oyuncuyu zorlamasın
+	-- (Easy 5400, Normal 17100). Hard ve Insane: diken halkaları 1. fazda 4, 2. fazda 6.
 	DifficultyOverrides = {
+		Easy = { HealthMultiplier = 0.4 },
+		Normal = { HealthMultiplier = 0.6 },
 		Hard = {
-			HealthMultiplier = 2,
 			Attacks = { blood_spikes = { Count = 4 }, blood_spikes_p2 = { Count = 6 } },
 		},
 		-- Insane (Ekin): dikenler 6 / 8, çağırma iki katı (30 Tiny + 6 Bloated), 1. faz daha sık.
 		Insane = {
-			HealthMultiplier = 2.5,
 			Attacks = { blood_spikes = { Count = 6 }, blood_spikes_p2 = { Count = 8 }, summon = { Count = 2 } },
 			Phases = INSANE_PHASES,
 		},

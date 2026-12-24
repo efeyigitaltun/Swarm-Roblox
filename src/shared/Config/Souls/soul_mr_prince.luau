@@ -9,8 +9,15 @@ local config: Types.SoulConfig = {
 	ModelName = "MrPrince",
 	IconAssetId = "rbxassetid://81319814989512",
 	Rarity = "Epic",
-	Tiers = { {} },
-	ShardCostPerTier = { 0 },
+	-- 1. seviye Soul'un kendi statı, sonraki her seviye üstüne eklenir (Ekin: sadece stat).
+	Tiers = {
+		{},
+		{ MoveSpeed = 0.015, MaxHealth = 4 },
+		{ MoveSpeed = 0.015, MaxHealth = 4 },
+		{ MoveSpeed = 0.015, MaxHealth = 4 },
+		{ MoveSpeed = 0.015, MaxHealth = 4 },
+	},
+	ShardCostPerTier = { 0, 5, 10, 20, 30 },
 	Passive = { Interval = 25, Heal = 10, PickupRange = 4, FoodDuration = 60 },
 	Skill = { Cooldown = 13, Range = 20, Hits = 2, Damage = 55, BurnPerSecond = 8, BurnDuration = 3 },
 	Ultimate = {
