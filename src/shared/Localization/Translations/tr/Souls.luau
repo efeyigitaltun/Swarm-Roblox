@@ -61,7 +61,7 @@ return {
 	["Soul.HumanitysStrongest.Desc.Skill"] = "35 stud içindeki en güçlü düşmana uçar, 4 kez 30 hasar. Bu sırada hasar almaz.",
 	["Soul.BlastGod.Name"] = "Patlama Tanrısı",
 	["Soul.BlastGod.Desc.Passive"] = "40 stud yürüyünce sıradaki vuruşu 6 stud alanda patlar, 20 hasar.",
-	["Soul.BlastGod.Desc.Skill"] = "Sıçrayıp iner, 20 stud alana 70 hasar ve itme.",
+	["Soul.BlastGod.Desc.Skill"] = "Yükseğe sıçrar, havada yön verip iner, 25 stud alana 70 hasar ve itme.",
 	["Soul.PirateHunter.Name"] = "Korsan Avcısı",
 	["Soul.PirateHunter.Desc.Passive"] = "%8 kritik şansı, kritikler %20 fazla vurur.",
 	["Soul.PirateHunter.Desc.Skill"] = "22 stud atılır, 90 hasar.",

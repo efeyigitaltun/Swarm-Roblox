@@ -586,12 +586,12 @@ ctx = {
 	BuffPlayer = function(player, id, bonuses, duration)
 		soulRuntime:Buff(player, id, bonuses, duration, runTime)
 	end,
-	DashPlayer = function(player, direction, distance, duration, height)
+	DashPlayer = function(player, direction, distance, duration, height, steer)
 		local from = playerPositions[player]
 		if from == nil then
 			return Vector3.zero
 		end
-		return PlayerDash.Move(player, from, direction, distance, duration, height or 0, confine)
+		return PlayerDash.Move(player, from, direction, distance, duration, height or 0, steer or 0, confine)
 	end,
 	CutEnemyProjectiles = function(position, radius)
 		enemyShots:CutInRadius(position, radius, ProjectileReplicator.OnEnd)

@@ -314,6 +314,8 @@ export type SoulAbility = {
 	FreezeTime: number?, -- sn; düşmanlar bu kadar donar (boss donmaz)
 	Push: number?, -- stud; düşmanları iter
 	CastTime: number?, -- sn; etkiden önceki hazırlık
+	LeapHeight: number?, -- stud; sıçramanın tepe yüksekliği
+	AirSpeed: number?, -- stud/sn; havadayken hareket tuşlarıyla kayma hızı
 	SelfSlow: number?, -- hazırlık sırasında oyuncunun hız kaybı (0.5 = %50)
 	Angle: number?, -- derece; öndeki yayın açıklığı
 	Interval: number?, -- sn; tekrarlanan etkinin aralığı
@@ -1232,8 +1234,16 @@ export type Context = {
 	-- Süreli stat bonusu. Aynı id üst üste binmez, süresi yenilenir. Bonus tablosu sabit olmalı (her çağrıda yaratmayın).
 	BuffPlayer: (player: Player, id: string, bonuses: StatBonuses, duration: number) -> (),
 	-- Oyuncuyu duration sn'de direction yönünde distance kadar taşır (duvardan geçmez). height: sıçramanın tepesi.
+	-- steer: oyuncunun havadayken kendi hareket tuşlarıyla kayma hızı (stud/sn).
 	-- Bitiş noktasını döner.
-	DashPlayer: (player: Player, direction: Vector3, distance: number, duration: number, height: number?) -> Vector3,
+	DashPlayer: (
+		player: Player,
+		direction: Vector3,
+		distance: number,
+		duration: number,
+		height: number?,
+		steer: number?
+	) -> Vector3,
 	-- Alandaki düşman mermilerini yok eder.
 	CutEnemyProjectiles: (position: Vector3, radius: number) -> (),
 	-- Oyuncu duration sn hasar almaz.

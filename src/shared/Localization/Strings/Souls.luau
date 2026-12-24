@@ -61,7 +61,7 @@ return {
 	["Soul.HumanitysStrongest.Desc.Skill"] = "Fly to the strongest enemy within 35 studs and hit it 4 times for 30 damage. You take no damage meanwhile.",
 	["Soul.BlastGod.Name"] = "Blast God",
 	["Soul.BlastGod.Desc.Passive"] = "After walking 40 studs, your next hit explodes in a 6 stud area for 20 damage.",
-	["Soul.BlastGod.Desc.Skill"] = "Leap and crash down: 70 damage and knockback in a 20 stud area.",
+	["Soul.BlastGod.Desc.Skill"] = "Leap high, steer in the air and crash down: 70 damage and knockback in a 25 stud area.",
 	["Soul.PirateHunter.Name"] = "Pirate Hunter",
 	["Soul.PirateHunter.Desc.Passive"] = "8% critical chance, critical hits deal 20% more damage.",
 	["Soul.PirateHunter.Desc.Skill"] = "Dash 22 studs for 90 damage.",

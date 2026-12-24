@@ -186,7 +186,7 @@ Soul.BlackSwordsman.Desc.Skill,180 damage and knockback in a 25 stud half circle
 Soul.BlackSwordsman.Desc.Ultimate,"For 10 s, deal 60% more damage and cannot die. Lose 20% of your health when it ends.",,,"10 sn %60 fazla hasar ve ölmez, bitince canının %20'si gider."
 Soul.BlackSwordsman.Name,The Black Swordsman,,,Kara Kılıç Ustası
 Soul.BlastGod.Desc.Passive,"After walking 40 studs, your next hit explodes in a 6 stud area for 20 damage.",,,"40 stud yürüyünce sıradaki vuruşu 6 stud alanda patlar, 20 hasar."
-Soul.BlastGod.Desc.Skill,Leap and crash down: 70 damage and knockback in a 20 stud area.,,,"Sıçrayıp iner, 20 stud alana 70 hasar ve itme."
+Soul.BlastGod.Desc.Skill,"Leap high, steer in the air and crash down: 70 damage and knockback in a 25 stud area.",,,"Yükseğe sıçrar, havada yön verip iner, 25 stud alana 70 hasar ve itme."
 Soul.BlastGod.Name,Blast God,,,Patlama Tanrısı
 Soul.BloodFiend.Desc.Passive,"Every 80 kills, a blood hammer deals 40 damage in a 10 stud area and restores 3 health.",,,"80 öldürmede bir kan çekici, 10 stud alana 40 hasar ve 3 can."
 Soul.BloodFiend.Name,Blood Fiend,,,Kan İblisi

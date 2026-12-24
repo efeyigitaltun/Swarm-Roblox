@@ -1,5 +1,5 @@
 --!strict
--- Blast God (Rare): yürüdükçe sıradaki vuruşu patlar; Q havaya fırlayıp inerek patlatır.
+-- Blast God (Rare): yürüdükçe sıradaki vuruşu patlar; Q havaya fırlayıp inerek patlatır (Ekin: havadayken hafifçe yön verilir).
 local Types = require(script.Parent.Parent.Parent.Types)
 
 local config: Types.SoulConfig = {
@@ -19,7 +19,7 @@ local config: Types.SoulConfig = {
 	},
 	ShardCostPerTier = { 0, 4, 8, 14, 20 },
 	Passive = { WalkDistance = 40, Radius = 6, Damage = 20 },
-	Skill = { Cooldown = 20, CastTime = 0.6, Range = 20, Damage = 70, Push = 8 },
+	Skill = { Cooldown = 20, CastTime = 0.8, LeapHeight = 20, AirSpeed = 14, Range = 25, Damage = 70, Push = 8 },
 }
 
 return config

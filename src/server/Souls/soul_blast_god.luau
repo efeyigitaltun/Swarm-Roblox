@@ -1,5 +1,6 @@
 --!strict
--- Blast God. Pasif: yürüdükçe dolan patlama sıradaki vuruşta patlar. Q: havaya fırlar, inince çevresini patlatır ve iter.
+-- Blast God. Pasif: yürüdükçe dolan patlama sıradaki vuruşta patlar. Q: havaya fırlar (havadayken hareket
+-- tuşlarıyla hafifçe kayar), indiği yerin çevresini patlatır ve iter.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
@@ -8,7 +9,6 @@ local Types = require(ReplicatedStorage.Shared.Types)
 local Behaviors = require(ServerScriptService.Server.Core.Behaviors)
 local Targeting = require(ServerScriptService.Server.Core.Targeting)
 
-local LEAP_HEIGHT = 14 -- stud
 local MAX_STEP = 6 -- stud; tek tick'te bundan uzun yer değiştirme yürüyüş sayılmaz (atılma, ışınlanma)
 local skill = Config.Souls["soul_blast_god"].Skill :: Types.SoulAbility
 
@@ -66,7 +66,7 @@ return Behaviors.soul({
 	end,
 	Skill = function(owner, ability, _tier, ctx, _source)
 		local castTime = ability.CastTime or 0
-		ctx.DashPlayer(owner, Vector3.zero, 0, castTime, LEAP_HEIGHT)
+		ctx.DashPlayer(owner, Vector3.zero, 0, castTime, ability.LeapHeight, ability.AirSpeed)
 		ctx.GetSoulState(owner).LandAt = ctx.Now() + castTime
 		return true
 	end,
