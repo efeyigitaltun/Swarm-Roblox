@@ -11,6 +11,7 @@ local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local WALL_GAP = 2 -- stud; kayarken duvarın bu kadar önünde durur
 local GROUND_UP = 4 -- stud; zemin ışını bu kadar yukarıdan başlar
 local GROUND_DOWN = Vector3.new(0, -16, 0)
+local MOVED_AWAY = 8 -- stud; dururken karakter bundan uzağa taşındıysa (ışınlama) hareket sürdürülmez
 
 local DashController = {
 	Name = "DashController",
@@ -72,19 +73,23 @@ function DashController:Init()
 		local humanoid = (character :: Model):FindFirstChildOfClass("Humanoid")
 		local start = root.Position
 		local elapsed = 0
+		local last = start -- son konduğu yer
 		local steering = steer > 0 and humanoid ~= nil
 		local rootHeight = if humanoid then humanoid.HipHeight + root.Size.Y / 2 else 0
 		if steering then
 			excludeCharacters()
 		end
 		current = RunService.PreSimulation:Connect(function(dt)
-			elapsed += dt
-			local alpha = math.min(elapsed / math.max(duration, 1 / 60), 1)
-			-- Oyun durduysa (kart ekranı) kök sabitlenir: atılma yarıda kalır.
-			if root.Parent == nil or root.Anchored then
+			if root.Parent == nil or (root.Position - last).Magnitude > MOVED_AWAY then
 				stop()
 				return
 			end
+			-- Oyun durduysa (kart ekranı, sinematik) kök sabitlenir: hareket bekler, oyun sürünce kaldığı yerden devam eder.
+			if root.Anchored then
+				return
+			end
+			elapsed += dt
+			local alpha = math.min(elapsed / math.max(duration, 1 / 60), 1)
 			if steering and humanoid then
 				-- Yatayda ikisi birlikte kayar; yükseklik iniş noktasının zeminine göre (zıplarken basılınca da doğru).
 				local here = start:Lerp(target, alpha)
@@ -94,7 +99,8 @@ function DashController:Init()
 				target += moved
 			end
 			local lift = Vector3.new(0, 4 * height * alpha * (1 - alpha), 0)
-			root.CFrame = CFrame.new(start:Lerp(target, alpha) + lift) * root.CFrame.Rotation
+			last = start:Lerp(target, alpha) + lift
+			root.CFrame = CFrame.new(last) * root.CFrame.Rotation
 			root.AssemblyLinearVelocity = Vector3.zero
 			if alpha >= 1 then
 				stop()

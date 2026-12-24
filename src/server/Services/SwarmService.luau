@@ -137,6 +137,7 @@ local outOfRun: { [Player]: boolean } = {}
 -- Kalkan (dirilme, arenaya konma): bu ana kadar (os.clock) oyuncu hasar almaz. ForceField sadece
 -- görsel; hasarı kesen bu tablo (ForceField karakter yenilenince ya da istemci tarafında kaybolabilir).
 local shieldUntil: { [Player]: number } = {}
+local pausedAt = 0 -- os.clock; duraklama süresi kalkanlardan düşmesin diye
 -- Can çalma sınırı: oyuncu başına 1 sn'lik pencerede iyileşen miktar. Silahın can çalması
 -- (DamageSource.LifeStealPerSecond) ve LifeSteal statı (StatRules.LifeStealPerSecond) ayrı sayılır.
 type HealWindows = { [Player]: { Start: number, Healed: number } }
@@ -1664,6 +1665,7 @@ function SwarmService.SetPaused(self: typeof(SwarmService), pause: boolean, reas
 	end
 	self.Paused = paused
 	if paused then
+		pausedAt = os.clock()
 		for _, player in Players:GetPlayers() do
 			local character = player.Character
 			local root = character and character:FindFirstChild("HumanoidRootPart")
@@ -1679,6 +1681,12 @@ function SwarmService.SetPaused(self: typeof(SwarmService), pause: boolean, reas
 			end
 		end
 		table.clear(frozenRoots)
+		local pausedFor = os.clock() - pausedAt
+		for player, untilTime in shieldUntil do
+			if untilTime > pausedAt then
+				shieldUntil[player] = untilTime + pausedFor
+			end
+		end
 		accumulator = 0
 	end
 end
