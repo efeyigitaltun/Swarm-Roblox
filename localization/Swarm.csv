@@ -393,7 +393,7 @@ UI.Codes.Hint,Enter a code we shared with the community. Each code works once.,,
 UI.Codes.Placeholder,Enter code,,,Kodu yaz
 UI.Codes.Redeem,Redeem,,,Kullan
 UI.Codes.Result.Expired,This code has expired,,,Bu kodun süresi doldu
-UI.Codes.Result.GroupClaimed,Thanks for joining! You got {1},,,Katıldığın için teşekkürler! Kazandın: {1}
+UI.Codes.Result.GroupClaimed,Thanks! You got {1},,,Teşekkürler! Kazandın: {1}
 UI.Codes.Result.GroupPending,Request sent: claim after you're accepted,,,İstek gönderildi: kabul edilince ödülünü al
 UI.Codes.Result.Invalid,This code isn't valid,,,Bu kod geçerli değil
 UI.Codes.Result.NotMember,"Membership not visible yet, try again in a minute",,,"Üyeliğin henüz görünmüyor, bir dakika sonra dene"

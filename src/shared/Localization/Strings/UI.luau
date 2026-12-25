@@ -372,7 +372,7 @@ return {
 	["UI.Codes.GroupHint"] = "Join our Roblox community and claim a one-time gift.",
 	["UI.Codes.GroupClaim"] = "Join and claim",
 	["UI.Codes.Result.Redeemed"] = "You got {0}!",
-	["UI.Codes.Result.GroupClaimed"] = "Thanks for joining! You got {0}",
+	["UI.Codes.Result.GroupClaimed"] = "Thanks! You got {0}",
 	["UI.Codes.Result.Invalid"] = "This code isn't valid",
 	["UI.Codes.Result.Expired"] = "This code has expired",
 	["UI.Codes.Result.Used"] = "You already claimed this",

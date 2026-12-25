@@ -1181,6 +1181,18 @@ function DesignKit.new(phoneText: number?): Kit
 		return label
 	end
 
+	-- Başlık Roblox'un sol üstteki kendi düğmelerinin altına girmesin.
+	local function placeHeaders()
+		local scale = ((if phoneNow then PHONE.Y else PC.Y) / PC.Y) * fit
+		for _, item in headers do
+			local left = 0
+			if item.Header.Position.Y.Offset * scale < GuiService.TopbarInset.Max.Y then
+				left = (GuiService.TopbarInset.Min.X + 12 - item.Panel.Position.X.Offset) / scale
+			end
+			item.Header.Position = UDim2.fromOffset(math.max(HEADER_X, left), item.Header.Position.Y.Offset)
+		end
+	end
+
 	-- Ekran boyutu değişince çağrılır. nil: ekranın boyu henüz belli değil.
 	function kit.layout(screen: ScreenGui): Layout?
 		-- Üst çubuk payı olan ekranda tasarımın y'si gerçek ekranın tepesinden sayılır.
@@ -1211,15 +1223,7 @@ function DesignKit.new(phoneText: number?): Kit
 			item.Scale.Scale = place.Scale * fit
 			item.Frame.Position = UDim2.fromOffset(math.round(x), math.round(top + place.Y * fit))
 		end
-		-- Başlık Roblox'un sol üstteki kendi düğmelerinin altına girmesin.
-		for _, item in headers do
-			local scale = (base.Y / PC.Y) * fit
-			local left = 0
-			if item.Header.Position.Y.Offset * scale < GuiService.TopbarInset.Max.Y then
-				left = (GuiService.TopbarInset.Min.X + 12 - item.Panel.Position.X.Offset) / scale
-			end
-			item.Header.Position = UDim2.fromOffset(math.max(HEADER_X, left), item.Header.Position.Y.Offset)
-		end
+		placeHeaders()
 		for _, item in texts do
 			local size = item.Size
 			if isPhone and item.Tight then
@@ -1249,6 +1253,10 @@ function DesignKit.new(phoneText: number?): Kit
 		screen.AncestryChanged:Connect(function()
 			task.defer(update)
 		end)
+		-- Roblox düğmelerinin yeri ekran kurulduktan sonra belli olabilir: sadece başlık kayar.
+		if #headers > 0 then
+			GuiService:GetPropertyChangedSignal("TopbarInset"):Connect(placeHeaders)
+		end
 		update()
 	end
 

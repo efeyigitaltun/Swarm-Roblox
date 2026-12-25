@@ -79,7 +79,8 @@ function CodesView.new(kit: DesignKit.Kit, panel: Instance): View
 	}, well) :: TextBox
 	local redeem = kit.gloss(codeTile, "RedeemButton", "Green", PAD, 392, INNER_W, 92, 40)
 	redeem.ZIndex = 4
-	local codeResult = text(codeTile, "ResultLabel", TILE_W / 2, RESULT_Y, 30, { Width = INNER_W, Ink = codeInk })
+	local codeResult =
+		text(codeTile, "ResultLabel", TILE_W / 2, RESULT_Y, 30, { Width = INNER_W, Lines = 2, Ink = codeInk })
 
 	-- Topluluk ödülü.
 	local groupTile = kit.tile(page, "GroupTile", "Blue", RIGHT_X, TILE_Y, TILE_W, TILE_H).Frame
@@ -105,7 +106,8 @@ function CodesView.new(kit: DesignKit.Kit, panel: Instance): View
 	)
 	local join = kit.gloss(groupTile, "GroupButton", "Green", PAD, 392, INNER_W, 92, 40, "ui_g_check", true)
 	join.ZIndex = 4
-	local groupResult = text(groupTile, "ResultLabel", TILE_W / 2, RESULT_Y, 30, { Width = INNER_W, Ink = groupInk })
+	local groupResult =
+		text(groupTile, "ResultLabel", TILE_W / 2, RESULT_Y, 30, { Width = INNER_W, Lines = 2, Ink = groupInk })
 
 	local groupClaimed = false
 	local waiting = false -- katılma penceresi açık

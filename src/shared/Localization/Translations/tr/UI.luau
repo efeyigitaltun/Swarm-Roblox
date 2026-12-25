@@ -372,7 +372,7 @@ return {
 	["UI.Codes.GroupHint"] = "Roblox topluluğumuza katıl, bir kerelik hediyeni al.",
 	["UI.Codes.GroupClaim"] = "Katıl ve al",
 	["UI.Codes.Result.Redeemed"] = "Kazandın: {0}",
-	["UI.Codes.Result.GroupClaimed"] = "Katıldığın için teşekkürler! Kazandın: {0}",
+	["UI.Codes.Result.GroupClaimed"] = "Teşekkürler! Kazandın: {0}",
 	["UI.Codes.Result.Invalid"] = "Bu kod geçerli değil",
 	["UI.Codes.Result.Expired"] = "Bu kodun süresi doldu",
 	["UI.Codes.Result.Used"] = "Bunu zaten aldın",
