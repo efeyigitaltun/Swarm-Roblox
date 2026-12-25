@@ -21,6 +21,7 @@ local config: Types.SoulConfig = {
 	Passive = { Interval = 6, Range = 8, Damage = 30, FreezeTime = 1 },
 	-- BossDamage: atılmanın da patlamanın da bossa fazlası
 	Skill = {
+		IconAssetId = "rbxassetid://82154887243711",
 		Cooldown = 13,
 		Range = 28,
 		Radius = 4,
@@ -31,7 +32,14 @@ local config: Types.SoulConfig = {
 		BlastDamage = 40,
 	},
 	-- Ok: Range = gittiği yol, Width = genişliği (boyu 12 stud, sadece görsel: ProjectileRenderer GiantArrow)
-	Ultimate = { Cooldown = 75, Range = 80, Width = 8, ProjectileSpeed = 80, Damage = 450 },
+	Ultimate = {
+		IconAssetId = "rbxassetid://109567719923715",
+		Cooldown = 75,
+		Range = 80,
+		Width = 8,
+		ProjectileSpeed = 80,
+		Damage = 450,
+	},
 }
 
 return config
