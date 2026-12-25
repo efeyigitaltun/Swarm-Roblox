@@ -137,6 +137,15 @@ local Migrations: { [number]: Step } = {
 			profile.HiddenSlots = {}
 		end
 	end,
+	-- v16 -> v17: ödül kodları ve topluluk ödülü. Eski hesaplar hiçbirini almamış başlar.
+	[16] = function(profile)
+		if type(profile.RedeemedCodes) ~= "table" then
+			profile.RedeemedCodes = {}
+		end
+		if type(profile.GroupRewardClaimed) ~= "boolean" then
+			profile.GroupRewardClaimed = false
+		end
+	end,
 }
 
 -- Profili yerinde günceller. steps/target sadece test içindir (varsayılan: gerçek adımlar ve

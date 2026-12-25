@@ -295,6 +295,7 @@ export type BossRegen = {
 -- Q yeteneği ya da ulti. Oyuncu tuşla (telefonda düğmeyle) kullanır; bekleme süresini motor tutar.
 export type SoulAbility = {
 	Cooldown: number, -- sn; run başında hazırdır
+	IconAssetId: string?, -- yetenek düğmesindeki ikon (art/yetenekler); yoksa genel Q / ulti simgesi
 	OncePerRun: boolean?, -- true: run başına bir kez (Cooldown kullanılmaz)
 	Damage: number?,
 	Range: number?, -- stud; verilmezse yetenek menzile bakmaz (bütün takım)
@@ -971,6 +972,14 @@ export type DailyReward = {
 	Gold: number?,
 	RollTickets: number?,
 	Chests: { [string]: number }?, -- chest ID (Config/Chests) -> adet
+}
+-- Ödül kodları ve topluluk ödülü (Config/Community).
+export type CommunitySettings = {
+	GroupId: number, -- Roblox grubu
+	GroupReward: DailyReward, -- gruba üye olana bir kez
+	CodesConfigKey: string, -- Creator Hub > Configs'teki JSON kaydının adı
+	MaxCodeLength: number,
+	MaxCodeReward: { Gold: number, RollTickets: number, Chests: number }, -- tek kodun üst sınırı
 }
 export type DailyQuestKind = "Kills" | "Runs" | "RunMinutes" | "OpenChests" | "SoulRolls"
 export type DailyQuest = {

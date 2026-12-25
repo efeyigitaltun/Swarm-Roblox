@@ -19,9 +19,18 @@ local config: Types.SoulConfig = {
 	},
 	ShardCostPerTier = { 0, 15, 15, 30, 45 },
 	Passive = { Threshold = 0.3, HealPerSecond = 6, HealDuration = 5, Interval = 60 },
-	Skill = { Cooldown = 14, Range = 40, Duration = 3, HealPerSecond = 6, DamageBonus = 0.2, AttackSpeed = 0.2 },
+	Skill = {
+		IconAssetId = "rbxassetid://80513732583367",
+		Cooldown = 14,
+		Range = 40,
+		Duration = 3,
+		HealPerSecond = 6,
+		DamageBonus = 0.2,
+		AttackSpeed = 0.2,
+	},
 	-- Shuriken: Range = uçtuğu yol, Width = genişliği (yer tutucu boyu ProjectileRenderer'da), sonunda patlama
 	Ultimate = {
+		IconAssetId = "rbxassetid://120497400467446",
 		Cooldown = 75,
 		Range = 70,
 		Width = 10,

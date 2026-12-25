@@ -19,7 +19,7 @@ local config: Types.SoulConfig = {
 	},
 	ShardCostPerTier = { 0, 4, 8, 14, 20 },
 	Passive = { Interval = 6, Range = 25, Targets = 3, HoldTime = 1 },
-	Skill = { Cooldown = 16, Range = 18, FreezeTime = 1.5, Damage = 50 },
+	Skill = { IconAssetId = "rbxassetid://98442511279072", Cooldown = 16, Range = 18, FreezeTime = 1.5, Damage = 50 },
 }
 
 return config

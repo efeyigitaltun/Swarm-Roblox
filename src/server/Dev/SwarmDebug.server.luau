@@ -35,6 +35,7 @@ local MatchService = require(ServerScriptService.Server.Services.MatchService)
 local StatService = require(ServerScriptService.Server.Services.StatService)
 local SwarmService = require(ServerScriptService.Server.Services.SwarmService)
 local TrainingService = require(ServerScriptService.Server.Services.TrainingService)
+local CommunityService = require(ServerScriptService.Server.Services.CommunityService)
 local DailyService = require(ServerScriptService.Server.Services.DailyService)
 
 local AURA_RADIUS = 10
@@ -239,6 +240,11 @@ command.OnInvoke = function(action: string, amount: number?, extra: any?): any
 	elseif action == "dayshift" then
 		-- ("dayshift", n): günlük ödül/görev gününü n gün kaydırır (sadece Studio). Dönüş: toplam kayma.
 		return DailyService:ShiftDay(tonumber(amount) or 1)
+	elseif action == "code" then
+		-- ("code", nil, kod): ilk oyuncu için ödül kodunu dener; dönüş: sonuç adı. Studio'da kod listesi:
+		-- game:GetService("ConfigService"):SetTestingValue("PromoCodes", { TEST = { RollTickets = 1 } })
+		local player = game:GetService("Players"):GetPlayers()[1]
+		return player and (CommunityService:Redeem(player, extra))
 	elseif action == "shopcan" then
 		-- ("shopcan", nil, Key): ürün/pass ID'si olsaydı istenebilir miydi? (nil = evet)
 		local player = game:GetService("Players"):GetPlayers()[1]

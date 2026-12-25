@@ -222,6 +222,7 @@ local Leaderboard = require(script.Leaderboard) :: Types.LeaderboardSettings
 local ErrorLog = require(script.ErrorLog) :: Types.ErrorLogSettings
 local Achievements = require(script.Achievements) :: Types.AchievementSettings
 local Daily = require(script.Daily) :: Types.DailySettings
+local Community = require(script.Community) :: Types.CommunitySettings
 local DamageNumbers = require(script.DamageNumbers) :: Types.DamageNumberSettings
 local Sounds = require(script.Sounds) :: Types.SoundSettings
 local BossCinematics = require(script.BossCinematics) :: Types.BossCinematicSettings
@@ -1099,6 +1100,11 @@ if Daily.QuestsPerDay < 0 or Daily.QuestsPerDay > #Daily.Quests then
 	fail("Daily", "QuestsPerDay 0..görev sayısı arasında olmalı")
 end
 
+validateReward("Community.GroupReward", Community.GroupReward)
+if Community.GroupId < 1 or Community.MaxCodeLength < 1 then
+	fail("Community", "GroupId ve MaxCodeLength pozitif olmalı")
+end
+
 -- Yeni oyuncu rehberi.
 if Gacha.Banners[Onboarding.FreeRollBanner] == nil then
 	fail("Onboarding", `FreeRollBanner: bilinmeyen banner "{Onboarding.FreeRollBanner}"`)
@@ -1156,6 +1162,7 @@ local Config = {
 	ErrorLog = ErrorLog,
 	Achievements = Achievements,
 	Daily = Daily,
+	Community = Community,
 	DamageNumbers = DamageNumbers,
 	Sounds = Sounds,
 	BossCinematics = BossCinematics,

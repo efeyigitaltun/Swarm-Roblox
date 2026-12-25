@@ -23,6 +23,7 @@ local config: Types.SoulConfig = {
 	-- basış Kırmızı: Mavi'nin noktasına uçar, Radius alanda patlar. Bekleme ilk basıştan sayılır.
 	-- Ekin: iki alan aynı, Mavi'nin topladığı herkesi Kırmızı vurur.
 	Skill = {
+		IconAssetId = "rbxassetid://90479734515554",
 		Cooldown = 15,
 		BlueRange = 30,
 		Duration = 3,
@@ -34,6 +35,7 @@ local config: Types.SoulConfig = {
 		Push = 10,
 	},
 	Ultimate = {
+		IconAssetId = "rbxassetid://96994993535390",
 		Cooldown = 85,
 		Range = 340, -- bütün harita (Ekin); mob alanının köşeden köşeye uzunluğu ~333
 		-- Donma süresi. Sahne ve donma boyunca yeni mob doğmaz (Ekin).

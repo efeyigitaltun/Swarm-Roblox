@@ -19,6 +19,7 @@
 --   v14 taban silah yuvası 2 (node_weapon_slot_2 kalktı)
 --   v15 LastOnline (çevrimdışı altın için son çevrimiçi zamanı)
 --   v16 HiddenSlots (karakterde gizlenen ekipman yuvaları)
+--   v17 RedeemedCodes (kullanılan ödül kodları), GroupRewardClaimed (topluluk ödülü)
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
@@ -26,7 +27,7 @@ local Types = require(ReplicatedStorage.Shared.Types)
 
 local Schema = {}
 
-Schema.SCHEMA_VERSION = 16
+Schema.SCHEMA_VERSION = 17
 
 -- Item kısa formatı: ID + nadirlik + seviye + stat tohumu (statlar tohumdan yeniden üretilir).
 -- Profilde en fazla Config.Account.MaxItems item tutulur.
@@ -87,6 +88,8 @@ export type Profile = {
 	-- Son çevrimiçi zamanı (sunucunun os.time(), sn; 0 = hiç). Oyundayken dakikada bir yazılır; lobiye
 	-- girince aradaki süre pasif ağaç "Çevrimdışı Altın"ı verir (DailyService).
 	LastOnline: number,
+	RedeemedCodes: { [string]: boolean }, -- kullanılmış ödül kodları (CommunityService); sadece geçerli kodlar yazılır
+	GroupRewardClaimed: boolean, -- topluluk (Roblox grubu) ödülü alındı mı
 }
 
 function Schema.Default(): Profile
@@ -121,6 +124,8 @@ function Schema.Default(): Profile
 		Achievements = {},
 		SeenSouls = {},
 		LastOnline = 0,
+		RedeemedCodes = {},
+		GroupRewardClaimed = false,
 	}
 end
 
