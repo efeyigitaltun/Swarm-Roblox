@@ -41,6 +41,8 @@ local DEFINITIONS: { [string]: "RemoteEvent" | "UnreliableRemoteEvent" } = {
 	TutorialRequest = "RemoteEvent", -- istemci -> sunucu: "FreeRoll" | "GoPortal" | "Skip" (yeni oyuncu rehberi)
 	DailyRequest = "RemoteEvent", -- istemci -> sunucu: "ClaimLogin" | "ClaimQuest" (görev sırası)
 	DailyState = "RemoteEvent", -- sunucu -> istemci: giriş serisi, bugünün görevleri, sıfırlanma anı
+	CommunityRequest = "RemoteEvent", -- istemci -> sunucu: ("Redeem", kod) | ("ClaimGroup")
+	CommunityState = "RemoteEvent", -- sunucu -> istemci: { GroupClaimed, Action?, Result?, Reward? } (CommunityService)
 	AchievementRequest = "RemoteEvent", -- istemci -> sunucu: ("Claim", başarım ID'si)
 	AchievementState = "RemoteEvent", -- sunucu -> istemci: sayaçlar, alınan başarımlar, Soul dex
 	MapSelect = "RemoteEvent", -- istemci -> sunucu: (harita ID'si) lobide run haritasını seç
@@ -122,6 +124,8 @@ return {
 	TutorialState = get("TutorialState") :: RemoteEvent,
 	DailyRequest = get("DailyRequest") :: RemoteEvent,
 	DailyState = get("DailyState") :: RemoteEvent,
+	CommunityRequest = get("CommunityRequest") :: RemoteEvent,
+	CommunityState = get("CommunityState") :: RemoteEvent,
 	AchievementRequest = get("AchievementRequest") :: RemoteEvent,
 	AchievementState = get("AchievementState") :: RemoteEvent,
 	MapSelect = get("MapSelect") :: RemoteEvent,

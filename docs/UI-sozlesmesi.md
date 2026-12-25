@@ -27,7 +27,7 @@ Lobi ekranları **çerçevesizdir** ve şablondan değil koddan kurulur: `Util/D
 | `ChestGui` | `ChestFrame` | `Util/ChestView` | 5 sandık, aç / hepsini aç, içinden çıkabilecekler ve yüzdeleri, otomatik sat, açılma animasyonu; `zone_chests` ve rehber açar |
 | `TreeGui` | `TreeFrame` | `Util/TreeView` | altıgen ağaç (sürükle, yakınlaştır), sağda seçili kademe |
 | `ShopGui` | `ShopFrame` | `Util/ShopView` | ürün kartları; ücretli rastgele üründe `OddsButton` ile oranlar ve Soul sayfası (`Util/SoulDetail`) |
-| `DailyGui` | `DailyFrame` | `DailyController` | 7 gün, 3 görev, sıfırlanma süresi |
+| `DailyGui` | `DailyFrame` | `DailyController` | `DailyTab`: 7 gün, 3 görev, sıfırlanma süresi; `CodesTab` (`Util/CodesView`): ödül kodu ve topluluk ödülü |
 | `AchievementsGui` | `AchievementsFrame` | `AchievementController` | Başarımlar ve Soul Rehberi sekmeleri |
 | `RoomGui` | `RoomFrame` | `Util/RoomView` | arkada haritanın görünümü, harita ve zorluk kartları, takımın karakterleri, bosslar, Başlat, geri sayım |
 
