@@ -875,7 +875,7 @@ do
 			fail("Sounds", `{name}: Id "rbxassetid://<sayı>" ya da boş olmalı`)
 		end
 	end
-	for _, map in { Sounds.ChestSounds, Sounds.SoulSounds, Sounds.EquipSounds } do
+	for _, map in { Sounds.ChestSounds, Sounds.ChestOpenings, Sounds.SoulSounds, Sounds.EquipSounds } do
 		for _, name in map do
 			check(name)
 		end

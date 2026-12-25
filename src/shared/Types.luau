@@ -507,7 +507,8 @@ export type BossCinematicSettings = {
 export type SoundSettings = {
 	MasterVolume: number,
 	Sounds: { [string]: SoundConfig },
-	ChestSounds: { [string]: string }, -- sandık nadirliği -> ses
+	ChestSounds: { [string]: string }, -- sandık nadirliği -> kapak açılınca çalan ses
+	ChestOpenings: { [string]: string }, -- sandık nadirliği -> açılışın başından sonuna çalan ses (varsa ChestSounds çalmaz)
 	SoulSounds: { [string]: string }, -- Soul nadirliği -> ses
 	SoulRevealDelay: number, -- sn
 	EquipSounds: { [string]: string }, -- ekipman yuvası -> ses
