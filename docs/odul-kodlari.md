@@ -37,4 +37,4 @@ Roblox grubuna (Hidora Games) üye olana hesap başına bir kez verilir: `Config
 ## Roblox kuralları
 
 - Oyun içinde "Discord" ya da başka bir site adı / adresi yazılmaz. Discord bağlantısı sadece oyunun sayfasındaki **Social Links** alanına konur.
-- Beğeni ya da favori karşılığında ödül vermeyin. Gruba katılma ödülünü de küçük tutun.
+- Roblox, gruba katılma ödülünün küçük tutulmasını öneriyor. Beğeni ya da favori karşılığı ödül için açık bir kural bulamadık; güvenli tarafta kalıp vermeyin.
