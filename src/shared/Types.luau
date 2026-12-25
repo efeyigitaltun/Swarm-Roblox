@@ -972,6 +972,14 @@ export type DailyReward = {
 	RollTickets: number?,
 	Chests: { [string]: number }?, -- chest ID (Config/Chests) -> adet
 }
+-- Ödül kodları ve topluluk ödülü (Config/Community).
+export type CommunitySettings = {
+	GroupId: number, -- Roblox grubu
+	GroupReward: DailyReward, -- gruba üye olana bir kez
+	CodesConfigKey: string, -- Creator Hub > Configs'teki JSON kaydının adı
+	MaxCodeLength: number,
+	MaxCodeReward: { Gold: number, RollTickets: number, Chests: number }, -- tek kodun üst sınırı
+}
 export type DailyQuestKind = "Kills" | "Runs" | "RunMinutes" | "OpenChests" | "SoulRolls"
 export type DailyQuest = {
 	Id: string, -- "quest_..." (profilde tutulur, değişmez)

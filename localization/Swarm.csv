@@ -386,6 +386,22 @@ UI.Chest.SellFor,Sell {1},,,Sat {1}
 UI.Chest.Skip,Tap to skip,,,Geçmek için dokun
 UI.Chest.SoldFor,Sold +{1},,,Satıldı +{1}
 UI.Chest.Title,Chests,,,Sandıklar
+UI.Codes.GroupClaim,Join and claim,,,Katıl ve al
+UI.Codes.GroupHint,Join our Roblox community and claim a one-time gift.,,,"Roblox topluluğumuza katıl, bir kerelik hediyeni al."
+UI.Codes.GroupTitle,Hidora Games community,,,Hidora Games topluluğu
+UI.Codes.Hint,Enter a code we shared with the community. Each code works once.,,,Toplulukla paylaştığımız kodu yaz. Her kod bir kez kullanılır.
+UI.Codes.Placeholder,Enter code,,,Kodu yaz
+UI.Codes.Redeem,Redeem,,,Kullan
+UI.Codes.Result.Expired,This code has expired,,,Bu kodun süresi doldu
+UI.Codes.Result.GroupClaimed,Thanks! You got {1},,,Teşekkürler! Kazandın: {1}
+UI.Codes.Result.GroupPending,Request sent: claim after you're accepted,,,İstek gönderildi: kabul edilince ödülünü al
+UI.Codes.Result.Invalid,This code isn't valid,,,Bu kod geçerli değil
+UI.Codes.Result.NotMember,"Membership not visible yet, try again in a minute",,,"Üyeliğin henüz görünmüyor, bir dakika sonra dene"
+UI.Codes.Result.Redeemed,You got {1}!,,,Kazandın: {1}
+UI.Codes.Result.Unavailable,"Couldn't check right now, try again soon",,,"Şu an kontrol edilemedi, birazdan yine dene"
+UI.Codes.Result.Used,You already claimed this,,,Bunu zaten aldın
+UI.Codes.Tab,Codes,,,Kodlar
+UI.Codes.Title,Reward code,,,Ödül kodu
 UI.Daily.Claim,Claim,,,Al
 UI.Daily.Claimed,Claimed,,,Alındı
 UI.Daily.Day,Day {1},,,{1}. gün
@@ -396,6 +412,7 @@ UI.Daily.OpenReady,Daily (!),,,Günlük (!)
 UI.Daily.Quests,Today's quests,,,Bugünün görevleri
 UI.Daily.Short,Daily,,,Günlük
 UI.Daily.Streak,Login streak: day {1},,,Giriş serisi: {1}. gün
+UI.Daily.Tab,Rewards,,,Ödüller
 UI.Daily.Tomorrow,Tomorrow,,,Yarın
 UI.Data.LoadFailed,Your profile couldn't be loaded. Please rejoin.,,,Profilin yüklenemedi. Lütfen yeniden katıl.
 UI.Data.NewerVersion,The game was updated. Please rejoin.,,,Oyun güncellendi. Lütfen yeniden katıl.
