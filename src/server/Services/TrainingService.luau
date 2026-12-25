@@ -33,6 +33,7 @@ local PlayerDash = require(ServerScriptService.Server.Core.PlayerDash)
 local PlayerAttack = require(ServerScriptService.Server.Core.PlayerAttack)
 local ServerRole = require(ServerScriptService.Server.Core.ServerRole)
 local SoulRuntime = require(ServerScriptService.Server.Core.SoulRuntime)
+local SoulSound = require(ServerScriptService.Server.Core.SoulSound)
 local WeaponBase = require(ServerScriptService.Server.Core.WeaponBase)
 local DamageReplicator = require(ServerScriptService.Server.Net.DamageReplicator)
 local ProjectileReplicator = require(ServerScriptService.Server.Net.ProjectileReplicator)
@@ -808,6 +809,7 @@ local function tickSoulSlot(
 			local done, notice =
 				activate(player, ability, trainee.SoulTier, ctx, trainee.SoulSource :: Types.DamageSource)
 			if done then
+				SoulSound.Play(player, trainee.SoulId, if recast and slot == "Skill" then "Recast" else slot, ctx)
 				if ability.SceneTime then
 					ctx.ProtectPlayer(player, SoulRuntime.SceneProtection(ability.SceneTime))
 					Remotes.SoulScene:FireClient(player, trainee.SoulId)

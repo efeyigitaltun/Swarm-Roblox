@@ -6,6 +6,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Types = require(ReplicatedStorage.Shared.Types)
 local Behaviors = require(ServerScriptService.Server.Core.Behaviors)
+local SoulSound = require(ServerScriptService.Server.Core.SoulSound)
 local Targeting = require(ServerScriptService.Server.Core.Targeting)
 
 local LEAP_HEIGHT = 14 -- stud
@@ -21,6 +22,7 @@ local function land(owner: Player, ctx: Types.Context)
 	end
 	local range, push = skill.Range or 0, skill.Push or 0
 	ctx.SpawnEffect({ EffectId = "HowitzerBlast", Position = center, Radius = range })
+	SoulSound.Play(owner, "soul_blast_god", "Land", ctx)
 	for i = 1, Targeting.InCircle(ctx, center, range, hits) do
 		local mob = hits[i]
 		local away = Vector3.new(mob.Position.X - center.X, 0, mob.Position.Z - center.Z)

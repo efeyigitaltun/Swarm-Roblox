@@ -23,6 +23,7 @@ local BossRunner = require(ServerScriptService.Server.Swarm.BossRunner)
 local MobSlow = require(ServerScriptService.Server.Core.MobSlow)
 local MobStatus = require(ServerScriptService.Server.Core.MobStatus)
 local SoulRuntime = require(ServerScriptService.Server.Core.SoulRuntime)
+local SoulSound = require(ServerScriptService.Server.Core.SoulSound)
 local PlayerDash = require(ServerScriptService.Server.Core.PlayerDash)
 local PlayerSpeed = require(ServerScriptService.Server.Core.PlayerSpeed)
 local Allies = require(ServerScriptService.Server.Swarm.Allies)
@@ -1206,6 +1207,7 @@ local function tickSoulSlot(
 			local done, notice = activate(player, ability, tier, ctx, source :: Types.DamageSource)
 			if done then
 				soulActivations += 1
+				SoulSound.Play(player, soulId, if recast and slot == "Skill" then "Recast" else slot, ctx)
 				if ability.SceneTime then
 					ctx.ProtectPlayer(player, SoulRuntime.SceneProtection(ability.SceneTime))
 					Remotes.SoulScene:FireClient(player, soulId)

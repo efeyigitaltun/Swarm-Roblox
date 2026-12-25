@@ -8,6 +8,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Types = require(ReplicatedStorage.Shared.Types)
 local Behaviors = require(ServerScriptService.Server.Core.Behaviors)
 local SoulShot = require(ServerScriptService.Server.Core.SoulShot)
+local SoulSound = require(ServerScriptService.Server.Core.SoulSound)
 local Targeting = require(ServerScriptService.Server.Core.Targeting)
 
 local EFFECT_EVERY = 0.3 -- sn; efekt istemcide 0.35 sn yaşar
@@ -49,6 +50,7 @@ return Behaviors.soul({
 		if point and now >= state.BlastAt then
 			state.BlastPoint = nil
 			blast(point, ctx, state.Source)
+			SoulSound.Play(owner, "soul_dattebayo", "Blast", ctx)
 		end
 		if state.Shared and now < state.SharedUntil then
 			if now >= state.SharedEffect then

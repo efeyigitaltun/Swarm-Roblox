@@ -34,6 +34,15 @@ for _, events in SETTINGS.WeaponSounds do
 		end
 	end
 end
+-- Soul yetenek sesleri (AbilitySounds'ta geçenler): silah sesi sınırına girmez, silah sesleri onları kesmez.
+local abilitySoundNames: { [string]: boolean } = {}
+for _, events in SETTINGS.AbilitySounds do
+	for _, names in events do
+		for _, name in names do
+			abilitySoundNames[name] = true
+		end
+	end
+end
 local weaponPlayers: { AudioPlayer } = {}
 local teammatePlayer: { [AudioPlayer]: boolean } = {} -- son çalışı takım arkadaşının silahından mı
 local startedAt: { [AudioPlayer]: number } = {}
@@ -156,6 +165,15 @@ end
 
 function Sfx.Play(name: string, volumeScale: number?)
 	play(name, volumeScale)
+end
+
+-- Oyundan gelen ses: Soul yeteneğiyse sadece kendi yeteneğin duyulur, değilse silah sesidir.
+function Sfx.PlayCombat(name: string, own: boolean)
+	if not abilitySoundNames[name] then
+		Sfx.PlayWeapon(name, own)
+	elseif own then
+		play(name, SETTINGS.AbilityVolume)
+	end
 end
 
 -- Silah sesi: kendi silahın tam, takım arkadaşınınki TeammateVolume kadar. Aynı anda MaxWeaponSounds'tan

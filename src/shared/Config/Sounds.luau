@@ -265,6 +265,34 @@ local settings: Types.SoundSettings = {
 		ArrowCharge = { Id = "rbxassetid://88501033211897", Volume = 0.29, MinInterval = 0.5, Bass = 6 }, -- Ekin: bas arttı
 		ArrowRelease = { Id = "rbxassetid://138837782673055", Volume = 0.25, MinInterval = 0.1, Voices = 2, Bass = 6 },
 		ArrowHit = { Id = "rbxassetid://127230566810747", Volume = 0.28, MinInterval = 0.1, Voices = 2, Bass = 6 },
+
+		-- Soul yetenekleri (AbilitySounds; Ekin seçti)
+		BlastGodLand = { Id = "rbxassetid://138533090376585", Volume = 1 },
+		DevilChildHands = { Id = "rbxassetid://9113546474", Volume = 1 },
+		HalfFrost = { Id = "rbxassetid://9125611419", Volume = 1 },
+		InsectStab = { Id = "rbxassetid://129958694882528", Volume = 1 },
+		ThunderclapCharge = { Id = "rbxassetid://9126001142", Volume = 1 },
+		ThunderclapDash = { Id = "rbxassetid://133005872302726", Volume = 1, Voices = 3 },
+		CrowFlame = { Id = "rbxassetid://123105916302371", Volume = 1 },
+		CrowNight = { Id = "rbxassetid://1837834257", Volume = 1 },
+		CrowCall = { Id = "rbxassetid://5829815715", Volume = 1 },
+		FlameDash = { Id = "rbxassetid://99103887547716", Volume = 1 },
+		FlameCharge = { Id = "rbxassetid://111280053910468", Volume = 1 },
+		GodspeedChain = { Id = "rbxassetid://92090867642655", Volume = 1 },
+		GodspeedAura = { Id = "rbxassetid://73292483968506", Volume = 1 },
+		LoveWhip = { Id = "rbxassetid://9125959352", Volume = 1 },
+		LoveMark = { Id = "rbxassetid://9125635009", Volume = 1 },
+		PrinceKick = { Id = "rbxassetid://110811984790106", Volume = 1 },
+		PrinceBlaze = { Id = "rbxassetid://124592231115007", Volume = 1 },
+		HunterDash = { Id = "rbxassetid://130170349352056", Volume = 1 },
+		BerserkStart = { Id = "rbxassetid://108556882605862", Volume = 1 },
+		SpiralFlight = { Id = "rbxassetid://120609495337773", Volume = 1 },
+		SpiralBlast = { Id = "rbxassetid://137231920197356", Volume = 1 },
+		SlayerBeam = { Id = "rbxassetid://113363294416214", Volume = 1 },
+		SlayerFire = { Id = "rbxassetid://111280053910468", Volume = 1 },
+		PanHimeShield = { Id = "rbxassetid://135542215299934", Volume = 1 },
+		MonarchExtract = { Id = "rbxassetid://127701594884286", Volume = 1 },
+		MonarchArise = { Id = "rbxassetid://92002374732684", Volume = 1 },
 	},
 
 	-- Açılan sandıkların en yükseğinin nadirliği -> ses (listede olmayan: ChestOpen).
@@ -358,6 +386,30 @@ local settings: Types.SoundSettings = {
 	},
 	-- Charge sesi atıştan bu kadar sn önce başlar (ArrowCharge dosyası 1.6 sn).
 	ChargeLead = 1.5,
+
+	-- Soul yetenek sesleri: Soul ID'si -> an -> sırayla çalan sesler. Sadece yeteneği kullanan duyar.
+	--   Skill, Ultimate  yetenek kullanılınca       Recast  Q'nun ikinci basışı
+	--   Land   Blast God yere iner                  Dash    Thunderclap'in her atılması
+	--   Blast  Dattebayo'nun shurikeni patlar       Crows   Crow Ninja ultisinin üstüne binen karga sesi
+	AbilityVolume = 0.375, -- tüm Soul seslerinin çarpanı; WeaponVolume ile aynı ölçek, Volume'lar kıyaslanabilir
+	AbilitySounds = {
+		soul_blast_god = { Land = { "BlastGodLand" } },
+		soul_devil_child = { Skill = { "DevilChildHands" } },
+		soul_half_cold_half_hot = { Skill = { "HalfFrost" } },
+		soul_insect_pillar = { Skill = { "InsectStab" } },
+		soul_thunderclap = { Skill = { "ThunderclapCharge" }, Dash = { "ThunderclapDash" } },
+		soul_crow_ninja = { Skill = { "CrowFlame" }, Ultimate = { "CrowNight" }, Crows = { "CrowCall" } },
+		soul_flame_pillar = { Skill = { "FlameDash" }, Ultimate = { "FlameCharge" } },
+		soul_godspeed_assassin = { Skill = { "GodspeedChain" }, Ultimate = { "GodspeedAura" } },
+		soul_love_pillar = { Skill = { "LoveWhip" }, Ultimate = { "LoveMark" } },
+		soul_mr_prince = { Skill = { "PrinceKick" }, Ultimate = { "PrinceBlaze" } },
+		soul_pirate_hunter = { Skill = { "HunterDash" } },
+		soul_black_swordsman = { Ultimate = { "BerserkStart" } },
+		soul_dattebayo = { Ultimate = { "SpiralFlight" }, Blast = { "SpiralBlast" } },
+		soul_the_slayer = { Skill = { "SlayerBeam" }, Ultimate = { "SlayerFire" } },
+		soul_pan_hime = { Skill = { "PanHimeShield" } },
+		soul_shadow_monarch = { Skill = { "MonarchExtract" }, Ultimate = { "MonarchArise" } },
+	},
 }
 
 return settings
