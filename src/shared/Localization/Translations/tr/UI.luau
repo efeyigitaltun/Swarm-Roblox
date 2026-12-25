@@ -141,7 +141,7 @@ return {
 	["UI.Equipment.DetailLevel"] = "{1} · {2} · Seviye {0}",
 	["UI.Equipment.Unequip"] = "Çıkar",
 	["UI.Equipment.Equipped"] = "Kuşanıldı",
-	["UI.Equipment.WeaponDetail"] = "{0} · {1}",
+	["UI.Equipment.RunOnly"] = "Run'da kartla gelir",
 	["UI.Equipment.NothingSelected"] = "Hiçbir şey seçilmedi",
 	["UI.Equipment.NoBonus"] = "Henüz ekipman bonusu yok",
 	["UI.Party.Count"] = "{0}/{1}",

@@ -866,6 +866,12 @@ export type EquipmentSettings = {
 	SellGold: { [Rarity]: number },
 	SellRefund: number, -- yükseltmeye harcanan altının satışta geri dönen oranı
 }
+-- Kalıcı silah yükseltmesi (Config/WeaponUpgrade): lobide altınla.
+export type WeaponUpgradeSettings = {
+	MaxLevel: number, -- 1 = yükseltilmemiş
+	DamagePerLevel: number, -- seviye başına hasara eklenen oran
+	UpgradeCost: { Base: number, Growth: number, Rarity: { [Rarity]: number } },
+}
 -- Profildeki item (kısa format). Seed hem statların tohumu hem item'ın kimliğidir (profilde tekil).
 export type Item = {
 	Id: string,

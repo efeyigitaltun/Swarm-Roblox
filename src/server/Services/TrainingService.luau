@@ -35,6 +35,7 @@ local ServerRole = require(ServerScriptService.Server.Core.ServerRole)
 local SoulRuntime = require(ServerScriptService.Server.Core.SoulRuntime)
 local SoulSound = require(ServerScriptService.Server.Core.SoulSound)
 local WeaponBase = require(ServerScriptService.Server.Core.WeaponBase)
+local WeaponPower = require(ServerScriptService.Server.Core.WeaponPower)
 local DamageReplicator = require(ServerScriptService.Server.Net.DamageReplicator)
 local ProjectileReplicator = require(ServerScriptService.Server.Net.ProjectileReplicator)
 local ProjectileSystem = require(ServerScriptService.Server.Swarm.ProjectileSystem)
@@ -230,7 +231,8 @@ ctx = {
 		local damage, crit = PlayerAttack.Roll(
 			math.max(baseDamage, 0)
 				* soulRuntime:DamageDealt(owner, mob, source, ctx)
-				* MobStatus.DamageTaken(mob, trainTime),
+				* MobStatus.DamageTaken(mob, trainTime)
+				* WeaponPower.Multiplier(owner, source.SourceId),
 			stats,
 			mob.TypeId,
 			random

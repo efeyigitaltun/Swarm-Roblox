@@ -2,7 +2,8 @@
 -- Envanter penceresi (lobide). Solda yuva filtreleri ve item kartları, ortada oyuncunun karakteri
 -- (Util/SoulStage), etrafında 6 yuva, önünde silah yuvası ve altında toplam bonus, sağda seçili item'ın ayrıntısı
 -- (kuşan/çıkar, yükselt, sat). Yuvadaki göz: item kuşanılı kalır, karakterde görünmez. Silahlar da burada kuşanılır (run'a girilen silah; çıkarılamaz, başkasıyla değişir):
--- listesi OnboardingController'dan SetWeapons ile gelir, istek WeaponRequest. Parçalar ve yerleşim: Util/EquipmentView (Figma tasarımı, koddan kurulur).
+-- Silahlar altınla kalıcı yükseltilir (Progression/WeaponUpgrade); sahip olunmayanlar sadece silah süzgecinde görünür, onlar da
+-- yükseltilebilir (run'da karttan çıkar). Silah listesi ve seviyeleri OnboardingController'dan SetWeapons ile gelir, istek WeaponRequest. Parçalar ve yerleşim: Util/EquipmentView (Figma tasarımı, koddan kurulur).
 -- Sandıklar ayrı ekrandadır: ChestController.
 -- Durum sunucudan EquipmentState ile gelir; istemci sadece istek gönderir. Statlar ve fiyatlar sunucuyla aynı saf
 -- modülden (Progression/Equipment) hesaplanır.
@@ -17,6 +18,7 @@ local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local StatText = require(ReplicatedStorage.Shared.Stats.StatText)
 local Text = require(ReplicatedStorage.Shared.Localization.Text)
 local Types = require(ReplicatedStorage.Shared.Types)
+local WeaponUpgrade = require(ReplicatedStorage.Shared.Progression.WeaponUpgrade)
 local DesignKit = require(script.Parent.Parent.Util.DesignKit)
 local EquipmentView = require(script.Parent.Parent.Util.EquipmentView)
 local FullScreen = require(script.Parent.Parent.Util.FullScreen)
@@ -45,6 +47,7 @@ local entries: { EquipmentView.Card } = {}
 local loaded = false -- ilk durum geldi mi (o ana kadar ses yok)
 local state: State = { Items = {}, Equipped = {}, Hidden = {} }
 local weapons: { string } = {} -- sahip olunan silahlar (evrimler hariç)
+local weaponLevels: { [string]: number } = {} -- kalıcı silah seviyeleri (kayıt yoksa 1)
 local equippedWeapon = ""
 local choosingWeapon = false -- rehberin silah adımı: kuşanılı silah da onaylanabilir
 local selectedSeed: number? = nil -- sağ panelde gösterilen item
@@ -102,7 +105,13 @@ local function fillWeapon(card: EquipmentView.Card, id: string)
 		fillCard(card, nil, WEAPON)
 		return
 	end
-	EquipmentView.setCard(card, config.Rarity, CardImages.WeaponIcons[id], "", "ui_inv_i_weapon")
+	EquipmentView.setCard(
+		card,
+		config.Rarity,
+		CardImages.WeaponIcons[id],
+		Text.Format("UI.Equipment.LevelShort", WeaponUpgrade.LevelOf(weaponLevels, id)),
+		"ui_inv_i_weapon"
+	)
 	card.Button:SetAttribute("Weapon", id)
 	card.Button:SetAttribute("Seed", nil)
 	card.Button:SetAttribute("Rarity", config.Rarity)
@@ -180,29 +189,6 @@ local function showHero(rarity: string, icon: string?, name: string, line: strin
 	view.Level.TextColor3 = tone.Top
 end
 
--- Silah ayrıntısı: açıklama ve kuşan düğmesi; seviye, stat, yükseltme ve satış yok.
-local function renderWeaponDetail(id: string)
-	local config = Config.Weapons[id]
-	view.Empty.Visible = config == nil
-	view.DetailContent.Visible = config ~= nil
-	if config == nil then
-		return
-	end
-	showHero(
-		config.Rarity,
-		CardImages.WeaponIcons[id],
-		weaponName(id),
-		Text.Format("UI.Equipment.WeaponDetail", Text.Get("Rarity." .. config.Rarity), Text.Get("Slot.Weapon"))
-	)
-	view.Description.Text = Text.Get(config.DescriptionKey)
-	for _, row in view.StatRows do
-		row.Frame.Visible = false
-	end
-	local fixed = id == equippedWeapon and not choosingWeapon
-	view.EquipWide.Text = Text.Get(if fixed then "UI.Equipment.Equipped" else "UI.Equipment.Equip")
-	DesignKit.setEnabled(view.EquipWide, not fixed)
-end
-
 local function setPrice(button: TextButton, price: number?)
 	local holder = button:FindFirstChild("PriceFrame") :: Frame
 	holder.Visible = price ~= nil
@@ -210,10 +196,49 @@ local function setPrice(button: TextButton, price: number?)
 	label.Text = if price then DesignKit.number(price) else ""
 end
 
+-- Silah ayrıntısı: seviye, hasar bonusu, açıklama, yükseltme ve kuşan düğmesi; satış yok.
+local function renderWeaponDetail(id: string)
+	local config = Config.Weapons[id]
+	view.Empty.Visible = config == nil
+	view.DetailContent.Visible = config ~= nil
+	if config == nil then
+		return
+	end
+	local level = WeaponUpgrade.LevelOf(weaponLevels, id)
+	showHero(
+		config.Rarity,
+		CardImages.WeaponIcons[id],
+		weaponName(id),
+		Text.Format("UI.Equipment.DetailLevel", level, Text.Get("Rarity." .. config.Rarity), Text.Get("Slot.Weapon"))
+	)
+	view.Description.Text = Text.Get(config.DescriptionKey)
+	-- Yükseltmenin hasar bonusu ilk satırda.
+	local cost = WeaponUpgrade.Cost(id, level)
+	for index, row in view.StatRows do
+		row.Frame.Visible = index == 1
+	end
+	local bonus = view.StatRows[1]
+	bonus.Name.Text = Text.Get("Stat.Damage")
+	bonus.Now.Position = UDim2.fromOffset(if cost then 366 else 472, 27)
+	bonus.Now.Text = StatText.Value("Damage", WeaponUpgrade.Bonus(level))
+	bonus.Arrow.Text = if cost then "›" else ""
+	bonus.Next.Text = if cost then StatText.Value("Damage", WeaponUpgrade.Bonus(level + 1)) else ""
+	view.Upgrade.Text = Text.Get(if cost then "UI.Soul.UpgradeShort" else "UI.Equipment.MaxLevel")
+	setPrice(view.Upgrade, cost)
+	DesignKit.setEnabled(view.Upgrade, cost ~= nil)
+
+	local owned = table.find(weapons, id) ~= nil
+	local fixed = id == equippedWeapon and not choosingWeapon
+	view.EquipWide.Text = Text.Get(
+		if not owned then "UI.Equipment.RunOnly" elseif fixed then "UI.Equipment.Equipped" else "UI.Equipment.Equip"
+	)
+	DesignKit.setEnabled(view.EquipWide, owned and not fixed)
+end
+
 local function renderDetail(item: Types.Item?, isEquipped: boolean)
 	local isWeapon = selectedWeapon ~= nil
 	view.Description.Visible = isWeapon
-	view.Upgrade.Visible = not isWeapon
+	view.Upgrade.Visible = not (isWeapon and choosingWeapon) -- rehberin silah adımında sadece seçim
 	view.Equip.Visible = not isWeapon
 	view.Sell.Visible = not isWeapon
 	view.EquipWide.Visible = isWeapon
@@ -288,7 +313,15 @@ function render()
 			end
 		end
 	end
-	if selectedWeapon and table.find(weapons, selectedWeapon) == nil then
+	-- Sahip olunmayanlar (run'da karttan çıkar) sadece silah süzgecinde, en sonda.
+	if filterSlot == WEAPON and not choosingWeapon then
+		for _, id in WeaponUpgrade.Ids do
+			if table.find(weapons, id) == nil then
+				table.insert(shownWeapons, id)
+			end
+		end
+	end
+	if selectedWeapon and table.find(WeaponUpgrade.Ids, selectedWeapon) == nil then
 		selectedWeapon = nil
 	end
 	if selectedWeapon == nil and (selectedSeed == nil or bySeed[selectedSeed] == nil) then
@@ -506,7 +539,12 @@ local function bind()
 		end
 	end)
 	view.Upgrade.Activated:Connect(function()
-		if selectedSeed and not view.Upgrade:GetAttribute("Blocked") then
+		if view.Upgrade:GetAttribute("Blocked") then
+			return
+		end
+		if selectedWeapon then
+			Remotes.WeaponRequest:FireServer("Upgrade", selectedWeapon)
+		elseif selectedSeed then
 			request("Upgrade", selectedSeed)
 		end
 	end)
@@ -544,16 +582,24 @@ function EquipmentController.SetWeapons(
 	_self: typeof(EquipmentController),
 	owned: { string },
 	equipped: string,
-	choosing: boolean
+	choosing: boolean,
+	levels: { [string]: number }
 )
+	local upgraded = false
+	for id, level in levels do
+		upgraded = upgraded or level > (weaponLevels[id] or 1)
+	end
+	upgraded = upgraded and equippedWeapon ~= "" -- ilk durum geldiğinde ses yok
 	local changed = equippedWeapon ~= "" and equippedWeapon ~= equipped
 	local chosen = choosingWeapon and not choosing
-	weapons, equippedWeapon, choosingWeapon = owned, equipped, choosing
+	weapons, equippedWeapon, choosingWeapon, weaponLevels = owned, equipped, choosing, levels
 	if view == nil then
 		return -- Init çizer
 	end
 	if changed then
 		Sfx.Play("EquipItem")
+	elseif upgraded then
+		Sfx.Play("EquipmentUpgrade")
 	end
 	if chosen and filterSlot == WEAPON then
 		view.Root.Visible = false

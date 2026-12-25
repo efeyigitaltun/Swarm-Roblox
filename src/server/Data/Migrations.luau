@@ -137,6 +137,12 @@ local Migrations: { [number]: Step } = {
 			profile.HiddenSlots = {}
 		end
 	end,
+	-- v16 -> v17: kalıcı silah seviyeleri. Eski hesapta bütün silahlar 1. seviyede başlar.
+	[16] = function(profile)
+		if type(profile.WeaponLevels) ~= "table" then
+			profile.WeaponLevels = {}
+		end
+	end,
 }
 
 -- Profili yerinde günceller. steps/target sadece test içindir (varsayılan: gerçek adımlar ve

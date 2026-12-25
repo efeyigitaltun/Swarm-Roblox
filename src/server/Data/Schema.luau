@@ -19,6 +19,7 @@
 --   v14 taban silah yuvası 2 (node_weapon_slot_2 kalktı)
 --   v15 LastOnline (çevrimdışı altın için son çevrimiçi zamanı)
 --   v16 HiddenSlots (karakterde gizlenen ekipman yuvaları)
+--   v17 WeaponLevels (altınla kalıcı silah yükseltmesi)
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
@@ -26,7 +27,7 @@ local Types = require(ReplicatedStorage.Shared.Types)
 
 local Schema = {}
 
-Schema.SCHEMA_VERSION = 16
+Schema.SCHEMA_VERSION = 17
 
 -- Item kısa formatı: ID + nadirlik + seviye + stat tohumu (statlar tohumdan yeniden üretilir).
 -- Profilde en fazla Config.Account.MaxItems item tutulur.
@@ -54,6 +55,8 @@ export type Profile = {
 	AccountXp: number,
 	OwnedWeapons: { string }, -- silah ID'leri
 	EquippedWeapon: string, -- run'a bununla girilir; OwnedWeapons içinde
+	-- Kalıcı silah seviyesi (Config/WeaponUpgrade): silah ID'si -> seviye. Kayıt yoksa 1; evrim yazılmaz.
+	WeaponLevels: { [string]: number },
 	Souls: { [string]: { Tier: number } }, -- Soul ID -> Tier
 	Shards: { [string]: number }, -- nadirlik -> adet
 	EquippedSoul: string?, -- aktif tek Soul (stat + yetenek); SoulSlots içinde
@@ -97,6 +100,7 @@ function Schema.Default(): Profile
 		AccountXp = 0,
 		OwnedWeapons = table.clone(Config.Account.StartingWeapons),
 		EquippedWeapon = Config.Account.StartingEquippedWeapon,
+		WeaponLevels = {},
 		Souls = {},
 		Shards = {},
 		EquippedSoul = nil,

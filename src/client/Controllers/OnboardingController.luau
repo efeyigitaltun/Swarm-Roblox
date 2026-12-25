@@ -121,7 +121,8 @@ local function onState(payload: any)
 		return
 	end
 	state = { Step = payload.Step, Weapons = payload.Weapons, Equipped = tostring(payload.Equipped) }
-	EquipmentController:SetWeapons(state.Weapons, state.Equipped, state.Step == Steps.Weapon)
+	local levels = if type(payload.WeaponLevels) == "table" then payload.WeaponLevels else {}
+	EquipmentController:SetWeapons(state.Weapons, state.Equipped, state.Step == Steps.Weapon, levels)
 	renderTutorial()
 end
 
