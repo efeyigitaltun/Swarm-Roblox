@@ -14,7 +14,6 @@ local WHITE = Color3.new(1, 1, 1)
 local NIGHT = Color3.fromRGB(44, 11, 108) -- yazı kenarı
 local PIP_ON, PIP_OFF = Color3.fromRGB(255, 226, 74), Color3.fromRGB(38, 20, 74)
 
-local ABILITY_BACK = Color3.fromRGB(20, 12, 42) -- yetenek ikonunun arkası
 local ABILITY_SHARE, GLYPH_SHARE = 0.86, 0.62 -- ikonun ve genel simgenin düğmeye oranı
 
 local WEAPON_SLOTS, PIPS = 6, 5
@@ -114,7 +113,7 @@ function HudView.ability(
 	kit.border(body, tone.Ink, 5, size / 2)
 	-- Yeteneğin kendi ikonu varsa arkasında koyu zemin (ikonlar koyu zemine göre çizildi).
 	local dark = frame(body, "DarkFrame", 0, 0, size, size)
-	dark.BackgroundColor3 = ABILITY_BACK
+	dark.BackgroundColor3 = DesignKit.ABILITY_BACK
 	dark.BackgroundTransparency = 0
 	dark.Visible = false
 	make("UICorner", { CornerRadius = UDim.new(0.5, 0) }, dark)

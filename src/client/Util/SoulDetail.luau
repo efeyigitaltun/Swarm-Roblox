@@ -45,7 +45,7 @@ function SoulDetail.build(
 		letter.Text = part.Letter
 		-- Yeteneğin ikonu harfin yerine geçer (koyu zemin; ikonlar koyu zemine göre çizildi).
 		local icon = DesignKit.icon(key, 0, 0, box)
-		icon.BackgroundColor3 = Color3.fromRGB(20, 12, 42)
+		icon.BackgroundColor3 = DesignKit.ABILITY_BACK
 		icon.BackgroundTransparency = 0
 		icon.ZIndex = 3
 		icon.Visible = false
