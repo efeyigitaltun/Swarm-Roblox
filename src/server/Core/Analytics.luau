@@ -15,7 +15,7 @@
 --   Custom "ChestsEarned" (değer = run sonu kazanılan chest; alanlar sonuç, mod)
 --   Custom "ChestsOpened" (değer = açılan chest; alan otomatik satılan adet)
 --   Economy "Gold" Source / Gameplay, sku "ItemSold" (elle ya da otomatik altına çevirme)
---   Economy "Gold" Sink / Gameplay, sku "EquipmentUpgrade"
+--   Economy "Gold" Sink / Gameplay, sku "EquipmentUpgrade" ve "WeaponUpgrade"
 --   Economy "Gold" Source / Gameplay, sku "DailyLogin" ve "DailyQuest"; Custom "DailyLogin" (değer = seri),
 --   Economy "Gold" / "RollTickets" Source / Gameplay, sku "PromoCode" ve "GroupReward"; Custom "PromoCode"
 --   (alan "Code - <kod>"), Custom "GroupReward"

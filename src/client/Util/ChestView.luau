@@ -4,6 +4,7 @@
 -- Sandık kareleri Util/ChestArt'ta; Sıradan, Nadir, Destansı ve Efsanevi'nin arka planı ve açılışı Util/ChestScene'de.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local CardImages = require(ReplicatedStorage.Shared.Config.CardImages)
 local Config = require(ReplicatedStorage.Shared.Config)
 local ChestArt = require(script.Parent.ChestArt)
 local ChestScene = require(script.Parent.ChestScene)
@@ -21,7 +22,7 @@ local ChestView = {}
 ChestView.SEAT_W, ChestView.SEAT_H = 960, 480 -- sandık görselinin boyu (ölçek 1)
 ChestView.UNIT = 960 / 7.9 -- animasyonda bir birim (sandık yaklaşık 3 birim geniş)
 ChestView.PARTICLES = 30
-ChestView.EXTRAS = 4 -- sandığın yanında çıkan fazladan eşya en fazla kaç tane gösterilir
+ChestView.EXTRAS = 5 -- sandığın yanında çıkan fazladan eşya en fazla kaç tane gösterilir
 ChestView.DROPS = 9
 ChestView.LAYOUT = Vector2.new(1920, 1080)
 local POSE_FRAMES = { 1, 2, 4, ChestArt.FULLY_OPEN }
@@ -142,7 +143,7 @@ function ChestView.itemCard(parent: Instance, name: string, x: number, y: number
 end
 
 function ChestView.setItem(card: ItemCard, itemId: string, rarity: string)
-	local config = Config.Items[itemId]
+	local config = Config.Items[itemId] or Config.Weapons[itemId]
 	DesignKit.setTile(card.Tile, rarity)
 	ChestView.setIcon(card.Icon, itemId)
 	local stroke = card.Label:FindFirstChildOfClass("UIStroke")
@@ -152,8 +153,14 @@ function ChestView.setItem(card: ItemCard, itemId: string, rarity: string)
 	card.Tile.Frame.Visible = config ~= nil
 end
 
--- Eşyanın simgesi; görseli yoksa yuvasının simgesi.
+-- Eşyanın ya da silahın simgesi; eşyanın görseli yoksa yuvasının simgesi.
 function ChestView.setIcon(target: ImageLabel, itemId: string)
+	local weaponIcon = CardImages.WeaponIcons[itemId]
+	if weaponIcon then
+		target.Image = weaponIcon
+		target.BackgroundTransparency = 1
+		return
+	end
 	local config = Config.Items[itemId]
 	local asset = if config then config.IconAssetId else nil
 	if asset and asset ~= "" and asset ~= "rbxassetid://0" then
@@ -222,7 +229,7 @@ local function buildIdle(panel: Instance, view: any, options: { string })
 	view.Count = text(idle, "CountLabel", 960, 750, 24, { Width = 400, Clean = true, Color = DesignKit.LILAC })
 	view.Open = kit.gloss(idle, "OpenButton", "Green", 660, 786, 250, 84, 37)
 	view.OpenAll = kit.gloss(idle, "OpenAllButton", "Purple", 928, 786, 332, 84, 32)
-	view.DropTitle = text(idle, "DropTitleLabel", 90, 914, 21, { Align = "Left", Width = 700, Clean = true })
+	view.DropTitle = text(idle, "DropTitleLabel", 90, 914, 21, { Align = "Left", Width = 1150, Clean = true })
 	view.Drops = {}
 	for index = 1, ChestView.DROPS do
 		view.Drops[index] = ChestView.itemCard(idle, `Drop_{index}`, 90 + (index - 1) * 117, 940, 104, 108)

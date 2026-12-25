@@ -52,7 +52,7 @@ local settings: Types.SecuritySettings = {
 	-- betada ve yayında false kalır (docs/F4-6-kapsam.md).
 	TestPanelForEveryone = false,
 	-- Bir tıkta verilen: her nadirlikten sandık, roll bileti, altın, her nadirlikten Soul parçası, diriltme taşı
-	TestGrants = { Chests = 5, Tickets = 10, Gold = 5000, Shards = 20, ReviveStones = 3 },
+	TestGrants = { Chests = 5, Tickets = 10, Gold = 5000, Shards = 20, ReviveStones = 3, Weapons = 5 },
 }
 
 return settings

@@ -1,6 +1,6 @@
 --!strict
 -- ŞABLON: yeni ekipman için kopyalayın, adını item'ın ID'si yapın (item_<yuva>_<ad>.luau).
--- Statlar item'da yazılmaz: chest'ten çıkınca nadirliğine ve tohuma göre StatPool'dan üretilir
+-- Stat değerleri item'da yazılmaz: nadirliğine göre StatPool'un ilk statlarından hesaplanır
 -- (Config/Equipment, Progression/Equipment). Görünen adı Localization/Strings/Items'a ekleyin.
 local Types = require(script.Parent.Parent.Parent.Types)
 

@@ -5,6 +5,7 @@ local Config = require(script.Parent.Parent.Config)
 local Equipment = require(script.Parent.Equipment)
 local Gacha = require(script.Parent.Gacha)
 local Types = require(script.Parent.Parent.Types)
+local WeaponLevel = require(script.Parent.WeaponLevel)
 
 local Chests = {}
 
@@ -59,6 +60,40 @@ function Chests.RollBonus(random: Random, chestId: string): { Types.Rarity }
 		end
 	end
 	return rolled
+end
+
+-- Chest'ten silah çıkma yüzdeleri: nadirlik (yüksekten düşüğe) ve o nadirlikteki silahlar. Toplamı silah şansıdır.
+function Chests.WeaponOdds(chestId: string): { { Rarity: Types.Rarity, Percent: number, Ids: { string } } }
+	local weapon = Config.Chests.Types[chestId].Weapon
+	local total = 0
+	for _, weight in weapon.Rarities do
+		total += weight
+	end
+	local list = {}
+	for i = #Gacha.ORDER, 1, -1 do
+		local rarity = Gacha.ORDER[i]
+		local weight = weapon.Rarities[rarity] or 0
+		if weight > 0 and weapon.Chance > 0 then
+			table.insert(list, {
+				Rarity = rarity,
+				Percent = weapon.Chance * weight / total * 100,
+				Ids = WeaponLevel.DropIds(rarity),
+			})
+		end
+	end
+	return list
+end
+
+-- Chest'ten çıkan silahın ID'si (çıkmadıysa nil).
+function Chests.RollWeapon(random: Random, chestId: string): string?
+	local roll = random:NextNumber() * 100
+	for _, odds in Chests.WeaponOdds(chestId) do
+		roll -= odds.Percent
+		if roll < 0 then
+			return odds.Ids[random:NextInteger(1, #odds.Ids)]
+		end
+	end
+	return nil
 end
 
 -- Her chest tipinin yüzdesi (toplam 100).

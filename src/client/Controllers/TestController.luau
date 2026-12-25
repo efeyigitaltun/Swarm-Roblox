@@ -15,7 +15,7 @@ local TestController = {}
 local localPlayer = Players.LocalPlayer :: Player
 local gui: ScreenGui
 
-local GRANTS = { "Chests", "Tickets", "Gold", "Shards", "ReviveStones", "Difficulties" }
+local GRANTS = { "Chests", "Tickets", "Gold", "Shards", "Weapons", "ReviveStones", "Difficulties" }
 
 -- Hata kaydı paneli.
 local errorsFrame: Frame

@@ -532,6 +532,7 @@ function ShopView.showItems(
 			resize.Scale = scale
 		end
 	end
+	assert(#bonus <= #odds.Bonus, "[UI] ShopGui: ek ödül etiketi yetmiyor")
 	odds.BonusTitle.Visible = #bonus > 0
 	for index, label in odds.Bonus do
 		local line = bonus[index]

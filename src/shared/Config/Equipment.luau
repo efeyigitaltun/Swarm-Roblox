@@ -1,9 +1,11 @@
 --!strict
 -- Ekipman sistemi (iş planı F3-5). Sayılar başlangıç değeridir, dengeyi Kişi 2 ayarlar.
--- Item'lar profilde kısa formatta durur ({ Id, Rarity, Level, Seed }); statlar tohumdan
--- Progression/Equipment.Stats ile yeniden üretilir:
---   stat sayısı = StatsPerRarity[nadirlik] (StatPool'dan, tekrarsız)
---   değer = StatRanges[stat] aralığında rastgele x RarityPower[nadirlik] x (1 + LevelPower x (Level - 1))
+-- Aynı item envanterde tek yuvada birikir (Copies); aynı item'ın statları herkeste aynıdır (Ekin), hesap
+-- Progression/Equipment.Stats:
+--   stat sayısı = StatsPerRarity[nadirlik] (Config/Items StatPool'un ilk statları)
+--   değer = StatRanges[stat] aralığının ortası x RarityPower[nadirlik] x (1 + LevelPower x (Level - 1))
+-- Seviye atlamak altın VE aynı eşyanın kopyasını ister (Copies). Silahlar da aynı kopya tablosunu kullanır
+-- (Weapons, Progression/WeaponLevel).
 -- Her item'ın tek nadirliği vardır (Config/Items Rarity); hangi chest'ten çıktığı: Config/Chests.
 local Types = require(script.Parent.Parent.Types)
 
@@ -33,9 +35,26 @@ local settings: Types.EquipmentSettings = {
 		Growth = 1.35,
 		Rarity = { Common = 1, Rare = 2, Epic = 4, Legendary = 8, Mythic = 15 },
 	},
+	-- Seviye atlamak için gereken kopya: [nadirlik] = { 2. seviye, 3. seviye ... 10. seviye } (Ekin).
+	-- Üst nadirlikler çok seyrek düştüğü için az ister.
+	Copies = {
+		Common = { 2, 2, 2, 2, 2, 2, 2, 2, 2 },
+		Uncommon = { 1, 1, 1, 1, 1, 1, 1, 1, 1 },
+		Rare = { 1, 1, 1, 1, 1, 1, 1, 1, 1 },
+		Epic = { 0, 0, 1, 0, 1, 0, 1, 0, 1 },
+		Legendary = { 0, 0, 0, 0, 1, 0, 0, 0, 1 },
+		Mythic = { 0, 0, 0, 0, 0, 0, 0, 0, 1 },
+	},
 	-- Satış: SellGold[nadirlik] + yükseltmeye harcanan altının SellRefund kadarı
 	SellGold = { Common = 5, Rare = 15, Epic = 50, Legendary = 200, Mythic = 800 },
 	SellRefund = 0.5,
+	-- Silahın kalıcı seviyesi (lobide; run içindeki kart seviyesinden ayrı). En fazla seviye MaxLevel,
+	-- maliyet UpgradeCost Base ve Growth ile. Evrimi de aynı bonusu alır.
+	Weapons = {
+		DamagePerLevel = 0.02, -- her seviye silahın hasarına +%2 (10. seviyede +%18)
+		CostRarity = { Common = 1, Uncommon = 1.5, Rare = 2, Epic = 4 },
+		CopyGold = { Common = 25, Uncommon = 75, Rare = 200, Epic = 600 }, -- son seviyeden sonra gelen kopya
+	},
 }
 
 return settings

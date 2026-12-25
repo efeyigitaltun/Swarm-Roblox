@@ -19,6 +19,7 @@ local Behaviors = require(ServerScriptService.Server.Core.Behaviors)
 local Content = require(ServerScriptService.Server.Core.Content)
 local PlayerAttack = require(ServerScriptService.Server.Core.PlayerAttack)
 local WeaponBase = require(ServerScriptService.Server.Core.WeaponBase)
+local WeaponMastery = require(ServerScriptService.Server.Core.WeaponMastery)
 local BossRunner = require(ServerScriptService.Server.Swarm.BossRunner)
 local MobSlow = require(ServerScriptService.Server.Core.MobSlow)
 local MobStatus = require(ServerScriptService.Server.Core.MobStatus)
@@ -551,7 +552,10 @@ ctx = {
 		if owner then
 			local crit = false
 			if not raw then
-				damage *= soulRuntime:DamageDealt(owner, mob, source, ctx) * MobStatus.DamageTaken(mob, runTime)
+				damage *= soulRuntime:DamageDealt(owner, mob, source, ctx) * MobStatus.DamageTaken(mob, runTime) * WeaponMastery.Factor(
+					owner,
+					source.SourceId
+				)
 				damage, crit = PlayerAttack.Roll(damage, getStats(owner), mob.TypeId, random)
 				if crit then
 					damage *= soulRuntime:CritDealt(owner, ctx)
