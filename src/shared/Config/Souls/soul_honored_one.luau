@@ -38,10 +38,11 @@ local config: Types.SoulConfig = {
 		IconAssetId = "rbxassetid://96994993535390",
 		Cooldown = 85,
 		Range = 340, -- bütün harita (Ekin); mob alanının köşeden köşeye uzunluğu ~333
-		Duration = 5,
+		-- Donma süresi. Sahne ve donma boyunca yeni mob doğmaz (Ekin).
+		Duration = 6,
 		Weaken = 0.5,
 		BossWeaken = 0.5,
-		BossFreezeTime = 1.5,
+		BossFreezeTime = 2,
 		SceneTime = 1.5,
 		SceneColor = Color3.fromRGB(130, 190, 255),
 	},

@@ -31,11 +31,11 @@ local config: Types.SoulConfig = {
 		BlastRadius = 6,
 		BlastDamage = 40,
 	},
-	-- Ok: Range = gittiği yol, Width = genişliği (boyu 12 stud, sadece görsel: ProjectileRenderer GiantArrow)
+	-- Ok: Range bütün haritayı aşar (Ekin: mesafe sınırı yok; köşeden köşeye ~333 stud), Width = genişliği (boyu 12 stud, sadece görsel: ProjectileRenderer GiantArrow)
 	Ultimate = {
 		IconAssetId = "rbxassetid://109567719923715",
 		Cooldown = 75,
-		Range = 80,
+		Range = 340,
 		Width = 8,
 		ProjectileSpeed = 80,
 		Damage = 450,

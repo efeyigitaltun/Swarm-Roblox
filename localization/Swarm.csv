@@ -233,7 +233,7 @@ Soul.HalfColdHalfHot.Desc.Skill,"Freeze the 25 studs in front of you for 1.5 s, 
 Soul.HalfColdHalfHot.Name,Half-Cold Half-Hot,,,Yarı Soğuk Yarı Sıcak
 Soul.HonoredOne.Desc.Passive,"Enemies within 8 studs are slowed by 40%, and once every 10 s a hit never reaches you.",,,"8 stud'dakiler %40 yavaşlar, 10 sn'de bir gelen darbe ulaşmaz."
 Soul.HonoredOne.Desc.Skill,Blue pulls enemies within 25 studs to a point 30 studs ahead for 3 s. Press again to send Red to the same point: it blasts everyone within 25 studs for 140 damage. Blue can't pull bosses.,,,"Mavi, 30 stud ilerideki noktaya 25 stud'dakileri 3 sn çeker. Tekrar basınca Kırmızı aynı noktada patlar: 25 stud'daki herkese 140 hasar. Mavi bossları çekemez."
-Soul.HonoredOne.Desc.Ultimate,Freeze every enemy on the map for 5 s; they take 50% more damage. Bosses stop for 1.5 s and take 50% more damage too.,,,"Haritadaki bütün düşmanlar 5 sn donar, %50 fazla hasar alır. Boss 1,5 sn durur, o da %50 fazla hasar alır."
+Soul.HonoredOne.Desc.Ultimate,Freeze every enemy on the map for 6 s; they take 50% more damage and no new enemies spawn. Bosses stop for 2 s and take 50% more damage too.,,,"Haritadaki bütün düşmanlar 6 sn donar, %50 fazla hasar alır, yeni düşman doğmaz. Boss 2 sn durur, o da %50 fazla hasar alır."
 Soul.HonoredOne.Name,The Honored One,,,Onurlandırılmış Kişi
 Soul.HumanitysStrongest.Desc.Passive,"15% more damage to bosses, 8% move speed.",,,"Bosslara %15 fazla hasar, %8 hız."
 Soul.HumanitysStrongest.Desc.Skill,Fly to the strongest enemy within 35 studs and hit it 4 times for 30 damage. You take no damage meanwhile.,,,"35 stud içindeki en güçlü düşmana uçar, 4 kez 30 hasar. Bu sırada hasar almaz."
@@ -282,7 +282,7 @@ Soul.Thunderclap.Desc.Skill,"Dash 30 studs for 60 damage. Below 40% health, dash
 Soul.Thunderclap.Name,Thunderclap,,,Gök Gürültüsü
 Soul.VengefulShinobi.Desc.Passive,"When you take damage, deal 30 damage within 8 studs and freeze enemies for 1 s (once every 6 s).",,,Hasar alınca 8 stud'a 30 hasar ve 1 sn donma (6 sn'de bir).
 Soul.VengefulShinobi.Desc.Skill,"Dash 28 studs for 110 damage, then a 6 stud blast deals 40. 50% more to bosses. You take no damage during the dash and for 1 s after it.",,,"28 stud atılır, 110 hasar; vardığı yerde 6 stud patlama, 40 hasar. Bossa %50 fazla. Atılırken ve sonraki 1 sn hasar almaz."
-Soul.VengefulShinobi.Desc.Ultimate,Fire a giant arrow 80 studs ahead. It pierces every enemy in its path for 450 damage.,,,"Baktığı yöne 80 stud giden dev ok, yolundaki her düşmana 450 hasar."
+Soul.VengefulShinobi.Desc.Ultimate,Fire a giant arrow across the whole map. It pierces every enemy in its path for 450 damage.,,,"Baktığı yöne bütün haritayı geçen dev ok, yolundaki her düşmana 450 hasar."
 Soul.VengefulShinobi.Name,Vengeful Shinobi,,,İntikamcı Shinobi
 Soul.WeaponMaster.Desc.Passive,"Shuriken, Katana, Kunai and their evolutions deal 12% more damage.",,,"Shuriken, Katana, Kunai ve evrimleri %12 fazla vurur."
 Soul.WeaponMaster.Name,Weapon Master,,,Silah Ustası

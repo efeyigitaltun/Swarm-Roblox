@@ -385,6 +385,7 @@ ctx = {
 	SlowMob = nothing,
 	FreezeMob = nothing,
 	-- Alanda asker yoktur.
+	PauseSpawns = function() end,
 	SummonAlly = function()
 		return false
 	end,
