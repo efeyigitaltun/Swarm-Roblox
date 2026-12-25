@@ -189,6 +189,7 @@ local bossCallbacks: { (bossId: string) -> () } = {}
 local director: WaveDirector.WaveDirector? = nil
 local wavesStopped = false -- ana boss geldi (MainBossStopsWaves): yeni dalga mobu doğmaz
 local midBossSlowUntil = 0 -- run saati: bu ana kadar dalga doğuş hızı yavaş (MidBossSpawnSlowdown)
+local spawnsPausedUntil = 0 -- run saati: bu ana kadar yeni düşman doğmaz (ctx.PauseSpawns)
 local lastBossDeath = -math.huge -- run saati: son boss ölümü (MinBossGap)
 local waveOf: { [Types.Mob]: number } = {}
 local runTime = 0
@@ -734,6 +735,9 @@ ctx = {
 			MobStatus.Freeze(mob, duration, runTime)
 		end
 	end,
+	PauseSpawns = function(duration)
+		spawnsPausedUntil = math.max(spawnsPausedUntil, runTime + duration)
+	end,
 	SummonAlly = function(typeId, position, spec)
 		if UNITS[typeId] == nil or pool:IsFull() then
 			return false
@@ -918,7 +922,7 @@ end
 -- ölünce XP vermez.
 spawnSummon = function(mobId: string, position: Vector3): boolean
 	local config = Config.Mobs[mobId]
-	if config == nil or pool:IsFull() or #runPlayers == 0 then
+	if config == nil or pool:IsFull() or #runPlayers == 0 or runTime < spawnsPausedUntil then
 		return false
 	end
 	local mob = pool:Spawn(mobId, confine(position), mobMaxHealth(config), runTime)
@@ -1304,7 +1308,7 @@ local function tick(dt: number)
 	end
 
 	local activeDirector = director
-	if activeDirector and not wavesStopped then
+	if activeDirector and not wavesStopped and runTime >= spawnsPausedUntil then
 		local n = playerCount()
 		-- Ara boss canlıyken de yavaş (Ekin: boss dövüşünde oyuncu moblarla uğraşmasın); doğduktan sonra en az Duration sn.
 		local slowed = runTime < midBossSlowUntil
@@ -1462,6 +1466,7 @@ function SwarmService.StartRun(self: typeof(SwarmService), waveSetId: string?)
 	xpScale = 1
 	wavesStopped = false
 	midBossSlowUntil = 0
+	spawnsPausedUntil = 0
 	runTime = 0
 	shownRunTime = 0
 	ReplicatedStorage:SetAttribute("RunTime", 0)

@@ -153,7 +153,9 @@ return Behaviors.soul({
 		return true
 	end,
 	Ultimate = function(owner, ability, _tier, ctx, _source)
-		ctx.GetSoulState(owner).VoidAt = ctx.Now() + (ability.SceneTime or 0)
+		local sceneTime = ability.SceneTime or 0
+		ctx.GetSoulState(owner).VoidAt = ctx.Now() + sceneTime
+		ctx.PauseSpawns(sceneTime + (ability.Duration or 0))
 		return true
 	end,
 })

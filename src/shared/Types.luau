@@ -1276,6 +1276,8 @@ export type Context = {
 	SlowMob: (mob: Mob, factor: number, duration: number) -> (),
 	-- Mob duration sn hareket edemez ve saldıramaz. Boss sadece bossDuration verilirse o kadar durur.
 	FreezeMob: (mob: Mob, duration: number, bossDuration: number?) -> (),
+	-- duration sn boyunca yeni düşman doğmaz: dalga mobu, sıradaki boss, bossun çağırdıkları.
+	PauseSpawns: (duration: number) -> (),
 	-- Konumda oyuncunun yanında savaşan bir mob doğurur (boss ID'si de olur). Olmadıysa false.
 	SummonAlly: (typeId: string, position: Vector3, spec: AllySpec) -> boolean,
 	-- Düşmanı oyuncunun yanına geçirir (boss geçmez); süresi bitince ölür. Olmadıysa false.
