@@ -459,7 +459,6 @@ UI.Hud.Endless,Night {1} · reward x{2},,,Gece {1} · ödül x{2}
 UI.Hud.EndlessFastActive,x{1} speed: on,,,x{1} hız: açık
 UI.Hud.EndlessFastVote,x{1} speed {2}/{3},,,x{1} hız {2}/{3}
 UI.Hud.Evolved,EVO,,,EVRİM
-UI.Hud.Level,LEVEL,,,SEVİYE
 UI.Hud.NightBanner,Night {1},,,Gece {1}
 UI.Hud.Round,Round {1},,,Raund {1}
 UI.Lobby.PortalCountdown,"{4} · {5}

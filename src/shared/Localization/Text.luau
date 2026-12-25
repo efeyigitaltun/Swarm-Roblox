@@ -61,7 +61,7 @@ function Text.Get(key: string): string
 	return Text.GetIn(current, key)
 end
 
--- Text.Format("UI.Hud.Level", 5) -> "5 lvl"
+-- Text.Format("UI.Dex.Tier", 5) -> "Level 5"
 function Text.Format(key: string, ...: any): string
 	return format(Text.Get(key), ...)
 end

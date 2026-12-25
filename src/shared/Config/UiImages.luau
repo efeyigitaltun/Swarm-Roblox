@@ -262,7 +262,6 @@ local images: { [string]: string } = {
 	ui_run_fast = "rbxassetid://79153890854747",
 	ui_run_heart = "rbxassetid://127101505501545",
 	ui_run_kills = "rbxassetid://105412924265086",
-	ui_run_level = "rbxassetid://74768268519059",
 	ui_run_medal = "rbxassetid://131700710957028",
 	ui_run_moon = "rbxassetid://117580545391854",
 	ui_run_next = "rbxassetid://96414033917100",
