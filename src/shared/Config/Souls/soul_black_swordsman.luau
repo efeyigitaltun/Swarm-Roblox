@@ -19,8 +19,21 @@ local config: Types.SoulConfig = {
 	},
 	ShardCostPerTier = { 0, 15, 15, 30, 45 },
 	Passive = { MaxAttackSpeed = 0.3 },
-	Skill = { Cooldown = 13, Range = 25, Angle = 180, Damage = 180, Push = 8 },
-	Ultimate = { Cooldown = 80, Duration = 10, DamageBonus = 0.6, HealthCost = 0.2 },
+	Skill = {
+		IconAssetId = "rbxassetid://122078925425949",
+		Cooldown = 13,
+		Range = 25,
+		Angle = 180,
+		Damage = 180,
+		Push = 8,
+	},
+	Ultimate = {
+		IconAssetId = "rbxassetid://101158989087540",
+		Cooldown = 80,
+		Duration = 10,
+		DamageBonus = 0.6,
+		HealthCost = 0.2,
+	},
 }
 
 return config

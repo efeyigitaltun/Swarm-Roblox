@@ -37,6 +37,17 @@ Soul ikonları, 36 Soul'un hepsi (Efe, 2026-12-23). Dosya adı = Soul ID'si (`so
 - Kaynaklar siyah zeminli 2048x2048 JPG'ydi: zemin silindi (parlama yarı saydam, yüz ve saç opak), içerik ortalanıp karenin ~%96'sına sığdırıldı.
 - Hidora Games grubuna yüklenir; ID'ler `Config/Souls/<id>` `IconAssetId` alanına yazılır.
 
+## yetenekler/
+
+Soul'ların Q ve ulti ikonları (Efe, 2026-12-26). Dosya adı = Soul ID'si + `_skill` (Q) ya da `_ultimate`. Boyut 512x512, şeffaf arka plan, yazı yok; oyunda koyu zemin üstünde çizilir.
+
+- 30 ikon var. Pan Hime (Q, ulti) ve The Slayer ultisinin ikonu yok, oyunda genel simge görünür.
+- Hidora Games grubuna yüklü; ID'ler `Config/Souls/<id>` `Skill` / `Ultimate` `IconAssetId` alanında.
+
+## ui/shard/
+
+Soul shard ikonları, nadirlik başına bir tane (Efe, 2026-12-26): `soul_crystal_<nadirlik>.png`. ID'ler `Config/UiImages` `ui_soul_shard_<nadirlik>` kayıtlarında.
+
 ## esyalar/
 
 Ekipman ikonları (Efe, 2026-12-24). Dosya adı = item ID'si (`item_head_fox_mask.png`). Boyut 512x512, şeffaf arka plan, yazı yok.

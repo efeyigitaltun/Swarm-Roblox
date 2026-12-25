@@ -48,7 +48,7 @@ Lobi ekranları **çerçevesizdir** ve şablondan değil koddan kurulur: `Util/D
 | `EndlessFrame > Step_1.., CheckpointLabel`, `EndlessSpeedButton` | GuiObject, TextLabel, TextButton | sadece Endless Night'ta: kontrol noktasına kalan dalgalar; oyunu veren oyuncuda düğme yeşil |
 | `RoundBannerLabel` | TextLabel | yeni raund ya da gece başlayınca ortada 2 sn |
 | `WaitingLabel`, `TeamWaitLabel` | TextLabel | kart seçiminde / run başında beklenenler |
-| `SoulAbilitiesFrame > PassiveFrame, SkillButton, UltiButton` | GuiObject | `Util/SoulHud`: ikon, `CooldownLabel` kalan saniye; Soul'da yoksa gizli |
+| `SoulAbilitiesFrame > PassiveFrame, SkillButton, UltiButton` | GuiObject | `Util/SoulHud`: ikon (Q ve ultide yeteneğin `IconAssetId`'si, yoksa genel simge), `CooldownLabel` kalan saniye; Soul'da yoksa gizli |
 
 ### CardPickGui (seviye atlayınca açılır)
 

@@ -19,7 +19,15 @@ local config: Types.SoulConfig = {
 	},
 	ShardCostPerTier = { 0, 4, 8, 14, 20 },
 	Passive = { Threshold = 0.4, AttackSpeed = 0.2 },
-	Skill = { Cooldown = 14, Range = 30, Radius = 4, Damage = 60, Hits = 3, Protection = 0.5 },
+	Skill = {
+		IconAssetId = "rbxassetid://89619479593446",
+		Cooldown = 14,
+		Range = 30,
+		Radius = 4,
+		Damage = 60,
+		Hits = 3,
+		Protection = 0.5,
+	},
 }
 
 return config
