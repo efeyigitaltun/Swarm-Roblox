@@ -257,7 +257,6 @@ return {
 	["UI.Run.LevelTitle"] = "Level",
 	["UI.Hud.EndlessFastVote"] = "x{0} speed {1}/{2}",
 	["UI.Hud.EndlessFastActive"] = "x{0} speed: on",
-	["UI.Hud.Level"] = "LEVEL",
 	["UI.Hud.Endless"] = "Night {0} · reward x{1}",
 	["UI.Hud.Checkpoint"] = "Checkpoint in {0} waves",
 	["UI.Notice.EndlessFastOn"] = "Speed x{0}! Waves come faster",
