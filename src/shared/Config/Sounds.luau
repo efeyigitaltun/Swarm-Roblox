@@ -293,6 +293,16 @@ local settings: Types.SoundSettings = {
 		PanHimeShield = { Id = "rbxassetid://135542215299934", Volume = 0.33 },
 		MonarchExtract = { Id = "rbxassetid://127701594884286", Volume = 0.51, StartAt = 0.3, EndAt = 1.5 },
 		MonarchArise = { Id = "rbxassetid://92002374732684", Volume = 0.98 },
+		ArchwizardBlast = { Id = "rbxassetid://125417367477972", Volume = 0.45, EndAt = 2.5 },
+		StrongestSlash = { Id = "rbxassetid://128510681311942", Volume = 0.37, StartAt = 0.3, EndAt = 1.34 },
+		HunterCyclone = { Id = "rbxassetid://73397995718649", Volume = 0.56, StartAt = 0.3 },
+		GreatswordCleave = { Id = "rbxassetid://107073250463751", Volume = 0.27, StartAt = 0.24, EndAt = 2.23 },
+		DattebayoSurge = { Id = "rbxassetid://93424230108648", Volume = 0.43, StartAt = 0.46, EndAt = 2.64 },
+		ShinobiLightning = { Id = "rbxassetid://9116274415", Volume = 0.74, StartAt = 0.49 },
+		HonoredBlue = { Id = "rbxassetid://9126102694", Volume = 0.36, StartAt = 0.11, EndAt = 2.61 },
+		HonoredRed = { Id = "rbxassetid://130269987041053", Volume = 0.83, StartAt = 1.73, EndAt = 3.94 },
+		HonoredVoid = { Id = "rbxassetid://9120059060", Volume = 0.52, EndAt = 2.64 },
+		PanHimeRevive = { Id = "rbxassetid://9116395085", Volume = 7.15, StartAt = 0.49, EndAt = 4 },
 	},
 
 	-- Açılan sandıkların en yükseğinin nadirliği -> ses (listede olmayan: ChestOpen).
@@ -390,7 +400,8 @@ local settings: Types.SoundSettings = {
 	-- Soul yetenek sesleri: Soul ID'si -> an -> sırayla çalan sesler. Sadece yeteneği kullanan duyar.
 	--   Skill, Ultimate  yetenek kullanılınca       Recast  Q'nun ikinci basışı
 	--   Land   Blast God yere iner                  Dash    Thunderclap'in her atılması
-	--   Blast  Dattebayo'nun shurikeni patlar       Crows   Crow Ninja ultisinin üstüne binen karga sesi
+	--   Blast  sonradan gelen patlama (Dattebayo shurikeni, Crimson Archwizard, The Honored One Kırmızı)
+	--   Crows  Crow Ninja ultisinin üstüne binen karga sesi
 	AbilityVolume = 0.375, -- tüm Soul seslerinin çarpanı; WeaponVolume ile aynı ölçek, Volume'lar kıyaslanabilir
 	AbilitySounds = {
 		soul_blast_god = { Land = { "BlastGodLand" } },
@@ -403,12 +414,16 @@ local settings: Types.SoundSettings = {
 		soul_godspeed_assassin = { Skill = { "GodspeedChain" }, Ultimate = { "GodspeedAura" } },
 		soul_love_pillar = { Skill = { "LoveWhip" }, Ultimate = { "LoveMark" } },
 		soul_mr_prince = { Skill = { "PrinceKick" }, Ultimate = { "PrinceBlaze" } },
-		soul_pirate_hunter = { Skill = { "HunterDash" } },
-		soul_black_swordsman = { Ultimate = { "BerserkStart" } },
-		soul_dattebayo = { Ultimate = { "SpiralFlight" }, Blast = { "SpiralBlast" } },
+		soul_pirate_hunter = { Skill = { "HunterDash" }, Ultimate = { "HunterCyclone" } },
+		soul_black_swordsman = { Skill = { "GreatswordCleave" }, Ultimate = { "BerserkStart" } },
+		soul_dattebayo = { Skill = { "DattebayoSurge" }, Ultimate = { "SpiralFlight" }, Blast = { "SpiralBlast" } },
 		soul_the_slayer = { Skill = { "SlayerBeam" }, Ultimate = { "SlayerFire" } },
-		soul_pan_hime = { Skill = { "PanHimeShield" } },
+		soul_pan_hime = { Skill = { "PanHimeShield" }, Ultimate = { "PanHimeRevive" } },
 		soul_shadow_monarch = { Skill = { "MonarchExtract" }, Ultimate = { "MonarchArise" } },
+		soul_crimson_archwizard = { Blast = { "ArchwizardBlast" } },
+		soul_humanitys_strongest = { Skill = { "StrongestSlash" } },
+		soul_vengeful_shinobi = { Skill = { "ShinobiLightning" } },
+		soul_honored_one = { Skill = { "HonoredBlue" }, Blast = { "HonoredRed" }, Ultimate = { "HonoredVoid" } },
 	},
 }
 

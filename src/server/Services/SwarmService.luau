@@ -1768,6 +1768,7 @@ end
 function SwarmService.PlaySoulScene(_self: typeof(SwarmService), player: Player)
 	local soulId = soulProvider and soulProvider(player)
 	if soulId then
+		SoulSound.Play(player, soulId, "Ultimate", ctx)
 		Remotes.SoulScene:FireClient(player, soulId)
 	end
 end
