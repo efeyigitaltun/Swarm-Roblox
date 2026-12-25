@@ -19,7 +19,15 @@ local config: Types.SoulConfig = {
 	},
 	ShardCostPerTier = { 0, 5, 10, 20, 30 },
 	Passive = { MaxDamageBonus = 0.25 },
-	Skill = { Cooldown = 14, Range = 25, Radius = 4, Damage = 80, TrailDuration = 3, BurnPerSecond = 10 },
+	Skill = {
+		Cooldown = 14,
+		Range = 25,
+		Radius = 4,
+		Damage = 80,
+		TrailDuration = 3,
+		BurnPerSecond = 10,
+		Protection = 0.5,
+	},
 	Ultimate = { Cooldown = 70, Range = 15, Width = 12, Duration = 8, DamagePerSecond = 40 },
 }
 
