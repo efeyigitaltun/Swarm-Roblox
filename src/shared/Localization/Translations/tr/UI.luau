@@ -280,7 +280,7 @@ return {
 	["Quest.SoulRolls"] = "{0} Soul çağır",
 	["UI.Equipment.LevelShort"] = "Sv {0}",
 	["UI.Equipment.SellShort"] = "Sat",
-	["UI.Equipment.SellCopy"] = "Kopya sat",
+	["UI.Equipment.SellCopy"] = "1 sat",
 	["UI.Equipment.Copies"] = "Kopya: {0} / {1}",
 	["UI.Equipment.NoCopies"] = "Bu seviye için kopya gerekmez",
 	["UI.Soul.Part.Passive"] = "PASİF",

@@ -280,7 +280,7 @@ return {
 	["Quest.SoulRolls"] = "Roll {0} Souls",
 	["UI.Equipment.LevelShort"] = "Lv {0}",
 	["UI.Equipment.SellShort"] = "Sell",
-	["UI.Equipment.SellCopy"] = "Sell copy",
+	["UI.Equipment.SellCopy"] = "Sell 1",
 	["UI.Equipment.Copies"] = "Copies: {0} / {1}",
 	["UI.Equipment.NoCopies"] = "No copy needed for this level",
 	["UI.Soul.Part.Passive"] = "PASSIVE",
