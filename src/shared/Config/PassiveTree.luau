@@ -22,7 +22,9 @@
 -- Bütün sayılar başlangıç değeridir (Ekin ayarlar). Stat tavanları Config/StatRules'ta.
 local Types = require(script.Parent.Parent.Types)
 
-local GROWTH = 1.2 -- 20 kademeli dalların varsayılan fiyat artışı
+-- 20 kademeli dalların varsayılan fiyat artışı: ilk kademeler ucuz, son kademeler çok pahalı (Efe: 1.2 -> 1.35;
+-- 150'den başlayan dalın 10. kademesi ~2.200, 20. kademesi ~45.000 altın).
+local GROWTH = 1.35
 
 local settings: Types.PassiveTreeConfig = {
 	Branches = {
@@ -136,7 +138,7 @@ local settings: Types.PassiveTreeConfig = {
 			Direction = "DownRight",
 			BaseCost = 1000,
 			CostGrowth = 1,
-			Costs = { 1000, 2000, 3500, 5000 },
+			Costs = { 1000, 2500, 6000, 15000 },
 			WeaponSlots = 1,
 			Ids = {
 				[1] = "node_weapon_slot_3",
@@ -198,7 +200,7 @@ local settings: Types.PassiveTreeConfig = {
 			From = "damage",
 			FromTier = 6,
 			Direction = "UpRight",
-			BaseCost = 25000,
+			BaseCost = 75000,
 			CostGrowth = 1,
 			Stats = { ProjectileCount = 1 },
 		},
@@ -221,7 +223,7 @@ local settings: Types.PassiveTreeConfig = {
 			From = "damage",
 			FromTier = 8,
 			Direction = "UpRight",
-			BaseCost = 20000,
+			BaseCost = 60000,
 			CostGrowth = 1,
 			Stats = { Bounces = 1 },
 		},
@@ -262,7 +264,7 @@ local settings: Types.PassiveTreeConfig = {
 			Direction = "UpLeft",
 			BaseCost = 1000,
 			CostGrowth = 1,
-			Costs = { 1000, 2500 },
+			Costs = { 1000, 4000 },
 			SoulSlots = 1,
 			Ids = { [1] = "node_soul_slot_1", [2] = "node_soul_slot_2" },
 		},
@@ -286,7 +288,7 @@ local settings: Types.PassiveTreeConfig = {
 			Direction = "UpLeft",
 			BaseCost = 1500,
 			CostGrowth = 1,
-			Costs = { 1500, 3000, 5000, 8000, 12000 },
+			Costs = { 1500, 4000, 10000, 25000, 60000 },
 			Perks = { CardRerolls = 1 },
 		},
 		{
@@ -297,7 +299,7 @@ local settings: Types.PassiveTreeConfig = {
 			FromTier = 4,
 			Direction = "UpRight",
 			BaseCost = 500,
-			CostGrowth = 1.3,
+			CostGrowth = 1.5,
 			Perks = { BonusChestChance = 0.05 },
 		},
 		{
@@ -309,7 +311,7 @@ local settings: Types.PassiveTreeConfig = {
 			Direction = "UpLeft",
 			BaseCost = 1000,
 			CostGrowth = 1,
-			Costs = { 1000, 2500, 5000 },
+			Costs = { 1000, 3000, 9000 },
 			Perks = { CardSkips = 1 },
 		},
 		{
@@ -320,7 +322,7 @@ local settings: Types.PassiveTreeConfig = {
 			FromTier = 6,
 			Direction = "UpRight",
 			BaseCost = 800,
-			CostGrowth = 1.8,
+			CostGrowth = 2.5,
 			Perks = { OfflineGoldPerHour = 40 },
 		},
 		{
@@ -332,7 +334,7 @@ local settings: Types.PassiveTreeConfig = {
 			Direction = "UpLeft",
 			BaseCost = 2000,
 			CostGrowth = 1,
-			Costs = { 2000, 4000, 7000 },
+			Costs = { 2000, 6000, 18000 },
 			Perks = { CardBanishes = 1 },
 		},
 		{
@@ -343,7 +345,7 @@ local settings: Types.PassiveTreeConfig = {
 			FromTier = 8,
 			Direction = "UpRight",
 			BaseCost = 600,
-			CostGrowth = 1.6,
+			CostGrowth = 2.2,
 			Perks = { FriendGoldBonus = 0.05 },
 		},
 		{
@@ -354,7 +356,7 @@ local settings: Types.PassiveTreeConfig = {
 			FromTier = 10,
 			Direction = "UpRight",
 			BaseCost = 500,
-			CostGrowth = 1.6,
+			CostGrowth = 2.2,
 			Perks = { DailyLoginGold = 200 },
 		},
 	},
