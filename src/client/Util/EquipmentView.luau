@@ -368,7 +368,7 @@ local function buildDetail(panel: Instance, view: any)
 			Next = text(row, "NextLabel", 472, 27, 22, { Align = "Right", Width = 80, Color = GREEN, Clean = true }),
 		})
 	end
-	view.Description = text(content, "DescriptionLabel", 245, 540, 22, { Width = 470, Plain = true, Lines = 6 })
+	view.Description = text(content, "DescriptionLabel", 245, 470, 22, { Width = 470, Plain = true, Lines = 6 })
 	view.Upgrade = kit.soft(content, "UpgradeButton", "Green", 0, 658, 490, 86, 29, { Icon = "ui_g_up", Price = true })
 	view.UpgradePrice = view.Upgrade:FindFirstChild("PriceFrame")
 	view.Equip = kit.soft(content, "EquipButton", "Blue", 0, 754, 238, 86, 27, { Icon = "ui_inv_i_weapon" })

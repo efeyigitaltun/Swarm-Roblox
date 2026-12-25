@@ -19,7 +19,6 @@ local Behaviors = require(ServerScriptService.Server.Core.Behaviors)
 local Content = require(ServerScriptService.Server.Core.Content)
 local PlayerAttack = require(ServerScriptService.Server.Core.PlayerAttack)
 local WeaponBase = require(ServerScriptService.Server.Core.WeaponBase)
-local WeaponPower = require(ServerScriptService.Server.Core.WeaponPower)
 local BossRunner = require(ServerScriptService.Server.Swarm.BossRunner)
 local MobSlow = require(ServerScriptService.Server.Core.MobSlow)
 local MobStatus = require(ServerScriptService.Server.Core.MobStatus)
@@ -553,7 +552,6 @@ ctx = {
 			local crit = false
 			if not raw then
 				damage *= soulRuntime:DamageDealt(owner, mob, source, ctx) * MobStatus.DamageTaken(mob, runTime)
-				damage *= WeaponPower.Multiplier(owner, source.SourceId) -- altınla kalıcı silah yükseltmesi
 				damage, crit = PlayerAttack.Roll(damage, getStats(owner), mob.TypeId, random)
 				if crit then
 					damage *= soulRuntime:CritDealt(owner, ctx)

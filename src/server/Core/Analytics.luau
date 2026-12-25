@@ -15,7 +15,7 @@
 --   Custom "ChestsEarned" (değer = run sonu kazanılan chest; alanlar sonuç, mod)
 --   Custom "ChestsOpened" (değer = açılan chest; alan otomatik satılan adet)
 --   Economy "Gold" Source / Gameplay, sku "ItemSold" (elle ya da otomatik altına çevirme)
---   Economy "Gold" Sink / Gameplay, sku "EquipmentUpgrade" ve "WeaponUpgrade"
+--   Economy "Gold" Sink / Gameplay, sku "EquipmentUpgrade"
 --   Economy "Gold" Source / Gameplay, sku "DailyLogin" ve "DailyQuest"; Custom "DailyLogin" (değer = seri),
 --   Custom "DailyQuest" (alan "Quest - <id>")
 --   Economy "RollTickets": Source Gameplay "DailyLogin"/"DailyQuest", Source IAP "<ürün Key>",

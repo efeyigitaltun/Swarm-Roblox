@@ -3,7 +3,7 @@
 -- Adımlar (Progression/Onboarding, profilde TutorialStep): silah kuş -> bedava roll (en az
 -- Config.Onboarding.FreeRollMinRarity) -> kısa Easy run -> chest aç -> bitti. Run adımı ve ilk run'ın
 -- chest garantisi MatchService'te (profildeki TutorialStep'i okur); burada lobideki adımlar.
--- İstemci sadece istek gönderir: WeaponRequest ("Equip" | "Upgrade", silah; yükseltme WeaponUpgradeService'te) ve TutorialRequest ("FreeRoll" |
+-- İstemci sadece istek gönderir: WeaponRequest ("Equip", silah) ve TutorialRequest ("FreeRoll" |
 -- "GoPortal" | "Skip"). Her istek o anki adım ve profil sunucuda kontrol edilerek işlenir.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -19,7 +19,6 @@ local EquipmentService = require(ServerScriptService.Server.Services.EquipmentSe
 local GachaService = require(ServerScriptService.Server.Services.GachaService)
 local LobbyService = require(ServerScriptService.Server.Services.LobbyService)
 local SecurityService = require(ServerScriptService.Server.Services.SecurityService)
-local WeaponUpgradeService = require(ServerScriptService.Server.Services.WeaponUpgradeService)
 
 local Steps = Onboarding.Steps
 local STEP_NAMES: { [number]: string } = {}
@@ -48,7 +47,6 @@ function OnboardingService.Publish(_self: typeof(OnboardingService), player: Pla
 		Step = data.TutorialStep,
 		Weapons = weapons,
 		Equipped = data.EquippedWeapon,
-		WeaponLevels = data.WeaponLevels,
 	})
 end
 
@@ -65,19 +63,7 @@ function OnboardingService.Advance(self: typeof(OnboardingService), player: Play
 end
 
 local function onWeaponRequest(player: Player, action: unknown, weaponId: unknown)
-	if ServerRole.Get() ~= "Lobby" or type(weaponId) ~= "string" then
-		return
-	end
-	if action == "Upgrade" then
-		local upgraded, notice, cost = WeaponUpgradeService:Upgrade(player, weaponId)
-		if upgraded then
-			OnboardingService:Publish(player)
-		elseif notice then
-			Remotes.Notice:FireClient(player, notice, cost)
-		end
-		return
-	end
-	if action ~= "Equip" then
+	if ServerRole.Get() ~= "Lobby" or action ~= "Equip" or type(weaponId) ~= "string" then
 		return
 	end
 	local data = DataService:GetData(player)

@@ -212,7 +212,6 @@ local Security = require(script.Security) :: Types.SecuritySettings
 local Gacha = require(script.Gacha) :: Types.GachaSettings
 local Chests = require(script.Chests) :: Types.ChestSettings
 local Equipment = require(script.Equipment) :: Types.EquipmentSettings
-local WeaponUpgrade = require(script.WeaponUpgrade) :: Types.WeaponUpgradeSettings
 local PassiveTreeRaw = require(script.PassiveTree) :: Types.PassiveTreeConfig
 local Shop = require(script.Shop) :: Types.ShopSettings
 local Onboarding = require(script.Onboarding) :: Types.OnboardingSettings
@@ -495,19 +494,6 @@ for _, rarity in { "Common", "Rare", "Epic", "Legendary", "Mythic" } do
 end
 if Equipment.MaxLevel < 1 or Equipment.UpgradeCost.Base < 1 or Equipment.UpgradeCost.Growth < 1 then
 	fail("Equipment", "MaxLevel, UpgradeCost.Base ve UpgradeCost.Growth en az 1 olmalı")
-end
-if
-	WeaponUpgrade.MaxLevel < 1
-	or WeaponUpgrade.DamagePerLevel < 0
-	or WeaponUpgrade.UpgradeCost.Base < 1
-	or WeaponUpgrade.UpgradeCost.Growth < 1
-then
-	fail("WeaponUpgrade", "MaxLevel, UpgradeCost.Base ve UpgradeCost.Growth en az 1, DamagePerLevel en az 0 olmalı")
-end
-for _, weapon in Weapons do
-	if not weapon.IsEvolution and type(WeaponUpgrade.UpgradeCost.Rarity[weapon.Rarity]) ~= "number" then
-		fail("WeaponUpgrade", `UpgradeCost.Rarity.{weapon.Rarity} eksik ({weapon.Id})`)
-	end
 end
 for stat, range in Equipment.StatRanges do
 	if range.Min > range.Max then
@@ -1146,7 +1132,6 @@ local Config = {
 	Souls = Souls,
 	Items = Items,
 	Equipment = Equipment,
-	WeaponUpgrade = WeaponUpgrade,
 	PassiveTree = PassiveTree,
 	Shop = Shop,
 	Mobs = Mobs,

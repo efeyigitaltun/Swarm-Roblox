@@ -37,7 +37,7 @@ local DEFINITIONS: { [string]: "RemoteEvent" | "UnreliableRemoteEvent" } = {
 	TreeState = "RemoteEvent", -- sunucu -> istemci: açılmış düğümler, etkin silah ve Soul yuvası
 	ShopRequest = "RemoteEvent", -- istemci -> sunucu: (ürün ya da Game Pass Key'i) satın alma penceresini aç
 	ShopState = "RemoteEvent", -- sunucu -> istemci: alınan ürün sayıları, diriltme taşı, sahip olunan pass'ler
-	WeaponRequest = "RemoteEvent", -- istemci -> sunucu: ("Equip" | "Upgrade", silah ID'si) lobide başlangıç silahını kuşan ya da silahı altınla yükselt
+	WeaponRequest = "RemoteEvent", -- istemci -> sunucu: ("Equip", silah ID'si) lobide başlangıç silahını kuşan
 	TutorialRequest = "RemoteEvent", -- istemci -> sunucu: "FreeRoll" | "GoPortal" | "Skip" (yeni oyuncu rehberi)
 	DailyRequest = "RemoteEvent", -- istemci -> sunucu: "ClaimLogin" | "ClaimQuest" (görev sırası)
 	DailyState = "RemoteEvent", -- sunucu -> istemci: giriş serisi, bugünün görevleri, sıfırlanma anı
@@ -53,7 +53,7 @@ local DEFINITIONS: { [string]: "RemoteEvent" | "UnreliableRemoteEvent" } = {
 	ClientErrors = "RemoteEvent", -- istemci -> sunucu: { { Message, Source } } istemci hataları (toplu, seyrek)
 	ErrorLogRequest = "RemoteEvent", -- istemci -> sunucu: hata özeti iste (sadece test edenler)
 	ErrorLogState = "RemoteEvent", -- sunucu -> istemci: { Global = { ErrorLogEntry }, Local = { ErrorLogEntry } }
-	TutorialState = "RemoteEvent", -- sunucu -> istemci: rehber adımı, sahip olunan ve kuşanılan silah, silah seviyeleri
+	TutorialState = "RemoteEvent", -- sunucu -> istemci: rehber adımı, sahip olunan ve kuşanılan silah
 	-- istemci -> sunucu, sadece antrenman alanında: ("Weapon", silah ID'si, seviye) | ("Soul", Soul ID'si, Tier;
 	-- ID yoksa Soul'suz) | ("DummyHits", açık mı) | ("Reset") | ("Exit")
 	TrainingRequest = "RemoteEvent",

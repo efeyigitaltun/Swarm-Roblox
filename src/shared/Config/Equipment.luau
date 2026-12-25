@@ -26,7 +26,7 @@ local settings: Types.EquipmentSettings = {
 		Area = { Min = 0.02, Max = 0.04 },
 	},
 	LevelPower = 0.06, -- her seviye taban değere +%6 (Ekin: 0.1)
-	MaxLevel = 15, -- 10 -> 15: altın uzun süre harcanacak yer bulsun (Efe). Common ~9.400, Mythic ~141.000 altın
+	MaxLevel = 10,
 	-- Seviye N -> N+1 maliyeti: Base x Rarity[nadirlik] x Growth^(N-1), altın
 	UpgradeCost = {
 		Base = 50,

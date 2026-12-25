@@ -141,7 +141,7 @@ return {
 	["UI.Equipment.DetailLevel"] = "{1} · {2} · Level {0}",
 	["UI.Equipment.Unequip"] = "Unequip",
 	["UI.Equipment.Equipped"] = "Equipped",
-	["UI.Equipment.RunOnly"] = "Found in runs",
+	["UI.Equipment.WeaponDetail"] = "{0} · {1}",
 	["UI.Equipment.NothingSelected"] = "Nothing selected",
 	["UI.Equipment.NoBonus"] = "No equipment bonus yet",
 	["UI.Party.Count"] = "{0}/{1}",

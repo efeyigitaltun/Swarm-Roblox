@@ -17,7 +17,7 @@ local settings: Types.SecuritySettings = {
 		ShopRequest = { Rate = 2, Burst = 4 }, -- satın alma penceresi
 		TestGrant = { Rate = 2, Burst = 4 }, -- test paneli (sadece test edenler)
 		TreeRequest = { Rate = 4, Burst = 8 }, -- pasif ağaçta düğüm açma
-		WeaponRequest = { Rate = 3, Burst = 6 }, -- lobide silah kuşanma ve yükseltme
+		WeaponRequest = { Rate = 3, Burst = 6 }, -- lobide silah kuşanma
 		DailyRequest = { Rate = 2, Burst = 5 }, -- günlük ödül ve görev ödülü alma
 		AchievementRequest = { Rate = 3, Burst = 8 }, -- başarım ödülü alma
 		MapSelect = { Rate = 3, Burst = 6 }, -- lobide harita seçimi

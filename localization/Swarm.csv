@@ -424,11 +424,11 @@ UI.Equipment.NoBonus,No equipment bonus yet,,,Henüz ekipman bonusu yok
 UI.Equipment.NothingSelected,Nothing selected,,,Hiçbir şey seçilmedi
 UI.Equipment.Open,Inventory,,,Envanter
 UI.Equipment.OpenAll,Open all ({1}),,,Hepsini aç ({1})
-UI.Equipment.RunOnly,Found in runs,,,Run'da kartla gelir
 UI.Equipment.SellShort,Sell,,,Sat
 UI.Equipment.SlotEmpty,{1}: empty,,,{1}: boş
 UI.Equipment.SlotItem,{1}: {2},,,{1}: {2}
 UI.Equipment.Unequip,Unequip,,,Çıkar
+UI.Equipment.WeaponDetail,{1} · {2},,,{1} · {2}
 UI.Errors.Empty,No errors recorded,,,Kayıtlı hata yok
 UI.Errors.Global,All servers,,,Tüm sunucular
 UI.Errors.Loading,Loading...,,,Yükleniyor...
