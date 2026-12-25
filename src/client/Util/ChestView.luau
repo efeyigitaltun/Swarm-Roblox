@@ -1,10 +1,12 @@
 --!strict
 -- Sandık Açma ekranının parçalarını kurar: beş sandık (ortadaki seçili), içinden çıkabilecekler, otomatik satış, açılış
 -- sahnesi ve sonuç. Mantık ve animasyon ChestController'da; yardımcılar Util/DesignKit.
--- Sandık görselleri (ui_chest3d_<nadirlik>_closed / _open) iki karelik şerittir: kapalı, aralık / yarı açık, açık.
+-- Sandık kareleri Util/ChestArt'ta; Sıradan, Nadir, Destansı ve Efsanevi'nin arka planı ve açılışı Util/ChestScene'de.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local ChestArt = require(script.Parent.ChestArt)
+local ChestScene = require(script.Parent.ChestScene)
 local DesignKit = require(script.Parent.DesignKit)
 local UiBuild = require(script.Parent.UiBuild)
 
@@ -22,7 +24,7 @@ ChestView.PARTICLES = 30
 ChestView.EXTRAS = 4 -- sandığın yanında çıkan fazladan eşya en fazla kaç tane gösterilir
 ChestView.DROPS = 9
 ChestView.LAYOUT = Vector2.new(1920, 1080)
-local OPEN_SCALE = 9.4 / 7.9 -- açık karelerde sandık daha küçük çizili
+local POSE_FRAMES = { 1, 2, 4, ChestArt.FULLY_OPEN }
 
 export type Seat = {
 	Frame: Frame, -- alt ortası sandığın durduğu yer
@@ -46,6 +48,7 @@ export type View = {
 	Screen: DesignKit.Screen,
 	Gold: TextLabel,
 	Rays: ImageLabel,
+	Scene: ChestScene.Scene,
 	Seats: { Seat },
 	Idle: Frame, -- seçme düzeni; açılışta gizlenir
 	Previous: TextButton,
@@ -106,15 +109,14 @@ local function list(parent: Instance, gap: number)
 	}, parent)
 end
 
--- Sandığın karesi: 1 kapalı, 2 aralık, 3 yarı açık, 4 açık. width: kapalı karedeki genişlik.
+-- Sandığın duruşu: 1 kapalı, 2 aralık, 3 yarı açık, 4 açık. width, height: SEAT_W x SEAT_H'nin ezilmiş hali.
 function ChestView.setFrame(chest: ImageLabel, rarity: string, pose: number, width: number, height: number)
-	local opened = pose > 2
-	DesignKit.setImage(chest, `ui_chest3d_{string.lower(rarity)}_{if opened then "open" else "closed"}`)
+	if ChestArt.isNew(rarity) then
+		ChestArt.setFrame(chest, rarity, POSE_FRAMES[pose], width / ChestView.SEAT_W, height / ChestView.SEAT_H)
+	else
+		ChestArt.setOldFrame(chest, rarity, pose, width, height)
+	end
 	chest.BackgroundTransparency = 1
-	chest.ImageRectSize = Vector2.new(1024, 512)
-	chest.ImageRectOffset = Vector2.new(0, if pose % 2 == 0 then 512 else 0)
-	local scale = if opened then OPEN_SCALE else 1
-	chest.Size = UDim2.fromOffset(width * scale, height * scale)
 end
 
 -- Eşya kartı: nadirlik renginde kutu, simge ve altında yazı.
@@ -167,10 +169,9 @@ local function buildSeat(parent: Instance, index: number, rarity: string): Seat
 	local seat = frame(parent, `Seat_{index}`, 0, 0, 640, h)
 	seat.AnchorPoint = Vector2.new(0.5, 1)
 	local stand = image(seat, "ui_chest3d_stand", 320 - 575 / 2, h - 120, 575, 165)
-	stand.BackgroundTransparency = 1
-	stand.ImageColor3 = DesignKit.TILE_COLORS[rarity].Top
+	ChestArt.styleStand(stand, rarity)
+	ChestArt.setStand(stand, rarity, h, 0)
 	local chest = image(seat, "ui_fx_none", 320, h, w, h)
-	chest.AnchorPoint = Vector2.new(0.5, 1)
 	chest.ZIndex = 2
 	ChestView.setFrame(chest, rarity, 1, w, h)
 	local hit = make("TextButton", {
@@ -372,11 +373,16 @@ function ChestView.build(screen: ScreenGui, rarities: { string }, autoOptions: {
 	rays.AnchorPoint = Vector2.new(0.5, 0.5)
 	rays.ZIndex = 1
 	view.Rays = rays
+	local scene = ChestScene.build(panel)
+	view.Scene = scene
 	local stage = frame(panel, "StageFrame", 0, 0, 1920, 1080)
 	stage.ZIndex = 2
 	view.Seats = {}
 	for index, rarity in rarities do
 		view.Seats[index] = buildSeat(stage, index, rarity)
+		if rarity == "Rare" then
+			ChestScene.attach(scene, view.Seats[index].Chest)
+		end
 	end
 	buildIdle(panel, view, autoOptions)
 	view.Idle.ZIndex = 3
@@ -385,7 +391,12 @@ function ChestView.build(screen: ScreenGui, rarities: { string }, autoOptions: {
 	flash.BackgroundColor3 = WHITE
 	flash.ZIndex = 8
 	view.Flash = flash
-	kit.follow(screen)
+	kit.follow(screen, function()
+		local scale = panel.AbsoluteSize.X / 1920
+		if scale > 0 then
+			ChestScene.resize(scene, screen.AbsoluteSize.X / scale, screen.AbsoluteSize.Y / scale)
+		end
+	end)
 	return view :: View
 end
 

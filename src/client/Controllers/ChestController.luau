@@ -2,8 +2,10 @@
 -- Sandık Açma ekranı (lobide; Sandık Açma bölgesine girince ya da rehberden açılır). Ortadaki sandık seçilidir;
 -- "Aç" bir tane, "Hepsini aç" bütün sandıkları açar. Ne çıktığına sunucu karar verir: EquipmentState'in Opened
 -- parçası gelince açılış animasyonu oynar (sandık düşer, zıplar, kapağı açılır, eşya fırlar). Dokununca geçilir.
+-- Sıradan, Nadir, Destansı ve Efsanevi'nin kendi açılış sahnesi vardır (Util/ChestScene); diğerleri buradaki ortak açılışla açılır.
 -- Parçalar: Util/ChestView (ChestGui > ChestFrame > ScreenFrame). Oyuncunun "ChestWindowOpen" niteliği ekranın açık
 -- olduğunu bildirir (rehber).
+local ContentProvider = game:GetService("ContentProvider")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -14,6 +16,8 @@ local Equipment = require(ReplicatedStorage.Shared.Progression.Equipment)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local StatText = require(ReplicatedStorage.Shared.Stats.StatText)
 local Text = require(ReplicatedStorage.Shared.Localization.Text)
+local ChestArt = require(script.Parent.Parent.Util.ChestArt)
+local ChestScene = require(script.Parent.Parent.Util.ChestScene)
 local ChestView = require(script.Parent.Parent.Util.ChestView)
 local DesignKit = require(script.Parent.Parent.Util.DesignKit)
 local FullScreen = require(script.Parent.Parent.Util.FullScreen)
@@ -66,6 +70,9 @@ local spin = 0
 local result: Opened? = nil
 local jumps, openAt, endAt = 2, 2, 3.5
 local popped = false
+local openingSound: string? = nil -- çalan açılış sesi (sahnesi olan sandıklar)
+local preloaded, legendaryPreloaded = false, false
+local COINS = 20 -- sahnesi olan sandıktan saçılan altın (gem saçılmaz)
 local particles: { { X: number, Y: number, Spin: number, Delay: number } } = {}
 local connection: RBXScriptConnection? = nil
 
@@ -260,7 +267,15 @@ local function renderMulti(opened: Opened)
 end
 
 -- Açılış --------------------------------------------------------------------------------------
+local function stopSound()
+	if openingSound then
+		Sfx.Stop(openingSound)
+		openingSound = nil
+	end
+end
+
 local function backToIdle()
+	stopSound()
 	mode, clock, result = "Idle", 0, nil
 	view.Opening.Visible = false
 	view.Multi.Visible = false
@@ -285,6 +300,18 @@ local function startOpening(opened: Opened)
 	jumps = if index <= 2 then 2 elseif index <= 4 then 3 else 4
 	openAt = 1.05 + jumps * 0.55
 	endAt = openAt + 1.5
+	stopSound()
+	local rarity = rarityOf(index)
+	if ChestScene.has(rarity) then
+		openAt = ChestScene.openAt(rarity)
+		endAt = openAt + ChestScene.RESULT_TIME
+		local sound = Config.Sounds.ChestOpenings[rarity]
+		local config = if sound then Config.Sounds.Sounds[sound] else nil
+		if config and config.Id ~= "" then
+			openingSound = sound
+			Sfx.Play(sound)
+		end
+	end
 	mode, clock, popped = "Open", 0, false
 	for i = 1, ChestView.PARTICLES do
 		local angle = math.random() * math.pi
@@ -313,7 +340,13 @@ end
 local function drawSeats(delta: number)
 	local settle = 1 - math.exp(-delta * SETTLE)
 	local busy = mode ~= "Idle"
+	local rarity = rarityOf(current)
 	local leave = if busy then easeOut(part(clock, 0, 0.35)) else 0
+	if busy and not ChestScene.covered(rarity, clock) then
+		leave, busy = 0, false -- yelpaze ekranı kapatana kadar seçme düzeni yerinde kalır
+	elseif busy and ChestScene.fullScreen(rarity) then
+		leave = 1
+	end
 	for index, seat in view.Seats do
 		local offset = (index - current + 7) % 5 - 2
 		local target = SEATS[offset]
@@ -335,14 +368,76 @@ local function drawSeats(delta: number)
 		if not on then
 			seat.Chest.Position = UDim2.fromOffset(320, ChestView.SEAT_H)
 			seat.Chest.Rotation = 0
+			seat.Chest.Visible, seat.Stand.Visible = true, true
 			ChestView.setFrame(seat.Chest, rarityOf(index), 1, ChestView.SEAT_W, ChestView.SEAT_H)
-			seat.Stand.ImageTransparency = 0
+			ChestArt.setStand(seat.Stand, rarityOf(index), ChestView.SEAT_H, 0)
 		end
 	end
 end
 
+-- Kendi sahnesi olan sandığın açılışı (Util/ChestScene).
+local function drawScene(rarity: string)
+	local seat, place = view.Seats[current], places[current]
+	local pose = ChestScene.draw(view.Scene, rarity, clock, spin)
+	if ChestScene.covered(rarity, clock) then
+		local settle = if ChestScene.fullScreen(rarity) then 1 else easeOut(part(clock, 0, 0.5))
+		place[1] += (pose.Center - place[1]) * settle
+		place[2] += (pose.Ground - place[2]) * settle
+		place[3] += (pose.Scale - place[3]) * settle
+		seat.Frame.Position = UDim2.fromOffset(place[1], place[2])
+		seat.Scale.Scale = place[3]
+	end
+	local down = pose.Down / place[3]
+	ChestArt.setFrame(seat.Chest, rarity, pose.Frame, pose.Sx, pose.Sy)
+	seat.Chest.Position = UDim2.fromOffset(320 + pose.X, ChestView.SEAT_H - pose.Y + down)
+	seat.Chest.Rotation = pose.Tilt
+	seat.Chest.Visible = pose.Shown
+	seat.Chest.ImageColor3 = pose.Tint
+	seat.Stand.Visible = pose.Stand
+	ChestArt.setStand(seat.Stand, rarity, ChestView.SEAT_H, down)
+	seat.Frame.Visible = pose.Down < 900
+	view.Idle.Visible = not ChestScene.covered(rarity, clock)
+end
+
+-- Destansı ve Efsanevi sahne ekranı kaplar: başlık, para ve kapatma düğmesi o sırada gizlenir.
+local function setHeader(shown: boolean)
+	view.Screen.Header.Visible = shown
+	view.Screen.Money.Visible = shown
+	view.Screen.Close.Visible = shown
+end
+
+-- Efsanevi açılışın görselleri o sandık ilk seçilince indirilir.
+local function preloadLegendary()
+	if legendaryPreloaded then
+		return
+	end
+	legendaryPreloaded = true
+	task.spawn(function()
+		ContentProvider:PreloadAsync(ChestScene.preloadLegendary(view.Scene))
+	end)
+end
+
 local function drawChest()
 	local seat = view.Seats[current]
+	local rarity = rarityOf(current)
+	local own = ChestScene.has(rarity)
+	view.Rays.Visible = not own
+	setHeader(mode == "Idle" or not ChestScene.fullScreen(rarity) or not ChestScene.covered(rarity, clock))
+	if own and mode ~= "Idle" then
+		view.Dark.BackgroundTransparency = 1
+		view.Flash.BackgroundTransparency = 1
+		drawScene(rarity)
+		return
+	elseif own then
+		if rarity == "Legendary" then
+			preloadLegendary()
+		end
+		ChestScene.idle(view.Scene, rarity, spin)
+	else
+		ChestScene.hide(view.Scene)
+	end
+	seat.Chest.Visible, seat.Stand.Visible = true, true
+	seat.Chest.ImageColor3 = Color3.new(1, 1, 1)
 	local time = clock
 	local y, sx, sy, tilt, glow, flash, pose = 0, 1, 1, 0, 0, 0, 1
 	if mode == "Idle" then
@@ -384,10 +479,13 @@ local function drawChest()
 	-- Eşya çıktıktan sonra sandık aşağı çekilir.
 	local gone = if mode == "Idle" then 0 else part(time, openAt + 0.45, openAt + 1.05)
 	local down = gone ^ 3 * 900
-	ChestView.setFrame(seat.Chest, rarityOf(current), pose, ChestView.SEAT_W * sx, ChestView.SEAT_H * sy)
+	ChestView.setFrame(seat.Chest, rarity, pose, ChestView.SEAT_W * sx, ChestView.SEAT_H * sy)
+	if pose >= 3 and ChestArt.isNew(rarity) then
+		ChestArt.setFrame(seat.Chest, rarity, ChestArt.lidFrame(rarity, time - openAt), sx, sy)
+	end
 	seat.Chest.Position = UDim2.fromOffset(320, ChestView.SEAT_H - y * UNIT + down)
 	seat.Chest.Rotation = tilt
-	seat.Stand.Position = UDim2.fromOffset(320 - 575 / 2, ChestView.SEAT_H - 120 + down)
+	ChestArt.setStand(seat.Stand, rarity, ChestView.SEAT_H, down)
 	seat.Frame.Visible = gone < 1
 
 	local lift = if mode == "Idle" then 0 else easeOut(part(time, openAt + 0.35, openAt + 1))
@@ -403,14 +501,20 @@ local function drawResult()
 		return
 	end
 	local time = clock
+	local rarity = rarityOf(current)
+	local own = ChestScene.has(rarity)
 	local wave = part(time, openAt, openAt + 0.7)
 	local size = 60 + easeOut(wave) * 1300
 	view.Ring.Size = UDim2.fromOffset(size, size)
-	view.RingStroke.Transparency = if wave > 0 and wave < 1 then 0.35 + wave * 0.65 else 1
+	view.RingStroke.Transparency = if wave > 0
+			and wave < 1
+			and (not own or rarity == "Common")
+		then 0.35 + wave * 0.65
+		else 1
 	for index, coin in view.Particles do
 		local move = particles[index]
 		local age = time - openAt - move.Delay
-		coin.Visible = age > 0 and age < 2
+		coin.Visible = age > 0 and age < 2 and (not own or (index <= COINS and index % 3 ~= 0))
 		if coin.Visible then
 			coin.Position = UDim2.fromOffset(960 + move.X * age * UNIT, 560 - (move.Y * age - 6.8 * age * age) * UNIT)
 			coin.Rotation = move.Spin * age * 40
@@ -418,19 +522,20 @@ local function drawResult()
 	end
 	local multi = result ~= nil and result.Opened > 1
 	local done = mode == "Result"
-	local out = part(time, openAt + 0.12, openAt + 0.95)
+	local out = part(time, openAt + (if own then 0.3 else 0.12), openAt + 0.95)
 	view.Item.Visible = out > 0 and not (multi and done)
 	if out > 0 then
 		local grow = 0.12 + 0.88 * easeBack(out)
 		view.Item.Size = UDim2.fromOffset(380 * grow, 380 * grow)
-		view.Item.Rotation = (1 - easeOut(out)) * -540
+		view.Item.Rotation = if own then 0 else (1 - easeOut(out)) * -540
 		view.Item.Position =
 			UDim2.fromOffset(960, 350 + (1 - easeBack(out)) * 250 + (if out >= 1 then math.sin(spin * 2) * 7 else 0))
 	end
 	local single = not (multi and done)
-	reveal(view.Rarity, if single then 0.8 else math.huge)
-	reveal(view.ItemName, if single then 0.92 else math.huge)
-	reveal(view.StatsFrame, if single then 1.08 else math.huge)
+	local late = if own then 0.22 else 0
+	reveal(view.Rarity, if single then 0.8 + late else math.huge)
+	reveal(view.ItemName, if single then 0.92 + late else math.huge)
+	reveal(view.StatsFrame, if single then 1.08 + late else math.huge)
 	view.Actions.Visible = done and not multi
 	local extras = done and not multi and result ~= nil and #result.Items > 1
 	view.ExtraTitle.Visible = extras
@@ -456,7 +561,10 @@ local function step(delta: number)
 		clock += delta
 		if not popped and clock >= openAt then
 			popped = true
-			Sfx.Play(Config.Sounds.ChestSounds[rarityOf(current)] or "ChestOpen")
+			-- Açılış sesi zaten çalıyorsa kapak sesi onun içindedir.
+			if openingSound == nil then
+				Sfx.Play(Config.Sounds.ChestSounds[rarityOf(current)] or "ChestOpen")
+			end
 		end
 		if mode == "Open" and clock >= endAt then
 			mode = "Result"
@@ -503,9 +611,21 @@ local function onState(payload: any)
 	end
 end
 
+-- Sahnenin görselleri ekran ilk açılınca indirilir, açılış sırasında parça parça gelmesin.
+local function preload()
+	if preloaded then
+		return
+	end
+	preloaded = true
+	task.spawn(function()
+		ContentProvider:PreloadAsync(ChestScene.preload(view.Scene))
+	end)
+end
+
 local function onVisible()
 	localPlayer:SetAttribute("ChestWindowOpen", root.Visible)
 	if root.Visible then
+		preload()
 		backToIdle()
 		if connection == nil then
 			connection = RunService.RenderStepped:Connect(step)
@@ -513,6 +633,7 @@ local function onVisible()
 	elseif connection then
 		connection:Disconnect()
 		connection = nil
+		stopSound()
 	end
 end
 
@@ -580,6 +701,9 @@ local function bind()
 		end)
 	end
 	view.Skip.Activated:Connect(function()
+		if clock < openAt then
+			stopSound()
+		end
 		clock = if clock < openAt then openAt - 0.01 else math.max(clock, endAt)
 	end)
 	view.Back.Activated:Connect(backToIdle)
