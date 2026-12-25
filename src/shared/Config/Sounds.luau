@@ -64,6 +64,11 @@ local settings: Types.SoundSettings = {
 		ChestOpen = { Id = "rbxassetid://88971948707098", Volume = 0.7 }, -- chestopen
 		ChestOpenRare = { Id = "rbxassetid://103496536325211", Volume = 0.3 }, -- chestopenrare
 		ChestOpenMythic = { Id = "rbxassetid://98589232452364", Volume = 0.7 }, -- mythicchest open
+		-- Sandık açılış sahnelerinin sesi (Kişi 3; art/ses): açılışla aynı anda başlar, geçilince kesilir.
+		ChestSceneCommon = { Id = "rbxassetid://105665311843784", Volume = 0.8 }, -- sandik_acilis_siradan
+		ChestSceneRare = { Id = "rbxassetid://79399878078656", Volume = 0.6 }, -- sandik_acilis_nadir
+		ChestSceneEpic = { Id = "rbxassetid://116641444577225", Volume = 0.5 }, -- sandik_acilis_destansi
+		ChestSceneLegendary = { Id = "rbxassetid://125900962436255", Volume = 0.6 }, -- sandik_acilis_efsanevi
 		SoulRoll = { Id = "rbxassetid://116427590346373", Volume = 1 }, -- Soul Çekme (Dönüş)
 		SoulRare = { Id = "rbxassetid://138462801460432", Volume = 0.35 }, -- soulrare
 		SoulMythic = { Id = "rbxassetid://112465655734814", Volume = 0.8 }, -- soulmythic
@@ -311,6 +316,13 @@ local settings: Types.SoundSettings = {
 		Epic = "ChestOpenRare",
 		Legendary = "ChestOpenRare",
 		Mythic = "ChestOpenMythic",
+	},
+	-- Kendi açılış sahnesi olan sandıklar: açılışın başından sonuna çalan ses (Id boşsa ChestSounds çalar).
+	ChestOpenings = {
+		Common = "ChestSceneCommon",
+		Rare = "ChestSceneRare",
+		Epic = "ChestSceneEpic",
+		Legendary = "ChestSceneLegendary",
 	},
 	-- Çekilen Soul'ların en yükseğinin nadirliği -> dönüşten SoulRevealDelay sn sonra çalan ses
 	-- (listede olmayan: sadece dönüş sesi).

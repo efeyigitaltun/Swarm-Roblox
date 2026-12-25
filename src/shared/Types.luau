@@ -314,6 +314,8 @@ export type SoulAbility = {
 	FreezeTime: number?, -- sn; düşmanlar bu kadar donar (boss donmaz)
 	Push: number?, -- stud; düşmanları iter
 	CastTime: number?, -- sn; etkiden önceki hazırlık
+	LeapHeight: number?, -- stud; sıçramanın tepe yüksekliği
+	AirSpeed: number?, -- stud/sn; havadayken hareket tuşlarıyla kayma hızı
 	SelfSlow: number?, -- hazırlık sırasında oyuncunun hız kaybı (0.5 = %50)
 	Angle: number?, -- derece; öndeki yayın açıklığı
 	Interval: number?, -- sn; tekrarlanan etkinin aralığı
@@ -333,7 +335,7 @@ export type SoulAbility = {
 	BossDamage: number?, -- çağrılan bossun vuruşu
 	BossInterval: number?, -- sn
 	BossRadius: number?, -- stud; çağrılan bossun vuruş alanı
-	Protection: number?, -- sn; atılma bittikten sonra hasar almama süresi (atılırken de almaz)
+	Protection: number?, -- sn; atılma ya da sıçrama bittikten sonra hasar almama süresi (atılırken de almaz)
 	BlastRadius: number?, -- stud; yeteneğin bittiği yerdeki patlama
 	BlastDamage: number?,
 	ProjectileSpeed: number?, -- stud/sn
@@ -507,7 +509,8 @@ export type BossCinematicSettings = {
 export type SoundSettings = {
 	MasterVolume: number,
 	Sounds: { [string]: SoundConfig },
-	ChestSounds: { [string]: string }, -- sandık nadirliği -> ses
+	ChestSounds: { [string]: string }, -- sandık nadirliği -> kapak açılınca çalan ses
+	ChestOpenings: { [string]: string }, -- sandık nadirliği -> açılışın başından sonuna çalan ses (varsa ChestSounds çalmaz)
 	SoulSounds: { [string]: string }, -- Soul nadirliği -> ses
 	SoulRevealDelay: number, -- sn
 	EquipSounds: { [string]: string }, -- ekipman yuvası -> ses
@@ -1234,8 +1237,16 @@ export type Context = {
 	-- Süreli stat bonusu. Aynı id üst üste binmez, süresi yenilenir. Bonus tablosu sabit olmalı (her çağrıda yaratmayın).
 	BuffPlayer: (player: Player, id: string, bonuses: StatBonuses, duration: number) -> (),
 	-- Oyuncuyu duration sn'de direction yönünde distance kadar taşır (duvardan geçmez). height: sıçramanın tepesi.
+	-- steer: oyuncunun havadayken kendi hareket tuşlarıyla kayma hızı (stud/sn).
 	-- Bitiş noktasını döner.
-	DashPlayer: (player: Player, direction: Vector3, distance: number, duration: number, height: number?) -> Vector3,
+	DashPlayer: (
+		player: Player,
+		direction: Vector3,
+		distance: number,
+		duration: number,
+		height: number?,
+		steer: number?
+	) -> Vector3,
 	-- Alandaki düşman mermilerini yok eder.
 	CutEnemyProjectiles: (position: Vector3, radius: number) -> (),
 	-- Oyuncu duration sn hasar almaz.
