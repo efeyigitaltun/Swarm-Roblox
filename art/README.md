@@ -52,7 +52,7 @@ Lobi pencereleri, pasif ağaç, sandıklar ve run ekranının parçaları (39 PN
 
 Çerçevesiz ekranların parçaları (Kişi 3, 2026-12-24; dosya adı = `Config/UiImages` anahtarı). Hidora Games grubuna yüklenir, ID `UiImages`'a yazılır.
 
-- `ekran/`: lobi ekranları. sandıklar (`ui_chest_<nadirlik>_a/_b`: 2x2 kare, sırası `client/Util/ChestArt`), sandık açılış sahneleri (`ui_chest_common_window`, `ui_chest_rare_katana`, `ui_chest_epic_*`, `ui_chest_fx`, `ui_chest_stands`; kod `client/Util/ChestScene`), Mitik sandığın eski görseli (`ui_chest3d_mythic_*`; diğer `ui_chest3d_*` dosyaları artık kullanılmıyor), pasif ağaç altıgenleri (`ui_node_*`), harita görselleri (`ui_room_*`), simgeler (`ui_g_*` beyazdır, rengini kod verir).
+- `ekran/`: lobi ekranları. sandıklar (`ui_chest_<nadirlik>_a/_b`: 2x2 kare, sırası `client/Util/ChestArt`), sandık açılış sahneleri (`ui_chest_common_window`, `ui_chest_rare_katana`, `ui_chest_epic_*`, `ui_chest_legendary_*`, `ui_chest_fx`, `ui_chest_stands`; kod `client/Util/ChestScene` ve `ChestLegendary`), Mitik sandığın eski görseli (`ui_chest3d_mythic_*`; diğer `ui_chest3d_*` dosyaları artık kullanılmıyor), pasif ağaç altıgenleri (`ui_node_*`), harita görselleri (`ui_room_*`), simgeler (`ui_g_*` beyazdır, rengini kod verir).
 - `run/`: savaş ekranı, boss yüzleri, zorluk yüzleri, ışınlar.
 - `kart/`: seviye kartının alevli arkası ve rengini kodun verdiği ön yüzü.
 

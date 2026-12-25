@@ -68,6 +68,7 @@ local settings: Types.SoundSettings = {
 		ChestSceneCommon = { Id = "", Volume = 0.8 }, -- sandik_acilis_siradan
 		ChestSceneRare = { Id = "", Volume = 0.6 }, -- sandik_acilis_nadir
 		ChestSceneEpic = { Id = "", Volume = 0.5 }, -- sandik_acilis_destansi
+		ChestSceneLegendary = { Id = "", Volume = 0.6 }, -- sandik_acilis_efsanevi
 		SoulRoll = { Id = "rbxassetid://116427590346373", Volume = 1 }, -- Soul Çekme (Dönüş)
 		SoulRare = { Id = "rbxassetid://138462801460432", Volume = 0.35 }, -- soulrare
 		SoulMythic = { Id = "rbxassetid://112465655734814", Volume = 0.8 }, -- soulmythic
@@ -283,6 +284,7 @@ local settings: Types.SoundSettings = {
 		Common = "ChestSceneCommon",
 		Rare = "ChestSceneRare",
 		Epic = "ChestSceneEpic",
+		Legendary = "ChestSceneLegendary",
 	},
 	-- Çekilen Soul'ların en yükseğinin nadirliği -> dönüşten SoulRevealDelay sn sonra çalan ses
 	-- (listede olmayan: sadece dönüş sesi).

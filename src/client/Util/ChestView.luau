@@ -1,7 +1,7 @@
 --!strict
 -- Sandık Açma ekranının parçalarını kurar: beş sandık (ortadaki seçili), içinden çıkabilecekler, otomatik satış, açılış
 -- sahnesi ve sonuç. Mantık ve animasyon ChestController'da; yardımcılar Util/DesignKit.
--- Sandık kareleri Util/ChestArt'ta; Sıradan, Nadir ve Destansı'nın arka planı ve açılışı Util/ChestScene'de.
+-- Sandık kareleri Util/ChestArt'ta; Sıradan, Nadir, Destansı ve Efsanevi'nin arka planı ve açılışı Util/ChestScene'de.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)

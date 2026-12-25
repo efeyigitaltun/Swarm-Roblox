@@ -2,7 +2,7 @@
 -- Sandık Açma ekranı (lobide; Sandık Açma bölgesine girince ya da rehberden açılır). Ortadaki sandık seçilidir;
 -- "Aç" bir tane, "Hepsini aç" bütün sandıkları açar. Ne çıktığına sunucu karar verir: EquipmentState'in Opened
 -- parçası gelince açılış animasyonu oynar (sandık düşer, zıplar, kapağı açılır, eşya fırlar). Dokununca geçilir.
--- Sıradan, Nadir ve Destansı'nın kendi açılış sahnesi vardır (Util/ChestScene); diğerleri buradaki ortak açılışla açılır.
+-- Sıradan, Nadir, Destansı ve Efsanevi'nin kendi açılış sahnesi vardır (Util/ChestScene); diğerleri buradaki ortak açılışla açılır.
 -- Parçalar: Util/ChestView (ChestGui > ChestFrame > ScreenFrame). Oyuncunun "ChestWindowOpen" niteliği ekranın açık
 -- olduğunu bildirir (rehber).
 local ContentProvider = game:GetService("ContentProvider")
@@ -71,7 +71,7 @@ local result: Opened? = nil
 local jumps, openAt, endAt = 2, 2, 3.5
 local popped = false
 local openingSound: string? = nil -- çalan açılış sesi (sahnesi olan sandıklar)
-local preloaded = false
+local preloaded, legendaryPreloaded = false, false
 local COINS = 20 -- sahnesi olan sandıktan saçılan altın (gem saçılmaz)
 local particles: { { X: number, Y: number, Spin: number, Delay: number } } = {}
 local connection: RBXScriptConnection? = nil
@@ -344,7 +344,7 @@ local function drawSeats(delta: number)
 	local leave = if busy then easeOut(part(clock, 0, 0.35)) else 0
 	if busy and not ChestScene.covered(rarity, clock) then
 		leave, busy = 0, false -- yelpaze ekranı kapatana kadar seçme düzeni yerinde kalır
-	elseif busy and rarity == "Epic" then
+	elseif busy and ChestScene.fullScreen(rarity) then
 		leave = 1
 	end
 	for index, seat in view.Seats do
@@ -380,8 +380,8 @@ local function drawScene(rarity: string)
 	local seat, place = view.Seats[current], places[current]
 	local pose = ChestScene.draw(view.Scene, rarity, clock, spin)
 	if ChestScene.covered(rarity, clock) then
-		local settle = if rarity == "Epic" then 1 else easeOut(part(clock, 0, 0.5))
-		place[1] += (960 - place[1]) * settle
+		local settle = if ChestScene.fullScreen(rarity) then 1 else easeOut(part(clock, 0, 0.5))
+		place[1] += (pose.Center - place[1]) * settle
 		place[2] += (pose.Ground - place[2]) * settle
 		place[3] += (pose.Scale - place[3]) * settle
 		seat.Frame.Position = UDim2.fromOffset(place[1], place[2])
@@ -392,17 +392,29 @@ local function drawScene(rarity: string)
 	seat.Chest.Position = UDim2.fromOffset(320 + pose.X, ChestView.SEAT_H - pose.Y + down)
 	seat.Chest.Rotation = pose.Tilt
 	seat.Chest.Visible = pose.Shown
+	seat.Chest.ImageColor3 = pose.Tint
 	seat.Stand.Visible = pose.Stand
 	ChestArt.setStand(seat.Stand, rarity, ChestView.SEAT_H, down)
 	seat.Frame.Visible = pose.Down < 900
 	view.Idle.Visible = not ChestScene.covered(rarity, clock)
 end
 
--- Destansı bahçe ekranı kaplar: başlık, para ve kapatma düğmesi o sırada gizlenir.
+-- Destansı ve Efsanevi sahne ekranı kaplar: başlık, para ve kapatma düğmesi o sırada gizlenir.
 local function setHeader(shown: boolean)
 	view.Screen.Header.Visible = shown
 	view.Screen.Money.Visible = shown
 	view.Screen.Close.Visible = shown
+end
+
+-- Efsanevi açılışın görselleri o sandık ilk seçilince indirilir.
+local function preloadLegendary()
+	if legendaryPreloaded then
+		return
+	end
+	legendaryPreloaded = true
+	task.spawn(function()
+		ContentProvider:PreloadAsync(ChestScene.preloadLegendary(view.Scene))
+	end)
 end
 
 local function drawChest()
@@ -410,18 +422,22 @@ local function drawChest()
 	local rarity = rarityOf(current)
 	local own = ChestScene.has(rarity)
 	view.Rays.Visible = not own
-	setHeader(mode == "Idle" or rarity ~= "Epic" or not ChestScene.covered(rarity, clock))
+	setHeader(mode == "Idle" or not ChestScene.fullScreen(rarity) or not ChestScene.covered(rarity, clock))
 	if own and mode ~= "Idle" then
 		view.Dark.BackgroundTransparency = 1
 		view.Flash.BackgroundTransparency = 1
 		drawScene(rarity)
 		return
 	elseif own then
+		if rarity == "Legendary" then
+			preloadLegendary()
+		end
 		ChestScene.idle(view.Scene, rarity, spin)
 	else
 		ChestScene.hide(view.Scene)
 	end
 	seat.Chest.Visible, seat.Stand.Visible = true, true
+	seat.Chest.ImageColor3 = Color3.new(1, 1, 1)
 	local time = clock
 	local y, sx, sy, tilt, glow, flash, pose = 0, 1, 1, 0, 0, 0, 1
 	if mode == "Idle" then

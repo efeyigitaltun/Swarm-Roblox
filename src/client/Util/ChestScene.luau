@@ -1,11 +1,13 @@
 --!strict
--- Sıradan, Nadir ve Destansı sandığın arka planı ve açılış sahnesi (Efsanevi ve Mitik ChestController'daki ortak
+-- Sıradan, Nadir, Destansı ve Efsanevi sandığın arka planı ve açılış sahnesi (Mitik ChestController'daki ortak
 -- açılışı kullanır). Her karenin görünüşü sadece geçen süreden hesaplanır, bu yüzden açılış istenen yere atlayabilir.
 --   Sıradan   yuvarlak kâğıt pencere ve ışık; mühür yırtılır, kapak açılır
 --   Nadir     dolunay ve katana; katana kınından çekilir, kapaktaki hilal yükselip eşyanın arkasında kalır
 --   Destansı  büyük yelpaze ekranı kapatıp açar, sakura bahçesi gelir, sandık düşer; eşyanın arkasında yelpaze açılır
+--   Efsanevi  güneş ve turnalar; tilki kuleye koşar, salonda sandığa dokunur (Util/ChestLegendary)
 -- Bütün parçalar bir kez kurulur (oyun sırasında Instance yaratılmaz). Koordinatlar 1920x1080 tasarım pikselidir.
 local ChestArt = require(script.Parent.ChestArt)
+local ChestLegendary = require(script.Parent.ChestLegendary)
 local DesignKit = require(script.Parent.DesignKit)
 local UiBuild = require(script.Parent.UiBuild)
 
@@ -16,7 +18,12 @@ local hex = Color3.fromHex
 local ChestScene = {}
 
 -- Kapak kaç sn'de açılmaya başlar (düğmeye basıldıktan sonra).
-local OPEN_AT: { [string]: number } = { Common = 1.44, Rare = 2.14, Epic = 3.02 }
+local OPEN_AT: { [string]: number } = {
+	Common = 1.44,
+	Rare = 2.14,
+	Epic = 3.02,
+	Legendary = ChestLegendary.OPEN_AT,
+}
 local LID = 1.9 -- sandığın kendi süresinde kapağın açıldığı an
 local SEAL = 1.78 -- mührün yırtıldığı an
 local LANDING = 0.6 -- Destansı sandığın yere değdiği an
@@ -373,6 +380,7 @@ function ChestScene.build(panel: Instance)
 		Crescents = crescents,
 		SmallFan = buildSmallFan(mid),
 		Fan = buildFan(panel),
+		Legendary = ChestLegendary.build(panel, back, front, mid),
 		-- Katananın parçaları seçili sandığın üstünde durur (ChestScene.attach).
 		Blade = sprite(front, "ui_chest_rare_katana", cell(440, 630, 542, 131)),
 		Sheath = sprite(front, "ui_chest_rare_katana", cell(440, 790, 397, 183)),
@@ -409,8 +417,16 @@ function ChestScene.resize(scene: Scene, wide: number, tall: number)
 	scene.Wide, scene.Tall = math.max(wide, 1920), math.max(tall, 1080)
 end
 
--- Destansı sahnede seçme ekranı yelpaze onu kapatana kadar yerinde kalır.
+-- Ekranı kaplayan açılış: başlık, para ve yandaki sandıklar gizlenir.
+function ChestScene.fullScreen(rarity: string): boolean
+	return rarity == "Epic" or rarity == "Legendary"
+end
+
+-- Ekranı kaplayan açılışta seçme ekranı yelpaze ya da yapraklar onu kapatana kadar yerinde kalır.
 function ChestScene.covered(rarity: string, clock: number): boolean
+	if rarity == "Legendary" then
+		return clock >= ChestLegendary.COVERED
+	end
 	return rarity ~= "Epic" or clock >= COVERED
 end
 
@@ -802,16 +818,21 @@ local function hideOpening(scene: Scene)
 	scene.Shadow.Visible = false
 	scene.Blade.Visible, scene.Sheath.Visible = false, false
 	drawCrescent(scene, 0, 0, false)
+	ChestLegendary.hide(scene.Legendary)
 end
 
 function ChestScene.idle(scene: Scene, rarity: string, time: number)
 	hideOpening(scene)
 	drawBackground(scene, rarity, time, 1, 0, false)
+	if rarity == "Legendary" then
+		ChestLegendary.idle(scene.Legendary, time)
+	end
 end
 
 -- Sandığın o anki duruşu: kare, yer, ezilme, eğim. ChestController seçili sandığa uygular.
 export type Pose = {
 	Frame: number,
+	Center: number, -- sandığın ekrandaki x'i
 	X: number,
 	Y: number, -- yerin (STAGE_Y) üstündeki kayma, sandık birimi
 	Sx: number,
@@ -822,9 +843,11 @@ export type Pose = {
 	Down: number, -- eşya çıkınca aşağı çekilme
 	Stand: boolean,
 	Shown: boolean,
+	Tint: Color3, -- loş sahnede sandık da koyulaşır
 }
 local pose: Pose = {
 	Frame = 1,
+	Center = 960,
 	X = 0,
 	Y = 0,
 	Sx = 1,
@@ -835,6 +858,7 @@ local pose: Pose = {
 	Down = 0,
 	Stand = true,
 	Shown = true,
+	Tint = WHITE,
 }
 
 local function chestPose(rarity: string, t: number, op: number, garden: boolean)
@@ -883,8 +907,29 @@ local function chestPose(rarity: string, t: number, op: number, garden: boolean)
 	pose.Sy, pose.Sx = squash, (2 - squash) * 0.5 + 0.5
 end
 
+local function drawLegendary(scene: Scene, clock: number, time: number): Pose
+	local hall = ChestLegendary.draw(scene.Legendary, clock, time, scene.Wide, scene.Tall)
+	drawBackground(scene, "Legendary", time, 0, 0, false)
+	pose.Down, pose.Sx, pose.Sy, pose.Tilt, pose.X, pose.Y = 0, 1, 1, 0, 0, 0
+	if not ChestScene.covered("Legendary", clock) then
+		pose.Frame, pose.Center, pose.Ground, pose.Scale = 1, 960, 628, 1
+		pose.Stand, pose.Shown, pose.Tint = true, true, WHITE
+		return pose
+	end
+	pose.Frame = if hall.Op > 0 then ChestArt.lidFrame("Legendary", hall.Op) else 1
+	pose.Center, pose.Ground, pose.Scale = hall.X, hall.Ground, hall.Scale
+	pose.Sy, pose.Sx = hall.Squash, (2 - hall.Squash) * 0.5 + 0.5
+	pose.Tilt, pose.X, pose.Y = hall.Tilt, hall.Shake, hall.Lift / hall.Scale
+	pose.Stand, pose.Shown, pose.Tint = false, hall.Shown, hall.Tint
+	return pose
+end
+
 -- Açılışın clock anı. Dönen tablo her karede yeniden kullanılır.
 function ChestScene.draw(scene: Scene, rarity: string, clock: number, time: number): Pose
+	if rarity == "Legendary" then
+		return drawLegendary(scene, clock, time)
+	end
+	pose.Center, pose.Tint = 960, WHITE
 	local isCommon, isRare, isEpic = rarity == "Common", rarity == "Rare", rarity == "Epic"
 	local garden = isEpic and clock >= COVERED
 	local op = clock - OPEN_AT[rarity]
@@ -961,12 +1006,16 @@ function ChestScene.draw(scene: Scene, rarity: string, clock: number, time: numb
 	return pose
 end
 
--- İndirilecek görseller: her asset için bir ImageLabel (açılış kareleri dahil).
+-- İndirilecek görseller: her asset için bir ImageLabel (açılış kareleri dahil). Efsanevi'nin sayfaları çoktur, onlar
+-- sadece o sandık seçilince indirilir (preloadLegendary).
 function ChestScene.preload(scene: Scene): { Instance }
 	local list: { Instance }, seen: { [string]: boolean } = {}, {}
 	for _, root in { scene.Back, scene.Front, scene.Mid, scene.Fan.Group } do
 		for _, object in root:GetDescendants() do
-			if object:IsA("ImageLabel") and object.Image ~= "" and not seen[object.Image] then
+			local own = object:IsDescendantOf(scene.Legendary.World.Group)
+				or object:IsDescendantOf(scene.Legendary.Hall.Group)
+				or object:IsDescendantOf(scene.Legendary.Hall.Over)
+			if not own and object:IsA("ImageLabel") and object.Image ~= "" and not seen[object.Image] then
 				seen[object.Image] = true
 				table.insert(list, object)
 			end
@@ -976,6 +1025,10 @@ function ChestScene.preload(scene: Scene): { Instance }
 		table.insert(list, object)
 	end
 	return list
+end
+
+function ChestScene.preloadLegendary(scene: Scene): { Instance }
+	return ChestLegendary.preload(scene.Legendary)
 end
 
 function ChestScene.hide(scene: Scene)
