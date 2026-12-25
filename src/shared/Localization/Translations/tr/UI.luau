@@ -257,7 +257,6 @@ return {
 	["UI.Run.LevelTitle"] = "Seviye",
 	["UI.Hud.EndlessFastVote"] = "x{0} hız {1}/{2}",
 	["UI.Hud.EndlessFastActive"] = "x{0} hız: açık",
-	["UI.Hud.Level"] = "SEVİYE",
 	["UI.Hud.Endless"] = "Gece {0} · ödül x{1}",
 	["UI.Hud.Checkpoint"] = "Kontrol noktasına {0} dalga",
 	["UI.Notice.EndlessFastOn"] = "Hız x{0}! Dalgalar daha hızlı geliyor",

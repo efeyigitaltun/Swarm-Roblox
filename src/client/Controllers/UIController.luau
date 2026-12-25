@@ -134,7 +134,7 @@ local function buildGold(gui: ScreenGui)
 	local phoneFrame = kit.group(gui, "PhoneGoldFrame", "Right", 304, 56, nil, at(543, 12, 0.518))
 	-- Run'da çubuk yok: sağ üstte ikon ve toplanan altın.
 	local runFrame = frame(
-		kit.group(gui, "RunGoldGroup", "Right", 304, 60, at(1566, 92, 1), at(700, 8, 0.45)),
+		kit.group(gui, "RunGoldGroup", "Right", 304, 60, at(1642, 18, 0.75), at(713, 6, 0.4)),
 		"RunGoldFrame",
 		0,
 		0,
