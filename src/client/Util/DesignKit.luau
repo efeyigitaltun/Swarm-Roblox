@@ -77,6 +77,7 @@ DesignKit.INK, DesignKit.HEAVY, DesignKit.BOLD, DesignKit.LINE = INK, HEAVY, BOL
 DesignKit.YELLOW = Color3.fromRGB(255, 226, 122)
 DesignKit.CREAM = Color3.fromRGB(255, 233, 160)
 DesignKit.LILAC = Color3.fromRGB(201, 185, 255)
+DesignKit.ABILITY_BACK = Color3.fromRGB(58, 42, 108) -- yetenek ikonunun arkası (koyu ikonlar da seçilsin)
 DesignKit.GREEN = Color3.fromRGB(141, 245, 130)
 DesignKit.DIM = Color3.fromRGB(141, 127, 196)
 DesignKit.WELL = Color3.fromRGB(33, 21, 79)

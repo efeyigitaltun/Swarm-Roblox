@@ -19,8 +19,17 @@ local config: Types.SoulConfig = {
 	},
 	ShardCostPerTier = { 0, 5, 10, 20, 30 },
 	Passive = { Interval = 25, Heal = 10, PickupRange = 4, FoodDuration = 60 },
-	Skill = { Cooldown = 13, Range = 20, Hits = 2, Damage = 55, BurnPerSecond = 8, BurnDuration = 3 },
+	Skill = {
+		IconAssetId = "rbxassetid://81303742769317",
+		Cooldown = 13,
+		Range = 20,
+		Hits = 2,
+		Damage = 55,
+		BurnPerSecond = 8,
+		BurnDuration = 3,
+	},
 	Ultimate = {
+		IconAssetId = "rbxassetid://75117129103118",
 		Cooldown = 65,
 		Duration = 8,
 		MoveSpeed = 0.35,

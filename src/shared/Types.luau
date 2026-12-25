@@ -295,6 +295,7 @@ export type BossRegen = {
 -- Q yeteneği ya da ulti. Oyuncu tuşla (telefonda düğmeyle) kullanır; bekleme süresini motor tutar.
 export type SoulAbility = {
 	Cooldown: number, -- sn; run başında hazırdır
+	IconAssetId: string?, -- yetenek düğmesindeki ikon (art/yetenekler); yoksa genel Q / ulti simgesi
 	OncePerRun: boolean?, -- true: run başına bir kez (Cooldown kullanılmaz)
 	Damage: number?,
 	Range: number?, -- stud; verilmezse yetenek menzile bakmaz (bütün takım)

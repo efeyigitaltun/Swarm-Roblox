@@ -19,6 +19,7 @@ local UiBuild = require(script.Parent.UiBuild)
 type Slot = "Skill" | "Ultimate"
 
 local BUTTONS: { [Slot]: string } = { Skill = "SkillButton", Ultimate = "UltiButton" }
+local GLYPHS: { [Slot]: string } = { Skill = "ui_run_skill", Ultimate = "ui_run_ulti" } -- ikonu olmayan yetenek
 local SLOT_OF_KEY: { [Enum.KeyCode]: Slot } = {
 	[Enum.KeyCode.Q] = "Skill",
 	[Enum.KeyCode.R] = "Ultimate",
@@ -54,6 +55,7 @@ function SoulHud.BindButton(button: GuiObject, slot: Slot)
 	end)
 
 	local scale = button:FindFirstChildOfClass("UIScale")
+	local shownSoul: string? = nil -- ikon sadece Soul değişince yazılır
 	local total, before = 0, 0 -- beklemenin tamamı: örtünün ne kadarının açılacağı
 	local function update()
 		local soulId = player:GetAttribute("SoulAbility")
@@ -62,6 +64,10 @@ function SoulHud.BindButton(button: GuiObject, slot: Slot)
 		button.Visible = ability ~= nil
 		if soul == nil or ability == nil then
 			return
+		end
+		if shownSoul ~= soul.Id then
+			shownSoul = soul.Id
+			HudView.setAbilityIcon(button, ability.IconAssetId, GLYPHS[slot])
 		end
 		local remaining = tonumber(player:GetAttribute(`Soul{slot}Cooldown`)) or 0
 		total = if remaining > 0 then math.max(total, remaining) else 0

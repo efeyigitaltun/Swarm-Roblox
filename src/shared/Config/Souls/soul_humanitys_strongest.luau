@@ -18,7 +18,7 @@ local config: Types.SoulConfig = {
 		{ BossDamage = 0.02, MaxHealth = 3 },
 	},
 	ShardCostPerTier = { 0, 4, 8, 14, 20 },
-	Skill = { Cooldown = 14, Range = 35, Hits = 4, Damage = 30 },
+	Skill = { IconAssetId = "rbxassetid://123112760871102", Cooldown = 14, Range = 35, Hits = 4, Damage = 30 },
 }
 
 return config
