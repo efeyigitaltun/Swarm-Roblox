@@ -33,6 +33,7 @@ local PlayerDash = require(ServerScriptService.Server.Core.PlayerDash)
 local PlayerAttack = require(ServerScriptService.Server.Core.PlayerAttack)
 local ServerRole = require(ServerScriptService.Server.Core.ServerRole)
 local SoulRuntime = require(ServerScriptService.Server.Core.SoulRuntime)
+local SoulSound = require(ServerScriptService.Server.Core.SoulSound)
 local WeaponBase = require(ServerScriptService.Server.Core.WeaponBase)
 local DamageReplicator = require(ServerScriptService.Server.Net.DamageReplicator)
 local ProjectileReplicator = require(ServerScriptService.Server.Net.ProjectileReplicator)
@@ -170,6 +171,8 @@ local function lifeSteal(window: { Start: number, Healed: number }, player: Play
 	window.Healed += heal(player, math.min(amount, perSecond - window.Healed))
 end
 
+local ctx: Types.Context -- aşağıda dolar
+
 -- Canı biten oyuncu: ultisi kendini diriltiyorsa ve hazırsa run'daki gibi onunla, değilse dolu canla devam eder.
 local function onDown(player: Player, trainee: Trainee, humanoid: Humanoid)
 	setShield(player, trainee, 0)
@@ -179,6 +182,7 @@ local function onDown(player: Player, trainee: Trainee, humanoid: Humanoid)
 		trainee.Cooldowns.Ultimate = SETTINGS.OncePerRunCooldown
 		trainee.ProtectedUntil = trainTime + (ultimate.ReviveProtection or 0)
 		humanoid.Health = humanoid.MaxHealth * (ultimate.ReviveHealth or 1)
+		SoulSound.Play(player, trainee.SoulId :: string, "Ultimate", ctx)
 		Remotes.Notice:FireClient(player, "UI.Notice.TrainingRevived")
 	else
 		trainee.ProtectedUntil = trainTime + SETTINGS.DownProtection
@@ -209,7 +213,6 @@ local function confine(position: Vector3): Vector3
 	)
 end
 
-local ctx: Types.Context
 ctx = {
 	FindNearestMob = function(position, range)
 		return grid:FindNearest(position, range)
@@ -808,6 +811,7 @@ local function tickSoulSlot(
 			local done, notice =
 				activate(player, ability, trainee.SoulTier, ctx, trainee.SoulSource :: Types.DamageSource)
 			if done then
+				SoulSound.Play(player, trainee.SoulId, if recast and slot == "Skill" then "Recast" else slot, ctx)
 				if ability.SceneTime then
 					ctx.ProtectPlayer(player, SoulRuntime.SceneProtection(ability.SceneTime))
 					Remotes.SoulScene:FireClient(player, trainee.SoulId)

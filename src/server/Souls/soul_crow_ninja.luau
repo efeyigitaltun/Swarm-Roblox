@@ -8,6 +8,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Types = require(ReplicatedStorage.Shared.Types)
 local Behaviors = require(ServerScriptService.Server.Core.Behaviors)
+local SoulSound = require(ServerScriptService.Server.Core.SoulSound)
 
 local TICK = 0.5 -- sn; alevin hasar aralığı
 local EFFECT_EVERY = 0.3 -- sn; efekt istemcide 0.35 sn yaşar
@@ -150,6 +151,7 @@ return Behaviors.soul({
 			return false
 		end
 		ctx.SpawnEffect({ EffectId = "RedMoon", Position = origin, Radius = range })
+		SoulSound.Play(owner, "soul_crow_ninja", "Crows", ctx)
 		for i = 1, count do
 			local mob = hits[i]
 			local boss = Config.Bosses[mob.TypeId] ~= nil

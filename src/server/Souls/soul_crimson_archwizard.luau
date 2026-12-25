@@ -6,6 +6,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Types = require(ReplicatedStorage.Shared.Types)
 local Behaviors = require(ServerScriptService.Server.Core.Behaviors)
+local SoulSound = require(ServerScriptService.Server.Core.SoulSound)
 local Targeting = require(ServerScriptService.Server.Core.Targeting)
 
 local EFFECT_EVERY = 0.3 -- sn; efekt istemcide 0.35 sn yaşar
@@ -53,6 +54,7 @@ return Behaviors.soul({
 			state.CastEnd = nil
 			if not late then
 				explode(owner, ctx, state.CastPower)
+				SoulSound.Play(owner, "soul_crimson_archwizard", "Blast", ctx)
 			end
 		end
 	end,

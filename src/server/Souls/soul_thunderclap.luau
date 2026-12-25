@@ -7,6 +7,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Types = require(ReplicatedStorage.Shared.Types)
 local Behaviors = require(ServerScriptService.Server.Core.Behaviors)
 local DashStrike = require(ServerScriptService.Server.Core.DashStrike)
+local SoulSound = require(ServerScriptService.Server.Core.SoulSound)
 
 local BUFF_TIME = 1 -- sn; pasif yarım saniyede bir yeniler, can toparlanınca bu sürede kalkar
 
@@ -18,6 +19,7 @@ local skill = Config.Souls["soul_thunderclap"].Skill :: Types.SoulAbility
 
 local function dash(owner: Player, ctx: Types.Context)
 	DashStrike(owner, skill, ctx, ctx.GetSoulState(owner).Source, "ThunderDash")
+	SoulSound.Play(owner, "soul_thunderclap", "Dash", ctx)
 end
 
 return Behaviors.soul({

@@ -270,6 +270,44 @@ local settings: Types.SoundSettings = {
 		ArrowCharge = { Id = "rbxassetid://88501033211897", Volume = 0.29, MinInterval = 0.5, Bass = 6 }, -- Ekin: bas arttı
 		ArrowRelease = { Id = "rbxassetid://138837782673055", Volume = 0.25, MinInterval = 0.1, Voices = 2, Bass = 6 },
 		ArrowHit = { Id = "rbxassetid://127230566810747", Volume = 0.28, MinInterval = 0.1, Voices = 2, Bass = 6 },
+
+		-- Soul yetenekleri (AbilitySounds; Ekin seçti)
+		BlastGodLand = { Id = "rbxassetid://138533090376585", Volume = 0.67, EndAt = 1.9 },
+		DevilChildHands = { Id = "rbxassetid://9113546474", Volume = 1.72 },
+		HalfFrost = { Id = "rbxassetid://9125611419", Volume = 0.33, StartAt = 0.5 },
+		InsectStab = { Id = "rbxassetid://129958694882528", Volume = 0.55, StartAt = 0.03 },
+		ThunderclapCharge = { Id = "rbxassetid://9126001142", Volume = 1.38, StartAt = 0.35, EndAt = 1.35 },
+		ThunderclapDash = { Id = "rbxassetid://133005872302726", Volume = 0.29, EndAt = 1.5, Voices = 3 },
+		CrowFlame = { Id = "rbxassetid://123105916302371", Volume = 0.35, StartAt = 0.15, EndAt = 2.5 },
+		CrowNight = { Id = "rbxassetid://1837834257", Volume = 0.59, StartAt = 0.29 },
+		CrowCall = { Id = "rbxassetid://5829815715", Volume = 1.15, StartAt = 0.2, EndAt = 2.5 },
+		FlameDash = { Id = "rbxassetid://99103887547716", Volume = 0.3, EndAt = 1.8 },
+		FlameCharge = { Id = "rbxassetid://111280053910468", Volume = 3.46 },
+		GodspeedChain = { Id = "rbxassetid://92090867642655", Volume = 0.72, StartAt = 0.41, EndAt = 1.5 },
+		GodspeedAura = { Id = "rbxassetid://73292483968506", Volume = 1.38 },
+		LoveWhip = { Id = "rbxassetid://9125959352", Volume = 0.9, StartAt = 0.18, EndAt = 2.1 },
+		LoveMark = { Id = "rbxassetid://9125635009", Volume = 1.41, StartAt = 0.05, EndAt = 3.5 },
+		PrinceKick = { Id = "rbxassetid://110811984790106", Volume = 0.41, StartAt = 0.27, EndAt = 2.4 },
+		PrinceBlaze = { Id = "rbxassetid://124592231115007", Volume = 0.39, EndAt = 2.2 },
+		HunterDash = { Id = "rbxassetid://130170349352056", Volume = 0.46, StartAt = 0.18 },
+		BerserkStart = { Id = "rbxassetid://108556882605862", Volume = 0.39, StartAt = 0.03 },
+		SpiralFlight = { Id = "rbxassetid://120609495337773", Volume = 0.49, EndAt = 1.6 },
+		SpiralBlast = { Id = "rbxassetid://137231920197356", Volume = 0.38 },
+		SlayerBeam = { Id = "rbxassetid://113363294416214", Volume = 0.46, EndAt = 1.8 },
+		SlayerFire = { Id = "rbxassetid://111280053910468", Volume = 3.49, EndAt = 4.4 },
+		PanHimeShield = { Id = "rbxassetid://135542215299934", Volume = 0.33 },
+		MonarchExtract = { Id = "rbxassetid://127701594884286", Volume = 0.51, StartAt = 0.3, EndAt = 1.5 },
+		MonarchArise = { Id = "rbxassetid://92002374732684", Volume = 0.98 },
+		ArchwizardBlast = { Id = "rbxassetid://125417367477972", Volume = 0.45, EndAt = 2.5 },
+		StrongestSlash = { Id = "rbxassetid://128510681311942", Volume = 0.37, StartAt = 0.3, EndAt = 1.34 },
+		HunterCyclone = { Id = "rbxassetid://73397995718649", Volume = 0.56, StartAt = 0.3 },
+		GreatswordCleave = { Id = "rbxassetid://107073250463751", Volume = 0.27, StartAt = 0.24, EndAt = 2.23 },
+		DattebayoSurge = { Id = "rbxassetid://93424230108648", Volume = 0.43, StartAt = 0.46, EndAt = 2.64 },
+		ShinobiLightning = { Id = "rbxassetid://9116274415", Volume = 0.74, StartAt = 0.49 },
+		HonoredBlue = { Id = "rbxassetid://9126102694", Volume = 0.36, StartAt = 0.11, EndAt = 2.61 },
+		HonoredRed = { Id = "rbxassetid://130269987041053", Volume = 0.83, StartAt = 1.73, EndAt = 3.94 },
+		HonoredVoid = { Id = "rbxassetid://9120059060", Volume = 0.52, EndAt = 2.64 },
+		PanHimeRevive = { Id = "rbxassetid://9116395085", Volume = 7.15, StartAt = 0.49, EndAt = 4 },
 	},
 
 	-- Açılan sandıkların en yükseğinin nadirliği -> ses (listede olmayan: ChestOpen).
@@ -370,6 +408,35 @@ local settings: Types.SoundSettings = {
 	},
 	-- Charge sesi atıştan bu kadar sn önce başlar (ArrowCharge dosyası 1.6 sn).
 	ChargeLead = 1.5,
+
+	-- Soul yetenek sesleri: Soul ID'si -> an -> sırayla çalan sesler. Sadece yeteneği kullanan duyar.
+	--   Skill, Ultimate  yetenek kullanılınca       Recast  Q'nun ikinci basışı
+	--   Land   Blast God yere iner                  Dash    Thunderclap'in her atılması
+	--   Blast  sonradan gelen patlama (Dattebayo shurikeni, Crimson Archwizard, The Honored One Kırmızı)
+	--   Crows  Crow Ninja ultisinin üstüne binen karga sesi
+	AbilityVolume = 0.375, -- tüm Soul seslerinin çarpanı; WeaponVolume ile aynı ölçek, Volume'lar kıyaslanabilir
+	AbilitySounds = {
+		soul_blast_god = { Land = { "BlastGodLand" } },
+		soul_devil_child = { Skill = { "DevilChildHands" } },
+		soul_half_cold_half_hot = { Skill = { "HalfFrost" } },
+		soul_insect_pillar = { Skill = { "InsectStab" } },
+		soul_thunderclap = { Skill = { "ThunderclapCharge" }, Dash = { "ThunderclapDash" } },
+		soul_crow_ninja = { Skill = { "CrowFlame" }, Ultimate = { "CrowNight" }, Crows = { "CrowCall" } },
+		soul_flame_pillar = { Skill = { "FlameDash" }, Ultimate = { "FlameCharge" } },
+		soul_godspeed_assassin = { Skill = { "GodspeedChain" }, Ultimate = { "GodspeedAura" } },
+		soul_love_pillar = { Skill = { "LoveWhip" }, Ultimate = { "LoveMark" } },
+		soul_mr_prince = { Skill = { "PrinceKick" }, Ultimate = { "PrinceBlaze" } },
+		soul_pirate_hunter = { Skill = { "HunterDash" }, Ultimate = { "HunterCyclone" } },
+		soul_black_swordsman = { Skill = { "GreatswordCleave" }, Ultimate = { "BerserkStart" } },
+		soul_dattebayo = { Skill = { "DattebayoSurge" }, Ultimate = { "SpiralFlight" }, Blast = { "SpiralBlast" } },
+		soul_the_slayer = { Skill = { "SlayerBeam" }, Ultimate = { "SlayerFire" } },
+		soul_pan_hime = { Skill = { "PanHimeShield" }, Ultimate = { "PanHimeRevive" } },
+		soul_shadow_monarch = { Skill = { "MonarchExtract" }, Ultimate = { "MonarchArise" } },
+		soul_crimson_archwizard = { Blast = { "ArchwizardBlast" } },
+		soul_humanitys_strongest = { Skill = { "StrongestSlash" } },
+		soul_vengeful_shinobi = { Skill = { "ShinobiLightning" } },
+		soul_honored_one = { Skill = { "HonoredBlue" }, Blast = { "HonoredRed" }, Ultimate = { "HonoredVoid" } },
+	},
 }
 
 return settings

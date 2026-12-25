@@ -526,6 +526,8 @@ export type SoundSettings = {
 	WeaponSoundGaps: { [string]: { [string]: number } }, -- silah ID'si -> an -> WeaponSoundGap yerine geçen aralık
 	WeaponSounds: { [string]: { [string]: { string } } }, -- silah ID'si -> an -> sırayla çalan sesler
 	ChargeLead: number, -- sn; Charge sesi atıştan bu kadar önce
+	AbilityVolume: number, -- tüm Soul yetenek seslerinin çarpanı (0..1)
+	AbilitySounds: { [string]: { [string]: { string } } }, -- Soul ID'si -> an -> sırayla çalan sesler
 }
 
 -- Mobların üstünde uçan hasar sayıları (Config/DamageNumbers). Sadece görsel; denge değil.

@@ -904,6 +904,19 @@ do
 			end
 		end
 	end
+	for soulId, events in Sounds.AbilitySounds do
+		if Souls[soulId] == nil then
+			fail("Sounds", `AbilitySounds: bilinmeyen Soul {soulId}`)
+		end
+		for _, names in events do
+			for _, name in names do
+				check(name)
+			end
+		end
+	end
+	if Sounds.AbilityVolume < 0 or Sounds.AbilityVolume > 1 then
+		fail("Sounds", "AbilityVolume 0..1 olmalı")
+	end
 	local count = 0
 	for _ in Sounds.Sounds do
 		count += 1

@@ -8,6 +8,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Types = require(ReplicatedStorage.Shared.Types)
 local Behaviors = require(ServerScriptService.Server.Core.Behaviors)
+local SoulSound = require(ServerScriptService.Server.Core.SoulSound)
 local Targeting = require(ServerScriptService.Server.Core.Targeting)
 
 local SLOW_TIME = 0.8 -- sn; pasif yarım saniyede bir yeniler, uzaklaşan düşmanda bu sürede kalkar
@@ -97,6 +98,7 @@ return Behaviors.soul({
 		if redPoint and now >= state.RedAt then
 			state.RedPoint = nil
 			explode(redPoint, ctx, state.Source)
+			SoulSound.Play(owner, "soul_honored_one", "Blast", ctx)
 		end
 		if state.VoidAt and now >= state.VoidAt then
 			state.VoidAt = nil
