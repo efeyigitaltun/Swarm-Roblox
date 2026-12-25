@@ -8,7 +8,7 @@ local Text = require(ReplicatedStorage.Shared.Localization.Text)
 local DesignKit = require(script.Parent.DesignKit)
 local UiBuild = require(script.Parent.UiBuild)
 
-export type Row = { Frame: Frame, Title: TextLabel, Wait: TextLabel, Body: TextLabel }
+export type Row = { Frame: Frame, Icon: ImageLabel, Title: TextLabel, Wait: TextLabel, Body: TextLabel }
 
 local SoulDetail = {}
 
@@ -43,6 +43,13 @@ function SoulDetail.build(
 			Clean = true,
 		})
 		letter.Text = part.Letter
+		-- Yeteneğin ikonu harfin yerine geçer (koyu zemin; ikonlar koyu zemine göre çizildi).
+		local icon = DesignKit.icon(key, 0, 0, box)
+		icon.BackgroundColor3 = Color3.fromRGB(20, 12, 42)
+		icon.BackgroundTransparency = 0
+		icon.ZIndex = 3
+		icon.Visible = false
+		UiBuild.make("UICorner", { CornerRadius = UDim.new(0, box * 0.26) }, icon)
 		local left = 32 + box
 		local titles = DesignKit.frame(row, "TitlesFrame", left, h * 0.12, w - left - 16, textSize * 1.2)
 		UiBuild.make("UIListLayout", {
@@ -69,7 +76,7 @@ function SoulDetail.build(
 			Lines = 2,
 		})
 		body.TextYAlignment = Enum.TextYAlignment.Center
-		rows[index] = { Frame = row, Title = title, Wait = wait, Body = body }
+		rows[index] = { Frame = row, Icon = icon, Title = title, Wait = wait, Body = body }
 	end
 	return rows
 end
@@ -84,6 +91,9 @@ function SoulDetail.set(rows: { Row }, soulId: string)
 			else nil
 		row.Frame.Visible = part.Part == "Passive" or ability ~= nil
 		if row.Frame.Visible then
+			local iconId = ability and ability.IconAssetId
+			row.Icon.Visible = iconId ~= nil
+			row.Icon.Image = iconId or ""
 			row.Title.Text = Text.Get(`UI.Soul.Part.{part.Part}`)
 			row.Wait.Text = if ability == nil
 				then ""

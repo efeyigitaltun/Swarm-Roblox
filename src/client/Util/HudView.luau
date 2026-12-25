@@ -14,6 +14,9 @@ local WHITE = Color3.new(1, 1, 1)
 local NIGHT = Color3.fromRGB(44, 11, 108) -- yazı kenarı
 local PIP_ON, PIP_OFF = Color3.fromRGB(255, 226, 74), Color3.fromRGB(38, 20, 74)
 
+local ABILITY_BACK = Color3.fromRGB(20, 12, 42) -- yetenek ikonunun arkası
+local ABILITY_SHARE, GLYPH_SHARE = 0.86, 0.62 -- ikonun ve genel simgenin düğmeye oranı
+
 local WEAPON_SLOTS, PIPS = 6, 5
 local MAX_STEPS = 12 -- kontrol noktası çubuğunda en fazla bölme
 
@@ -63,6 +66,28 @@ function HudView.setCooldown(button: Instance, ratio: number)
 	end
 end
 
+-- Q ve ulti düğmesinin ikonu: yeteneğin kendi ikonu (Config IconAssetId), yoksa genel simge (glyphKey).
+function HudView.setAbilityIcon(button: Instance, assetId: string?, glyphKey: string)
+	local icon = button:FindFirstChild("IconImage")
+	if not (icon and icon:IsA("ImageLabel")) then
+		return
+	end
+	local share = if assetId then ABILITY_SHARE else GLYPH_SHARE
+	if assetId then
+		icon.Image = assetId
+	else
+		DesignKit.setImage(icon, glyphKey)
+	end
+	icon.BackgroundTransparency = 1
+	icon.AnchorPoint = Vector2.new(0.5, 0.5)
+	icon.Position = UDim2.fromScale(0.5, 0.5)
+	icon.Size = UDim2.fromScale(share, share)
+	local dark = button:FindFirstChild("DarkFrame", true)
+	if dark and dark:IsA("GuiObject") then
+		dark.Visible = assetId ~= nil
+	end
+end
+
 -- Yuvarlak yetenek düğmesi (Util/SoulHud bağlar): ikon, bekleme örtüsü ve sayısı, PC'de tuşun harfi.
 -- key: Config/UiImages'taki ikon; verilmezse ikonu SoulHud yazar (kuşanılan Soul).
 function HudView.ability(
@@ -87,7 +112,13 @@ function HudView.ability(
 	body.BackgroundTransparency = 0
 	make("UIGradient", { Color = ColorSequence.new(tone.Top, tone.Bottom), Rotation = 90 }, body)
 	kit.border(body, tone.Ink, 5, size / 2)
-	local share = if glyphKey then 0.62 else 0.8
+	-- Yeteneğin kendi ikonu varsa arkasında koyu zemin (ikonlar koyu zemine göre çizildi).
+	local dark = frame(body, "DarkFrame", 0, 0, size, size)
+	dark.BackgroundColor3 = ABILITY_BACK
+	dark.BackgroundTransparency = 0
+	dark.Visible = false
+	make("UICorner", { CornerRadius = UDim.new(0.5, 0) }, dark)
+	local share = if glyphKey then GLYPH_SHARE else 0.8
 	local icon = DesignKit.icon(holder, size * (1 - share) / 2, size * (1 - share) / 2, size * share)
 	icon.ZIndex = 2
 	if glyphKey then
