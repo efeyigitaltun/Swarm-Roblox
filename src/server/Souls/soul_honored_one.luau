@@ -77,6 +77,7 @@ return Behaviors.soul({
 			return false
 		end
 		state.ReadyAt = ctx.Now() + passive.Interval
+		SoulSound.Play(owner, "soul_honored_one", "Passive", ctx)
 		return true
 	end,
 	Tick = function(owner, _passive, ctx, dt)

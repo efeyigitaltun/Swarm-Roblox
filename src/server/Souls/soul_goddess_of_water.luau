@@ -3,6 +3,7 @@
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local Behaviors = require(ServerScriptService.Server.Core.Behaviors)
+local SoulSound = require(ServerScriptService.Server.Core.SoulSound)
 
 return Behaviors.soul({
 	Id = "soul_goddess_of_water",
@@ -18,6 +19,7 @@ return Behaviors.soul({
 		end
 		state.NextAt = now + passive.Interval
 		ctx.SpawnEffect({ EffectId = "HolyWater", Position = origin, Radius = passive.Range })
+		SoulSound.Play(owner, "soul_goddess_of_water", "Passive", ctx)
 		for _, player in ctx.GetPlayers() do
 			local position = ctx.GetPlayerPosition(player)
 			if position then

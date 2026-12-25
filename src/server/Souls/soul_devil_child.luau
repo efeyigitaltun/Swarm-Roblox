@@ -6,6 +6,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Types = require(ReplicatedStorage.Shared.Types)
 local Behaviors = require(ServerScriptService.Server.Core.Behaviors)
+local SoulSound = require(ServerScriptService.Server.Core.SoulSound)
 local Targeting = require(ServerScriptService.Server.Core.Targeting)
 
 local hits: { Types.Mob } = {}
@@ -27,6 +28,7 @@ return Behaviors.soul({
 			return
 		end
 		state.NextAt = ctx.Now() + passive.Interval
+		SoulSound.Play(owner, "soul_devil_child", "Passive", ctx)
 		for i = 1, count do
 			ctx.FreezeMob(hits[i], passive.HoldTime)
 			ctx.SpawnEffect({ EffectId = "HandBloom", Position = hits[i].Position, Radius = 2.5 })

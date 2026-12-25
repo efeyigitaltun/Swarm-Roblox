@@ -5,6 +5,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 
 local Types = require(ReplicatedStorage.Shared.Types)
 local Behaviors = require(ServerScriptService.Server.Core.Behaviors)
+local SoulSound = require(ServerScriptService.Server.Core.SoulSound)
 
 local hits: { Types.Mob } = {}
 
@@ -22,6 +23,7 @@ return Behaviors.soul({
 		end
 		state.NextAt = ctx.Now() + passive.Interval
 		ctx.SpawnEffect({ EffectId = "SaltSplash", Position = origin, Radius = passive.Range })
+		SoulSound.Play(owner, "soul_greatest_psychic", "Passive", ctx)
 		for i = 1, count do
 			ctx.SlowMob(hits[i], 1 - passive.Slow, passive.Duration)
 		end

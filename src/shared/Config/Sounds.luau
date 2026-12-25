@@ -402,6 +402,7 @@ local settings: Types.SoundSettings = {
 	--   Land   Blast God yere iner                  Dash    Thunderclap'in her atılması
 	--   Blast  sonradan gelen patlama (Dattebayo shurikeni, Crimson Archwizard, The Honored One Kırmızı)
 	--   Crows  Crow Ninja ultisinin üstüne binen karga sesi
+	--   Passive  pasifin belli bir anı (engelleme, iyileştirme, pençe; anı Soul modülü bildirir)
 	AbilityVolume = 0.375, -- tüm Soul seslerinin çarpanı; WeaponVolume ile aynı ölçek, Volume'lar kıyaslanabilir
 	AbilitySounds = {
 		soul_blast_god = { Land = { "BlastGodLand" } },
