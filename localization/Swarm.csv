@@ -160,7 +160,7 @@ Rarity.Rare,Rare,,,Nadir
 Rarity.Uncommon,Uncommon,,,Nadir Olmayan
 Shop.AutoRoll.Desc,Rolls automatically in Soul Summon until you run out of tickets.,,,Biletlerin bitene kadar Soul Çağırma'da otomatik çağırır.
 Shop.AutoRoll.Name,Auto Roll,,,Otomatik Çağırma
-Shop.ChestMythic.Desc,"One Mythic item guaranteed, plus items from lower tiers.",,,"Bir Mitik item garanti, yanında alt tier'lardan item'lar."
+Shop.ChestMythic.Desc,"One Mythic item and one Epic weapon guaranteed, plus items from lower tiers.",,,"Bir Mitik item ve bir Destansı silah garanti, yanında alt tier'lardan item'lar."
 Shop.ChestMythic.Name,Mythic Chest,,,Mitik Sandık
 Shop.ReviveStone.Desc,"When you fall in a run, you revive next to your team.",,,Run'da düşersen takımının yanında dirilirsin.
 Shop.ReviveStone.Name,Revive Stone,,,Diriltme Taşı
