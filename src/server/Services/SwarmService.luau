@@ -138,6 +138,8 @@ local outOfRun: { [Player]: boolean } = {}
 -- Kalkan (dirilme, arenaya konma): bu ana kadar (os.clock) oyuncu hasar almaz. ForceField sadece
 -- görsel; hasarı kesen bu tablo (ForceField karakter yenilenince ya da istemci tarafında kaybolabilir).
 local shieldUntil: { [Player]: number } = {}
+-- Duraklarken sürenlerin kalan süresi (sn): oyun sürünce kaldığı yerden devam eder.
+local pausedShields: { [Player]: number } = {}
 -- Can çalma sınırı: oyuncu başına 1 sn'lik pencerede iyileşen miktar. Silahın can çalması
 -- (DamageSource.LifeStealPerSecond) ve LifeSteal statı (StatRules.LifeStealPerSecond) ayrı sayılır.
 type HealWindows = { [Player]: { Start: number, Healed: number } }
@@ -587,12 +589,12 @@ ctx = {
 	BuffPlayer = function(player, id, bonuses, duration)
 		soulRuntime:Buff(player, id, bonuses, duration, runTime)
 	end,
-	DashPlayer = function(player, direction, distance, duration, height)
+	DashPlayer = function(player, direction, distance, duration, height, steer)
 		local from = playerPositions[player]
 		if from == nil then
 			return Vector3.zero
 		end
-		return PlayerDash.Move(player, from, direction, distance, duration, height or 0, confine)
+		return PlayerDash.Move(player, from, direction, distance, duration, height or 0, steer or 0, confine)
 	end,
 	CutEnemyProjectiles = function(position, radius)
 		enemyShots:CutInRadius(position, radius, ProjectileReplicator.OnEnd)
@@ -1666,6 +1668,13 @@ function SwarmService.SetPaused(self: typeof(SwarmService), pause: boolean, reas
 	end
 	self.Paused = paused
 	if paused then
+		local now = os.clock()
+		table.clear(pausedShields)
+		for player, untilTime in shieldUntil do
+			if untilTime > now then
+				pausedShields[player] = untilTime - now
+			end
+		end
 		for _, player in Players:GetPlayers() do
 			local character = player.Character
 			local root = character and character:FindFirstChild("HumanoidRootPart")
@@ -1681,6 +1690,13 @@ function SwarmService.SetPaused(self: typeof(SwarmService), pause: boolean, reas
 			end
 		end
 		table.clear(frozenRoots)
+		local now = os.clock()
+		for player, left in pausedShields do
+			if player.Parent then
+				shieldUntil[player] = math.max(shieldUntil[player] or 0, now + left)
+			end
+		end
+		table.clear(pausedShields)
 		accumulator = 0
 	end
 end
