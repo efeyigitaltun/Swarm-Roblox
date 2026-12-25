@@ -5,6 +5,7 @@
 --     kendisi ilerletir. Delme hakkı dolup erken biten mermi için sunucu "bitti" gönderir.
 --   * Efekt: yer tutucu, yerde genişleyip solan bir disk.
 --   * Tüm modeller Init'te havuza alınır; oyun sırasında Instance yaratılmaz.
+local ContentProvider = game:GetService("ContentProvider")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -82,6 +83,10 @@ local SHOT_POOL_SIZES: { [string]: number } = {
 	GiantArrow = 8,
 	SpiralShuriken = 8,
 	RedOrb = 8,
+	-- The Demon of the Crescent Moon hilalleri çok parçalı (Crescent Barrage tek atışta 2 x 16 hilal).
+	CrescentGreatSlash = 8,
+	CrescentSlash = 24,
+	CrescentBarrage = 64,
 }
 local DEFAULT_POOL_SIZE = 40 -- Visuals listesinde olmayan ad için
 local FLAT = CFrame.Angles(0, 0, math.pi / 2) -- silindiri yere yatır
@@ -188,6 +193,48 @@ local function effectPlaceholder(name: string): BasePart
 	return part
 end
 
+-- Görseli inmemiş Beam düz renkli bir şerit olarak çizilir: mermi modellerindeki Beam'ler kapalı başlar,
+-- görselleri inince açılır (inmezse kapalı kalır, merminin geri kalanı yeter).
+local waitingBeams: { [string]: { Beam } } = {} -- görsel -> onu bekleyen Beam'ler
+
+local function holdBeams(copy: Instance)
+	for _, item in copy:GetDescendants() do
+		if item:IsA("Beam") then
+			item.Enabled = false
+			local list = waitingBeams[item.Texture]
+			if list == nil then
+				list = {}
+				waitingBeams[item.Texture] = list
+			end
+			table.insert(list, item)
+		end
+	end
+end
+
+local function loadBeams()
+	local textures = {}
+	for texture in waitingBeams do
+		table.insert(textures, texture)
+	end
+	if #textures == 0 then
+		return
+	end
+	ContentProvider:PreloadAsync(textures, function(texture: string, status: Enum.AssetFetchStatus)
+		local list = waitingBeams[texture]
+		if list == nil then
+			return
+		end
+		waitingBeams[texture] = nil
+		if status ~= Enum.AssetFetchStatus.Success then
+			warn(`[ProjectileRenderer] {texture} yüklenemedi ({status.Name}), mermi izi onsuz çizilir`)
+			return
+		end
+		for _, beam in list do
+			beam.Enabled = true
+		end
+	end)
+end
+
 local function buildPool(
 	folder: Folder,
 	category: string,
@@ -208,9 +255,13 @@ local function buildPool(
 	local pool: Pool = { Free = {}, FreeCount = 0, Offset = offset, Placeholder = model == nil }
 	local sub = Instance.new("Folder")
 	sub.Name = `{category}_{name}`
+	local hasBeams = template:FindFirstChildWhichIsA("Beam", true) ~= nil
 	for i = 1, size do
 		local copy, root = ModelTemplate.CloneWithRoot(template)
 		copy.Name = `{name}_{i}`
+		if hasBeams then
+			holdBeams(copy)
+		end
 		if copy:IsA("Model") then
 			copy:PivotTo(PARK)
 		else
@@ -485,6 +536,7 @@ function ProjectileRenderer:Init()
 		effectPools[index] = buildPool(folder, "Effects", name, size, effectPlaceholder)
 	end
 	folder.Parent = workspace
+	task.spawn(loadBeams)
 	TelegraphRenderer.Init(folder)
 
 	local function watch(player: Player)

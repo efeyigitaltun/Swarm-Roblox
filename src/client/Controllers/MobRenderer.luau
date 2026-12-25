@@ -16,6 +16,7 @@
 --
 -- Model sözleşmesi (Kişi 3): ReplicatedStorage.Assets.Mobs.<ModelName>, kök parça adı "Root",
 -- pivot ayak hizasında. Model yoksa tip için basit bir yer tutucu top kullanılır.
+local ContentProvider = game:GetService("ContentProvider")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -81,6 +82,9 @@ type Rig = {
 	Phase: number,
 	Base: AnimationTrack?, -- şu an dönen Walk / Idle / Retreat
 	Action: AnimationTrack?, -- boss saldırısı
+	ReleaseTime: number?, -- Action'ın bu anından sonra yürüyüş devralabilir (Animation niteliği ReleaseTime)
+	StartAt: number?, -- os.clock(); Action ilk karesinde bekliyor, bu anda StartSpeed ile yürür
+	StartSpeed: number,
 	Extra: AnimationTrack?, -- saldırıya eşlik eden (ör. dokunaçlar)
 	ExtraPart: BasePart?, -- Extra sürerken görünen parça (Animation niteliği ShowPart)
 	Attack: AnimationTrack?, -- yakınlık saldırısı
@@ -115,6 +119,9 @@ local PARK_COLUMNS = 32
 local ROOT_HEIGHT = 3 -- sunucudaki mob Y'si oyuncu kök parçası yüksekliğinde; modeli yere indir
 local TURN_SPEED = 12 -- yönelme yumuşatması (1/sn)
 local AIM_HOLD = 0.4 -- boss saldırı bittikten sonra da bu kadar sn saldırı yönünde kalır
+local ACTION_FADE = 0.18 -- ActionTime'lı saldırı animasyonuna geçiş (sn)
+local RELEASE_FADE = 0.3 -- saldırı animasyonundan yürüyüşe / duruşa dönüş
+local DEATH_FADE = 0.15 -- o anki hareketten ölüm animasyonuna geçiş
 local BOB_HEIGHT = 0.35
 local BOB_SPEED = 9
 -- Model bu varsayılanları niteliklerle değiştirebilir (Kişi 3): BobHeight, BobSpeed, WobbleDeg.
@@ -125,6 +132,9 @@ local BOB_SPEED = 9
 -- menzil odur; Params.FuseTime ve AttackImpactTime varsa Attack patlama anı fitille eşleşecek hızda oynar.
 -- Animasyonlar sadece AnimationDistance içindeki en yakın MaxAnimatedMobs mobda oynar; diğerlerinde durur.
 -- Bosslar bütçeye girmez, her mesafede oynar. Uzaktan saldıran mob için model niteliği AnimationDistance (stud).
+-- Boss saldırı animasyonunun (Animation) isteğe bağlı nitelikleri: ActionTime (sn, animasyonun hazırlandığı toplam
+-- saldırı süresi; Config'teki süre değişirse animasyon buna göre hızlanır), ReleaseTime (sn, son vuruş bittikten
+-- sonra boss yürümeye başladıysa animasyonun yerini yürüyüş alır).
 
 local SETTINGS = Config.Swarm
 local MAX_RENDERED = math.min(SETTINGS.MaxRenderedMobs, SETTINGS.MaxMobs)
@@ -277,6 +287,9 @@ local function buildRig(copy: Instance, root: BasePart): Rig
 		Phase = 1,
 		Base = nil,
 		Action = nil,
+		ReleaseTime = nil,
+		StartAt = nil,
+		StartSpeed = 1,
 		Extra = nil,
 		ExtraPart = nil,
 		Attack = nil,
@@ -332,6 +345,21 @@ local function runBuildQueue()
 	building = false
 end
 
+-- Boss animasyonları boss gelmeden iner: ilk saldırıda animasyon geç başlamasın.
+local function preloadAnimations(template: Instance)
+	local anims: { Instance } = {}
+	for _, item in template:GetDescendants() do
+		if item:IsA("Animation") then
+			table.insert(anims, item)
+		end
+	end
+	if #anims > 0 then
+		task.spawn(function()
+			ContentProvider:PreloadAsync(anims)
+		end)
+	end
+end
+
 -- Bir tip için havuzu kurar (zaten varsa bir şey yapmaz). Kopyalar sıradaki karelerde eklenir.
 local function ensurePool(typeId: string)
 	local folder = modelsFolder
@@ -342,6 +370,9 @@ local function ensurePool(typeId: string)
 	-- Aynı anda en fazla birkaç boss olur.
 	local isBoss = Config.Bosses[typeId] ~= nil
 	local copies = if isBoss then BOSS_COPIES else MAX_RENDERED
+	if isBoss then
+		preloadAnimations(template)
+	end
 	local animDistance = if isBoss then math.huge else SETTINGS.AnimationDistance
 	-- Büyük mob uzaktan da görünür: yakın mobların 30 stud sınırında poz donmuş "kayan dev" kalmasın.
 	local large = not isBoss and (topHeights[typeId] or 0) >= SETTINGS.LargeMobHeight
@@ -512,7 +543,7 @@ local function freezeRig(rig: Rig)
 	stopTrack(rig.Action, 0)
 	stopTrack(rig.Attack, 0)
 	stopExtra(rig)
-	rig.Action = nil
+	rig.Action, rig.ReleaseTime = nil, nil
 	rig.Active = false
 end
 
@@ -536,7 +567,7 @@ local function stopRig(rig: Rig)
 	stopTrack(rig.Action, 0)
 	stopTrack(rig.Attack, 0)
 	stopExtra(rig)
-	rig.Base, rig.Action = nil, nil
+	rig.Base, rig.Action, rig.ReleaseTime = nil, nil, nil
 	rig.Active = false
 end
 
@@ -551,6 +582,33 @@ local function setPhase(rig: Rig, phase: number)
 		part.Transparency = if i == shown then 0 else 1
 	end
 	stopRig(rig)
+end
+
+-- İlk karesinde bekleyen saldırı animasyonunu zamanı gelince yürütür (playAction).
+local function startAction(rig: Rig, now: number)
+	local startAt = rig.StartAt
+	if startAt and now >= startAt then
+		rig.StartAt = nil
+		local action = rig.Action
+		if action then
+			action:AdjustSpeed(rig.StartSpeed)
+		end
+	end
+end
+
+-- Biten saldırı: son vuruştan sonra boss yürümeye başladıysa (ya da animasyon sonuna geldiyse) saldırı animasyonu
+-- yumuşakça bırakılır. Yoksa boss, ayakları yere basılı dururken kayar.
+local function releaseAction(rig: Rig, moving: boolean)
+	local action, releaseTime = rig.Action, rig.ReleaseTime
+	if action == nil or releaseTime == nil then
+		return
+	end
+	local t = action.TimePosition
+	local ending = action.Length > 0 and t >= action.Length - RELEASE_FADE
+	if ending or (moving and t >= releaseTime) then
+		stopTrack(action, RELEASE_FADE)
+		rig.Action, rig.ReleaseTime = nil, nil
+	end
 end
 
 -- Yakındaki mob: hareket ediyorsa Walk (yerel oyuncudan geri geri uzaklaşıyorsa Retreat), duruyorsa
@@ -582,14 +640,18 @@ local function animateRig(
 	if base then
 		local track = trackOf(rig, base, true, Enum.AnimationPriority.Movement)
 		if rig.Base ~= track then
+			-- Boss hiç oynamıyorduysa (yeni doğdu, faz değişti) geçiş yok: bağlama pozu (T-poz) görünmesin.
+			local fade = if pool.Boss and rig.Base == nil then 0 else 0.15
 			stopTrack(rig.Base, 0.15)
-			track:Play(0.15, 1, speed)
+			track:Play(fade, 1, speed)
 			rig.Base = track
 		elseif math.abs(track.Speed - speed) > WALK_RATE_EPSILON then
 			-- Donmuş (freezeRig) izi de buradan yeniden yürür.
 			track:AdjustSpeed(speed)
 		end
 	end
+	startAction(rig, now)
+	releaseAction(rig, moving)
 	local extra = rig.Extra
 	if extra and not extra.IsPlaying then
 		stopExtra(rig)
@@ -617,7 +679,8 @@ local function attackConfig(typeId: string, attackId: string): Types.BossAttack?
 end
 
 -- Boss saldırısının toplam süresi (uyarı + ek vuruşlar + atılma); animasyon buna yakın hızda oynar.
-local function attackDuration(typeId: string, attackId: string): number?
+-- everyDash: art arda atılmada (Hits > 1) her atılmanın yolu sayılır, yoksa sadece birininki.
+local function attackDuration(typeId: string, attackId: string, everyDash: boolean): number?
 	local attack = attackConfig(typeId, attackId)
 	if attack == nil then
 		return nil
@@ -625,13 +688,24 @@ local function attackDuration(typeId: string, attackId: string): number?
 	local duration = attack.Telegraph + ((attack.Hits or 1) - 1) * (attack.HitInterval or 0.35)
 	local dashSpeed = attack.DashSpeed
 	if dashSpeed and dashSpeed > 0 then
-		duration += attack.Range / dashSpeed
+		duration += attack.Range / dashSpeed * (if everyDash then attack.Hits or 1 else 1)
 	end
 	return duration
 end
 
+-- Sunucu 15 Hz: tam tick'e denk gelen uyarı süresi, sunucu saatindeki yuvarlama farkı yüzünden bir tick geç dolar
+-- (BossRunner). ActionTime'lı animasyon ilk karesinde bu kadar bekler ki kılıç vuruşla aynı anda insin.
+local function hitLag(attack: Types.BossAttack?): number
+	if attack == nil then
+		return 0
+	end
+	local ticks = attack.Telegraph * SETTINGS.TickRate
+	return if math.abs(ticks - math.round(ticks)) < 1e-3 then 1 / SETTINGS.TickRate else 0
+end
+
 -- Boss saldırısı: o fazın "<saldırı ID>" animasyonu, varsa "<saldırı ID>_extra" de birlikte.
-local function playAction(rig: Rig, typeId: string, attackId: string)
+-- cut: önceki poz yok (faz bu anda değişti), animasyon geçişsiz başlar.
+local function playAction(rig: Rig, typeId: string, attackId: string, cut: boolean)
 	local set = setOf(rig)
 	local anim = set.Actions[attackId]
 	if anim == nil then
@@ -640,13 +714,20 @@ local function playAction(rig: Rig, typeId: string, attackId: string)
 	local track = trackOf(rig, anim, false, Enum.AnimationPriority.Action)
 	stopTrack(rig.Action, 0.1)
 	stopExtra(rig)
+	-- ActionTime varsa vuruş anları animasyonun içinde sabittir; yoksa animasyonun boyu saldırı süresine yayılır.
+	local actionTime = tonumber(anim:GetAttribute("ActionTime"))
+	local duration = attackDuration(typeId, attackId, actionTime ~= nil)
+	local length = actionTime or track.Length
 	local speed = 1
-	local duration = attackDuration(typeId, attackId)
-	if duration and duration > 0 and track.Length > 0 then
-		speed = math.clamp(track.Length / duration, 0.6, 1.6)
+	if duration and duration > 0 and length > 0 then
+		speed = math.clamp(length / duration, 0.6, 1.6)
 	end
-	track:Play(0.1, 1, speed)
+	local lag = if actionTime then hitLag(attackConfig(typeId, attackId)) else 0
+	track:Play(if cut then 0 elseif actionTime then ACTION_FADE else 0.1, 1, if lag > 0 then 0 else speed)
 	rig.Action = track
+	rig.ReleaseTime = tonumber(anim:GetAttribute("ReleaseTime"))
+	rig.StartAt = if lag > 0 then os.clock() + lag else nil
+	rig.StartSpeed = speed
 	local extraAnim = set.Actions[attackId .. "_extra"]
 	if extraAnim then
 		local extra = trackOf(rig, extraAnim, false, Enum.AnimationPriority.Action2)
@@ -658,6 +739,18 @@ local function playAction(rig: Rig, typeId: string, attackId: string)
 			rig.ExtraPart = part
 		end
 	end
+end
+
+-- Faz geçişi: yeni fazın "PhaseTwo" animasyonu varsa görünüm değiştiği karede başlar.
+local function playPhaseChange(rig: Rig)
+	local anim = setOf(rig).Actions.PhaseTwo
+	if anim == nil then
+		return
+	end
+	local track = trackOf(rig, anim, false, Enum.AnimationPriority.Action)
+	track:Play(0)
+	rig.Action, rig.StartAt = track, nil
+	rig.ReleaseTime = tonumber(anim:GetAttribute("ReleaseTime"))
 end
 
 -- Atama -------------------------------------------------------------------------------
@@ -684,12 +777,26 @@ local function release(visual: Visual, dying: boolean?)
 	local rig = rigs and rigs[root]
 	local death = if dying and rig and rig.Active then setOf(rig).Death else nil
 	if rig and death then
-		stopRig(rig)
-		rig.Dying = true
+		-- Saldırı yumuşakça ölüme geçer; altta duruş donuk kalır ve ölüm son karesinde donar: bağlama pozu
+		-- (T-poz) ne başta ne sonda görünür.
 		local track = trackOf(rig, death, false, Enum.AnimationPriority.Action4)
-		track:Play(0.1)
-		task.delay(math.max(track.Length, 1) + 0.5, function()
+		stopTrack(rig.Action, DEATH_FADE)
+		stopTrack(rig.Attack, DEATH_FADE)
+		stopExtra(rig)
+		rig.Action, rig.ReleaseTime = nil, nil
+		rig.Active = false
+		if rig.Base then
+			rig.Base:AdjustSpeed(0)
+		end
+		rig.Dying = true
+		track:Play(DEATH_FADE)
+		local length = math.max(track.Length, 1)
+		task.delay(length - 0.05, function()
+			track:AdjustSpeed(0)
+		end)
+		task.delay(length + 0.5, function()
 			rig.Dying = false
+			stopTrack(track, 0)
 			stopRig(rig)
 			returnToPool(pool, root)
 		end)
@@ -1028,6 +1135,7 @@ end
 
 local function bossHandle(uid: number): CrescentMoonVFX.BossHandle
 	return {
+		Uid = uid,
 		Pose = function(): (Vector3?, number?)
 			local visual = visualOf(uid)
 			if visual == nil then
@@ -1060,22 +1168,29 @@ function onBossAction()
 	for i = 1, renderedCount do
 		local visual = rendered[i]
 		if visual.Uid == uid then
+			local typeId = visual.Mob.TypeId
 			local aimDeg = tonumber(yawText)
-			if attackId ~= "" and aimDeg then
+			if aimDeg then
+				-- Saldırı adı boşsa (art arda atılmada yeniden nişan) sadece yön değişir, süre uzamaz.
 				visual.AimYaw = math.rad(aimDeg)
-				visual.AimUntil = os.clock() + (attackDuration(visual.Mob.TypeId, attackId) or 1) + AIM_HOLD
+				if attackId ~= "" then
+					visual.AimUntil = os.clock() + (attackDuration(typeId, attackId, true) or 1) + AIM_HOLD
+				end
 			end
 			local rigs = visual.Pool.Rigs
 			local rig = rigs and rigs[visual.Root]
 			if rig then
-				setPhase(rig, phase)
-				if attackId ~= "" and rig.Active then
-					playAction(rig, visual.Mob.TypeId, attackId)
+				local wasActive = rig.Active
+				setPhase(rig, phase) -- faz değiştiyse bütün izler durur
+				if wasActive and attackId ~= "" then
+					playAction(rig, typeId, attackId, not rig.Active)
+				elseif wasActive and previousPhase and phase > previousPhase then
+					playPhaseChange(rig)
 				end
 			end
-			local vfx = BOSS_VFX[visual.Mob.TypeId]
+			local vfx = BOSS_VFX[typeId]
 			if vfx then
-				vfx.OnAction(bossHandle(uid), attackId, attackConfig(visual.Mob.TypeId, attackId), phase, previousPhase)
+				vfx.OnAction(bossHandle(uid), attackId, attackConfig(typeId, attackId), phase, previousPhase)
 			end
 			return
 		end
@@ -1149,7 +1264,7 @@ function MobRenderer.PlayBossAnimation(_self: typeof(MobRenderer), uid: number, 
 			stopTrack(rig.Action, 0.1)
 			stopExtra(rig)
 			track:Play(0.15)
-			rig.Action = track
+			rig.Action, rig.ReleaseTime, rig.StartAt = track, nil, nil
 			return true
 		end
 	end
@@ -1176,7 +1291,7 @@ function MobRenderer:Init()
 		end
 	end)
 
-	-- Boss saldırı animasyonu ve görünüm fazı (sunucu: BossRunner "BossAction" = "uid:faz:saldırı:sıra").
+	-- Boss saldırı animasyonu ve görünüm fazı (sunucu: BossRunner "BossAction" = "uid:faz:saldırı:sıra:yön").
 	ReplicatedStorage:GetAttributeChangedSignal("BossAction"):Connect(onBossAction)
 end
 

@@ -172,7 +172,8 @@ end
 -- İstemciye bossun görsel durumu (sadece animasyon): ReplicatedStorage "BossAction" = "uid:faz:saldırı:sıra:yön".
 -- Yön, saldırının kilitli yönü (State.AimDir) derece cinsinden (istemcinin yaw'ı: atan2(-x, -z)); model saldırı
 -- boyunca o yöne döner.
--- Faz, modelin hangi görünümü (Kişi 3: Phase2 parçası) kullanacağıdır; saldırı boşsa sadece faz değişir.
+-- Faz, modelin hangi görünümü (Kişi 3: Phase2 parçası) kullanacağıdır; saldırı boşsa sadece faz ya da yön değişir
+-- (art arda atılmada yeniden nişan).
 -- EnterAttack'li faz geçişinde görünüm giriş saldırısı bitince değişir (dönüşüm animasyonu eski fazda oynar).
 local actionSeq = 0
 local function showAction(boss: Types.Mob, attackId: string)
@@ -395,6 +396,7 @@ function BossRunner.Tick(
 				state.AimDir = flatDirection(boss.Position, targetPos)
 				state.Pending = dashing
 				state.FireTime = now + interval
+				showAction(boss, "") -- model yeni yöne döner (animasyon baştan başlamaz)
 				showTelegraph(boss, dashing, ctx, interval)
 			else
 				state.Target, state.HitsLeft = nil, nil

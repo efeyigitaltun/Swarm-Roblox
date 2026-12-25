@@ -48,9 +48,9 @@ Ekipman ikonları (Efe, 2026-12-24). Dosya adı = item ID'si (`item_head_fox_mas
 
 The Demon of the Crescent Moon'un yetenek efektleri (Kişi 3, 2026-12-25). Hepsi kodla çizildi, dış kaynak yok; saydam zemin, renkleri görselin içinde (`glow` beyazdır, rengini kod verir).
 
-- `arc` kılıç kesiğinin hilali, `wake` uçan hilalin arkasındaki iz, `scar` yerdeki kesik, `crack` yere iniş yarıkları, `sigil` ay mührü, `ring` şok halkası.
+- `arc` kılıç kesiğinin hilali, `wake` uçan hilal (beyaz kenar, mor gövde, arkada ışık telleri), `scar` yerdeki kesik, `crack` yere iniş yarıkları, `sigil` ay mührü, `ring` şok halkası.
 - Parçacıklar: `shard` küçük hilal, `flare` parıltı, `streak` ince ışık çizgisi, `glow` yumuşak parlama.
-- `arc`, `crack`, `sigil` 1024x1024, diğerleri 512 ve altı. Hidora Games grubuna yüklenir; ID'ler `client/Util/CrescentMoonVFX` `TEXTURES` tablosunda.
+- `arc`, `wake`, `crack`, `sigil` 1024x1024, `scar` 1024x256, diğerleri 512 ve altı. Hidora Games grubuna yüklenir; ID'ler `client/Util/CrescentMoonVFX` `TEXTURES` tablosunda (`wake` ayrıca `assets/Projectiles/Crescent*` mermi modellerinde).
 
 ## ui/pencereler/
 

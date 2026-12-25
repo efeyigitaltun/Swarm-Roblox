@@ -422,7 +422,7 @@
         <Properties>
           <string name="Name">Walk</string>
           <Content name="AnimationContent">
-            <uri>rbxassetid://71739714629677</uri>
+            <uri>rbxassetid://91847360250654</uri>
           </Content>
         </Properties>
       </Item>
@@ -430,163 +430,204 @@
         <Properties>
           <string name="Name">Idle</string>
           <Content name="AnimationContent">
-            <uri>rbxassetid://81606668853084</uri>
+            <uri>rbxassetid://91780620474326</uri>
           </Content>
         </Properties>
       </Item>
       <Item class="Animation" referent="22">
         <Properties>
+          <BinaryString name="AttributesSerialize">AgAAAAoAAABBY3Rpb25UaW1lBpqZmZmZmek/CwAAAFJlbGVhc2VUaW1lBgAAAAAAAPA/</BinaryString>
           <string name="Name">crescent_slash</string>
           <Content name="AnimationContent">
-            <uri>rbxassetid://128955829545222</uri>
+            <uri>rbxassetid://120515234535127</uri>
           </Content>
         </Properties>
       </Item>
       <Item class="Animation" referent="23">
         <Properties>
+          <BinaryString name="AttributesSerialize">AgAAAAoAAABBY3Rpb25UaW1lBpqZmZmZmfk/CwAAAFJlbGVhc2VUaW1lBmZmZmZmZv4/</BinaryString>
           <string name="Name">moon_dance</string>
           <Content name="AnimationContent">
-            <uri>rbxassetid://136322668782353</uri>
+            <uri>rbxassetid://115698380776106</uri>
           </Content>
         </Properties>
       </Item>
       <Item class="Animation" referent="24">
         <Properties>
+          <BinaryString name="AttributesSerialize">AgAAAAoAAABBY3Rpb25UaW1lBmZmZmZmZvo/CwAAAFJlbGVhc2VUaW1lBpqZmZmZmf0/</BinaryString>
           <string name="Name">piercing_moon</string>
           <Content name="AnimationContent">
-            <uri>rbxassetid://93301407640391</uri>
+            <uri>rbxassetid://129579100636920</uri>
           </Content>
         </Properties>
       </Item>
       <Item class="Animation" referent="25">
         <Properties>
+          <BinaryString name="AttributesSerialize">AgAAAAoAAABBY3Rpb25UaW1lBpqZmZmZmfk/CwAAAFJlbGVhc2VUaW1lBpqZmZmZmf0/</BinaryString>
           <string name="Name">moonfall</string>
           <Content name="AnimationContent">
-            <uri>rbxassetid://89033005716917</uri>
-          </Content>
-        </Properties>
-      </Item>
-      <Item class="Animation" referent="901">
-        <Properties>
-          <string name="Name">great_slash</string>
-          <Content name="AnimationContent">
-            <uri>rbxassetid://124770756949820</uri>
-          </Content>
-        </Properties>
-      </Item>
-      <Item class="Animation" referent="902">
-        <Properties>
-          <string name="Name">slash_barrage</string>
-          <Content name="AnimationContent">
-            <uri>rbxassetid://126632602973891</uri>
+            <uri>rbxassetid://114181272679940</uri>
           </Content>
         </Properties>
       </Item>
       <Item class="Animation" referent="26">
         <Properties>
-          <string name="Name">Death</string>
+          <BinaryString name="AttributesSerialize">AgAAAAoAAABBY3Rpb25UaW1lBjMzMzMzM/M/CwAAAFJlbGVhc2VUaW1lBjMzMzMzM/c/</BinaryString>
+          <string name="Name">great_slash</string>
           <Content name="AnimationContent">
-            <uri>rbxassetid://134063148761936</uri>
+            <uri>rbxassetid://119652644019035</uri>
           </Content>
         </Properties>
       </Item>
-      <Item class="Folder" referent="27">
+      <Item class="Animation" referent="27">
+        <Properties>
+          <BinaryString name="AttributesSerialize">AgAAAAoAAABBY3Rpb25UaW1lBmZmZmZmZgRACwAAAFJlbGVhc2VUaW1lBs3MzMzMzAZA</BinaryString>
+          <string name="Name">slash_barrage</string>
+          <Content name="AnimationContent">
+            <uri>rbxassetid://112812471606577</uri>
+          </Content>
+        </Properties>
+      </Item>
+      <Item class="Animation" referent="28">
+        <Properties>
+          <BinaryString name="AttributesSerialize">AgAAAAoAAABBY3Rpb25UaW1lBgAAAAAAAPA/CwAAAFJlbGVhc2VUaW1lBjMzMzMzM/M/</BinaryString>
+          <string name="Name">half_moon_sweep</string>
+          <Content name="AnimationContent">
+            <uri>rbxassetid://93636238453730</uri>
+          </Content>
+        </Properties>
+      </Item>
+      <Item class="Animation" referent="29">
+        <Properties>
+          <string name="Name">Intro</string>
+          <Content name="AnimationContent">
+            <uri>rbxassetid://135120211563467</uri>
+          </Content>
+        </Properties>
+      </Item>
+      <Item class="Animation" referent="30">
+        <Properties>
+          <string name="Name">Death</string>
+          <Content name="AnimationContent">
+            <uri>rbxassetid://139699438955836</uri>
+          </Content>
+        </Properties>
+      </Item>
+      <Item class="Folder" referent="31">
         <Properties>
           <string name="Name">Phase2</string>
         </Properties>
-        <Item class="Animation" referent="28">
-          <Properties>
-            <string name="Name">Idle</string>
-            <Content name="AnimationContent">
-              <uri>rbxassetid://76443702072930</uri>
-            </Content>
-          </Properties>
-        </Item>
-        <Item class="Animation" referent="29">
+        <Item class="Animation" referent="32">
           <Properties>
             <string name="Name">Walk</string>
             <Content name="AnimationContent">
-              <uri>rbxassetid://90213160961232</uri>
-            </Content>
-          </Properties>
-        </Item>
-        <Item class="Animation" referent="30">
-          <Properties>
-            <string name="Name">crescent_slash</string>
-            <Content name="AnimationContent">
-              <uri>rbxassetid://128955829545222</uri>
-            </Content>
-          </Properties>
-        </Item>
-        <Item class="Animation" referent="31">
-          <Properties>
-            <string name="Name">moon_dance</string>
-            <Content name="AnimationContent">
-              <uri>rbxassetid://136322668782353</uri>
-            </Content>
-          </Properties>
-        </Item>
-        <Item class="Animation" referent="32">
-          <Properties>
-            <string name="Name">moon_pursuit</string>
-            <Content name="AnimationContent">
-              <uri>rbxassetid://132768715919516</uri>
+              <uri>rbxassetid://117167657486916</uri>
             </Content>
           </Properties>
         </Item>
         <Item class="Animation" referent="33">
           <Properties>
-            <string name="Name">lunar_execution</string>
+            <string name="Name">Idle</string>
             <Content name="AnimationContent">
-              <uri>rbxassetid://140623454172727</uri>
+              <uri>rbxassetid://86975616197202</uri>
             </Content>
           </Properties>
         </Item>
         <Item class="Animation" referent="34">
           <Properties>
-            <string name="Name">crescent_barrage</string>
+            <BinaryString name="AttributesSerialize">AgAAAAoAAABBY3Rpb25UaW1lBpqZmZmZmek/CwAAAFJlbGVhc2VUaW1lBgAAAAAAAPA/</BinaryString>
+            <string name="Name">crescent_slash</string>
             <Content name="AnimationContent">
-              <uri>rbxassetid://94139703529796</uri>
+              <uri>rbxassetid://125242272703850</uri>
             </Content>
           </Properties>
         </Item>
         <Item class="Animation" referent="35">
           <Properties>
-            <string name="Name">moon_wheel</string>
+            <BinaryString name="AttributesSerialize">AgAAAAoAAABBY3Rpb25UaW1lBpqZmZmZmfk/CwAAAFJlbGVhc2VUaW1lBmZmZmZmZv4/</BinaryString>
+            <string name="Name">moon_dance</string>
             <Content name="AnimationContent">
-              <uri>rbxassetid://105034809884465</uri>
+              <uri>rbxassetid://121317677697161</uri>
             </Content>
           </Properties>
         </Item>
         <Item class="Animation" referent="36">
           <Properties>
-            <string name="Name">PhaseTwo</string>
+            <BinaryString name="AttributesSerialize">AgAAAAoAAABBY3Rpb25UaW1lBjMzMzMzsw1ACwAAAFJlbGVhc2VUaW1lBjMzMzMzMxBA</BinaryString>
+            <string name="Name">moon_pursuit</string>
             <Content name="AnimationContent">
-              <uri>rbxassetid://78323343545616</uri>
-            </Content>
-          </Properties>
-        </Item>
-        <Item class="Animation" referent="921">
-          <Properties>
-            <string name="Name">great_slash</string>
-            <Content name="AnimationContent">
-              <uri>rbxassetid://124770756949820</uri>
-            </Content>
-          </Properties>
-        </Item>
-        <Item class="Animation" referent="922">
-          <Properties>
-            <string name="Name">slash_barrage</string>
-            <Content name="AnimationContent">
-              <uri>rbxassetid://126632602973891</uri>
+              <uri>rbxassetid://105575126923314</uri>
             </Content>
           </Properties>
         </Item>
         <Item class="Animation" referent="37">
           <Properties>
+            <BinaryString name="AttributesSerialize">AgAAAAoAAABBY3Rpb25UaW1lBs3MzMzMzPw/CwAAAFJlbGVhc2VUaW1lBmZmZmZmZgBA</BinaryString>
+            <string name="Name">lunar_execution</string>
+            <Content name="AnimationContent">
+              <uri>rbxassetid://80962963433257</uri>
+            </Content>
+          </Properties>
+        </Item>
+        <Item class="Animation" referent="38">
+          <Properties>
+            <BinaryString name="AttributesSerialize">AgAAAAoAAABBY3Rpb25UaW1lBs3MzMzMzPw/CwAAAFJlbGVhc2VUaW1lBmZmZmZmZgBA</BinaryString>
+            <string name="Name">crescent_barrage</string>
+            <Content name="AnimationContent">
+              <uri>rbxassetid://94549221974485</uri>
+            </Content>
+          </Properties>
+        </Item>
+        <Item class="Animation" referent="39">
+          <Properties>
+            <BinaryString name="AttributesSerialize">AgAAAAoAAABBY3Rpb25UaW1lBjMzMzMzMwtACwAAAFJlbGVhc2VUaW1lBgAAAAAAAA5A</BinaryString>
+            <string name="Name">moon_wheel</string>
+            <Content name="AnimationContent">
+              <uri>rbxassetid://105772345882708</uri>
+            </Content>
+          </Properties>
+        </Item>
+        <Item class="Animation" referent="40">
+          <Properties>
+            <BinaryString name="AttributesSerialize">AgAAAAoAAABBY3Rpb25UaW1lBjMzMzMzM/M/CwAAAFJlbGVhc2VUaW1lBjMzMzMzM/c/</BinaryString>
+            <string name="Name">great_slash</string>
+            <Content name="AnimationContent">
+              <uri>rbxassetid://72874142787069</uri>
+            </Content>
+          </Properties>
+        </Item>
+        <Item class="Animation" referent="41">
+          <Properties>
+            <BinaryString name="AttributesSerialize">AgAAAAoAAABBY3Rpb25UaW1lBmZmZmZmZgRACwAAAFJlbGVhc2VUaW1lBs3MzMzMzAZA</BinaryString>
+            <string name="Name">slash_barrage</string>
+            <Content name="AnimationContent">
+              <uri>rbxassetid://131791923605637</uri>
+            </Content>
+          </Properties>
+        </Item>
+        <Item class="Animation" referent="42">
+          <Properties>
+            <BinaryString name="AttributesSerialize">AgAAAAoAAABBY3Rpb25UaW1lBgAAAAAAAPA/CwAAAFJlbGVhc2VUaW1lBjMzMzMzM/M/</BinaryString>
+            <string name="Name">half_moon_sweep</string>
+            <Content name="AnimationContent">
+              <uri>rbxassetid://100852807796088</uri>
+            </Content>
+          </Properties>
+        </Item>
+        <Item class="Animation" referent="43">
+          <Properties>
+            <BinaryString name="AttributesSerialize">AQAAAAsAAABSZWxlYXNlVGltZQZmZmZmZmbyPw==</BinaryString>
+            <string name="Name">PhaseTwo</string>
+            <Content name="AnimationContent">
+              <uri>rbxassetid://136849552715803</uri>
+            </Content>
+          </Properties>
+        </Item>
+        <Item class="Animation" referent="44">
+          <Properties>
             <string name="Name">Death</string>
             <Content name="AnimationContent">
-              <uri>rbxassetid://106965940330160</uri>
+              <uri>rbxassetid://87761517145058</uri>
             </Content>
           </Properties>
         </Item>
