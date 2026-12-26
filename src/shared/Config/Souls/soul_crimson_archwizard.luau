@@ -21,11 +21,11 @@ local config: Types.SoulConfig = {
 	Passive = { ChargePerSecond = 0.02, MaxCharge = 0.6 },
 	Skill = {
 		IconAssetId = "rbxassetid://83856053698088",
-		Cooldown = 60,
+		Cooldown = 40,
 		CastTime = 2,
 		SelfSlow = 0.5,
 		Range = 40,
-		Radius = 25,
+		Radius = 40,
 		Damage = 250,
 	},
 }

@@ -30,10 +30,10 @@ local config: Types.SoulConfig = {
 	Ultimate = {
 		IconAssetId = "rbxassetid://119295366496875",
 		Cooldown = 65,
-		Duration = 8,
+		Duration = 12,
 		MoveSpeed = 0.6,
 		AttackSpeed = 0.4,
-		Radius = 5,
+		Radius = 7.5,
 		Damage = 30,
 		Interval = 1,
 	},
