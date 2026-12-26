@@ -5,8 +5,6 @@ return {
 	["Weapon.Kunai.Desc"] = "Throws kunai at the nearest enemy.",
 	["Weapon.KunaiStorm.Name"] = "Kunai Storm",
 	["Weapon.KunaiStorm.Desc"] = "Rains kunai in every direction around you.",
-	["Weapon.SpiritPulse.Name"] = "Spirit Pulse",
-	["Weapon.SpiritPulse.Desc"] = "Releases a wave of spirit energy that hits all nearby enemies.",
 	["Weapon.Thunderbolt.Name"] = "Thunderbolt",
 	["Weapon.Thunderbolt.Desc"] = "Calls lightning down on a random enemy that chains to nearby foes.",
 	["Weapon.StormCloud.Name"] = "Storm Cloud",

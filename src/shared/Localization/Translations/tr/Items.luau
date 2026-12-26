@@ -61,11 +61,4 @@ return {
 	["Item.DrillPendant.Name"] = "Bombacı Künyesi",
 	["Item.CrimsonSunStone.Name"] = "Kızıl Güneş Tılsımı",
 	["Item.SixPathsBeads.Name"] = "Ejderha Küresi Kolye",
-	-- Artık sandıktan çıkmayan ilk item'lar (eski kayıtlarda duruyor)
-	["Item.ScoutHood.Name"] = "İzci Başlığı",
-	["Item.WandererCoat.Name"] = "Gezgin Paltosu",
-	["Item.EmberGloves.Name"] = "Kor Eldivenler",
-	["Item.WindBoots.Name"] = "Rüzgâr Çizmeleri",
-	["Item.FoxRing.Name"] = "Tilki Yüzüğü",
-	["Item.MoonCharm.Name"] = "Ay Tılsımı",
 } :: { [string]: string }

@@ -126,7 +126,7 @@ Her içerik klasöründe bir `_Template.luau` vardır. Yeni içerik bu şablon k
 
 ## İsimlendirme
 
-- **İçerik ID'si**: küçük harf, snake_case, tip önekli: `weapon_kunai`, `soul_crow_ninja`, `mob_slime`, `boss_stone_golem`, `passive_swift_feet`, `item_ring_fox_ring` (item: `item_<yuva>_<ad>`). ID bir kez yayınlandıktan sonra **asla değişmez** (oyuncu kayıtları ID ile tutulur).
+- **İçerik ID'si**: küçük harf, snake_case, tip önekli: `weapon_kunai`, `soul_crow_ninja`, `mob_slime`, `boss_stone_golem`, `passive_swift_feet`, `item_ring_lotus_ring` (item: `item_<yuva>_<ad>`). ID bir kez yayınlandıktan sonra **asla değişmez** (oyuncu kayıtları ID ile tutulur).
 - **İçerik dosyaları**: dosya adı = ID (`src/shared/Config/Weapons/weapon_kunai.luau`, `src/server/Weapons/weapon_kunai.luau`). Config yükleyicisi `Id == dosya adı` kontrol eder.
 - **Servis / controller / genel modül**: PascalCase, sonek: `XxxService` (sunucu), `XxxController` (istemci), `XxxRenderer`.
 - **Değişken ve fonksiyon**: camelCase yerel, PascalCase modül üyeleri ve metotlar (`Weapon.new`, `:Tick`, `:Upgrade`). Sabitler `UPPER_SNAKE`.

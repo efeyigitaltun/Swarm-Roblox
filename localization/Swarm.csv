@@ -61,10 +61,8 @@ Item.DarkKnightHelm.Name,Dark Knight Helm,,,Kara Şövalye Miğferi
 Item.DawnRing.Name,Hero Ring,,,Kahraman Yüzüğü
 Item.DrillPendant.Name,Grenadier Tags,,,Bombacı Künyesi
 Item.EliteBattleArmor.Name,Elite Battle Armor,,,Elit Savaş Zırhı
-Item.EmberGloves.Name,Ember Gloves,,,Kor Eldivenler
 Item.EngineBoots.Name,Grenadier Boots,,,Bombacı Çizmeleri
 Item.FoxMask.Name,Fox Mask,,,Tilki Maskesi
-Item.FoxRing.Name,Fox Ring,,,Tilki Yüzüğü
 Item.GravityBoots.Name,Gravity Boots,,,Yerçekimi Botları
 Item.GreenCrystalNecklace.Name,Green Crystal Necklace,,,Yeşil Kristal Kolye
 Item.GrenadeGauntlets.Name,Grenade Gauntlets,,,El Bombası Kolluklar
@@ -75,7 +73,6 @@ Item.HuntersGreenJacket.Name,Hunter's Green Jacket,,,Avcının Yeşil Ceketi
 Item.LightningSneakers.Name,Crimson Dawn Boots,,,Kızıl Şafak Çizmeleri
 Item.LotusRing.Name,Alchemist's Ring,,,Simyacının Yüzüğü
 Item.MidnightCoat.Name,Midnight Coat,,,Gece Yarısı Paltosu
-Item.MoonCharm.Name,Moon Charm,,,Ay Tılsımı
 Item.NinjaHeadband.Name,Ninja Headband,,,Ninja Alın Bandı
 Item.PilotGoggles.Name,Pilot Goggles,,,Pilot Gözlüğü
 Item.PromiseRing.Name,Golden King's Ring,,,Altın Kralın Yüzüğü
@@ -83,7 +80,6 @@ Item.RedAlchemistCoat.Name,Red Alchemist Coat,,,Kızıl Simyacı Paltosu
 Item.RedBeadNecklace.Name,Red Bead Necklace,,,Kırmızı Boncuk Kolye
 Item.SacredJewelShard.Name,Golden King Pendant,,,Altın Kral Kolyesi
 Item.ScoutCloak.Name,Scout Cloak,,,Keşif Pelerini
-Item.ScoutHood.Name,Scout Hood,,,İzci Başlığı
 Item.ShadowGauntlets.Name,Golden King Gauntlets,,,Altın Kral Kollukları
 Item.ShinobiSandals.Name,Shinobi Sandals,,,Şinobi Sandaletleri
 Item.SixPathsBeads.Name,Dragon Orb Necklace,,,Ejderha Küresi Kolye
@@ -96,13 +92,11 @@ Item.StudentCap.Name,Student Cap,,,Yırtık Okul Şapkası
 Item.SunRing.Name,Grenadier's Ring,,,Bombacının Yüzüğü
 Item.SwordsmansRing.Name,Swordsman's Ring,,,Kılıç Ustasının Yüzüğü
 Item.TimeRing.Name,Time Ring,,,Zaman Yüzüğü
-Item.WandererCoat.Name,Wanderer Coat,,,Gezgin Paltosu
 Item.WeepingEgg.Name,Berserker Talisman,,,Berserker Tılsımı
 Item.WeightedFistWraps.Name,Weighted Fist Wraps,,,Ağırlıklı Yumruk Sargısı
 Item.WhiteAdmiralCoat.Name,White Admiral Coat,,,Beyaz Amiral Paltosu
 Item.WhiteTabiSandals.Name,Scout Boots,,,Keşif Çizmeleri
 Item.WhiteWhistle.Name,Alchemist's Pendant,,,Simyacının Kolyesi
-Item.WindBoots.Name,Wind Boots,,,Rüzgâr Çizmeleri
 Item.WolfFangNecklace.Name,Wooden Reaper Badge,,,Tahta Biçici Nişanı
 Item.WoodenGeta.Name,Wooden Geta,,,Tahta Geta
 Map.EndlessKeep.Name,Endless Keep,,,Sonsuz Kale
@@ -750,8 +744,6 @@ Weapon.Shuriken.Desc,Throws a shuriken that bounces to the nearest enemy it hasn
 Weapon.Shuriken.Name,Shuriken,,,Shuriken
 Weapon.ShurikenBarrage.Desc,Shuriken bounce endlessly between enemies for a few seconds.,,,Shuriken'ler birkaç saniye boyunca düşmanlar arasında durmadan seker.
 Weapon.ShurikenBarrage.Name,Shuriken Barrage,,,Shuriken Yağmuru
-Weapon.SpiritPulse.Desc,Releases a wave of spirit energy that hits all nearby enemies.,,,Yakındaki tüm düşmanlara çarpan bir ruh enerjisi dalgası salar.
-Weapon.SpiritPulse.Name,Spirit Pulse,,,Ruh Dalgası
 Weapon.StormCloud.Desc,Summons storm clouds that roam around you and strike enemies below with chaining lightning.,,,Etrafında dolaşan ve altındaki düşmanlara sıçrayan yıldırımlar düşüren fırtına bulutları çağırır.
 Weapon.StormCloud.Name,Storm Cloud,,,Fırtına Bulutu
 Weapon.SunAxe.Desc,Throws a line of fire ahead that leaves a burning trail.,,,Önüne yanan bir iz bırakan düz bir ateş çizgisi atar.
