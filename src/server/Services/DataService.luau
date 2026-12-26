@@ -48,12 +48,15 @@ end
 -- Kayıttaki ID'ler oyunda artık yoksa (içerik kaldırıldı) profili oynanabilir tutar.
 -- Veriyi silmez: sahip olunan listeler korunur, sadece kuşanılı olan geçerli birine döner.
 local function repair(data: Schema.Profile)
+	-- Run'da kart olarak sadece sahip olunan silahlar çıkar: başlangıç silahları herkeste olmalı.
+	for _, weaponId in Config.Account.StartingWeapons do
+		if table.find(data.OwnedWeapons, weaponId) == nil then
+			table.insert(data.OwnedWeapons, weaponId)
+		end
+	end
 	local equipped = data.EquippedWeapon
 	if Config.Weapons[equipped] == nil or table.find(data.OwnedWeapons, equipped) == nil then
 		data.EquippedWeapon = Config.Account.StartingEquippedWeapon
-		if table.find(data.OwnedWeapons, data.EquippedWeapon) == nil then
-			table.insert(data.OwnedWeapons, data.EquippedWeapon)
-		end
 	end
 	if data.EquippedSoul and (Config.Souls[data.EquippedSoul] == nil or data.Souls[data.EquippedSoul] == nil) then
 		data.EquippedSoul = nil

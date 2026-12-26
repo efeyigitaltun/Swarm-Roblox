@@ -97,6 +97,12 @@ local function writeChestOdds(chestId: string)
 			{ Text = `{Text.Get(`Rarity.{odds.Rarity}`)} {percent(odds.Percent)}`, Rarity = odds.Rarity }
 		)
 	end
+	for _, odds in Chests.WeaponOdds(chestId) do
+		table.insert(bonus, {
+			Text = Text.Format("UI.Shop.Odds.Weapon", Text.Get(`Rarity.{odds.Rarity}`), percent(odds.Percent)),
+			Rarity = odds.Rarity,
+		})
+	end
 	view.Odds.BonusTitle.Text = Text.Get("UI.Shop.Odds.BonusTitle")
 	ShopView.showItems(view.Odds, items, bonus)
 end

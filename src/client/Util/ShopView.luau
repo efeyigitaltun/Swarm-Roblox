@@ -494,7 +494,7 @@ local function buildOdds(panel: Frame): Odds
 	odds.BonusTitle = text(odds.Items, "BonusTitleLabel", 0, 568, 19, { Align = "Left", Width = 700, Clean = true })
 	odds.Bonus = {}
 	for index = 1, 5 do
-		local chip, label = kit.tag(odds.Items, `Bonus_{index}`, "Common", (index - 1) * 232, 594, 220, 50, 20)
+		local chip, label = kit.tag(odds.Items, `Bonus_{index}`, "Common", (index - 1) * 300, 594, 288, 50, 20)
 		chip.Visible = false
 		odds.Bonus[index] = label
 	end
@@ -532,6 +532,7 @@ function ShopView.showItems(
 			resize.Scale = scale
 		end
 	end
+	assert(#bonus <= #odds.Bonus, "[UI] ShopGui: ek ödül etiketi yetmiyor")
 	odds.BonusTitle.Visible = #bonus > 0
 	for index, label in odds.Bonus do
 		local line = bonus[index]

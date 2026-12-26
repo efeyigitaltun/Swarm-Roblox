@@ -77,6 +77,7 @@ DesignKit.INK, DesignKit.HEAVY, DesignKit.BOLD, DesignKit.LINE = INK, HEAVY, BOL
 DesignKit.YELLOW = Color3.fromRGB(255, 226, 122)
 DesignKit.CREAM = Color3.fromRGB(255, 233, 160)
 DesignKit.LILAC = Color3.fromRGB(201, 185, 255)
+DesignKit.ABILITY_BACK = Color3.fromRGB(58, 42, 108) -- yetenek ikonunun arkası (koyu ikonlar da seçilsin)
 DesignKit.GREEN = Color3.fromRGB(141, 245, 130)
 DesignKit.DIM = Color3.fromRGB(141, 127, 196)
 DesignKit.WELL = Color3.fromRGB(33, 21, 79)
@@ -1062,6 +1063,18 @@ function DesignKit.new(phoneText: number?): Kit
 		return object, label
 	end
 
+	-- Başlık Roblox'un sol üstteki kendi düğmelerinin altına girmesin.
+	local function placeHeaders()
+		local scale = ((if phoneNow then PHONE.Y else PC.Y) / PC.Y) * fit
+		for _, item in headers do
+			local left = 0
+			if item.Header.Position.Y.Offset * scale < GuiService.TopbarInset.Max.Y then
+				left = (GuiService.TopbarInset.Min.X + 12 - item.Panel.Position.X.Offset) / scale
+			end
+			item.Header.Position = UDim2.fromOffset(math.max(HEADER_X, left), item.Header.Position.Y.Offset)
+		end
+	end
+
 	-- Çerçevesiz lobi ekranı.
 	function kit.screen(screen: ScreenGui, name: string): Screen
 		screen.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
@@ -1134,6 +1147,8 @@ function DesignKit.new(phoneText: number?): Kit
 			Padding = UDim.new(0, 10),
 		}, money)
 		table.insert(headers, { Header = header, Panel = panel })
+		-- Roblox düğmelerinin yeri ekran kurulduktan sonra belli olabilir: sadece başlık kayar.
+		GuiService:GetPropertyChangedSignal("TopbarInset"):Connect(placeHeaders)
 		root:GetPropertyChangedSignal("Visible"):Connect(function()
 			DesignKit.setBlur(root, root.Visible)
 			if root.Visible then
@@ -1211,15 +1226,7 @@ function DesignKit.new(phoneText: number?): Kit
 			item.Scale.Scale = place.Scale * fit
 			item.Frame.Position = UDim2.fromOffset(math.round(x), math.round(top + place.Y * fit))
 		end
-		-- Başlık Roblox'un sol üstteki kendi düğmelerinin altına girmesin.
-		for _, item in headers do
-			local scale = (base.Y / PC.Y) * fit
-			local left = 0
-			if item.Header.Position.Y.Offset * scale < GuiService.TopbarInset.Max.Y then
-				left = (GuiService.TopbarInset.Min.X + 12 - item.Panel.Position.X.Offset) / scale
-			end
-			item.Header.Position = UDim2.fromOffset(math.max(HEADER_X, left), item.Header.Position.Y.Offset)
-		end
+		placeHeaders()
 		for _, item in texts do
 			local size = item.Size
 			if isPhone and item.Tight then

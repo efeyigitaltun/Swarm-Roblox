@@ -19,6 +19,7 @@ local settings: Types.SecuritySettings = {
 		TreeRequest = { Rate = 4, Burst = 8 }, -- pasif ağaçta düğüm açma
 		WeaponRequest = { Rate = 3, Burst = 6 }, -- lobide silah kuşanma
 		DailyRequest = { Rate = 2, Burst = 5 }, -- günlük ödül ve görev ödülü alma
+		CommunityRequest = { Rate = 0.5, Burst = 4 }, -- ödül kodu ve topluluk ödülü (kod denemeyi yavaşlatır)
 		AchievementRequest = { Rate = 3, Burst = 8 }, -- başarım ödülü alma
 		MapSelect = { Rate = 3, Burst = 6 }, -- lobide harita seçimi
 		RoomSelect = { Rate = 4, Burst = 8 }, -- oda penceresinde harita / zorluk seçimi
@@ -51,7 +52,7 @@ local settings: Types.SecuritySettings = {
 	-- betada ve yayında false kalır (docs/F4-6-kapsam.md).
 	TestPanelForEveryone = false,
 	-- Bir tıkta verilen: her nadirlikten sandık, roll bileti, altın, her nadirlikten Soul parçası, diriltme taşı
-	TestGrants = { Chests = 5, Tickets = 10, Gold = 5000, Shards = 20, ReviveStones = 3 },
+	TestGrants = { Chests = 5, Tickets = 10, Gold = 5000, Shards = 20, ReviveStones = 3, Weapons = 5 },
 }
 
 return settings

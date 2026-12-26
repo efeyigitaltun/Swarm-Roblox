@@ -222,6 +222,7 @@ local Leaderboard = require(script.Leaderboard) :: Types.LeaderboardSettings
 local ErrorLog = require(script.ErrorLog) :: Types.ErrorLogSettings
 local Achievements = require(script.Achievements) :: Types.AchievementSettings
 local Daily = require(script.Daily) :: Types.DailySettings
+local Community = require(script.Community) :: Types.CommunitySettings
 local DamageNumbers = require(script.DamageNumbers) :: Types.DamageNumberSettings
 local Sounds = require(script.Sounds) :: Types.SoundSettings
 local BossCinematics = require(script.BossCinematics) :: Types.BossCinematicSettings
@@ -500,6 +501,24 @@ for stat, range in Equipment.StatRanges do
 		fail("Equipment", `StatRanges.{stat}: Min > Max`)
 	end
 end
+for rarity, copies in Equipment.Copies do
+	if #copies ~= Equipment.MaxLevel - 1 then
+		fail("Equipment", `Copies.{rarity} MaxLevel - 1 ({Equipment.MaxLevel - 1}) değer olmalı`)
+	end
+end
+local dropWeapons: { [string]: boolean } = {}
+for id, weapon in Weapons do
+	if not weapon.IsEvolution then
+		dropWeapons[weapon.Rarity] = true
+		if
+			Equipment.Copies[weapon.Rarity] == nil
+			or Equipment.Weapons.CostRarity[weapon.Rarity] == nil
+			or Equipment.Weapons.CopyGold[weapon.Rarity] == nil
+		then
+			fail(id, `Config/Equipment Copies, Weapons.CostRarity ya da CopyGold'da {weapon.Rarity} eksik`)
+		end
+	end
+end
 local ITEM_RARITIES = { "Common", "Rare", "Epic", "Legendary", "Mythic" }
 local itemsPerRarity: { [string]: number } = {}
 for _, item in Items do
@@ -528,6 +547,14 @@ for id, chest in Chests.Types do
 	local rank = table.find(ITEM_RARITIES, chest.Rarity) or 0
 	if itemsPerRarity[chest.Rarity] == nil then
 		fail(id, `{chest.Rarity} nadirliğinde item yok (Config/Items)`)
+	end
+	if chest.Weapon.Chance < 0 or chest.Weapon.Chance > 1 or next(chest.Weapon.Rarities) == nil then
+		fail(id, "Weapon.Chance 0-1 arası olmalı, Weapon.Rarities boş olamaz")
+	end
+	for rarity, weight in chest.Weapon.Rarities do
+		if not dropWeapons[rarity] or weight <= 0 then
+			fail(id, `Weapon.Rarities.{rarity}: bu nadirlikte silah yok ya da ağırlık 0`)
+		end
 	end
 	for rarity, chance in chest.Bonus or {} do
 		local bonusRank = table.find(ITEM_RARITIES, rarity)
@@ -1099,6 +1126,11 @@ if Daily.QuestsPerDay < 0 or Daily.QuestsPerDay > #Daily.Quests then
 	fail("Daily", "QuestsPerDay 0..görev sayısı arasında olmalı")
 end
 
+validateReward("Community.GroupReward", Community.GroupReward)
+if Community.GroupId < 1 or Community.MaxCodeLength < 1 then
+	fail("Community", "GroupId ve MaxCodeLength pozitif olmalı")
+end
+
 -- Yeni oyuncu rehberi.
 if Gacha.Banners[Onboarding.FreeRollBanner] == nil then
 	fail("Onboarding", `FreeRollBanner: bilinmeyen banner "{Onboarding.FreeRollBanner}"`)
@@ -1156,6 +1188,7 @@ local Config = {
 	ErrorLog = ErrorLog,
 	Achievements = Achievements,
 	Daily = Daily,
+	Community = Community,
 	DamageNumbers = DamageNumbers,
 	Sounds = Sounds,
 	BossCinematics = BossCinematics,

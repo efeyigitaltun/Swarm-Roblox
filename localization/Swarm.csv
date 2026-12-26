@@ -160,7 +160,7 @@ Rarity.Rare,Rare,,,Nadir
 Rarity.Uncommon,Uncommon,,,Nadir Olmayan
 Shop.AutoRoll.Desc,Rolls automatically in Soul Summon until you run out of tickets.,,,Biletlerin bitene kadar Soul Çağırma'da otomatik çağırır.
 Shop.AutoRoll.Name,Auto Roll,,,Otomatik Çağırma
-Shop.ChestMythic.Desc,"One Mythic item guaranteed, plus items from lower tiers.",,,"Bir Mitik item garanti, yanında alt tier'lardan item'lar."
+Shop.ChestMythic.Desc,"One Mythic item and one Epic weapon guaranteed, plus items from lower tiers.",,,"Bir Mitik item ve bir Destansı silah garanti, yanında alt tier'lardan item'lar."
 Shop.ChestMythic.Name,Mythic Chest,,,Mitik Sandık
 Shop.ReviveStone.Desc,"When you fall in a run, you revive next to your team.",,,Run'da düşersen takımının yanında dirilirsin.
 Shop.ReviveStone.Name,Revive Stone,,,Diriltme Taşı
@@ -233,7 +233,7 @@ Soul.HalfColdHalfHot.Desc.Skill,"Freeze the 25 studs in front of you for 1.5 s, 
 Soul.HalfColdHalfHot.Name,Half-Cold Half-Hot,,,Yarı Soğuk Yarı Sıcak
 Soul.HonoredOne.Desc.Passive,"Enemies within 8 studs are slowed by 40%, and once every 10 s a hit never reaches you.",,,"8 stud'dakiler %40 yavaşlar, 10 sn'de bir gelen darbe ulaşmaz."
 Soul.HonoredOne.Desc.Skill,Blue pulls enemies within 25 studs to a point 30 studs ahead for 3 s. Press again to send Red to the same point: it blasts everyone within 25 studs for 140 damage. Blue can't pull bosses.,,,"Mavi, 30 stud ilerideki noktaya 25 stud'dakileri 3 sn çeker. Tekrar basınca Kırmızı aynı noktada patlar: 25 stud'daki herkese 140 hasar. Mavi bossları çekemez."
-Soul.HonoredOne.Desc.Ultimate,Freeze every enemy on the map for 5 s; they take 50% more damage. Bosses stop for 1.5 s and take 50% more damage too.,,,"Haritadaki bütün düşmanlar 5 sn donar, %50 fazla hasar alır. Boss 1,5 sn durur, o da %50 fazla hasar alır."
+Soul.HonoredOne.Desc.Ultimate,Freeze every enemy on the map for 6 s; they take 50% more damage and no new enemies spawn. Bosses stop for 2 s and take 50% more damage too.,,,"Haritadaki bütün düşmanlar 6 sn donar, %50 fazla hasar alır, yeni düşman doğmaz. Boss 2 sn durur, o da %50 fazla hasar alır."
 Soul.HonoredOne.Name,The Honored One,,,Onurlandırılmış Kişi
 Soul.HumanitysStrongest.Desc.Passive,"15% more damage to bosses, 8% move speed.",,,"Bosslara %15 fazla hasar, %8 hız."
 Soul.HumanitysStrongest.Desc.Skill,Fly to the strongest enemy within 35 studs and hit it 4 times for 30 damage. You take no damage meanwhile.,,,"35 stud içindeki en güçlü düşmana uçar, 4 kez 30 hasar. Bu sırada hasar almaz."
@@ -282,7 +282,7 @@ Soul.Thunderclap.Desc.Skill,"Dash 30 studs for 60 damage. Below 40% health, dash
 Soul.Thunderclap.Name,Thunderclap,,,Gök Gürültüsü
 Soul.VengefulShinobi.Desc.Passive,"When you take damage, deal 30 damage within 8 studs and freeze enemies for 1 s (once every 6 s).",,,Hasar alınca 8 stud'a 30 hasar ve 1 sn donma (6 sn'de bir).
 Soul.VengefulShinobi.Desc.Skill,"Dash 28 studs for 110 damage, then a 6 stud blast deals 40. 50% more to bosses. You take no damage during the dash and for 1 s after it.",,,"28 stud atılır, 110 hasar; vardığı yerde 6 stud patlama, 40 hasar. Bossa %50 fazla. Atılırken ve sonraki 1 sn hasar almaz."
-Soul.VengefulShinobi.Desc.Ultimate,Fire a giant arrow 80 studs ahead. It pierces every enemy in its path for 450 damage.,,,"Baktığı yöne 80 stud giden dev ok, yolundaki her düşmana 450 hasar."
+Soul.VengefulShinobi.Desc.Ultimate,Fire a giant arrow across the whole map. It pierces every enemy in its path for 450 damage.,,,"Baktığı yöne bütün haritayı geçen dev ok, yolundaki her düşmana 450 hasar."
 Soul.VengefulShinobi.Name,Vengeful Shinobi,,,İntikamcı Shinobi
 Soul.WeaponMaster.Desc.Passive,"Shuriken, Katana, Kunai and their evolutions deal 12% more damage.",,,"Shuriken, Katana, Kunai ve evrimleri %12 fazla vurur."
 Soul.WeaponMaster.Name,Weapon Master,,,Silah Ustası
@@ -386,6 +386,23 @@ UI.Chest.SellFor,Sell {1},,,Sat {1}
 UI.Chest.Skip,Tap to skip,,,Geçmek için dokun
 UI.Chest.SoldFor,Sold +{1},,,Satıldı +{1}
 UI.Chest.Title,Chests,,,Sandıklar
+UI.Chest.WeaponChance,Weapon chance: {1},,,Silah şansı: {1}
+UI.Codes.GroupClaim,Join and claim,,,Katıl ve al
+UI.Codes.GroupHint,Join our Roblox community and claim a one-time gift.,,,"Roblox topluluğumuza katıl, bir kerelik hediyeni al."
+UI.Codes.GroupTitle,Hidora Games community,,,Hidora Games topluluğu
+UI.Codes.Hint,Enter a code we shared with the community. Each code works once.,,,Toplulukla paylaştığımız kodu yaz. Her kod bir kez kullanılır.
+UI.Codes.Placeholder,Enter code,,,Kodu yaz
+UI.Codes.Redeem,Redeem,,,Kullan
+UI.Codes.Result.Expired,This code has expired,,,Bu kodun süresi doldu
+UI.Codes.Result.GroupClaimed,Thanks! You got {1},,,Teşekkürler! Kazandın: {1}
+UI.Codes.Result.GroupPending,Request sent: claim after you're accepted,,,İstek gönderildi: kabul edilince ödülünü al
+UI.Codes.Result.Invalid,This code isn't valid,,,Bu kod geçerli değil
+UI.Codes.Result.NotMember,"Membership not visible yet, try again in a minute",,,"Üyeliğin henüz görünmüyor, bir dakika sonra dene"
+UI.Codes.Result.Redeemed,You got {1}!,,,Kazandın: {1}
+UI.Codes.Result.Unavailable,"Couldn't check right now, try again soon",,,"Şu an kontrol edilemedi, birazdan yine dene"
+UI.Codes.Result.Used,You already claimed this,,,Bunu zaten aldın
+UI.Codes.Tab,Codes,,,Kodlar
+UI.Codes.Title,Reward code,,,Ödül kodu
 UI.Daily.Claim,Claim,,,Al
 UI.Daily.Claimed,Claimed,,,Alındı
 UI.Daily.Day,Day {1},,,{1}. gün
@@ -396,6 +413,7 @@ UI.Daily.OpenReady,Daily (!),,,Günlük (!)
 UI.Daily.Quests,Today's quests,,,Bugünün görevleri
 UI.Daily.Short,Daily,,,Günlük
 UI.Daily.Streak,Login streak: day {1},,,Giriş serisi: {1}. gün
+UI.Daily.Tab,Rewards,,,Ödüller
 UI.Daily.Tomorrow,Tomorrow,,,Yarın
 UI.Data.LoadFailed,Your profile couldn't be loaded. Please rejoin.,,,Profilin yüklenemedi. Lütfen yeniden katıl.
 UI.Data.NewerVersion,The game was updated. Please rejoin.,,,Oyun güncellendi. Lütfen yeniden katıl.
@@ -413,6 +431,7 @@ UI.Endless.PortalLeave,Leave,,,Çık
 UI.Endless.PortalName,Exit portal,,,Çıkış portalı
 UI.Equipment.All,All,,,Tümü
 UI.Equipment.AutoSold,{1} items turned into gold (+{2} gold),,,{1} eşya altına çevrildi (+{2} altın)
+UI.Equipment.Copies,Copies: {1} / {2},,,Kopya: {1} / {2}
 UI.Equipment.Count,{1} items,,,{1} eşya
 UI.Equipment.DetailLevel,{2} · {3} · Level {1},,,{2} · {3} · Seviye {1}
 UI.Equipment.Equip,Equip,,,Kuşan
@@ -421,14 +440,15 @@ UI.Equipment.ItemName,{1} +{2} · {3},,,{1} +{2} · {3}
 UI.Equipment.LevelShort,Lv {1},,,Sv {1}
 UI.Equipment.MaxLevel,Max level,,,En yüksek seviye
 UI.Equipment.NoBonus,No equipment bonus yet,,,Henüz ekipman bonusu yok
+UI.Equipment.NoCopies,No copy needed for this level,,,Bu seviye için kopya gerekmez
 UI.Equipment.NothingSelected,Nothing selected,,,Hiçbir şey seçilmedi
 UI.Equipment.Open,Inventory,,,Envanter
 UI.Equipment.OpenAll,Open all ({1}),,,Hepsini aç ({1})
+UI.Equipment.SellCopy,Sell 1,,,1 sat
 UI.Equipment.SellShort,Sell,,,Sat
 UI.Equipment.SlotEmpty,{1}: empty,,,{1}: boş
 UI.Equipment.SlotItem,{1}: {2},,,{1}: {2}
 UI.Equipment.Unequip,Unequip,,,Çıkar
-UI.Equipment.WeaponDetail,{1} · {2},,,{1} · {2}
 UI.Errors.Empty,No errors recorded,,,Kayıtlı hata yok
 UI.Errors.Global,All servers,,,Tüm sunucular
 UI.Errors.Loading,Loading...,,,Yükleniyor...
@@ -459,7 +479,6 @@ UI.Hud.Endless,Night {1} · reward x{2},,,Gece {1} · ödül x{2}
 UI.Hud.EndlessFastActive,x{1} speed: on,,,x{1} hız: açık
 UI.Hud.EndlessFastVote,x{1} speed {2}/{3},,,x{1} hız {2}/{3}
 UI.Hud.Evolved,EVO,,,EVRİM
-UI.Hud.Level,LEVEL,,,SEVİYE
 UI.Hud.NightBanner,Night {1},,,Gece {1}
 UI.Hud.Round,Round {1},,,Raund {1}
 UI.Lobby.PortalCountdown,"{4} · {5}
@@ -495,6 +514,7 @@ UI.Notice.EndlessStart,Endless Night begins! The exit portal is open,,,Sonsuz Ge
 UI.Notice.InventoryFull,Inventory full ({1} items): turn some into gold first,,,Envanter dolu ({1} eşya): önce bazılarını altına çevir
 UI.Notice.NoFallenTeammate,No teammate has fallen,,,Düşen takım arkadaşın yok
 UI.Notice.NoShadows,No room for shadow soldiers here,,,Burada gölge asker çağrılamıyor
+UI.Notice.NotEnoughCopies,Not enough copies ({1} needed),,,Yeterli kopya yok ({1} gerekli)
 UI.Notice.NotEnoughGold,Not enough gold ({1} needed),,,Yeterli altın yok ({1} gerekli)
 UI.Notice.NotEnoughShards,Not enough {1} shards ({2} needed),,,Yeterli {1} parçası yok ({2} gerekli)
 UI.Notice.NotEnoughTickets,Not enough roll tickets ({1} needed),,,Yeterli çağırma bileti yok ({1} gerekli)
@@ -588,6 +608,7 @@ UI.Shop.Odds.Have,Owned,,,Sende var
 UI.Shop.Odds.Missing,Not owned,,,Sende yok
 UI.Shop.Odds.Owned,You own {1}/{2},,,Sende {1}/{2}
 UI.Shop.Odds.Pity,{1} guarantee,,,{1} garantisi
+UI.Shop.Odds.Weapon,{1} weapon {2},,,{1} silah {2}
 UI.Shop.OddsTitle,Odds,,,Oranlar
 UI.Shop.Open,Shop,,,Mağaza
 UI.Shop.Owned,Owned,,,Sahipsin
@@ -640,6 +661,7 @@ UI.Test.ReviveStones,+3 revive stones,,,+3 diriltme taşı
 UI.Test.Shards,+20 shards,,,+20 parça
 UI.Test.Tickets,+10 tickets,,,+10 bilet
 UI.Test.Title,Test,,,Test
+UI.Test.Weapons,All weapons +5,,,Her silahtan +5
 UI.Training.Best,Best hit: {1},,,En yüksek vuruş: {1}
 UI.Training.Close,Hide panel,,,Paneli kapat
 UI.Training.Dps,DPS: {1},,,DPS: {1}

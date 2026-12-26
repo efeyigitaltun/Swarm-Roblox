@@ -33,6 +33,7 @@ local SERVICE_ORDER = {
 	"LeaderboardService", -- MatchService'ten sonra: Endless Night dalgası haftalık tabloya
 	"DailyService", -- MatchService, EquipmentService ve GachaService'ten sonra: günlük ödül ve görevler
 	"AchievementService", -- DailyService'ten sonra: başarım ilerlemesi ve Soul dex (ödülü Daily ile aynı yoldan)
+	"CommunityService", -- DailyService'ten sonra: ödül kodları ve topluluk ödülü (ödülü Daily ile aynı yoldan)
 	"OnboardingService", -- LobbyService ve EquipmentService'ten sonra: yeni oyuncu rehberi, silah kuşanma
 	"ErrorLogService", -- hata kaydı (TestService'ten sonra: panel sadece test edenlere)
 	"SecurityService", -- EN SONDA: korumasız kalan remote'ları yakalar (diğerleri Guard'ı önce çağırır)

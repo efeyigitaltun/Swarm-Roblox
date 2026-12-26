@@ -77,7 +77,7 @@ end
 
 local function buildBoss(kit: DesignKit.Kit, screen: ScreenGui): Boss
 	local boss = frame(
-		kit.group(screen, "BossGroup", "Center", 960, 160, at(480, 140, 1), at(252, 66, 0.4)),
+		kit.group(screen, "BossGroup", "Center", 960, 160, at(600, 110, 0.75), at(259, 54, 0.34)),
 		"BossFrame",
 		0,
 		0,
@@ -345,7 +345,7 @@ function RunView.build(parent: Instance): View
 			end
 		end
 	end
-	local stun = kit.group(screen, "StunGroup", "Center", 800, 60, at(560, 360, 1), at(222, 120, 0.5))
+	local stun = kit.group(screen, "StunGroup", "Center", 800, 60, at(660, 300, 0.75), at(254, 112, 0.42))
 	local stunLabel =
 		kit.text(stun, "StunLabel", 400, 30, 44, { Width = 800, Color = Color3.fromRGB(255, 226, 74), Phone = 50 })
 	stunLabel.Visible = false

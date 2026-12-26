@@ -1,11 +1,13 @@
 --!strict
--- Ekipman ve chest açma (iş planı F3-5). Sadece lobide.
+-- Ekipman, silah koleksiyonu ve chest açma (iş planı F3-5). Sadece lobide.
 --   * Chest açma: her chest kendi nadirliğinden bir item verir, yanında şansa bağlı fazladan item'lar
---     (Config/Chests Bonus). Item o nadirliktekilerden rastgele (Config/Items), statları tohumdan
---     (Progression/Equipment). "Hepsini aç" hepsini tek istekte açar.
+--     ve şansa bağlı bir silah (Config/Chests Bonus, Weapon). Aynı item ya da silah yeniden çıkarsa ayrı
+--     yuva açmaz, kopyası artar; en üst seviyedeyse kopya hemen altına çevrilir. "Hepsini aç" hepsini tek istekte açar.
 --   * Otomatik altına çevirme: AutoSellBelow nadirliğinin altındaki yeni item'lar hemen satılır.
 --   * 6 yuva (Config/Equipment Slots): her item kendi yuvasına kuşanılır; yuvadaki eskisinin yerine geçer.
---   * Yükseltme altınla (UpgradeCost), satış altın verir (SellValue). Kuşanılan item satılamaz.
+--   * Yükseltme altın ve kopya ister (Progression/Equipment, silahta WeaponLevel). Satış altın verir: SellCopy
+--     tek yedek kopyayı, Sell item'ın kendisini satar. Kuşanılan item satılamaz, kopyası satılabilir.
+--   * Silahın kalıcı seviyesi hasar çarpanıdır (Core/WeaponMastery, run sunucusunda da).
 --   * Kuşanılan kask, zırh, eldiven ve çizme karakterde görünür (Shared/ItemLook), herkes görür.
 --   * Kuşanılan item'ların stat toplamı StatService "Equipment" kaynağıdır (run sunucusunda da).
 -- İstemci sadece istek gönderir; item kimliği Seed'dir.
@@ -19,8 +21,10 @@ local Equipment = require(ReplicatedStorage.Shared.Progression.Equipment)
 local ItemLook = require(ReplicatedStorage.Shared.ItemLook)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local Types = require(ReplicatedStorage.Shared.Types)
+local WeaponLevel = require(ReplicatedStorage.Shared.Progression.WeaponLevel)
 local Analytics = require(ServerScriptService.Server.Core.Analytics)
 local ServerRole = require(ServerScriptService.Server.Core.ServerRole)
+local WeaponMastery = require(ServerScriptService.Server.Core.WeaponMastery)
 local Schema = require(ServerScriptService.Server.Data.Schema)
 local DataService = require(ServerScriptService.Server.Services.DataService)
 local SecurityService = require(ServerScriptService.Server.Services.SecurityService)
@@ -28,7 +32,17 @@ local StatService = require(ServerScriptService.Server.Services.StatService)
 
 type Profile = Schema.Profile
 
-export type DroppedItem = { Id: string, Rarity: string, Level: number, Seed: number, Sold: boolean }
+-- Weapon: Id bir silah (Seed 0). Copies: çıktıktan sonra toplam adet (kendisi dahil). Gold: satıldıysa altını.
+export type DroppedItem = {
+	Id: string,
+	Rarity: string,
+	Level: number,
+	Seed: number,
+	Copies: number,
+	Weapon: boolean,
+	Sold: boolean,
+	Gold: number,
+}
 export type OpenResult = {
 	Opened: number,
 	Kept: { [string]: number }, -- nadirlik -> envantere giren
@@ -81,6 +95,18 @@ local function dress(player: Player)
 	ItemLook.Dress(character, ids)
 end
 
+-- Sahip olunan silahların kalıcı seviyeleri (istemciye).
+local function weaponStates(data: Profile): { [string]: Types.WeaponProgress }
+	local states = {}
+	for _, id in data.OwnedWeapons do
+		local config = Config.Weapons[id]
+		if config and not config.IsEvolution then
+			states[id] = WeaponLevel.Get(data.Weapons, id)
+		end
+	end
+	return states
+end
+
 -- Kuşanılan item'ların statlarını StatService'e yazar ve karakterin görünümünü yeniler.
 function EquipmentService.ApplyStats(_self: typeof(EquipmentService), player: Player)
 	local data = DataService:GetData(player)
@@ -107,6 +133,7 @@ function EquipmentService.Publish(_self: typeof(EquipmentService), player: Playe
 	end
 	Remotes.EquipmentState:FireClient(player, {
 		Items = data.Equipment,
+		Weapons = weaponStates(data),
 		Equipped = data.EquippedItems,
 		Hidden = data.HiddenSlots,
 		Chests = data.Chests,
@@ -140,28 +167,72 @@ function EquipmentService.OpenChests(
 	end
 	local result: OpenResult = { Opened = 0, Kept = {}, Sold = 0, Gold = 0, Full = false, Chest = nil, Items = {} }
 	local usedSeeds: { [number]: boolean } = {}
-	for _, item in data.Equipment do
+	local stacks: { [string]: Types.Item } = {} -- item ID'si -> envanterdeki yuvası
+	for _, item in data.Equipment :: { Types.Item } do
 		usedSeeds[item.Seed] = true
+		if Config.Items[item.Id] and Config.Items[item.Id].Rarity == item.Rarity then
+			stacks[item.Id] = item
+		end
+	end
+	local function show(drop: DroppedItem)
+		if #result.Items < MAX_SHOWN then
+			table.insert(result.Items, drop)
+		end
+		if drop.Sold then
+			result.Sold += 1
+			result.Gold += drop.Gold
+		else
+			result.Kept[drop.Rarity] = (result.Kept[drop.Rarity] or 0) + 1
+		end
 	end
 	local limit = count or math.huge
 	local autoRank = if data.AutoSellBelow then Equipment.Rank(data.AutoSellBelow :: Types.Rarity) else 0
 	local function receive(rarity: Types.Rarity)
-		local item = Equipment.NewItem(random, rarity, usedSeeds)
-		local sold = Equipment.Rank(rarity) < autoRank
-		if #result.Items < MAX_SHOWN then
-			table.insert(
-				result.Items,
-				{ Id = item.Id, Rarity = item.Rarity, Level = item.Level, Seed = item.Seed, Sold = sold }
-			)
+		local id = Equipment.RollId(random, rarity)
+		local stack = stacks[id]
+		-- Otomatik satış sınırının altındaki item ya da en üst seviyedeki item'ın fazla kopyası altın olur.
+		local sold = Equipment.Rank(rarity) < autoRank or (stack ~= nil and stack.Level >= Config.Equipment.MaxLevel)
+		if not sold then
+			if stack then
+				stack.Copies += 1
+			else
+				stack = Equipment.NewItem(random, id, rarity, usedSeeds)
+				stacks[id] = stack
+				table.insert(data.Equipment, stack)
+			end
 		end
-		if sold then
-			usedSeeds[item.Seed] = nil
-			result.Sold += 1
-			result.Gold += Equipment.SellValue(item)
-		else
-			table.insert(data.Equipment, item)
-			result.Kept[rarity] = (result.Kept[rarity] or 0) + 1
+		show({
+			Id = id,
+			Rarity = rarity,
+			Level = if stack then stack.Level else 1,
+			Seed = if stack then stack.Seed else 0,
+			Copies = if stack then stack.Copies + 1 else 0,
+			Weapon = false,
+			Sold = sold,
+			Gold = if sold then Equipment.CopyValue(rarity) else 0,
+		})
+	end
+	local function receiveWeapon(id: string)
+		local progress = WeaponLevel.Get(data.Weapons, id)
+		local level, copies = progress.Level, progress.Copies
+		local sold = level >= Config.Equipment.MaxLevel
+		if table.find(data.OwnedWeapons, id) == nil then
+			table.insert(data.OwnedWeapons, id)
+			sold = false
+		elseif not sold then
+			copies += 1
+			data.Weapons[id] = { Level = level, Copies = copies }
 		end
+		show({
+			Id = id,
+			Rarity = Config.Weapons[id].Rarity,
+			Level = level,
+			Seed = 0,
+			Copies = copies + 1,
+			Weapon = true,
+			Sold = sold,
+			Gold = if sold then WeaponLevel.CopyValue(id) else 0,
+		})
 	end
 	for _, chestId in Chests.Order() do
 		if only and only ~= chestId then
@@ -183,6 +254,10 @@ function EquipmentService.OpenChests(
 			receive(rarity)
 			for _, bonus in Chests.RollBonus(random, chestId) do
 				receive(bonus)
+			end
+			local weapon = Chests.RollWeapon(random, chestId)
+			if weapon then
+				receiveWeapon(weapon)
 			end
 		end
 	end
@@ -229,6 +304,12 @@ function EquipmentService.Unequip(self: typeof(EquipmentService), player: Player
 	return true
 end
 
+-- En üst seviyeye çıkan eşyanın kalan kopyaları altına çevrilir.
+local function sellSpares(player: Player, data: Profile, gold: number)
+	data.Gold += gold
+	Analytics.GoldSource(player, gold, data.Gold, "ItemSold", Analytics.Fields("Source - MaxLevel"))
+end
+
 -- Hata: (false, "UI.Notice.*", argüman)
 function EquipmentService.Upgrade(
 	self: typeof(EquipmentService),
@@ -244,12 +325,21 @@ function EquipmentService.Upgrade(
 	if item == nil or cost == nil then
 		return false, nil, nil
 	end
+	local copies = Equipment.CopiesNeeded(item.Rarity, item.Level)
+	if item.Copies < copies then
+		return false, "UI.Notice.NotEnoughCopies", copies
+	end
 	if data.Gold < cost then
 		return false, "UI.Notice.NotEnoughGold", cost
 	end
 	data.Gold -= cost
+	item.Copies -= copies
 	item.Level += 1
 	Analytics.GoldSink(player, cost, data.Gold, "EquipmentUpgrade", Analytics.Fields(`Rarity - {item.Rarity}`))
+	if item.Level >= Config.Equipment.MaxLevel and item.Copies > 0 then
+		sellSpares(player, data, item.Copies * Equipment.CopyValue(item.Rarity))
+		item.Copies = 0
+	end
 	DataService:PublishCurrency(player)
 	if isEquipped(data, seed) then
 		self:ApplyStats(player)
@@ -258,13 +348,73 @@ function EquipmentService.Upgrade(
 	return true, nil, nil
 end
 
+-- Silahın kalıcı seviyesi: altın ve aynı silahın kopyası. Hata: (false, "UI.Notice.*", argüman)
+function EquipmentService.UpgradeWeapon(
+	self: typeof(EquipmentService),
+	player: Player,
+	id: string
+): (boolean, string?, number?)
+	local data = DataService:GetData(player)
+	local config = Config.Weapons[id]
+	if data == nil or not inLobby(data) or config == nil or config.IsEvolution then
+		return false, nil, nil
+	end
+	if table.find(data.OwnedWeapons, id) == nil then
+		return false, nil, nil
+	end
+	local progress = WeaponLevel.Get(data.Weapons, id)
+	local cost = WeaponLevel.UpgradeCost(id, progress.Level)
+	if cost == nil then
+		return false, nil, nil
+	end
+	local copies = WeaponLevel.CopiesNeeded(id, progress.Level)
+	if progress.Copies < copies then
+		return false, "UI.Notice.NotEnoughCopies", copies
+	end
+	if data.Gold < cost then
+		return false, "UI.Notice.NotEnoughGold", cost
+	end
+	data.Gold -= cost
+	local level, left = progress.Level + 1, progress.Copies - copies
+	Analytics.GoldSink(player, cost, data.Gold, "WeaponUpgrade", Analytics.Fields(`Weapon - {id}`))
+	if level >= Config.Equipment.MaxLevel and left > 0 then
+		sellSpares(player, data, left * WeaponLevel.CopyValue(id))
+		left = 0
+	end
+	data.Weapons[id] = { Level = level, Copies = left }
+	WeaponMastery.Set(player, data.Weapons)
+	DataService:PublishCurrency(player)
+	self:Publish(player)
+	return true, nil, nil
+end
+
+-- Bir yedek kopyayı satar (kuşanılı item'da da olur).
+function EquipmentService.SellCopy(self: typeof(EquipmentService), player: Player, seed: number): boolean
+	local data = DataService:GetData(player)
+	if data == nil or not inLobby(data) then
+		return false
+	end
+	local item = findItem(data, seed)
+	if item == nil or item.Copies < 1 then
+		return false
+	end
+	local gold = Equipment.CopyValue(item.Rarity)
+	item.Copies -= 1
+	data.Gold += gold
+	Analytics.GoldSource(player, gold, data.Gold, "ItemSold", Analytics.Fields("Source - Copy"))
+	DataService:PublishCurrency(player)
+	self:Publish(player)
+	return true
+end
+
+-- Item'ın kendisini satar; yedek kopyası varken satılamaz (önce kopyalar).
 function EquipmentService.Sell(self: typeof(EquipmentService), player: Player, seed: number): boolean
 	local data = DataService:GetData(player)
 	if data == nil or not inLobby(data) or isEquipped(data, seed) then
 		return false
 	end
 	local item, index = findItem(data, seed)
-	if item == nil or index == nil then
+	if item == nil or index == nil or item.Copies > 0 then
 		return false
 	end
 	local gold = Equipment.SellValue(item)
@@ -307,6 +457,13 @@ local function onRequest(player: Player, action: unknown, arg: unknown)
 		if type(arg) == "string" and table.find(Config.Equipment.Slots, arg :: any) then
 			EquipmentService:Unequip(player, arg)
 		end
+	elseif action == "UpgradeWeapon" then
+		if type(arg) == "string" then
+			local _, notice, value = EquipmentService:UpgradeWeapon(player, arg)
+			if notice then
+				Remotes.Notice:FireClient(player, notice, value)
+			end
+		end
 	elseif action == "Hide" then
 		if type(arg) == "string" and table.find(Config.Equipment.VisibleSlots, arg :: any) then
 			EquipmentService:ToggleHidden(player, arg)
@@ -325,6 +482,8 @@ local function onRequest(player: Player, action: unknown, arg: unknown)
 			if notice then
 				Remotes.Notice:FireClient(player, notice, cost)
 			end
+		elseif action == "SellCopy" then
+			EquipmentService:SellCopy(player, arg)
 		elseif action == "Sell" then
 			EquipmentService:Sell(player, arg)
 		end
@@ -345,7 +504,8 @@ function EquipmentService:Start()
 	for _, player in Players:GetPlayers() do
 		watch(player)
 	end
-	DataService:OnLoaded(function(player)
+	DataService:OnLoaded(function(player, data)
+		WeaponMastery.Set(player, data.Weapons)
 		EquipmentService:ApplyStats(player)
 		EquipmentService:Publish(player)
 	end)

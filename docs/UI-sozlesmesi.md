@@ -27,7 +27,7 @@ Lobi ekranları **çerçevesizdir** ve şablondan değil koddan kurulur: `Util/D
 | `ChestGui` | `ChestFrame` | `Util/ChestView` | 5 sandık, aç / hepsini aç, içinden çıkabilecekler ve yüzdeleri, otomatik sat, açılma animasyonu; `zone_chests` ve rehber açar |
 | `TreeGui` | `TreeFrame` | `Util/TreeView` | altıgen ağaç (sürükle, yakınlaştır), sağda seçili kademe |
 | `ShopGui` | `ShopFrame` | `Util/ShopView` | ürün kartları; ücretli rastgele üründe `OddsButton` ile oranlar ve Soul sayfası (`Util/SoulDetail`) |
-| `DailyGui` | `DailyFrame` | `DailyController` | 7 gün, 3 görev, sıfırlanma süresi |
+| `DailyGui` | `DailyFrame` | `DailyController` | `DailyTab`: 7 gün, 3 görev, sıfırlanma süresi; `CodesTab` (`Util/CodesView`): ödül kodu ve topluluk ödülü |
 | `AchievementsGui` | `AchievementsFrame` | `AchievementController` | Başarımlar ve Soul Rehberi sekmeleri |
 | `RoomGui` | `RoomFrame` | `Util/RoomView` | arkada haritanın görünümü, harita ve zorluk kartları, takımın karakterleri, bosslar, Başlat, geri sayım |
 
@@ -48,7 +48,7 @@ Lobi ekranları **çerçevesizdir** ve şablondan değil koddan kurulur: `Util/D
 | `EndlessFrame > Step_1.., CheckpointLabel`, `EndlessSpeedButton` | GuiObject, TextLabel, TextButton | sadece Endless Night'ta: kontrol noktasına kalan dalgalar; oyunu veren oyuncuda düğme yeşil |
 | `RoundBannerLabel` | TextLabel | yeni raund ya da gece başlayınca ortada 2 sn |
 | `WaitingLabel`, `TeamWaitLabel` | TextLabel | kart seçiminde / run başında beklenenler |
-| `SoulAbilitiesFrame > PassiveFrame, SkillButton, UltiButton` | GuiObject | `Util/SoulHud`: ikon, `CooldownLabel` kalan saniye; Soul'da yoksa gizli |
+| `SoulAbilitiesFrame > PassiveFrame, SkillButton, UltiButton` | GuiObject | `Util/SoulHud`: ikon (Q ve ultide yeteneğin `IconAssetId`'si, yoksa genel simge), `CooldownLabel` kalan saniye; Soul'da yoksa gizli |
 
 ### CardPickGui (seviye atlayınca açılır)
 

@@ -25,7 +25,16 @@ local LobbyZones = require(script.Parent.Parent.Util.LobbyZones)
 local Sfx = require(script.Parent.Parent.Util.Sfx)
 local UiBuild = require(script.Parent.Parent.Util.UiBuild)
 
-type Drop = { Id: string, Rarity: string, Level: number, Seed: number, Sold: boolean }
+type Drop = {
+	Id: string,
+	Rarity: string,
+	Level: number,
+	Seed: number,
+	Copies: number, -- çıktıktan sonra kaç tane var
+	Weapon: boolean, -- Id bir silah
+	Sold: boolean,
+	Gold: number, -- satıldıysa altını
+}
 type Opened = { Opened: number, Sold: number, Gold: number, Chest: string?, Items: { Drop } }
 
 local ChestController = {}
@@ -38,7 +47,8 @@ local order = Chests.Order()
 local counts: { [string]: number } = {}
 local autoSell: string? = nil -- bu nadirliğin altındakiler satılır (sunucudaki AutoSellBelow)
 local equipped: { [number]: boolean } = {}
-local owned: { [number]: boolean } = {}
+local owned: { [number]: number } = {} -- item Seed'i -> yedek kopyası
+local firstSold = false -- sonuç ekranındaki eşya oradan satıldı
 local loaded = false
 
 -- Otomatik satış seçenekleri: "Sıradan" = sıradanlar satılır, yani sınır bir üst sandık nadirliği.
@@ -153,7 +163,15 @@ local function render()
 	view.OpenAll.Text = Text.Format("UI.Equipment.OpenAll", all)
 	DesignKit.setEnabled(view.Open, count > 0)
 	DesignKit.setEnabled(view.OpenAll, all > 0)
-	view.DropTitle.Text = Text.Format("UI.Chest.Drop", Text.Get(`Rarity.{rarity}`))
+	local weapons = {}
+	for _, odds in Chests.WeaponOdds(order[current]) do
+		local percent = Text.Format("UI.Gacha.Percent", string.format("%.3g", odds.Percent))
+		table.insert(weapons, `{Text.Get(`Rarity.{odds.Rarity}`)} {percent}`)
+	end
+	view.DropTitle.Text = `{Text.Format("UI.Chest.Drop", Text.Get(`Rarity.{rarity}`))}  ·  {Text.Format(
+		"UI.Chest.WeaponChance",
+		table.concat(weapons, ", ")
+	)}`
 	renderDrops(rarity)
 	view.AutoTitle.Text = Text.Get("UI.Chest.AutoSell")
 	local selected = 1
@@ -175,20 +193,28 @@ local function render()
 end
 
 -- Sonuç ---------------------------------------------------------------------------------------
+-- Çıkan eşyanın ya da silahın adı; birden çoksa toplam adediyle.
+local function dropName(drop: Drop): string
+	local config: any = if drop.Weapon then Config.Weapons[drop.Id] else Config.Items[drop.Id]
+	local name = if config then Text.Get(config.DisplayNameKey) else drop.Id
+	return if drop.Copies > 1 and not drop.Sold then `{name} x{drop.Copies}` else name
+end
+
 local function renderActions()
 	local opened = result
 	local first = opened and opened.Items[1]
 	if first == nil then
 		return
 	end
-	local here = owned[first.Seed] == true
+	local spare = owned[first.Seed]
+	local here = spare ~= nil and not firstSold
 	view.Equip.Visible = not first.Sold
 	view.Equip.Text = Text.Get(if equipped[first.Seed] then "UI.Equipment.Equipped" else "UI.Equipment.Equip")
-	DesignKit.setEnabled(view.Equip, here and not equipped[first.Seed])
-	local price = Equipment.SellValue(first :: any)
+	DesignKit.setEnabled(view.Equip, spare ~= nil and not equipped[first.Seed])
+	local price = Equipment.CopyValue(first.Rarity :: any)
 	local sold = first.Sold or not here
 	view.Sell.Text = Text.Format(if sold then "UI.Chest.SoldFor" else "UI.Chest.SellFor", DesignKit.number(price))
-	DesignKit.setEnabled(view.Sell, not sold and not equipped[first.Seed])
+	DesignKit.setEnabled(view.Sell, not sold and ((spare or 0) > 0 or not equipped[first.Seed]))
 	view.Again.Text = Text.Get("UI.Chest.Again")
 	DesignKit.setEnabled(view.Again, (counts[order[current]] or 0) > 0)
 	view.Back.Text = Text.Get("UI.Chest.Back")
@@ -200,9 +226,8 @@ local function renderResult()
 	if opened == nil or first == nil then
 		return
 	end
-	local config = Config.Items[first.Id]
 	ChestView.setIcon(view.Item, first.Id)
-	view.ItemName.Text = if config then Text.Get(config.DisplayNameKey) else first.Id
+	view.ItemName.Text = dropName(first)
 	setInk(view.ItemName, first.Rarity)
 	DesignKit.setTag(view.Rarity, first.Rarity)
 	view.RarityLabel.Text = Text.Get(`Rarity.{first.Rarity}`)
@@ -256,11 +281,10 @@ local function renderMulti(opened: Opened)
 			local count = math.min(MULTI_COLUMNS, #items - line * MULTI_COLUMNS)
 			ChestView.setItem(card, item.Id, item.Rarity)
 			card.Tile.Frame.Position = UDim2.fromOffset(765 + (column - count / 2) * MULTI_X + 10, top + line * MULTI_Y)
-			local config = Config.Items[item.Id]
-			card.Label.Text = if config then Text.Get(config.DisplayNameKey) else item.Id
+			card.Label.Text = dropName(item)
 			if card.Sold and card.SoldLabel then
 				card.Sold.Visible = item.Sold
-				card.SoldLabel.Text = `+{DesignKit.number(Equipment.SellValue(item :: any))}`
+				card.SoldLabel.Text = `+{DesignKit.number(item.Gold)}`
 			end
 		end
 	end
@@ -293,10 +317,15 @@ local function startOpening(opened: Opened)
 	if opened.Opened > 1 then
 		table.sort(opened.Items, function(a: Drop, b: Drop)
 			local ra, rb = Equipment.Rank(a.Rarity :: any), Equipment.Rank(b.Rarity :: any)
-			return if ra ~= rb then ra > rb else a.Seed < b.Seed
+			if ra ~= rb then
+				return ra > rb
+			elseif a.Seed ~= b.Seed then
+				return a.Seed > b.Seed -- silahın Seed'i 0: aynı nadirlikte eşya önce
+			end
+			return if a.Id ~= b.Id then a.Id < b.Id else a.Copies > b.Copies
 		end)
 	end
-	current, result = index, opened
+	current, result, firstSold = index, opened, false
 	jumps = if index <= 2 then 2 elseif index <= 4 then 3 else 4
 	openAt = 1.05 + jumps * 0.55
 	endAt = openAt + 1.5
@@ -587,7 +616,7 @@ local function onState(payload: any)
 	table.clear(owned)
 	table.clear(equipped)
 	for _, item in payload.Items do
-		owned[item.Seed] = true
+		owned[item.Seed] = item.Copies
 	end
 	for _, seed in payload.Equipped or {} do
 		equipped[seed] = true
@@ -710,7 +739,18 @@ local function bind()
 	view.MultiDone.Activated:Connect(backToIdle)
 	local function onItem(action: string)
 		local first = result and result.Items[1]
-		if first and mode == "Result" and owned[first.Seed] and not equipped[first.Seed] then
+		local spare = if first then owned[first.Seed] else nil
+		if first == nil or mode ~= "Result" or spare == nil then
+			return
+		end
+		if action == "Sell" then
+			if firstSold or (spare == 0 and equipped[first.Seed]) then
+				return
+			end
+			firstSold = true
+			request(if spare > 0 then "SellCopy" else "Sell", first.Seed)
+			renderActions()
+		elseif not equipped[first.Seed] then
 			request(action, first.Seed)
 			if action == "Equip" then
 				local config = Config.Items[first.Id]

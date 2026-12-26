@@ -137,6 +137,54 @@ local Migrations: { [number]: Step } = {
 			profile.HiddenSlots = {}
 		end
 	end,
+	-- v16 -> v17: ödül kodları ve topluluk ödülü. Eski hesaplar hiçbirini almamış başlar.
+	[16] = function(profile)
+		if type(profile.RedeemedCodes) ~= "table" then
+			profile.RedeemedCodes = {}
+		end
+		if type(profile.GroupRewardClaimed) ~= "boolean" then
+			profile.GroupRewardClaimed = false
+		end
+	end,
+	-- v17 -> v18: aynı item'lar tek yuvada birikir, seviye atlamak kopya ister. Aynı ID ve nadirlikteki item'lardan
+	-- en yüksek seviyelisi kalır, diğerleri ona kopya olur; onların yükseltmesine harcanan altın geri verilir.
+	-- Fiyatlar bu sürümün değerleridir (50 x nadirlik x 1.35^(seviye-1)). Silahların kalıcı seviyesi 1'den başlar.
+	[17] = function(profile)
+		if type(profile.Weapons) ~= "table" then
+			profile.Weapons = {}
+		end
+		local price = { Common = 1, Rare = 2, Epic = 4, Legendary = 8, Mythic = 15 }
+		local refund = 0
+		local kept: { [string]: any } = {}
+		local moved: { [number]: number } = {} -- silinen item'ın Seed'i -> kalanınki
+		local items = if type(profile.Equipment) == "table" then profile.Equipment else {}
+		table.sort(items, function(a, b)
+			return if a.Level ~= b.Level then a.Level > b.Level else a.Seed < b.Seed
+		end)
+		local merged = {}
+		for _, item in items do
+			item.Copies = tonumber(item.Copies) or 0
+			local key = `{item.Id}:{item.Rarity}`
+			local best = kept[key]
+			if best == nil then
+				kept[key] = item
+				table.insert(merged, item)
+				continue
+			end
+			best.Copies += 1 + item.Copies
+			moved[item.Seed] = best.Seed
+			for level = 1, item.Level - 1 do
+				refund += math.floor(50 * (price[item.Rarity] or 1) * 1.35 ^ (level - 1) + 0.5)
+			end
+		end
+		profile.Equipment = merged
+		if type(profile.EquippedItems) == "table" then
+			for slot, seed in table.clone(profile.EquippedItems) do
+				profile.EquippedItems[slot] = moved[seed] or seed
+			end
+		end
+		profile.Gold = (tonumber(profile.Gold) or 0) + refund
+	end,
 }
 
 -- Profili yerinde günceller. steps/target sadece test içindir (varsayılan: gerçek adımlar ve

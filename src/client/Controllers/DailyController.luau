@@ -1,6 +1,6 @@
 --!strict
 -- Günlük ödül ve görevler penceresi (iş planı F3-10, lobide). Parçalar (docs/UI-sozlesmesi.md):
---   DailyGui > OpenButton, DailyFrame > ScreenFrame > Day_1.. (DayLabel, RewardLabel, WaitFrame, ClaimButton), Quest1..
+--   DailyGui > OpenButton, DailyFrame > ScreenFrame > DailyTab, CodesTab, CodesPage (Util/CodesView), DailyPage > Day_1.. (DayLabel, RewardLabel, WaitFrame, ClaimButton), Quest1..
 --   (NameLabel, ProgressBar, ClaimButton), ResetLabel, CloseButton
 -- Durum sunucudan DailyState ile gelir; istemci sadece istek gönderir. Sıfırlanma geri sayımı
 -- sunucu saatiyle (workspace:GetServerTimeNow) ve sadece ekran açıkken, saniyede bir güncellenir.
@@ -11,6 +11,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local Text = require(ReplicatedStorage.Shared.Localization.Text)
 local Types = require(ReplicatedStorage.Shared.Types)
+local CodesView = require(script.Parent.Parent.Util.CodesView)
 local DesignKit = require(script.Parent.Parent.Util.DesignKit)
 local FullScreen = require(script.Parent.Parent.Util.FullScreen)
 local LobbyMenu = require(script.Parent.Parent.Util.LobbyMenu)
@@ -57,6 +58,14 @@ local streakLabel: TextLabel
 local questsTitle: TextLabel
 local resetLabel: TextLabel
 local resetTime: TextLabel
+local tab: "Daily" | "Codes" = "Daily"
+local dailyTab: TextButton
+local codesTab: TextButton
+local dailyTabLabel: TextLabel
+local codesTabLabel: TextLabel
+local dailyPage: Frame
+local codes: CodesView.View
+local streakFrame: Frame
 local days: { Day } = {}
 local rows: { Row } = {}
 
@@ -197,10 +206,15 @@ end
 local function build(screen: ScreenGui)
 	view = kit.screen(screen, "DailyFrame")
 	goldLabel = kit.coin(view, "Gold", "ui_i_gold")
-	local panel = view.Panel
+	dailyTab, dailyTabLabel = kit.tab(view, "DailyTab", true)
+	codesTab, codesTabLabel = kit.tab(view, "CodesTab", false)
+	dailyPage = DesignKit.frame(view.Panel, "DailyPage", 0, 0, 1920, 1080)
+	codes = CodesView.new(kit, view.Panel)
+	local panel = dailyPage
 	local streak = kit.slate(view.Header, "StreakFrame", 0, 0, 0, 50, 14)
 	streak.AutomaticSize = Enum.AutomaticSize.X
-	streak.LayoutOrder = 2
+	streak.LayoutOrder = 10 -- sekmelerden sonra
+	streakFrame = streak
 	UiBuild.make("UIPadding", { PaddingLeft = UDim.new(0, 12), PaddingRight = UDim.new(0, 18) }, streak)
 	UiBuild.make("UIListLayout", {
 		FillDirection = Enum.FillDirection.Horizontal,
@@ -305,8 +319,20 @@ local function renderRow(row: Row, quest: QuestState, config: Types.DailyQuest)
 	row.Claim.Text = Text.Get(if quest.Claimed then "UI.Daily.Claimed" else "UI.Daily.Claim")
 end
 
+local function renderTab()
+	local daily = tab == "Daily"
+	DesignKit.setTab(dailyTab, daily)
+	DesignKit.setTab(codesTab, not daily)
+	dailyPage.Visible = daily
+	streakFrame.Visible = daily
+	codes.Page.Visible = not daily
+end
+
 local function render()
 	view.Title.Text = Text.Get("UI.Daily.Short")
+	dailyTabLabel.Text = Text.Get("UI.Daily.Tab")
+	codesTabLabel.Text = Text.Get("UI.Codes.Tab")
+	codes.Render()
 	goldLabel.Text = DesignKit.number(tonumber(localPlayer:GetAttribute("Gold")) or 0)
 	questsTitle.Text = Text.Get("UI.Daily.Quests")
 	resetLabel.Text = Text.Get("UI.Daily.NewQuests")
@@ -377,6 +403,15 @@ local function bind()
 		build(screen)
 	end)
 	FullScreen.Bind(gui, view.Root)
+	dailyTab.Activated:Connect(function()
+		tab = "Daily"
+		renderTab()
+	end)
+	codesTab.Activated:Connect(function()
+		tab = "Codes"
+		renderTab()
+	end)
+	renderTab()
 	openButton.Activated:Connect(function()
 		view.Root.Visible = true
 	end)

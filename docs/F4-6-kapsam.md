@@ -29,6 +29,8 @@ Pasif ağaç büyütüldü (28 dal, 383 düğüm; çoğu stat dalı 20 kademe). 
 
 **Ekip onayı bekliyor (Osman'ın isteği, 2026-12-21):** boss giriş ve ölüm sinematiği. Boss gelince ve ölünce run kısa süre durur, bütün oyuncular aynı anı izler (kamera, sinema şeritleri, isim, animasyon, VFX); kart ekranı sinematikten sonra açılır. Ayarlar `Config/BossCinematics` (`Enabled = false` ile tamamen kapanır). Kod: `SwarmService` (duraklama sebepleri, `playCinematic`), `ProgressionService`, istemcide `BossCinematicController`, `MobRenderer`.
 
+**Efe'nin isteği (2026-12-26), ekip onayı bekliyor:** ödül kodları ve topluluk ödülü. Günlük bedava bileti artırmak yerine seyrek kod (Discord'da paylaşılır) ve Roblox grubuna katılana bir kerelik ödül. Kodlar Creator Hub Configs'te (`docs/odul-kodlari.md`), ayarlar `Config/Community`. Kod: `CommunityService`, `Core/PromoCodes`, istemcide `Util/CodesView`; şema v17.
+
 ## 2. Yayın öncesi yapılması gerekenler (engelleyici)
 
 | # | İş | Kim | Durum |

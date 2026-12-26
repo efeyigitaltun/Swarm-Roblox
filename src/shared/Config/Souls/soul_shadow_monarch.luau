@@ -19,8 +19,17 @@ local config: Types.SoulConfig = {
 	},
 	ShardCostPerTier = { 0, 40, 40, 40, 40 },
 	Passive = { RiseChance = 0.04, Allies = 5, Duration = 15, Damage = 15, AllyInterval = 1 },
-	Skill = { Cooldown = 14, Range = 50, Targets = 5, Duration = 5, Damage = 22.5, AllyInterval = 0.67 },
+	Skill = {
+		IconAssetId = "rbxassetid://92717056340653",
+		Cooldown = 14,
+		Range = 50,
+		Targets = 5,
+		Duration = 5,
+		Damage = 22.5,
+		AllyInterval = 0.67,
+	},
 	Ultimate = {
+		IconAssetId = "rbxassetid://119619452600203",
 		Cooldown = 85,
 		Duration = 15,
 		Allies = 8,

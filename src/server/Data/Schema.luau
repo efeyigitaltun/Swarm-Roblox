@@ -19,6 +19,8 @@
 --   v14 taban silah yuvası 2 (node_weapon_slot_2 kalktı)
 --   v15 LastOnline (çevrimdışı altın için son çevrimiçi zamanı)
 --   v16 HiddenSlots (karakterde gizlenen ekipman yuvaları)
+--   v17 RedeemedCodes (kullanılan ödül kodları), GroupRewardClaimed (topluluk ödülü)
+--   v18 Item.Copies (aynı item'lar tek yuvada birikir), Weapons (silahların kalıcı seviyesi ve kopyaları)
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
@@ -26,9 +28,9 @@ local Types = require(ReplicatedStorage.Shared.Types)
 
 local Schema = {}
 
-Schema.SCHEMA_VERSION = 16
+Schema.SCHEMA_VERSION = 18
 
--- Item kısa formatı: ID + nadirlik + seviye + stat tohumu (statlar tohumdan yeniden üretilir).
+-- Item kısa formatı: ID + nadirlik + seviye + kimlik (Seed) + yedek kopya. Aynı item profilde bir kez durur.
 -- Profilde en fazla Config.Account.MaxItems item tutulur.
 -- Günlük görev kaydı: görev ID'si (Config/Daily) + ilerleme + ödül alındı mı.
 export type DailyQuestState = { Id: string, Progress: number, Claimed: boolean }
@@ -44,7 +46,8 @@ export type Item = {
 	Id: string, -- "item_ring_xxx"
 	Rarity: Types.Rarity,
 	Level: number,
-	Seed: number, -- tam sayı; statlar bundan üretilir, kayda yazılmaz. Profilde tekil: item'ın kimliği
+	Seed: number, -- tam sayı, profilde tekil: item'ın kimliği
+	Copies: number, -- yedek kopyalar (item'ın kendisi hariç); seviye atlarken harcanır
 }
 
 export type Profile = {
@@ -53,6 +56,8 @@ export type Profile = {
 	AccountLevel: number,
 	AccountXp: number,
 	OwnedWeapons: { string }, -- silah ID'leri
+	-- Kalıcı silah seviyesi ve yedek kopyalar (Progression/WeaponLevel); kaydı olmayan silah Seviye 1, kopya 0
+	Weapons: { [string]: { Level: number, Copies: number } },
 	EquippedWeapon: string, -- run'a bununla girilir; OwnedWeapons içinde
 	Souls: { [string]: { Tier: number } }, -- Soul ID -> Tier
 	Shards: { [string]: number }, -- nadirlik -> adet
@@ -87,6 +92,8 @@ export type Profile = {
 	-- Son çevrimiçi zamanı (sunucunun os.time(), sn; 0 = hiç). Oyundayken dakikada bir yazılır; lobiye
 	-- girince aradaki süre pasif ağaç "Çevrimdışı Altın"ı verir (DailyService).
 	LastOnline: number,
+	RedeemedCodes: { [string]: boolean }, -- kullanılmış ödül kodları (CommunityService); sadece geçerli kodlar yazılır
+	GroupRewardClaimed: boolean, -- topluluk (Roblox grubu) ödülü alındı mı
 }
 
 function Schema.Default(): Profile
@@ -96,6 +103,7 @@ function Schema.Default(): Profile
 		AccountLevel = 1,
 		AccountXp = 0,
 		OwnedWeapons = table.clone(Config.Account.StartingWeapons),
+		Weapons = {},
 		EquippedWeapon = Config.Account.StartingEquippedWeapon,
 		Souls = {},
 		Shards = {},
@@ -121,6 +129,8 @@ function Schema.Default(): Profile
 		Achievements = {},
 		SeenSouls = {},
 		LastOnline = 0,
+		RedeemedCodes = {},
+		GroupRewardClaimed = false,
 	}
 end
 

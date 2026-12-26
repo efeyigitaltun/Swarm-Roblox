@@ -14,6 +14,8 @@ local WHITE = Color3.new(1, 1, 1)
 local NIGHT = Color3.fromRGB(44, 11, 108) -- yazı kenarı
 local PIP_ON, PIP_OFF = Color3.fromRGB(255, 226, 74), Color3.fromRGB(38, 20, 74)
 
+local ABILITY_SHARE, GLYPH_SHARE = 0.86, 0.62 -- ikonun ve genel simgenin düğmeye oranı
+
 local WEAPON_SLOTS, PIPS = 6, 5
 local MAX_STEPS = 12 -- kontrol noktası çubuğunda en fazla bölme
 
@@ -63,6 +65,28 @@ function HudView.setCooldown(button: Instance, ratio: number)
 	end
 end
 
+-- Q ve ulti düğmesinin ikonu: yeteneğin kendi ikonu (Config IconAssetId), yoksa genel simge (glyphKey).
+function HudView.setAbilityIcon(button: Instance, assetId: string?, glyphKey: string)
+	local icon = button:FindFirstChild("IconImage")
+	if not (icon and icon:IsA("ImageLabel")) then
+		return
+	end
+	local share = if assetId then ABILITY_SHARE else GLYPH_SHARE
+	if assetId then
+		icon.Image = assetId
+	else
+		DesignKit.setImage(icon, glyphKey)
+	end
+	icon.BackgroundTransparency = 1
+	icon.AnchorPoint = Vector2.new(0.5, 0.5)
+	icon.Position = UDim2.fromScale(0.5, 0.5)
+	icon.Size = UDim2.fromScale(share, share)
+	local dark = button:FindFirstChild("DarkFrame", true)
+	if dark and dark:IsA("GuiObject") then
+		dark.Visible = assetId ~= nil
+	end
+end
+
 -- Yuvarlak yetenek düğmesi (Util/SoulHud bağlar): ikon, bekleme örtüsü ve sayısı, PC'de tuşun harfi.
 -- key: Config/UiImages'taki ikon; verilmezse ikonu SoulHud yazar (kuşanılan Soul).
 function HudView.ability(
@@ -87,7 +111,13 @@ function HudView.ability(
 	body.BackgroundTransparency = 0
 	make("UIGradient", { Color = ColorSequence.new(tone.Top, tone.Bottom), Rotation = 90 }, body)
 	kit.border(body, tone.Ink, 5, size / 2)
-	local share = if glyphKey then 0.62 else 0.8
+	-- Yeteneğin kendi ikonu varsa arkasında koyu zemin (ikonlar koyu zemine göre çizildi).
+	local dark = frame(body, "DarkFrame", 0, 0, size, size)
+	dark.BackgroundColor3 = DesignKit.ABILITY_BACK
+	dark.BackgroundTransparency = 0
+	dark.Visible = false
+	make("UICorner", { CornerRadius = UDim.new(0.5, 0) }, dark)
+	local share = if glyphKey then GLYPH_SHARE else 0.8
 	local icon = DesignKit.icon(holder, size * (1 - share) / 2, size * (1 - share) / 2, size * share)
 	icon.ZIndex = 2
 	if glyphKey then
@@ -164,7 +194,7 @@ function HudView.hud(screen: ScreenGui)
 	end
 
 	-- Üst orta: süre, raund ya da gece, kontrol noktasına kalan dalgalar.
-	local timer = part("TimerFrame", "Center", 520, 240, at(700, 8, 1), at(313, 2, 0.42))
+	local timer = part("TimerFrame", "Center", 520, 240, at(765, 8, 0.75), at(328, 2, 0.36))
 	text(timer, "TimerLabel", 260, 48, 64, { Width = 300, Ink = NIGHT })
 	local round, roundLabel = kit.tag(timer, "RoundFrame", "Gold", 180, 88, 160, 44, 24)
 	roundLabel.Name = "RoundLabel"
@@ -187,26 +217,26 @@ function HudView.hud(screen: ScreenGui)
 	text(endless, "CheckpointLabel", 260, 204, 22, { Width = 480, Ink = NIGHT, Phone = 28 })
 
 	-- Endless Night hızı, sağda altının altında.
-	local speed = part("SpeedFrame", "Right", 240, 72, at(1630, 164, 1), at(716, 44, 0.48))
+	local speed = part("SpeedFrame", "Right", 240, 72, at(1690, 78, 0.75), at(730, 34, 0.42))
 	kit.gloss(speed, "EndlessSpeedButton", "Purple", 0, 0, 240, 68, 27, "ui_run_fast", true)
 
 	-- Ortadaki kısa yazılar.
-	local banner = kit.group(screen, "BannerFrame", "Center", 1000, 140, at(460, 260, 1), at(172, 96, 0.5))
+	local banner = kit.group(screen, "BannerFrame", "Center", 1000, 140, at(585, 200, 0.75), at(212, 88, 0.42))
 	local bannerLabel = text(banner, "RoundBannerLabel", 500, 70, 100, { Width = 1000, Ink = NIGHT })
 	bannerLabel.Visible = false
 	make("UIScale", {}, bannerLabel)
-	local waiting = kit.group(screen, "WaitingFrame", "Center", 1000, 110, at(460, 380, 1), at(172, 140, 0.5))
+	local waiting = kit.group(screen, "WaitingFrame", "Center", 1000, 110, at(585, 310, 0.75), at(212, 134, 0.42))
 	text(waiting, "TeamWaitLabel", 500, 28, 32, { Width = 1000, Ink = NIGHT }).Visible = false
 	text(waiting, "WaitingLabel", 500, 80, 32, { Width = 1000, Ink = NIGHT }).Visible = false
 
 	-- Sol alt: silahlar (telefonda sol üst, joystick altta).
-	local slots = part("WeaponSlotsFrame", "Left", 520, 104, at(50, 926, 1), at(12, 46, 0.44))
+	local slots = part("WeaponSlotsFrame", "Left", 520, 104, at(40, 968, 0.75), at(12, 46, 0.37))
 	for index = 1, WEAPON_SLOTS do
 		weaponSlot(kit, slots, index)
 	end
 
 	-- Alt orta: takım seviyesi, can ve XP.
-	local vitals = part("VitalsFrame", "Center", 708, 130, at(606, 910, 1), at(272, 332, 0.424))
+	local vitals = part("VitalsFrame", "Center", 708, 130, at(694, 960, 0.75), at(299, 338, 0.35))
 	local health = kit.bar(vitals, "HealthBarFrame", 90, 22, 618, 56, "Red", "HealthFillFrame")
 	health.Label.Name = "HealthLabel"
 	health.Label.Position = UDim2.fromOffset(330, 28)
@@ -215,18 +245,26 @@ function HudView.hud(screen: ScreenGui)
 	heart.ZIndex = 3
 	make("UIScale", {}, heart)
 	kit.bar(vitals, "XpBarFrame", 90, 88, 618, 34, "Blue", "XpFillFrame")
-	local badge = glyph(vitals, "ui_run_level", 0, 8, 122)
-	badge.Name = "LevelImage"
+	-- Seviye: mavi halkanın içinde sadece sayı.
+	local badge = frame(vitals, "LevelFrame", 5, 13, 112, 112)
 	badge.ZIndex = 4
 	make("UIScale", {}, badge)
-	text(badge, "LevelLabel", 61, 72, 44, { Width = 90, Ink = Color3.fromRGB(10, 62, 130) })
-	UiBuild.setText(
-		text(badge, "LevelTitleLabel", 61, 36, 14, { Width = 74, Phone = 17, Ink = Color3.fromRGB(10, 62, 130) }),
-		"UI.Hud.Level"
-	)
+	local ring = frame(badge, "RingFrame", 0, 0, 112, 112)
+	ring.BackgroundColor3 = WHITE
+	ring.BackgroundTransparency = 0
+	make("UIGradient", {
+		Color = ColorSequence.new(Color3.fromRGB(126, 228, 255), Color3.fromRGB(36, 142, 240)),
+		Rotation = 90,
+	}, ring)
+	kit.border(ring, DesignKit.INK, 4, 56)
+	local core = frame(badge, "CoreFrame", 11, 11, 90, 90)
+	core.BackgroundColor3 = Color3.fromRGB(38, 20, 84)
+	core.BackgroundTransparency = 0
+	make("UICorner", { CornerRadius = UDim.new(0.5, 0) }, core)
+	text(badge, "LevelLabel", 56, 56, 54, { Width = 84, Ink = DesignKit.INK }).ZIndex = 3
 
 	-- Sağ alt: Soul yetenekleri; telefonda zıplama düğmesinin solunda, tuş harfi yok.
-	local abilities = part("SoulAbilitiesFrame", "Right", 400, 156, at(1482, 902, 1), at(632, 196, 0.5))
+	local abilities = part("SoulAbilitiesFrame", "Right", 400, 156, at(1590, 938, 0.75), at(658, 206, 0.44))
 	HudView.ability(kit, abilities, "PassiveFrame", "Purple", 6, 64, 84)
 	HudView.ability(kit, abilities, "SkillButton", "Orange", 112, 38, 114, "Q", "ui_run_skill")
 	HudView.ability(kit, abilities, "UltiButton", "Red", 248, 8, 140, "R", "ui_run_ulti")
@@ -290,7 +328,7 @@ end
 function HudView.notice(screen: ScreenGui)
 	screen.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	local kit = DesignKit.new(1.18)
-	local group = kit.group(screen, "NoticeGroup", "Center", 760, 76, at(580, 236, 1), at(232, 70, 0.5))
+	local group = kit.group(screen, "NoticeGroup", "Center", 760, 76, at(656, 190, 0.8), at(248, 66, 0.46))
 	local bar = kit.slate(group, "NoticeFrame", 0, 0, 760, 76, 24)
 	bar.BackgroundTransparency = 0.18
 	bar.Visible = false
