@@ -189,7 +189,7 @@ Soul.BronzeMagicKnight.Name,Bronze Magic Knight,,,Bronz Büyü Şövalyesi
 Soul.CClassHero.Desc.Passive,"Once per run, survive a killing blow with 1 health and take no damage for 3 s.",,,"Run'da 1 kez öldürecek darbede 1 canla kalır, 3 sn hasar almaz."
 Soul.CClassHero.Name,C-Class Hero,,,C Sınıfı Kahraman
 Soul.CrimsonArchwizard.Desc.Passive,"While Q is ready, it grows 2% stronger every second, up to 60%.",,,"Q hazır beklerken saniyede %2 güçlenir, en fazla %60."
-Soul.CrimsonArchwizard.Desc.Skill,"Slow down and chant for 2 s, then deal 250 damage in a 25 stud area.",,,"2 sn yavaşlayıp büyü okur, 25 stud alana 250 hasar."
+Soul.CrimsonArchwizard.Desc.Skill,"Slow down and chant for 2 s, then deal 250 damage in a 40 stud area.",,,"2 sn yavaşlayıp büyü okur, 40 stud alana 250 hasar."
 Soul.CrimsonArchwizard.Name,Crimson Archwizard,,,Kızıl Başbüyücü
 Soul.CrowNinja.Desc.Passive,"15% dodge chance. Grows 0.1% per kill and 2% per hit taken, up to 40%. Returns to 15% when you dodge.",,,"%15 kaçınma. Öldürme başına %0,1, yenen darbe başına %2 artar, en fazla %40. Kaçınınca %15'e döner."
 Soul.CrowNinja.Desc.Skill,"Black flames in a 10 stud area for 6 s, 20 damage per second. Enemies that die in them spread the fire to a nearby enemy.",,,"10 stud alanda 6 sn kara alev, saniyede 20 hasar. Alevde ölen ateşi yanındakine sıçratır."
@@ -197,7 +197,7 @@ Soul.CrowNinja.Desc.Ultimate,Freeze enemies within 35 studs for 4 s; they take 4
 Soul.CrowNinja.Name,Crow Ninja,,,Karga Ninja
 Soul.Dattebayo.Desc.Passive,"When you drop below 30% health, restore 6 health per second for 5 s (once every 60 s).",,,Canı %30'un altına inince 5 sn saniyede 6 can (60 sn'de bir).
 Soul.Dattebayo.Desc.Skill,"You and teammates within 40 studs get 6 health per second, 20% damage and 20% attack speed for 3 s.",,,"40 stud'daki takımla 3 sn saniyede 6 can, %20 hasar, %20 saldırı hızı."
-Soul.Dattebayo.Desc.Ultimate,"A giant shuriken flies 70 studs ahead, 120 damage to every enemy in its path. It ends in a 22 stud blast for 300 damage.",,,"Baktığı yöne 70 stud uçan dev shuriken, yolundaki her düşmana 120 hasar. Vardığı yerde 22 stud patlama, 300 hasar."
+Soul.Dattebayo.Desc.Ultimate,"A giant shuriken flies 80 studs ahead, pulling enemies in and dealing 120 damage in its path. It ends in a 22 stud blast for 300 damage. Enemies hit are slowed by 40% for 3 s.",,,"Baktığı yöne 80 stud uçan dev shuriken: düşmanları kendine çeker, yolundakilere 120 hasar. Vardığı yerde 22 stud patlama, 300 hasar. Vurulanlar 3 sn %40 yavaşlar."
 Soul.Dattebayo.Name,Dattebayo,,,Dattebayo
 Soul.DemonGirl.Desc.Passive,Enemies that hit you burn for 3 s (10 per second). Regenerate 0.6 health per second.,,,"Ona vuran 3 sn yanar (saniyede 10), saniyede 0,6 can yeniler."
 Soul.DemonGirl.Name,Demon Girl,,,İblis Kız
@@ -218,7 +218,7 @@ Soul.GoddessOfWater.Desc.Passive,"Every 20 s, restore 15 health to you and teamm
 Soul.GoddessOfWater.Name,Goddess of Water,,,Su Tanrıçası
 Soul.GodspeedAssassin.Desc.Passive,"Every 15 s, dodge a hit and deal 40 damage to the attacker.",,,"15 sn'de bir darbeden kaçar, vurana 40 hasar."
 Soul.GodspeedAssassin.Desc.Skill,Lightning chains between 8 enemies for 55 damage.,,,"8 düşmana zincirlenen şimşek, 55 hasar."
-Soul.GodspeedAssassin.Desc.Ultimate,"For 8 s: 60% move speed, 40% attack speed and 30 damage to enemies you pass.",,,"8 sn %60 hız, %40 saldırı hızı, yanından geçtiklerine 30 hasar."
+Soul.GodspeedAssassin.Desc.Ultimate,"For 12 s: 60% move speed, 40% attack speed and 30 damage to enemies you pass.",,,"12 sn %60 hız, %40 saldırı hızı, yanından geçtiklerine 30 hasar."
 Soul.GodspeedAssassin.Name,Godspeed Assassin,,,Tanrı Hızı Suikastçısı
 Soul.GreatestPsychic.Desc.Passive,"Every 9 s, slow enemies within 12 studs by 40% for 2 s.",,,9 sn'de bir 12 stud içindekileri 2 sn %40 yavaşlatır.
 Soul.GreatestPsychic.Name,Greatest Psychic,,,En Büyük Medyum
@@ -243,7 +243,7 @@ Soul.MightyBro.Desc.Passive,You and teammates within 40 studs deal 8% more damag
 Soul.MightyBro.Name,The Mighty Bro,,,Kudretli Abi
 Soul.MrPrince.Desc.Passive,"Every 25 s, drop food that restores 10 health.",,,25 sn'de bir 10 canlık yemek bırakır.
 Soul.MrPrince.Desc.Skill,"2 kicks, each dealing 55 damage and burning for 3 s (8 per second).",,,"2 tekme, her biri 55 hasar ve 3 sn yanma (saniyede 8)."
-Soul.MrPrince.Desc.Ultimate,"For 8 s: 35% move speed, the ground you cross burns (25 per second) and a 40 damage kick every second.",,,"8 sn %35 hız, geçtiği yer yanar (saniyede 25), saniyede bir 40 hasarlık tekme."
+Soul.MrPrince.Desc.Ultimate,"For 12 s: 35% move speed, the ground you cross burns (25 per second) and a 40 damage kick every second.",,,"12 sn %35 hız, geçtiği yer yanar (saniyede 25), saniyede bir 40 hasarlık tekme."
 Soul.MrPrince.Name,Mr. Prince,,,Bay Prens
 Soul.NervousHunter.Desc.Passive,"While below 50% health: 15% dodge chance, 12% move speed.",,,"Canı %50'nin altındayken %15 kaçınma, %12 hız."
 Soul.NervousHunter.Name,Nervous Hunter,,,Gergin Avcı
@@ -276,7 +276,7 @@ Soul.Thunderclap.Desc.Skill,"Dash 30 studs for 60 damage. Below 40% health, dash
 Soul.Thunderclap.Name,Thunderclap,,,Gök Gürültüsü
 Soul.VengefulShinobi.Desc.Passive,"When you take damage, deal 30 damage within 8 studs and freeze enemies for 1 s (once every 6 s).",,,Hasar alınca 8 stud'a 30 hasar ve 1 sn donma (6 sn'de bir).
 Soul.VengefulShinobi.Desc.Skill,"Dash 28 studs for 110 damage, then a 6 stud blast deals 40. 50% more to bosses. You take no damage during the dash and for 1 s after it.",,,"28 stud atılır, 110 hasar; vardığı yerde 6 stud patlama, 40 hasar. Bossa %50 fazla. Atılırken ve sonraki 1 sn hasar almaz."
-Soul.VengefulShinobi.Desc.Ultimate,Fire a giant arrow across the whole map. It pierces every enemy in its path for 450 damage.,,,"Baktığı yöne bütün haritayı geçen dev ok, yolundaki her düşmana 450 hasar."
+Soul.VengefulShinobi.Desc.Ultimate,Fire a giant arrow across the whole map. It pierces every enemy in its path for 450 damage and slows them by 40% for 3 s.,,,"Baktığı yöne bütün haritayı geçen dev ok, yolundaki her düşmana 450 hasar; vurulanlar 3 sn %40 yavaşlar."
 Soul.VengefulShinobi.Name,Vengeful Shinobi,,,İntikamcı Shinobi
 Soul.WeaponMaster.Desc.Passive,"Shuriken, Katana, Kunai and their evolutions deal 12% more damage.",,,"Shuriken, Katana, Kunai ve evrimleri %12 fazla vurur."
 Soul.WeaponMaster.Name,Weapon Master,,,Silah Ustası

@@ -321,6 +321,8 @@ export type SoulAbility = {
 	Angle: number?, -- derece; öndeki yayın açıklığı
 	Interval: number?, -- sn; tekrarlanan etkinin aralığı
 	Pull: number?, -- stud/sn; düşmanları içine çeker
+	Slow: number?, -- değdiği düşmanın hız kaybı (0.4 = %40; bosslar ve itilemez moblar yavaşlamaz)
+	SlowDuration: number?, -- sn
 	Width: number?, -- stud; öndeki şeridin genişliği
 	TrailDuration: number?, -- sn; yerde kalan izin ömrü
 	BurnPerSecond: number?, -- değdiği düşmanı yakar

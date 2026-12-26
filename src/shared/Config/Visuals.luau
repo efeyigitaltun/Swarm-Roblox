@@ -22,7 +22,7 @@ local visuals: Types.VisualSettings = {
 		"CrescentGreatSlash", -- The Demon of the Crescent Moon tek büyük yarım ay kesik (~38 stud; yoksa büyütülmüş Crescent)
 		"CrescentSlash", -- The Demon of the Crescent Moon kesik barajı hilali (~19 stud; yoksa büyütülmüş Crescent)
 		"CrescentBarrage", -- The Demon of the Crescent Moon her yöne hilal yağmuru (~12 stud; yoksa büyütülmüş Crescent)
-		"GiantArrow", -- Vengeful Shinobi dev oku (8 stud geniş, 12 stud uzun)
+		"GiantArrow", -- Vengeful Shinobi dev oku (6 stud geniş, 16 stud uzun)
 		"SpiralShuriken", -- Dattebayo dev shurikeni (10 stud çap)
 		"RedOrb", -- The Honored One Kırmızı küresi (4 stud çap)
 	},

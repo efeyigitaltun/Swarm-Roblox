@@ -145,7 +145,7 @@ local PLACEHOLDER_BALLS: { [string]: number } = {
 }
 
 local PLACEHOLDER_BLOCKS: { [string]: Vector3 } = {
-	GiantArrow = Vector3.new(8, 1, 12), -- genişlik (Config Width), kalınlık, boy
+	GiantArrow = Vector3.new(6, 1, 16), -- genişlik (Config Width), kalınlık, boy
 	SpiralShuriken = Vector3.new(10, 1, 10),
 	RedOrb = Vector3.new(4, 4, 4),
 }

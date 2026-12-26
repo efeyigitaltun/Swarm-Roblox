@@ -6,6 +6,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Types = require(ReplicatedStorage.Shared.Types)
 
+local PULL_STOP = 1.5 -- stud; noktaya bu kadar yaklaşan düşman daha çekilmez
+
 local maxBossRadius = 0
 for _, boss in Config.Bosses do
 	maxBossRadius = math.max(maxBossRadius, boss.HitboxRadius)
@@ -38,6 +40,18 @@ function Targeting.InCircle(ctx: Types.Context, origin: Vector3, radius: number,
 		out[i] = nil
 	end
 	return n
+end
+
+-- radius içindeki düşmanları speed (stud/sn) hızla noktaya çeker (bosslar ve itilemez moblar yerinde kalır: ctx.PushMob).
+function Targeting.Pull(ctx: Types.Context, point: Vector3, radius: number, speed: number, dt: number)
+	for i = 1, Targeting.InCircle(ctx, point, radius, nearby) do
+		local mob = nearby[i]
+		local toward = Vector3.new(point.X - mob.Position.X, 0, point.Z - mob.Position.Z)
+		local left = toward.Magnitude - PULL_STOP
+		if left > 0 then
+			ctx.PushMob(mob, toward.Unit * math.min(speed * dt, left))
+		end
+	end
 end
 
 -- Menzildeki, radius içinde en çok düşman olan düşmanın konumu; menzil boşsa nil.
