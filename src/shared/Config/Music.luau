@@ -22,14 +22,14 @@ local settings: Types.MusicSettings = {
 	BossGap = 1.2,
 
 	Tracks = {
-		Lobby1 = { Id = "", Volume = 1 }, -- music_lobby_1 (sakin)
-		Lobby2 = { Id = "", Volume = 1 }, -- music_lobby_2 (neşeli)
-		Castle1 = { Id = "", Volume = 1 }, -- music_castle_1 (110 BPM)
-		Castle2 = { Id = "", Volume = 1 }, -- music_castle_2 (140 BPM)
-		Castle3 = { Id = "", Volume = 1 }, -- music_castle_3 (150 BPM)
-		MidBoss1 = { Id = "", Volume = 1.1 }, -- music_midboss_1
-		MidBoss2 = { Id = "", Volume = 1.1 }, -- music_midboss_2
-		FinalBoss = { Id = "", Volume = 1.15 }, -- music_finalboss
+		Lobby1 = { Id = "rbxassetid://87370292210237", Volume = 1 }, -- music_lobby_1 (sakin)
+		Lobby2 = { Id = "rbxassetid://80857775707327", Volume = 1 }, -- music_lobby_2 (neşeli)
+		Castle1 = { Id = "rbxassetid://129529409423980", Volume = 1 }, -- music_castle_1 (110 BPM)
+		Castle2 = { Id = "rbxassetid://115989758849043", Volume = 1 }, -- music_castle_2 (140 BPM)
+		Castle3 = { Id = "rbxassetid://132964616751021", Volume = 1 }, -- music_castle_3 (150 BPM)
+		MidBoss1 = { Id = "rbxassetid://116696371171822", Volume = 1.1 }, -- music_midboss_1
+		MidBoss2 = { Id = "rbxassetid://107596831169980", Volume = 1.1 }, -- music_midboss_2
+		FinalBoss = { Id = "rbxassetid://90454294968130", Volume = 1.15 }, -- music_finalboss
 	},
 
 	-- Lobide rastgele biriyle başlar, sonra sırayla çalar.
