@@ -225,6 +225,7 @@ local Daily = require(script.Daily) :: Types.DailySettings
 local Community = require(script.Community) :: Types.CommunitySettings
 local DamageNumbers = require(script.DamageNumbers) :: Types.DamageNumberSettings
 local Sounds = require(script.Sounds) :: Types.SoundSettings
+local Music = require(script.Music) :: Types.MusicSettings
 local BossCinematics = require(script.BossCinematics) :: Types.BossCinematicSettings
 local Training = require(script.Training) :: Types.TrainingSettings
 
@@ -992,6 +993,51 @@ do
 	end
 end
 
+-- Müzikler.
+do
+	local function check(name: string)
+		if Music.Tracks[name] == nil then
+			fail("Music", `bilinmeyen müzik: {name}`)
+		end
+	end
+	for name, track in Music.Tracks do
+		if track.Volume < 0 or track.Volume > 3 then
+			fail("Music", `{name}: Volume 0..3 olmalı`)
+		end
+		if track.Id ~= "" and string.match(track.Id, "^rbxassetid://%d+$") == nil then
+			fail("Music", `{name}: Id "rbxassetid://<sayı>" ya da boş olmalı`)
+		end
+	end
+	if Music.Volume < 0 or Music.Volume > 3 or Music.DuckVolume < 0 or Music.DuckVolume > 1 then
+		fail("Music", "Volume 0..3, DuckVolume 0..1 olmalı")
+	end
+	for _, key in { "DuckTime", "FadeIn", "FadeOut", "Crossfade", "BossFadeOut", "BossGap", "VictoryQuiet" } do
+		if (Music :: any)[key] < 0 then
+			fail("Music", `{key} 0 ya da büyük olmalı`)
+		end
+	end
+	for _, list in { Music.Lobby, Music.Endless, { Music.MidBoss, Music.MainBoss } } do
+		for _, name in list do
+			check(name)
+		end
+	end
+	if #Music.Stages == 0 or Music.Stages[1].From ~= 0 then
+		fail("Music", "Stages'in ilki From = 0 olmalı")
+	end
+	for index, stage in Music.Stages do
+		check(stage.Track)
+		if index > 1 and stage.From <= Music.Stages[index - 1].From then
+			fail("Music", "Stages From değerleri artmalı")
+		end
+	end
+	for bossId, name in Music.Bosses do
+		check(name)
+		if Bosses[bossId] == nil then
+			fail("Music", `Bosses: {bossId} diye bir boss yok`)
+		end
+	end
+end
+
 -- Boss sinematiği.
 do
 	if BossCinematics.IntroDuration < 0 or BossCinematics.DeathDuration < 0 then
@@ -1199,6 +1245,7 @@ local Config = {
 	Community = Community,
 	DamageNumbers = DamageNumbers,
 	Sounds = Sounds,
+	Music = Music,
 	BossCinematics = BossCinematics,
 	Training = Training,
 	PlayerStats = PlayerStats,

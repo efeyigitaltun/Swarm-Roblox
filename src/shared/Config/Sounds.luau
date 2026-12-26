@@ -49,8 +49,8 @@ local settings: Types.SoundSettings = {
 		Death = { Id = "rbxassetid://117363451346325", Volume = 0.8, StartAt = 0.5, EndAt = 3.2 }, -- deathsound (başı sessiz, sonu uzun)
 		-- Efe: %20 kısıldı (1.6 -> 1.28); dosyanın başı atlanır (geç geliyordu; 0.3 yetmedi, 0.6)
 		Revive = { Id = "rbxassetid://107760035034499", Volume = 1.28, StartAt = 0.6 }, -- revivesound
-		Victory = { Id = "rbxassetid://138875179924603", Volume = 0.4 }, -- victory
-		Defeat = { Id = "rbxassetid://123721824269821", Volume = 0.4 }, -- lose
+		Victory = { Id = "rbxassetid://134844353483368", Volume = 0.4 }, -- jingle_victory
+		Defeat = { Id = "rbxassetid://137021076790407", Volume = 0.4 }, -- jingle_defeat
 		HurtMale1 = { Id = "rbxassetid://75386205231857", Volume = 0.6 }, -- hasaryeme1
 		HurtMale2 = { Id = "rbxassetid://118024279004032", Volume = 0.45 }, -- hasaryeme2
 		HurtMale3 = { Id = "rbxassetid://74728262635768", Volume = 0.55 }, -- hasaryeme3
