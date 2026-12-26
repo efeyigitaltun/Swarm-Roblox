@@ -9,7 +9,7 @@ local config: Types.PassiveCardConfig = {
 	DescriptionKey = "Passive.Triumviratus.Desc",
 	IconAssetId = "rbxassetid://0",
 	MaxLevel = 10,
-	StatPerLevel = { AttackSpeed = 0.04, Damage = 0.05, CritDamage = 0.1, MoveSpeed = -0.03, MaxHealth = -5 },
+	StatPerLevel = { AttackSpeed = 0.04, Damage = 0.05, CritDamage = 0.1, MoveSpeed = -0.03, MaxHealth = -10 },
 }
 
 return config
