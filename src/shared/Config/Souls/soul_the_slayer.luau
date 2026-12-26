@@ -28,7 +28,14 @@ local config: Types.SoulConfig = {
 		Angle = 24,
 		Damage = 80,
 	},
-	Ultimate = { Cooldown = 75, Range = 40, Radius = 22, Duration = 4, DamagePerSecond = 110 },
+	Ultimate = {
+		IconAssetId = "rbxassetid://78217494452898",
+		Cooldown = 75,
+		Range = 40,
+		Radius = 22,
+		Duration = 4,
+		DamagePerSecond = 110,
+	},
 }
 
 return config
