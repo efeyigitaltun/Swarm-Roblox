@@ -5,6 +5,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 
 local Types = require(ReplicatedStorage.Shared.Types)
 local Behaviors = require(ServerScriptService.Server.Core.Behaviors)
+local SoulSound = require(ServerScriptService.Server.Core.SoulSound)
 
 local hits: { Types.Mob } = {}
 
@@ -22,6 +23,7 @@ return Behaviors.soul({
 		end
 		state.NextAt = ctx.Now() + passive.Interval
 		ctx.SpawnEffect({ EffectId = "DomainSlash", Position = origin, Radius = passive.Range })
+		SoulSound.Play(owner, "soul_simple_domain_user", "Passive", ctx)
 		for i = 1, count do
 			ctx.DealDamage(hits[i], passive.Damage, state.Source)
 		end

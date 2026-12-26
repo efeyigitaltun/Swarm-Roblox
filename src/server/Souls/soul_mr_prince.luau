@@ -7,6 +7,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Types = require(ReplicatedStorage.Shared.Types)
 local Behaviors = require(ServerScriptService.Server.Core.Behaviors)
+local SoulSound = require(ServerScriptService.Server.Core.SoulSound)
 local SoulZones = require(ServerScriptService.Server.Core.SoulZones)
 
 local KICK_GAP = 0.2 -- sn
@@ -71,6 +72,7 @@ return Behaviors.soul({
 		if now >= state.NextFood then
 			state.NextFood = now + passive.Interval
 			state.Food = { Position = origin, Until = now + passive.FoodDuration }
+			SoulSound.Play(owner, "soul_mr_prince", "Passive", ctx)
 		end
 		local food: Food? = state.Food
 		if food then

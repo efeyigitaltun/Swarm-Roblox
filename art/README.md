@@ -41,7 +41,7 @@ Soul ikonları, 36 Soul'un hepsi (Efe, 2026-12-23). Dosya adı = Soul ID'si (`so
 
 Soul'ların Q ve ulti ikonları (Efe, 2026-12-26). Dosya adı = Soul ID'si + `_skill` (Q) ya da `_ultimate`. Boyut 512x512, şeffaf arka plan, yazı yok; oyunda koyu zemin üstünde çizilir.
 
-- 30 ikon var. Pan Hime (Q, ulti) ve The Slayer ultisinin ikonu yok, oyunda genel simge görünür.
+- 33 ikon, bütün Q ve ultiler. İkonu olmayan yeni bir yetenek oyunda genel simgeyle görünür.
 - Hidora Games grubuna yüklü; ID'ler `Config/Souls/<id>` `Skill` / `Ultimate` `IconAssetId` alanında.
 
 ## ui/shard/

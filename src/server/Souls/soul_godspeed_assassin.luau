@@ -7,6 +7,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Types = require(ReplicatedStorage.Shared.Types)
 local Behaviors = require(ServerScriptService.Server.Core.Behaviors)
+local SoulSound = require(ServerScriptService.Server.Core.SoulSound)
 local Targeting = require(ServerScriptService.Server.Core.Targeting)
 
 local config = Config.Souls["soul_godspeed_assassin"]
@@ -29,6 +30,7 @@ return Behaviors.soul({
 			return false
 		end
 		state.ReadyAt = now + passive.Interval
+		SoulSound.Play(owner, "soul_godspeed_assassin", "Passive", ctx)
 		local attacker = source.Mob
 		if attacker and attacker.Alive and attacker.Uid == source.MobUid then
 			ctx.SpawnEffect({ EffectId = "GodspeedSpark", Position = attacker.Position, Radius = 3 })

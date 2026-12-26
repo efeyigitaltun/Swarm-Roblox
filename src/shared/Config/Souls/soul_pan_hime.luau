@@ -20,8 +20,9 @@ local config: Types.SoulConfig = {
 	ShardCostPerTier = { 0, 40, 40, 40, 40 },
 	-- SoloHealPerSecond: ayakta takım arkadaşı yokken (Ekin)
 	Passive = { HealPerSecond = 0.75, SoloHealPerSecond = 1, Range = 60 },
-	Skill = { Cooldown = 18, Shield = 30, Duration = 5 }, -- Range yok: bütün takım
+	Skill = { IconAssetId = "rbxassetid://131599241685477", Cooldown = 18, Shield = 30, Duration = 5 }, -- Range yok: bütün takım
 	Ultimate = {
+		IconAssetId = "rbxassetid://87597524568068",
 		Cooldown = 0,
 		OncePerRun = true,
 		SelfRevive = true,
