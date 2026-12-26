@@ -804,13 +804,13 @@ ctx = {
 				spec.EffectId,
 				anchor.UserId,
 				spec.Position - anchorPosition,
-				spec.Radius,
-				spec.Spin or 0
+				spec.Radius
 			)
 		else
 			ProjectileReplicator.OnEffect(spec.EffectId, spec.Position, spec.Radius)
 		end
 	end,
+	DrawOrbit = ProjectileReplicator.OnOrbit,
 	SpawnMob = function(mobId, position)
 		return spawnSummon(mobId, position)
 	end,

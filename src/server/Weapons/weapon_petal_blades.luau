@@ -4,13 +4,13 @@
 -- (Area statı büyütür) giren mob Damage alır; aynı mob, kaç yaprağa değerse değsin, HitInterval sn'de bir vurulur
 -- (Multishot'tan gelen ekstra yapraklar hasarı toplam yaprak / Projectiles oranında artırır).
 -- Bu modül weapon_blossom_ring tarafından da kullanılır.
--- Yapraklar sunucuda tutulur; istemciye "PetalBlade" efekti gider.
+-- Yaprakların açısı sunucuda tutulur; istemci "PetalBlade" görsellerini kendisi döndürür (ctx.DrawOrbit).
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local WeaponBase = require(ServerScriptService.Server.Core.WeaponBase)
 local MobHitTimer = require(script.Parent._MobHitTimer)
 
-local EFFECT_EVERY = 0.15 -- yaprak görselinin yenilenme aralığı (sn; istemcide efekt 0.35 sn yaşar)
+local EFFECT_EVERY = 0.15 -- sn; istemcideki yörüngenin ayar ve açı yenileme aralığı
 
 type State = { Angle: number, LastUpdate: number, NextEffect: number, Hits: MobHitTimer.Timer }
 
@@ -79,16 +79,18 @@ return WeaponBase.define({
 			end
 		end
 		if drawEffect then
-			for p = 0, count - 1 do
-				ctx.SpawnEffect({
-					EffectId = "PetalBlade",
-					Position = petalPosition(p, count),
-					Radius = hitRadius,
-					Anchor = weapon.Owner,
-					-- İkinci halka (Blossom Ring) ters döner.
-					Spin = if second and p >= math.ceil(count / 2) then -spin else spin,
-				})
-			end
+			local outer = if second then math.ceil(count / 2) else count
+			ctx.DrawOrbit({
+				EffectId = "PetalBlade",
+				Owner = weapon.Owner,
+				Radius = hitRadius,
+				Angle = state.Angle,
+				Spin = spin,
+				Count = outer,
+				OrbitRadius = orbit,
+				SecondCount = count - outer,
+				SecondOrbitRadius = second or 0,
+			})
 		end
 		MobHitTimer.Prune(state.Hits, now)
 		return false
