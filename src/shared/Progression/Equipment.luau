@@ -1,9 +1,10 @@
 --!strict
 -- Ekipman hesapları (Config/Equipment). Saf modül: sunucu ve istemci aynı sonucu üretir.
---   Stats(item)        tohumdan statlar (kayda yazılmaz)
+--   Stats(item)        statlar (kayda yazılmaz; aynı item, aynı seviye = aynı statlar)
 --   UpgradeCost(item)  bir sonraki seviyenin altın maliyeti (en üst seviyede nil)
+--   CopiesNeeded(...)  bir sonraki seviyenin istediği kopya (silahlar da kullanır)
 --   SellValue(item)    altına çevirme değeri
---   NewItem(...)       chest'ten çıkan item (tekil tohumla)
+--   NewItem(...)       chest'ten ilk kez çıkan item (tekil Seed ile)
 local Config = require(script.Parent.Parent.Config)
 local Gacha = require(script.Parent.Gacha)
 local Types = require(script.Parent.Parent.Types)
@@ -22,14 +23,12 @@ function Equipment.Stats(item: Types.Item): Types.StatBonuses
 	if config == nil then
 		return bonuses
 	end
-	local random = Random.new(item.Seed)
-	local pool = table.clone(config.StatPool)
-	local count = math.min(SETTINGS.StatsPerRarity[item.Rarity] or 1, #pool)
+	local count = math.min(SETTINGS.StatsPerRarity[item.Rarity] or 1, #config.StatPool)
 	local power = (SETTINGS.RarityPower[item.Rarity] or 1) * (1 + SETTINGS.LevelPower * (item.Level - 1))
-	for _ = 1, count do
-		local stat = table.remove(pool, random:NextInteger(1, #pool)) :: Types.StatName
+	for index = 1, count do
+		local stat = config.StatPool[index]
 		local range = SETTINGS.StatRanges[stat]
-		bonuses[stat] = round((range.Min + (range.Max - range.Min) * random:NextNumber()) * power)
+		bonuses[stat] = round((range.Min + range.Max) / 2 * power)
 	end
 	return bonuses
 end
@@ -57,12 +56,24 @@ function Equipment.UpgradeCost(item: Types.Item): number?
 	return costAt(item.Rarity, item.Level)
 end
 
+-- Bu seviyeden bir sonrakine geçmek için gereken kopya.
+function Equipment.CopiesNeeded(rarity: Types.Rarity, level: number): number
+	local list = SETTINGS.Copies[rarity]
+	return if list then list[level] or 0 else 0
+end
+
+-- Tek kopyanın altın değeri.
+function Equipment.CopyValue(rarity: Types.Rarity): number
+	return SETTINGS.SellGold[rarity] or 0
+end
+
+-- Item'ın kendisinin altın değeri (yedek kopyalar hariç).
 function Equipment.SellValue(item: Types.Item): number
 	local spent = 0
 	for level = 1, item.Level - 1 do
 		spent += costAt(item.Rarity, level)
 	end
-	return (SETTINGS.SellGold[item.Rarity] or 0) + math.floor(spent * SETTINGS.SellRefund)
+	return Equipment.CopyValue(item.Rarity) + math.floor(spent * SETTINGS.SellRefund)
 end
 
 -- Nadirlik sırası (Common 1 ... Mythic 5).
@@ -82,16 +93,25 @@ function Equipment.DropIds(rarity: Types.Rarity): { string }
 	return ids
 end
 
--- Chest'ten çıkan yeni item: verilen nadirlikteki item'lardan biri (eşit şans), Seviye 1. usedSeeds'te olmayan
--- tohum seçer ve onu usedSeeds'e ekler (tohum profilde item'ın kimliğidir).
-function Equipment.NewItem(random: Random, rarity: Types.Rarity, usedSeeds: { [number]: boolean }): Types.Item
+-- Chest'ten çıkan item'ın ID'si: verilen nadirlikteki item'lardan biri (eşit şans).
+function Equipment.RollId(random: Random, rarity: Types.Rarity): string
 	local ids = Equipment.DropIds(rarity)
+	return ids[random:NextInteger(1, #ids)]
+end
+
+-- Yeni item, Seviye 1. usedSeeds'te olmayan bir Seed seçer ve onu usedSeeds'e ekler (Seed profilde item'ın kimliğidir).
+function Equipment.NewItem(
+	random: Random,
+	id: string,
+	rarity: Types.Rarity,
+	usedSeeds: { [number]: boolean }
+): Types.Item
 	local seed = random:NextInteger(1, 2 ^ 31 - 1)
 	while usedSeeds[seed] do
 		seed = random:NextInteger(1, 2 ^ 31 - 1)
 	end
 	usedSeeds[seed] = true
-	return { Id = ids[random:NextInteger(1, #ids)], Rarity = rarity, Level = 1, Seed = seed }
+	return { Id = id, Rarity = rarity, Level = 1, Seed = seed, Copies = 0 }
 end
 
 return Equipment

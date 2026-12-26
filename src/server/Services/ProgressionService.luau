@@ -217,9 +217,11 @@ local function buildOffer(player: Player, offerLevel: number): { Types.CardOptio
 	-- Silah yuvası: profil tabanı + pasif ağaç (en fazla MaxWeapons). Profil yoksa taban 2.
 	local data = DataService:GetData(player)
 	local weaponSlots = if data then Tree.Slots(data.UnlockedSlots, data.TreeNodes) else 2
+	-- Yeni silah kartı sadece oyuncunun sahip olduğu silahlardan gelir (sandıktan çıkar, Ekin).
+	local collection = if data then data.OwnedWeapons else Config.Account.StartingWeapons
 	if #weapons < weaponSlots then
 		for id, config in Config.Weapons do
-			if not owned[id] and not config.IsEvolution and not state.Banished[id] then
+			if not owned[id] and not config.IsEvolution and not state.Banished[id] and table.find(collection, id) then
 				table.insert(candidates, { Kind = "NewWeapon", Id = id, Level = 1 })
 			end
 		end

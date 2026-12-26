@@ -160,7 +160,7 @@ Rarity.Rare,Rare,,,Nadir
 Rarity.Uncommon,Uncommon,,,Nadir Olmayan
 Shop.AutoRoll.Desc,Rolls automatically in Soul Summon until you run out of tickets.,,,Biletlerin bitene kadar Soul Çağırma'da otomatik çağırır.
 Shop.AutoRoll.Name,Auto Roll,,,Otomatik Çağırma
-Shop.ChestMythic.Desc,"One Mythic item guaranteed, plus items from lower tiers.",,,"Bir Mitik item garanti, yanında alt tier'lardan item'lar."
+Shop.ChestMythic.Desc,"One Mythic item and one Epic weapon guaranteed, plus items from lower tiers.",,,"Bir Mitik item ve bir Destansı silah garanti, yanında alt tier'lardan item'lar."
 Shop.ChestMythic.Name,Mythic Chest,,,Mitik Sandık
 Shop.ReviveStone.Desc,"When you fall in a run, you revive next to your team.",,,Run'da düşersen takımının yanında dirilirsin.
 Shop.ReviveStone.Name,Revive Stone,,,Diriltme Taşı
@@ -386,6 +386,7 @@ UI.Chest.SellFor,Sell {1},,,Sat {1}
 UI.Chest.Skip,Tap to skip,,,Geçmek için dokun
 UI.Chest.SoldFor,Sold +{1},,,Satıldı +{1}
 UI.Chest.Title,Chests,,,Sandıklar
+UI.Chest.WeaponChance,Weapon chance: {1},,,Silah şansı: {1}
 UI.Codes.GroupClaim,Join and claim,,,Katıl ve al
 UI.Codes.GroupHint,Join our Roblox community and claim a one-time gift.,,,"Roblox topluluğumuza katıl, bir kerelik hediyeni al."
 UI.Codes.GroupTitle,Hidora Games community,,,Hidora Games topluluğu
@@ -430,6 +431,7 @@ UI.Endless.PortalLeave,Leave,,,Çık
 UI.Endless.PortalName,Exit portal,,,Çıkış portalı
 UI.Equipment.All,All,,,Tümü
 UI.Equipment.AutoSold,{1} items turned into gold (+{2} gold),,,{1} eşya altına çevrildi (+{2} altın)
+UI.Equipment.Copies,Copies: {1} / {2},,,Kopya: {1} / {2}
 UI.Equipment.Count,{1} items,,,{1} eşya
 UI.Equipment.DetailLevel,{2} · {3} · Level {1},,,{2} · {3} · Seviye {1}
 UI.Equipment.Equip,Equip,,,Kuşan
@@ -438,14 +440,15 @@ UI.Equipment.ItemName,{1} +{2} · {3},,,{1} +{2} · {3}
 UI.Equipment.LevelShort,Lv {1},,,Sv {1}
 UI.Equipment.MaxLevel,Max level,,,En yüksek seviye
 UI.Equipment.NoBonus,No equipment bonus yet,,,Henüz ekipman bonusu yok
+UI.Equipment.NoCopies,No copy needed for this level,,,Bu seviye için kopya gerekmez
 UI.Equipment.NothingSelected,Nothing selected,,,Hiçbir şey seçilmedi
 UI.Equipment.Open,Inventory,,,Envanter
 UI.Equipment.OpenAll,Open all ({1}),,,Hepsini aç ({1})
+UI.Equipment.SellCopy,Sell 1,,,1 sat
 UI.Equipment.SellShort,Sell,,,Sat
 UI.Equipment.SlotEmpty,{1}: empty,,,{1}: boş
 UI.Equipment.SlotItem,{1}: {2},,,{1}: {2}
 UI.Equipment.Unequip,Unequip,,,Çıkar
-UI.Equipment.WeaponDetail,{1} · {2},,,{1} · {2}
 UI.Errors.Empty,No errors recorded,,,Kayıtlı hata yok
 UI.Errors.Global,All servers,,,Tüm sunucular
 UI.Errors.Loading,Loading...,,,Yükleniyor...
@@ -511,6 +514,7 @@ UI.Notice.EndlessStart,Endless Night begins! The exit portal is open,,,Sonsuz Ge
 UI.Notice.InventoryFull,Inventory full ({1} items): turn some into gold first,,,Envanter dolu ({1} eşya): önce bazılarını altına çevir
 UI.Notice.NoFallenTeammate,No teammate has fallen,,,Düşen takım arkadaşın yok
 UI.Notice.NoShadows,No room for shadow soldiers here,,,Burada gölge asker çağrılamıyor
+UI.Notice.NotEnoughCopies,Not enough copies ({1} needed),,,Yeterli kopya yok ({1} gerekli)
 UI.Notice.NotEnoughGold,Not enough gold ({1} needed),,,Yeterli altın yok ({1} gerekli)
 UI.Notice.NotEnoughShards,Not enough {1} shards ({2} needed),,,Yeterli {1} parçası yok ({2} gerekli)
 UI.Notice.NotEnoughTickets,Not enough roll tickets ({1} needed),,,Yeterli çağırma bileti yok ({1} gerekli)
@@ -604,6 +608,7 @@ UI.Shop.Odds.Have,Owned,,,Sende var
 UI.Shop.Odds.Missing,Not owned,,,Sende yok
 UI.Shop.Odds.Owned,You own {1}/{2},,,Sende {1}/{2}
 UI.Shop.Odds.Pity,{1} guarantee,,,{1} garantisi
+UI.Shop.Odds.Weapon,{1} weapon {2},,,{1} silah {2}
 UI.Shop.OddsTitle,Odds,,,Oranlar
 UI.Shop.Open,Shop,,,Mağaza
 UI.Shop.Owned,Owned,,,Sahipsin
@@ -656,6 +661,7 @@ UI.Test.ReviveStones,+3 revive stones,,,+3 diriltme taşı
 UI.Test.Shards,+20 shards,,,+20 parça
 UI.Test.Tickets,+10 tickets,,,+10 bilet
 UI.Test.Title,Test,,,Test
+UI.Test.Weapons,All weapons +5,,,Her silahtan +5
 UI.Training.Best,Best hit: {1},,,En yüksek vuruş: {1}
 UI.Training.Close,Hide panel,,,Paneli kapat
 UI.Training.Dps,DPS: {1},,,DPS: {1}

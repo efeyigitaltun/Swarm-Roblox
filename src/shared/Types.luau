@@ -716,7 +716,7 @@ export type SecuritySettings = {
 	-- oyunun sahibine ve bu listedeki UserId'lere açık. Kapalı alfadan önce liste boşaltılır.
 	TesterUserIds: { number },
 	TestPanelForEveryone: boolean, -- true: test paneli herkese açık (sadece kapalı test; yayından önce false)
-	TestGrants: { Chests: number, Tickets: number, Gold: number, Shards: number, ReviveStones: number },
+	TestGrants: { Chests: number, Tickets: number, Gold: number, Shards: number, ReviveStones: number, Weapons: number },
 }
 
 -- Zorluk modu (Config/Difficulty). Çarpanlar Normal'e göre.
@@ -832,6 +832,7 @@ export type ChestType = {
 	Id: string, -- "chest_common"; kayıtta bu tutulur, asla değişmez
 	Rarity: Rarity, -- görünen ad Rarity.<nadirlik>; açınca bu nadirlikte bir ekipman garantidir (F3-5)
 	Bonus: { [Rarity]: number }?, -- fazladan item'lar: her nadirlik ayrı çekilir, 0.25 = %25 şansla bir tane
+	Weapon: { Chance: number, Rarities: { [Rarity]: number } }, -- item'a ek silah: Chance şansla bir tane, nadirliği ağırlıklı
 	Weight: number, -- çekilme ağırlığı (oransal)
 	IconAssetId: string, -- "rbxassetid://0" = henüz yüklenmedi, ikon gizli
 }
@@ -852,7 +853,7 @@ export type ItemConfig = {
 	IconAssetId: string,
 	ModelName: string?, -- karakterde görünen model (assets/Items); sadece VisibleSlots yuvalarında
 	Retired: boolean?, -- true: sandıktan çıkmaz, eski kayıtlarda çalışmaya devam eder
-	StatPool: { StatName }, -- çıkabilecek statlar; nadirlik kaç tanesinin seçileceğini belirler
+	StatPool: { StatName }, -- item'ın statları; nadirlik baştan kaç tanesinin kullanılacağını belirler
 }
 export type StatRange = { Min: number, Max: number }
 export type EquipmentSettings = {
@@ -866,14 +867,23 @@ export type EquipmentSettings = {
 	UpgradeCost: { Base: number, Growth: number, Rarity: { [Rarity]: number } },
 	SellGold: { [Rarity]: number },
 	SellRefund: number, -- yükseltmeye harcanan altının satışta geri dönen oranı
+	Copies: { [Rarity]: { number } }, -- seviye atlamak için gereken kopya: 2. seviyeden MaxLevel'a kadar
+	Weapons: { -- silahın kalıcı seviyesi (Progression/WeaponLevel)
+		DamagePerLevel: number,
+		CostRarity: { [Rarity]: number },
+		CopyGold: { [Rarity]: number },
+	},
 }
--- Profildeki item (kısa format). Seed hem statların tohumu hem item'ın kimliğidir (profilde tekil).
+-- Profildeki item (kısa format). Seed item'ın kimliğidir (profilde tekil). Aynı item tekrar çıkınca Copies artar.
 export type Item = {
 	Id: string,
 	Rarity: Rarity,
 	Level: number,
 	Seed: number,
+	Copies: number, -- yedek kopyalar (item'ın kendisi hariç)
 }
+-- Profildeki silahın kalıcı seviyesi ve yedek kopyaları; kayıt yoksa seviye 1, kopya 0.
+export type WeaponProgress = { Level: number, Copies: number }
 
 -- Pasif ağaç (Config/PassiveTree).
 -- Stat dışı ağaç ödülleri (düğüm başına; toplam = açılmış düğümlerin toplamı).

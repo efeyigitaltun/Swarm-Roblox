@@ -10,6 +10,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
+local WeaponLevel = require(ReplicatedStorage.Shared.Progression.WeaponLevel)
 local DataService = require(ServerScriptService.Server.Services.DataService)
 local EquipmentService = require(ServerScriptService.Server.Services.EquipmentService)
 local SecurityService = require(ServerScriptService.Server.Services.SecurityService)
@@ -57,6 +58,19 @@ function TestService.Grant(self: typeof(TestService), player: Player, kind: stri
 				table.insert(data.ClearedDifficulties, modes[i].Id)
 			end
 		end
+	elseif kind == "Weapons" then
+		-- Bütün silahlar ve her birinden kopya (kalıcı seviye denemesi için).
+		for id, weapon in Config.Weapons do
+			if weapon.IsEvolution then
+				continue
+			end
+			if table.find(data.OwnedWeapons, id) == nil then
+				table.insert(data.OwnedWeapons, id)
+			end
+			local progress = WeaponLevel.Get(data.Weapons, id)
+			data.Weapons[id] = { Level = progress.Level, Copies = progress.Copies + grants.Weapons }
+		end
+		EquipmentService:Publish(player)
 	elseif kind == "Shards" then
 		for _, rarity in RARITIES do
 			data.Shards[rarity] = (data.Shards[rarity] or 0) + grants.Shards

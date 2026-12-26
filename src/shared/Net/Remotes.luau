@@ -29,10 +29,11 @@ local DEFINITIONS: { [string]: "RemoteEvent" | "UnreliableRemoteEvent" } = {
 	PlayerDash = "RemoteEvent", -- sunucu -> istemci: (bitiş noktası, süre, tepe yüksekliği, havada kayma hızı) Soul atılması
 	SoulScene = "RemoteEvent", -- sunucu -> istemci: (Soul ID'si) ulti sahnesi, sadece ultiyi atan görür
 	SoulState = "RemoteEvent", -- sunucu -> istemci: sahip olunan Soul'lar, slotlar, kuşanılan, shard'lar
-	-- istemci -> sunucu: ("OpenOne" | "OpenAll") | ("Equip" | "Upgrade" | "Sell", Seed)
+	-- istemci -> sunucu: ("OpenOne" | "OpenAll") | ("Equip" | "Upgrade" | "SellCopy" | "Sell", Seed)
+	--   | ("UpgradeWeapon", silah ID'si)
 	--   | ("Unequip", yuva) | ("AutoSell", nadirlik | "None")
 	EquipmentRequest = "RemoteEvent",
-	EquipmentState = "RemoteEvent", -- sunucu -> istemci: item'lar, kuşanılanlar, chest'ler, son açılış
+	EquipmentState = "RemoteEvent", -- sunucu -> istemci: item'lar, silah seviyeleri, kuşanılanlar, chest'ler, son açılış
 	TreeRequest = "RemoteEvent", -- istemci -> sunucu: (düğüm ID'si) pasif ağaçta aç
 	TreeState = "RemoteEvent", -- sunucu -> istemci: açılmış düğümler, etkin silah ve Soul yuvası
 	ShopRequest = "RemoteEvent", -- istemci -> sunucu: (ürün ya da Game Pass Key'i) satın alma penceresini aç

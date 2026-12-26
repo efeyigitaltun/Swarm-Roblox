@@ -40,6 +40,7 @@ export type Card = {
 	Pill: Frame,
 	PillFill: UIGradient,
 	Level: TextLabel,
+	Count: TextLabel?, -- sağ üstte adet ("x5"); sadece listedeki kartlarda
 	Check: Frame,
 	Selected: Frame,
 }
@@ -73,7 +74,8 @@ export type View = {
 	Upgrade: TextButton,
 	UpgradePrice: Frame,
 	Equip: TextButton,
-	EquipWide: TextButton, -- silahta tek düğme
+	EquipWide: TextButton, -- silahta tek kuşanma düğmesi (satış yok)
+	Copies: TextLabel, -- yükseltmenin istediği kopya ("Kopya: 1 / 2")
 	Sell: TextButton,
 	BonusCells: { BonusCell },
 	BonusEmpty: TextLabel,
@@ -138,6 +140,9 @@ local function squareCard(name: string, parent: Instance): Card
 	local sword = image(check, "ui_inv_i_weapon", 9, 9, 20)
 	sword.ImageColor3 = Color3.fromRGB(58, 28, 0)
 	sword.BackgroundTransparency = 1
+	local count =
+		text(button, "CountLabel", CARD - 12, 20, 21, { Align = "Right", Width = 76, Clean = true, Phone = 26 })
+	count.ZIndex = 4
 	return {
 		Button = button,
 		Edge = gradient(edge),
@@ -146,6 +151,7 @@ local function squareCard(name: string, parent: Instance): Card
 		Pill = pill,
 		PillFill = fill,
 		Level = level,
+		Count = count,
 		Check = check,
 		Selected = selectFrame(button, -4, -4, CARD + 8, CARD + 8),
 	}
@@ -191,6 +197,13 @@ local function hexCard(name: string, parent: Instance, place: Vector3): Card
 		Check = check,
 		Selected = selected :: any,
 	}
+end
+
+-- Kartın adedi (kendisi dahil); 1 ise yazmaz.
+function EquipmentView.setCount(card: Card, count: number)
+	if card.Count then
+		card.Count.Text = if count > 1 then `x{count}` else ""
+	end
 end
 
 -- Kartı doldurur. rarity nil: boş yuva; glyph: ikonu olmayan yuvanın soluk simgesi. level "" ise etiket gizlenir.
@@ -368,7 +381,8 @@ local function buildDetail(panel: Instance, view: any)
 			Next = text(row, "NextLabel", 472, 27, 22, { Align = "Right", Width = 80, Color = GREEN, Clean = true }),
 		})
 	end
-	view.Description = text(content, "DescriptionLabel", 245, 470, 22, { Width = 470, Plain = true, Lines = 6 })
+	view.Description = text(content, "DescriptionLabel", 245, 522, 21, { Width = 470, Plain = true, Lines = 5 })
+	view.Copies = text(content, "CopiesLabel", 245, 626, 22, { Width = 480, Clean = true })
 	view.Upgrade = kit.soft(content, "UpgradeButton", "Green", 0, 658, 490, 86, 29, { Icon = "ui_g_up", Price = true })
 	view.UpgradePrice = view.Upgrade:FindFirstChild("PriceFrame")
 	view.Equip = kit.soft(content, "EquipButton", "Blue", 0, 754, 238, 86, 27, { Icon = "ui_inv_i_weapon" })
