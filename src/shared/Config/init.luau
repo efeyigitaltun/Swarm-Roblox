@@ -1011,7 +1011,7 @@ do
 	if Music.Volume < 0 or Music.Volume > 3 or Music.DuckVolume < 0 or Music.DuckVolume > 1 then
 		fail("Music", "Volume 0..3, DuckVolume 0..1 olmalı")
 	end
-	for _, key in { "DuckTime", "FadeIn", "FadeOut", "Crossfade", "BossFadeOut", "BossGap" } do
+	for _, key in { "DuckTime", "FadeIn", "FadeOut", "Crossfade", "BossFadeOut", "BossGap", "VictoryQuiet" } do
 		if (Music :: any)[key] < 0 then
 			fail("Music", `{key} 0 ya da büyük olmalı`)
 		end

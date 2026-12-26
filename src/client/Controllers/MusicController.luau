@@ -30,6 +30,7 @@ local players: { [string]: AudioPlayer } = {}
 local fades: { [string]: Tween } = {}
 local scene: Scene = { Tracks = {}, Boss = false }
 local current: string? = nil
+local quietUntil = 0 -- os.clock; ana boss ölünce zafer jingle'ı bitene kadar müzik yok
 local switchToken = 0 -- bekleyen başlatma (boss sessizliği) eskidiyse iptal olur
 
 local function wire(source: Instance, target: Instance)
@@ -172,7 +173,7 @@ local function pickScene(): Scene
 	if ReplicatedStorage:GetAttribute("ServerRole") ~= "Run" then
 		return { Tracks = available(SETTINGS.Lobby), Boss = false }
 	end
-	if localPlayer:GetAttribute("RunOverlay") == "Result" then
+	if localPlayer:GetAttribute("RunOverlay") == "Result" or os.clock() < quietUntil then
 		return { Tracks = {}, Boss = false } -- zafer / yenilgi jingle'ı yalnız duyulsun
 	end
 	local bossId = ReplicatedStorage:GetAttribute("BossId")
@@ -276,7 +277,20 @@ function MusicController:Start()
 		return
 	end
 	preload()
-	for _, attribute in { "RunTime", "BossId", "EndlessWave", "Map" } do
+	-- Endless Night ana boss ölünce başlar ve o an zafer jingle'ı çalar (UIController / RunController).
+	local wasEndless = ReplicatedStorage:GetAttribute("EndlessWave") ~= nil
+	ReplicatedStorage:GetAttributeChangedSignal("EndlessWave"):Connect(function()
+		local endless = ReplicatedStorage:GetAttribute("EndlessWave") ~= nil
+		if endless and not wasEndless then
+			quietUntil = os.clock() + SETTINGS.VictoryQuiet
+			task.delay(SETTINGS.VictoryQuiet, update)
+		elseif not endless then
+			quietUntil = 0
+		end
+		wasEndless = endless
+		update()
+	end)
+	for _, attribute in { "RunTime", "BossId", "Map" } do
 		ReplicatedStorage:GetAttributeChangedSignal(attribute):Connect(update)
 	end
 	ReplicatedStorage:GetAttributeChangedSignal("ServerRole"):Connect(function()

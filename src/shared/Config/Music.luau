@@ -7,6 +7,7 @@
 --   Crossfade    birden çok müzikli listede (lobi, Endless Night) sıradakine geçişin süresi (sn)
 --   BossGap      boss gelince eski müziğin kısılmaya başlamasından boss müziğine kadar geçen süre (sn);
 --                BossFadeOut'tan uzun olan kısmı sessizliktir
+--   VictoryQuiet ana boss ölünce zafer jingle'ı yalnız duyulsun diye müziğin sustuğu süre (sn; jingle 7,7 sn)
 -- Aynı anda tek müzik seçilir: sonuç ekranı (müzik yok, jingle çalar) > boss > Endless Night > run'ın aşaması.
 local Types = require(script.Parent.Parent.Types)
 
@@ -20,6 +21,7 @@ local settings: Types.MusicSettings = {
 	Crossfade = 4,
 	BossFadeOut = 0.6,
 	BossGap = 1.2,
+	VictoryQuiet = 7,
 
 	Tracks = {
 		Lobby1 = { Id = "rbxassetid://87370292210237", Volume = 1 }, -- music_lobby_1 (sakin)

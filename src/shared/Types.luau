@@ -530,6 +530,7 @@ export type MusicSettings = {
 	Crossfade: number, -- sn
 	BossFadeOut: number, -- sn
 	BossGap: number, -- sn
+	VictoryQuiet: number, -- sn
 	Tracks: { [string]: MusicTrack },
 	Lobby: { string },
 	Stages: { MusicStage },
