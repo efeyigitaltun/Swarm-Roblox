@@ -509,6 +509,37 @@ export type BossCinematicSettings = {
 	Bosses: { [string]: BossCinematicBoss }, -- boss ID -> ayar; listede olmayan boss varsayılanla oynar
 }
 
+-- Oyun müzikleri (Config/Music). Sadece istemci; alanların açıklaması Config dosyasında.
+export type MusicTrack = {
+	Id: string, -- "rbxassetid://..."; boşsa müzik atlanır
+	Volume: number, -- genel yüksekliğin üstüne çarpan
+}
+
+export type MusicStage = {
+	From: number, -- ana boss'un geliş zamanının oranı (0..1)
+	Track: string,
+}
+
+export type MusicSettings = {
+	Enabled: boolean,
+	Volume: number,
+	DuckVolume: number,
+	DuckTime: number, -- sn
+	FadeIn: number, -- sn
+	FadeOut: number, -- sn
+	Crossfade: number, -- sn
+	BossFadeOut: number, -- sn
+	BossGap: number, -- sn
+	VictoryQuiet: number, -- sn
+	Tracks: { [string]: MusicTrack },
+	Lobby: { string },
+	Stages: { MusicStage },
+	Endless: { string },
+	Bosses: { [string]: string }, -- boss ID'si -> müzik
+	MidBoss: string,
+	MainBoss: string,
+}
+
 export type SoundSettings = {
 	MasterVolume: number,
 	Sounds: { [string]: SoundConfig },

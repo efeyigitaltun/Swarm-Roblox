@@ -31,6 +31,8 @@ Pasif ağaç büyütüldü (28 dal, 383 düğüm; çoğu stat dalı 20 kademe). 
 
 **Efe'nin isteği (2026-12-26), ekip onayı bekliyor:** ödül kodları ve topluluk ödülü. Günlük bedava bileti artırmak yerine seyrek kod (Discord'da paylaşılır) ve Roblox grubuna katılana bir kerelik ödül. Kodlar Creator Hub Configs'te (`docs/odul-kodlari.md`), ayarlar `Config/Community`. Kod: `CommunityService`, `Core/PromoCodes`, istemcide `Util/CodesView`; şema v17.
 
+**Efe'nin isteği (2026-12-26), ekip onayı bekliyor:** oyun müzikleri. Lobide iki müzik dönüşümlü, run'da aşamaya göre üç kale müziği, ara bosslar ve ana boss için ayrı müzik, zafer ve yenilgi jingle'ı. Ayarlar `Config/Music` (`Enabled = false` ile kapanır). Kod: istemcide `MusicController`.
+
 ## 2. Yayın öncesi yapılması gerekenler (engelleyici)
 
 | # | İş | Kim | Durum |
