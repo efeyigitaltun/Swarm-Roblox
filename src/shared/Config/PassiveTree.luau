@@ -22,9 +22,9 @@
 -- Bütün sayılar başlangıç değeridir (Ekin ayarlar). Stat tavanları Config/StatRules'ta.
 local Types = require(script.Parent.Parent.Types)
 
--- 20 kademeli dalların varsayılan fiyat artışı: ilk kademeler ucuz, son kademeler çok pahalı (Efe: 1.2 -> 1.35;
--- 150'den başlayan dalın 10. kademesi ~2.200, 20. kademesi ~45.000 altın).
-local GROWTH = 1.35
+-- 20 kademeli dalların varsayılan fiyat artışı: ilk kademeler ucuz, son kademeler çok pahalı (Efe: 1.2 -> 1.35 -> 1.45;
+-- 150'den başlayan dalın 10. kademesi ~4.250, 20. kademesi ~175.000 altın).
+local GROWTH = 1.45
 
 local settings: Types.PassiveTreeConfig = {
 	Branches = {
