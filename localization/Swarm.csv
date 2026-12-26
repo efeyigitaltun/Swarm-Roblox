@@ -193,7 +193,7 @@ Soul.CrimsonArchwizard.Desc.Skill,"Slow down and chant for 2 s, then deal 250 da
 Soul.CrimsonArchwizard.Name,Crimson Archwizard,,,Kızıl Başbüyücü
 Soul.CrowNinja.Desc.Passive,"15% dodge chance. Grows 0.1% per kill and 2% per hit taken, up to 40%. Returns to 15% when you dodge.",,,"%15 kaçınma. Öldürme başına %0,1, yenen darbe başına %2 artar, en fazla %40. Kaçınınca %15'e döner."
 Soul.CrowNinja.Desc.Skill,"Black flames in a 10 stud area for 6 s, 20 damage per second. Enemies that die in them spread the fire to a nearby enemy.",,,"10 stud alanda 6 sn kara alev, saniyede 20 hasar. Alevde ölen ateşi yanındakine sıçratır."
-Soul.CrowNinja.Desc.Ultimate,Freeze enemies within 35 studs for 4 s; they take 40% more damage. Bosses do not freeze but take 20% more damage.,,,"35 stud'dakiler 4 sn donar, %40 fazla hasar alır. Boss donmaz, %20 fazla hasar alır."
+Soul.CrowNinja.Desc.Ultimate,Freeze enemies within 35 studs for 4 s; they take 40% more damage. Bosses do not freeze but take 20% more. The area deals 30 damage per second.,,,"35 stud'dakiler 4 sn donar, %40 fazla hasar alır (boss donmaz, %20). Alan saniyede 30 hasar verir."
 Soul.CrowNinja.Name,Crow Ninja,,,Karga Ninja
 Soul.Dattebayo.Desc.Passive,"When you drop below 30% health, restore 6 health per second for 5 s (once every 60 s).",,,Canı %30'un altına inince 5 sn saniyede 6 can (60 sn'de bir).
 Soul.Dattebayo.Desc.Skill,"You and teammates within 40 studs get 6 health per second, 20% damage and 20% attack speed for 3 s.",,,"40 stud'daki takımla 3 sn saniyede 6 can, %20 hasar, %20 saldırı hızı."

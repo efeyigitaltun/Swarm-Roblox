@@ -1,7 +1,8 @@
 --!strict
 -- Crow Ninja. Pasif: öldürdükçe ve hasar yedikçe artan, kaçınınca başa dönen kaçınma (genel tavanı aşar).
 -- Q: en kalabalık noktada kara alev; içinde ya da alevle yanarken ölen düşman ateşi en yakındakine sıçratır.
--- Ulti: çevredeki düşmanları dondurur ve aldıkları hasarı artırır (boss donmaz).
+-- Ulti: çevredeki düşmanları dondurur ve aldıkları hasarı artırır (boss donmaz); alan yerinde kalır ve süresi boyunca
+-- içindeki herkese (sonradan girene de) hasar verir.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
@@ -9,6 +10,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Types = require(ReplicatedStorage.Shared.Types)
 local Behaviors = require(ServerScriptService.Server.Core.Behaviors)
 local SoulSound = require(ServerScriptService.Server.Core.SoulSound)
+local SoulZones = require(ServerScriptService.Server.Core.SoulZones)
 
 local TICK = 0.5 -- sn; alevin hasar aralığı
 local EFFECT_EVERY = 0.3 -- sn; efekt istemcide 0.35 sn yaşar
@@ -104,6 +106,7 @@ return Behaviors.soul({
 	end,
 	Tick = function(owner, _passive, ctx, _dt)
 		local state = ctx.GetSoulState(owner)
+		SoulZones.Step(state, ctx)
 		local flame: Flame? = state.Flame
 		if flame == nil then
 			return
@@ -150,7 +153,6 @@ return Behaviors.soul({
 		if origin == nil or count == 0 then
 			return false
 		end
-		ctx.SpawnEffect({ EffectId = "RedMoon", Position = origin, Radius = range })
 		SoulSound.Play(owner, "soul_crow_ninja", "Crows", ctx)
 		for i = 1, count do
 			local mob = hits[i]
@@ -158,6 +160,16 @@ return Behaviors.soul({
 			ctx.FreezeMob(mob, duration)
 			ctx.WeakenMob(mob, (if boss then ability.BossWeaken else ability.Weaken) or 0, duration)
 		end
+		local now = ctx.Now()
+		SoulZones.Add(ctx.GetSoulState(owner), {
+			From = origin,
+			To = origin,
+			Radius = range,
+			DamagePerSecond = ability.DamagePerSecond or 0,
+			Until = now + duration,
+			EffectId = "RedMoon",
+			Rings = 1,
+		}, now)
 		return true
 	end,
 })

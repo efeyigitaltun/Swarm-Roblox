@@ -53,7 +53,7 @@ local visuals: Types.VisualSettings = {
 		"DemonFire", -- Demon Girl ateşi, yanan düşmanın altında tekrar eder
 		"BloodHammer", -- Blood Fiend kan çekici (Position = inişi, Radius = vuruş alanı)
 		"BlackFlame", -- Crow Ninja kara alevi: yanan alan ve yanan düşman (tekrar eder)
-		"RedMoon", -- Crow Ninja illüzyonu (Position = oyuncu, Radius = donan alan)
+		"RedMoon", -- Crow Ninja illüzyonu, ulti boyunca tekrar eder (Position = alanın ortası, Radius = alan)
 		"ThunderDash", -- Thunderclap atılması (yol boyunca halkalar; Radius = yarım genişlik)
 		"ButterflyStab", -- Insect Pillar saplaması (Position = vurulan mob)
 		"PoisonMark", -- Insect Pillar zehri, zehirli düşmanın altında tekrar eder
