@@ -33,6 +33,7 @@ local CONTROLLER_ORDER = {
 	"DamageNumberRenderer", -- mobların üstündeki hasar sayıları (MobRenderer'dan model yüksekliğini okur)
 	"ProjectileRenderer",
 	"OrbRenderer",
+	"MusicController", -- lobi, run, boss ve Endless Night müzikleri
 	"SoundController", -- en son: bütün ekranların düğme ve panellerine ses bağlar
 }
 
