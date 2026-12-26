@@ -158,10 +158,10 @@ local config: Types.BossConfig = {
 	},
 	Phases = PHASES,
 	-- Taban can 30000 Hard ve Insane içindir. Ekin: Easy ve Normal'de can kısılır ki güçsüz oyuncuyu zorlamasın
-	-- (Easy 5400, Normal 17100). Hard ve Insane: diken halkaları 1. fazda 4, 2. fazda 6.
+	-- (Easy 8100, Normal 21375; Ekin: 5400 ve 17100 çabuk ölüyordu). Hard ve Insane: diken halkaları 1. fazda 4, 2. fazda 6.
 	DifficultyOverrides = {
-		Easy = { HealthMultiplier = 0.4 },
-		Normal = { HealthMultiplier = 0.6 },
+		Easy = { HealthMultiplier = 0.6 },
+		Normal = { HealthMultiplier = 0.75 },
 		Hard = {
 			Attacks = { blood_spikes = { Count = 4 }, blood_spikes_p2 = { Count = 6 } },
 		},
