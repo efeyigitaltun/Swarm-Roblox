@@ -240,7 +240,8 @@ function HudView.hud(screen: ScreenGui)
 	local health = kit.bar(vitals, "HealthBarFrame", 90, 22, 618, 56, "Red", "HealthFillFrame")
 	health.Label.Name = "HealthLabel"
 	health.Label.Position = UDim2.fromOffset(330, 28)
-	local heart = glyph(health.Frame, "ui_run_heart", 206, 12, 34)
+	-- Seviye rozetinin hemen sağında: ortadaki yazı kalkanla uzayınca ("224 / 224 (+30)") kalp sayıyı örtmesin.
+	local heart = glyph(health.Frame, "ui_run_heart", 46, 12, 34)
 	heart.Name = "HeartImage"
 	heart.ZIndex = 3
 	make("UIScale", {}, heart)
