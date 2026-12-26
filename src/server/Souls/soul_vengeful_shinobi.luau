@@ -1,6 +1,6 @@
 --!strict
 -- Vengeful Shinobi. Pasif: hasar alınca çevresini çarpar ve dondurur. Q: şimşekle atılır, vardığı yer patlar;
--- bossa daha çok vurur. Ulti: baktığı yöne giden, değdiği herkesi delen dev ok.
+-- bossa daha çok vurur. Ulti: baktığı yöne giden, değdiği herkesi delen ve yavaşlatan dev ok.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 

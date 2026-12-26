@@ -1,6 +1,7 @@
 --!strict
 -- Dattebayo. Pasif: canı azalınca bir süre yenilenir. Q: yakındaki takımla paylaşılan güç (can, hasar, saldırı hızı).
--- Ulti: baktığı yöne uçan, yolundakileri delen ve vardığı yerde patlayan dev shuriken.
+-- Ulti: baktığı yöne uçan, çevresindekileri kendine çeken, yolundakileri delen ve vardığı yerde
+-- patlayan dev shuriken; değdiği düşman yavaşlar.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
@@ -27,6 +28,7 @@ local function blast(point: Vector3, ctx: Types.Context, source: Types.DamageSou
 	ctx.SpawnEffect({ EffectId = "SpiralShuriken", Position = point, Radius = radius })
 	for i = 1, Targeting.InCircle(ctx, point, radius, hits) do
 		ctx.DealDamage(hits[i], ultimate.BlastDamage or 0, source)
+		ctx.SlowMob(hits[i], 1 - (ultimate.Slow or 0), ultimate.SlowDuration or 0)
 	end
 end
 
@@ -43,11 +45,15 @@ return Behaviors.soul({
 			ctx.HealPlayer(owner, passive.HealPerSecond * dt)
 		end
 	end,
-	Tick = function(owner, _passive, ctx, _dt)
+	Tick = function(owner, _passive, ctx, dt)
 		local state = ctx.GetSoulState(owner)
 		local now = ctx.Now()
 		local point: Vector3? = state.BlastPoint
-		if point and now >= state.BlastAt then
+		if point and now < state.BlastAt then
+			-- Shuriken'in şu anki yeri: vardığı noktadan kalan yol kadar geride.
+			local back = state.ShotDirection * (ultimate.ProjectileSpeed or 0) * (state.BlastAt - now)
+			Targeting.Pull(ctx, point - back, ultimate.SpreadRange or 0, ultimate.Pull or 0, dt)
+		elseif point then
 			state.BlastPoint = nil
 			blast(point, ctx, state.Source)
 			SoulSound.Play(owner, "soul_dattebayo", "Blast", ctx)
@@ -90,12 +96,14 @@ return Behaviors.soul({
 		return true
 	end,
 	Ultimate = function(owner, ability, _tier, ctx, source)
+		local origin = ctx.GetPlayerPosition(owner)
 		local target, flightTime = SoulShot(owner, ability, ctx, source, "SpiralShuriken")
-		if target == nil then
+		if origin == nil or target == nil then
 			return false
 		end
 		local state = ctx.GetSoulState(owner)
 		state.BlastPoint = target
+		state.ShotDirection = (target - origin).Unit
 		state.BlastAt = ctx.Now() + flightTime
 		return true
 	end,

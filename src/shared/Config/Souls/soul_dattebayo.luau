@@ -28,16 +28,21 @@ local config: Types.SoulConfig = {
 		DamageBonus = 0.2,
 		AttackSpeed = 0.2,
 	},
-	-- Shuriken: Range = uçtuğu yol, Width = genişliği (yer tutucu boyu ProjectileRenderer'da), sonunda patlama
+	-- Shuriken: Range = uçtuğu yol, Width = genişliği (yer tutucu boyu ProjectileRenderer'da), sonunda patlama.
+	-- Uçarken SpreadRange içindekileri kendine çeker (Ekin: Mavi kadar güçlü değil; onunki 45). Yavaşlatma patlamada da geçerli.
 	Ultimate = {
 		IconAssetId = "rbxassetid://120497400467446",
 		Cooldown = 75,
-		Range = 70,
+		Range = 80,
 		Width = 10,
 		ProjectileSpeed = 60,
 		Damage = 120,
 		BlastRadius = 22,
 		BlastDamage = 300,
+		SpreadRange = 18,
+		Pull = 20,
+		Slow = 0.4,
+		SlowDuration = 3,
 	},
 }
 

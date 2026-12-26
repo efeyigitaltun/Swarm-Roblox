@@ -12,7 +12,6 @@ local SoulSound = require(ServerScriptService.Server.Core.SoulSound)
 local Targeting = require(ServerScriptService.Server.Core.Targeting)
 
 local SLOW_TIME = 0.8 -- sn; pasif yarım saniyede bir yeniler, uzaklaşan düşmanda bu sürede kalkar
-local PULL_STOP = 1.5 -- stud; noktaya bu kadar yaklaşan düşman daha çekilmez
 local RED_WIDTH = 4 -- stud; Kırmızı küresinin çapı (sadece görsel)
 local VOID_RADIUS = 40 -- stud; ulti efektinin çizilen yarıçapı (etki bütün haritada)
 local EFFECT_EVERY = 0.3 -- sn; efekt istemcide 0.35 sn yaşar
@@ -21,17 +20,6 @@ local skill = config.Skill :: Types.SoulAbility
 local ultimate = config.Ultimate :: Types.SoulAbility
 
 local hits: { Types.Mob } = {}
-
-local function pull(point: Vector3, ctx: Types.Context, dt: number)
-	for i = 1, Targeting.InCircle(ctx, point, skill.SpreadRange or 0, hits) do
-		local mob = hits[i]
-		local toward = Vector3.new(point.X - mob.Position.X, 0, point.Z - mob.Position.Z)
-		local left = toward.Magnitude - PULL_STOP
-		if left > 0 then
-			ctx.PushMob(mob, toward.Unit * math.min((skill.Pull or 0) * dt, left))
-		end
-	end
-end
 
 local function explode(point: Vector3, ctx: Types.Context, source: Types.DamageSource)
 	local radius = skill.Radius or 0
@@ -91,7 +79,7 @@ return Behaviors.soul({
 					state.BlueEffect = now + EFFECT_EVERY
 					ctx.SpawnEffect({ EffectId = "BlueVoid", Position = point, Radius = 5 })
 				end
-				pull(point, ctx, dt)
+				Targeting.Pull(ctx, point, skill.SpreadRange or 0, skill.Pull or 0, dt)
 			end
 		end
 		local redPoint: Vector3? = state.RedPoint

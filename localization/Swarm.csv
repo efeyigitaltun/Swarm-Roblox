@@ -203,7 +203,7 @@ Soul.CrowNinja.Desc.Ultimate,Freeze enemies within 35 studs for 4 s; they take 4
 Soul.CrowNinja.Name,Crow Ninja,,,Karga Ninja
 Soul.Dattebayo.Desc.Passive,"When you drop below 30% health, restore 6 health per second for 5 s (once every 60 s).",,,Canı %30'un altına inince 5 sn saniyede 6 can (60 sn'de bir).
 Soul.Dattebayo.Desc.Skill,"You and teammates within 40 studs get 6 health per second, 20% damage and 20% attack speed for 3 s.",,,"40 stud'daki takımla 3 sn saniyede 6 can, %20 hasar, %20 saldırı hızı."
-Soul.Dattebayo.Desc.Ultimate,"A giant shuriken flies 70 studs ahead, 120 damage to every enemy in its path. It ends in a 22 stud blast for 300 damage.",,,"Baktığı yöne 70 stud uçan dev shuriken, yolundaki her düşmana 120 hasar. Vardığı yerde 22 stud patlama, 300 hasar."
+Soul.Dattebayo.Desc.Ultimate,"A giant shuriken flies 80 studs ahead, pulling enemies in and dealing 120 damage in its path. It ends in a 22 stud blast for 300 damage. Enemies hit are slowed by 40% for 3 s.",,,"Baktığı yöne 80 stud uçan dev shuriken: düşmanları kendine çeker, yolundakilere 120 hasar. Vardığı yerde 22 stud patlama, 300 hasar. Vurulanlar 3 sn %40 yavaşlar."
 Soul.Dattebayo.Name,Dattebayo,,,Dattebayo
 Soul.DemonGirl.Desc.Passive,Enemies that hit you burn for 3 s (10 per second). Regenerate 0.6 health per second.,,,"Ona vuran 3 sn yanar (saniyede 10), saniyede 0,6 can yeniler."
 Soul.DemonGirl.Name,Demon Girl,,,İblis Kız
@@ -282,7 +282,7 @@ Soul.Thunderclap.Desc.Skill,"Dash 30 studs for 60 damage. Below 40% health, dash
 Soul.Thunderclap.Name,Thunderclap,,,Gök Gürültüsü
 Soul.VengefulShinobi.Desc.Passive,"When you take damage, deal 30 damage within 8 studs and freeze enemies for 1 s (once every 6 s).",,,Hasar alınca 8 stud'a 30 hasar ve 1 sn donma (6 sn'de bir).
 Soul.VengefulShinobi.Desc.Skill,"Dash 28 studs for 110 damage, then a 6 stud blast deals 40. 50% more to bosses. You take no damage during the dash and for 1 s after it.",,,"28 stud atılır, 110 hasar; vardığı yerde 6 stud patlama, 40 hasar. Bossa %50 fazla. Atılırken ve sonraki 1 sn hasar almaz."
-Soul.VengefulShinobi.Desc.Ultimate,Fire a giant arrow across the whole map. It pierces every enemy in its path for 450 damage.,,,"Baktığı yöne bütün haritayı geçen dev ok, yolundaki her düşmana 450 hasar."
+Soul.VengefulShinobi.Desc.Ultimate,Fire a giant arrow across the whole map. It pierces every enemy in its path for 450 damage and slows them by 40% for 3 s.,,,"Baktığı yöne bütün haritayı geçen dev ok, yolundaki her düşmana 450 hasar; vurulanlar 3 sn %40 yavaşlar."
 Soul.VengefulShinobi.Name,Vengeful Shinobi,,,İntikamcı Shinobi
 Soul.WeaponMaster.Desc.Passive,"Shuriken, Katana, Kunai and their evolutions deal 12% more damage.",,,"Shuriken, Katana, Kunai ve evrimleri %12 fazla vurur."
 Soul.WeaponMaster.Name,Weapon Master,,,Silah Ustası

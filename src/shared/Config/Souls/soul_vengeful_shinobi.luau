@@ -39,6 +39,8 @@ local config: Types.SoulConfig = {
 		Width = 6,
 		ProjectileSpeed = 80,
 		Damage = 450,
+		Slow = 0.4,
+		SlowDuration = 3,
 	},
 }
 
