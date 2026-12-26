@@ -846,7 +846,7 @@ export type ChestSettings = {
 -- Ekipman (Config/Items, Config/Equipment).
 export type EquipmentSlot = "Head" | "Body" | "Hands" | "Feet" | "Ring" | "Amulet"
 export type ItemConfig = {
-	Id: string, -- "item_ring_fox_ring"; kayıtta bu tutulur, asla değişmez
+	Id: string, -- "item_ring_lotus_ring"; kayıtta bu tutulur, asla değişmez
 	Rarity: Rarity?, -- item'ın tek nadirliği (tier); sadece Retired olanlarda boş olabilir
 	Slot: EquipmentSlot,
 	DisplayNameKey: string,
