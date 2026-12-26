@@ -325,7 +325,7 @@ return {
 	["UI.Tree.WeaponSlotChip"] = "Weapon slots {0}",
 	["UI.Tree.SoulSlotChip"] = "Soul slots {0}",
 	["UI.Tree.NextOwned"] = "Continues from here",
-	["UI.Tree.NoGold"] = "Not enough gold",
+	["UI.Tree.NoGold"] = "Not enough",
 	["UI.Daily.Short"] = "Daily",
 	["UI.Daily.Tomorrow"] = "Tomorrow",
 	["UI.Daily.InDays"] = "In {0} days",
