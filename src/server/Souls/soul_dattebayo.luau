@@ -40,6 +40,7 @@ return Behaviors.soul({
 		if now >= (state.ReadyAt or 0) and ctx.GetHealthRatio(owner) < passive.Threshold then
 			state.ReadyAt = now + passive.Interval
 			state.HealUntil = now + passive.HealDuration
+			SoulSound.Play(owner, "soul_dattebayo", "Passive", ctx)
 		end
 		if now < (state.HealUntil or 0) then
 			ctx.HealPlayer(owner, passive.HealPerSecond * dt)

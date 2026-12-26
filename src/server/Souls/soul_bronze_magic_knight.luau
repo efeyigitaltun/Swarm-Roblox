@@ -3,6 +3,7 @@
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local Behaviors = require(ServerScriptService.Server.Core.Behaviors)
+local SoulSound = require(ServerScriptService.Server.Core.SoulSound)
 
 return Behaviors.soul({
 	Id = "soul_bronze_magic_knight",
@@ -17,6 +18,7 @@ return Behaviors.soul({
 		end
 		state.Guard = false
 		state.ReadyAt = ctx.Now() + passive.Interval
+		SoulSound.Play(owner, "soul_bronze_magic_knight", "Passive", ctx)
 		return true
 	end,
 })

@@ -7,6 +7,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Types = require(ReplicatedStorage.Shared.Types)
 local Behaviors = require(ServerScriptService.Server.Core.Behaviors)
+local SoulSound = require(ServerScriptService.Server.Core.SoulSound)
 
 local RING = 7 -- stud; ultide askerler sahibin çevresinde bu uzaklıkta doğar
 local DEFAULT_SOLDIER = "mob_tiny_spider" -- henüz kimseyi öldürmediyse
@@ -86,6 +87,9 @@ return Behaviors.soul({
 		if rising then
 			state.Rising = nil
 			local room = passiveConfig.Allies - ctx.CountAllies(owner, "rise")
+			if room > 0 then
+				SoulSound.Play(owner, "soul_shadow_monarch", "Passive", ctx)
+			end
 			for i = 1, math.min(#rising, room) do
 				ctx.SummonAlly(rising[i].TypeId, rising[i].Position, {
 					Group = "rise",

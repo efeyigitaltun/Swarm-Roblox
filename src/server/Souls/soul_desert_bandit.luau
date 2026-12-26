@@ -3,6 +3,7 @@
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local Behaviors = require(ServerScriptService.Server.Core.Behaviors)
+local SoulSound = require(ServerScriptService.Server.Core.SoulSound)
 
 return Behaviors.soul({
 	Id = "soul_desert_bandit",
@@ -21,6 +22,7 @@ return Behaviors.soul({
 		if hitsLeft <= 0 then
 			hitsLeft = passive.Hits
 			state.ComboEnd = now + passive.Interval
+			SoulSound.Play(owner, "soul_desert_bandit", "Passive", ctx)
 		end
 		ctx.SpawnEffect({ EffectId = "BeastClaw", Position = mob.Position, Radius = 2.5 })
 		ctx.DealDamage(mob, passive.Damage, state.Source)

@@ -307,7 +307,23 @@ local settings: Types.SoundSettings = {
 		HonoredBlue = { Id = "rbxassetid://9126102694", Volume = 0.36, StartAt = 0.11, EndAt = 2.61 },
 		HonoredRed = { Id = "rbxassetid://130269987041053", Volume = 0.83, StartAt = 1.73, EndAt = 3.94 },
 		HonoredVoid = { Id = "rbxassetid://9120059060", Volume = 0.52, EndAt = 2.64 },
+		ShinobiArrow = { Id = "rbxassetid://71940599521278", Volume = 0.41, EndAt = 1.93 },
 		PanHimeRevive = { Id = "rbxassetid://9116395085", Volume = 7.15, StartAt = 0.49, EndAt = 4 },
+		-- Pasifler (kısık: Q'dan ~7-11 dB aşağıda; sıklığı PassiveSoundGap belirler)
+		HeroStand = { Id = "rbxassetid://114700932959965", Volume = 0.13, StartAt = 0.09, EndAt = 0.61 },
+		KnightGuard = { Id = "rbxassetid://9119072674", Volume = 0.17, EndAt = 0.35 },
+		PrinceMeal = { Id = "rbxassetid://70429057022490", Volume = 1.9, EndAt = 1.07 },
+		WaterBless = { Id = "rbxassetid://72842661683082", Volume = 0.71, StartAt = 0.32 },
+		GodspeedDodge = { Id = "rbxassetid://9116275998", Volume = 0.17, StartAt = 0.07, EndAt = 1.16 },
+		HonoredBarrier = { Id = "rbxassetid://9114343910", Volume = 1.53, StartAt = 0.51, EndAt = 1.09 },
+		BloodHammer = { Id = "rbxassetid://94238955194144", Volume = 0.24, StartAt = 0.13, EndAt = 0.84 },
+		PsychicSalt = { Id = "rbxassetid://72507637804242", Volume = 0.07, EndAt = 1.52 },
+		BanditCombo = { Id = "rbxassetid://133943067080826", Volume = 0.08, EndAt = 0.43 },
+		DomainCut = { Id = "rbxassetid://140203539654892", Volume = 0.36, EndAt = 0.5 },
+		DevilHold = { Id = "rbxassetid://9105467029", Volume = 0.23, StartAt = 0.17, EndAt = 0.56 },
+		ShinobiSpark = { Id = "rbxassetid://9116278351", Volume = 0.13 },
+		MonarchRise = { Id = "rbxassetid://9125989548", Volume = 0.22, StartAt = 0.43, EndAt = 1.76 },
+		SweatPop = { Id = "rbxassetid://129848017786439", Volume = 0.12, EndAt = 0.58 },
 	},
 
 	-- Açılan sandıkların en yükseğinin nadirliği -> ses (listede olmayan: ChestOpen).
@@ -414,28 +430,58 @@ local settings: Types.SoundSettings = {
 	--   Land   Blast God yere iner                  Dash    Thunderclap'in her atılması
 	--   Blast  sonradan gelen patlama (Dattebayo shurikeni, Crimson Archwizard, The Honored One Kırmızı)
 	--   Crows  Crow Ninja ultisinin üstüne binen karga sesi
+	--   Passive  pasifin belli bir anı (engelleme, iyileştirme, pençe; anı Soul modülü bildirir)
 	AbilityVolume = 0.375, -- tüm Soul seslerinin çarpanı; WeaponVolume ile aynı ölçek, Volume'lar kıyaslanabilir
+	-- Pasif sesleri (AbilitySounds'taki Passive anı) kafa şişirmesin: pasif daha sık çalışsa da ses atlanır, etki sürer.
+	-- Nadir ve hayati olanlar (ölümden dönme, düşük canda iyileşme) hep duyulur.
+	PassiveSoundGap = 15,
+	PassiveSharedGap = 5,
+	PassiveAlwaysHeard = { soul_c_class_hero = true, soul_dattebayo = true },
 	AbilitySounds = {
-		soul_blast_god = { Land = { "BlastGodLand" } },
-		soul_devil_child = { Skill = { "DevilChildHands" } },
+		soul_blast_god = { Land = { "BlastGodLand" }, Passive = { "SweatPop" } },
+		soul_devil_child = { Skill = { "DevilChildHands" }, Passive = { "DevilHold" } },
 		soul_half_cold_half_hot = { Skill = { "HalfFrost" } },
 		soul_insect_pillar = { Skill = { "InsectStab" } },
 		soul_thunderclap = { Skill = { "ThunderclapCharge" }, Dash = { "ThunderclapDash" } },
 		soul_crow_ninja = { Skill = { "CrowFlame" }, Ultimate = { "CrowNight" }, Crows = { "CrowCall" } },
 		soul_flame_pillar = { Skill = { "FlameDash" }, Ultimate = { "FlameCharge" } },
-		soul_godspeed_assassin = { Skill = { "GodspeedChain" }, Ultimate = { "GodspeedAura" } },
+		soul_godspeed_assassin = {
+			Skill = { "GodspeedChain" },
+			Ultimate = { "GodspeedAura" },
+			Passive = { "GodspeedDodge" },
+		},
 		soul_love_pillar = { Skill = { "LoveWhip" }, Ultimate = { "LoveMark" } },
-		soul_mr_prince = { Skill = { "PrinceKick" }, Ultimate = { "PrinceBlaze" } },
+		soul_mr_prince = { Skill = { "PrinceKick" }, Ultimate = { "PrinceBlaze" }, Passive = { "PrinceMeal" } },
 		soul_pirate_hunter = { Skill = { "HunterDash" }, Ultimate = { "HunterCyclone" } },
 		soul_black_swordsman = { Skill = { "GreatswordCleave" }, Ultimate = { "BerserkStart" } },
 		soul_dattebayo = { Skill = { "DattebayoSurge" }, Ultimate = { "SpiralFlight" }, Blast = { "SpiralBlast" } },
 		soul_the_slayer = { Skill = { "SlayerBeam" }, Ultimate = { "SlayerFire" } },
 		soul_pan_hime = { Skill = { "PanHimeShield" }, Ultimate = { "PanHimeRevive" } },
-		soul_shadow_monarch = { Skill = { "MonarchExtract" }, Ultimate = { "MonarchArise" } },
+		soul_shadow_monarch = {
+			Skill = { "MonarchExtract" },
+			Ultimate = { "MonarchArise" },
+			Passive = { "MonarchRise" },
+		},
 		soul_crimson_archwizard = { Blast = { "ArchwizardBlast" } },
 		soul_humanitys_strongest = { Skill = { "StrongestSlash" } },
-		soul_vengeful_shinobi = { Skill = { "ShinobiLightning" } },
-		soul_honored_one = { Skill = { "HonoredBlue" }, Blast = { "HonoredRed" }, Ultimate = { "HonoredVoid" } },
+		soul_vengeful_shinobi = {
+			Skill = { "ShinobiLightning" },
+			Ultimate = { "ShinobiArrow" },
+			Passive = { "ShinobiSpark" },
+		},
+		soul_honored_one = {
+			Skill = { "HonoredBlue" },
+			Blast = { "HonoredRed" },
+			Ultimate = { "HonoredVoid" },
+			Passive = { "HonoredBarrier" },
+		},
+		soul_c_class_hero = { Passive = { "HeroStand" } },
+		soul_bronze_magic_knight = { Passive = { "KnightGuard" } },
+		soul_goddess_of_water = { Passive = { "WaterBless" } },
+		soul_blood_fiend = { Passive = { "BloodHammer" } },
+		soul_greatest_psychic = { Passive = { "PsychicSalt" } },
+		soul_desert_bandit = { Passive = { "BanditCombo" } },
+		soul_simple_domain_user = { Passive = { "DomainCut" } },
 	},
 }
 

@@ -9,6 +9,7 @@ local Types = require(ReplicatedStorage.Shared.Types)
 local Behaviors = require(ServerScriptService.Server.Core.Behaviors)
 local DashStrike = require(ServerScriptService.Server.Core.DashStrike)
 local SoulShot = require(ServerScriptService.Server.Core.SoulShot)
+local SoulSound = require(ServerScriptService.Server.Core.SoulSound)
 local Targeting = require(ServerScriptService.Server.Core.Targeting)
 
 local BLAST_DELAY = 0.15 -- sn; atılmanın süresi (DashStrike)
@@ -50,6 +51,7 @@ return Behaviors.soul({
 		end
 		state.ReadyAt = ctx.Now() + passive.Interval
 		ctx.SpawnEffect({ EffectId = "LightningBurst", Position = origin, Radius = passive.Range })
+		SoulSound.Play(owner, "soul_vengeful_shinobi", "Passive", ctx)
 		for i = 1, Targeting.InCircle(ctx, origin, passive.Range, hits) do
 			ctx.FreezeMob(hits[i], passive.FreezeTime)
 			ctx.DealDamage(hits[i], passive.Damage, state.Source)

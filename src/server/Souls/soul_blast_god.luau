@@ -56,6 +56,7 @@ return Behaviors.soul({
 		local blast: Vector3? = state.Blast
 		if blast then
 			ctx.SpawnEffect({ EffectId = "SweatBlast", Position = blast, Radius = passive.Radius })
+			SoulSound.Play(owner, "soul_blast_god", "Passive", ctx)
 			for i = 1, Targeting.InCircle(ctx, blast, passive.Radius, hits) do
 				ctx.DealDamage(hits[i], passive.Damage, state.Source)
 			end
