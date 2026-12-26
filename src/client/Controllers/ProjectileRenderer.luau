@@ -4,6 +4,7 @@
 --   * Mermi: sunucu doğum anını, yönü, hızı ve menzili bir kez gönderir; istemci düz çizgide
 --     kendisi ilerletir. Delme hakkı dolup erken biten mermi için sunucu "bitti" gönderir.
 --   * Efekt: yer tutucu, yerde genişleyip solan bir disk.
+--   * Yörünge (Petal Blades): aynı parçalar oyuncunun çevresinde kesintisiz döner; sunucu ayarları ve açıyı yeniler.
 --   * Tüm modeller Init'te havuza alınır; oyun sırasında Instance yaratılmaz.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -51,7 +52,22 @@ type Effect = {
 	Anchor: BasePart?,
 	OffsetX: number,
 	OffsetZ: number,
-	Spin: number, -- rad/sn; bağlı efekt sahibinin etrafında döner
+}
+
+-- Oyuncunun çevresinde dönen parçalar.
+type Orbit = {
+	Roots: { BasePart },
+	Pool: Pool,
+	Anchor: BasePart,
+	Y: number,
+	Radius: number,
+	Angle: number,
+	Error: number, -- rad; sunucu açısıyla fark, zamanla kapanır
+	Spin: number,
+	Count: number,
+	OrbitRadius: number,
+	SecondOrbitRadius: number,
+	Seen: number, -- son kaydın geldiği görsel saat
 }
 
 -- Görsel sabitler (denge değil).
@@ -62,8 +78,7 @@ local GROUND_RAY_DOWN = 12
 local GROUND_LIFT = 0.1 -- efekt diski zeminin bu kadar üstünde çizilir
 local EFFECT_DURATION = 0.35
 local EFFECT_POOL_SIZE = 12
--- Aynı anda çok kopyası ekranda duran efektler için daha büyük havuz. PetalBlade: yaprak başına ~2-3 kopya
--- (0.15 sn'de bir yeniden çizilir, 0.35 sn yaşar); 12 yapraklı Blossom + Multishot ~36 kopya ister.
+-- Aynı anda çok kopyası ekranda duran efektler için daha büyük havuz. PetalBlade: 4 oyuncu x en fazla 12 yaprak.
 local EFFECT_POOL_SIZES: { [string]: number } = {
 	PetalBlade = 48,
 	BlackFlame = 32,
@@ -83,6 +98,9 @@ local SHOT_POOL_SIZES: { [string]: number } = {
 	SpiralShuriken = 8,
 	RedOrb = 8,
 }
+local ORBIT_TIMEOUT = 0.6 -- sn; bu kadar yenilenmeyen yörünge kaldırılır
+local ORBIT_CORRECTION = 2 -- 1/sn; açı farkı bu hızla kapanır (ağ titremesi yaprakları sıçratmasın)
+local ORBIT_TRANSPARENCY = 0.5 -- yer tutucu parçada
 local DEFAULT_POOL_SIZE = 40 -- Visuals listesinde olmayan ad için
 local FLAT = CFrame.Angles(0, 0, math.pi / 2) -- silindiri yere yatır
 
@@ -128,6 +146,7 @@ local freeShots: { Shot } = {} -- boştaki kayıt tabloları (yeniden kullanıl�
 local effects: { Effect } = {}
 local effectCount = 0
 local freeEffects: { Effect } = {}
+local orbits: { [string]: Orbit } = {} -- "<userId>:<efekt>"
 
 local moveParts: { BasePart } = {}
 local moveCFrames: { CFrame } = {}
@@ -263,8 +282,7 @@ local function spawnEffect(
 	radius: number,
 	anchor: BasePart?,
 	offsetX: number,
-	offsetZ: number,
-	spin: number
+	offsetZ: number
 )
 	stats.Effects += 1
 	local pool = effectPools[effect] or effectPools[0]
@@ -284,7 +302,6 @@ local function spawnEffect(
 			Anchor = nil,
 			OffsetX = 0,
 			OffsetZ = 0,
-			Spin = 0,
 		}
 	end
 	effectCount += 1
@@ -292,8 +309,93 @@ local function spawnEffect(
 	rec.Index, rec.Root, rec.Pool = effectCount, root, pool
 	rec.Position = Vector3.new(x, effectGroundY(x, y, z), z)
 	rec.Radius, rec.Start = radius, simTime
-	rec.Anchor, rec.OffsetX, rec.OffsetZ, rec.Spin = anchor, offsetX, offsetZ, spin
+	rec.Anchor, rec.OffsetX, rec.OffsetZ = anchor, offsetX, offsetZ
 	effects[effectCount] = rec
+end
+
+local function rootOf(userId: number): BasePart?
+	local owner = Players:GetPlayerByUserId(userId)
+	local character = owner and owner.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	return if root and root:IsA("BasePart") then root else nil
+end
+
+local function releaseOrbit(key: string, orbit: Orbit)
+	for _, root in orbit.Roots do
+		if orbit.Pool.Placeholder then
+			root.Transparency = 0.3
+		end
+		giveBack(orbit.Pool, root)
+	end
+	orbits[key] = nil
+end
+
+local function updateOrbit(
+	effect: number,
+	userId: number,
+	radius: number,
+	angle: number,
+	spin: number,
+	count: number,
+	orbitRadius: number,
+	secondCount: number,
+	secondOrbitRadius: number
+)
+	stats.Effects += 1
+	local root = rootOf(userId)
+	if root == nil then
+		return
+	end
+	local key = `{userId}:{effect}`
+	local orbit = orbits[key]
+	-- Yaprak sayısı ya da karakter değişince (seviye, evrim, dirilme) halka yeniden kurulur.
+	if orbit and (orbit.Count ~= count or #orbit.Roots ~= count + secondCount or orbit.Anchor ~= root) then
+		releaseOrbit(key, orbit)
+		orbit = nil :: any
+	end
+	local p = root.Position
+	if orbit == nil then
+		local pool = effectPools[effect] or effectPools[0]
+		local total = count + secondCount
+		if pool.FreeCount < total then
+			return -- eksik yapraklı halka çizilmez; yer açılınca sonraki kayıtta kurulur
+		end
+		local roots: { BasePart } = table.create(total)
+		for _ = 1, total do
+			local part = take(pool) :: BasePart
+			if pool.Placeholder then
+				part.Transparency = ORBIT_TRANSPARENCY
+			end
+			table.insert(roots, part)
+		end
+		orbit = {
+			Roots = roots,
+			Pool = pool,
+			Anchor = root,
+			Y = 0,
+			Radius = -1,
+			Angle = angle,
+			Error = 0,
+			Spin = spin,
+			Count = count,
+			OrbitRadius = orbitRadius,
+			SecondOrbitRadius = secondOrbitRadius,
+			Seen = simTime,
+		}
+		orbits[key] = orbit
+	end
+	if orbit.Radius ~= radius then
+		orbit.Radius = radius
+		if orbit.Pool.Placeholder then
+			for _, part in orbit.Roots do
+				part.Size = Vector3.new(0.2, radius * 2, radius * 2)
+			end
+		end
+	end
+	orbit.Y = effectGroundY(p.X, p.Y, p.Z)
+	orbit.Error = (angle - orbit.Angle + math.pi) % (2 * math.pi) - math.pi
+	orbit.Spin, orbit.OrbitRadius, orbit.SecondOrbitRadius = spin, orbitRadius, secondOrbitRadius
+	orbit.Seen = simTime
 end
 
 local CANNON_BALL = table.find(Config.Visuals.Projectiles, "CannonBall")
@@ -348,19 +450,18 @@ local handlers: ProjectileProtocol.Handlers = {
 		end
 	end,
 	Effect = function(effect, x, y, z, radius)
-		spawnEffect(effect, x, y, z, radius, nil, 0, 0, 0)
+		spawnEffect(effect, x, y, z, radius, nil, 0, 0)
 	end,
-	AttachedEffect = function(effect, userId, dx, dy, dz, radius, spin)
+	AttachedEffect = function(effect, userId, dx, dy, dz, radius)
 		-- Sahibinin karakteri bu istemcide yoksa (yüklenmedi, çıktı) efekt bağsız çizilemez; atlanır.
-		local owner = Players:GetPlayerByUserId(userId)
-		local character = owner and owner.Character
-		local root = character and character:FindFirstChild("HumanoidRootPart")
-		if root == nil or not root:IsA("BasePart") then
+		local root = rootOf(userId)
+		if root == nil then
 			return
 		end
 		local p = root.Position
-		spawnEffect(effect, p.X + dx, p.Y + dy, p.Z + dz, radius, root, dx, dz, spin)
+		spawnEffect(effect, p.X + dx, p.Y + dy, p.Z + dz, radius, root, dx, dz)
 	end,
+	Orbit = updateOrbit,
 	Telegraph = function(shape, x, y, z, dirX, dirZ, length, width, duration)
 		TelegraphRenderer.Spawn(simTime, shape, x, y, z, dirX, dirZ, length, width, duration)
 	end,
@@ -430,15 +531,36 @@ local function render(frameDt: number)
 			if anchor and anchor.Parent then
 				-- Yükseklik doğuşta bulunan zeminde kalır; yatayda sahibini takip eder.
 				local a = anchor.Position
-				local ox, oz = e.OffsetX, e.OffsetZ
-				if e.Spin ~= 0 then
-					local turn = e.Spin * (now - e.Start)
-					local cosT, sinT = math.cos(turn), math.sin(turn)
-					ox, oz = ox * cosT - oz * sinT, ox * sinT + oz * cosT
-				end
-				e.Position = Vector3.new(a.X + ox, e.Position.Y, a.Z + oz)
+				e.Position = Vector3.new(a.X + e.OffsetX, e.Position.Y, a.Z + e.OffsetZ)
 			end
 			moveCFrames[n] = CFrame.new(e.Position) * FLAT * e.Pool.Offset
+		end
+	end
+
+	local step = if paused then 0 else frameDt
+	for key, orbit in orbits do
+		if now - orbit.Seen > ORBIT_TIMEOUT or orbit.Anchor.Parent == nil then
+			releaseOrbit(key, orbit)
+			continue
+		end
+		local fix = orbit.Error * math.min(ORBIT_CORRECTION * step, 1)
+		orbit.Error -= fix
+		orbit.Angle = (orbit.Angle + orbit.Spin * step + fix) % (2 * math.pi)
+		local center = orbit.Anchor.Position
+		local total = #orbit.Roots
+		for k, root in orbit.Roots do
+			local index, ring, angle, radius = k - 1, orbit.Count, orbit.Angle, orbit.OrbitRadius
+			if index >= ring then -- iç halka ters döner
+				index, ring, angle, radius = index - ring, total - ring, -angle, orbit.SecondOrbitRadius
+			end
+			angle += 2 * math.pi * index / ring
+			n += 1
+			moveParts[n] = root
+			moveCFrames[n] = CFrame.new(
+				center.X + math.cos(angle) * radius,
+				orbit.Y,
+				center.Z + math.sin(angle) * radius
+			) * FLAT * orbit.Pool.Offset
 		end
 	end
 

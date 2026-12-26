@@ -9,10 +9,12 @@
 --   TELEGRAPH u8 4, u8 shape, i16 x, i16 y, i16 z, i16 dirX, i16 dirZ, u16 length*10, u16 width*10,
 --             u16 duration*100                                                                         (20 bayt)
 --   (boss saldırı uyarısı; shape: 1 Circle, 2 Line, 3 Cone. Cone'da width = açı derecesi)
---   ATTACHED u8 5, u8 effect, f64 userId, i16 dx, i16 dy, i16 dz, u16 radius*10, i16 spin*1000           (20 bayt)
+--   ATTACHED u8 5, u8 effect, f64 userId, i16 dx, i16 dy, i16 dz, u16 radius*10                          (18 bayt)
 --   (oyuncuya bağlı efekt: konum, sahibinin konumuna göre fark; istemci efekti ekranda kaldığı sürece
---   o oyuncunun karakterine göre çizer, böylece yürürken geride kalmaz; spin rad/sn: efekt sahibinin
---   etrafında bu hızla döner, yörüngedeki görseller sıçramadan akar)
+--   o oyuncunun karakterine göre çizer, böylece yürürken geride kalmaz)
+--   ORBIT  u8 7, u8 effect, f64 userId, u16 radius*10, u16 angle*10000, i16 spin*1000, u8 count, u16 orbit*10,
+--             u8 secondCount, u16 secondOrbit*10                                                       (22 bayt)
+--   (oyuncunun çevresinde dönen görseller; istemci sürekli döndürür, kayıt sadece ayarları ve açıyı yeniler)
 --   SOUND  u8 6, u8 sound, f64 userId                                                                    (10 bayt)
 --   (silah sesi; sound = Config.Sounds.Sounds adlarının alfabetik sırası, userId = silahın sahibi)
 -- Konum MobProtocol ile aynı ölçekte (1/8 stud). Görsel/efekt numarası Config.Visuals listesindeki sıradır.
@@ -31,12 +33,14 @@ ProjectileProtocol.EFFECT = 3
 ProjectileProtocol.TELEGRAPH = 4
 ProjectileProtocol.ATTACHED = 5
 ProjectileProtocol.SOUND = 6
+ProjectileProtocol.ORBIT = 7
 ProjectileProtocol.SPAWN_SIZE = 18
 ProjectileProtocol.END_SIZE = 3
 ProjectileProtocol.EFFECT_SIZE = 10
 ProjectileProtocol.TELEGRAPH_SIZE = 20
-ProjectileProtocol.ATTACHED_SIZE = 20
+ProjectileProtocol.ATTACHED_SIZE = 18
 ProjectileProtocol.SOUND_SIZE = 10
+ProjectileProtocol.ORBIT_SIZE = 22
 
 -- Uyarı şekilleri (ağda numara olarak gider).
 ProjectileProtocol.SHAPE_CIRCLE = 1
@@ -49,6 +53,7 @@ function ProjectileProtocol.ShapeIndex(shape: string): number
 end
 
 local DIR_SCALE = 32767
+local ANGLE_SCALE = 10000 -- 2 pi * 10000 < 65535
 local quantize = MobProtocol.Quantize
 local dequantize = MobProtocol.Dequantize
 
@@ -160,8 +165,7 @@ function ProjectileProtocol.WriteAttachedEffect(
 	dx: number,
 	dy: number,
 	dz: number,
-	radius: number,
-	spin: number
+	radius: number
 ): number
 	buffer.writeu8(b, offset, ProjectileProtocol.ATTACHED)
 	buffer.writeu8(b, offset + 1, effect)
@@ -170,8 +174,33 @@ function ProjectileProtocol.WriteAttachedEffect(
 	buffer.writei16(b, offset + 12, quantize(dy))
 	buffer.writei16(b, offset + 14, quantize(dz))
 	buffer.writeu16(b, offset + 16, clampU16(radius * 10))
-	buffer.writei16(b, offset + 18, math.clamp(math.round(spin * 1000), -32767, 32767))
 	return offset + ProjectileProtocol.ATTACHED_SIZE
+end
+
+function ProjectileProtocol.WriteOrbit(
+	b: buffer,
+	offset: number,
+	effect: number,
+	userId: number,
+	radius: number,
+	angle: number,
+	spin: number,
+	count: number,
+	orbit: number,
+	secondCount: number,
+	secondOrbit: number
+): number
+	buffer.writeu8(b, offset, ProjectileProtocol.ORBIT)
+	buffer.writeu8(b, offset + 1, effect)
+	buffer.writef64(b, offset + 2, userId)
+	buffer.writeu16(b, offset + 10, clampU16(radius * 10))
+	buffer.writeu16(b, offset + 12, clampU16(angle % (2 * math.pi) * ANGLE_SCALE))
+	buffer.writei16(b, offset + 14, math.clamp(math.round(spin * 1000), -32767, 32767))
+	buffer.writeu8(b, offset + 16, math.clamp(count, 0, 255))
+	buffer.writeu16(b, offset + 17, clampU16(orbit * 10))
+	buffer.writeu8(b, offset + 19, math.clamp(secondCount, 0, 255))
+	buffer.writeu16(b, offset + 20, clampU16(secondOrbit * 10))
+	return offset + ProjectileProtocol.ORBIT_SIZE
 end
 
 function ProjectileProtocol.WriteSound(b: buffer, offset: number, sound: number, userId: number): number
@@ -229,8 +258,18 @@ export type Handlers = {
 		dx: number,
 		dy: number,
 		dz: number,
+		radius: number
+	) -> (),
+	Orbit: (
+		effect: number,
+		userId: number,
 		radius: number,
-		spin: number
+		angle: number,
+		spin: number,
+		count: number,
+		orbit: number,
+		secondCount: number,
+		secondOrbit: number
 	) -> (),
 	Telegraph: (
 		shape: number,
@@ -296,8 +335,7 @@ function ProjectileProtocol.Decode(b: buffer, handlers: Handlers): boolean
 				dequantize(buffer.readi16(b, offset + 10)),
 				dequantize(buffer.readi16(b, offset + 12)),
 				dequantize(buffer.readi16(b, offset + 14)),
-				buffer.readu16(b, offset + 16) / 10,
-				buffer.readi16(b, offset + 18) / 1000
+				buffer.readu16(b, offset + 16) / 10
 			)
 			offset += ProjectileProtocol.ATTACHED_SIZE
 		elseif kind == ProjectileProtocol.TELEGRAPH then
@@ -322,6 +360,22 @@ function ProjectileProtocol.Decode(b: buffer, handlers: Handlers): boolean
 			end
 			handlers.Sound(buffer.readu8(b, offset + 1), buffer.readf64(b, offset + 2))
 			offset += ProjectileProtocol.SOUND_SIZE
+		elseif kind == ProjectileProtocol.ORBIT then
+			if offset + ProjectileProtocol.ORBIT_SIZE > length then
+				return false
+			end
+			handlers.Orbit(
+				buffer.readu8(b, offset + 1),
+				buffer.readf64(b, offset + 2),
+				buffer.readu16(b, offset + 10) / 10,
+				buffer.readu16(b, offset + 12) / ANGLE_SCALE,
+				buffer.readi16(b, offset + 14) / 1000,
+				buffer.readu8(b, offset + 16),
+				buffer.readu16(b, offset + 17) / 10,
+				buffer.readu8(b, offset + 19),
+				buffer.readu16(b, offset + 20) / 10
+			)
+			offset += ProjectileProtocol.ORBIT_SIZE
 		else
 			return false
 		end
