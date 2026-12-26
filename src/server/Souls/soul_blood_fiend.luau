@@ -5,6 +5,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 
 local Types = require(ReplicatedStorage.Shared.Types)
 local Behaviors = require(ServerScriptService.Server.Core.Behaviors)
+local SoulSound = require(ServerScriptService.Server.Core.SoulSound)
 
 local hits: { Types.Mob } = {}
 
@@ -27,6 +28,7 @@ return Behaviors.soul({
 		state.Kills -= passive.Kills
 		local center = target.Position
 		ctx.SpawnEffect({ EffectId = "BloodHammer", Position = center, Radius = passive.Radius })
+		SoulSound.Play(owner, "soul_blood_fiend", "Passive", ctx)
 		local count = ctx.FindMobsInRadius(center, passive.Radius, hits)
 		for i = 1, count do
 			ctx.DealDamage(hits[i], passive.Damage, state.Source)
