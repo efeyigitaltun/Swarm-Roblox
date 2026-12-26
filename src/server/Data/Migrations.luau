@@ -185,6 +185,44 @@ local Migrations: { [number]: Step } = {
 		end
 		profile.Gold = (tonumber(profile.Gold) or 0) + refund
 	end,
+	-- v18 -> v19: ilk 6 item (60 yeni item'dan önceki yer tutucular) oyundan kaldırıldı. Sahibi satış değerini
+	-- (kopyaları dahil) ve yükseltmeye harcadığı altının tamamını alır; kuşanılıysa yuvası boşalır.
+	-- Fiyatlar bu sürümün değerleridir (satış + 50 x nadirlik x 1.35^(seviye-1)).
+	[18] = function(profile)
+		local removed = {
+			item_head_scout_hood = true,
+			item_body_wanderer_coat = true,
+			item_hands_ember_gloves = true,
+			item_feet_wind_boots = true,
+			item_ring_fox_ring = true,
+			item_amulet_moon_charm = true,
+		}
+		local sell = { Common = 5, Rare = 15, Epic = 50, Legendary = 200, Mythic = 800 }
+		local price = { Common = 1, Rare = 2, Epic = 4, Legendary = 8, Mythic = 15 }
+		local refund = 0
+		local kept = {}
+		local gone: { [number]: boolean } = {} -- silinen item'ların Seed'i
+		for _, item in if type(profile.Equipment) == "table" then profile.Equipment else {} do
+			if not removed[item.Id] then
+				table.insert(kept, item)
+				continue
+			end
+			gone[item.Seed] = true
+			refund += (sell[item.Rarity] or 5) * (1 + (tonumber(item.Copies) or 0))
+			for level = 1, (tonumber(item.Level) or 1) - 1 do
+				refund += math.floor(50 * (price[item.Rarity] or 1) * 1.35 ^ (level - 1) + 0.5)
+			end
+		end
+		profile.Equipment = kept
+		if type(profile.EquippedItems) == "table" then
+			for slot, seed in table.clone(profile.EquippedItems) do
+				if gone[seed] then
+					profile.EquippedItems[slot] = nil
+				end
+			end
+		end
+		profile.Gold = (tonumber(profile.Gold) or 0) + refund
+	end,
 }
 
 -- Profili yerinde günceller. steps/target sadece test içindir (varsayılan: gerçek adımlar ve

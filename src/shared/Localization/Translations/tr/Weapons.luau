@@ -5,8 +5,6 @@ return {
 	["Weapon.Kunai.Desc"] = "En yakın düşmana kunai fırlatır.",
 	["Weapon.KunaiStorm.Name"] = "Kunai Fırtınası",
 	["Weapon.KunaiStorm.Desc"] = "Etrafına her yöne kunai yağdırır.",
-	["Weapon.SpiritPulse.Name"] = "Ruh Dalgası",
-	["Weapon.SpiritPulse.Desc"] = "Yakındaki tüm düşmanlara çarpan bir ruh enerjisi dalgası salar.",
 	["Weapon.Thunderbolt.Name"] = "Yıldırım",
 	["Weapon.Thunderbolt.Desc"] = "Rastgele bir düşmana yıldırım düşürür, yıldırım yakındaki düşmanlara sıçrar.",
 	["Weapon.StormCloud.Name"] = "Fırtına Bulutu",
