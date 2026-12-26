@@ -325,7 +325,7 @@ return {
 	["UI.Tree.WeaponSlotChip"] = "Silah yuvası {0}",
 	["UI.Tree.SoulSlotChip"] = "Soul yuvası {0}",
 	["UI.Tree.NextOwned"] = "Buradan devam eder",
-	["UI.Tree.NoGold"] = "Altın yetmiyor",
+	["UI.Tree.NoGold"] = "Yetmiyor",
 	["UI.Daily.Short"] = "Günlük",
 	["UI.Daily.Tomorrow"] = "Yarın",
 	["UI.Daily.InDays"] = "{0} gün sonra",

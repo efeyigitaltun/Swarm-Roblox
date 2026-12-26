@@ -683,7 +683,7 @@ UI.Training.WeaponsTab,Weapons,,,Silahlar
 UI.Tree.Center,Skill Tree,,,Yetenek Ağacı
 UI.Tree.Next,Opens next,,,Açınca sırada
 UI.Tree.NextOwned,Continues from here,,,Buradan devam eder
-UI.Tree.NoGold,Not enough gold,,,Altın yetmiyor
+UI.Tree.NoGold,Not enough,,,Yetmiyor
 UI.Tree.Open,Passive Tree,,,Pasif Ağaç
 UI.Tree.Owned,Unlocked,,,Açık
 UI.Tree.Perk.BonusChestChance,+{1}% chance of an extra chest after a run,,,Run sonunda +%{1} ekstra sandık şansı
