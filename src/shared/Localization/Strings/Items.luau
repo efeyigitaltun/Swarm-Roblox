@@ -61,11 +61,4 @@ return {
 	["Item.DrillPendant.Name"] = "Grenadier Tags",
 	["Item.CrimsonSunStone.Name"] = "Crimson Sun Charm",
 	["Item.SixPathsBeads.Name"] = "Dragon Orb Necklace",
-	-- Artık sandıktan çıkmayan ilk item'lar (eski kayıtlarda duruyor)
-	["Item.ScoutHood.Name"] = "Scout Hood",
-	["Item.WandererCoat.Name"] = "Wanderer Coat",
-	["Item.EmberGloves.Name"] = "Ember Gloves",
-	["Item.WindBoots.Name"] = "Wind Boots",
-	["Item.FoxRing.Name"] = "Fox Ring",
-	["Item.MoonCharm.Name"] = "Moon Charm",
 } :: { [string]: string }
