@@ -1225,9 +1225,20 @@ export type EffectSpec = {
 	-- Verilirse efekt bu oyuncuya bağlı çizilir: ekranda kaldığı sürece karakteriyle birlikte hareket eder
 	-- (etrafında dönen ya da elinden çıkan görseller için). Yerde kalması gereken efektlerde verilmez.
 	Anchor: Player?,
-	-- Anchor ile: efekt ekranda kaldığı sürece sahibinin etrafında bu hızla döner (rad/sn; açının arttığı
-	-- yön, x = cos, z = sin). Yörüngede dönen görseller için.
-	Spin: number?,
+}
+
+-- Oyuncunun çevresinde dönen görseller (Petal Blades). Silah bunu kısa aralıklarla yeniler: istemci aynı parçaları
+-- sürekli kendisi döndürür, yenilenmezse kaldırır.
+export type OrbitSpec = {
+	EffectId: string, -- parçanın efekti (Assets/Effects/<EffectId>)
+	Owner: Player,
+	Radius: number, -- stud; bir parçanın alanı
+	Angle: number, -- rad; ilk parçanın şu anki açısı (x = cos, z = sin)
+	Spin: number, -- rad/sn
+	Count: number,
+	OrbitRadius: number, -- stud
+	SecondCount: number, -- ters dönen iç halka (0 = yok)
+	SecondOrbitRadius: number,
 }
 
 -- Boss saldırısından önce yere çizilen uyarı (sadece görsel). Süre boyunca içi dolar, bitince kaybolur.
@@ -1309,6 +1320,7 @@ export type Context = {
 	SpawnProjectile: (spec: ProjectileSpec, source: DamageSource) -> (),
 	-- Sadece görsel efekt (alan hasarını göstermek için). Hasar vermez.
 	SpawnEffect: (spec: EffectSpec) -> (),
+	DrawOrbit: (spec: OrbitSpec) -> (),
 	-- Boss saldırısı uyarısı (yerde, Duration boyunca dolan şekil). Hasar vermez.
 	SpawnTelegraph: (spec: TelegraphSpec) -> (),
 	-- Silah sesi (Config.Sounds.Sounds adı): herkese gider, istemci sahibine göre yüksekliği seçer. Sadece ses.
