@@ -208,9 +208,18 @@ local function bindHealth(hud: ScreenGui)
 			end
 		end
 	end
+	-- Çubuk sadece son karakteri izler. Ölen karakterin Humanoid'i istemcide Destroying göndermeyebilir;
+	-- dinleyicisi açık kalırsa kalkan her değiştiğinde çubuğa onun 0 canını yazar.
+	local connections: { RBXScriptConnection } = {}
+	local tracked: Model? = nil
 	local function track(character: Model)
+		tracked = character
+		for _, connection in connections do
+			connection:Disconnect()
+		end
+		table.clear(connections)
 		local humanoid = character:WaitForChild("Humanoid", 10)
-		if not (humanoid and humanoid:IsA("Humanoid")) then
+		if tracked ~= character or not (humanoid and humanoid:IsA("Humanoid")) then
 			return
 		end
 		local function update()
@@ -221,12 +230,9 @@ local function bindHealth(hud: ScreenGui)
 			text.Text = `{math.ceil(humanoid.Health)} / {math.ceil(humanoid.MaxHealth)}`
 				.. (if shield > 0 then ` (+{math.ceil(shield)})` else "")
 		end
-		humanoid.HealthChanged:Connect(update)
-		humanoid:GetPropertyChangedSignal("MaxHealth"):Connect(update)
-		local shieldChanged = Players.LocalPlayer:GetAttributeChangedSignal("SoulShield"):Connect(update)
-		humanoid.Destroying:Once(function()
-			shieldChanged:Disconnect()
-		end)
+		table.insert(connections, humanoid.HealthChanged:Connect(update))
+		table.insert(connections, humanoid:GetPropertyChangedSignal("MaxHealth"):Connect(update))
+		table.insert(connections, Players.LocalPlayer:GetAttributeChangedSignal("SoulShield"):Connect(update))
 		update()
 	end
 	local player = Players.LocalPlayer
