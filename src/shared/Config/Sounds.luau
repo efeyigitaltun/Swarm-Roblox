@@ -416,6 +416,11 @@ local settings: Types.SoundSettings = {
 	--   Crows  Crow Ninja ultisinin üstüne binen karga sesi
 	--   Passive  pasifin belli bir anı (engelleme, iyileştirme, pençe; anı Soul modülü bildirir)
 	AbilityVolume = 0.375, -- tüm Soul seslerinin çarpanı; WeaponVolume ile aynı ölçek, Volume'lar kıyaslanabilir
+	-- Pasif sesleri (AbilitySounds'taki Passive anı) kafa şişirmesin: pasif daha sık çalışsa da ses atlanır, etki sürer.
+	-- Nadir ve hayati olanlar (ölümden dönme, düşük canda iyileşme) hep duyulur.
+	PassiveSoundGap = 15,
+	PassiveSharedGap = 5,
+	PassiveAlwaysHeard = { soul_c_class_hero = true, soul_dattebayo = true },
 	AbilitySounds = {
 		soul_blast_god = { Land = { "BlastGodLand" } },
 		soul_devil_child = { Skill = { "DevilChildHands" } },

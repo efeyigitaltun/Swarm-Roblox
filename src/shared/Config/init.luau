@@ -944,6 +944,14 @@ do
 	if Sounds.AbilityVolume < 0 or Sounds.AbilityVolume > 1 then
 		fail("Sounds", "AbilityVolume 0..1 olmalı")
 	end
+	if Sounds.PassiveSoundGap < 0 or Sounds.PassiveSharedGap < 0 then
+		fail("Sounds", "PassiveSoundGap ve PassiveSharedGap negatif olamaz")
+	end
+	for soulId in Sounds.PassiveAlwaysHeard do
+		if Souls[soulId] == nil then
+			fail("Sounds", `PassiveAlwaysHeard: bilinmeyen Soul {soulId}`)
+		end
+	end
 	local count = 0
 	for _ in Sounds.Sounds do
 		count += 1
