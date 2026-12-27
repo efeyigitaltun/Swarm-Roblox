@@ -110,6 +110,19 @@ export type WeaponLevel = {
 	BurstRange: number?, -- seri menzili (stud)
 	KillDamageBonus: number?, -- silahın öldürdüğü mob başına hasar artışı (0.0003 = %0.03; Pride Axe)
 	KillDamageBonusMax: number?, -- KillDamageBonus'un tavanı (0.1 = %10)
+	ExtraDamage: number?, -- ProjectileCount'tan gelen ek saplama / mızrağın hasar oranı (0.5 = yarısı)
+	DotPerSecond: number?, -- vurulan düşmandaki kanama / zehir (saniyedeki hasar; üst üste binmez)
+	DotDuration: number?, -- sn
+	VolleyDuration: number?, -- salvonun sürdüğü süre (sn; Sin & Virtue)
+	VolleyCount: number?, -- salvonun her halkasındaki mermi sayısı
+	KillRadius: number?, -- silahın öldürdüğü düşman başına yarıçap artışı (stud; Last Chance)
+	KillRadiusMax: number?, -- KillRadius'un tavanı (stud)
+	SlashDamage: number?, -- mızrağın yana attığı kesiğin hasarı (Divine Rupture)
+	SlashRange: number?, -- stud
+	SlashWidth: number?, -- stud
+	BeamDamage: number?, -- saplamanın ucundan çıkan lazerin hasarı (Elish)
+	BeamRange: number?, -- stud
+	BeamWidth: number?, -- stud
 }
 
 export type WeaponConfig = {
@@ -868,7 +881,8 @@ export type ChestType = {
 	Id: string, -- "chest_common"; kayıtta bu tutulur, asla değişmez
 	Rarity: Rarity, -- görünen ad Rarity.<nadirlik>; açınca bu nadirlikte bir ekipman garantidir (F3-5)
 	Bonus: { [Rarity]: number }?, -- fazladan item'lar: her nadirlik ayrı çekilir, 0.25 = %25 şansla bir tane
-	Weapon: { Chance: number, Rarities: { [Rarity]: number } }, -- item'a ek silah: Chance şansla bir tane, nadirliği ağırlıklı
+	-- item'a ek silahlar: Chances[i] en az i silah çıkma şansı (artmaz), her birinin nadirliği ağırlıklı çekilir
+	Weapon: { Chances: { number }, Rarities: { [Rarity]: number } },
 	Weight: number, -- çekilme ağırlığı (oransal)
 	IconAssetId: string, -- "rbxassetid://0" = henüz yüklenmedi, ikon gizli
 }

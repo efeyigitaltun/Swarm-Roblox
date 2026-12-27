@@ -346,7 +346,7 @@ return {
 	["UI.Chest.Again"] = "Tekrar aç",
 	["UI.Chest.Back"] = "Geri",
 	["UI.Chest.Drop"] = "İçinden biri çıkar, hepsi {0}",
-	["UI.Chest.WeaponChance"] = "Silah şansı: {0}",
+	["UI.Chest.WeaponCount"] = "{0}. silah: {1}",
 	["UI.Chest.AutoSell"] = "Otomatik sat",
 	["UI.Chest.AutoSellOff"] = "Kapalı",
 	["UI.Chest.AutoSellHint"] = "{0} ve altı hemen altına çevrilir.",
