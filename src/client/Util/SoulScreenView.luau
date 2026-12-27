@@ -68,6 +68,7 @@ export type View = {
 	PlateTier: TextLabel,
 	PlateUpgrade: TextButton,
 	PlateUpgradeIcon: ImageLabel,
+	PlateStats: TextLabel, -- plakanın altında: sıradaki seviyenin ve alınmış seviyelerin statları
 	CloseButton: TextButton,
 	Rays: ImageLabel,
 	Halo: ImageLabel,
@@ -459,6 +460,18 @@ local function buildCharacter(panel: Instance, view: any)
 	kit.mirror(button, upgradeLabel)
 	view.PlateUpgradeIcon = image(button, "ui_soul_shard_common", 0, 0, 24)
 	view.PlateUpgradeIcon.LayoutOrder = 2
+	local strip = solid(plate, "StatsFrame", 0, 128, 452, 110, 13)
+	strip.BackgroundColor3 = INK
+	strip.BackgroundTransparency = 0.25
+	view.PlateStats = text(strip, "StatsLabel", 18, 55, 20, {
+		Align = "Left",
+		Width = 416,
+		Lines = 4,
+		Plain = true,
+		Phone = 22,
+		Tight = true,
+	})
+	view.PlateStats.RichText = true
 end
 
 function SoulScreenView.setPlate(view: View, iconId: string, rarity: string)
