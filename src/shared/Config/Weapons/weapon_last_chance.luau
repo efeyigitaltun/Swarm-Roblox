@@ -1,7 +1,8 @@
 --!strict
 -- Spear of Heaven evrimi Last Chance (Ekin): aynı dönüş; bu silahın öldürdüğü her düşman yarıçapı KillRadius stud büyütür,
--- en fazla KillRadiusMax (500 öldürme), run boyunca kalır. Evrim tek seviyedir (IsEvolution = true, MaxLevel = 1).
--- Denge (hesap: 31 stud yarıçapta 120 mob, bonussuz sürü DPS): başta ~200, öldürdükçe ~400'e çıkar (Desert Storm ~470).
+-- en fazla KillRadiusMax (200 öldürme), run boyunca kalır.
+-- Öldürmese de yarıçap RadiusPulse payıyla sürekli büyüyüp küçülür (Ekin: spiral gibi). Evrim tek seviyedir (IsEvolution = true, MaxLevel = 1).
+-- Denge (hesap: 31 stud yarıçapta 120 mob, bonussuz sürü DPS): başta ~340, öldürdükçe ~750'ye çıkar (Desert Storm ~470).
 local Types = require(script.Parent.Parent.Parent.Types)
 
 local config: Types.WeaponConfig = {
@@ -19,10 +20,12 @@ local config: Types.WeaponConfig = {
 			Damage = 26,
 			Cooldown = 0.1,
 			Projectiles = 1,
-			Range = 7.5,
+			Range = 9.5,
 			OrbitSpeed = 1.4,
-			KillRadius = 0.008,
+			KillRadius = 0.02,
 			KillRadiusMax = 4,
+			RadiusPulse = 0.3,
+			RadiusPulseTime = 3,
 		},
 	},
 }

@@ -1,6 +1,6 @@
 --!strict
 -- Mr. Prince. Pasif: yere takım arkadaşlarının alacağı yemek bırakır (tek başınaysa kendisi alır). Q: yanan tekmeler.
--- Ulti: hızlanır, bastığı yer yanar, aralıklarla en yakın düşmanı tekmeler.
+-- Ulti: hızlanır, az hasar alır, bastığı yer yanar, aralıklarla en yakın düşmanı tekmeler.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
@@ -118,6 +118,10 @@ return Behaviors.soul({
 			end
 		end
 		SoulZones.Step(state, ctx)
+	end,
+	DamageTaken = function(owner, _passive, ctx)
+		local blazeUntil: number? = ctx.GetSoulState(owner).BlazeUntil
+		return if blazeUntil and ctx.Now() < blazeUntil then 1 - (ultimate.DamageReduction or 0) else 1
 	end,
 	Skill = function(owner, ability, _tier, ctx, _source)
 		if not kick(owner, ctx, ability) then

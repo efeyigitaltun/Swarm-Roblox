@@ -66,6 +66,7 @@ type Orbit = {
 	Spin: number,
 	Count: number,
 	OrbitRadius: number,
+	OrbitTarget: number, -- son kayıttaki yarıçap; Arm'da OrbitRadius buna yumuşakça gider (büyüyüp küçülen mızrak)
 	SecondOrbitRadius: number,
 	Seen: number, -- son kaydın geldiği görsel saat
 	Arm: boolean, -- oyuncudan dışarı uzanır (ORBIT_ARMS)
@@ -97,6 +98,7 @@ local EFFECT_POOL_SIZES: { [string]: number } = {
 -- Yörüngede düz duran değil, oyuncudan dışarı uzanan parçalar (zincirli mızrak). Modelin "Root"u uçta, önü dışarı bakar.
 local ORBIT_ARMS: { [string]: boolean } = { HeavenSpear = true }
 local ARM_HEIGHT = 2.5 -- stud; zeminden
+local ARM_RADIUS_SPEED = 8 -- 1/sn; mızrağın yarıçapı son kayda bu hızla yaklaşır
 -- Aynı anda az uçan iri mermiler: MaxProjectiles kadar kopya gerekmez.
 local SHOT_POOL_SIZES: { [string]: number } = {
 	GiantArrow = 8,
@@ -181,10 +183,10 @@ local PLACEHOLDER_BLOCKS: { [string]: Vector3 } = {
 	RedOrb = Vector3.new(4, 4, 4),
 	HornetStinger = Vector3.new(0.6, 0.6, 2.6),
 	RaikoRocket = Vector3.new(1.2, 1.2, 3.5),
-	Longinus = Vector3.new(0.8, 0.8, 9),
+	Longinus = Vector3.new(1.4, 1.4, 11),
 	RuptureSlash = Vector3.new(6, 0.4, 1.5),
-	EnumaThrust = Vector3.new(0.7, 0.7, 6),
-	ElishBeam = Vector3.new(0.9, 0.9, 24),
+	EnumaThrust = Vector3.new(1, 1, 8),
+	ElishBeam = Vector3.new(1.6, 1.6, 24),
 }
 
 -- Kendi modeli henüz yoksa başka bir modelin büyütülmüş kopyasıyla çizilen mermiler (Kişi 3 modeli gelince
@@ -397,25 +399,27 @@ local function updateOrbit(
 			Spin = spin,
 			Count = count,
 			OrbitRadius = orbitRadius,
+			OrbitTarget = orbitRadius,
 			SecondOrbitRadius = secondOrbitRadius,
 			Seen = simTime,
 			Arm = ORBIT_ARMS[Config.Visuals.Effects[effect]] == true,
 		}
 		orbits[key] = orbit
 	end
-	if orbit.Radius ~= radius or (orbit.Arm and orbit.OrbitRadius ~= orbitRadius) then
+	if orbit.Radius ~= radius then
 		orbit.Radius = radius
-		if orbit.Pool.Placeholder then
+		if orbit.Pool.Placeholder and not orbit.Arm then
 			for _, part in orbit.Roots do
-				part.Size = if orbit.Arm
-					then Vector3.new(0.5, 0.5, orbitRadius + radius)
-					else Vector3.new(0.2, radius * 2, radius * 2)
+				part.Size = Vector3.new(0.2, radius * 2, radius * 2)
 			end
 		end
 	end
 	orbit.Y = effectGroundY(p.X, p.Y, p.Z)
 	orbit.Error = (angle - orbit.Angle + math.pi) % (2 * math.pi) - math.pi
-	orbit.Spin, orbit.OrbitRadius, orbit.SecondOrbitRadius = spin, orbitRadius, secondOrbitRadius
+	orbit.Spin, orbit.OrbitTarget, orbit.SecondOrbitRadius = spin, orbitRadius, secondOrbitRadius
+	if not orbit.Arm then
+		orbit.OrbitRadius = orbitRadius
+	end
 	orbit.Seen = simTime
 end
 
@@ -567,6 +571,9 @@ local function render(frameDt: number)
 		local fix = orbit.Error * math.min(ORBIT_CORRECTION * step, 1)
 		orbit.Error -= fix
 		orbit.Angle = (orbit.Angle + orbit.Spin * step + fix) % (2 * math.pi)
+		if orbit.Arm then
+			orbit.OrbitRadius += (orbit.OrbitTarget - orbit.OrbitRadius) * math.min(ARM_RADIUS_SPEED * step, 1)
+		end
 		local center = orbit.Anchor.Position
 		local total = #orbit.Roots
 		for k, root in orbit.Roots do
@@ -580,7 +587,11 @@ local function render(frameDt: number)
 			if orbit.Arm then
 				local out = Vector3.new(math.cos(angle), 0, math.sin(angle))
 				-- Yer tutucu oyuncudan uca kadar uzanır; model uçta durur.
-				local distance = if orbit.Pool.Placeholder then (radius + orbit.Radius) / 2 else radius
+				local distance = radius
+				if orbit.Pool.Placeholder then
+					distance = (radius + orbit.Radius) / 2
+					root.Size = Vector3.new(0.5, 0.5, radius + orbit.Radius)
+				end
 				local position = Vector3.new(center.X, orbit.Y + ARM_HEIGHT, center.Z) + out * distance
 				moveCFrames[n] = CFrame.lookAlong(position, out) * orbit.Pool.Offset
 				continue

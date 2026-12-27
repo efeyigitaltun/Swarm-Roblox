@@ -1,6 +1,6 @@
 --!strict
 -- Godspeed Assassin. Pasif: aralıklarla bir darbeden kaçar ve vuranı çarpar. Q: zincirlenen şimşek.
--- Ulti: çok hızlanır, yanından geçtiği düşmanları çarpar.
+-- Ulti: çok hızlanır, az hasar alır, yanından geçtiği düşmanları çarpar.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
@@ -61,6 +61,10 @@ return Behaviors.soul({
 				ctx.DealDamage(mob, ultimate.Damage or 0, state.Source)
 			end
 		end
+	end,
+	DamageTaken = function(owner, _passive, ctx)
+		local speedUntil: number? = ctx.GetSoulState(owner).SpeedUntil
+		return if speedUntil and ctx.Now() < speedUntil then 1 - (ultimate.DamageReduction or 0) else 1
 	end,
 	Skill = function(owner, ability, _tier, ctx, source)
 		local origin = ctx.GetPlayerPosition(owner)

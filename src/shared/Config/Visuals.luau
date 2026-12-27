@@ -28,9 +28,9 @@ local visuals: Types.VisualSettings = {
 		"TwinBullet", -- Cain & Abel / Sin & Virtue mermisi (küçük, çok sayıda)
 		"HornetStinger", -- Hornet zehirli dikeni
 		"RaikoRocket", -- Raiko füzesi (çarpınca "RaikoBlast")
-		"Longinus", -- Longinus / Divine Rupture mızrağı (gider ve döner; ~5 stud geniş vuruş)
+		"Longinus", -- Longinus / Divine Rupture mızrağı (gider ve döner; ~6.5 stud geniş vuruş)
 		"RuptureSlash", -- Divine Rupture yan kesiği (6 stud geniş)
-		"EnumaThrust", -- Enuma / Elish saplaması (oyuncudan ileri, 10-13 stud)
+		"EnumaThrust", -- Enuma / Elish saplaması (oyuncudan ileri, 14-18 stud)
 		"ElishBeam", -- Elish lazeri (ileri uzanan uzun ışın)
 	},
 	Effects = {

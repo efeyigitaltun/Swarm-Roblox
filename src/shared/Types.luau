@@ -117,6 +117,8 @@ export type WeaponLevel = {
 	VolleyCount: number?, -- salvonun her halkasındaki mermi sayısı
 	KillRadius: number?, -- silahın öldürdüğü düşman başına yarıçap artışı (stud; Last Chance)
 	KillRadiusMax: number?, -- KillRadius'un tavanı (stud)
+	RadiusPulse: number?, -- yarıçapın sürekli büyüyüp küçülme payı (0.3 = %30 altı ile %30 üstü arası; Last Chance)
+	RadiusPulseTime: number?, -- bir büyüme + küçülme süresi (sn)
 	SlashDamage: number?, -- mızrağın yana attığı kesiğin hasarı (Divine Rupture)
 	SlashRange: number?, -- stud
 	SlashWidth: number?, -- stud
@@ -351,6 +353,7 @@ export type SoulAbility = {
 	BossDamage: number?, -- çağrılan bossun vuruşu
 	BossInterval: number?, -- sn
 	BossRadius: number?, -- stud; çağrılan bossun vuruş alanı
+	DamageReduction: number?, -- Duration boyunca alınan hasarın azalması (0.5 = yarısı; stat tavanından ayrı)
 	Protection: number?, -- sn; atılma ya da sıçrama bittikten sonra hasar almama süresi (atılırken de almaz)
 	BlastRadius: number?, -- stud; yeteneğin bittiği yerdeki patlama
 	BlastDamage: number?,

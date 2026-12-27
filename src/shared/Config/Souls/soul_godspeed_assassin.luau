@@ -33,6 +33,7 @@ local config: Types.SoulConfig = {
 		Duration = 12,
 		MoveSpeed = 0.6,
 		AttackSpeed = 0.4,
+		DamageReduction = 0.5,
 		Radius = 7.5,
 		Damage = 30,
 		Interval = 1,
