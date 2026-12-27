@@ -881,7 +881,8 @@ export type ChestType = {
 	Id: string, -- "chest_common"; kayıtta bu tutulur, asla değişmez
 	Rarity: Rarity, -- görünen ad Rarity.<nadirlik>; açınca bu nadirlikte bir ekipman garantidir (F3-5)
 	Bonus: { [Rarity]: number }?, -- fazladan item'lar: her nadirlik ayrı çekilir, 0.25 = %25 şansla bir tane
-	Weapon: { Chance: number, Rarities: { [Rarity]: number } }, -- item'a ek silah: Chance şansla bir tane, nadirliği ağırlıklı
+	-- item'a ek silahlar: Chances[i] en az i silah çıkma şansı (artmaz), her birinin nadirliği ağırlıklı çekilir
+	Weapon: { Chances: { number }, Rarities: { [Rarity]: number } },
 	Weight: number, -- çekilme ağırlığı (oransal)
 	IconAssetId: string, -- "rbxassetid://0" = henüz yüklenmedi, ikon gizli
 }

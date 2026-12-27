@@ -62,7 +62,8 @@ function Chests.RollBonus(random: Random, chestId: string): { Types.Rarity }
 	return rolled
 end
 
--- Chest'ten silah çıkma yüzdeleri: nadirlik (yüksekten düşüğe) ve o nadirlikteki silahlar. Toplamı silah şansıdır.
+-- Chest'ten çıkan bir silahın nadirlik yüzdeleri (yüksekten düşüğe, toplam 100) ve o nadirlikteki silahlar. Kaç silah
+-- çıkacağı WeaponChances'ta.
 function Chests.WeaponOdds(chestId: string): { { Rarity: Types.Rarity, Percent: number, Ids: { string } } }
 	local weapon = Config.Chests.Types[chestId].Weapon
 	local total = 0
@@ -73,10 +74,10 @@ function Chests.WeaponOdds(chestId: string): { { Rarity: Types.Rarity, Percent: 
 	for i = #Gacha.ORDER, 1, -1 do
 		local rarity = Gacha.ORDER[i]
 		local weight = weapon.Rarities[rarity] or 0
-		if weight > 0 and weapon.Chance > 0 then
+		if weight > 0 then
 			table.insert(list, {
 				Rarity = rarity,
-				Percent = weapon.Chance * weight / total * 100,
+				Percent = weight / total * 100,
 				Ids = WeaponLevel.DropIds(rarity),
 			})
 		end
@@ -84,16 +85,34 @@ function Chests.WeaponOdds(chestId: string): { { Rarity: Types.Rarity, Percent: 
 	return list
 end
 
--- Chest'ten çıkan silahın ID'si (çıkmadıysa nil).
-function Chests.RollWeapon(random: Random, chestId: string): string?
-	local roll = random:NextNumber() * 100
-	for _, odds in Chests.WeaponOdds(chestId) do
-		roll -= odds.Percent
-		if roll < 0 then
-			return odds.Ids[random:NextInteger(1, #odds.Ids)]
+-- En az 1, 2, 3... silah çıkma yüzdeleri.
+function Chests.WeaponChances(chestId: string): { number }
+	local list = {}
+	for i, chance in Config.Chests.Types[chestId].Weapon.Chances do
+		list[i] = chance * 100
+	end
+	return list
+end
+
+-- Chest'ten çıkan silahların ID'leri (boş olabilir; aynı silah iki kez çıkabilir).
+function Chests.RollWeapons(random: Random, chestId: string): { string }
+	local ids = {}
+	local odds = Chests.WeaponOdds(chestId)
+	local count = random:NextNumber() * 100
+	for _, chance in Chests.WeaponChances(chestId) do
+		if count >= chance then
+			break
+		end
+		local roll = random:NextNumber() * 100
+		for index, entry in odds do
+			roll -= entry.Percent
+			if roll < 0 or index == #odds then
+				table.insert(ids, entry.Ids[random:NextInteger(1, #entry.Ids)])
+				break
+			end
 		end
 	end
-	return nil
+	return ids
 end
 
 -- Her chest tipinin yüzdesi (toplam 100).

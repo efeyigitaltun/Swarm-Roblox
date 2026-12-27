@@ -168,10 +168,13 @@ local function render()
 		local percent = Text.Format("UI.Gacha.Percent", string.format("%.3g", odds.Percent))
 		table.insert(weapons, `{Text.Get(`Rarity.{odds.Rarity}`)} {percent}`)
 	end
-	view.DropTitle.Text = `{Text.Format("UI.Chest.Drop", Text.Get(`Rarity.{rarity}`))}  ·  {Text.Format(
-		"UI.Chest.WeaponChance",
-		table.concat(weapons, ", ")
-	)}`
+	local counts = {}
+	for index, chance in Chests.WeaponChances(order[current]) do
+		local percent = Text.Format("UI.Gacha.Percent", string.format("%.3g", chance))
+		table.insert(counts, Text.Format("UI.Chest.WeaponCount", index, percent))
+	end
+	view.DropTitle.Text = Text.Format("UI.Chest.Drop", Text.Get(`Rarity.{rarity}`))
+	view.WeaponTitle.Text = `{table.concat(counts, ", ")}  ·  {table.concat(weapons, ", ")}`
 	renderDrops(rarity)
 	view.AutoTitle.Text = Text.Get("UI.Chest.AutoSell")
 	local selected = 1

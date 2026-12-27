@@ -22,7 +22,7 @@ local ChestView = {}
 ChestView.SEAT_W, ChestView.SEAT_H = 960, 480 -- sandık görselinin boyu (ölçek 1)
 ChestView.UNIT = 960 / 7.9 -- animasyonda bir birim (sandık yaklaşık 3 birim geniş)
 ChestView.PARTICLES = 30
-ChestView.EXTRAS = 5 -- sandığın yanında çıkan fazladan eşya en fazla kaç tane gösterilir
+ChestView.EXTRAS = 7 -- sandığın yanında çıkan fazladan eşya en fazla kaç tane gösterilir
 ChestView.DROPS = 9
 ChestView.LAYOUT = Vector2.new(1920, 1080)
 local POSE_FRAMES = { 1, 2, 4, ChestArt.FULLY_OPEN }
@@ -59,6 +59,7 @@ export type View = {
 	Open: TextButton,
 	OpenAll: TextButton,
 	DropTitle: TextLabel,
+	WeaponTitle: TextLabel,
 	Drops: { ItemCard },
 	AutoTitle: TextLabel,
 	AutoHint: TextLabel,
@@ -232,6 +233,7 @@ local function buildIdle(panel: Instance, view: any, options: { string })
 	view.Open = kit.gloss(idle, "OpenButton", "Green", 660, 786, 250, 84, 37)
 	view.OpenAll = kit.gloss(idle, "OpenAllButton", "Purple", 928, 786, 332, 84, 32)
 	view.DropTitle = text(idle, "DropTitleLabel", 90, 914, 21, { Align = "Left", Width = 1150, Clean = true })
+	view.WeaponTitle = text(idle, "WeaponTitleLabel", 90, 888, 21, { Align = "Left", Width = 1700, Clean = true })
 	view.Drops = {}
 	for index = 1, ChestView.DROPS do
 		view.Drops[index] = ChestView.itemCard(idle, `Drop_{index}`, 90 + (index - 1) * 117, 940, 104, 108)

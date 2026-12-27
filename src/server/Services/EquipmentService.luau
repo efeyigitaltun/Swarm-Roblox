@@ -255,8 +255,7 @@ function EquipmentService.OpenChests(
 			for _, bonus in Chests.RollBonus(random, chestId) do
 				receive(bonus)
 			end
-			local weapon = Chests.RollWeapon(random, chestId)
-			if weapon then
+			for _, weapon in Chests.RollWeapons(random, chestId) do
 				receiveWeapon(weapon)
 			end
 		end

@@ -380,7 +380,7 @@ UI.Chest.SellFor,Sell {1},,,Sat {1}
 UI.Chest.Skip,Tap to skip,,,Geçmek için dokun
 UI.Chest.SoldFor,Sold +{1},,,Satıldı +{1}
 UI.Chest.Title,Chests,,,Sandıklar
-UI.Chest.WeaponChance,Weapon chance: {1},,,Silah şansı: {1}
+UI.Chest.WeaponCount,Weapon {1}: {2},,,{1}. silah: {2}
 UI.Codes.GroupClaim,Join and claim,,,Katıl ve al
 UI.Codes.GroupHint,Join our Roblox community and claim a one-time gift.,,,"Roblox topluluğumuza katıl, bir kerelik hediyeni al."
 UI.Codes.GroupTitle,Hidora Games community,,,Hidora Games topluluğu
