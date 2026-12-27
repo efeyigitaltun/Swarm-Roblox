@@ -4,7 +4,7 @@ return {
 	["Soul.CrowNinja.Name"] = "Karga Ninja",
 	["Soul.CrowNinja.Desc.Passive"] = "%15 kaçınma. Öldürme başına %0,1, yenen darbe başına %2 artar, en fazla %40. Kaçınınca %15'e döner.",
 	["Soul.CrowNinja.Desc.Skill"] = "10 stud alanda 6 sn kara alev, saniyede 20 hasar. Alevde ölen ateşi yanındakine sıçratır.",
-	["Soul.CrowNinja.Desc.Ultimate"] = "35 stud'dakiler 4 sn donar, %40 fazla hasar alır. Boss donmaz, %20 fazla hasar alır.",
+	["Soul.CrowNinja.Desc.Ultimate"] = "35 stud'dakiler 4 sn donar, %40 fazla hasar alır (boss donmaz, %20). Alan saniyede 30 hasar verir.",
 	["Soul.PanHime.Name"] = "Pan Hime",
 	["Soul.PanHime.Desc.Passive"] = "Kendine ve 60 stud'daki takıma saniyede 0,75 can (tek başınaysa 1).",
 	["Soul.PanHime.Desc.Skill"] = "Bütün takıma 5 sn süren 30'luk kalkan.",

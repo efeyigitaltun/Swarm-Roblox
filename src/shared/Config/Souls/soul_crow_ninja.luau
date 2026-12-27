@@ -36,6 +36,7 @@ local config: Types.SoulConfig = {
 		Duration = 4,
 		Weaken = 0.4,
 		BossWeaken = 0.2,
+		DamagePerSecond = 30, -- alan yerinde kalır, Duration boyunca içindekilere (Ekin)
 	},
 }
 

@@ -4,7 +4,7 @@ return {
 	["Soul.CrowNinja.Name"] = "Crow Ninja",
 	["Soul.CrowNinja.Desc.Passive"] = "15% dodge chance. Grows 0.1% per kill and 2% per hit taken, up to 40%. Returns to 15% when you dodge.",
 	["Soul.CrowNinja.Desc.Skill"] = "Black flames in a 10 stud area for 6 s, 20 damage per second. Enemies that die in them spread the fire to a nearby enemy.",
-	["Soul.CrowNinja.Desc.Ultimate"] = "Freeze enemies within 35 studs for 4 s; they take 40% more damage. Bosses do not freeze but take 20% more damage.",
+	["Soul.CrowNinja.Desc.Ultimate"] = "Freeze enemies within 35 studs for 4 s; they take 40% more damage. Bosses do not freeze but take 20% more. The area deals 30 damage per second.",
 	["Soul.PanHime.Name"] = "Pan Hime",
 	["Soul.PanHime.Desc.Passive"] = "You and teammates within 60 studs restore 0.75 health per second (1 if you are alone).",
 	["Soul.PanHime.Desc.Skill"] = "A 30 point shield for the whole team, lasting 5 s.",
