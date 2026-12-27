@@ -349,12 +349,12 @@ ctx = {
 			soulRuntime:Buff(player, id, bonuses, duration, trainTime)
 		end
 	end,
-	DashPlayer = function(player, direction, distance, duration, height, steer)
+	DashPlayer = function(player, direction, distance, duration, height, steer, hold)
 		local from = positions[player]
 		if from == nil then
 			return Vector3.zero
 		end
-		return PlayerDash.Move(player, from, direction, distance, duration, height or 0, steer or 0, confine)
+		return PlayerDash.Move(player, from, direction, distance, duration, height or 0, steer or 0, hold or 0, confine)
 	end,
 	ProtectPlayer = function(player, duration)
 		local trainee = trainees[player]

@@ -1,7 +1,7 @@
 --!strict
 -- Soul atılmaları ve sıçramaları (sunucu: Core/PlayerDash). Bitiş noktasını sunucu verir; karakteri istemci yönettiği
 -- için hareket burada, akıcı oynatılır. steer > 0 ise (Blast God sıçraması) oyuncu havadayken hareket tuşlarıyla o hızda
--- kayar; duvardan geçmez, zeminsiz yere kaymaz.
+-- kayar; duvardan geçmez, zeminsiz yere kaymaz. hold > 0 ise vardığı yerde o kadar sn kıpırdamadan durur.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -63,50 +63,52 @@ local function drift(base: Vector3, move: Vector3, distance: number, rootHeight:
 end
 
 function DashController:Init()
-	Remotes.PlayerDash.OnClientEvent:Connect(function(target: Vector3, duration: number, height: number, steer: number)
-		stop()
-		local character = Players.LocalPlayer.Character
-		local root = character and character:FindFirstChild("HumanoidRootPart")
-		if not (root and root:IsA("BasePart")) then
-			return
-		end
-		local humanoid = (character :: Model):FindFirstChildOfClass("Humanoid")
-		local start = root.Position
-		local elapsed = 0
-		local last = start -- son konduğu yer
-		local steering = steer > 0 and humanoid ~= nil
-		local rootHeight = if humanoid then humanoid.HipHeight + root.Size.Y / 2 else 0
-		if steering then
-			excludeCharacters()
-		end
-		current = RunService.PreSimulation:Connect(function(dt)
-			if root.Parent == nil or (root.Position - last).Magnitude > MOVED_AWAY then
-				stop()
+	Remotes.PlayerDash.OnClientEvent:Connect(
+		function(target: Vector3, duration: number, height: number, steer: number, hold: number)
+			stop()
+			local character = Players.LocalPlayer.Character
+			local root = character and character:FindFirstChild("HumanoidRootPart")
+			if not (root and root:IsA("BasePart")) then
 				return
 			end
-			-- Oyun durduysa (kart ekranı, sinematik) kök sabitlenir: hareket bekler, oyun sürünce kaldığı yerden devam eder.
-			if root.Anchored then
-				return
+			local humanoid = (character :: Model):FindFirstChildOfClass("Humanoid")
+			local start = root.Position
+			local elapsed = 0
+			local last = start -- son konduğu yer
+			local steering = steer > 0 and humanoid ~= nil
+			local rootHeight = if humanoid then humanoid.HipHeight + root.Size.Y / 2 else 0
+			if steering then
+				excludeCharacters()
 			end
-			elapsed += dt
-			local alpha = math.min(elapsed / math.max(duration, 1 / 60), 1)
-			if steering and humanoid then
-				-- Yatayda ikisi birlikte kayar; yükseklik iniş noktasının zeminine göre (zıplarken basılınca da doğru).
-				local here = start:Lerp(target, alpha)
-				local base = Vector3.new(here.X, target.Y, here.Z)
-				local moved = drift(base, humanoid.MoveDirection, steer * dt, rootHeight) - base
-				start += Vector3.new(moved.X, 0, moved.Z)
-				target += moved
-			end
-			local lift = Vector3.new(0, 4 * height * alpha * (1 - alpha), 0)
-			last = start:Lerp(target, alpha) + lift
-			root.CFrame = CFrame.new(last) * root.CFrame.Rotation
-			root.AssemblyLinearVelocity = Vector3.zero
-			if alpha >= 1 then
-				stop()
-			end
-		end)
-	end)
+			current = RunService.PreSimulation:Connect(function(dt)
+				if root.Parent == nil or (root.Position - last).Magnitude > MOVED_AWAY then
+					stop()
+					return
+				end
+				-- Oyun durduysa (kart ekranı, sinematik) kök sabitlenir: hareket bekler, oyun sürünce kaldığı yerden devam eder.
+				if root.Anchored then
+					return
+				end
+				elapsed += dt
+				local alpha = math.min(elapsed / math.max(duration, 1 / 60), 1)
+				if steering and humanoid then
+					-- Yatayda ikisi birlikte kayar; yükseklik iniş noktasının zeminine göre (zıplarken basılınca da doğru).
+					local here = start:Lerp(target, alpha)
+					local base = Vector3.new(here.X, target.Y, here.Z)
+					local moved = drift(base, humanoid.MoveDirection, steer * dt, rootHeight) - base
+					start += Vector3.new(moved.X, 0, moved.Z)
+					target += moved
+				end
+				local lift = Vector3.new(0, 4 * height * alpha * (1 - alpha), 0)
+				last = start:Lerp(target, alpha) + lift
+				root.CFrame = CFrame.new(last) * root.CFrame.Rotation
+				root.AssemblyLinearVelocity = Vector3.zero
+				if elapsed >= duration + hold then
+					stop()
+				end
+			end)
+		end
+	)
 end
 
 function DashController:Start() end

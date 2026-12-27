@@ -1,7 +1,9 @@
 --!strict
 -- Soul atılma vuruşu: oyuncu baktığı yöne ability.Range kadar atılır, yolun ability.Radius yakınındaki her düşman bir kez
--- ability.Damage alır. Yol boyunca EffectId halkaları çizilir. Dönüş: yolun başı ve sonu (oyuncu yoksa nil).
+-- ability.Damage alır (onHit verilirse hasarı o verir). Yol boyunca EffectId halkaları çizilir.
+-- Dönüş: yolun başı, sonu ve atılmanın süresi (oyuncu yoksa nil).
 -- ability.Protection verilirse oyuncu atılırken ve atılma bittikten sonra o kadar sn hasar almaz.
+-- ability.HoldTime verilirse vardığı yerde o kadar sn kıpırdamadan durur.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
@@ -21,16 +23,17 @@ return function(
 	ctx: Types.Context,
 	source: Types.DamageSource,
 	effectId: string,
-	multiplier: ((mob: Types.Mob) -> number)?
-): (Vector3?, Vector3?)
+	multiplier: ((mob: Types.Mob) -> number)?,
+	onHit: ((mob: Types.Mob, dashTime: number) -> ())?
+): (Vector3?, Vector3?, number)
 	local origin = ctx.GetPlayerPosition(owner)
 	if origin == nil then
-		return nil, nil
+		return nil, nil, 0
 	end
 	local radius = ability.Radius or 0
 	local facing = ctx.GetPlayerFacing(owner) or Vector3.zAxis
 	local duration = math.max(DASH_TIME, (ability.Range or 0) / DASH_SPEED)
-	local target = ctx.DashPlayer(owner, facing, ability.Range or 0, duration)
+	local target = ctx.DashPlayer(owner, facing, ability.Range or 0, duration, nil, nil, ability.HoldTime)
 	if ability.Protection then
 		ctx.ProtectPlayer(owner, duration + ability.Protection)
 	end
@@ -40,7 +43,11 @@ return function(
 	end
 	for i = 1, Targeting.InLine(ctx, origin, target, radius, hits) do
 		local mob = hits[i]
-		ctx.DealDamage(mob, (ability.Damage or 0) * (if multiplier then multiplier(mob) else 1), source)
+		if onHit then
+			onHit(mob, duration)
+		else
+			ctx.DealDamage(mob, (ability.Damage or 0) * (if multiplier then multiplier(mob) else 1), source)
+		end
 	end
-	return origin, target
+	return origin, target, duration
 end

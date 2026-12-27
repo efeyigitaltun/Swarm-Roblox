@@ -77,7 +77,7 @@ local visuals: Types.VisualSettings = {
 		"SpinSlash", -- Humanity's Strongest kesiği (Position = vurulan mob)
 		"SweatBlast", -- Blast God pasif patlaması (Radius = vuruş alanı)
 		"HowitzerBlast", -- Blast God inişi (Radius = vuruş alanı)
-		"TripleSlash", -- Pirate Hunter atılması (yol boyunca halkalar)
+		"TripleSlash", -- Pirate Hunter atılması (yol boyunca halkalar), sonra kesilen her düşmanda bir kez
 		"SwordTornado", -- Pirate Hunter kılıç hortumu, tekrar eder (Radius = çekim alanı)
 		"FlameDash", -- Flame Pillar atılması ve yanan izi (halkalar, tekrar eder)
 		"FlameCharge", -- Flame Pillar ultisi: öndeki alev (halkalar, tekrar eder)

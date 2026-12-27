@@ -98,6 +98,7 @@ local EFFECT_POOL_SIZES: { [string]: number } = {
 	MagicBeam = 24,
 	ShadowAura = 48,
 	Bleed = 32,
+	TripleSlash = 40,
 }
 -- Yörüngede düz duran değil, oyuncudan dışarı uzanan parçalar (zincirli mızrak). Modelin "Root"u uçta, önü dışarı bakar.
 local ORBIT_ARMS: { [string]: boolean } = { HeavenSpear = true }

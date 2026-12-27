@@ -25,6 +25,8 @@ local config: Types.SoulConfig = {
 		Range = 55,
 		Radius = 4,
 		Damage = 90,
+		FreezeTime = 0.5, -- atılma bitince bu kadar sonra kesilirler
+		HoldTime = 0.2,
 		Protection = 0.5,
 	},
 	Ultimate = {

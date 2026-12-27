@@ -252,7 +252,7 @@ Soul.PanHime.Desc.Skill,"A 30 point shield for the whole team, lasting 5 s.",,,B
 Soul.PanHime.Desc.Ultimate,"Revive a fallen teammate with half health, or yourself if you are alone.",,,"Düşen takım arkadaşını yarım canla diriltir, tek başınaysa kendini."
 Soul.PanHime.Name,Pan Hime,,,Pan Hime
 Soul.PirateHunter.Desc.Passive,"8% critical chance, critical hits deal 20% more damage.",,,"%8 kritik şansı, kritikler %20 fazla vurur."
-Soul.PirateHunter.Desc.Skill,Dash 55 studs for 90 damage. You take no damage during the dash and for 0.5 s after it.,,,"55 stud atılır, 90 hasar. Atılırken ve sonraki 0,5 sn hasar almaz."
+Soul.PirateHunter.Desc.Skill,"Dash 55 studs and stun enemies in your path for 0.5 s, then they are all cut for 90 damage. You take no damage during the dash and for 0.5 s after it.",,,"55 stud atılır, yolundaki düşmanları 0,5 sn sersemletir, sonra hepsi kesilip 90 hasar alır. Atılırken ve sonraki 0,5 sn hasar almaz."
 Soul.PirateHunter.Desc.Ultimate,A 4 s tornado pulls in enemies within 30 studs for 80 damage per second.,,,"4 sn süren hortum 30 stud'dakileri çeker, saniyede 80 hasar."
 Soul.PirateHunter.Name,Pirate Hunter,,,Korsan Avcısı
 Soul.ShadowMonarch.Desc.Passive,"Enemies you kill have a 4% chance to become a shadow soldier for 15 s, up to 5.",,,"Öldürdüğü düşman %4 ihtimalle 15 sn gölge asker olur, en fazla 5."
@@ -275,7 +275,7 @@ Soul.Thunderclap.Desc.Passive,While below 40% health: 20% attack speed.,,,Canı 
 Soul.Thunderclap.Desc.Skill,"Dash 30 studs for 60 damage. Below 40% health, dash 3 times. You take no damage during the dash and for 0.5 s after it.",,,"30 stud atılır, 60 hasar. Canı %40'ın altındaysa 3 kez atılır. Atılırken ve sonraki 0,5 sn hasar almaz."
 Soul.Thunderclap.Name,Thunderclap,,,Gök Gürültüsü
 Soul.VengefulShinobi.Desc.Passive,"When you take damage, deal 30 damage within 8 studs and freeze enemies for 1 s (once every 6 s).",,,Hasar alınca 8 stud'a 30 hasar ve 1 sn donma (6 sn'de bir).
-Soul.VengefulShinobi.Desc.Skill,"Dash 28 studs for 110 damage, then a 6 stud blast deals 40. 50% more to bosses. You take no damage during the dash and for 1 s after it.",,,"28 stud atılır, 110 hasar; vardığı yerde 6 stud patlama, 40 hasar. Bossa %50 fazla. Atılırken ve sonraki 1 sn hasar almaz."
+Soul.VengefulShinobi.Desc.Skill,"Dash 45 studs for 110 damage, then a 6 stud blast deals 40. 50% more to bosses. You take no damage during the dash and for 1 s after it.",,,"45 stud atılır, 110 hasar; vardığı yerde 6 stud patlama, 40 hasar. Bossa %50 fazla. Atılırken ve sonraki 1 sn hasar almaz."
 Soul.VengefulShinobi.Desc.Ultimate,Fire a giant arrow across the whole map. It pierces every enemy in its path for 450 damage and slows them by 40% for 3 s.,,,"Baktığı yöne bütün haritayı geçen dev ok, yolundaki her düşmana 450 hasar; vurulanlar 3 sn %40 yavaşlar."
 Soul.VengefulShinobi.Name,Vengeful Shinobi,,,İntikamcı Shinobi
 Soul.WeaponMaster.Desc.Passive,"Shuriken, Katana, Kunai and their evolutions deal 12% more damage.",,,"Shuriken, Katana, Kunai ve evrimleri %12 fazla vurur."
