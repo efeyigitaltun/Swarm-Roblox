@@ -116,7 +116,8 @@ local function fillWeapon(card: EquipmentView.Card, id: string)
 		config.Rarity,
 		CardImages.WeaponIcons[id],
 		Text.Format("UI.Equipment.LevelShort", progress.Level),
-		"ui_inv_i_weapon"
+		"ui_inv_i_weapon",
+		weaponName(id)
 	)
 	EquipmentView.setCount(card, progress.Copies + 1)
 	card.Button:SetAttribute("Weapon", id)

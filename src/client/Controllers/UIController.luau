@@ -21,6 +21,7 @@ local StarterGui = game:GetService("StarterGui")
 local TweenService = game:GetService("TweenService")
 
 local CardImages = require(ReplicatedStorage.Shared.Config.CardImages)
+local UiImages = require(ReplicatedStorage.Shared.Config.UiImages)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local Text = require(ReplicatedStorage.Shared.Localization.Text)
@@ -265,7 +266,7 @@ local function weaponIcon(weaponId: string): string
 	if config and config.IconAssetId ~= "rbxassetid://0" then
 		return config.IconAssetId
 	end
-	return ""
+	return UiImages.ui_inv_i_weapon -- ikonu henüz gelmemiş silah: yuva boş görünmesin
 end
 
 local function bindRunHud(hud: ScreenGui)
