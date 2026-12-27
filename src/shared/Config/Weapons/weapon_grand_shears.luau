@@ -1,7 +1,7 @@
 --!strict
 -- Grand Shears (Common, Ekin): oyuncunun önündeki 180 dereceyi, Delay sn sonra arkasındaki 180 dereceyi keser.
 -- Range = yarıçap (Area statı büyütür). Projectiles kullanılmaz. Evrimi: weapon_blood_shears.
--- Denge (hesap: 31 stud yarıçapta 120 mob, bonussuz sürü DPS): Sv1 ~20, Sv5 ~80 (Katana ~22 / ~75).
+-- Denge (hesap: 31 stud yarıçapta 120 mob, bonussuz sürü DPS): Sv1 ~20-30, Sv5 ~80-110 (Katana ~22 / ~75).
 local Types = require(script.Parent.Parent.Parent.Types)
 
 local config: Types.WeaponConfig = {

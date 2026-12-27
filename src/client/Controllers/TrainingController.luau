@@ -248,6 +248,10 @@ local function buildList()
 		local weapon = Config.Weapons[id]
 		local icon = CardImages.WeaponIcons[id] or weapon.IconAssetId
 		local entry = buildEntry(id, index, weapon.Rarity, icon)
+		if icon == "" or icon == "rbxassetid://0" then -- ikonu henüz gelmemiş silah adıyla görünür
+			local label = kit.text(entry, "NameLabel", ENTRY / 2, ENTRY / 2, 15, { Width = ENTRY - 14, Lines = 3 })
+			label.Text = Text.Get(weapon.DisplayNameKey)
+		end
 		entry.Activated:Connect(function()
 			-- Seviye korunur (evrimler tek seviyelidir).
 			local level = if state then state.Level else 1

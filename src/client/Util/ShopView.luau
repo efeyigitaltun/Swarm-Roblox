@@ -493,10 +493,11 @@ local function buildOdds(panel: Frame): Odds
 		}
 	end
 	odds.BonusTitle = text(odds.Items, "BonusTitleLabel", 0, 564, 19, { Align = "Left", Width = 1500, Clean = true })
+	-- Beş etiket satın alma düğmesinin soluna sığar (düğme x 1162'de başlar).
 	local function chips(name: string, y: number): { TextLabel }
 		local labels = {}
 		for index = 1, 5 do
-			local chip, label = kit.tag(odds.Items, `{name}_{index}`, "Common", (index - 1) * 300, y, 288, 38, 18)
+			local chip, label = kit.tag(odds.Items, `{name}_{index}`, "Common", (index - 1) * 230, y, 220, 38, 18)
 			chip.Visible = false
 			labels[index] = label
 		end
