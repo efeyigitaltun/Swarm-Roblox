@@ -85,7 +85,7 @@ return {
 	["Soul.TheSlayer.Name"] = "The Slayer",
 	["Soul.TheSlayer.Desc.Passive"] = "1% damage per run level, up to 25%.",
 	["Soul.TheSlayer.Desc.Skill"] = "3 piercing beams that travel 45 studs, 80 damage each. Only one beam can hit a boss.",
-	["Soul.TheSlayer.Desc.Ultimate"] = "A 22 stud area burns for 4 s, 110 damage per second.",
+	["Soul.TheSlayer.Desc.Ultimate"] = "Charges a crimson black hole that crashes down like a meteor: 240 damage in a 22 stud area, then burns it for 4 s, 50 damage per second.",
 	["Soul.Dattebayo.Name"] = "Dattebayo",
 	["Soul.Dattebayo.Desc.Passive"] = "When you drop below 30% health, restore 6 health per second for 5 s (once every 60 s).",
 	["Soul.Dattebayo.Desc.Skill"] = "You and teammates within 40 studs get 6 health per second, 20% damage and 20% attack speed for 3 s.",

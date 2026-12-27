@@ -39,6 +39,7 @@ type Shot = {
 	Range: number,
 	Start: number,
 	Rotation: CFrame,
+	Heights: { From: number, To: number }?, -- SHOT_HEIGHTS; varsa Y zemindir
 	Hold: boolean, -- yerinde durur (HOLD_SHOTS)
 	Line: boolean, -- uçmaz: yolunun tamamı yerde bir şerit olarak durur (LINE_SHOTS)
 }
@@ -72,6 +73,7 @@ type Orbit = {
 	SecondOrbitRadius: number,
 	Seen: number, -- son kaydın geldiği görsel saat
 	Arm: boolean, -- oyuncudan dışarı uzanır (ORBIT_ARMS)
+	Ball: number?, -- küre: zeminden yüksekliği (ORBIT_BALLS)
 }
 
 -- Görsel sabitler (denge değil).
@@ -108,6 +110,8 @@ local SHOT_POOL_SIZES: { [string]: number } = {
 	RedOrb = 8,
 	BlueOrb = 8,
 	BlueOrbHold = 8,
+	SlayerOrbRise = 8,
+	SlayerMeteor = 8,
 	TwinBullet = 160,
 	HornetStinger = 48,
 	RaikoRocket = 32,
@@ -121,6 +125,13 @@ local SHOT_POOL_SIZES: { [string]: number } = {
 local LINE_SHOTS: { [string]: boolean } = { ElishTrail = true }
 -- Doğduğu yerde duran "mermiler" (ömür = Range / Speed).
 local HOLD_SHOTS: { [string]: boolean } = { BlueOrbHold = true }
+-- Havada yükselen ya da düşen mermiler: ömrü boyunca zeminden yüksekliği (stud) From'dan To'ya gider.
+local SHOT_HEIGHTS: { [string]: { From: number, To: number } } = {
+	SlayerOrbRise = { From = 10, To = 60 },
+	SlayerMeteor = { From = 60, To = 1 },
+}
+-- Dönmeyen, oyuncunun üstünde duran küreler: zeminden yükseklik (stud). Çapı kayıttaki Radius'la büyür, Radius 0 kaldırır.
+local ORBIT_BALLS: { [string]: number } = { SlayerOrb = 10 }
 local ORBIT_TIMEOUT = 0.6 -- sn; bu kadar yenilenmeyen yörünge kaldırılır
 local ORBIT_CORRECTION = 2 -- 1/sn; açı farkı bu hızla kapanır (ağ titremesi yaprakları sıçratmasın)
 local ORBIT_TRANSPARENCY = 0.5 -- yer tutucu parçada
@@ -187,12 +198,17 @@ local PLACEHOLDER_BALLS: { [string]: number } = {
 	RedOrb = 4,
 	BlueOrb = 4,
 	BlueOrbHold = 4,
+	SlayerOrbRise = 5,
+	SlayerMeteor = 5,
 }
 -- Rengi belli olan yer tutucular; diğerlerinin rengi adından üretilir.
 local PLACEHOLDER_COLORS: { [string]: Color3 } = {
 	RedOrb = Color3.fromRGB(255, 50, 50),
 	BlueOrb = Color3.fromRGB(50, 120, 255),
 	BlueOrbHold = Color3.fromRGB(50, 120, 255),
+	SlayerOrb = Color3.fromRGB(150, 0, 15),
+	SlayerOrbRise = Color3.fromRGB(150, 0, 15),
+	SlayerMeteor = Color3.fromRGB(150, 0, 15),
 }
 
 local PLACEHOLDER_BLOCKS: { [string]: Vector3 } = {
@@ -214,6 +230,7 @@ local SCALED_FALLBACKS: { [string]: { Base: string, Scale: number } } = {
 	CrescentSlash = { Base = "Crescent", Scale = 1.9 }, -- 19 stud
 	CrescentBarrage = { Base = "Crescent", Scale = 1.2 }, -- 12 stud
 	BlueOrbHold = { Base = "BlueOrb", Scale = 1 },
+	SlayerMeteor = { Base = "SlayerOrbRise", Scale = 1 },
 }
 
 local function projectilePlaceholder(name: string): BasePart
@@ -236,10 +253,13 @@ end
 local function effectPlaceholder(name: string): BasePart
 	local part = Instance.new("Part")
 	part.Name = "Root"
-	part.Shape = if ORBIT_ARMS[name] then Enum.PartType.Block else Enum.PartType.Cylinder
+	part.Shape = if ORBIT_ARMS[name]
+		then Enum.PartType.Block
+		elseif ORBIT_BALLS[name] then Enum.PartType.Ball
+		else Enum.PartType.Cylinder
 	part.Size = Vector3.new(0.2, 2, 2)
 	part.Material = Enum.Material.Neon
-	part.Color = ModelTemplate.PlaceholderColor(name)
+	part.Color = PLACEHOLDER_COLORS[name] or ModelTemplate.PlaceholderColor(name)
 	part.Transparency = 0.3
 	part.Anchored = true
 	ModelTemplate.QuietPart(part)
@@ -392,6 +412,12 @@ local function updateOrbit(
 		releaseOrbit(key, orbit)
 		orbit = nil :: any
 	end
+	if ORBIT_BALLS[Config.Visuals.Effects[effect]] and radius <= 0 then
+		if orbit then
+			releaseOrbit(key, orbit)
+		end
+		return
+	end
 	local p = root.Position
 	if orbit == nil then
 		local pool = effectPools[effect] or effectPools[0]
@@ -422,6 +448,7 @@ local function updateOrbit(
 			SecondOrbitRadius = secondOrbitRadius,
 			Seen = simTime,
 			Arm = ORBIT_ARMS[Config.Visuals.Effects[effect]] == true,
+			Ball = ORBIT_BALLS[Config.Visuals.Effects[effect]],
 		}
 		orbits[key] = orbit
 	end
@@ -429,7 +456,7 @@ local function updateOrbit(
 		orbit.Radius = radius
 		if orbit.Pool.Placeholder and not orbit.Arm then
 			for _, part in orbit.Roots do
-				part.Size = Vector3.new(0.2, radius * 2, radius * 2)
+				part.Size = Vector3.new(if orbit.Ball then radius * 2 else 0.2, radius * 2, radius * 2)
 			end
 		end
 	end
@@ -475,6 +502,7 @@ local handlers: ProjectileProtocol.Handlers = {
 				Range = 0,
 				Start = 0,
 				Rotation = CFrame.identity,
+				Heights = nil,
 				Hold = false,
 				Line = false,
 			}
@@ -487,8 +515,11 @@ local handlers: ProjectileProtocol.Handlers = {
 		s.Rotation = CFrame.lookAlong(Vector3.zero, Vector3.new(dirX, 0, dirZ)) * pool.Offset
 		local visualName = Config.Visuals.Projectiles[visual]
 		s.Hold, s.Line = HOLD_SHOTS[visualName] == true, LINE_SHOTS[visualName] == true
-		if s.Line then
+		s.Heights = SHOT_HEIGHTS[visualName]
+		if s.Line or s.Heights then
 			s.Y = effectGroundY(x, y, z)
+		end
+		if s.Line then
 			root.Size = Vector3.new(root.Size.X, root.Size.Y, range)
 		end
 		shots[shotCount] = s
@@ -561,10 +592,15 @@ local function render(frameDt: number)
 			elseif shot.Hold then
 				distance = 0
 			end
+			local height = shot.Y
+			local heights = shot.Heights
+			if heights then
+				height += heights.From + (heights.To - heights.From) * distance / shot.Range
+			end
 			n += 1
 			moveParts[n] = shot.Root
 			moveCFrames[n] = shot.Rotation
-				+ Vector3.new(shot.X + shot.DirX * distance, shot.Y, shot.Z + shot.DirZ * distance)
+				+ Vector3.new(shot.X + shot.DirX * distance, height, shot.Z + shot.DirZ * distance)
 		end
 	end
 
@@ -626,6 +662,10 @@ local function render(frameDt: number)
 				end
 				local position = Vector3.new(center.X, orbit.Y + ARM_HEIGHT, center.Z) + out * distance
 				moveCFrames[n] = CFrame.lookAlong(position, out) * orbit.Pool.Offset
+				continue
+			end
+			if orbit.Ball then
+				moveCFrames[n] = CFrame.new(center.X, orbit.Y + orbit.Ball, center.Z) * orbit.Pool.Offset
 				continue
 			end
 			moveCFrames[n] = CFrame.new(

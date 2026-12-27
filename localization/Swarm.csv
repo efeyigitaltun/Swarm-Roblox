@@ -269,7 +269,7 @@ Soul.TestSubject007.Desc.Passive,"15% less damage from bosses, 6% dodge chance."
 Soul.TestSubject007.Name,Test Subject 007,,,Denek 007
 Soul.TheSlayer.Desc.Passive,"1% damage per run level, up to 25%.",,,"Her run seviyesi için %1 hasar, en fazla %25."
 Soul.TheSlayer.Desc.Skill,"3 piercing beams that travel 45 studs, 80 damage each. Only one beam can hit a boss.",,,"45 stud giden 3 delici ışın, her biri 80 hasar. Bossa sadece biri işler."
-Soul.TheSlayer.Desc.Ultimate,"A 22 stud area burns for 4 s, 110 damage per second.",,,"22 stud alan 4 sn yanar, saniyede 110 hasar."
+Soul.TheSlayer.Desc.Ultimate,"Charges a crimson black hole that crashes down like a meteor: 240 damage in a 22 stud area, then burns it for 4 s, 50 damage per second.",,,"Kızıl bir kara delik şarj eder, meteor gibi düşer: 22 stud alana 240 hasar, sonra alan 4 sn yanar, saniyede 50 hasar."
 Soul.TheSlayer.Name,The Slayer,,,Katleden
 Soul.Thunderclap.Desc.Passive,While below 40% health: 20% attack speed.,,,Canı %40'ın altındayken %20 saldırı hızı.
 Soul.Thunderclap.Desc.Skill,"Dash 30 studs for 60 damage. Below 40% health, dash 3 times. You take no damage during the dash and for 0.5 s after it.",,,"30 stud atılır, 60 hasar. Canı %40'ın altındaysa 3 kez atılır. Atılırken ve sonraki 0,5 sn hasar almaz."

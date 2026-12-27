@@ -85,7 +85,7 @@ return {
 	["Soul.TheSlayer.Name"] = "Katleden",
 	["Soul.TheSlayer.Desc.Passive"] = "Her run seviyesi için %1 hasar, en fazla %25.",
 	["Soul.TheSlayer.Desc.Skill"] = "45 stud giden 3 delici ışın, her biri 80 hasar. Bossa sadece biri işler.",
-	["Soul.TheSlayer.Desc.Ultimate"] = "22 stud alan 4 sn yanar, saniyede 110 hasar.",
+	["Soul.TheSlayer.Desc.Ultimate"] = "Kızıl bir kara delik şarj eder, meteor gibi düşer: 22 stud alana 240 hasar, sonra alan 4 sn yanar, saniyede 50 hasar.",
 	["Soul.Dattebayo.Name"] = "Dattebayo",
 	["Soul.Dattebayo.Desc.Passive"] = "Canı %30'un altına inince 5 sn saniyede 6 can (60 sn'de bir).",
 	["Soul.Dattebayo.Desc.Skill"] = "40 stud'daki takımla 3 sn saniyede 6 can, %20 hasar, %20 saldırı hızı.",

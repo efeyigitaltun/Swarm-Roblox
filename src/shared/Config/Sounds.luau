@@ -439,7 +439,7 @@ local settings: Types.SoundSettings = {
 	-- Soul yetenek sesleri: Soul ID'si -> an -> sırayla çalan sesler. Sadece yeteneği kullanan duyar.
 	--   Skill, Ultimate  yetenek kullanılınca       Recast  Q'nun ikinci basışı
 	--   Land   Blast God yere iner                  Dash    Thunderclap'in her atılması
-	--   Blast  sonradan gelen patlama (Dattebayo shurikeni, Crimson Archwizard, The Honored One Kırmızı)
+	--   Blast  sonradan gelen patlama (Dattebayo shurikeni, Crimson Archwizard, The Honored One Kırmızı, The Slayer meteoru)
 	--   Crows  Crow Ninja ultisinin üstüne binen karga sesi
 	--   Passive  pasifin belli bir anı (engelleme, iyileştirme, pençe; anı Soul modülü bildirir)
 	AbilityVolume = 0.375, -- tüm Soul seslerinin çarpanı; WeaponVolume ile aynı ölçek, Volume'lar kıyaslanabilir
@@ -466,7 +466,7 @@ local settings: Types.SoundSettings = {
 		soul_pirate_hunter = { Skill = { "HunterDash" }, Ultimate = { "HunterCyclone" } },
 		soul_black_swordsman = { Skill = { "GreatswordCleave" }, Ultimate = { "BerserkStart" } },
 		soul_dattebayo = { Skill = { "DattebayoSurge" }, Ultimate = { "SpiralFlight" }, Blast = { "SpiralBlast" } },
-		soul_the_slayer = { Skill = { "SlayerBeam" }, Ultimate = { "SlayerFire" } },
+		soul_the_slayer = { Skill = { "SlayerBeam" }, Blast = { "SlayerFire" } },
 		soul_pan_hime = { Skill = { "PanHimeShield" }, Ultimate = { "PanHimeRevive" } },
 		soul_shadow_monarch = {
 			Skill = { "MonarchExtract" },
