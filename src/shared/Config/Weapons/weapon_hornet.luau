@@ -1,7 +1,7 @@
 --!strict
 -- Hornet (Epic, Ekin): en yakın düşmana diken fırlatır. Diken Pierce düşmanı deler (Sv1: 3) ve hepsini zehirler
 -- (DotDuration sn, saniyede DotPerSecond; üst üste binmez, süresi yenilenir). Evrimi: weapon_raiko.
--- Denge (hesap: 31 stud yarıçapta 120 mob, bonussuz sürü DPS): Sv1 ~45, Sv5 ~200, zehir dahil (Petal Blades ~80 / ~245, Lichtpfeil ~30 / ~95).
+-- Denge (hesap: 31 stud yarıçapta 120 mob, bonussuz sürü DPS): Sv1 ~45, Sv5 ~200, zehir dahil (Petal Blades ~80 / ~245, Lichtpfeil ~21 / ~73).
 local Types = require(script.Parent.Parent.Parent.Types)
 
 local config: Types.WeaponConfig = {
