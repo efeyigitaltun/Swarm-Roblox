@@ -732,7 +732,7 @@ Weapon.Eruption.Desc,"Lava balls explode on impact, leave burning lava and scatt
 Weapon.Eruption.Name,Eruption,,,Lav Patlaması
 Weapon.GrandShears.Desc,"Cuts the half circle in front of you, then the half behind you.",,,"Önce önündeki, sonra arkandaki yarım daireyi keser."
 Weapon.GrandShears.Name,Grand Shears,,,Büyük Makas
-Weapon.Hornet.Desc,Launches a stinger at the nearest enemy that pierces and poisons enemies in its path.,,,"En yakın düşmana, yolundakileri delip zehirleyen bir diken fırlatır."
+Weapon.Hornet.Desc,"Launches stingers straight at the nearest enemies, piercing and poisoning everyone in their path.",,,"En yakın düşmanlara, yolundakileri delip zehirleyen dikenler fırlatır."
 Weapon.Hornet.Name,Hornet,,,Hornet
 Weapon.IceAge.Desc,Leaves an ice trail behind you and throws three icicles ahead that pierce enemies.,,,Arkanda buz izi bırakır ve önüne düşmanları delip geçen üç buz sarkıtı fırlatır.
 Weapon.IceAge.Name,Ice Age,,,Buz Çağı
@@ -758,7 +758,7 @@ Weapon.PrideAxe.Desc,Throws a long line of fire that explodes along its length a
 Weapon.PrideAxe.Name,Pride Axe,,,Gurur Baltası
 Weapon.QuincyArrow.Desc,"Fires a powerful arrow at the toughest enemy in range, bosses first.",,,"Menzildeki en dayanıklı düşmana, önce bosslara, güçlü bir ok atar."
 Weapon.QuincyArrow.Name,Lichtpfeil,,,Lichtpfeil
-Weapon.Raiko.Desc,"Fires rockets that explode on impact, damaging and poisoning everything around.",,,"Çarpınca patlayan, çevresindeki herkese hasar verip zehirleyen füzeler atar."
+Weapon.Raiko.Desc,"Fires rockets straight at the nearest enemies that explode on impact, damaging and poisoning everything around.",,,"En yakın düşmanlara, çarpınca patlayıp çevresindeki herkese hasar veren ve zehirleyen füzeler atar."
 Weapon.Raiko.Name,Raiko,,,Raiko
 Weapon.SandTornado.Desc,"Sends out sand tornadoes that zigzag away from you, pulling in, hitting and slowing enemies.",,,"Senden zikzak çizerek uzaklaşan, düşmanları kendine çekip vuran ve yavaşlatan kum hortumları çıkarır."
 Weapon.SandTornado.Name,Sand Tornado,,,Kum Hortumu
