@@ -19,7 +19,8 @@ local settings: Types.ChestSettings = {
 	-- Her chest kendi nadirliğinden bir item'ı garanti verir, üst nadirlik asla çıkmaz (Ekin). Bonus: yanında
 	-- çıkan fazladan item'lar; her nadirlik ayrı çekilir, 1 = her zaman bir tane, 0.25 = %25 şansla bir tane.
 	-- Weapon: item'a ek silah (Ekin); Chance şansla bir tane, nadirliği Rarities ağırlığıyla, o nadirlikteki silahlar
-	-- eşit şansla (evrimler hariç). Mitik silah yok.
+	-- eşit şansla (evrimler hariç). Her sandıktan kendi nadirliği ve altındaki bütün silahlar çıkar, üstü asla (Ekin).
+	-- Mitik silah yok.
 	-- Weight'ler oransaldır; gösterilen yüzde Progression/Chests.Odds ile hesaplanır.
 	Types = {
 		chest_common = {
@@ -34,7 +35,7 @@ local settings: Types.ChestSettings = {
 			Id = "chest_rare",
 			Rarity = "Rare",
 			Bonus = { Common = 0.6 },
-			Weapon = { Chance = 0.4, Rarities = { Uncommon = 0.7, Rare = 0.3 } },
+			Weapon = { Chance = 0.4, Rarities = { Common = 0.25, Uncommon = 0.4, Rare = 0.35 } },
 			Weight = 22,
 			IconAssetId = "rbxassetid://0",
 		},
@@ -42,7 +43,7 @@ local settings: Types.ChestSettings = {
 			Id = "chest_epic",
 			Rarity = "Epic",
 			Bonus = { Rare = 0.35, Common = 1 },
-			Weapon = { Chance = 0.4, Rarities = { Rare = 0.4, Epic = 0.6 } },
+			Weapon = { Chance = 0.4, Rarities = { Common = 0.1, Uncommon = 0.15, Rare = 0.3, Epic = 0.45 } },
 			Weight = 7,
 			IconAssetId = "rbxassetid://0",
 		},
@@ -50,7 +51,10 @@ local settings: Types.ChestSettings = {
 			Id = "chest_legendary",
 			Rarity = "Legendary",
 			Bonus = { Epic = 0.3, Rare = 1, Common = 1 },
-			Weapon = { Chance = 1, Rarities = { Epic = 0.7, Legendary = 0.3 } },
+			Weapon = {
+				Chance = 1,
+				Rarities = { Common = 0.05, Uncommon = 0.1, Rare = 0.2, Epic = 0.35, Legendary = 0.3 },
+			},
 			Weight = 1,
 			IconAssetId = "rbxassetid://0",
 		},
@@ -59,10 +63,9 @@ local settings: Types.ChestSettings = {
 			Id = "chest_mythic",
 			Rarity = "Mythic",
 			Bonus = { Legendary = 0.25, Epic = 1, Rare = 1, Common = 1 },
-			-- Bütün silahlar çıkabilir (Ekin).
 			Weapon = {
 				Chance = 1,
-				Rarities = { Common = 0.05, Uncommon = 0.08, Rare = 0.12, Epic = 0.25, Legendary = 0.5 },
+				Rarities = { Common = 0.03, Uncommon = 0.05, Rare = 0.12, Epic = 0.35, Legendary = 0.45 },
 			},
 			Weight = 0.2,
 			IconAssetId = "rbxassetid://0",
