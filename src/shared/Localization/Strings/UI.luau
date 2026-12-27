@@ -346,7 +346,7 @@ return {
 	["UI.Chest.Again"] = "Open again",
 	["UI.Chest.Back"] = "Back",
 	["UI.Chest.Drop"] = "Contains one of these, always {0}",
-	["UI.Chest.WeaponChance"] = "Weapon chance: {0}",
+	["UI.Chest.WeaponCount"] = "Weapon {0}: {1}",
 	["UI.Chest.AutoSell"] = "Auto-sell",
 	["UI.Chest.AutoSellOff"] = "Off",
 	["UI.Chest.AutoSellHint"] = "{0} and below turn into gold right away.",

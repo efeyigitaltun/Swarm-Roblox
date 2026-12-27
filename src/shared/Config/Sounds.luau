@@ -421,6 +421,17 @@ local settings: Types.SoundSettings = {
 		},
 		weapon_quincy_arrow = { Charge = { "ArrowCharge" }, Fire = { "ArrowRelease" }, Hit = { "ArrowHit" } },
 		weapon_echo_arrow = { Charge = { "ArrowCharge" }, Fire = { "ArrowRelease" }, Hit = { "ArrowHit" } },
+		-- Yeni silahlar: kendi sesleri gelene kadar mevcut benzer sesler (Spear of Heaven sürekli döndüğü için sessiz).
+		weapon_grand_shears = { Fire = { "KatanaSlash1", "KatanaSlash2" } },
+		weapon_blood_shears = { Fire = { "KatanaSlash1", "KatanaSlash2" } },
+		weapon_cain_abel = { Fire = { "BloodShot1", "BloodShot2" } },
+		weapon_sin_virtue = { Fire = { "BloodShot1", "BloodShot2" } },
+		weapon_hornet = { Fire = { "KunaiThrow", "KunaiThrow2" } },
+		weapon_raiko = { Fire = { "LavaBall1", "LavaBall2" }, Land = { "LavaLand1", "LavaLand2" } },
+		weapon_longinus = { Fire = { "AxeSwing1", "AxeSwing2" } },
+		weapon_divine_rupture = { Fire = { "AxeSwing1", "AxeSwing2" }, Slash = { "MoonSlash1", "MoonSlash2" } },
+		weapon_enuma = { Fire = { "KatanaSlash1", "KatanaSlash2" } },
+		weapon_elish = { Fire = { "KatanaSlash1", "KatanaSlash2" } },
 	},
 	-- Charge sesi atıştan bu kadar sn önce başlar (ArrowCharge dosyası 1.6 sn).
 	ChargeLead = 1.5,

@@ -67,7 +67,8 @@ export type Odds = {
 	Items: Frame,
 	ItemTiles: { ItemTile },
 	BonusTitle: TextLabel,
-	Bonus: { TextLabel },
+	Bonus: { TextLabel }, -- fazladan eşyalar
+	Weapons: { TextLabel }, -- silah nadirlikleri
 	Buy: TextButton,
 	Detail: DesignKit.Tile,
 	DetailBack: TextButton,
@@ -491,13 +492,19 @@ local function buildOdds(panel: Frame): Odds
 			Percent = text(tile.Frame, "PercentLabel", 242, 216, 40, { Color = BRIGHT, Ink = ink }),
 		}
 	end
-	odds.BonusTitle = text(odds.Items, "BonusTitleLabel", 0, 568, 19, { Align = "Left", Width = 700, Clean = true })
-	odds.Bonus = {}
-	for index = 1, 5 do
-		local chip, label = kit.tag(odds.Items, `Bonus_{index}`, "Common", (index - 1) * 300, 594, 288, 50, 20)
-		chip.Visible = false
-		odds.Bonus[index] = label
+	odds.BonusTitle = text(odds.Items, "BonusTitleLabel", 0, 564, 19, { Align = "Left", Width = 1500, Clean = true })
+	-- Beş etiket satın alma düğmesinin soluna sığar (düğme x 1162'de başlar).
+	local function chips(name: string, y: number): { TextLabel }
+		local labels = {}
+		for index = 1, 5 do
+			local chip, label = kit.tag(odds.Items, `{name}_{index}`, "Common", (index - 1) * 230, y, 220, 38, 18)
+			chip.Visible = false
+			labels[index] = label
+		end
+		return labels
 	end
+	odds.Bonus = chips("Bonus", 584)
+	odds.Weapons = chips("Weapon", 628)
 	odds.Buy = kit.gloss(box, "OddsBuyButton", "Green", w - 34 - 330, 676, 330, 74, 38, "ui_soul_i_robux", true)
 
 	buildDetail(box, w, h, odds)
@@ -511,7 +518,8 @@ end
 function ShopView.showItems(
 	odds: Odds,
 	items: { { Name: string, Icon: string?, Percent: string, Rarity: string } },
-	bonus: { { Text: string, Rarity: string } }
+	bonus: { { Text: string, Rarity: string } },
+	weapons: { { Text: string, Rarity: string } }
 )
 	odds.Items.Visible, odds.Souls.Visible = true, false
 	assert(#items <= #odds.ItemTiles, "[UI] ShopGui: oran kartı yetmiyor")
@@ -532,17 +540,20 @@ function ShopView.showItems(
 			resize.Scale = scale
 		end
 	end
-	assert(#bonus <= #odds.Bonus, "[UI] ShopGui: ek ödül etiketi yetmiyor")
-	odds.BonusTitle.Visible = #bonus > 0
-	for index, label in odds.Bonus do
-		local line = bonus[index]
-		local chip = label.Parent :: Frame
-		chip.Visible = line ~= nil
-		if line then
-			DesignKit.setTag(chip, line.Rarity)
-			label.Text = line.Text
+	local function fill(labels: { TextLabel }, lines: { { Text: string, Rarity: string } })
+		assert(#lines <= #labels, "[UI] ShopGui: ek ödül etiketi yetmiyor")
+		for index, label in labels do
+			local line = lines[index]
+			local chip = label.Parent :: Frame
+			chip.Visible = line ~= nil
+			if line then
+				DesignKit.setTag(chip, line.Rarity)
+				label.Text = line.Text
+			end
 		end
 	end
+	fill(odds.Bonus, bonus)
+	fill(odds.Weapons, weapons)
 end
 
 function ShopView.setPity(bar: PityBar, name: string, count: number, every: number)

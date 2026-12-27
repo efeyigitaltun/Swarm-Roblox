@@ -520,6 +520,7 @@ for id, weapon in Weapons do
 		end
 	end
 end
+local CHEST_WEAPON_ORDER = { "Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic" }
 local ITEM_RARITIES = { "Common", "Rare", "Epic", "Legendary", "Mythic" }
 local itemsPerRarity: { [string]: number } = {}
 for _, item in Items do
@@ -549,10 +550,18 @@ for id, chest in Chests.Types do
 	if itemsPerRarity[chest.Rarity] == nil then
 		fail(id, `{chest.Rarity} nadirliğinde item yok (Config/Items)`)
 	end
-	if chest.Weapon.Chance < 0 or chest.Weapon.Chance > 1 or next(chest.Weapon.Rarities) == nil then
-		fail(id, "Weapon.Chance 0-1 arası olmalı, Weapon.Rarities boş olamaz")
+	if #chest.Weapon.Chances == 0 or next(chest.Weapon.Rarities) == nil then
+		fail(id, "Weapon.Chances ve Weapon.Rarities boş olamaz")
+	end
+	for i, chance in chest.Weapon.Chances do
+		if chance <= 0 or chance > (chest.Weapon.Chances[i - 1] or 1) then
+			fail(id, "Weapon.Chances 0-1 arası olmalı ve artmamalı")
+		end
 	end
 	for rarity, weight in chest.Weapon.Rarities do
+		if (table.find(CHEST_WEAPON_ORDER, rarity) or 0) > (table.find(CHEST_WEAPON_ORDER, chest.Rarity) or 0) then
+			fail(id, `Weapon.Rarities.{rarity}: sandığın kendi nadirliğinin üstünde silah çıkamaz`)
+		end
 		if not dropWeapons[rarity] or weight <= 0 then
 			fail(id, `Weapon.Rarities.{rarity}: bu nadirlikte silah yok ya da ağırlık 0`)
 		end

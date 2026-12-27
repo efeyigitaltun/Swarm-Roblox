@@ -81,7 +81,7 @@ end
 -- çağırmada nadirliğe ve Soul'a göre.
 local function writeChestOdds(chestId: string)
 	local chest = Config.Chests.Types[chestId]
-	local items, bonus = {}, {}
+	local items, bonus, weapons, counts = {}, {}, {}, {}
 	for _, odds in Chests.ItemOdds(chestId) do
 		local item = Config.Items[odds.Id]
 		table.insert(items, {
@@ -98,13 +98,16 @@ local function writeChestOdds(chestId: string)
 		)
 	end
 	for _, odds in Chests.WeaponOdds(chestId) do
-		table.insert(bonus, {
+		table.insert(weapons, {
 			Text = Text.Format("UI.Shop.Odds.Weapon", Text.Get(`Rarity.{odds.Rarity}`), percent(odds.Percent)),
 			Rarity = odds.Rarity,
 		})
 	end
-	view.Odds.BonusTitle.Text = Text.Get("UI.Shop.Odds.BonusTitle")
-	ShopView.showItems(view.Odds, items, bonus)
+	for index, chance in Chests.WeaponChances(chestId) do
+		table.insert(counts, Text.Format("UI.Chest.WeaponCount", index, percent(chance)))
+	end
+	view.Odds.BonusTitle.Text = `{Text.Get("UI.Shop.Odds.BonusTitle")}  ·  {table.concat(counts, ", ")}`
+	ShopView.showItems(view.Odds, items, bonus, weapons)
 end
 
 local function writeSoulOdds()

@@ -18,15 +18,17 @@ local settings: Types.ChestSettings = {
 	FirstRoundChest = "chest_common",
 	-- Her chest kendi nadirliğinden bir item'ı garanti verir, üst nadirlik asla çıkmaz (Ekin). Bonus: yanında
 	-- çıkan fazladan item'lar; her nadirlik ayrı çekilir, 1 = her zaman bir tane, 0.25 = %25 şansla bir tane.
-	-- Weapon: item'a ek silah (Ekin); Chance şansla bir tane, nadirliği Rarities ağırlığıyla, o nadirlikteki silahlar
-	-- eşit şansla (evrimler hariç). Efsanevi ve Mitik silah olmadığı için o sandıklar Destansı verir.
+	-- Weapon: item'a ek silahlar (Ekin: birden fazla çıkabilir). Chances[i] = en az i silah çıkma şansı (azalarak gider);
+	-- her silah ayrı çekilir: nadirliği Rarities ağırlığıyla, o nadirlikteki silahlar
+	-- eşit şansla (evrimler hariç). Her sandıktan kendi nadirliği ve altındaki bütün silahlar çıkar, üstü asla (Ekin).
+	-- Mitik silah yok.
 	-- Weight'ler oransaldır; gösterilen yüzde Progression/Chests.Odds ile hesaplanır.
 	Types = {
 		chest_common = {
 			Id = "chest_common",
 			Rarity = "Common",
 			Bonus = { Common = 0.25 },
-			Weapon = { Chance = 0.3, Rarities = { Common = 1 } },
+			Weapon = { Chances = { 0.3, 0.1 }, Rarities = { Common = 1 } },
 			Weight = 70,
 			IconAssetId = "rbxassetid://0",
 		},
@@ -34,7 +36,7 @@ local settings: Types.ChestSettings = {
 			Id = "chest_rare",
 			Rarity = "Rare",
 			Bonus = { Common = 0.6 },
-			Weapon = { Chance = 0.4, Rarities = { Uncommon = 0.7, Rare = 0.3 } },
+			Weapon = { Chances = { 0.4, 0.15 }, Rarities = { Common = 0.25, Uncommon = 0.4, Rare = 0.35 } },
 			Weight = 22,
 			IconAssetId = "rbxassetid://0",
 		},
@@ -42,7 +44,7 @@ local settings: Types.ChestSettings = {
 			Id = "chest_epic",
 			Rarity = "Epic",
 			Bonus = { Rare = 0.35, Common = 1 },
-			Weapon = { Chance = 0.4, Rarities = { Rare = 0.4, Epic = 0.6 } },
+			Weapon = { Chances = { 0.4, 0.2 }, Rarities = { Common = 0.1, Uncommon = 0.15, Rare = 0.3, Epic = 0.45 } },
 			Weight = 7,
 			IconAssetId = "rbxassetid://0",
 		},
@@ -50,7 +52,10 @@ local settings: Types.ChestSettings = {
 			Id = "chest_legendary",
 			Rarity = "Legendary",
 			Bonus = { Epic = 0.3, Rare = 1, Common = 1 },
-			Weapon = { Chance = 1, Rarities = { Epic = 1 } },
+			Weapon = {
+				Chances = { 1, 0.4, 0.15 },
+				Rarities = { Common = 0.05, Uncommon = 0.1, Rare = 0.2, Epic = 0.35, Legendary = 0.3 },
+			},
 			Weight = 1,
 			IconAssetId = "rbxassetid://0",
 		},
@@ -59,7 +64,10 @@ local settings: Types.ChestSettings = {
 			Id = "chest_mythic",
 			Rarity = "Mythic",
 			Bonus = { Legendary = 0.25, Epic = 1, Rare = 1, Common = 1 },
-			Weapon = { Chance = 1, Rarities = { Epic = 1 } },
+			Weapon = {
+				Chances = { 1, 0.6, 0.25 },
+				Rarities = { Common = 0.03, Uncommon = 0.05, Rare = 0.12, Epic = 0.35, Legendary = 0.45 },
+			},
 			Weight = 0.2,
 			IconAssetId = "rbxassetid://0",
 		},
