@@ -2,7 +2,7 @@
 -- Cain & Abel evrimi Sin & Virtue (Ekin): koni barajı sürer; VolleyInterval sn'de bir VolleyDuration sn boyunca
 -- baraj yerine çevreye 360 derece salvo yağar (0.1 sn'de bir VolleyCount mermi, VolleyDamage). Çevrede düşman yoksa
 -- salvo bekler. Evrim tek seviyedir (IsEvolution = true, MaxLevel = 1).
--- Denge (hesap: 31 stud yarıçapta 120 mob, bonussuz sürü DPS): ~430 (Supernova ~460).
+-- Denge (hesap: 31 stud yarıçapta 120 mob, bonussuz sürü DPS): ~580 (Supernova ~460).
 local Types = require(script.Parent.Parent.Parent.Types)
 
 local config: Types.WeaponConfig = {
@@ -17,9 +17,9 @@ local config: Types.WeaponConfig = {
 	MaxLevel = 1,
 	Levels = {
 		{
-			Damage = 12,
+			Damage = 13,
 			Cooldown = 0.75,
-			Projectiles = 7,
+			Projectiles = 9,
 			Range = 30,
 			Angle = 40,
 			Pierce = 2,
@@ -27,8 +27,8 @@ local config: Types.WeaponConfig = {
 			BurstInterval = 0.07,
 			VolleyInterval = 5,
 			VolleyDuration = 1.5,
-			VolleyCount = 8,
-			VolleyDamage = 6,
+			VolleyCount = 10,
+			VolleyDamage = 6.5,
 		},
 	},
 }

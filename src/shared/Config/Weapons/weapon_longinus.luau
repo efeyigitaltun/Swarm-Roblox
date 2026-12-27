@@ -1,7 +1,7 @@
 --!strict
 -- Longinus (Legendary, Ekin): mızrak en yakın düşmana doğru Range kadar fırlar, yolundaki herkesi deler ve oyuncuya döner;
 -- dönüşte aynı hasarı bir daha verir. Width = vuruş genişliği (Area statı genişliği büyütür). Evrimi: weapon_divine_rupture.
--- Denge (hesap: 31 stud yarıçapta 120 mob, bonussuz sürü DPS): Sv1 ~145, Sv5 ~390 (Petal Blades ~245); tek hedef Sv5 ~52.
+-- Denge (hesap: 31 stud yarıçapta 120 mob, bonussuz sürü DPS): Sv1 ~165, Sv5 ~460 (Petal Blades ~245); tek hedef Sv5 ~58.
 local Types = require(script.Parent.Parent.Parent.Types)
 
 local config: Types.WeaponConfig = {
@@ -15,7 +15,7 @@ local config: Types.WeaponConfig = {
 	MaxLevel = 5,
 	Levels = {
 		{
-			Damage = 26,
+			Damage = 30,
 			Cooldown = 2.6,
 			Projectiles = 1,
 			Range = 32,
@@ -24,7 +24,7 @@ local config: Types.WeaponConfig = {
 			ProjectileSpeed = 60,
 		},
 		{
-			Damage = 31,
+			Damage = 36,
 			Cooldown = 2.5,
 			Projectiles = 1,
 			Range = 33,
@@ -33,7 +33,7 @@ local config: Types.WeaponConfig = {
 			ProjectileSpeed = 60,
 		},
 		{
-			Damage = 37,
+			Damage = 43,
 			Cooldown = 2.3,
 			Projectiles = 1,
 			Range = 35,
@@ -42,7 +42,7 @@ local config: Types.WeaponConfig = {
 			ProjectileSpeed = 60,
 		},
 		{
-			Damage = 42,
+			Damage = 48,
 			Cooldown = 2.15,
 			Projectiles = 1,
 			Range = 37,
@@ -51,7 +51,7 @@ local config: Types.WeaponConfig = {
 			ProjectileSpeed = 60,
 		},
 		{
-			Damage = 52,
+			Damage = 60,
 			Cooldown = 2,
 			Projectiles = 1,
 			Range = 40,

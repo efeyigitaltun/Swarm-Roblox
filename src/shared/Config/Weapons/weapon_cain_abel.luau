@@ -2,7 +2,7 @@
 -- Cain & Abel (Rare, Ekin): ikili tabanca. Oyuncunun baktığı yöne, Angle derecelik koninin içine mermi yağdırır:
 -- Cooldown sn'de bir Projectiles + ProjectileCount mermi, BurstInterval arayla (sırayla sol ve sağ tabancadan).
 -- Konide düşman yoksa ateş etmez. Evrimi: weapon_sin_virtue.
--- Denge (hesap: 31 stud yarıçapta 120 mob, bonussuz sürü DPS): Sv1 ~60, Sv5 ~175 (Bloodshot ~60 / ~195).
+-- Denge (hesap: 31 stud yarıçapta 120 mob, bonussuz sürü DPS): Sv1 ~77, Sv5 ~250 (Bloodshot ~60 / ~195).
 local Types = require(script.Parent.Parent.Parent.Types)
 
 local config: Types.WeaponConfig = {
@@ -16,17 +16,7 @@ local config: Types.WeaponConfig = {
 	MaxLevel = 5,
 	Levels = {
 		{
-			Damage = 8,
-			Cooldown = 1,
-			Projectiles = 4,
-			Range = 26,
-			Angle = 40,
-			Pierce = 2,
-			ProjectileSpeed = 100,
-			BurstInterval = 0.07,
-		},
-		{
-			Damage = 9,
+			Damage = 8.5,
 			Cooldown = 1,
 			Projectiles = 5,
 			Range = 26,
@@ -36,9 +26,19 @@ local config: Types.WeaponConfig = {
 			BurstInterval = 0.07,
 		},
 		{
-			Damage = 10,
+			Damage = 9.7,
+			Cooldown = 1,
+			Projectiles = 6,
+			Range = 26,
+			Angle = 40,
+			Pierce = 2,
+			ProjectileSpeed = 100,
+			BurstInterval = 0.07,
+		},
+		{
+			Damage = 10.8,
 			Cooldown = 0.95,
-			Projectiles = 5,
+			Projectiles = 7,
 			Range = 27,
 			Angle = 40,
 			Pierce = 2,
@@ -46,9 +46,9 @@ local config: Types.WeaponConfig = {
 			BurstInterval = 0.07,
 		},
 		{
-			Damage = 11.3,
+			Damage = 12,
 			Cooldown = 0.9,
-			Projectiles = 6,
+			Projectiles = 8,
 			Range = 27,
 			Angle = 40,
 			Pierce = 2,
@@ -56,9 +56,9 @@ local config: Types.WeaponConfig = {
 			BurstInterval = 0.07,
 		},
 		{
-			Damage = 13,
+			Damage = 14,
 			Cooldown = 0.8,
-			Projectiles = 6,
+			Projectiles = 8,
 			Range = 28,
 			Angle = 40,
 			Pierce = 2,
