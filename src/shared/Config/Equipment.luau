@@ -52,8 +52,8 @@ local settings: Types.EquipmentSettings = {
 	-- maliyet UpgradeCost Base ve Growth ile. Evrimi de aynı bonusu alır.
 	Weapons = {
 		DamagePerLevel = 0.02, -- her seviye silahın hasarına +%2 (10. seviyede +%18)
-		CostRarity = { Common = 1, Uncommon = 1.5, Rare = 2, Epic = 4 },
-		CopyGold = { Common = 25, Uncommon = 75, Rare = 200, Epic = 600 }, -- son seviyeden sonra gelen kopya
+		CostRarity = { Common = 1, Uncommon = 1.5, Rare = 2, Epic = 4, Legendary = 8 },
+		CopyGold = { Common = 25, Uncommon = 75, Rare = 200, Epic = 600, Legendary = 1800 }, -- son seviyeden sonra gelen kopya
 	},
 }
 

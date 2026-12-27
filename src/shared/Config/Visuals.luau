@@ -25,6 +25,13 @@ local visuals: Types.VisualSettings = {
 		"GiantArrow", -- Vengeful Shinobi dev oku (6 stud geniş, 16 stud uzun)
 		"SpiralShuriken", -- Dattebayo dev shurikeni (10 stud çap)
 		"RedOrb", -- The Honored One Kırmızı küresi (4 stud çap)
+		"TwinBullet", -- Cain & Abel / Sin & Virtue mermisi (küçük, çok sayıda)
+		"HornetStinger", -- Hornet zehirli dikeni
+		"RaikoRocket", -- Raiko füzesi (çarpınca "RaikoBlast")
+		"Longinus", -- Longinus / Divine Rupture mızrağı (gider ve döner; ~5 stud geniş vuruş)
+		"RuptureSlash", -- Divine Rupture yan kesiği (6 stud geniş)
+		"EnumaThrust", -- Enuma / Elish saplaması (oyuncudan ileri, 10-13 stud)
+		"ElishBeam", -- Elish lazeri (ileri uzanan uzun ışın)
 	},
 	Effects = {
 		"SpiritPulse", -- silah kaldırıldı; sıra kaymasın diye ad listede kalıyor
@@ -88,6 +95,10 @@ local visuals: Types.VisualSettings = {
 		"EndlessVoid", -- The Honored One ultisi (Position = oyuncu; etki bütün haritada, Radius sadece çizim)
 		"ShadowAura", -- Shadow Monarch askerinin altındaki gölge, tekrar eder
 		"ShadowSlam", -- Shadow Monarch bossunun vuruşu (Radius = vuruş alanı)
+		"ShearCut", -- Grand Shears / Blood Shears kesişi (Position = kesilen yarım dairenin ortası)
+		"Bleed", -- Blood Shears kanaması, kanayan düşmanın altında tekrar eder
+		"RaikoBlast", -- Raiko füzesinin zehirli patlaması (Radius = vuruş alanı)
+		"HeavenSpear", -- Spear of Heaven / Last Chance zincirli mızrak ucu (yörüngede döner, ucu dışarı bakar)
 	},
 }
 

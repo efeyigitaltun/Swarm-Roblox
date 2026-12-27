@@ -110,6 +110,19 @@ export type WeaponLevel = {
 	BurstRange: number?, -- seri menzili (stud)
 	KillDamageBonus: number?, -- silahın öldürdüğü mob başına hasar artışı (0.0003 = %0.03; Pride Axe)
 	KillDamageBonusMax: number?, -- KillDamageBonus'un tavanı (0.1 = %10)
+	ExtraDamage: number?, -- ProjectileCount'tan gelen ek saplama / mızrağın hasar oranı (0.5 = yarısı)
+	DotPerSecond: number?, -- vurulan düşmandaki kanama / zehir (saniyedeki hasar; üst üste binmez)
+	DotDuration: number?, -- sn
+	VolleyDuration: number?, -- salvonun sürdüğü süre (sn; Sin & Virtue)
+	VolleyCount: number?, -- salvonun her halkasındaki mermi sayısı
+	KillRadius: number?, -- silahın öldürdüğü düşman başına yarıçap artışı (stud; Last Chance)
+	KillRadiusMax: number?, -- KillRadius'un tavanı (stud)
+	SlashDamage: number?, -- mızrağın yana attığı kesiğin hasarı (Divine Rupture)
+	SlashRange: number?, -- stud
+	SlashWidth: number?, -- stud
+	BeamDamage: number?, -- saplamanın ucundan çıkan lazerin hasarı (Elish)
+	BeamRange: number?, -- stud
+	BeamWidth: number?, -- stud
 }
 
 export type WeaponConfig = {

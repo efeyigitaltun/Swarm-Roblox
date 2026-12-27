@@ -68,6 +68,7 @@ type Orbit = {
 	OrbitRadius: number,
 	SecondOrbitRadius: number,
 	Seen: number, -- son kaydın geldiği görsel saat
+	Arm: boolean, -- oyuncudan dışarı uzanır (ORBIT_ARMS)
 }
 
 -- Görsel sabitler (denge değil).
@@ -91,12 +92,23 @@ local EFFECT_POOL_SIZES: { [string]: number } = {
 	GodspeedSpark = 24,
 	MagicBeam = 24,
 	ShadowAura = 48,
+	Bleed = 32,
 }
+-- Yörüngede düz duran değil, oyuncudan dışarı uzanan parçalar (zincirli mızrak). Modelin "Root"u uçta, önü dışarı bakar.
+local ORBIT_ARMS: { [string]: boolean } = { HeavenSpear = true }
+local ARM_HEIGHT = 2.5 -- stud; zeminden
 -- Aynı anda az uçan iri mermiler: MaxProjectiles kadar kopya gerekmez.
 local SHOT_POOL_SIZES: { [string]: number } = {
 	GiantArrow = 8,
 	SpiralShuriken = 8,
 	RedOrb = 8,
+	TwinBullet = 160,
+	HornetStinger = 48,
+	RaikoRocket = 32,
+	Longinus = 48,
+	RuptureSlash = 48,
+	EnumaThrust = 48,
+	ElishBeam = 64,
 }
 local ORBIT_TIMEOUT = 0.6 -- sn; bu kadar yenilenmeyen yörünge kaldırılır
 local ORBIT_CORRECTION = 2 -- 1/sn; açı farkı bu hızla kapanır (ağ titremesi yaprakları sıçratmasın)
@@ -167,6 +179,12 @@ local PLACEHOLDER_BLOCKS: { [string]: Vector3 } = {
 	GiantArrow = Vector3.new(6, 1, 16), -- genişlik (Config Width), kalınlık, boy
 	SpiralShuriken = Vector3.new(10, 1, 10),
 	RedOrb = Vector3.new(4, 4, 4),
+	HornetStinger = Vector3.new(0.6, 0.6, 2.6),
+	RaikoRocket = Vector3.new(1.2, 1.2, 3.5),
+	Longinus = Vector3.new(0.8, 0.8, 9),
+	RuptureSlash = Vector3.new(6, 0.4, 1.5),
+	EnumaThrust = Vector3.new(0.7, 0.7, 6),
+	ElishBeam = Vector3.new(0.9, 0.9, 24),
 }
 
 -- Kendi modeli henüz yoksa başka bir modelin büyütülmüş kopyasıyla çizilen mermiler (Kişi 3 modeli gelince
@@ -197,7 +215,7 @@ end
 local function effectPlaceholder(name: string): BasePart
 	local part = Instance.new("Part")
 	part.Name = "Root"
-	part.Shape = Enum.PartType.Cylinder
+	part.Shape = if ORBIT_ARMS[name] then Enum.PartType.Block else Enum.PartType.Cylinder
 	part.Size = Vector3.new(0.2, 2, 2)
 	part.Material = Enum.Material.Neon
 	part.Color = ModelTemplate.PlaceholderColor(name)
@@ -381,14 +399,17 @@ local function updateOrbit(
 			OrbitRadius = orbitRadius,
 			SecondOrbitRadius = secondOrbitRadius,
 			Seen = simTime,
+			Arm = ORBIT_ARMS[Config.Visuals.Effects[effect]] == true,
 		}
 		orbits[key] = orbit
 	end
-	if orbit.Radius ~= radius then
+	if orbit.Radius ~= radius or (orbit.Arm and orbit.OrbitRadius ~= orbitRadius) then
 		orbit.Radius = radius
 		if orbit.Pool.Placeholder then
 			for _, part in orbit.Roots do
-				part.Size = Vector3.new(0.2, radius * 2, radius * 2)
+				part.Size = if orbit.Arm
+					then Vector3.new(0.5, 0.5, orbitRadius + radius)
+					else Vector3.new(0.2, radius * 2, radius * 2)
 			end
 		end
 	end
@@ -556,6 +577,14 @@ local function render(frameDt: number)
 			angle += 2 * math.pi * index / ring
 			n += 1
 			moveParts[n] = root
+			if orbit.Arm then
+				local out = Vector3.new(math.cos(angle), 0, math.sin(angle))
+				-- Yer tutucu oyuncudan uca kadar uzanır; model uçta durur.
+				local distance = if orbit.Pool.Placeholder then (radius + orbit.Radius) / 2 else radius
+				local position = Vector3.new(center.X, orbit.Y + ARM_HEIGHT, center.Z) + out * distance
+				moveCFrames[n] = CFrame.lookAlong(position, out) * orbit.Pool.Offset
+				continue
+			end
 			moveCFrames[n] = CFrame.new(
 				center.X + math.cos(angle) * radius,
 				orbit.Y,

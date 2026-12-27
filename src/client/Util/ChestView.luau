@@ -167,6 +167,8 @@ function ChestView.setIcon(target: ImageLabel, itemId: string)
 		target.Image = asset
 	elseif config then
 		DesignKit.setImage(target, "ui_inv_i_" .. string.lower(config.Slot))
+	else
+		DesignKit.setImage(target, "ui_inv_i_weapon") -- ikonu henüz gelmemiş silah
 	end
 	target.BackgroundTransparency = 1
 end
