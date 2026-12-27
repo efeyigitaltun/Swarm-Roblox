@@ -131,7 +131,8 @@ local function squareCard(name: string, parent: Instance): Card
 	inner.BackgroundTransparency = 0
 	make("UICorner", { CornerRadius = UDim.new(0, 19) }, inner)
 	local icon = DesignKit.icon(button, 16, 14, 96)
-	local nameLabel = text(button, "NameLabel", CARD / 2, 62, 18, { Width = CARD - 14, Lines = 3, Phone = 18 })
+	local nameLabel =
+		text(button, "NameLabel", CARD / 2, 62, 18, { Width = CARD - 14, Lines = 3, Phone = 22, Tight = true })
 	local pill, fill, level = levelPill(button, CARD / 2, CARD - 3)
 	local check = frame(button, "CheckFrame", -8, -8, 38, 38)
 	check.BackgroundColor3 = DesignKit.ACTIVE
@@ -185,7 +186,8 @@ local function hexCard(name: string, parent: Instance, place: Vector3): Card
 	selected.Visible = false
 	local edge, inner = hex("EdgeImage", 0, 0), hex("InnerImage", 7, 0)
 	local icon = DesignKit.icon(button, w * 0.19, h * 0.19, w * 0.62)
-	local nameLabel = text(button, "NameLabel", w / 2, h / 2, 18, { Width = w - 36, Lines = 3, Phone = 18 })
+	local nameLabel =
+		text(button, "NameLabel", w / 2, h / 2, 18, { Width = w - 36, Lines = 3, Phone = 22, Tight = true })
 	local pill, fill, level = levelPill(button, w / 2, h - 18)
 	local check = frame(button, "CheckFrame", 0, 0, 0, 0)
 	check.Visible = false
