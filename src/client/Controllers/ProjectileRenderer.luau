@@ -4,7 +4,7 @@
 --   * Mermi: sunucu doğum anını, yönü, hızı ve menzili bir kez gönderir; istemci düz çizgide
 --     kendisi ilerletir. Delme hakkı dolup erken biten mermi için sunucu "bitti" gönderir.
 --   * Efekt: modeli dik durur, verilen yöne bakar ve vuruş alanına göre büyür (Config/Visuals'taki model kuralları);
---     model yoksa yerde genişleyip solan bir disk. Takipli efekt (dalga, hortum, bulut) tek parça olarak kayar.
+--     model yoksa yerde genişleyip solan bir disk. Dalga, hortum ve bulut sunucunun verdiği hızla kayar.
 --   * Yörünge (Petal Blades): aynı parçalar oyuncunun çevresinde kesintisiz döner; sunucu ayarları ve açıyı yeniler.
 --   * Tüm modeller Init'te havuza alınır; oyun sırasında Instance yaratılmaz.
 local Players = game:GetService("Players")
@@ -62,11 +62,11 @@ type Effect = {
 	Rotation: CFrame, -- modelin yönü (yer tutucuda FLAT)
 	Local: CFrame, -- efekt noktası -> Root (dönüş, ölçekli ofset ve Lift dahil)
 	Duration: number, -- sn
-	-- Takipli efekt (Track): son kaydın yeri ve hızı; çizim bir kayıt aralığı kadar ileriye uzatılır.
-	Key: number, -- 0 = takipsiz
+	-- Kayan efekt: son kaydın yeri ve hızı. Key: takip numarası (0 = takipsiz).
+	Moving: boolean,
+	Key: number,
 	Net: Vector3,
 	Velocity: Vector3,
-	Interval: number,
 	Error: Vector3, -- yeni kayıt gelince görselin sıçramaması için kalan fark, zamanla kapanır
 }
 
@@ -99,7 +99,6 @@ local GROUND_LIFT = 0.1 -- efekt diski zeminin bu kadar üstünde çizilir
 local EFFECT_DURATION = 0.35
 local EFFECT_POOL_SIZE = 12
 local TRACK_CORRECTION = 12 -- 1/sn; takipli efektte konum farkı bu hızla kapanır
-local TRACK_HOLD = 1.6 -- kayıt aralığının bu katı kadar yenilenmeyen takipli efekt kaldırılır
 local LINE_DISC_SPACING = 4 -- stud; modeli olmayan çizgi efekti bu aralıkla yer tutucu diskler çizer
 local ORBIT_MODEL_HEIGHT = 2.5 -- stud; dönen yaprak modelinin zeminden yüksekliği
 local BILLBOARD_EFFECTS: { [string]: boolean } = { ArrowEcho = true } -- düz modeller: kameraya döner
@@ -393,23 +392,26 @@ local function spawnEffect(
 	offsetX: number,
 	offsetZ: number,
 	yaw: number,
-	track: number,
-	scale: Vector3?
+	scale: Vector3?,
+	velocity: Vector3?,
+	duration: number?,
+	track: number?
 )
 	stats.Effects += 1
 	local pool = effectPools[effect] or effectPools[0]
-	local key = if track > 0 and not pool.Placeholder then effect * 256 + track else 0
+	local key = if track and track > 0 then effect * 256 + track else 0
 	local current = if key > 0 then tracked[key] else nil
-	if current then
-		-- Aynı dalga / hortum / bulut: parça yerinde kalır, yeni hız ve hedef yazılır.
+	if current and velocity then
+		-- Aynı hortum / bulut: parça yerinde kalır, yeni yolu yazılır.
 		local net = Vector3.new(x, effectGroundY(x, y, z), z)
-		local interval = math.max(simTime - current.Start, 1e-3)
-		current.Velocity = (net - current.Net) / interval
 		current.Error = current.Position - net
-		current.Net, current.Interval, current.Start = net, interval, simTime
-		current.Duration = math.min(interval * TRACK_HOLD, EFFECT_DURATION)
-		current.Rotation = CFrame.Angles(0, yaw, 0)
-		current.Local = fitModel(pool, current.Root, current.Rotation, radiusScale(pool, radius))
+		current.Net, current.Velocity = net, velocity
+		current.Start, current.Duration = simTime, duration or EFFECT_DURATION
+		current.Radius = radius
+		if not pool.Placeholder then
+			current.Rotation = CFrame.Angles(0, yaw, 0)
+			current.Local = fitModel(pool, current.Root, current.Rotation, radiusScale(pool, radius))
+		end
 		return
 	end
 	local root = take(pool)
@@ -431,10 +433,10 @@ local function spawnEffect(
 			Rotation = CFrame.identity,
 			Local = CFrame.identity,
 			Duration = EFFECT_DURATION,
+			Moving = false,
 			Key = 0,
 			Net = Vector3.zero,
 			Velocity = Vector3.zero,
-			Interval = 0,
 			Error = Vector3.zero,
 		}
 	end
@@ -444,8 +446,8 @@ local function spawnEffect(
 	rec.Position = Vector3.new(x, effectGroundY(x, y, z), z)
 	rec.Radius, rec.Start = radius, simTime
 	rec.Anchor, rec.OffsetX, rec.OffsetZ = anchor, offsetX, offsetZ
-	rec.Duration, rec.Key = EFFECT_DURATION, key
-	rec.Net, rec.Velocity, rec.Interval, rec.Error = rec.Position, Vector3.zero, 0, Vector3.zero
+	rec.Duration, rec.Key, rec.Moving = duration or EFFECT_DURATION, key, velocity ~= nil
+	rec.Net, rec.Velocity, rec.Error = rec.Position, velocity or Vector3.zero, Vector3.zero
 	if pool.Placeholder then
 		rec.Rotation = FLAT
 		rec.Local = FLAT * pool.Offset
@@ -482,7 +484,7 @@ local function spawnLine(
 		local radius = math.max(halfWidth, step / 2)
 		for k = 0, segments - 1 do
 			local along = (k + 0.5) * step
-			spawnEffect(effect, x + dirX * along, y, z + dirZ * along, radius, nil, 0, 0, 0, 0)
+			spawnEffect(effect, x + dirX * along, y, z + dirZ * along, radius, nil, 0, 0, 0)
 		end
 		return
 	end
@@ -499,7 +501,6 @@ local function spawnLine(
 		0,
 		0,
 		yaw,
-		0,
 		Vector3.new(wide, wide, length)
 	)
 end
@@ -670,8 +671,12 @@ local handlers: ProjectileProtocol.Handlers = {
 			releaseShot(shot)
 		end
 	end,
-	Effect = function(effect, x, y, z, radius, yaw, track)
-		spawnEffect(effect, x, y, z, radius, nil, 0, 0, yaw, track)
+	Effect = function(effect, x, y, z, radius, yaw)
+		spawnEffect(effect, x, y, z, radius, nil, 0, 0, yaw)
+	end,
+	Moving = function(effect, x, y, z, radius, yaw, velX, velZ, duration, track)
+		local velocity = Vector3.new(velX, 0, velZ)
+		spawnEffect(effect, x, y, z, radius, nil, 0, 0, yaw, nil, velocity, duration, track)
 	end,
 	Line = spawnLine,
 	AttachedEffect = function(effect, userId, dx, dy, dz, radius, yaw)
@@ -681,7 +686,7 @@ local handlers: ProjectileProtocol.Handlers = {
 			return
 		end
 		local p = root.Position
-		spawnEffect(effect, p.X + dx, p.Y + dy, p.Z + dz, radius, root, dx, dz, yaw, 0)
+		spawnEffect(effect, p.X + dx, p.Y + dy, p.Z + dz, radius, root, dx, dz, yaw)
 	end,
 	Orbit = updateOrbit,
 	Telegraph = function(shape, x, y, z, dirX, dirZ, length, width, duration)
@@ -757,9 +762,11 @@ local function render(frameDt: number)
 		else
 			if e.Pool.Placeholder then
 				-- Sadece aktif birkaç efektte özellik yazılır (her mobda değil).
-				local diameter = e.Radius * 2 * (0.3 + 0.7 * alpha)
+				-- Kayan disk büyüyüp solmaz.
+				local grow = if e.Moving then 0.5 else alpha
+				local diameter = e.Radius * 2 * (if e.Moving then 1 else 0.3 + 0.7 * alpha)
 				e.Root.Size = Vector3.new(0.2, diameter, diameter)
-				e.Root.Transparency = 0.3 + 0.7 * alpha
+				e.Root.Transparency = 0.3 + 0.7 * grow
 			end
 			n += 1
 			moveParts[n] = e.Root
@@ -769,11 +776,9 @@ local function render(frameDt: number)
 				local a = anchor.Position
 				e.Position = Vector3.new(a.X + e.OffsetX, e.Position.Y, a.Z + e.OffsetZ)
 			end
-			if e.Key > 0 then
+			if e.Moving then
 				local age = now - e.Start
-				e.Position = e.Net
-					+ e.Velocity * math.min(age, e.Interval)
-					+ e.Error * math.exp(-TRACK_CORRECTION * age)
+				e.Position = e.Net + e.Velocity * age + e.Error * math.exp(-TRACK_CORRECTION * age)
 			end
 			moveCFrames[n] = CFrame.new(e.Position) * e.Local
 		end

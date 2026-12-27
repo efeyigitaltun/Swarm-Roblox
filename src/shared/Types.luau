@@ -1276,8 +1276,11 @@ export type EffectSpec = {
 	Direction: Vector3?, -- XZ yönü: modelin önü (-Z) buraya bakar (kesik, dalga). Verilmezse dönmez.
 	-- Verilirse efekt, Position'dan Direction boyunca bu kadar uzanan tek bir çizgidir (Sun Axe ateşi). Anchor ile kullanılmaz.
 	Length: number?,
-	-- Hareket eden ve kısa aralıkla yenilenen efektte (dalga, hortum, bulut) aynı numara verilir (Core/EffectTrack);
-	-- istemci her kayıtta yeni parça çizmek yerine aynı parçayı kaydırır. Anchor ile kullanılmaz.
+	-- Verilirse efekt Duration sn boyunca bu hızla (XZ, stud/sn) kayar (dalga, hortum, bulut). Anchor ile kullanılmaz.
+	Velocity: Vector3?,
+	Duration: number?, -- sn (en fazla 5); sadece Velocity ile
+	-- Yolu değişen, kısa aralıkla yenilenen efektte hep aynı numara verilir (Core/EffectTrack): istemci yeni parça
+	-- çizmek yerine aynı parçanın yolunu düzeltir. Sadece Velocity ile.
 	Track: number?,
 	-- Verilirse efekt bu oyuncuya bağlı çizilir: ekranda kaldığı sürece karakteriyle birlikte hareket eder
 	-- (etrafında dönen ya da elinden çıkan görseller için). Yerde kalması gereken efektlerde verilmez.

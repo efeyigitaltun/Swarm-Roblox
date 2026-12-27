@@ -105,18 +105,27 @@ function ProjectileReplicator.OnEffect(spec: Types.EffectSpec, anchorPosition: V
 		offset = ProjectileProtocol.WriteAttachedEffect(work, offset, effect, anchor.UserId, d.X, d.Y, d.Z, radius, yaw)
 		return
 	end
+	local velocity = spec.Velocity
+	if velocity then
+		reserve(ProjectileProtocol.MOVING_SIZE)
+		offset = ProjectileProtocol.WriteMoving(
+			work,
+			offset,
+			effect,
+			position.X,
+			position.Y,
+			position.Z,
+			radius,
+			yaw,
+			velocity.X,
+			velocity.Z,
+			spec.Duration or 0.35,
+			spec.Track or 0
+		)
+		return
+	end
 	reserve(ProjectileProtocol.EFFECT_SIZE)
-	offset = ProjectileProtocol.WriteEffect(
-		work,
-		offset,
-		effect,
-		position.X,
-		position.Y,
-		position.Z,
-		radius,
-		yaw,
-		spec.Track or 0
-	)
+	offset = ProjectileProtocol.WriteEffect(work, offset, effect, position.X, position.Y, position.Z, radius, yaw)
 end
 
 function ProjectileReplicator.OnOrbit(spec: Types.OrbitSpec)

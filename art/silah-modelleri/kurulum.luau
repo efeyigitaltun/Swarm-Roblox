@@ -60,6 +60,7 @@ for name, spec in MODELS do
 	root.Anchored = true
 	root.CanCollide, root.CanQuery, root.CanTouch, root.CastShadow = false, false, false, false
 	root.DoubleSided = true
+	root.Color = Color3.new(1, 1, 1) -- köşe renkleri parça rengiyle çarpılır
 	root.Material = Enum.Material.SmoothPlastic
 	root.Parent = model
 	model.PrimaryPart = root

@@ -14,7 +14,8 @@ local EffectTrack = require(ServerScriptService.Server.Core.EffectTrack)
 local WeaponBase = require(ServerScriptService.Server.Core.WeaponBase)
 local LightningFire = require(script.Parent._LightningFire)
 
-local EFFECT_EVERY = 0.25 -- bulut görselinin yenilenme aralığı (sn; istemcide efekt 0.35 sn yaşar)
+local EFFECT_EVERY = 0.25 -- bulut görselinin yenilenme aralığı (sn)
+local EFFECT_LIFE = 0.45 -- yenilenmeyen görselin ömrü (sn)
 local CLOUD_EFFECT_RADIUS = 4 -- bulut görselinin boyutu (denge değeri değil)
 local ARRIVE_DISTANCE = 1
 
@@ -135,10 +136,16 @@ return WeaponBase.define({
 				end
 			end
 			if drawEffect then
+				-- Sonraki kayda kadar hedefin ötesine kaymasın.
+				local velocity = if distance > 1e-3
+					then toGoal.Unit * math.min(speed, distance / EFFECT_EVERY)
+					else Vector3.zero
 				ctx.SpawnEffect({
 					EffectId = "StormCloud",
 					Position = cloud.Position,
 					Radius = CLOUD_EFFECT_RADIUS,
+					Velocity = velocity,
+					Duration = EFFECT_LIFE,
 					Track = cloud.Track,
 				})
 			end

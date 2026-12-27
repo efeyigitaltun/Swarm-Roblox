@@ -13,7 +13,8 @@ local EffectTrack = require(ServerScriptService.Server.Core.EffectTrack)
 local WeaponBase = require(ServerScriptService.Server.Core.WeaponBase)
 local MobHitTimer = require(script.Parent._MobHitTimer)
 
-local EFFECT_EVERY = 0.2 -- hortum görselinin yenilenme aralığı (sn; istemcide efekt 0.35 sn yaşar)
+local EFFECT_EVERY = 0.2 -- hortum görselinin yenilenme aralığı (sn)
+local EFFECT_LIFE = 0.4 -- yenilenmeyen görselin ömrü (sn)
 local PULL_STOP = 1 -- stud: mob hortumun merkezine bundan yakınsa çekilmez (titremesin)
 
 type Tornado = {
@@ -127,10 +128,14 @@ return WeaponBase.define({
 				end
 			end
 			if drawEffect then
+				-- Zikzağın yan hızı (side'ın türevi)
+				local sway = math.cos(age * zigzagSpin) * zigzagSpin * zigzagWidth * tornado.Side
 				ctx.SpawnEffect({
 					EffectId = "SandTornado",
 					Position = position,
 					Radius = hitRadius,
+					Velocity = direction * speed + Vector3.new(-direction.Z * sway, 0, direction.X * sway),
+					Duration = math.min(EFFECT_LIFE, tornado.Until - now),
 					Track = tornado.Track,
 				})
 			end
