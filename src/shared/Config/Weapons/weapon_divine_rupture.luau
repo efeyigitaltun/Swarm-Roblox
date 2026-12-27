@@ -1,7 +1,7 @@
 --!strict
 -- Longinus evrimi Divine Rupture (Ekin): daha uzağa gider; ulaştığı en uzak noktada ve oyuncuya döndüğünde sağa ve sola
 -- birer kesik (mermi) atar. Kesik SlashRange kadar gider, değdiği herkesi deler. Evrim tek seviyedir (IsEvolution = true, MaxLevel = 1).
--- Denge (hesap: 31 stud yarıçapta 120 mob, bonussuz sürü DPS): ~790, alan dışına taşan yolu sayılmadan; tek hedef ~68.
+-- Denge (hesap: 31 stud yarıçapta 120 mob, bonussuz sürü DPS): ~930, alan dışına taşan yolu sayılmadan; tek hedef ~68.
 local Types = require(script.Parent.Parent.Parent.Types)
 
 local config: Types.WeaponConfig = {
@@ -24,8 +24,8 @@ local config: Types.WeaponConfig = {
 			ExtraDamage = 0.5,
 			ProjectileSpeed = 75,
 			SlashDamage = 25,
-			SlashRange = 20,
-			SlashWidth = 6,
+			SlashRange = 32,
+			SlashWidth = 9,
 		},
 	},
 }

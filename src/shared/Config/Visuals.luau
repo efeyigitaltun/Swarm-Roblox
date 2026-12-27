@@ -29,9 +29,10 @@ local visuals: Types.VisualSettings = {
 		"HornetStinger", -- Hornet zehirli dikeni
 		"RaikoRocket", -- Raiko füzesi (çarpınca "RaikoBlast")
 		"Longinus", -- Longinus / Divine Rupture mızrağı (gider ve döner; ~6.5 stud geniş vuruş)
-		"RuptureSlash", -- Divine Rupture yan kesiği (6 stud geniş)
+		"RuptureSlash", -- Divine Rupture yan kesiği (9 stud geniş)
 		"EnumaThrust", -- Enuma / Elish saplaması (oyuncudan ileri, 14-18 stud)
 		"ElishBeam", -- Elish lazeri (ileri uzanan uzun ışın)
+		"ElishTrail", -- Elish lazerinin yerdeki yanık izi (tek parça; istemci Root'un Z boyunu lazer boyuna uzatır)
 	},
 	Effects = {
 		"SpiritPulse", -- silah kaldırıldı; sıra kaymasın diye ad listede kalıyor

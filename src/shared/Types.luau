@@ -125,6 +125,8 @@ export type WeaponLevel = {
 	BeamDamage: number?, -- saplamanın ucundan çıkan lazerin hasarı (Elish)
 	BeamRange: number?, -- stud
 	BeamWidth: number?, -- stud
+	TrailDuration: number?, -- lazerin yerde bıraktığı izin ömrü (sn)
+	TrailDamage: number?, -- izin üstündeki düşmana HitInterval'da bir verdiği hasar
 }
 
 export type WeaponConfig = {

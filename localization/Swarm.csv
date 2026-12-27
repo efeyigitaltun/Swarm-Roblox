@@ -724,7 +724,7 @@ Weapon.DivineRupture.Desc,The spear flies farther and sends slashes to both side
 Weapon.DivineRupture.Name,Divine Rupture,,,İlahi Yarılma
 Weapon.EchoArrow.Desc,"A mighty arrow for the toughest enemy, bosses first. Moments later an echo strikes the target again for half the damage.",,,"En dayanıklı düşmana, önce bosslara, güçlü bir ok atar. Kısa süre sonra bir yankı hedefe hasarın yarısıyla tekrar vurur."
 Weapon.EchoArrow.Name,Echo Arrow,,,Yankı Oku
-Weapon.Elish.Desc,"Rapidly stabs the nearest enemy, and every stab fires an endless laser from the tip.",,,"En yakın düşmana hızla saplanır, her saplamada ucundan sonsuza giden bir lazer çıkar."
+Weapon.Elish.Desc,"Rapidly stabs the nearest enemy, and every stab fires an endless laser that leaves a burning trail.",,,"En yakın düşmana hızla saplanır, her saplamada arkasında yakan bir iz bırakan sonsuz bir lazer çıkar."
 Weapon.Elish.Name,Elish,,,Elish
 Weapon.Enuma.Desc,Rapidly stabs the nearest enemy.,,,En yakın düşmana hızla saplanıp çıkar.
 Weapon.Enuma.Name,Enuma,,,Enuma

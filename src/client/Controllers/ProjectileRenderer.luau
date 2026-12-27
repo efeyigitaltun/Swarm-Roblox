@@ -39,6 +39,7 @@ type Shot = {
 	Range: number,
 	Start: number,
 	Rotation: CFrame,
+	Line: boolean, -- uçmaz: yolunun tamamı yerde bir şerit olarak durur (LINE_SHOTS)
 }
 
 type Effect = {
@@ -111,7 +112,10 @@ local SHOT_POOL_SIZES: { [string]: number } = {
 	RuptureSlash = 48,
 	EnumaThrust = 48,
 	ElishBeam = 64,
+	ElishTrail = 48,
 }
+-- Uçmayan, bütün yolunu ömrü boyunca yerde şerit olarak gösteren "mermiler" (ömür = Range / Speed).
+local LINE_SHOTS: { [string]: boolean } = { ElishTrail = true }
 local ORBIT_TIMEOUT = 0.6 -- sn; bu kadar yenilenmeyen yörünge kaldırılır
 local ORBIT_CORRECTION = 2 -- 1/sn; açı farkı bu hızla kapanır (ağ titremesi yaprakları sıçratmasın)
 local ORBIT_TRANSPARENCY = 0.5 -- yer tutucu parçada
@@ -184,9 +188,10 @@ local PLACEHOLDER_BLOCKS: { [string]: Vector3 } = {
 	HornetStinger = Vector3.new(0.6, 0.6, 2.6),
 	RaikoRocket = Vector3.new(1.2, 1.2, 3.5),
 	Longinus = Vector3.new(1.4, 1.4, 11),
-	RuptureSlash = Vector3.new(6, 0.4, 1.5),
+	RuptureSlash = Vector3.new(9, 0.5, 2),
 	EnumaThrust = Vector3.new(1, 1, 8),
 	ElishBeam = Vector3.new(1.6, 1.6, 24),
+	ElishTrail = Vector3.new(2.5, 0.15, 24),
 }
 
 -- Kendi modeli henüz yoksa başka bir modelin büyütülmüş kopyasıyla çizilen mermiler (Kişi 3 modeli gelince
@@ -456,6 +461,7 @@ local handlers: ProjectileProtocol.Handlers = {
 				Range = 0,
 				Start = 0,
 				Rotation = CFrame.identity,
+				Line = false,
 			}
 		end
 		local s = shot :: Shot
@@ -464,6 +470,11 @@ local handlers: ProjectileProtocol.Handlers = {
 		s.X, s.Y, s.Z, s.DirX, s.DirZ = x, y, z, dirX, dirZ
 		s.Speed, s.Range, s.Start = speed, range, simTime
 		s.Rotation = CFrame.lookAlong(Vector3.zero, Vector3.new(dirX, 0, dirZ)) * pool.Offset
+		s.Line = LINE_SHOTS[Config.Visuals.Projectiles[visual]] == true
+		if s.Line then
+			s.Y = effectGroundY(x, y, z)
+			root.Size = Vector3.new(root.Size.X, root.Size.Y, range)
+		end
 		shots[shotCount] = s
 		shotById[id] = s
 	end,
@@ -529,6 +540,9 @@ local function render(frameDt: number)
 		if distance >= shot.Range then
 			releaseShot(shot)
 		else
+			if shot.Line then
+				distance = shot.Range / 2
+			end
 			n += 1
 			moveParts[n] = shot.Root
 			moveCFrames[n] = shot.Rotation

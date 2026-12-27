@@ -72,5 +72,5 @@ return {
 	["Weapon.Enuma.Name"] = "Enuma",
 	["Weapon.Enuma.Desc"] = "En yakın düşmana hızla saplanıp çıkar.",
 	["Weapon.Elish.Name"] = "Elish",
-	["Weapon.Elish.Desc"] = "En yakın düşmana hızla saplanır, her saplamada ucundan sonsuza giden bir lazer çıkar.",
+	["Weapon.Elish.Desc"] = "En yakın düşmana hızla saplanır, her saplamada arkasında yakan bir iz bırakan sonsuz bir lazer çıkar.",
 } :: { [string]: string }

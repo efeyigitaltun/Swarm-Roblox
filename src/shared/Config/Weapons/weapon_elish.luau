@@ -1,6 +1,7 @@
 --!strict
 -- Enuma evrimi Elish (Ekin): aynı hızlı saplama; her saplamada mızrağın ucundan haritanın sonuna kadar giden bir lazer çıkar
--- (BeamRange 340 = bütün harita; yolundaki herkesi deler). Evrim tek seviyedir (IsEvolution = true, MaxLevel = 1).
+-- (BeamRange 340 = bütün harita; yolundaki herkesi deler). Lazerin geçtiği yerde TrailDuration sn iz kalır: üstündeki
+-- düşman HitInterval'da bir TrailDamage alır (kesişen izler üst üste binmez). Evrim tek seviyedir (IsEvolution = true, MaxLevel = 1).
 -- Denge (hesap: 31 stud yarıçapta 120 mob, bonussuz sürü DPS): ~900; tek hedef ~154 (Echo Arrow ~126).
 local Types = require(script.Parent.Parent.Parent.Types)
 
@@ -25,6 +26,9 @@ local config: Types.WeaponConfig = {
 			BeamDamage = 32,
 			BeamRange = 340,
 			BeamWidth = 2.5,
+			TrailDuration = 1.5,
+			TrailDamage = 4.5,
+			HitInterval = 0.3,
 		},
 	},
 }

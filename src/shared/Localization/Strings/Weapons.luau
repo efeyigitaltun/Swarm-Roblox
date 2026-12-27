@@ -72,5 +72,5 @@ return {
 	["Weapon.Enuma.Name"] = "Enuma",
 	["Weapon.Enuma.Desc"] = "Rapidly stabs the nearest enemy.",
 	["Weapon.Elish.Name"] = "Elish",
-	["Weapon.Elish.Desc"] = "Rapidly stabs the nearest enemy, and every stab fires an endless laser from the tip.",
+	["Weapon.Elish.Desc"] = "Rapidly stabs the nearest enemy, and every stab fires an endless laser that leaves a burning trail.",
 } :: { [string]: string }
