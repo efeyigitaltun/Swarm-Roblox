@@ -1,5 +1,5 @@
 --!strict
--- F2-5 evrimi Desert Storm: weapon_sand_tornado 5. seviyede buna dönüşür. Aynı davranış; 3 dev hortum daha geniş
+-- F2-5 evrimi Desert Storm: weapon_sand_tornado 6. seviyede buna dönüşür. Aynı davranış; 3 dev hortum daha geniş
 -- alana daha çok vurur (Ekin), mobları daha uzaktan ve hızlı çeker, %50 yavaşlatır.
 -- Denge (yürüyen oyuncu, 120 mob): tahmini sürü DPS ~545. Range kullanılmaz.
 -- Evrim tek seviyedir: evrimden sonra seviye almaz, kart havuzundan çıkar (IsEvolution = true, MaxLevel = 1).

@@ -66,7 +66,7 @@ return Behaviors.soul({
 			DamagePerSecond = ability.BurnPerSecond or 0,
 			Until = ctx.Now() + (ability.TrailDuration or 0),
 			EffectId = "FlameDash",
-			Rings = 4,
+			Rings = 6,
 		}, ctx.Now())
 		return true
 	end,

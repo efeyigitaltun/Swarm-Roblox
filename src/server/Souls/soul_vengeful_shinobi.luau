@@ -12,7 +12,6 @@ local SoulShot = require(ServerScriptService.Server.Core.SoulShot)
 local SoulSound = require(ServerScriptService.Server.Core.SoulSound)
 local Targeting = require(ServerScriptService.Server.Core.Targeting)
 
-local BLAST_DELAY = 0.15 -- sn; atılmanın süresi (DashStrike)
 local skill = Config.Souls["soul_vengeful_shinobi"].Skill :: Types.SoulAbility
 
 local hits: { Types.Mob } = {}
@@ -58,13 +57,13 @@ return Behaviors.soul({
 		end
 	end,
 	Skill = function(owner, ability, _tier, ctx, source)
-		local _, target = DashStrike(owner, ability, ctx, source, "LightningDash", bossMultiplier)
+		local _, target, dashTime = DashStrike(owner, ability, ctx, source, "LightningDash", bossMultiplier)
 		if target == nil then
 			return false
 		end
 		local state = ctx.GetSoulState(owner)
 		state.BlastPoint = target
-		state.BlastAt = ctx.Now() + BLAST_DELAY
+		state.BlastAt = ctx.Now() + dashTime
 		return true
 	end,
 	Ultimate = function(owner, ability, _tier, ctx, source)

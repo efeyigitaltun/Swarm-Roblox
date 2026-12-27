@@ -29,9 +29,14 @@ local visuals: Types.VisualSettings = {
 		"HornetStinger", -- Hornet zehirli dikeni
 		"RaikoRocket", -- Raiko füzesi (çarpınca "RaikoBlast")
 		"Longinus", -- Longinus / Divine Rupture mızrağı (gider ve döner; ~6.5 stud geniş vuruş)
-		"RuptureSlash", -- Divine Rupture yan kesiği (6 stud geniş)
+		"RuptureSlash", -- Divine Rupture yan kesiği (9 stud geniş)
 		"EnumaThrust", -- Enuma / Elish saplaması (oyuncudan ileri, 14-18 stud)
 		"ElishBeam", -- Elish lazeri (ileri uzanan uzun ışın)
+		"BlueOrb", -- The Honored One Mavi küresi (4 stud çap), çekim noktasına uçar
+		"BlueOrbHold", -- aynı küre çekim noktasında dururken (modeli yoksa BlueOrb kullanılır)
+		"SlayerOrbRise", -- The Slayer kızıl kara deliği havaya atılırken (5 stud çap; yüksekliği istemci çizer)
+		"SlayerMeteor", -- aynı küre meteor gibi düşerken (modeli yoksa SlayerOrbRise kullanılır)
+		"ElishTrail", -- Elish lazerinin yerdeki yanık izi (tek parça; istemci Root'un Z boyunu lazer boyuna uzatır)
 	},
 	Effects = {
 		"SpiritPulse", -- silah kaldırıldı; sıra kaymasın diye ad listede kalıyor
@@ -72,7 +77,7 @@ local visuals: Types.VisualSettings = {
 		"SpinSlash", -- Humanity's Strongest kesiği (Position = vurulan mob)
 		"SweatBlast", -- Blast God pasif patlaması (Radius = vuruş alanı)
 		"HowitzerBlast", -- Blast God inişi (Radius = vuruş alanı)
-		"TripleSlash", -- Pirate Hunter atılması (yol boyunca halkalar)
+		"TripleSlash", -- Pirate Hunter atılması (yol boyunca halkalar), sonra kesilen her düşmanda bir kez
 		"SwordTornado", -- Pirate Hunter kılıç hortumu, tekrar eder (Radius = çekim alanı)
 		"FlameDash", -- Flame Pillar atılması ve yanan izi (halkalar, tekrar eder)
 		"FlameCharge", -- Flame Pillar ultisi: öndeki alev (halkalar, tekrar eder)
@@ -82,7 +87,7 @@ local visuals: Types.VisualSettings = {
 		"BurningStep", -- Mr. Prince yanan zemini ve yanan düşman (tekrar eder)
 		"GodspeedSpark", -- Godspeed Assassin elektriği (Position = çarpılan mob)
 		"MagicBeam", -- The Slayer ışını (ışın boyunca halkalar)
-		"Hellfire", -- The Slayer cehennem alevi, tekrar eder (Radius = yanan alan)
+		"Hellfire", -- The Slayer meteorunun yanan alanı, tekrar eder (Radius = yanan alan)
 		"ChakraShare", -- Dattebayo güç paylaşımı, tekrar eder (Position = güç alan oyuncu)
 		"SpiralShuriken", -- Dattebayo shurikeninin patlaması (Radius = vuruş alanı)
 		"GreatCleave", -- The Black Swordsman biçişi (Position = öndeki alanın ortası)
@@ -99,6 +104,8 @@ local visuals: Types.VisualSettings = {
 		"Bleed", -- Blood Shears kanaması, kanayan düşmanın altında tekrar eder
 		"RaikoBlast", -- Raiko füzesinin zehirli patlaması (Radius = vuruş alanı)
 		"HeavenSpear", -- Spear of Heaven / Last Chance zincirli mızrak ucu (yörüngede döner, ucu dışarı bakar)
+		"SlayerOrb", -- The Slayer şarjda başının üstünde büyüyen kızıl kara delik (oyuncuyu izler)
+		"HellBurst", -- The Slayer meteorunun patlaması (Radius = vuruş alanı); sonra Hellfire yanar
 	},
 }
 

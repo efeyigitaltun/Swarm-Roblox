@@ -14,13 +14,14 @@ local config: Types.WeaponConfig = {
 	IconAssetId = "rbxassetid://0",
 	Rarity = "Epic", -- kart çerçevesinin rengi (Common, Uncommon, Rare, Epic)
 	IsStarter = false,
-	MaxLevel = 5,
+	MaxLevel = 6,
 	Levels = {
 		{ Damage = 94, Cooldown = 4.5, Projectiles = 1, Range = 60, Pierce = 1, ProjectileSpeed = 140 },
 		{ Damage = 127, Cooldown = 4.4, Projectiles = 1, Range = 60, Pierce = 1, ProjectileSpeed = 140 },
 		{ Damage = 166, Cooldown = 4.3, Projectiles = 1, Range = 60, Pierce = 1, ProjectileSpeed = 140 },
 		{ Damage = 219, Cooldown = 4.15, Projectiles = 1, Range = 60, Pierce = 1, ProjectileSpeed = 140 },
 		{ Damage = 292, Cooldown = 4.0, Projectiles = 1, Range = 60, Pierce = 1, ProjectileSpeed = 140 },
+		{ Damage = 345, Cooldown = 3.9, Projectiles = 1, Range = 60, Pierce = 1, ProjectileSpeed = 140 },
 	},
 	EvolvesInto = "weapon_echo_arrow",
 }

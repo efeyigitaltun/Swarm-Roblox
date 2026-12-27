@@ -12,7 +12,8 @@ local SoulSound = require(ServerScriptService.Server.Core.SoulSound)
 local Targeting = require(ServerScriptService.Server.Core.Targeting)
 
 local SLOW_TIME = 0.8 -- sn; pasif yarım saniyede bir yeniler, uzaklaşan düşmanda bu sürede kalkar
-local RED_WIDTH = 4 -- stud; Kırmızı küresinin çapı (sadece görsel)
+local ORB_WIDTH = 4 -- stud; Mavi ve Kırmızı kürelerinin çapı (sadece görsel)
+local HOLD_RANGE = 30 -- duran kürenin kaydındaki menzil; istemci ömrü Range / Speed'den bulur, küre yerinden oynamaz
 local VOID_RADIUS = 40 -- stud; ulti efektinin çizilen yarıçapı (etki bütün haritada)
 local EFFECT_EVERY = 0.3 -- sn; efekt istemcide 0.35 sn yaşar
 local config = Config.Souls["soul_honored_one"]
@@ -20,6 +21,29 @@ local skill = config.Skill :: Types.SoulAbility
 local ultimate = config.Ultimate :: Types.SoulAbility
 
 local hits: { Types.Mob } = {}
+
+-- Sadece görsel küre: kimseye çarpmaz.
+local function spawnOrb(
+	visual: string,
+	from: Vector3,
+	direction: Vector3,
+	range: number,
+	speed: number,
+	ctx: Types.Context,
+	source: Types.DamageSource
+)
+	ctx.SpawnProjectile({
+		Origin = from,
+		Direction = direction,
+		Speed = speed,
+		Range = range,
+		Pierce = 1,
+		Damage = 0,
+		HitRadius = ORB_WIDTH / 2,
+		VisualId = visual,
+		NoHit = true,
+	}, source)
+end
 
 local function explode(point: Vector3, ctx: Types.Context, source: Types.DamageSource)
 	local radius = skill.Radius or 0
@@ -80,6 +104,12 @@ return Behaviors.soul({
 					state.BlueEffect = now + EFFECT_EVERY
 					ctx.SpawnEffect({ EffectId = "BlueVoid", Position = point, Radius = 5 })
 				end
+				-- Küre noktaya varınca orada durur; Kırmızı Mavi'nin süresini uzatırsa yenisi çizilir.
+				if now >= state.OrbUntil then
+					local left = math.max(state.BlueUntil - now, 0.1)
+					state.OrbUntil = now + left
+					spawnOrb("BlueOrbHold", point, Vector3.zAxis, HOLD_RANGE, HOLD_RANGE / left, ctx, state.Source)
+				end
 				Targeting.Pull(ctx, point, skill.SpreadRange or 0, skill.Pull or 0, dt)
 			end
 		end
@@ -107,17 +137,7 @@ return Behaviors.soul({
 			local path = Vector3.new(target.X - from.X, 0, target.Z - from.Z)
 			local distance, speed = path.Magnitude, ability.ProjectileSpeed or 1
 			if distance > 1 then
-				ctx.SpawnProjectile({
-					Origin = from,
-					Direction = path.Unit,
-					Speed = speed,
-					Range = distance,
-					Pierce = 1,
-					Damage = 0,
-					HitRadius = RED_WIDTH / 2,
-					VisualId = "RedOrb",
-					NoHit = true, -- yolda kimseye çarpmaz, hasarı patlama verir
-				}, source)
+				spawnOrb("RedOrb", from, path.Unit, distance, speed, ctx, source) -- hasarı patlama verir
 			end
 			state.RecastUntil = nil
 			state.RedPoint = target
@@ -137,6 +157,11 @@ return Behaviors.soul({
 		end
 		state.BluePoint = point
 		state.BlueEffect = now
+		local distance, speed = ability.BlueRange or 0, ability.ProjectileSpeed or 1
+		state.OrbUntil = now + distance / speed
+		if distance > 0 then
+			spawnOrb("BlueOrb", origin, facing, distance, speed, ctx, source)
+		end
 		state.BlueUntil = now + (ability.Duration or 0)
 		state.RecastUntil = state.BlueUntil
 		return true

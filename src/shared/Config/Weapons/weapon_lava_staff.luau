@@ -14,7 +14,7 @@ local config: Types.WeaponConfig = {
 	IconAssetId = "rbxassetid://0",
 	Rarity = "Rare", -- kart çerçevesinin rengi (Common, Uncommon, Rare, Epic)
 	IsStarter = false,
-	MaxLevel = 5,
+	MaxLevel = 6,
 	-- Duration = birikintinin ömrü (sn), HitInterval = birikinti tik aralığı (sn).
 	Levels = {
 		{
@@ -69,6 +69,17 @@ local config: Types.WeaponConfig = {
 			Area = 5,
 			ProjectileSpeed = 45,
 			BurnDamage = 2.2,
+			HitInterval = 0.5,
+			Duration = 1.5,
+		},
+		{
+			Damage = 19.5,
+			Cooldown = 1.25,
+			Projectiles = 3,
+			Range = 30,
+			Area = 5,
+			ProjectileSpeed = 45,
+			BurnDamage = 2.4,
 			HitInterval = 0.5,
 			Duration = 1.5,
 		},

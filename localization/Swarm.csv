@@ -209,7 +209,7 @@ Soul.DevilChild.Name,Devil Child,,,Şeytan Çocuk
 Soul.FangOverFang.Desc.Passive,"10% more damage to enemies below 40% health, 30% pickup range.",,,"Canı %40'ın altındaki düşmana %10 fazla hasar, %30 toplama menzili."
 Soul.FangOverFang.Name,Fang Over Fang,,,Diş Üstüne Diş
 Soul.FlamePillar.Desc.Passive,"The lower your health, the more damage you deal, up to 25%.",,,"Canı azaldıkça hasarı artar, en fazla %25."
-Soul.FlamePillar.Desc.Skill,Dash 25 studs for 80 damage and leave a trail that burns for 3 s (10 per second). You take no damage during the dash and for 0.5 s after it.,,,"25 stud atılır, 80 hasar, 3 sn yanan iz (saniyede 10). Atılırken ve sonraki 0,5 sn hasar almaz."
+Soul.FlamePillar.Desc.Skill,Dash 37.5 studs for 80 damage and leave a trail that burns for 3 s (10 per second). You take no damage during the dash and for 0.5 s after it.,,,"37,5 stud atılır, 80 hasar, 3 sn yanan iz (saniyede 10). Atılırken ve sonraki 0,5 sn hasar almaz."
 Soul.FlamePillar.Desc.Ultimate,"For 8 s, flames cover 12x15 studs in front of you for 40 damage per second.",,,"8 sn önündeki 12x15 stud alev, saniyede 40 hasar."
 Soul.FlamePillar.Name,Flame Pillar,,,Alev Sütunu
 Soul.GoblinWarrior.Desc.Passive,"6% dodge chance, 10% move speed.",,,"%6 kaçınma, %10 hız."
@@ -252,7 +252,7 @@ Soul.PanHime.Desc.Skill,"A 30 point shield for the whole team, lasting 5 s.",,,B
 Soul.PanHime.Desc.Ultimate,"Revive a fallen teammate with half health, or yourself if you are alone.",,,"Düşen takım arkadaşını yarım canla diriltir, tek başınaysa kendini."
 Soul.PanHime.Name,Pan Hime,,,Pan Hime
 Soul.PirateHunter.Desc.Passive,"8% critical chance, critical hits deal 20% more damage.",,,"%8 kritik şansı, kritikler %20 fazla vurur."
-Soul.PirateHunter.Desc.Skill,Dash 55 studs for 90 damage. You take no damage during the dash and for 0.5 s after it.,,,"55 stud atılır, 90 hasar. Atılırken ve sonraki 0,5 sn hasar almaz."
+Soul.PirateHunter.Desc.Skill,"Dash 55 studs and stun enemies in your path for 0.5 s, then they are all cut for 90 damage. You take no damage during the dash and for 0.5 s after it.",,,"55 stud atılır, yolundaki düşmanları 0,5 sn sersemletir, sonra hepsi kesilip 90 hasar alır. Atılırken ve sonraki 0,5 sn hasar almaz."
 Soul.PirateHunter.Desc.Ultimate,A 4 s tornado pulls in enemies within 30 studs for 80 damage per second.,,,"4 sn süren hortum 30 stud'dakileri çeker, saniyede 80 hasar."
 Soul.PirateHunter.Name,Pirate Hunter,,,Korsan Avcısı
 Soul.ShadowMonarch.Desc.Passive,"Enemies you kill have a 4% chance to become a shadow soldier for 15 s, up to 5.",,,"Öldürdüğü düşman %4 ihtimalle 15 sn gölge asker olur, en fazla 5."
@@ -269,13 +269,13 @@ Soul.TestSubject007.Desc.Passive,"15% less damage from bosses, 6% dodge chance."
 Soul.TestSubject007.Name,Test Subject 007,,,Denek 007
 Soul.TheSlayer.Desc.Passive,"1% damage per run level, up to 25%.",,,"Her run seviyesi için %1 hasar, en fazla %25."
 Soul.TheSlayer.Desc.Skill,"3 piercing beams that travel 45 studs, 80 damage each. Only one beam can hit a boss.",,,"45 stud giden 3 delici ışın, her biri 80 hasar. Bossa sadece biri işler."
-Soul.TheSlayer.Desc.Ultimate,"A 22 stud area burns for 4 s, 110 damage per second.",,,"22 stud alan 4 sn yanar, saniyede 110 hasar."
+Soul.TheSlayer.Desc.Ultimate,"Charges a crimson black hole that crashes down like a meteor: 240 damage in a 22 stud area, then burns it for 4 s, 50 damage per second.",,,"Kızıl bir kara delik şarj eder, meteor gibi düşer: 22 stud alana 240 hasar, sonra alan 4 sn yanar, saniyede 50 hasar."
 Soul.TheSlayer.Name,The Slayer,,,Katleden
 Soul.Thunderclap.Desc.Passive,While below 40% health: 20% attack speed.,,,Canı %40'ın altındayken %20 saldırı hızı.
 Soul.Thunderclap.Desc.Skill,"Dash 30 studs for 60 damage. Below 40% health, dash 3 times. You take no damage during the dash and for 0.5 s after it.",,,"30 stud atılır, 60 hasar. Canı %40'ın altındaysa 3 kez atılır. Atılırken ve sonraki 0,5 sn hasar almaz."
 Soul.Thunderclap.Name,Thunderclap,,,Gök Gürültüsü
 Soul.VengefulShinobi.Desc.Passive,"When you take damage, deal 30 damage within 8 studs and freeze enemies for 1 s (once every 6 s).",,,Hasar alınca 8 stud'a 30 hasar ve 1 sn donma (6 sn'de bir).
-Soul.VengefulShinobi.Desc.Skill,"Dash 28 studs for 110 damage, then a 6 stud blast deals 40. 50% more to bosses. You take no damage during the dash and for 1 s after it.",,,"28 stud atılır, 110 hasar; vardığı yerde 6 stud patlama, 40 hasar. Bossa %50 fazla. Atılırken ve sonraki 1 sn hasar almaz."
+Soul.VengefulShinobi.Desc.Skill,"Dash 45 studs for 110 damage, then a 6 stud blast deals 40. 50% more to bosses. You take no damage during the dash and for 1 s after it.",,,"45 stud atılır, 110 hasar; vardığı yerde 6 stud patlama, 40 hasar. Bossa %50 fazla. Atılırken ve sonraki 1 sn hasar almaz."
 Soul.VengefulShinobi.Desc.Ultimate,Fire a giant arrow across the whole map. It pierces every enemy in its path for 450 damage and slows them by 40% for 3 s.,,,"Baktığı yöne bütün haritayı geçen dev ok, yolundaki her düşmana 450 hasar; vurulanlar 3 sn %40 yavaşlar."
 Soul.VengefulShinobi.Name,Vengeful Shinobi,,,İntikamcı Shinobi
 Soul.WeaponMaster.Desc.Passive,"Shuriken, Katana, Kunai and their evolutions deal 12% more damage.",,,"Shuriken, Katana, Kunai ve evrimleri %12 fazla vurur."
@@ -724,7 +724,7 @@ Weapon.DivineRupture.Desc,The spear flies farther and sends slashes to both side
 Weapon.DivineRupture.Name,Divine Rupture,,,İlahi Yarılma
 Weapon.EchoArrow.Desc,"A mighty arrow for the toughest enemy, bosses first. Moments later an echo strikes the target again for half the damage.",,,"En dayanıklı düşmana, önce bosslara, güçlü bir ok atar. Kısa süre sonra bir yankı hedefe hasarın yarısıyla tekrar vurur."
 Weapon.EchoArrow.Name,Echo Arrow,,,Yankı Oku
-Weapon.Elish.Desc,"Rapidly stabs the nearest enemy, and every stab fires an endless laser from the tip.",,,"En yakın düşmana hızla saplanır, her saplamada ucundan sonsuza giden bir lazer çıkar."
+Weapon.Elish.Desc,"Rapidly stabs the nearest enemy, and every stab fires an endless laser that leaves a burning trail.",,,"En yakın düşmana hızla saplanır, her saplamada arkasında yakan bir iz bırakan sonsuz bir lazer çıkar."
 Weapon.Elish.Name,Elish,,,Elish
 Weapon.Enuma.Desc,Rapidly stabs the nearest enemy.,,,En yakın düşmana hızla saplanıp çıkar.
 Weapon.Enuma.Name,Enuma,,,Enuma
@@ -732,7 +732,7 @@ Weapon.Eruption.Desc,"Lava balls explode on impact, leave burning lava and scatt
 Weapon.Eruption.Name,Eruption,,,Lav Patlaması
 Weapon.GrandShears.Desc,"Cuts the half circle in front of you, then the half behind you.",,,"Önce önündeki, sonra arkandaki yarım daireyi keser."
 Weapon.GrandShears.Name,Grand Shears,,,Büyük Makas
-Weapon.Hornet.Desc,Launches a stinger at the nearest enemy that pierces and poisons enemies in its path.,,,"En yakın düşmana, yolundakileri delip zehirleyen bir diken fırlatır."
+Weapon.Hornet.Desc,"Launches stingers straight at the nearest enemies, piercing and poisoning everyone in their path.",,,"En yakın düşmanlara, yolundakileri delip zehirleyen dikenler fırlatır."
 Weapon.Hornet.Name,Hornet,,,Hornet
 Weapon.IceAge.Desc,Leaves an ice trail behind you and throws three icicles ahead that pierce enemies.,,,Arkanda buz izi bırakır ve önüne düşmanları delip geçen üç buz sarkıtı fırlatır.
 Weapon.IceAge.Name,Ice Age,,,Buz Çağı
@@ -758,7 +758,7 @@ Weapon.PrideAxe.Desc,Throws a long line of fire that explodes along its length a
 Weapon.PrideAxe.Name,Pride Axe,,,Gurur Baltası
 Weapon.QuincyArrow.Desc,"Fires a powerful arrow at the toughest enemy in range, bosses first.",,,"Menzildeki en dayanıklı düşmana, önce bosslara, güçlü bir ok atar."
 Weapon.QuincyArrow.Name,Lichtpfeil,,,Lichtpfeil
-Weapon.Raiko.Desc,"Fires rockets that explode on impact, damaging and poisoning everything around.",,,"Çarpınca patlayan, çevresindeki herkese hasar verip zehirleyen füzeler atar."
+Weapon.Raiko.Desc,"Fires rockets straight at the nearest enemies that explode on impact, damaging and poisoning everything around.",,,"En yakın düşmanlara, çarpınca patlayıp çevresindeki herkese hasar veren ve zehirleyen füzeler atar."
 Weapon.Raiko.Name,Raiko,,,Raiko
 Weapon.SandTornado.Desc,"Sends out sand tornadoes that zigzag away from you, pulling in, hitting and slowing enemies.",,,"Senden zikzak çizerek uzaklaşan, düşmanları kendine çekip vuran ve yavaşlatan kum hortumları çıkarır."
 Weapon.SandTornado.Name,Sand Tornado,,,Kum Hortumu

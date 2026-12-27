@@ -3,6 +3,8 @@
 -- genişliği büyütür). Ek saplamalar (ProjectileCount) sıradaki en yakın düşmanlara gider, düşman azsa atılmaz;
 -- hasarları ExtraDamage oranındadır ve lazer çıkarmazlar.
 -- BeamDamage varsa (evrimi Elish): her saplamada mızrağın ucundan BeamRange giden, herkesi delen bir lazer çıkar.
+-- TrailDamage varsa lazerin geçtiği hat TrailDuration sn yerde kalır ve üstündekilere HitInterval'da bir hasar verir;
+-- düşman kaç izin üstünde olursa olsun bir hasar alır.
 -- Bu modülü weapon_elish de kullanır. Bekleme kendisi tutulur: tick'ten (1/15 sn) kalan pay sıradaki saplamaya sayılır,
 -- yoksa bu kadar hızlı silahta bekleme yukarı yuvarlanır (0.36 yerine 0.4).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -17,15 +19,47 @@ local BEAM_SPEED = 300 -- stud/sn; lazerin ilerleyişi
 local CARRY = 0.1 -- sn; en fazla bu kadar gecikme sıradaki saplamaya sayılır
 local PIERCE_ALL = 10000
 
+type Trail = { From: Vector3, Direction: Vector3, Until: number }
+type Trails = { List: { Trail }, NextHit: number }
+
+local trailsOf: { [any]: Trails } = setmetatable({}, { __mode = "k" }) :: any
+local burned: { [Types.Mob]: boolean } = {}
 local nextCast: { [any]: number } = setmetatable({}, { __mode = "k" }) :: any
 local targets: { Types.Mob } = {} -- tekrar kullanılan sonuç tabloları
 local directions: { Vector3 } = {}
 local hits: { Types.Mob } = {}
 
+-- Süresi biten izleri siler, vuruş zamanı geldiyse kalanların üstündeki düşmanlara hasar verir.
+local function stepTrails(weapon: any, ctx: Types.Context, level: Types.WeaponLevel, now: number)
+	local trails = trailsOf[weapon]
+	if trails == nil or #trails.List == 0 or now < trails.NextHit then
+		return
+	end
+	trails.NextHit = now + (level.HitInterval or 0.3)
+	table.clear(burned)
+	for t = #trails.List, 1, -1 do
+		local trail = trails.List[t]
+		if now >= trail.Until then
+			table.remove(trails.List, t)
+			continue
+		end
+		local count =
+			Targeting.InBox(ctx, trail.From, trail.Direction, level.BeamRange or 0, level.BeamWidth or 1, hits)
+		for i = 1, count do
+			local mob = hits[i]
+			if mob.Alive and not burned[mob] then
+				burned[mob] = true
+				ctx.DealDamage(mob, level.TrailDamage or 0, weapon.Source)
+			end
+		end
+	end
+end
+
 return WeaponBase.define({
 	Id = "weapon_enuma",
 	Fire = function(weapon, ctx, level, stats)
 		local now = ctx.Now()
+		stepTrails(weapon, ctx, level, now)
 		local ready = nextCast[weapon] or now
 		local origin = ctx.GetPlayerPosition(weapon.Owner)
 		if origin == nil or now < ready then
@@ -72,6 +106,31 @@ return WeaponBase.define({
 					HitRadius = (level.BeamWidth or 1) / 2,
 					VisualId = "ElishBeam",
 				}, weapon.Source)
+				if level.TrailDamage and level.TrailDuration then
+					local trails = trailsOf[weapon]
+					if trails == nil then
+						trails = { List = {}, NextHit = now }
+						trailsOf[weapon] = trails
+					end
+					if #trails.List == 0 then
+						trails.NextHit = now + (level.HitInterval or 0.3) -- lazerin kendi vuruşundan sonra başlar
+					end
+					local from = origin + direction * level.Range
+					table.insert(trails.List, { From = from, Direction = direction, Until = now + level.TrailDuration })
+					-- Görsel: istemci hattı durduğu yerde çizer; ömrü = Range / Speed.
+					local length = level.BeamRange or 1
+					ctx.SpawnProjectile({
+						Origin = from,
+						Direction = direction,
+						Speed = length / level.TrailDuration,
+						Range = length,
+						Pierce = 1,
+						Damage = 0,
+						HitRadius = 0,
+						VisualId = "ElishTrail",
+						NoHit = true,
+					}, weapon.Source)
+				end
 			end
 		end
 		weapon:Sound(ctx, "Fire")

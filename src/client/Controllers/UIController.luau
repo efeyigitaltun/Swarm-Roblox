@@ -244,7 +244,7 @@ local function bindHealth(hud: ScreenGui)
 end
 
 -- Evrim silahının seviyesi aslının devamı olarak yazılır: evrimin 1. seviyesi evrim adımıdır, yani yuvada
--- aslının son seviyesi görünür (kunai 5 + 1 - 1 = 5).
+-- aslının son seviyesi görünür (kunai 6 + 1 - 1 = 6).
 local function shownLevel(weaponId: string, level: number): number
 	if Config.Weapons[weaponId].IsEvolution then
 		for _, base in Config.Weapons do

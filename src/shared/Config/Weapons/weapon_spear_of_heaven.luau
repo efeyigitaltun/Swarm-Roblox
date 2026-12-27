@@ -13,13 +13,14 @@ local config: Types.WeaponConfig = {
 	IconAssetId = "rbxassetid://0",
 	Rarity = "Uncommon",
 	IsStarter = false,
-	MaxLevel = 5,
+	MaxLevel = 6,
 	Levels = {
 		{ Damage = 9, Cooldown = 0.1, Projectiles = 1, Range = 7.2, OrbitSpeed = 1 },
 		{ Damage = 12, Cooldown = 0.1, Projectiles = 1, Range = 7.4, OrbitSpeed = 1.05 },
 		{ Damage = 14, Cooldown = 0.1, Projectiles = 1, Range = 7.7, OrbitSpeed = 1.1 },
 		{ Damage = 16, Cooldown = 0.1, Projectiles = 1, Range = 8, OrbitSpeed = 1.2 },
 		{ Damage = 17.5, Cooldown = 0.1, Projectiles = 1, Range = 8.5, OrbitSpeed = 1.3 },
+		{ Damage = 19.5, Cooldown = 0.1, Projectiles = 1, Range = 8.8, OrbitSpeed = 1.4 },
 	},
 	EvolvesInto = "weapon_last_chance",
 }

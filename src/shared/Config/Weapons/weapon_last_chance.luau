@@ -17,7 +17,7 @@ local config: Types.WeaponConfig = {
 	MaxLevel = 1,
 	Levels = {
 		{
-			Damage = 19, -- Ekin: alanı büyüyünce hasarı düşürüldü (26 -> 19)
+			Damage = 20, -- Ekin: alanı büyüyünce düşürüldü (26 -> 19); Spear Sv6'nın altında kalmasın (19 -> 20)
 			Cooldown = 0.1,
 			Projectiles = 1,
 			Range = 9.5,

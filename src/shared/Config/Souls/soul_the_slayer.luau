@@ -1,5 +1,5 @@
 --!strict
--- The Slayer (Legendary): run seviyesiyle güçlenir; delici ışınlar, cehennem alevi.
+-- The Slayer (Legendary): run seviyesiyle güçlenir; delici ışınlar, meteor gibi düşen kızıl kara delik.
 local Types = require(script.Parent.Parent.Parent.Types)
 
 local config: Types.SoulConfig = {
@@ -32,9 +32,11 @@ local config: Types.SoulConfig = {
 		IconAssetId = "rbxassetid://78217494452898",
 		Cooldown = 75,
 		Range = 40,
+		CastTime = 0.8,
 		Radius = 22,
+		Damage = 240, -- patlama; 4 sn yanmayla toplam 440 (eski ultinin toplamı)
 		Duration = 4,
-		DamagePerSecond = 110,
+		DamagePerSecond = 50,
 	},
 }
 

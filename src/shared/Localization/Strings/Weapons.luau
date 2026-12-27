@@ -58,9 +58,9 @@ return {
 	["Weapon.SinVirtue.Name"] = "Sin & Virtue",
 	["Weapon.SinVirtue.Desc"] = "Keeps spraying bullets ahead and regularly unleashes a storm of bullets in every direction.",
 	["Weapon.Hornet.Name"] = "Hornet",
-	["Weapon.Hornet.Desc"] = "Launches a stinger at the nearest enemy that pierces and poisons enemies in its path.",
+	["Weapon.Hornet.Desc"] = "Launches stingers straight at the nearest enemies, piercing and poisoning everyone in their path.",
 	["Weapon.Raiko.Name"] = "Raiko",
-	["Weapon.Raiko.Desc"] = "Fires rockets that explode on impact, damaging and poisoning everything around.",
+	["Weapon.Raiko.Desc"] = "Fires rockets straight at the nearest enemies that explode on impact, damaging and poisoning everything around.",
 	["Weapon.SpearOfHeaven.Name"] = "Spear of Heaven",
 	["Weapon.SpearOfHeaven.Desc"] = "Swings a chained spearhead in full circles around you.",
 	["Weapon.LastChance.Name"] = "Last Chance",
@@ -72,5 +72,5 @@ return {
 	["Weapon.Enuma.Name"] = "Enuma",
 	["Weapon.Enuma.Desc"] = "Rapidly stabs the nearest enemy.",
 	["Weapon.Elish.Name"] = "Elish",
-	["Weapon.Elish.Desc"] = "Rapidly stabs the nearest enemy, and every stab fires an endless laser from the tip.",
+	["Weapon.Elish.Desc"] = "Rapidly stabs the nearest enemy, and every stab fires an endless laser that leaves a burning trail.",
 } :: { [string]: string }

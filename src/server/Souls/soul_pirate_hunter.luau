@@ -1,5 +1,6 @@
 --!strict
--- Pirate Hunter. Pasif: kritikleri güçlü. Q: keserek atılır. Ulti: önünde açılan kılıç hortumu düşmanları içine çeker (boss çekilmez).
+-- Pirate Hunter. Pasif: kritikleri güçlü. Q: atılır, yolundaki düşmanlar donar; FreezeTime
+-- sonra hepsi aynı anda kesilir (Ekin: önce atılma, ardından kesik). Boss donmaz ama aynı anda kesilir. Ulti: önünde açılan kılıç hortumu düşmanları içine çeker (boss çekilmez).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
@@ -10,8 +11,12 @@ local DashStrike = require(ServerScriptService.Server.Core.DashStrike)
 local SoulZones = require(ServerScriptService.Server.Core.SoulZones)
 local Targeting = require(ServerScriptService.Server.Core.Targeting)
 
+local CUT_RADIUS = 3 -- stud; kesik efektinin yarıçapı (düşman başına)
 local PULL_STOP = 2 -- stud; merkeze bu kadar yaklaşan düşman daha çekilmez
+local skill = Config.Souls["soul_pirate_hunter"].Skill :: Types.SoulAbility
 local ultimate = Config.Souls["soul_pirate_hunter"].Ultimate :: Types.SoulAbility
+
+type Cut = { Mob: Types.Mob, Uid: number } -- mob tabloları havuzdan gelir: Uid değiştiyse artık başka bir mob
 
 local hits: { Types.Mob } = {}
 
@@ -22,6 +27,16 @@ return Behaviors.soul({
 	end,
 	Tick = function(owner, _passive, ctx, dt)
 		local state = ctx.GetSoulState(owner)
+		if state.Cuts and ctx.Now() >= state.CutAt then
+			local cuts: { Cut } = state.Cuts
+			state.Cuts = nil
+			for _, cut in cuts do
+				if cut.Mob.Alive and cut.Mob.Uid == cut.Uid then
+					ctx.SpawnEffect({ EffectId = "TripleSlash", Position = cut.Mob.Position, Radius = CUT_RADIUS })
+					ctx.DealDamage(cut.Mob, skill.Damage or 0, state.Source)
+				end
+			end
+		end
 		local center: Vector3? = state.Tornado
 		if center and ctx.Now() < state.TornadoUntil then
 			for i = 1, Targeting.InCircle(ctx, center, ultimate.Radius or 0, hits) do
@@ -36,7 +51,19 @@ return Behaviors.soul({
 		SoulZones.Step(state, ctx)
 	end,
 	Skill = function(owner, ability, _tier, ctx, source)
-		return DashStrike(owner, ability, ctx, source, "TripleSlash") ~= nil
+		local freeze = ability.FreezeTime or 0
+		local cuts: { Cut } = {}
+		local from, _, dashTime = DashStrike(owner, ability, ctx, source, "TripleSlash", nil, function(mob, time)
+			ctx.FreezeMob(mob, time + freeze)
+			table.insert(cuts, { Mob = mob, Uid = mob.Uid })
+		end)
+		if from == nil then
+			return false
+		end
+		local state = ctx.GetSoulState(owner)
+		state.Cuts = cuts
+		state.CutAt = ctx.Now() + dashTime + freeze
+		return true
 	end,
 	Ultimate = function(owner, ability, _tier, ctx, _source)
 		local origin = ctx.GetPlayerPosition(owner)

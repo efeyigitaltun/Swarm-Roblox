@@ -14,7 +14,7 @@ local config: Types.WeaponConfig = {
 	IconAssetId = "rbxassetid://0",
 	Rarity = "Uncommon", -- kart çerçevesinin rengi (Common, Uncommon, Rare, Epic)
 	IsStarter = false,
-	MaxLevel = 5,
+	MaxLevel = 6,
 	-- Projectiles = bir atıştaki yıldırım sayısı.
 	Levels = {
 		{
@@ -55,6 +55,14 @@ local config: Types.WeaponConfig = {
 			Projectiles = 1,
 			Range = 35,
 			Chains = 6,
+			ChainRange = 12,
+		},
+		{
+			Damage = 36,
+			Cooldown = 1.05,
+			Projectiles = 1,
+			Range = 35,
+			Chains = 7,
 			ChainRange = 12,
 		},
 	},

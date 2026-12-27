@@ -125,6 +125,8 @@ export type WeaponLevel = {
 	BeamDamage: number?, -- saplamanın ucundan çıkan lazerin hasarı (Elish)
 	BeamRange: number?, -- stud
 	BeamWidth: number?, -- stud
+	TrailDuration: number?, -- lazerin yerde bıraktığı izin ömrü (sn)
+	TrailDamage: number?, -- izin üstündeki düşmana HitInterval'da bir verdiği hasar
 }
 
 export type WeaponConfig = {
@@ -331,6 +333,7 @@ export type SoulAbility = {
 	Push: number?, -- stud; düşmanları iter
 	CastTime: number?, -- sn; etkiden önceki hazırlık
 	LeapHeight: number?, -- stud; sıçramanın tepe yüksekliği
+	HoldTime: number?, -- sn; atılmanın sonunda oyuncu kıpırdamadan durur
 	AirSpeed: number?, -- stud/sn; havadayken hareket tuşlarıyla kayma hızı
 	SelfSlow: number?, -- hazırlık sırasında oyuncunun hız kaybı (0.5 = %50)
 	Angle: number?, -- derece; öndeki yayın açıklığı
@@ -1321,14 +1324,15 @@ export type Context = {
 	BuffPlayer: (player: Player, id: string, bonuses: StatBonuses, duration: number) -> (),
 	-- Oyuncuyu duration sn'de direction yönünde distance kadar taşır (duvardan geçmez). height: sıçramanın tepesi.
 	-- steer: oyuncunun havadayken kendi hareket tuşlarıyla kayma hızı (stud/sn).
-	-- Bitiş noktasını döner.
+	-- hold: vardığı yerde kıpırdamadan durduğu süre (sn). Bitiş noktasını döner.
 	DashPlayer: (
 		player: Player,
 		direction: Vector3,
 		distance: number,
 		duration: number,
 		height: number?,
-		steer: number?
+		steer: number?,
+		hold: number?
 	) -> Vector3,
 	-- Alandaki düşman mermilerini yok eder.
 	CutEnemyProjectiles: (position: Vector3, radius: number) -> (),

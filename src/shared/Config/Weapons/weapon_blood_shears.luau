@@ -1,7 +1,7 @@
 --!strict
 -- Grand Shears evrimi Blood Shears (Ekin): aynı iki kesiş, kesilen düşman DotDuration sn kanar (saniyede DotPerSecond;
 -- üst üste binmez, süresi yenilenir). Evrim tek seviyedir (IsEvolution = true, MaxLevel = 1).
--- Denge (hesap: 31 stud yarıçapta 120 mob, bonussuz sürü DPS): ~205, kanama dahil (Moon Slash ~170).
+-- Denge (hesap: 31 stud yarıçapta 120 mob, bonussuz sürü DPS): ~500, kanama dahil (Moon Slash ~170).
 local Types = require(script.Parent.Parent.Parent.Types)
 
 local config: Types.WeaponConfig = {
@@ -19,7 +19,7 @@ local config: Types.WeaponConfig = {
 			Damage = 36,
 			Cooldown = 1.3,
 			Projectiles = 1,
-			Range = 7.5,
+			Range = 11.25,
 			Angle = 180,
 			Delay = 0.25,
 			DotPerSecond = 10,

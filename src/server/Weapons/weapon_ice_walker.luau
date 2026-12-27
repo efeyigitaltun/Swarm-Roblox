@@ -1,7 +1,8 @@
 --!strict
--- F4-4 Ice Walker: Cooldown sn'de bir, oyuncu son parçadan MOVE_MIN stud uzaklaştıysa basılan yere buz parçası
--- düşer (Area yarıçap, Area statı büyütür; Duration sn kalır). Parçanın üstündeki mob HitInterval sn'de bir
--- Damage alır ve yavaşlar; aynı mob kaç parçaya değerse değsin HitInterval'da bir vurulur (saldırı hızı statı
+-- F4-4 Ice Walker: Cooldown sn'de bir basılan yere buz parçası düşer (Area yarıçap, Area statı büyütür; Duration sn
+-- kalır). Oyuncu son parçadan MOVE_MIN stud uzaklaşmadıysa (duruyorsa) yeni parça yerine o parçanın süresi yenilenir.
+-- Parçanın üstündeki mob HitInterval sn'de bir Damage alır ve yavaşlar; aynı mob kaç parçaya değerse değsin
+-- HitInterval'da bir vurulur (saldırı hızı statı
 -- bu aralığı ve parça sıklığını kısaltır).
 -- VolleyInterval varsa (evrimi Ice Age) ayrıca baktığı yöne yelpaze şeklinde buz sarkıtları fırlatır.
 -- Bu modül weapon_ice_age tarafından da kullanılır. İstemciye "IceTrail" efekti ve "Icicle" mermisi gider.
@@ -18,7 +19,7 @@ type Patch = { Position: Vector3, Until: number }
 type State = {
 	Patches: { Patch },
 	NextDrop: number,
-	LastDrop: Vector3?,
+	LastDrop: Patch?,
 	NextVolley: number,
 	NextEffect: number,
 	Hits: MobHitTimer.Timer,
@@ -52,10 +53,15 @@ return WeaponBase.define({
 
 		if now >= state.NextDrop then
 			local last = state.LastDrop
-			local dx, dz = if last then origin.X - last.X else 0, if last then origin.Z - last.Z else 0
-			if last == nil or dx * dx + dz * dz >= MOVE_MIN * MOVE_MIN then
-				table.insert(patches, { Position = origin, Until = now + (level.Duration or 2) })
-				state.LastDrop = origin
+			local untilTime = now + (level.Duration or 2)
+			local dx, dz =
+				if last then origin.X - last.Position.X else 0, if last then origin.Z - last.Position.Z else 0
+			if last and now < last.Until and dx * dx + dz * dz < MOVE_MIN * MOVE_MIN then
+				last.Until = untilTime
+			else
+				local patch = { Position = origin, Until = untilTime }
+				table.insert(patches, patch)
+				state.LastDrop = patch
 				weapon:Sound(ctx, "Fire")
 			end
 			state.NextDrop = now + level.Cooldown / attackSpeed
