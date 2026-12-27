@@ -798,17 +798,7 @@ ctx = {
 	IsBurning = MobStatus.IsBurning,
 	SpawnEffect = function(spec)
 		local anchor = spec.Anchor
-		local anchorPosition = if anchor then playerPositions[anchor] else nil
-		if anchor and anchorPosition then
-			ProjectileReplicator.OnAttachedEffect(
-				spec.EffectId,
-				anchor.UserId,
-				spec.Position - anchorPosition,
-				spec.Radius
-			)
-		else
-			ProjectileReplicator.OnEffect(spec.EffectId, spec.Position, spec.Radius)
-		end
+		ProjectileReplicator.OnEffect(spec, if anchor then playerPositions[anchor] else nil)
 	end,
 	DrawOrbit = ProjectileReplicator.OnOrbit,
 	SpawnMob = function(mobId, position)

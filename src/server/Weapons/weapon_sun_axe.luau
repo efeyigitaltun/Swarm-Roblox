@@ -4,7 +4,7 @@
 -- sn'de bir içindeki moblara BurnDamage verir. Çizgide mob yoksa atmaz (bekleme başlamaz), Katana gibi.
 -- Delay varsa (evrimi Pride Axe): çizgi önce yere düşer, Delay sn sonra boydan boya patlar (Damage, "FireBurst"
 -- efekti), yanma patlamadan sonra başlar. Bu modül weapon_pride_axe tarafından da kullanılır.
--- Yanan izler sunucuda tutulur; istemciye çizgi boyunca birkaç "FireTrail" efekti gider.
+-- Yanan izler sunucuda tutulur; istemciye tek bir "FireTrail" çizgisi gider.
 -- KillDamageBonus varsa (Pride Axe, Ekin): silahın öldürdüğü her mob hasarını bu kadar artırır (en fazla
 -- KillDamageBonusMax); run boyunca kalır.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -14,7 +14,6 @@ local Types = require(ReplicatedStorage.Shared.Types)
 local WeaponBase = require(ServerScriptService.Server.Core.WeaponBase)
 
 local EFFECT_EVERY = 0.25 -- iz görselinin yenilenme aralığı (sn; istemcide efekt 0.35 sn yaşar)
-local EFFECT_SPACING = 4 -- çizgi boyunca efekt halkaları arası (stud)
 
 type Zone = {
 	Start: Vector3,
@@ -67,16 +66,13 @@ local function damageLine(ctx: Types.Context, zone: Zone, damage: number, source
 end
 
 local function drawLine(ctx: Types.Context, zone: Zone, effectId: string?)
-	local segments = math.max(math.ceil(zone.Length / EFFECT_SPACING), 1)
-	local step = zone.Length / segments
-	local radius = math.max(zone.HalfWidth, step / 2)
-	for k = 0, segments - 1 do
-		ctx.SpawnEffect({
-			EffectId = effectId or "FireTrail",
-			Position = zone.Start + zone.Dir * ((k + 0.5) * step),
-			Radius = radius,
-		})
-	end
+	ctx.SpawnEffect({
+		EffectId = effectId or "FireTrail",
+		Position = zone.Start,
+		Radius = zone.HalfWidth,
+		Direction = zone.Dir,
+		Length = zone.Length,
+	})
 end
 
 return WeaponBase.define({

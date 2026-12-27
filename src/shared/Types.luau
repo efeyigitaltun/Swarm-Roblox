@@ -1272,7 +1272,13 @@ export type EnemyProjectileSpec = {
 export type EffectSpec = {
 	EffectId: string, -- istemcinin çizeceği efekt (Assets/Effects/<EffectId>)
 	Position: Vector3,
-	Radius: number, -- stud
+	Radius: number, -- stud; Length varsa çizginin yarım genişliği
+	Direction: Vector3?, -- XZ yönü: modelin önü (-Z) buraya bakar (kesik, dalga). Verilmezse dönmez.
+	-- Verilirse efekt, Position'dan Direction boyunca bu kadar uzanan tek bir çizgidir (Sun Axe ateşi). Anchor ile kullanılmaz.
+	Length: number?,
+	-- Hareket eden ve kısa aralıkla yenilenen efektte (dalga, hortum, bulut) aynı numara verilir (Core/EffectTrack);
+	-- istemci her kayıtta yeni parça çizmek yerine aynı parçayı kaydırır. Anchor ile kullanılmaz.
+	Track: number?,
 	-- Verilirse efekt bu oyuncuya bağlı çizilir: ekranda kaldığı sürece karakteriyle birlikte hareket eder
 	-- (etrafında dönen ya da elinden çıkan görseller için). Yerde kalması gereken efektlerde verilmez.
 	Anchor: Player?,

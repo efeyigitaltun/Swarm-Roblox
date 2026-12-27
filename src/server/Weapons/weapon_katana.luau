@@ -40,12 +40,12 @@ return WeaponBase.define({
 			ctx.DealDamage(inArc[i], level.Damage, weapon.Source)
 			inArc[i] = nil
 		end
-		-- Efekt şimdilik yön bilgisi taşımaz (EffectSpec'te sadece konum + yarıçap var);
-		-- yayın ortasına çizilir ki görsel vuruşun olduğu tarafta çıksın.
+		-- Yayın ortasına çizilir ki görsel vuruşun olduğu tarafta çıksın.
 		ctx.SpawnEffect({
 			EffectId = "ArcSlash",
 			Position = origin + facing * (radius * 0.5),
 			Radius = radius * 0.5,
+			Direction = facing,
 			Anchor = weapon.Owner,
 		})
 		weapon:Sound(ctx, "Fire")

@@ -3,6 +3,11 @@
 -- Silah/Soul modülündeki VisualId ve EffectId bu listede olmalı; ağda sıra numarasıyla gider.
 -- Model: ReplicatedStorage.Assets.Projectiles.<ad> / Assets.Effects.<ad>, kök parça "Root".
 -- Model yoksa istemci basit bir yer tutucu çizer.
+-- Mermi modelinin önü -Z'ye bakar. Efekt modeli dik durur, pivotu zemindedir, önü -Z'dir; Model'deki nitelikler:
+--   Radius (sayı): model bu yarıçap için yapıldı; vuruş alanı değişince istemci modeli oranla büyütür. Yoksa büyümez.
+--   Lift (sayı): zeminden yükseklik (stud); büyümeden etkilenmez.
+-- Büyüyen efektte sadece Root (tek MeshPart) olur. Çizgi efektleri (FireTrail, FireBurst) 1 stud uzunluğundadır,
+-- pivotu ortasındadır; istemci çizginin boyuna uzatır. Yaprak ve bıçaklar (PetalBlade, BlossomBlade) uçuş yönüne bakar.
 -- Yeni ad SONA eklenir (sıra değişirse eski istemciler yanlış görsel çizer).
 local Types = require(script.Parent.Parent.Types)
 
@@ -48,10 +53,10 @@ local visuals: Types.VisualSettings = {
 		"BloatWarning", -- Bloated Spider patlamadan önce uyarı halkası (Radius = patlama alanı)
 		"BloatExplosion", -- Bloated Spider patlaması (Radius = patlama alanı)
 		"AquaWave", -- Aqua Splash dalgası (Position = dalga ortası, Radius = yarım genişlik)
-		"FireTrail", -- Sun Axe çizgisi ve yanan izi (çizgi boyunca birkaç halka; Radius = yarım genişlik)
+		"FireTrail", -- Sun Axe çizgisi ve yanan izi (tek çizgi: Length = boy, Radius = yarım genişlik)
 		"SandTornado", -- Sand Tornado hortumu (Position = hortum, Radius = vuruş alanı)
 		"PetalBlade", -- Petal Blades yaprağı (Position = yaprak, Radius = vuruş alanı)
-		"FireBurst", -- Pride Axe çizgisinin patlaması (çizgi boyunca birkaç halka)
+		"FireBurst", -- Pride Axe çizgisinin patlaması (tek çizgi, FireTrail gibi)
 		"IceTrail", -- Ice Walker buz izi parçası (Radius = parça yarıçapı)
 		"BloodStar", -- Supernova kan yıldızı, patlamadan önce (Radius = patlama alanı)
 		"BloodNova", -- Supernova patlaması (Radius = patlama alanı)
@@ -106,6 +111,8 @@ local visuals: Types.VisualSettings = {
 		"HeavenSpear", -- Spear of Heaven / Last Chance zincirli mızrak ucu (yörüngede döner, ucu dışarı bakar)
 		"SlayerOrb", -- The Slayer şarjda başının üstünde büyüyen kızıl kara delik (oyuncuyu izler)
 		"HellBurst", -- The Slayer meteorunun patlaması (Radius = vuruş alanı); sonra Hellfire yanar
+		"TsunamiWave", -- Tsunami dalgası (AquaWave gibi; çok daha geniş, kendi modeli)
+		"BlossomBlade", -- Blossom Ring bıçağı (PetalBlade gibi döner, kendi modeli)
 	},
 }
 

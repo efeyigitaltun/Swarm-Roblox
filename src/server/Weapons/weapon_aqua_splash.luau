@@ -4,15 +4,16 @@
 -- Cepheye değen her mob bu dalgadan bir kez Damage alır ve dalga yönünde Knockback kadar itilir.
 -- Projectiles + ProjectileCount kadar dalga eşit açılarla çıkar (2 = ileri + geri).
 -- Bu modül evrimi weapon_tsunami tarafından da kullanılır (tek, çok geniş dalga).
--- Dalgalar çıktıkları yerden ilerler, oyuncuyu takip etmez. Sunucuda tutulur, istemciye "AquaWave" efekti gider.
+-- Dalgalar çıktıkları yerden ilerler, oyuncuyu takip etmez. Sunucuda tutulur, istemciye "AquaWave" (evrimde "TsunamiWave") efekti gider.
 local ServerScriptService = game:GetService("ServerScriptService")
 
+local EffectTrack = require(ServerScriptService.Server.Core.EffectTrack)
 local WeaponBase = require(ServerScriptService.Server.Core.WeaponBase)
 
 local EFFECT_EVERY = 0.1 -- dalga görselinin yenilenme aralığı (sn)
 local FRONT_SLACK = 1 -- cephenin ileri-geri kalınlık payı (stud); hızlı tick'te mob atlanmasın
 
-type Wave = { Origin: Vector3, Dir: Vector3, Traveled: number, Hit: { [number]: boolean } }
+type Wave = { Origin: Vector3, Dir: Vector3, Traveled: number, Hit: { [number]: boolean }, Track: number }
 type State = { Waves: { Wave }, NextCast: number, LastUpdate: number, NextEffect: number }
 
 local states: { [any]: State } = setmetatable({}, { __mode = "k" }) :: any
@@ -42,6 +43,7 @@ return WeaponBase.define({
 		local dt = math.clamp(now - state.LastUpdate, 0, 1)
 		state.LastUpdate = now
 		local travel = level.Range
+		local effectId = if weapon.Id == "weapon_tsunami" then "TsunamiWave" else "AquaWave"
 
 		-- Yeni dalga: menzilde düşman yoksa beklemez, düşman gelince hemen çıkar.
 		if now >= state.NextCast then
@@ -54,7 +56,13 @@ return WeaponBase.define({
 					local angle = 2 * math.pi * i / count
 					local c, s = math.cos(angle), math.sin(angle)
 					local rotated = Vector3.new(dir.X * c - dir.Z * s, 0, dir.X * s + dir.Z * c)
-					table.insert(state.Waves, { Origin = origin, Dir = rotated, Traveled = 0, Hit = {} })
+					table.insert(state.Waves, {
+						Origin = origin,
+						Dir = rotated,
+						Traveled = 0,
+						Hit = {},
+						Track = EffectTrack.Next(effectId),
+					})
 				end
 				weapon:Sound(ctx, "Fire")
 				state.NextCast = now + level.Cooldown / math.max(1 + (stats.AttackSpeed or 0), 0.1)
@@ -98,7 +106,13 @@ return WeaponBase.define({
 			end
 			wave.Traveled = to
 			if drawEffect then
-				ctx.SpawnEffect({ EffectId = "AquaWave", Position = wave.Origin + dir * to, Radius = halfWidth })
+				ctx.SpawnEffect({
+					EffectId = effectId,
+					Position = wave.Origin + dir * to,
+					Radius = halfWidth,
+					Direction = dir,
+					Track = wave.Track,
+				})
 			end
 			if to >= travel then
 				table.remove(waves, w)

@@ -10,6 +10,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local Types = require(ReplicatedStorage.Shared.Types)
+local EffectTrack = require(ServerScriptService.Server.Core.EffectTrack)
 local WeaponBase = require(ServerScriptService.Server.Core.WeaponBase)
 local LightningFire = require(script.Parent._LightningFire)
 
@@ -17,7 +18,14 @@ local EFFECT_EVERY = 0.25 -- bulut görselinin yenilenme aralığı (sn; istemci
 local CLOUD_EFFECT_RADIUS = 4 -- bulut görselinin boyutu (denge değeri değil)
 local ARRIVE_DISTANCE = 1
 
-type Cloud = { Position: Vector3, Goal: Vector3, Target: Types.Mob?, TargetUid: number, NextStrike: number }
+type Cloud = {
+	Position: Vector3,
+	Goal: Vector3,
+	Target: Types.Mob?,
+	TargetUid: number,
+	NextStrike: number,
+	Track: number, -- görselin takip numarası
+}
 type State = { Clouds: { Cloud }, LastUpdate: number, NextEffect: number }
 
 local rng = Random.new()
@@ -81,6 +89,7 @@ return WeaponBase.define({
 				Target = nil,
 				TargetUid = 0,
 				NextStrike = now,
+				Track = EffectTrack.Next("StormCloud"),
 			})
 		end
 		while #clouds > count do
@@ -126,7 +135,12 @@ return WeaponBase.define({
 				end
 			end
 			if drawEffect then
-				ctx.SpawnEffect({ EffectId = "StormCloud", Position = cloud.Position, Radius = CLOUD_EFFECT_RADIUS })
+				ctx.SpawnEffect({
+					EffectId = "StormCloud",
+					Position = cloud.Position,
+					Radius = CLOUD_EFFECT_RADIUS,
+					Track = cloud.Track,
+				})
 			end
 		end
 		return true

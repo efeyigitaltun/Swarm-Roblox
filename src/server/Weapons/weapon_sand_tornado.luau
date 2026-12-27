@@ -9,6 +9,7 @@
 -- Hortumlar sunucuda tutulur; istemciye "SandTornado" efekti gider.
 local ServerScriptService = game:GetService("ServerScriptService")
 
+local EffectTrack = require(ServerScriptService.Server.Core.EffectTrack)
 local WeaponBase = require(ServerScriptService.Server.Core.WeaponBase)
 local MobHitTimer = require(script.Parent._MobHitTimer)
 
@@ -21,6 +22,7 @@ type Tornado = {
 	Side: number, -- zikzağın ilk açıldığı yan (1 ya da -1)
 	Start: number,
 	Until: number,
+	Track: number, -- görselin takip numarası
 }
 type State = {
 	Tornadoes: { Tornado },
@@ -70,6 +72,7 @@ return WeaponBase.define({
 					Side = if rng:NextNumber() < 0.5 then 1 else -1,
 					Start = now,
 					Until = now + duration,
+					Track = EffectTrack.Next("SandTornado"),
 				})
 			end
 			weapon:Sound(ctx, "Fire")
@@ -124,7 +127,12 @@ return WeaponBase.define({
 				end
 			end
 			if drawEffect then
-				ctx.SpawnEffect({ EffectId = "SandTornado", Position = position, Radius = hitRadius })
+				ctx.SpawnEffect({
+					EffectId = "SandTornado",
+					Position = position,
+					Radius = hitRadius,
+					Track = tornado.Track,
+				})
 			end
 		end
 		MobHitTimer.Prune(state.Hits, now)
