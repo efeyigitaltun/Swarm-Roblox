@@ -68,7 +68,7 @@ return {
 	["Soul.PirateHunter.Desc.Ultimate"] = "4 sn süren hortum 30 stud'dakileri çeker, saniyede 80 hasar.",
 	["Soul.FlamePillar.Name"] = "Alev Sütunu",
 	["Soul.FlamePillar.Desc.Passive"] = "Canı azaldıkça hasarı artar, en fazla %25.",
-	["Soul.FlamePillar.Desc.Skill"] = "25 stud atılır, 80 hasar, 3 sn yanan iz (saniyede 10). Atılırken ve sonraki 0,5 sn hasar almaz.",
+	["Soul.FlamePillar.Desc.Skill"] = "37,5 stud atılır, 80 hasar, 3 sn yanan iz (saniyede 10). Atılırken ve sonraki 0,5 sn hasar almaz.",
 	["Soul.FlamePillar.Desc.Ultimate"] = "8 sn önündeki 12x15 stud alev, saniyede 40 hasar.",
 	["Soul.LovePillar.Name"] = "Aşk Sütunu",
 	["Soul.LovePillar.Desc.Passive"] = "%12 alan, +15 can.",

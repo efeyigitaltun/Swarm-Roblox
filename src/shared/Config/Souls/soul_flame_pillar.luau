@@ -21,8 +21,8 @@ local config: Types.SoulConfig = {
 	Passive = { MaxDamageBonus = 0.25 },
 	Skill = {
 		IconAssetId = "rbxassetid://115644488992611",
-		Cooldown = 14,
-		Range = 25,
+		Cooldown = 12,
+		Range = 37.5,
 		Radius = 4,
 		Damage = 80,
 		TrailDuration = 3,

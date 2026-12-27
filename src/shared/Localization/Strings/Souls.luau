@@ -68,7 +68,7 @@ return {
 	["Soul.PirateHunter.Desc.Ultimate"] = "A 4 s tornado pulls in enemies within 30 studs for 80 damage per second.",
 	["Soul.FlamePillar.Name"] = "Flame Pillar",
 	["Soul.FlamePillar.Desc.Passive"] = "The lower your health, the more damage you deal, up to 25%.",
-	["Soul.FlamePillar.Desc.Skill"] = "Dash 25 studs for 80 damage and leave a trail that burns for 3 s (10 per second). You take no damage during the dash and for 0.5 s after it.",
+	["Soul.FlamePillar.Desc.Skill"] = "Dash 37.5 studs for 80 damage and leave a trail that burns for 3 s (10 per second). You take no damage during the dash and for 0.5 s after it.",
 	["Soul.FlamePillar.Desc.Ultimate"] = "For 8 s, flames cover 12x15 studs in front of you for 40 damage per second.",
 	["Soul.LovePillar.Name"] = "Love Pillar",
 	["Soul.LovePillar.Desc.Passive"] = "12% area, +15 health.",
