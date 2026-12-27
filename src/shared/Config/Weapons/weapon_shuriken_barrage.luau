@@ -24,7 +24,7 @@ local config: Types.WeaponConfig = {
 	MaxLevel = 1,
 	Levels = {
 		{
-			Damage = 21, -- tek hedefte Shuriken Sv6'nın altında kalmasın (17 -> 21)
+			Damage = 19, -- Ekin: 17 -> 19
 			Cooldown = 0.75,
 			Projectiles = 1,
 			MaxActive = 4,
