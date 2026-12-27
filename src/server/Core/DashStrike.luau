@@ -8,8 +8,10 @@ local ServerScriptService = game:GetService("ServerScriptService")
 local Types = require(ReplicatedStorage.Shared.Types)
 local Targeting = require(ServerScriptService.Server.Core.Targeting)
 
-local DASH_TIME = 0.15 -- sn
-local RINGS = 5 -- yol boyunca çizilen halka sayısı
+local DASH_TIME = 0.15 -- sn; en az
+local DASH_SPEED = 220 -- stud/sn; uzun atılma bu hızı aşmayacak kadar uzun sürer
+local RINGS = 5 -- yol boyunca çizilen en az halka sayısı
+local RING_GAP = 6 -- stud; uzun atılmada halkaların arası
 
 local hits: { Types.Mob } = {}
 
@@ -27,12 +29,14 @@ return function(
 	end
 	local radius = ability.Radius or 0
 	local facing = ctx.GetPlayerFacing(owner) or Vector3.zAxis
-	local target = ctx.DashPlayer(owner, facing, ability.Range or 0, DASH_TIME)
+	local duration = math.max(DASH_TIME, (ability.Range or 0) / DASH_SPEED)
+	local target = ctx.DashPlayer(owner, facing, ability.Range or 0, duration)
 	if ability.Protection then
-		ctx.ProtectPlayer(owner, DASH_TIME + ability.Protection)
+		ctx.ProtectPlayer(owner, duration + ability.Protection)
 	end
-	for i = 1, RINGS do
-		ctx.SpawnEffect({ EffectId = effectId, Position = origin:Lerp(target, i / RINGS), Radius = radius })
+	local rings = math.max(RINGS, math.ceil((target - origin).Magnitude / RING_GAP))
+	for i = 1, rings do
+		ctx.SpawnEffect({ EffectId = effectId, Position = origin:Lerp(target, i / rings), Radius = radius })
 	end
 	for i = 1, Targeting.InLine(ctx, origin, target, radius, hits) do
 		local mob = hits[i]

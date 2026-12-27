@@ -3,7 +3,7 @@
 -- en yüksek canlı düşmana (boss varsa her zaman boss) hızlı bir ok atar. Ok yoldaki
 -- diğer moblardan geçer, sadece hedefine vurur; sekmez.
 -- ProjectileCount statı aynı hedefe ek ok ekler. Evrimi sonra belirlenecek.
--- Denge (tek hedef DPS, Sv1-5): ~26, 36, 48, 66, 91. Ekin: charge daha uzun (+1 sn), hasar %15 az.
+-- Denge (tek hedef DPS, Sv1-5): ~21, 29, 39, 53, 73. Ekin: charge daha uzun (+1 sn), hasar %15, sonra %20 az.
 local Types = require(script.Parent.Parent.Parent.Types)
 
 local config: Types.WeaponConfig = {
@@ -16,11 +16,11 @@ local config: Types.WeaponConfig = {
 	IsStarter = false,
 	MaxLevel = 5,
 	Levels = {
-		{ Damage = 118, Cooldown = 4.5, Projectiles = 1, Range = 60, Pierce = 1, ProjectileSpeed = 140 },
-		{ Damage = 159, Cooldown = 4.4, Projectiles = 1, Range = 60, Pierce = 1, ProjectileSpeed = 140 },
-		{ Damage = 208, Cooldown = 4.3, Projectiles = 1, Range = 60, Pierce = 1, ProjectileSpeed = 140 },
-		{ Damage = 274, Cooldown = 4.15, Projectiles = 1, Range = 60, Pierce = 1, ProjectileSpeed = 140 },
-		{ Damage = 365, Cooldown = 4.0, Projectiles = 1, Range = 60, Pierce = 1, ProjectileSpeed = 140 },
+		{ Damage = 94, Cooldown = 4.5, Projectiles = 1, Range = 60, Pierce = 1, ProjectileSpeed = 140 },
+		{ Damage = 127, Cooldown = 4.4, Projectiles = 1, Range = 60, Pierce = 1, ProjectileSpeed = 140 },
+		{ Damage = 166, Cooldown = 4.3, Projectiles = 1, Range = 60, Pierce = 1, ProjectileSpeed = 140 },
+		{ Damage = 219, Cooldown = 4.15, Projectiles = 1, Range = 60, Pierce = 1, ProjectileSpeed = 140 },
+		{ Damage = 292, Cooldown = 4.0, Projectiles = 1, Range = 60, Pierce = 1, ProjectileSpeed = 140 },
 	},
 	EvolvesInto = "weapon_echo_arrow",
 }

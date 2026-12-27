@@ -16,7 +16,9 @@ local RunService = game:GetService("RunService")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Gacha = require(ReplicatedStorage.Shared.Progression.Gacha)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
+local StatText = require(ReplicatedStorage.Shared.Stats.StatText)
 local Text = require(ReplicatedStorage.Shared.Localization.Text)
+local Types = require(ReplicatedStorage.Shared.Types)
 local DesignKit = require(script.Parent.Parent.Util.DesignKit)
 local FullScreen = require(script.Parent.Parent.Util.FullScreen)
 local LobbyMenu = require(script.Parent.Parent.Util.LobbyMenu)
@@ -180,6 +182,27 @@ local function renderSlots()
 	end
 end
 
+-- Yükseltmenin verdiği: sıradaki seviyenin statları ve şimdiye kadarki seviyelerin toplamı (1. seviye Soul'un
+-- kendi statıdır, pasif açıklamasında yazar).
+local function levelStats(soulId: string, tier: number): string
+	local tiers = Config.Souls[soulId].Tiers
+	local lines = {}
+	if tiers[tier + 1] then
+		local text = Text.Format("UI.Soul.NextLevel", StatText.Format(tiers[tier + 1]))
+		table.insert(lines, `<font color="#7DF0A0">{text}</font>`)
+	end
+	local total: Types.StatBonuses = {}
+	for level = 2, math.min(tier, #tiers) do
+		for stat, value in tiers[level] do
+			total[stat] = (total[stat] or 0) + value
+		end
+	end
+	if next(total) then
+		table.insert(lines, Text.Format("UI.Soul.LevelBonus", StatText.Format(total)))
+	end
+	return table.concat(lines, "\n")
+end
+
 local function renderPlate()
 	local soulId = state.Equipped
 	local soul = soulId and Config.Souls[soulId]
@@ -191,6 +214,7 @@ local function renderPlate()
 		local owned = state.Souls[soulId]
 		local tier = if owned then owned.Tier else 1
 		view.PlateTier.Text = Text.Format("UI.Soul.Level", tier, #soul.Tiers)
+		view.PlateStats.Text = levelStats(soulId, tier)
 		-- Tier yükseltme: aynı nadirlikten shard ile.
 		local cost = soul.ShardCostPerTier[tier + 1]
 		view.PlateUpgrade.Visible = canUpgrade(soulId)

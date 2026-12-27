@@ -27,7 +27,7 @@ local config: Types.SoulConfig = {
 		MoveSpeed = 0.25,
 		Interval = 1,
 		Range = 18,
-		Damage = 25,
+		Damage = 35,
 	},
 }
 

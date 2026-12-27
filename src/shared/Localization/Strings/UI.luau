@@ -57,6 +57,8 @@ return {
 	["UI.Soul.EmptySlot"] = "Empty",
 	["UI.Soul.EquippedSoul"] = "Equipped Soul",
 	["UI.Soul.Level"] = "Level {0}/{1}",
+	["UI.Soul.NextLevel"] = "Next level: {0}",
+	["UI.Soul.LevelBonus"] = "From levels: {0}",
 	["UI.Soul.UpgradeShort"] = "Upgrade",
 	["UI.Notice.NotEnoughShards"] = "Not enough {0} shards ({1} needed)",
 	["UI.Notice.NoShadows"] = "No room for shadow soldiers here",

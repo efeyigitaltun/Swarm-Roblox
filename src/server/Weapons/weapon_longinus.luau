@@ -1,5 +1,5 @@
 --!strict
--- Longinus: mızrak baktığı yöne Range kadar fırlar, sonra oyuncunun o anki yerine döner. Yolundaki (Width) her düşman
+-- Longinus: mızrak en yakın düşmana doğru Range kadar fırlar, sonra oyuncunun o anki yerine döner. Yolundaki (Width) her düşman
 -- gidişte bir, dönüşte bir kez vurulur. Vuruşu bu modül hesaplar (dönüş oyuncuyu takip ettiği için); istemciye giden
 -- mermi sadece görseldir (NoHit) ve dönüşte LEG_TIME'da bir yeni yönüyle yeniden çizilir.
 -- SlashDamage varsa (evrimi Divine Rupture): en uzak noktada ve oyuncuya ulaşınca sağa ve sola birer kesik atar.
@@ -13,7 +13,6 @@ local WeaponBase = require(ServerScriptService.Server.Core.WeaponBase)
 
 local SPREAD = math.rad(18) -- ek mızraklar arası açı (görsel düzen)
 local LEG_TIME = 0.2 -- sn; dönüş görselinin yön yenileme aralığı
-local AIM_WIDTH = 4 -- önünde düşman var mı bakılırken şerit genişliği, Width'in katı
 local PIERCE_ALL = 10000
 
 type Spear = {
@@ -125,11 +124,11 @@ return WeaponBase.define({
 		end
 
 		if now >= state.NextCast then
-			local facing = ctx.GetPlayerFacing(weapon.Owner) or Vector3.zAxis
-			-- Önünde kimse yoksa atmaz (bekleme başlamaz).
-			if Targeting.InBox(ctx, origin, facing, level.Range, halfWidth * 2 * AIM_WIDTH, hits) > 0 then
+			-- Menzilde kimse yoksa atmaz (bekleme başlamaz).
+			local target = ctx.FindNearestMob(origin, level.Range)
+			if target then
 				state.NextCast = now + level.Cooldown / math.max(1 + (stats.AttackSpeed or 0), 0.1)
-				local base = math.atan2(facing.Z, facing.X)
+				local base = math.atan2(target.Position.Z - origin.Z, target.Position.X - origin.X)
 				local count = level.Projectiles + (stats.ProjectileCount or 0)
 				for i = 1, count do
 					local angle = base + (i - (count + 1) / 2) * SPREAD

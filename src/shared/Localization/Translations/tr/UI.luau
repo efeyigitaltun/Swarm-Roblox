@@ -57,6 +57,8 @@ return {
 	["UI.Soul.EmptySlot"] = "Boş",
 	["UI.Soul.EquippedSoul"] = "Kuşanılan Soul",
 	["UI.Soul.Level"] = "Seviye {0}/{1}",
+	["UI.Soul.NextLevel"] = "Sonraki seviye: {0}",
+	["UI.Soul.LevelBonus"] = "Seviyelerden gelen: {0}",
 	["UI.Soul.UpgradeShort"] = "Yükselt",
 	["UI.Notice.NotEnoughShards"] = "Yeterli {0} parçası yok ({1} gerekli)",
 	["UI.Notice.NoShadows"] = "Burada gölge asker çağrılamıyor",
