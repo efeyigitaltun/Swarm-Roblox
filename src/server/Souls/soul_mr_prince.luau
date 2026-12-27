@@ -1,6 +1,6 @@
 --!strict
 -- Mr. Prince. Pasif: yere takım arkadaşlarının alacağı yemek bırakır (tek başınaysa kendisi alır). Q: yanan tekmeler.
--- Ulti: hızlanır, az hasar alır, bastığı yer yanar, aralıklarla en yakın düşmanı tekmeler.
+-- Ulti: hızlanır, az hasar alır, bastığı yer (dururken de altı) yanar, aralıklarla en yakın düşmanı tekmeler.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
@@ -93,6 +93,9 @@ return Behaviors.soul({
 		end
 
 		if state.BlazeUntil then
+			-- Oyuncunun altındaki alan onunla gelir; izle üst üste binince hasar katlanmaz (SoulZones).
+			local under: SoulZones.Zone = state.StepZone
+			under.From, under.To = origin, origin
 			local last: Vector3 = state.LastStep
 			local moved = (origin - last).Magnitude
 			if moved > MAX_STEP then
@@ -142,6 +145,16 @@ return Behaviors.soul({
 		state.BlazeUntil = ctx.Now() + duration
 		state.NextBlazeKick = ctx.Now() + (ability.Interval or 1)
 		state.LastStep = origin
+		state.StepZone = {
+			From = origin,
+			To = origin,
+			Radius = ability.Radius or 0,
+			DamagePerSecond = ability.DamagePerSecond or 0,
+			Until = state.BlazeUntil + (ability.TrailDuration or 0),
+			EffectId = "BurningStep",
+			Rings = 1,
+		}
+		SoulZones.Add(state, state.StepZone, ctx.Now())
 		ctx.BuffPlayer(owner, "soul_mr_prince", BONUSES, duration)
 		return true
 	end,
