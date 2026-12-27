@@ -128,8 +128,9 @@ return WeaponBase.define({
 				end
 			end
 			if drawEffect then
-				-- Zikzağın yan hızı (side'ın türevi)
-				local sway = math.cos(age * zigzagSpin) * zigzagSpin * zigzagWidth * tornado.Side
+				-- Sonraki kayda kadarki ortalama yan hız: istemci düz çizdiği için anlık hız eğrinin dışına taşar.
+				local nextSide = math.sin((age + EFFECT_EVERY) * zigzagSpin) * zigzagWidth * tornado.Side
+				local sway = (nextSide - side) / EFFECT_EVERY
 				ctx.SpawnEffect({
 					EffectId = "SandTornado",
 					Position = position,

@@ -25,9 +25,10 @@ type Cloud = {
 	Target: Types.Mob?,
 	TargetUid: number,
 	NextStrike: number,
+	NextEffect: number, -- görselin sıradaki kaydı
 	Track: number, -- görselin takip numarası
 }
-type State = { Clouds: { Cloud }, LastUpdate: number, NextEffect: number }
+type State = { Clouds: { Cloud }, LastUpdate: number }
 
 local rng = Random.new()
 local states: { [any]: State } = setmetatable({}, { __mode = "k" }) :: any
@@ -73,7 +74,7 @@ return WeaponBase.define({
 		local wander = level.WanderRadius or 25
 		local state = states[weapon]
 		if state == nil then
-			state = { Clouds = {}, LastUpdate = now, NextEffect = now }
+			state = { Clouds = {}, LastUpdate = now }
 			states[weapon] = state
 		end
 		local dt = math.clamp(now - state.LastUpdate, 0, 1)
@@ -90,6 +91,7 @@ return WeaponBase.define({
 				Target = nil,
 				TargetUid = 0,
 				NextStrike = now,
+				NextEffect = now,
 				Track = EffectTrack.Next("StormCloud"),
 			})
 		end
@@ -99,13 +101,12 @@ return WeaponBase.define({
 
 		local radius = level.Range * (1 + (stats.Area or 0))
 		local speed = level.CloudSpeed or 20
-		local drawEffect = now >= state.NextEffect
-		if drawEffect then
-			state.NextEffect = now + EFFECT_EVERY
-		end
 		for _, cloud in clouds do
+			local previousUid = cloud.TargetUid
+			local redirected = false -- hedef değişti: görselin yeni yolu beklemeden gönderilir
 			if not targetValid(cloud, origin, wander) then
 				pickTarget(cloud, ctx, origin, wander)
+				redirected = cloud.TargetUid ~= previousUid
 			end
 			local target = cloud.Target
 			if target then
@@ -116,6 +117,7 @@ return WeaponBase.define({
 				local toGoal = Vector3.new(cloud.Goal.X - cloud.Position.X, 0, cloud.Goal.Z - cloud.Position.Z)
 				if toGoal.Magnitude <= ARRIVE_DISTANCE or fromPlayer.Magnitude > wander then
 					cloud.Goal = randomPointAround(origin, wander)
+					redirected = true
 				end
 			end
 
@@ -133,9 +135,16 @@ return WeaponBase.define({
 				if LightningFire.Strike(weapon, ctx, level, cloud.Position, radius, target) then
 					cloud.NextStrike = now + interval
 					pickTarget(cloud, ctx, origin, wander)
+					redirected = true
+					if cloud.Target then
+						cloud.Goal = cloud.Target.Position
+					end
+					toGoal = Vector3.new(cloud.Goal.X - cloud.Position.X, 0, cloud.Goal.Z - cloud.Position.Z)
+					distance = toGoal.Magnitude
 				end
 			end
-			if drawEffect then
+			if redirected or now >= cloud.NextEffect then
+				cloud.NextEffect = now + EFFECT_EVERY
 				-- Sonraki kayda kadar hedefin ötesine kaymasın.
 				local velocity = if distance > 1e-3
 					then toGoal.Unit * math.min(speed, distance / EFFECT_EVERY)
