@@ -13,7 +13,7 @@ local config: Types.WeaponConfig = {
 	IconAssetId = "rbxassetid://0",
 	Rarity = "Rare", -- kart çerçevesinin rengi (Common, Uncommon, Rare, Epic)
 	IsStarter = false,
-	MaxLevel = 5,
+	MaxLevel = 6,
 	Levels = {
 		{
 			Damage = 9.2,
@@ -62,6 +62,17 @@ local config: Types.WeaponConfig = {
 		{
 			Damage = 16.5,
 			Cooldown = 1.2,
+			Projectiles = 7,
+			Range = 35,
+			Pierce = 3,
+			ProjectileSpeed = 90,
+			BurstInterval = 0.08,
+			LifeSteal = 0.5,
+			LifeStealPerSecond = 4,
+		},
+		{
+			Damage = 18.5,
+			Cooldown = 1.15,
 			Projectiles = 7,
 			Range = 35,
 			Pierce = 3,

@@ -12,13 +12,14 @@ local config: Types.WeaponConfig = {
 	IconAssetId = "rbxassetid://0",
 	Rarity = "Legendary",
 	IsStarter = false,
-	MaxLevel = 5,
+	MaxLevel = 6,
 	Levels = {
 		{ Damage = 16, Cooldown = 0.55, Projectiles = 1, Range = 14, Width = 4, ExtraDamage = 0.5 },
 		{ Damage = 20, Cooldown = 0.52, Projectiles = 1, Range = 14, Width = 4, ExtraDamage = 0.5 },
 		{ Damage = 25, Cooldown = 0.48, Projectiles = 1, Range = 15, Width = 4.5, ExtraDamage = 0.5 },
 		{ Damage = 31, Cooldown = 0.44, Projectiles = 1, Range = 15, Width = 5, ExtraDamage = 0.5 },
 		{ Damage = 39, Cooldown = 0.4, Projectiles = 1, Range = 16, Width = 5.5, ExtraDamage = 0.5 },
+		{ Damage = 45, Cooldown = 0.38, Projectiles = 1, Range = 16.5, Width = 5.5, ExtraDamage = 0.5 },
 	},
 	EvolvesInto = "weapon_elish",
 }

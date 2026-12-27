@@ -16,7 +16,8 @@ local PIP_ON, PIP_OFF = Color3.fromRGB(255, 226, 74), Color3.fromRGB(38, 20, 74)
 
 local ABILITY_SHARE, GLYPH_SHARE = 0.86, 0.62 -- ikonun ve genel simgenin düğmeye oranı
 
-local WEAPON_SLOTS, PIPS = 6, 5
+local WEAPON_SLOTS, PIPS = 6, Config.Progression.WeaponMaxLevel
+local PIP_STEP = math.min(13, 66 / (PIPS - 1)) -- noktalar 76 genişlikteki yuvaya sığar
 local MAX_STEPS = 12 -- kontrol noktası çubuğunda en fazla bölme
 
 local HudView = {}
@@ -162,7 +163,7 @@ local function weaponSlot(kit: DesignKit.Kit, parent: Instance, index: number)
 	local pips = frame(tile.Frame, "PipsFrame", 0, 64, 76, 16)
 	pips.ZIndex = 4
 	for pip = 1, PIPS do
-		local dot = frame(pips, `Pip_{pip}`, 38 + (pip - 3) * 13 - 5, 3, 10, 10)
+		local dot = frame(pips, `Pip_{pip}`, 38 + (pip - (PIPS + 1) / 2) * PIP_STEP - 5, 3, 10, 10)
 		dot.BackgroundColor3 = PIP_OFF
 		dot.BackgroundTransparency = 0
 		make("UICorner", { CornerRadius = UDim.new(0.5, 0) }, dot)

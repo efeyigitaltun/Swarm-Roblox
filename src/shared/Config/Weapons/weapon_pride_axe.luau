@@ -1,5 +1,5 @@
 --!strict
--- F2-5 evrimi Pride Axe: weapon_sun_axe 5. seviyede buna dönüşür. Baktığı yöne uzun ateş çizgisi atar, çizgi
+-- F2-5 evrimi Pride Axe: weapon_sun_axe 6. seviyede buna dönüşür. Baktığı yöne uzun ateş çizgisi atar, çizgi
 -- Delay sn sonra boydan boya patlar (Damage), sonra Duration sn yanar (HitInterval'da bir BurnDamage).
 -- Denge hedefi: Rare evo ~350.
 -- Ekin: "Pride" kill aldıkça güçlenir: öldürdüğü her mob hasarını %0.03 artırır, en fazla %10.

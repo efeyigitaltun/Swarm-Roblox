@@ -24,7 +24,7 @@ local config: Types.WeaponConfig = {
 	MaxLevel = 1,
 	Levels = {
 		{
-			Damage = 17, -- Ekin: 20.6 -> 17 (kalabalıkta Rare evoları geçiyordu)
+			Damage = 21, -- tek hedefte Shuriken Sv6'nın altında kalmasın (17 -> 21)
 			Cooldown = 0.75,
 			Projectiles = 1,
 			MaxActive = 4,

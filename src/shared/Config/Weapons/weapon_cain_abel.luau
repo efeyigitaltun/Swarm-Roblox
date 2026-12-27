@@ -13,7 +13,7 @@ local config: Types.WeaponConfig = {
 	IconAssetId = "rbxassetid://0",
 	Rarity = "Rare",
 	IsStarter = false,
-	MaxLevel = 5,
+	MaxLevel = 6,
 	Levels = {
 		{
 			Damage = 8.5,
@@ -58,6 +58,16 @@ local config: Types.WeaponConfig = {
 		{
 			Damage = 14,
 			Cooldown = 0.8,
+			Projectiles = 8,
+			Range = 28,
+			Angle = 40,
+			Pierce = 2,
+			ProjectileSpeed = 100,
+			BurstInterval = 0.07,
+		},
+		{
+			Damage = 15.5,
+			Cooldown = 0.75,
 			Projectiles = 8,
 			Range = 28,
 			Angle = 40,

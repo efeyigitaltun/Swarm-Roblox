@@ -15,7 +15,7 @@ local config: Types.WeaponConfig = {
 	IconAssetId = "rbxassetid://0",
 	Rarity = "Epic", -- kart çerçevesinin rengi (Common, Uncommon, Rare, Epic)
 	IsStarter = false,
-	MaxLevel = 5,
+	MaxLevel = 6,
 	-- Range bu silahta kullanılmaz.
 	Levels = {
 		{
@@ -72,6 +72,17 @@ local config: Types.WeaponConfig = {
 			Knockback = 1, -- Ekin: çok az itme
 			OrbitRadius = 7.5,
 			OrbitSpeed = 1.6, -- Ekin: dönme hızı x2 (0.8)
+		},
+		{
+			Damage = 21,
+			Cooldown = 0.1,
+			Projectiles = 7,
+			Range = 0,
+			Area = 2,
+			HitInterval = 0.4,
+			Knockback = 1,
+			OrbitRadius = 7.5,
+			OrbitSpeed = 1.6,
 		},
 	},
 	EvolvesInto = "weapon_blossom_ring",

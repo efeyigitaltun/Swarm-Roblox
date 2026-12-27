@@ -1,5 +1,5 @@
 --!strict
--- F4-4 evrimi Supernova: weapon_bloodshot 5. seviyede buna dönüşür. Cooldown sn'de bir, Range içindeki rastgele
+-- F4-4 evrimi Supernova: weapon_bloodshot 6. seviyede buna dönüşür. Cooldown sn'de bir, Range içindeki rastgele
 -- Projectiles kadar düşmanın yanında kandan yıldız şeklinde top çıkar; toplar Delay sn sonra patlar ve Area
 -- yarıçapında Damage alan hasarı verir. Patlamanın vurduğu her mob Bloodshot gibi can çalar.
 -- Ekin: Bloodshot'ın normal saldırısı evoda da sürer (Burst*: Bloodshot Sv5 serisi); yıldız 0,4 sn'de patlar.

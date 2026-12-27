@@ -1,5 +1,5 @@
 --!strict
--- F1-4 evrimi Storm Cloud: weapon_thunderbolt 5. seviyeye gelince buna dönüşür (Ekin'in tarifi): 4 bulut.
+-- F1-4 evrimi Storm Cloud: weapon_thunderbolt 6. seviyeye gelince buna dönüşür (Ekin'in tarifi): 4 bulut.
 -- Her bulut oyuncunun çevresindeki (WanderRadius) rastgele bir düşmanın üstüne uçar (CloudSpeed) ve ona
 -- Thunderbolt'un zincirleme yıldırımını düşürür (en fazla StrikeInterval saniyede bir), sonra yeni hedef seçer.
 -- Evrim tek seviyedir: evrimden sonra seviye almaz, kart havuzundan çıkar (IsEvolution = true, MaxLevel = 1).

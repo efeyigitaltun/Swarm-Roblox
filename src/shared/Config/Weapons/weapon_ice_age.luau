@@ -1,5 +1,5 @@
 --!strict
--- F4-4 evrimi Ice Age: weapon_ice_walker 5. seviyede buna dönüşür. Buz izi Sv5 değerleriyle devam eder; ayrıca
+-- F4-4 evrimi Ice Age: weapon_ice_walker 6. seviyede buna dönüşür. Buz izi Sv5 değerleriyle devam eder; ayrıca
 -- VolleyInterval sn'de bir oyuncunun baktığı yöne yelpaze şeklinde Projectiles kadar buz sarkıtı fırlatır
 -- (VolleyDamage hasar, Pierce mob deler, Range kadar gider).
 -- Evrim tek seviyedir: evrimden sonra seviye almaz, kart havuzundan çıkar (IsEvolution = true, MaxLevel = 1).

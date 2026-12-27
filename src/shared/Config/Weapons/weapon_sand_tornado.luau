@@ -14,7 +14,7 @@ local config: Types.WeaponConfig = {
 	IconAssetId = "rbxassetid://0",
 	Rarity = "Uncommon", -- kart çerçevesinin rengi (Common, Uncommon, Rare, Epic)
 	IsStarter = false,
-	MaxLevel = 5,
+	MaxLevel = 6,
 	-- Range bu silahta kullanılmaz.
 	Levels = {
 		{
@@ -83,6 +83,22 @@ local config: Types.WeaponConfig = {
 		},
 		{
 			Damage = 9.5,
+			Cooldown = 4,
+			Projectiles = 3,
+			Range = 0,
+			Area = 4,
+			Duration = 4,
+			HitInterval = 0.5,
+			Slow = 0.5,
+			SlowDuration = 1,
+			ProjectileSpeed = 10,
+			ZigzagWidth = 3,
+			ZigzagTime = 1.4,
+			PullRadius = 7,
+			PullSpeed = 5,
+		},
+		{
+			Damage = 11.3,
 			Cooldown = 4,
 			Projectiles = 3,
 			Range = 0,

@@ -5,8 +5,8 @@ local Types = require(script.Parent.Parent.Types)
 
 local settings: Types.ProgressionSettings = {
 	-- Gereken XP = (XpBase + XpPerLevel * (seviye - 1)) * (1 + XpScalePerExtraPlayer * (oyuncu - 1))
-	-- Hedef: 10 dk'lık run'da ~48 kart. Bir silahı evrimleştirmek 6 kart (alma, 4 yükseltme, evrim), evrim
-	-- sonrası seviye yok; 6 evo = 35 kart (ilk silah hazır gelir). Evo sayısı sınırsızdır, 6 evo yapan az pasif alır.
+	-- Hedef: 10 dk'lık run'da ~48 kart. Bir silahı evrimleştirmek 7 kart (alma, 5 yükseltme, evrim), evrim
+	-- sonrası seviye yok; 6 evo = 41 kart (ilk silah hazır gelir). Evo sayısı sınırsızdır, 6 evo yapan az pasif alır.
 	XpBase = 5,
 	XpPerLevel = 7.5,
 	XpScalePerExtraPlayer = 0.5,
@@ -28,6 +28,7 @@ local settings: Types.ProgressionSettings = {
 	-- İlk evo: ilk 10 turda (11. seviyeye kadar) silahına odaklanan oyuncu %50-60 ihtimalle ilk evosunu açar;
 	-- yuva ve havuzdan bağımsız. Öncü silahın yükseltme kartı her teklifte yuvaya göre bu ihtimalle gelir
 	-- (indeks = yuva sayısı). Simülasyon: 2 yuva/4 silah ~%59, 6 yuva/4 silah ~%60, 6/10 ~%54, 6/28 ~%51.
+	-- Bu oranlar silahlar 5 seviyeyken ölçüldü; 6 seviyeyle (Ekin) ilk evo bir yükseltme daha geç gelir.
 	FirstEvoLevels = 11,
 	FirstEvoUpgradeChance = { 0.33, 0.33, 0.37, 0.38, 0.385, 0.385 },
 	-- İlk 12 turda en fazla 1 evo hedefi (sert sınır yok): ilk evo'dan sonra 13. seviyeye kadar yükseltme
@@ -35,7 +36,7 @@ local settings: Types.ProgressionSettings = {
 	EarlyEvolvedLevels = 13,
 	EarlyEvolvedUpgradeMultiplier = 0.1,
 	-- Pasif çeşidi sınırı yoktur; kart, kendi MaxLevel'ına ya da stat tavanına gelince havuzdan çıkar.
-	WeaponMaxLevel = 5, -- evrim seviye almaz (tek seviye)
+	WeaponMaxLevel = 6, -- Ekin: 5 -> 6; evrim seviye almaz (tek seviye)
 	MaxOrbs = 300,
 	-- Boss gelince (ara ve ana) haritadaki tüm XP orb'ları kendiliğinden toplanır (en yakın oyuncuya).
 	BossXpVacuum = true,

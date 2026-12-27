@@ -13,7 +13,7 @@ local config: Types.WeaponConfig = {
 	IconAssetId = "rbxassetid://0",
 	Rarity = "Common", -- kart çerçevesinin rengi (Common, Uncommon, Rare, Epic)
 	IsStarter = true,
-	MaxLevel = 5,
+	MaxLevel = 6,
 	-- Projectiles bu silahta kullanılmaz; Range = yayın yarıçapı (stud), Angle = yayın açısı (derece).
 	Levels = {
 		{ Damage = 15.7, Cooldown = 1.3, Projectiles = 1, Range = 7.5, Angle = 110 },
@@ -21,6 +21,7 @@ local config: Types.WeaponConfig = {
 		{ Damage = 24.2, Cooldown = 1.2, Projectiles = 1, Range = 8, Angle = 110 },
 		{ Damage = 30.3, Cooldown = 1.1, Projectiles = 1, Range = 8, Angle = 110 },
 		{ Damage = 36.3, Cooldown = 1.0, Projectiles = 1, Range = 8.5, Angle = 110 },
+		{ Damage = 42, Cooldown = 0.95, Projectiles = 1, Range = 8.8, Angle = 110 },
 	},
 	EvolvesInto = "weapon_moon_slash",
 }

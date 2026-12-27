@@ -15,7 +15,7 @@ local config: Types.WeaponConfig = {
 	IconAssetId = "rbxassetid://0",
 	Rarity = "Uncommon", -- kart çerçevesinin rengi (Common, Uncommon, Rare, Epic)
 	IsStarter = false,
-	MaxLevel = 5,
+	MaxLevel = 6,
 	-- Projectiles ve Range bu silahta kullanılmaz; Cooldown = iki buz parçası arası.
 	Levels = {
 		{
@@ -64,6 +64,17 @@ local config: Types.WeaponConfig = {
 		},
 		{
 			Damage = 7.6,
+			Cooldown = 0.3,
+			Projectiles = 1,
+			Range = 0,
+			Area = 6,
+			Duration = 2.5,
+			HitInterval = 0.5,
+			Slow = 0.5,
+			SlowDuration = 1,
+		},
+		{
+			Damage = 8.6,
 			Cooldown = 0.3,
 			Projectiles = 1,
 			Range = 0,

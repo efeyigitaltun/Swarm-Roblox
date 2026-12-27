@@ -15,7 +15,7 @@ local config: Types.WeaponConfig = {
 	IconAssetId = "rbxassetid://0",
 	Rarity = "Common", -- kart çerçevesinin rengi (Common, Uncommon, Rare, Epic)
 	IsStarter = true,
-	MaxLevel = 5,
+	MaxLevel = 6,
 	-- Range = ilk atış menzili, BounceRange = sekme hedefi arama yarıçapı, Bounces = sekme sayısı.
 	Levels = {
 		{
@@ -61,6 +61,15 @@ local config: Types.WeaponConfig = {
 			Range = 40,
 			ProjectileSpeed = 120,
 			Bounces = 5,
+			BounceRange = 14,
+		},
+		{
+			Damage = 20.6,
+			Cooldown = 0.75,
+			Projectiles = 1,
+			Range = 40,
+			ProjectileSpeed = 120,
+			Bounces = 6,
 			BounceRange = 14,
 		},
 	},

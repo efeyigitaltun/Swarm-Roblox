@@ -12,13 +12,14 @@ local config: Types.WeaponConfig = {
 	IconAssetId = "rbxassetid://0",
 	Rarity = "Common",
 	IsStarter = false,
-	MaxLevel = 5,
+	MaxLevel = 6,
 	Levels = {
 		{ Damage = 13, Cooldown = 1.8, Projectiles = 1, Range = 9.5, Angle = 180, Delay = 0.3 },
 		{ Damage = 16, Cooldown = 1.75, Projectiles = 1, Range = 9.5, Angle = 180, Delay = 0.3 },
 		{ Damage = 20, Cooldown = 1.7, Projectiles = 1, Range = 9.9, Angle = 180, Delay = 0.3 },
 		{ Damage = 25, Cooldown = 1.6, Projectiles = 1, Range = 10.2, Angle = 180, Delay = 0.3 },
 		{ Damage = 30, Cooldown = 1.5, Projectiles = 1, Range = 10.5, Angle = 180, Delay = 0.3 },
+		{ Damage = 35, Cooldown = 1.42, Projectiles = 1, Range = 10.8, Angle = 180, Delay = 0.3 },
 	},
 	EvolvesInto = "weapon_blood_shears",
 }

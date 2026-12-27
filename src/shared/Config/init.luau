@@ -238,7 +238,7 @@ for _, w in Weapons do
 		fail(w.Id, `EvolvesInto "{w.EvolvesInto}" silahında IsEvolution = true olmalı`)
 	end
 	-- Toplam seviye WeaponMaxLevel'i geçemez. Evrimin 1. seviyesi evrim adımıdır (numara almaz): evrimler
-	-- tek seviyeli (MaxLevel = 1) olduğu için kunai 5 + fırtına 1 - 1 = 5.
+	-- tek seviyeli (MaxLevel = 1) olduğu için kunai 6 + fırtına 1 - 1 = 6.
 	local total = w.MaxLevel
 	if w.EvolvesInto and Weapons[w.EvolvesInto] then
 		total += Weapons[w.EvolvesInto].MaxLevel - 1
