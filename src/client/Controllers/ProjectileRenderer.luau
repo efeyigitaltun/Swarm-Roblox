@@ -39,6 +39,7 @@ type Shot = {
 	Range: number,
 	Start: number,
 	Rotation: CFrame,
+	Hold: boolean, -- yerinde durur (HOLD_SHOTS)
 	Line: boolean, -- uçmaz: yolunun tamamı yerde bir şerit olarak durur (LINE_SHOTS)
 }
 
@@ -105,6 +106,8 @@ local SHOT_POOL_SIZES: { [string]: number } = {
 	GiantArrow = 8,
 	SpiralShuriken = 8,
 	RedOrb = 8,
+	BlueOrb = 8,
+	BlueOrbHold = 8,
 	TwinBullet = 160,
 	HornetStinger = 48,
 	RaikoRocket = 32,
@@ -116,6 +119,8 @@ local SHOT_POOL_SIZES: { [string]: number } = {
 }
 -- Uçmayan, bütün yolunu ömrü boyunca yerde şerit olarak gösteren "mermiler" (ömür = Range / Speed).
 local LINE_SHOTS: { [string]: boolean } = { ElishTrail = true }
+-- Doğduğu yerde duran "mermiler" (ömür = Range / Speed).
+local HOLD_SHOTS: { [string]: boolean } = { BlueOrbHold = true }
 local ORBIT_TIMEOUT = 0.6 -- sn; bu kadar yenilenmeyen yörünge kaldırılır
 local ORBIT_CORRECTION = 2 -- 1/sn; açı farkı bu hızla kapanır (ağ titremesi yaprakları sıçratmasın)
 local ORBIT_TRANSPARENCY = 0.5 -- yer tutucu parçada
@@ -179,12 +184,20 @@ local stats = { Spawned = 0, Ended = 0, Effects = 0, Bytes = 0 }
 -- Model yokken vuruş genişliğinden belirgin farklı olan mermilerin yer tutucu boyu (top olarak çizilir).
 local PLACEHOLDER_BALLS: { [string]: number } = {
 	BossFist = 4, -- Upper Moon yumruğu: çap = 2 x ProjectileRadius (Config)
+	RedOrb = 4,
+	BlueOrb = 4,
+	BlueOrbHold = 4,
+}
+-- Rengi belli olan yer tutucular; diğerlerinin rengi adından üretilir.
+local PLACEHOLDER_COLORS: { [string]: Color3 } = {
+	RedOrb = Color3.fromRGB(255, 50, 50),
+	BlueOrb = Color3.fromRGB(50, 120, 255),
+	BlueOrbHold = Color3.fromRGB(50, 120, 255),
 }
 
 local PLACEHOLDER_BLOCKS: { [string]: Vector3 } = {
 	GiantArrow = Vector3.new(6, 1, 16), -- genişlik (Config Width), kalınlık, boy
 	SpiralShuriken = Vector3.new(10, 1, 10),
-	RedOrb = Vector3.new(4, 4, 4),
 	HornetStinger = Vector3.new(0.6, 0.6, 2.6),
 	RaikoRocket = Vector3.new(1.2, 1.2, 3.5),
 	Longinus = Vector3.new(1.4, 1.4, 11),
@@ -200,6 +213,7 @@ local SCALED_FALLBACKS: { [string]: { Base: string, Scale: number } } = {
 	CrescentGreatSlash = { Base = "Crescent", Scale = 3.8 }, -- 38 stud
 	CrescentSlash = { Base = "Crescent", Scale = 1.9 }, -- 19 stud
 	CrescentBarrage = { Base = "Crescent", Scale = 1.2 }, -- 12 stud
+	BlueOrbHold = { Base = "BlueOrb", Scale = 1 },
 }
 
 local function projectilePlaceholder(name: string): BasePart
@@ -213,7 +227,7 @@ local function projectilePlaceholder(name: string): BasePart
 		part.Size = PLACEHOLDER_BLOCKS[name] or Vector3.new(0.3, 0.3, 1.8)
 	end
 	part.Material = Enum.Material.Neon
-	part.Color = ModelTemplate.PlaceholderColor(name)
+	part.Color = PLACEHOLDER_COLORS[name] or ModelTemplate.PlaceholderColor(name)
 	part.Anchored = true
 	ModelTemplate.QuietPart(part)
 	return part
@@ -461,6 +475,7 @@ local handlers: ProjectileProtocol.Handlers = {
 				Range = 0,
 				Start = 0,
 				Rotation = CFrame.identity,
+				Hold = false,
 				Line = false,
 			}
 		end
@@ -470,7 +485,8 @@ local handlers: ProjectileProtocol.Handlers = {
 		s.X, s.Y, s.Z, s.DirX, s.DirZ = x, y, z, dirX, dirZ
 		s.Speed, s.Range, s.Start = speed, range, simTime
 		s.Rotation = CFrame.lookAlong(Vector3.zero, Vector3.new(dirX, 0, dirZ)) * pool.Offset
-		s.Line = LINE_SHOTS[Config.Visuals.Projectiles[visual]] == true
+		local visualName = Config.Visuals.Projectiles[visual]
+		s.Hold, s.Line = HOLD_SHOTS[visualName] == true, LINE_SHOTS[visualName] == true
 		if s.Line then
 			s.Y = effectGroundY(x, y, z)
 			root.Size = Vector3.new(root.Size.X, root.Size.Y, range)
@@ -542,6 +558,8 @@ local function render(frameDt: number)
 		else
 			if shot.Line then
 				distance = shot.Range / 2
+			elseif shot.Hold then
+				distance = 0
 			end
 			n += 1
 			moveParts[n] = shot.Root

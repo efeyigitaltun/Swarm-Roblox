@@ -32,6 +32,8 @@ local visuals: Types.VisualSettings = {
 		"RuptureSlash", -- Divine Rupture yan kesiği (9 stud geniş)
 		"EnumaThrust", -- Enuma / Elish saplaması (oyuncudan ileri, 14-18 stud)
 		"ElishBeam", -- Elish lazeri (ileri uzanan uzun ışın)
+		"BlueOrb", -- The Honored One Mavi küresi (4 stud çap), çekim noktasına uçar
+		"BlueOrbHold", -- aynı küre çekim noktasında dururken (modeli yoksa BlueOrb kullanılır)
 		"ElishTrail", -- Elish lazerinin yerdeki yanık izi (tek parça; istemci Root'un Z boyunu lazer boyuna uzatır)
 	},
 	Effects = {
