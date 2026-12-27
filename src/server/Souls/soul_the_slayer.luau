@@ -18,7 +18,6 @@ local RISE_TIME = 0.4 -- sn; küre atılınca göğe çıkışı
 local FALL_TIME = 0.5 -- sn; meteorun düşüşü
 local FALL_RUN = 20 -- stud; meteor bu kadar yandan, eğik düşer (sadece görsel)
 local ORB_MIN, ORB_MAX = 0.5, 2.5 -- stud; kürenin şarj başındaki ve sonundaki yarıçapı (sadece görsel)
-local LATE = 1 -- sn; şarjda düşüp sonra dirilen oyuncunun eski küresi atılmaz
 local ultimate = Config.Souls["soul_the_slayer"].Ultimate :: Types.SoulAbility
 
 local hits: { Types.Mob } = {}
@@ -84,7 +83,7 @@ local function stepMeteor(owner: Player, ctx: Types.Context)
 	local state = ctx.GetSoulState(owner)
 	local now = ctx.Now()
 	if state.ThrowAt then
-		if now - state.ThrowAt > LATE then
+		if owner.Character ~= state.Caster then -- şarjda düşüp dirilen oyuncunun eski küresi atılmaz
 			state.ThrowAt = nil
 			return
 		end
@@ -162,6 +161,7 @@ return Behaviors.soul({
 		end
 		local state = ctx.GetSoulState(owner)
 		state.Spot = spot
+		state.Caster = owner.Character
 		state.ThrowAt = ctx.Now() + (ability.CastTime or 0)
 		state.FallAt, state.LandAt = nil, nil
 		return true

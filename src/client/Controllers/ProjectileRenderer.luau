@@ -126,13 +126,13 @@ local SHOT_POOL_SIZES: { [string]: number } = {
 local LINE_SHOTS: { [string]: boolean } = { ElishTrail = true }
 -- Doğduğu yerde duran "mermiler" (ömür = Range / Speed).
 local HOLD_SHOTS: { [string]: boolean } = { BlueOrbHold = true }
--- Havada yükselen ya da düşen mermiler: ömrü boyunca zeminden yüksekliği (stud) From'dan To'ya gider.
+-- Havada yükselen ya da düşen mermiler: ömrü boyunca zeminden yüksekliği (stud) From'dan To'ya hızlanarak gider.
 local SHOT_HEIGHTS: { [string]: { From: number, To: number } } = {
-	SlayerOrbRise = { From = 10, To = 60 },
+	SlayerOrbRise = { From = 7, To = 60 },
 	SlayerMeteor = { From = 60, To = 1 },
 }
 -- Dönmeyen, oyuncunun üstünde duran küreler: zeminden yükseklik (stud). Çapı kayıttaki Radius'la büyür, Radius 0 kaldırır.
-local ORBIT_BALLS: { [string]: number } = { SlayerOrb = 10 }
+local ORBIT_BALLS: { [string]: number } = { SlayerOrb = 7 }
 local ORBIT_TIMEOUT = 0.6 -- sn; bu kadar yenilenmeyen yörünge kaldırılır
 local ORBIT_CORRECTION = 2 -- 1/sn; açı farkı bu hızla kapanır (ağ titremesi yaprakları sıçratmasın)
 local ORBIT_TRANSPARENCY = 0.5 -- yer tutucu parçada
@@ -210,6 +210,8 @@ local PLACEHOLDER_COLORS: { [string]: Color3 } = {
 	SlayerOrb = Color3.fromRGB(150, 0, 15),
 	SlayerOrbRise = Color3.fromRGB(150, 0, 15),
 	SlayerMeteor = Color3.fromRGB(150, 0, 15),
+	HellBurst = Color3.fromRGB(220, 20, 20),
+	Hellfire = Color3.fromRGB(255, 70, 20),
 }
 
 local PLACEHOLDER_BLOCKS: { [string]: Vector3 } = {
@@ -596,7 +598,7 @@ local function render(frameDt: number)
 			local height = shot.Y
 			local heights = shot.Heights
 			if heights then
-				height += heights.From + (heights.To - heights.From) * distance / shot.Range
+				height += heights.From + (heights.To - heights.From) * (distance / shot.Range) ^ 2
 			end
 			n += 1
 			moveParts[n] = shot.Root
