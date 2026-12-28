@@ -501,6 +501,7 @@ local settings: Types.SoundSettings = {
 		SpiralFlight = { Id = "rbxassetid://120609495337773", Volume = 0.49, EndAt = 1.6 },
 		SpiralBlast = { Id = "rbxassetid://137231920197356", Volume = 0.38 },
 		SlayerBeam = { Id = "rbxassetid://113363294416214", Volume = 0.46, EndAt = 1.8 },
+		SlayerBeam2 = { Id = "rbxassetid://100314935265480", Volume = 0.196, EndAt = 1.3, FadeTime = 0.08 },
 		SlayerFire = { Id = "rbxassetid://111280053910468", Volume = 3.49, EndAt = 4.4 },
 		PanHimeShield = { Id = "rbxassetid://135542215299934", Volume = 0.33 },
 		MonarchExtract = { Id = "rbxassetid://127701594884286", Volume = 0.51, StartAt = 0.3, EndAt = 1.5 },
@@ -986,7 +987,11 @@ local settings: Types.SoundSettings = {
 			Blast = { "SpiralBlast" },
 			Passive = { "DattebayoHeal" },
 		},
-		soul_the_slayer = { Skill = { "SlayerBeam" }, Ultimate = { "SlayerCharge" }, Blast = { "SlayerFire" } },
+		soul_the_slayer = {
+			Skill = { "SlayerBeam", "SlayerBeam2" },
+			Ultimate = { "SlayerCharge" },
+			Blast = { "SlayerFire" },
+		},
 		soul_pan_hime = { Skill = { "PanHimeShield" }, Ultimate = { "PanHimeRevive" } },
 		soul_shadow_monarch = {
 			Skill = { "MonarchExtract" },
