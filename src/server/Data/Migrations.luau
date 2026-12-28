@@ -223,6 +223,54 @@ local Migrations: { [number]: Step } = {
 		end
 		profile.Gold = (tonumber(profile.Gold) or 0) + refund
 	end,
+	-- v19 -> v20: pasif ağacın 20 kademeli dalları 15 kademeye indi, Kart Atlama dalı kalktı. Kalkan düğümler
+	-- kayıttan silinir, altını geri verilir. Kayıtta ödenen fiyat yok: son fiyat (150 x 1.45^(kademe-1) gibi,
+	-- 50'ye yuvarlı) verilir; eski sürümde ucuza alan fazlasını alır, kimse eksik almaz.
+	[19] = function(profile)
+		if type(profile.TreeNodes) ~= "table" then
+			return
+		end
+		local base: { [string]: number } = {
+			max_health = 100,
+			damage = 150,
+			move_speed = 100,
+			luck = 120,
+			dodge = 150,
+			armor = 150,
+			thorns = 150,
+			regen = 120,
+			life_steal = 200,
+			crit_chance = 150,
+			attack_speed = 150,
+			crit_damage = 150,
+			boss_damage = 150,
+			area = 150,
+			pickup_range = 100,
+			xp_gain = 150,
+			gold_gain = 150,
+		}
+		local price: { [string]: number } = {
+			node_card_skip_1 = 1000,
+			node_card_skip_2 = 3000,
+			node_card_skip_3 = 9000,
+		}
+		for key, cost in base do
+			for tier = 16, 20 do
+				price[`node_{key}_{tier}`] = math.floor(cost * 1.45 ^ (tier - 1) / 50 + 0.5) * 50
+			end
+		end
+		local refund = 0
+		local kept = {}
+		for _, id in profile.TreeNodes do
+			if price[id] then
+				refund += price[id]
+			else
+				table.insert(kept, id)
+			end
+		end
+		profile.TreeNodes = kept
+		profile.Gold = (tonumber(profile.Gold) or 0) + refund
+	end,
 }
 
 -- Profili yerinde günceller. steps/target sadece test içindir (varsayılan: gerçek adımlar ve

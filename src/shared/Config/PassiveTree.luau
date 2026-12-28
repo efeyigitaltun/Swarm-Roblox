@@ -8,22 +8,23 @@
 -- Ekran başta küçük başlar: sadece açılmış, açılabilir ve onların bir sonrası ("?") görünür.
 --
 -- Dal alanları (Types.PassiveTreeBranch):
---   Key        düğüm ID'leri "node_<Key>_<kademe>"; yayınlandıktan sonra Key DEĞİŞMEZ, Tiers sadece artar
+--   Key        düğüm ID'leri "node_<Key>_<kademe>"; yayınlandıktan sonra Key DEĞİŞMEZ. Tiers azalırsa ya da
+--              dal kalkarsa kalkan düğümlerin altını migration ile geri verilir (örnek: v19 -> v20)
 --   NameKey    görünen ad (Localization/Strings/PassiveTree); ekranda sonuna 1, 2 ... eklenir
 --   From / FromTier  hangi dalın hangi kademesinden çıkar (yoksa ortadan); o dal listede önce yazılır
 --   Direction  ekranda uzandığı yön; ana kollar Left/Right/Up/Down, yan dallar çapraz;
 --              FirstStep ilk kademeyi başka yöne koyar (iki düğüm aynı altıgene düşerse oyun açılışta söyler)
 --   BaseCost, CostGrowth  kademe fiyatı = BaseCost x CostGrowth^(kademe-1), yuvarlanır; ya da Costs elle
---   Stats / Perks / WeaponSlots / SoulSlots  KADEME BAŞINA ödül (20 kademe x 0.02 Hasar = +%40)
+--   Stats / Perks / WeaponSlots / SoulSlots  KADEME BAŞINA ödül (15 kademe x 0.02 Hasar = +%30)
 --   Ids        eski yayınlanmış düğüm ID'leri (oyuncu kayıtları bozulmasın diye)
--- Perks (Types.TreePerk): CardRerolls, CardSkips, CardBanishes (run başına kart ekranı hakları),
+-- Perks (Types.TreePerk): CardRerolls, CardBanishes (run başına kart ekranı hakları),
 --   BonusChestChance (run sonu +1 chest ihtimali), OfflineGoldPerHour, DailyLoginGold, FriendGoldBonus.
 -- Silah yuvası: oyuncu 2 ile başlar, her "Silah Yuvası" kademesi +1 (III ... VI). Taban profilde.
 -- Bütün sayılar başlangıç değeridir (Ekin ayarlar). Stat tavanları Config/StatRules'ta.
 local Types = require(script.Parent.Parent.Types)
 
--- 20 kademeli dalların varsayılan fiyat artışı: ilk kademeler ucuz, son kademeler çok pahalı (Efe: 1.2 -> 1.35 -> 1.45;
--- 150'den başlayan dalın 10. kademesi ~4.250, 20. kademesi ~175.000 altın).
+-- 15 kademeli dalların varsayılan fiyat artışı: ilk kademeler ucuz, son kademeler çok pahalı (Efe: 1.2 -> 1.35 -> 1.45;
+-- 150'den başlayan dalın 10. kademesi 4.250, 15. kademesi 27.250 altın).
 local GROWTH = 1.45
 
 local settings: Types.PassiveTreeConfig = {
@@ -32,7 +33,7 @@ local settings: Types.PassiveTreeConfig = {
 		{
 			Key = "max_health",
 			NameKey = "Tree.MaxHealth.Name",
-			Tiers = 20,
+			Tiers = 15,
 			Direction = "Left",
 			BaseCost = 100,
 			CostGrowth = GROWTH,
@@ -42,7 +43,7 @@ local settings: Types.PassiveTreeConfig = {
 		{
 			Key = "damage",
 			NameKey = "Tree.Damage.Name",
-			Tiers = 20,
+			Tiers = 15,
 			Direction = "Right",
 			BaseCost = 150,
 			CostGrowth = GROWTH,
@@ -52,7 +53,7 @@ local settings: Types.PassiveTreeConfig = {
 		{
 			Key = "move_speed",
 			NameKey = "Tree.MoveSpeed.Name",
-			Tiers = 20,
+			Tiers = 15,
 			Direction = "Down",
 			BaseCost = 100,
 			CostGrowth = GROWTH,
@@ -62,7 +63,7 @@ local settings: Types.PassiveTreeConfig = {
 		{
 			Key = "luck",
 			NameKey = "Tree.Luck.Name",
-			Tiers = 20,
+			Tiers = 15,
 			Direction = "Up",
 			BaseCost = 120,
 			CostGrowth = GROWTH,
@@ -74,7 +75,7 @@ local settings: Types.PassiveTreeConfig = {
 		{
 			Key = "dodge",
 			NameKey = "Tree.Dodge.Name",
-			Tiers = 20,
+			Tiers = 15,
 			From = "max_health",
 			FromTier = 2,
 			Direction = "UpLeft",
@@ -85,7 +86,7 @@ local settings: Types.PassiveTreeConfig = {
 		{
 			Key = "armor",
 			NameKey = "Tree.Armor.Name",
-			Tiers = 20,
+			Tiers = 15,
 			From = "max_health",
 			FromTier = 4,
 			Direction = "UpLeft",
@@ -96,7 +97,7 @@ local settings: Types.PassiveTreeConfig = {
 		{
 			Key = "thorns",
 			NameKey = "Tree.Thorns.Name",
-			Tiers = 20,
+			Tiers = 15,
 			From = "max_health",
 			FromTier = 6,
 			Direction = "UpLeft",
@@ -107,7 +108,7 @@ local settings: Types.PassiveTreeConfig = {
 		{
 			Key = "regen",
 			NameKey = "Tree.Regen.Name",
-			Tiers = 20,
+			Tiers = 15,
 			From = "max_health",
 			FromTier = 2,
 			Direction = "DownLeft",
@@ -118,7 +119,7 @@ local settings: Types.PassiveTreeConfig = {
 		{
 			Key = "life_steal",
 			NameKey = "Tree.LifeSteal.Name",
-			Tiers = 20,
+			Tiers = 15,
 			From = "max_health",
 			FromTier = 4,
 			Direction = "DownLeft",
@@ -150,7 +151,7 @@ local settings: Types.PassiveTreeConfig = {
 		{
 			Key = "crit_chance",
 			NameKey = "Tree.CritChance.Name",
-			Tiers = 20,
+			Tiers = 15,
 			From = "damage",
 			FromTier = 2,
 			Direction = "UpRight",
@@ -162,7 +163,7 @@ local settings: Types.PassiveTreeConfig = {
 		{
 			Key = "attack_speed",
 			NameKey = "Tree.AttackSpeed.Name",
-			Tiers = 20,
+			Tiers = 15,
 			From = "damage",
 			FromTier = 3,
 			Direction = "DownRight",
@@ -173,7 +174,7 @@ local settings: Types.PassiveTreeConfig = {
 		{
 			Key = "crit_damage",
 			NameKey = "Tree.CritDamage.Name",
-			Tiers = 20,
+			Tiers = 15,
 			From = "damage",
 			FromTier = 4,
 			Direction = "UpRight",
@@ -184,7 +185,7 @@ local settings: Types.PassiveTreeConfig = {
 		{
 			Key = "boss_damage",
 			NameKey = "Tree.BossDamage.Name",
-			Tiers = 20,
+			Tiers = 15,
 			From = "damage",
 			FromTier = 5,
 			Direction = "DownRight",
@@ -207,7 +208,7 @@ local settings: Types.PassiveTreeConfig = {
 		{
 			Key = "area",
 			NameKey = "Tree.Area.Name",
-			Tiers = 20,
+			Tiers = 15,
 			From = "damage",
 			FromTier = 7,
 			Direction = "DownRight",
@@ -232,7 +233,7 @@ local settings: Types.PassiveTreeConfig = {
 		{
 			Key = "pickup_range",
 			NameKey = "Tree.PickupRange.Name",
-			Tiers = 20,
+			Tiers = 15,
 			From = "move_speed",
 			FromTier = 2,
 			Direction = "DownLeft",
@@ -244,7 +245,7 @@ local settings: Types.PassiveTreeConfig = {
 		{
 			Key = "xp_gain",
 			NameKey = "Tree.XpGain.Name",
-			Tiers = 20,
+			Tiers = 15,
 			From = "move_speed",
 			FromTier = 2,
 			Direction = "DownRight",
@@ -271,7 +272,7 @@ local settings: Types.PassiveTreeConfig = {
 		{
 			Key = "gold_gain",
 			NameKey = "Tree.GoldGain.Name",
-			Tiers = 20,
+			Tiers = 15,
 			From = "luck",
 			FromTier = 2,
 			Direction = "UpRight",
@@ -301,18 +302,6 @@ local settings: Types.PassiveTreeConfig = {
 			BaseCost = 500,
 			CostGrowth = 1.5,
 			Perks = { BonusChestChance = 0.05 },
-		},
-		{
-			Key = "card_skip",
-			NameKey = "Tree.CardSkip.Name",
-			Tiers = 3,
-			From = "luck",
-			FromTier = 5,
-			Direction = "UpLeft",
-			BaseCost = 1000,
-			CostGrowth = 1,
-			Costs = { 1000, 3000, 9000 },
-			Perks = { CardSkips = 1 },
 		},
 		{
 			Key = "offline_gold",

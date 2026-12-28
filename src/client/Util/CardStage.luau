@@ -390,8 +390,8 @@ function CardStage.Build(screen: ScreenGui)
 	stars = Motion.stars(stage, STARS, 7)
 
 	actionsFrame = kit.group(root, "ActionsFrame", "Center", 1000, 100, at(460, 925, 1), at(187, 336, 0.47))
-	for index, action in { "Reroll", "Skip", "Banish" } do
-		local color = ({ "Blue", "Purple", "Red" })[index]
+	for index, action in { "Reroll", "Banish" } do
+		local color = ({ "Blue", "Red" })[index]
 		local icon = `ui_tree_i_{string.lower(action)}`
 		local button = kit.gloss(actionsFrame, `{action}Button`, color, 0, 10, 236, 78, 30, icon)
 		local badge = frame(button, "CountFrame", 208, -14, 44, 44)
@@ -745,7 +745,7 @@ function CardStage.Skip(): boolean
 	return true
 end
 
--- index: seçilen kart; 0: hiçbiri.
+-- index: seçilen kart.
 function CardStage.Pick(index: number)
 	chosen, chosenAt = index, os.clock()
 	startedAt = math.min(startedAt, os.clock() - introEnd)
@@ -773,10 +773,10 @@ function CardStage.SetTimer(ratio: number)
 	timerFill.Size = UDim2.fromScale(math.clamp(ratio, 0, 1), 1)
 end
 
--- Yenile / Atla / Sürgün: hakkı kalanlar yan yana, ortalanmış. counts nil: hepsi gizli.
+-- Yenile / Sürgün: hakkı kalanlar yan yana, ortalanmış. counts nil: hepsi gizli.
 function CardStage.SetActions(counts: { [string]: number }?, banishing: boolean)
 	local shown: { TextButton } = {}
-	for _, action in { "Reroll", "Skip", "Banish" } do
+	for _, action in { "Reroll", "Banish" } do
 		local button = actionButtons[action]
 		local left = if counts then counts[action] or 0 else 0
 		button.Visible = left > 0
