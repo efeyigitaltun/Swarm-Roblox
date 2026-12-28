@@ -31,11 +31,24 @@ local cardImages: CardImageSettings = {
 		weapon_ice_age = "rbxassetid://96731735509083",
 		weapon_bloodshot = "rbxassetid://117536009052177",
 		weapon_supernova = "rbxassetid://124204627519262",
-		-- Aşağıdaki dördü Hidora Games grubuna yüklü.
+		-- Aşağıdakiler Hidora Games grubuna yüklü.
 		weapon_quincy_arrow = "rbxassetid://74372988118167",
 		weapon_echo_arrow = "rbxassetid://109719463451393",
 		weapon_lava_staff = "rbxassetid://96512107930093",
 		weapon_eruption = "rbxassetid://138881942119721",
+		weapon_grand_shears = "rbxassetid://136167834667237",
+		-- Kansız sürüm (weapon_blood_shears_v2). İlk görsel (82362239860887) kan yüzünden ihlal aldı, kullanılmaz.
+		weapon_blood_shears = "rbxassetid://70837749339414",
+		weapon_cain_abel = "rbxassetid://140054141915287",
+		weapon_sin_virtue = "rbxassetid://72023978550252",
+		weapon_hornet = "rbxassetid://127325058328384",
+		weapon_raiko = "rbxassetid://135764660105769",
+		weapon_spear_of_heaven = "rbxassetid://86709640343877",
+		weapon_last_chance = "rbxassetid://100154236939326",
+		weapon_longinus = "rbxassetid://103108638290363",
+		weapon_divine_rupture = "rbxassetid://120541510300453",
+		weapon_enuma = "rbxassetid://127000948635604",
+		weapon_elish = "rbxassetid://100546616375432",
 	},
 	-- Kart ortasındaki pasif ikonu, anahtar = pasif kart ID'si (art/pasifler/<id>.png). Olmayan pasifte ikon gizlenir.
 	PassiveIcons = {
