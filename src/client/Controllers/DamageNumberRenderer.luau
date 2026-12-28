@@ -13,6 +13,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local DamageProtocol = require(ReplicatedStorage.Shared.Net.DamageProtocol)
 local MobProtocol = require(ReplicatedStorage.Shared.Net.MobProtocol)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
+local SettingsStore = require(script.Parent.Parent.Util.SettingsStore)
 local MobRenderer = require(script.Parent.MobRenderer)
 
 local SETTINGS = Config.DamageNumbers
@@ -209,7 +210,7 @@ function DamageNumberRenderer:Start()
 		return
 	end
 	Remotes.DamageNumbers.OnClientEvent:Connect(function(packet: buffer)
-		if typeof(packet) == "buffer" then
+		if typeof(packet) == "buffer" and SettingsStore.IsOn("DamageNumbers") then
 			DamageProtocol.Decode(packet, show)
 		end
 	end)

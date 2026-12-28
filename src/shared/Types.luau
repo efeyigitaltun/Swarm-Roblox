@@ -540,6 +540,17 @@ export type MusicStage = {
 	Track: string,
 }
 
+-- Ayarlar ekranı (Config/Settings).
+export type PlayerSettingItem = {
+	Id: string, -- profilde tutulur, değişmez
+	Kind: "Volume" | "Toggle",
+	Default: number | boolean,
+}
+export type PlayerSettingsConfig = {
+	VolumeStep: number, -- yüzde
+	Items: { PlayerSettingItem },
+}
+
 export type MusicSettings = {
 	Enabled: boolean,
 	Volume: number,

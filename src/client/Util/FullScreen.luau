@@ -94,8 +94,8 @@ function FullScreen.Enter(gui: ScreenGui)
 end
 
 -- Pencere (gui'nin içindeki frame) görünürken tam ekran davranışı; aynı gui'deki diğer parçalar (menü düğmesi)
--- da o sırada gizlenir.
-function FullScreen.Bind(gui: ScreenGui, frame: GuiObject)
+-- da o sırada gizlenir. when false dönerse sadece bu gizlenir, diğer ekranlara dokunulmaz (run'da Ayarlar).
+function FullScreen.Bind(gui: ScreenGui, frame: GuiObject, when: (() -> boolean)?)
 	local windows = frames[gui] or {}
 	frames[gui] = windows
 	table.insert(windows, frame)
@@ -111,7 +111,9 @@ function FullScreen.Bind(gui: ScreenGui, frame: GuiObject)
 					end
 				end
 			end
-			FullScreen.Enter(gui)
+			if when == nil or when() then
+				FullScreen.Enter(gui)
+			end
 		else
 			for _, child in hidden do
 				child.Visible = true

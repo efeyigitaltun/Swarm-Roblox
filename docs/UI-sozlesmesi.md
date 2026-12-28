@@ -29,6 +29,7 @@ Lobi ekranları **çerçevesizdir** ve şablondan değil koddan kurulur: `Util/D
 | `ShopGui` | `ShopFrame` | `Util/ShopView` | ürün kartları; ücretli rastgele üründe `OddsButton` ile oranlar ve Soul sayfası (`Util/SoulDetail`) |
 | `DailyGui` | `DailyFrame` | `DailyController` | `DailyTab`: 7 gün, 3 görev, sıfırlanma süresi; `CodesTab` (`Util/CodesView`): ödül kodu ve topluluk ödülü |
 | `AchievementsGui` | `AchievementsFrame` | `AchievementController` | Başarımlar ve Soul Rehberi sekmeleri |
+| `SettingsGui` | `SettingsFrame` | `SettingsController` | Ayarlar: ses çubukları, aç / kapat düğmeleri, varsayılana dön; lobide sağ menüdeki, run'da sağ üstteki dişli açar (run'da oyun durmaz, HUD gizlenmez) |
 | `RoomGui` | `RoomFrame` | `Util/RoomView` | arkada haritanın görünümü, harita ve zorluk kartları, takımın karakterleri, bosslar, Başlat, geri sayım |
 
 ## Ekranlar
