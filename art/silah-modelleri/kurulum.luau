@@ -95,8 +95,8 @@ local MODELS = {
 	},
 	FireBurst = {
 		Folder = "Effects",
-		Size = Vector3.new(2.381, 1.833, 0.977),
-		Center = Vector3.new(-0, 0.761, 0),
+		Size = Vector3.new(1.782, 0.989, 1.221),
+		Center = Vector3.new(-0.028, 0.494, 0.041),
 		Radius = 1,
 	},
 	FireTrail = {

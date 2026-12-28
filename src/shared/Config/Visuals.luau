@@ -64,7 +64,7 @@ local visuals: Types.VisualSettings = {
 		"FireTrail", -- Sun Axe çizgisi ve yanan izi (tek çizgi: Length = boy, Radius = yarım genişlik)
 		"SandTornado", -- Sand Tornado hortumu (Position = hortum, Radius = vuruş alanı)
 		"PetalBlade", -- Petal Blades yaprağı (Position = yaprak, Radius = vuruş alanı)
-		"FireBurst", -- Pride Axe çizgisinin patlaması (tek çizgi, FireTrail gibi)
+		"FireBurst", -- Pride Axe alevleri: çizgi boyunca sırayla fışkırır, sonra alçak yanar (istemci 4 studluk parçalarla döşer)
 		"IceTrail", -- Ice Walker buz izi parçası (Radius = parça yarıçapı)
 		"BloodStar", -- Supernova kan yıldızı, patlamadan önce (Radius = patlama alanı)
 		"BloodNova", -- Supernova patlaması (Radius = patlama alanı)

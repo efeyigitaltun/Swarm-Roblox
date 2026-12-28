@@ -24,6 +24,7 @@ type Zone = {
 	Until: number,
 	NextTick: number,
 	ExplodeAt: number?, -- Delay'li atışta (Pride Axe) çizginin patlayacağı an; patlayınca nil
+	Burst: boolean?, -- Delay\'li atış (Pride Axe)
 }
 type State = { Zones: { Zone }, NextCast: number, NextEffect: number, Kills: number }
 
@@ -76,11 +77,11 @@ local function drawLine(ctx: Types.Context, zone: Zone, effectId: string)
 	})
 end
 
--- Yerdeki çizgi; yanarken (patlamayı beklemiyorsa) üstünde alevler.
+-- Yerdeki çizgi; yanarken (patlamayı beklemiyorsa) üstünde alevler: Pride Axe'ta patlamanın alçalan alevi.
 local function drawFire(ctx: Types.Context, zone: Zone)
 	drawLine(ctx, zone, "FireTrail")
 	if zone.ExplodeAt == nil then
-		drawLine(ctx, zone, "FireTongues")
+		drawLine(ctx, zone, if zone.Burst then "FireBurst" else "FireTongues")
 	end
 end
 
@@ -119,7 +120,7 @@ return WeaponBase.define({
 			zone.Until = start + (level.Duration or 2)
 			zone.NextTick = start + interval
 			if delay > 0 then
-				zone.ExplodeAt = start
+				zone.ExplodeAt, zone.Burst = start, true
 			end
 			local n = collect(ctx, zone.Start, zone.Dir, zone.Length, zone.HalfWidth)
 			if n > 0 then

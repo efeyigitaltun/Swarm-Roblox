@@ -2,7 +2,7 @@
 -- Silah efektlerinin hareketi (sadece görsel): büyüme, sönme, dönme, dalgalanma. Değerler Osman'ın Blender
 -- sahnelerindeki animasyonlardan (art/silah-modelleri). Listede olmayan efekt sabit durur.
 export type Motion = {
-	-- Tek seferlik efekt: { an (sn), en çarpanı, yükseklik çarpanı } listesi; son anda biter.
+	-- { an (sn), en çarpanı, yükseklik çarpanı } listesi. Tek seferlik efekt son anda biter; Hold varsa son boyda kalır.
 	Keys: { { number } }?,
 	-- Yerde / havada kalan, sunucunun kısa aralıkla yenilediği efekt: aynı yere gelen yenileme yeni parça çizmez.
 	Hold: boolean?,
@@ -50,15 +50,12 @@ local MOTIONS: { [string]: Motion } = {
 	DesertStorm = { Hold = true, In = 0.35, Out = 0.15, Spin = -9, Sway = { Min = 1.03, Max = 1.13, Time = 0.8 } },
 	FireTrail = { Hold = true, In = 0.1, Out = 0.15 },
 	FireTongues = { Hold = true, In = 0.1, Out = 0.15, Sway = FLAMES },
+	-- Pride Axe: alev fışkırır, sonra çizgi yandıkça alçak alev olarak kalır.
 	FireBurst = {
-		Keys = {
-			{ 0, 0.42, 0.1 },
-			{ 0.07, 0.85, 2.15 },
-			{ 0.13, 1.1, 2.15 },
-			{ 0.2, 1.19, 1.3 },
-			{ 0.27, 1.13, 0.37 },
-			{ 0.33, 0.2, 0.05 },
-		},
+		Hold = true,
+		Keys = { { 0, 0.6, 0.05 }, { 0.07, 1, 1.7 }, { 0.15, 1, 1.45 }, { 0.3, 0.95, 0.7 }, { 0.42, 0.9, 0.47 } },
+		Out = 0.2,
+		Sway = { Min = 0.8, Max = 1.2, Time = 0.35 },
 	},
 	IceTrail = { Hold = true, In = 0.15, Out = 0.15, Scatter = true },
 	IceImpact = {
@@ -107,23 +104,30 @@ end
 -- Efektin süresi (sn); kalıcı efektte yenilenmezse bu kadar sonra biter.
 function EffectMotion.Life(motion: Motion): number
 	local keys = motion.Keys
-	return if keys then keys[#keys][1] else HOLD_LIFE
+	return if keys and not motion.Hold then keys[#keys][1] else HOLD_LIFE
+end
+
+local function keyScale(keys: { { number } }, age: number): (number, number)
+	for k = 2, #keys do
+		local b = keys[k]
+		if age <= b[1] then
+			local a = keys[k - 1]
+			local t = (age - a[1]) / (b[1] - a[1])
+			return a[2] + (b[2] - a[2]) * t, a[3] + (b[3] - a[3]) * t
+		end
+	end
+	local last = keys[#keys]
+	return last[2], last[3]
 end
 
 -- (en, yükseklik) çarpanı. age: doğduğundan beri, left: bitmesine kalan süre, clock: ortak görsel saat.
 function EffectMotion.Scale(motion: Motion, age: number, left: number, clock: number): (number, number)
-	local keys = motion.Keys
-	if keys then
-		for k = 2, #keys do
-			local b = keys[k]
-			if age <= b[1] then
-				local a = keys[k - 1]
-				local t = (age - a[1]) / (b[1] - a[1])
-				return a[2] + (b[2] - a[2]) * t, a[3] + (b[3] - a[3]) * t
-			end
+	local wide, tall = 1, 1
+	if motion.Keys then
+		wide, tall = keyScale(motion.Keys, age)
+		if not motion.Hold then
+			return wide, tall
 		end
-		local last = keys[#keys]
-		return last[2], last[3]
 	end
 	local size = 1
 	if motion.In then
@@ -136,9 +140,9 @@ function EffectMotion.Scale(motion: Motion, age: number, left: number, clock: nu
 	local sway = motion.Sway
 	if sway then
 		local wave = 0.5 + 0.5 * math.sin(clock * 2 * math.pi / sway.Time)
-		return size, size * (sway.Min + (sway.Max - sway.Min) * wave)
+		return size * wide, size * tall * (sway.Min + (sway.Max - sway.Min) * wave)
 	end
-	return size, size
+	return size * wide, size * tall
 end
 
 return EffectMotion

@@ -123,6 +123,9 @@ local BILLBOARD_EFFECTS: { [string]: boolean } = { ArrowEcho = true, LightImpact
 local SHOT_FLASHES: { [string]: string } =
 	{ BloodShot = "BloodSpark", QuincyArrow = "LightCharge", EchoArrow = "EchoCharge" }
 local LINE_ENDS: { [string]: string } = { LightningArc = "LightningContact" }
+-- Tek parça uzatılmayan çizgiler: bu boyda (stud) parçalara bölünür, parçalar çizginin başından sonuna sırayla çıkar.
+local LINE_PIECES: { [string]: number } = { FireBurst = 4 }
+local LINE_WAVE_TIME = 0.3 -- sn; dalganın çizginin sonuna varması
 local FLASH_FORWARD = 1.5 -- stud; çıkış parlaması oyuncunun bu kadar önünde
 local SHOT_SPINS: { [string]: number } = { Shuriken = 13 } -- rad/sn; dikey eksende dönerek uçan mermiler
 local HOLD_DISTANCE = 0.3 -- stud; yenilenen sabit efekt bu kadar yakınındakiyle aynı sayılır
@@ -142,6 +145,7 @@ local EFFECT_POOL_SIZES: { [string]: number } = {
 	ShadowAura = 48,
 	Bleed = 32,
 	TripleSlash = 40,
+	FireBurst = 40,
 	Lightning = 24,
 	LightningArc = 48,
 	LightningContact = 48,
@@ -501,7 +505,8 @@ local function spawnEffect(
 	scale: Vector3?,
 	velocity: Vector3?,
 	duration: number?,
-	track: number?
+	track: number?,
+	delay: number? -- sn; efekt bu kadar sonra görünür
 ): Effect?
 	stats.Effects += 1
 	local pool = effectPools[effect] or effectPools[0]
@@ -527,7 +532,7 @@ local function spawnEffect(
 		if motion.Hold and velocity == nil and anchor == nil then
 			local held = heldEffect(pool, position)
 			if held then
-				held.Start, held.Scale = simTime, scale or radiusScale(pool, radius)
+				held.Start, held.Scale = math.max(simTime, held.Born), scale or radiusScale(pool, radius)
 				return held
 			end
 		end
@@ -576,8 +581,8 @@ local function spawnEffect(
 	local rec = e :: Effect
 	rec.Index, rec.Root, rec.Pool = effectCount, root, pool
 	rec.Position = position
-	rec.Motion, rec.Born, rec.Long = motion, simTime, scale ~= nil
-	rec.Radius, rec.Start = radius, simTime
+	rec.Motion, rec.Born, rec.Long = motion, simTime + (delay or 0), scale ~= nil
+	rec.Radius, rec.Start = radius, rec.Born
 	rec.Anchor, rec.OffsetX, rec.OffsetZ = anchor, offsetX, offsetZ
 	rec.Duration, rec.Key, rec.Moving = duration or EFFECT_DURATION, key, velocity ~= nil
 	rec.Net, rec.Velocity, rec.Error = rec.Position, velocity or Vector3.zero, Vector3.zero
@@ -638,6 +643,21 @@ local function spawnLine(
 	end
 	local wide = halfWidth / (pool.Radius or halfWidth)
 	local yaw = ProjectileProtocol.Yaw(Vector3.new(dirX, 0, dirZ))
+	local piece = LINE_PIECES[Config.Visuals.Effects[effect]]
+	if piece then
+		local count = math.max(math.round(length / piece), 1)
+		local size = Vector3.new(wide, wide, length / count)
+		for k = 1, count do
+			local share = (k - 0.5) / count
+			local along = share * length
+			-- Komşu parçalar ters döner: aynı alevler yan yana tekrar etmesin.
+			local turn = if k % 2 == 0 then yaw else yaw + math.pi
+			local px, pz = x + dirX * along, z + dirZ * along
+			local delay = share * LINE_WAVE_TIME
+			spawnEffect(effect, px, y, pz, halfWidth, nil, 0, 0, turn, size, nil, nil, nil, delay)
+		end
+		return
+	end
 	local middle = length / 2
 	spawnEffect(
 		effect,
@@ -953,9 +973,13 @@ local function render(frameDt: number)
 				e.Position = e.Net + e.Velocity * age + e.Error * math.exp(-TRACK_CORRECTION * age)
 			end
 			local motion = e.Motion
-			if motion then
+			if motion and now < e.Born then
+				moveCFrames[n] = PARK
+				continue
+			elseif motion then
 				local age = now - e.Born
-				local wide, tall = EffectMotion.Scale(motion, age, e.Start + e.Duration - now, now)
+				local wide, tall =
+					EffectMotion.Scale(motion, age, e.Start + e.Duration - now, now + e.Position.Z * 0.13)
 				local rotation = if motion.Spin then e.Rotation * CFrame.Angles(0, motion.Spin * age, 0) else e.Rotation
 				local base = e.Scale
 				local scale = Vector3.new(base.X * wide, base.Y * tall, if e.Long then base.Z else base.Z * wide)
