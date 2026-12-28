@@ -9,7 +9,7 @@
 -- Efektlerin büyüme, dönme ve sönmesi: client/Util/EffectMotion.
 -- Büyüyen efektte sadece Root (tek MeshPart) olur. Çizgi efektleri (FireTrail, FireTongues, FireBurst, LightningArc) 1 stud uzunluğundadır,
 -- pivotu ortasındadır; istemci çizginin boyuna uzatır. PetalBlade yaprak kümesidir, uçuş yönüne bakar.
--- BlossomBlade bütün halkadır (yaprak seli): görünmez Root + P01..P24 yaprak grupları; yolları client/Util/BlossomStormData'da.
+-- BlossomBlade dış halkanın, BlossomInner iç halkanın dalıdır: ikisi de uçuş yönüne bakar, dal sayısı silahın bıçak sayısıdır.
 -- Yeni ad SONA eklenir (sıra değişirse eski istemciler yanlış görsel çizer).
 local Types = require(script.Parent.Parent.Types)
 
@@ -120,7 +120,7 @@ local visuals: Types.VisualSettings = {
 		"SlayerOrb", -- The Slayer şarjda başının üstünde büyüyen kızıl kara delik (oyuncuyu izler)
 		"HellBurst", -- The Slayer meteorunun patlaması (Radius = vuruş alanı); sonra Hellfire yanar
 		"TsunamiWave", -- Tsunami dalgası (AquaWave gibi; çok daha geniş, kendi modeli)
-		"BlossomBlade", -- Blossom Ring yaprak seli (tek model bütün halka, kendi animasyonuyla; model yoksa PetalBlade gibi diskler)
+		"BlossomBlade", -- Blossom Ring dış halka dalı (Senbonzakura; PetalBlade gibi)
 		"LightningArc", -- Thunderbolt / Storm Cloud zinciri: önceki düşmandan sıradakine çizgi (ucunda LightningContact)
 		"LightningContact", -- zincirin çarptığı düşman; istemci LightningArc'ın ucuna çizer
 		"DesertStorm", -- Desert Storm hortumu (SandTornado gibi; kum rüzgârlı kendi modeli)
@@ -130,6 +130,7 @@ local visuals: Types.VisualSettings = {
 		"EchoCharge", -- Echo Arrow atılırken parlama (istemci çizer)
 		"LightImpact", -- Quincy / Echo Arrow oku çarpınca (ShotHits)
 		"IceImpact", -- Ice Age sarkıtı çarpınca (ShotHits)
+		"BlossomInner", -- Blossom Ring iç halka dalı (istemci çizer, sunucu göndermez)
 	},
 }
 

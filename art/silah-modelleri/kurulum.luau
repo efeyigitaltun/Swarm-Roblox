@@ -65,33 +65,15 @@ local MODELS = {
 	},
 	BlossomBlade = {
 		Folder = "Effects",
-		-- Yaprak grupları (P01, P02 ...): ayrı mesh'ler; yollarını istemci çizer.
-		Parts = {
-			Vector3.new(1.948, 3.25, 6.131),
-			Vector3.new(5.08, 2.142, 4.913),
-			Vector3.new(6.365, 2.992, 1.945),
-			Vector3.new(4.322, 3.343, 4.796),
-			Vector3.new(1.887, 2.439, 5.962),
-			Vector3.new(4.929, 1.842, 5.239),
-			Vector3.new(6.671, 2.02, 2.082),
-			Vector3.new(4.678, 3.634, 5.14),
-			Vector3.new(1.579, 1.871, 5.402),
-			Vector3.new(4.574, 1.923, 3.529),
-			Vector3.new(5.377, 2.239, 1.505),
-			Vector3.new(3.006, 1.639, 4.18),
-			Vector3.new(1.872, 2.033, 5.241),
-			Vector3.new(4.733, 1.654, 3.535),
-			Vector3.new(5.142, 2.864, 1.722),
-			Vector3.new(3.401, 3.647, 3.326),
-			Vector3.new(2.033, 1.359, 5.991),
-			Vector3.new(4.352, 0.732, 5.435),
-			Vector3.new(6.731, 0.64, 1.848),
-			Vector3.new(5.462, 1.042, 3.489),
-			Vector3.new(1.968, 1.156, 5.743),
-			Vector3.new(3.983, 0.997, 5.612),
-			Vector3.new(6.82, 0.842, 2.147),
-			Vector3.new(5.023, 0.874, 3.798),
-		},
+		Size = Vector3.new(5.39, 1.923, 12.326),
+		Center = Vector3.new(1.646, 0.201, 2.514),
+		Radius = 2.75,
+	},
+	BlossomInner = {
+		Folder = "Effects",
+		Size = Vector3.new(3.611, 2.051, 6.939),
+		Center = Vector3.new(-0.628, 0.162, 1.278),
+		Radius = 2.75,
 	},
 	FireBurst = {
 		Folder = "Effects",
@@ -230,15 +212,15 @@ local function setup(part, size, center)
 	part.Material = Enum.Material.Neon
 end
 -- Eksik ya da boyu orantısız mesh'te nil döner.
-local function meshOf(source, size, name, label)
+local function meshOf(source, size, name)
 	local mesh = source and (if source:IsA("MeshPart") then source else source:FindFirstChildWhichIsA("MeshPart", true))
 	if not mesh then
-		warn("[silah] içe aktarılmamış: " .. label)
+		warn("[silah] içe aktarılmamış: " .. name)
 		return nil
 	end
 	local ratio = mesh.Size / size
 	if math.max(ratio.X, ratio.Y, ratio.Z) > 1.05 * math.min(ratio.X, ratio.Y, ratio.Z) then
-		warn("[silah] eksenler beklenenden farklı, elle bakın: " .. label)
+		warn("[silah] eksenler beklenenden farklı, elle bakın: " .. name)
 	end
 	local copy = mesh:Clone()
 	copy:ClearAllChildren()
@@ -251,35 +233,13 @@ for name, spec in MODELS do
 	local source = workspace:FindFirstChild(name)
 	local model = Instance.new("Model")
 	model.Name = name
-	local root
-	if spec.Parts then
-		local missing = false
-		for i, size in spec.Parts do
-			local label = string.format("P%02d", i)
-			local part = meshOf(source and source:FindFirstChild(label, true), size, name, name .. "." .. label)
-			if part then
-				part.Name = label
-				setup(part, size, Vector3.zero)
-				part.Parent = model
-			else
-				missing = true
-			end
-		end
-		if missing then
-			continue
-		end
-		root = Instance.new("Part")
-		root.Transparency = 1
-		setup(root, Vector3.one * 0.2, Vector3.zero)
-	else
-		root = meshOf(source, spec.Size, name, name)
-		if not root then
-			continue
-		end
-		local stretch = spec.Stretch or Vector3.one
-		setup(root, spec.Size * stretch, spec.Center * stretch)
-		root.PivotOffset = CFrame.new(-spec.Center * stretch)
+	local root = meshOf(source, spec.Size, name)
+	if not root then
+		continue
 	end
+	local stretch = spec.Stretch or Vector3.one
+	setup(root, spec.Size * stretch, spec.Center * stretch)
+	root.PivotOffset = CFrame.new(-spec.Center * stretch)
 	local folder = assets:FindFirstChild(spec.Folder) or Instance.new("Folder")
 	folder.Name = spec.Folder
 	folder.Parent = assets
