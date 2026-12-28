@@ -46,7 +46,7 @@ src/
       Gacha.luau           Soul roll: banner'lar, nadirlik ağırlıkları, pity, roll maliyeti, kopya shard'ı
       Chests.luau          run sonu chest'leri: raund uzunluğu, kaynak puanları (raund, ara/ana boss), chest tipi ağırlıkları, ilk raund garantisi
       Equipment.luau       ekipman: 6 yuva, nadirliğe göre stat sayısı/gücü, stat aralıkları, yükseltme ve satış fiyatı
-      PassiveTree.luau     pasif ağaç dalları (ortadan dört kol + çapraz yan dallar, çoğu 20 kademe): kademe fiyatı, yön, kademe başına stat / yuva / Perks (kart yenileme-atlama-sürgün, ekstra sandık, çevrimdışı ve günlük altın, arkadaş bonusu); Config/init dalları düğümlere açar
+      PassiveTree.luau     pasif ağaç dalları (ortadan dört kol + çapraz yan dallar, çoğu 15 kademe): kademe fiyatı, yön, kademe başına stat / yuva / Perks (kart yenileme-sürgün, ekstra sandık, çevrimdışı ve günlük altın, arkadaş bonusu); Config/init dalları düğümlere açar
       Daily.luau           günlük ödül ve görevler: giriş serisi ödülleri, görev havuzu (tür, hedef, ödül), günde kaç görev
       Community.luau       ödül kodları ve topluluk (Roblox grubu) ödülü: grup, ödül, kod başına üst sınır; kodların kendisi Creator Hub Configs'te (docs/odul-kodlari.md), depoya yazılmaz
       Onboarding.luau      yeni oyuncu rehberi: bedava roll banner'ı ve en düşük nadirlik, kısa ilk run süresi, ilk run chest'i

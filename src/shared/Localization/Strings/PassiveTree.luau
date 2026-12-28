@@ -24,7 +24,6 @@ return {
 	["Tree.GoldGain.Name"] = "Gold Gain",
 	["Tree.CardReroll.Name"] = "Card Reroll",
 	["Tree.BonusChest.Name"] = "Loot",
-	["Tree.CardSkip.Name"] = "Card Skip",
 	["Tree.OfflineGold.Name"] = "Offline Gold",
 	["Tree.CardBanish.Name"] = "Banish",
 	["Tree.FriendBonus.Name"] = "Friend Bonus",

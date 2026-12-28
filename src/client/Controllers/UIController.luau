@@ -9,7 +9,7 @@
 --   HudGui sadece run sunucusunda görünür (ReplicatedStorage "ServerRole" niteliği). Kart seçerken sadece silah
 --     yuvaları kalır; oyuncu düşünce alt kısım, sonuç ekranında hepsi gizlenir (oyuncunun "RunOverlay" niteliği).
 --   CardPickGui (Util/CardStage kurar ve oynatır) > CardPickFrame, TitleLabel, SubtitleLabel, TimerLabel,
---     PickWaitingLabel, Card1Button.. (IconImage, NameLabel, KindLabel, DescLabel), RerollButton, SkipButton,
+--     PickWaitingLabel, Card1Button.. (IconImage, NameLabel, KindLabel, DescLabel), RerollButton,
 --     BanishButton (pasif ağaçtan gelen run başına haklar; hakkı olmayana gizli)
 --   NoticeGui > NoticeFrame > NoticeLabel (Remotes.Notice ile gelen "UI.Notice.*" metni birkaç saniye görünür)
 --   GoldGui > GoldLabel (lobide profildeki altın, run'da bu run'da toplanan altın)
@@ -57,12 +57,12 @@ local runGoldLabel: TextLabel
 local noticeToken = 0
 local offerOpen = false
 local picked = false
-local cardCharges: Types.CardCharges = { Rerolls = 0, Skips = 0, Banishes = 0 }
+local cardCharges: Types.CardCharges = { Rerolls = 0, Banishes = 0 }
 local currentOffer: { Types.CardOption }? = nil
 local banishMode = false -- Sürgün'e basıldı: sıradaki kart tıklaması sürgün eder
 local timerToken = 0
-local ACTIONS = { "Reroll", "Skip", "Banish" }
-local ACTION_CHARGE: { [string]: string } = { Reroll = "Rerolls", Skip = "Skips", Banish = "Banishes" }
+local ACTIONS = { "Reroll", "Banish" }
+local ACTION_CHARGE: { [string]: string } = { Reroll = "Rerolls", Banish = "Banishes" }
 
 local make, frame = UiBuild.make, DesignKit.frame
 
@@ -94,7 +94,6 @@ local CARD_SPEC: UiBuild.Spec = {
 	TimerLabel = "TextLabel",
 	PickWaitingLabel = "TextLabel",
 	RerollButton = "GuiButton",
-	SkipButton = "GuiButton",
 	BanishButton = "GuiButton",
 }
 for i = 1, Config.Progression.CardOptions do
@@ -442,7 +441,7 @@ end
 local function updateActions()
 	updateTitles()
 	local open = offerOpen and not picked
-	local counts = { Reroll = cardCharges.Rerolls, Skip = cardCharges.Skips, Banish = cardCharges.Banishes }
+	local counts = { Reroll = cardCharges.Rerolls, Banish = cardCharges.Banishes }
 	CardStage.SetActions(if open then counts else nil, banishMode)
 end
 
@@ -460,11 +459,6 @@ local function bindCardActions()
 			CardStage.Skip()
 			if action == "Banish" then
 				banishMode = not banishMode
-			elseif action == "Skip" then
-				picked = true
-				banishMode = false
-				CardStage.Pick(0)
-				Remotes.CardAction:FireServer("Skip")
 			else
 				banishMode = false
 				Sfx.Play("CardReroll")
@@ -490,7 +484,6 @@ local function bind()
 	timerLabel = UiBuild.get(pickGui, "TimerLabel")
 	UiBuild.setTexts(pickGui, {
 		RerollButton = "UI.CardPick.Reroll",
-		SkipButton = "UI.CardPick.Skip",
 		BanishButton = "UI.CardPick.Banish",
 	})
 	EvolveScene.Init()
@@ -711,7 +704,7 @@ local function showOffer(offer: { Types.CardOption }?, charges: Types.CardCharge
 		updateWaiting()
 		return
 	end
-	cardCharges = charges or { Rerolls = 0, Skips = 0, Banishes = 0 }
+	cardCharges = charges or { Rerolls = 0, Banishes = 0 }
 	offerOpen, picked = true, false
 	updateHud()
 	updateActions()
@@ -788,7 +781,6 @@ function UIController:Init()
 		if type(charges) == "table" then
 			left = {
 				Rerolls = tonumber(charges.Rerolls) or 0,
-				Skips = tonumber(charges.Skips) or 0,
 				Banishes = tonumber(charges.Banishes) or 0,
 			}
 		end

@@ -58,7 +58,7 @@ Lobi ekranları **çerçevesizdir** ve şablondan değil koddan kurulur: `Util/D
 | --- | --- | --- |
 | `CardPickFrame`, `TitleLabel`, `SubtitleLabel`, `TimerLabel` | | çerçeve, başlık (özel kart açılınca "Efsanevi kart!" / "Evrim hazır!"), alt yazı, kalan saniye |
 | `Card1Button` … `Card3Button` | GuiButton | tıklanınca kart seçilir; teklif azsa fazlası gizlenir. Kartlar açılırken ilk tıklama sadece açılışı bitirir. İçinde `BackImage` (arka yüz), `IconImage`, `NameLabel`, `KindLabel` ("Seviye 2 · Nadir"), `DescLabel` |
-| `RerollButton`, `SkipButton`, `BanishButton` | GuiButton | pasif ağaçtan gelen haklar (sayısı üstünde, `CountLabel`); hakkı yoksa gizli. Sürgün'e basınca sonraki kart tıklaması o kartı havuzdan çıkarır |
+| `RerollButton`, `BanishButton` | GuiButton | pasif ağaçtan gelen haklar (sayısı üstünde, `CountLabel`); hakkı yoksa gizli. Sürgün'e basınca sonraki kart tıklaması o kartı havuzdan çıkarır |
 | `PickWaitingLabel` | TextLabel | seçtikten sonra beklenen oyuncular |
 
 Kart sayısı `Config/Progression` `CardOptions` kadardır, şu an 3.
