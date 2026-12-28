@@ -171,6 +171,13 @@ local MODELS = {
 		Radius = 1,
 		Lift = 2.3,
 	},
+	LightningRing = { Folder = "Effects", Size = Vector3.new(2, 0.04, 2), Center = Vector3.new(0, 0.03, 0), Radius = 1 },
+	LightningSparks = {
+		Folder = "Effects",
+		Size = Vector3.new(1.626, 0.774, 1.813),
+		Center = Vector3.new(-0.022, 0.591, 0.07),
+		Radius = 1,
+	},
 	LightningContact = {
 		Folder = "Effects",
 		Size = Vector3.new(2.536, 1.45, 2.242),
@@ -191,6 +198,7 @@ local DEFAULT_BRIGHTNESS = 0.5
 local BRIGHTNESS = {
 	Kunai = 0.9,
 	QuincyArrow = 1,
+	LightningSparks = 0.8,
 	EchoDraw = 1,
 	QuincyDraw = 1,
 	EchoArrow = 1,

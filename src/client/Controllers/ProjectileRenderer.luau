@@ -28,6 +28,7 @@ type Pool = {
 	Placeholder: boolean,
 	Size: Vector3, -- Root'un modeldeki boyu
 	Radius: number?, -- modelin yapıldığı yarıçap ("Radius" niteliği); yoksa model büyütülmez
+	Color: Color3,
 	Lift: number, -- modelin zeminden yüksekliği ("Lift" niteliği)
 }
 
@@ -75,6 +76,7 @@ type Effect = {
 	Born: number, -- ilk çizildiği görsel saat (yenilenen efektte Start değişir, bu değişmez)
 	Scale: Vector3, -- hareketsiz boyu
 	Long: boolean, -- çizgi: Z boyu hareketten etkilenmez
+	Flash: number, -- parladığı an (Storm Cloud bulutu); -1 = parlamıyor
 	Error: Vector3, -- yeni kayıt gelince görselin sıçramaması için kalan fark, zamanla kapanır
 }
 
@@ -119,9 +121,18 @@ local BILLBOARD_EFFECTS: { [string]: boolean } = { ArrowEcho = true, LightImpact
 -- İstemcinin kendi eklediği efektler (ağdan gelmez, modeli yoksa çizilmez): mermi çıkarken, çizginin ucunda.
 local SHOT_FLASHES: { [string]: string } =
 	{ BloodShot = "BloodSpark", QuincyArrow = "LightCharge", EchoArrow = "EchoCharge" }
-local LINE_ENDS: { [string]: string } = { LightningArc = "LightningContact" }
 -- Tek parça uzatılmayan çizgiler: bu boyda (stud) parçalara bölünür, parçalar çizginin başından sonuna sırayla çıkar.
 local LINE_PIECES: { [string]: number } = { FireBurst = 4 }
+-- Yıldırım (spawnStrike): süreler sn, uzunluklar stud.
+local STRIKE_RADIUS = 3.5 -- bundan büyük Radius'lu "Lightning" tam çarpmadır (Thunderbolt); küçüğü sade çizilir (Soul)
+local STRIKE_FALL = 0.05 -- yere varması
+local AFTER_DELAY = 0.16
+local CLOUD_RANGE, CLOUD_LEAD, CLOUD_FLASH = 8, 0.06, 0.25 -- bulut çakmadan CLOUD_LEAD önce parlar
+local CHAIN_TIME, CHAIN_RATIO = 0.36, 0.75 -- zincir sırayla atlar, atlamalar giderek hızlanır (toplam en fazla CHAIN_TIME)
+local ARC_GROW = 0.06 -- EffectMotion LightningArc.Grow
+local ARC_RING = 2.2 -- zincirin çarptığı yerdeki halka
+local SPARK_SHARE = 0.75 -- kıvılcımların yayılması / halka
+local FLASH_COLOR = Color3.new(1, 1, 1)
 local LINE_WAVE_TIME = 0.3 -- sn; dalganın çizginin sonuna varması
 local MUZZLE_BLEND = 20 -- stud; şarjdan (oyuncunun yanından) çıkan ok bu yolda sunucudaki çizgisine süzülür
 local FLASH_FORWARD = 1.5 -- stud; çıkış parlaması oyuncunun bu kadar önünde
@@ -145,7 +156,10 @@ local EFFECT_POOL_SIZES: { [string]: number } = {
 	Bleed = 32,
 	TripleSlash = 40,
 	FireBurst = 40,
-	Lightning = 24,
+	Lightning = 32,
+	LightningRing = 48,
+	LightningSparks = 48,
+	StormCloud = 24,
 	LightningArc = 48,
 	LightningContact = 48,
 	IceTrail = 48,
@@ -258,6 +272,7 @@ local moveCFrames: { CFrame } = {}
 local lastMoveCount = 0
 local parkQueue: { BasePart } = {}
 local parkCount = 0
+local arcCount, strikeDelay = 0, 0 -- son yıldırımın zinciri: sunucu çizgileri yıldırımın hemen ardından sırayla yollar
 local simTime = 0 -- duraklamada duran görsel saat
 local paused = false
 local stats = { Spawned = 0, Ended = 0, Effects = 0, Bytes = 0 }
@@ -365,6 +380,7 @@ local function buildPool(
 		Offset = offset,
 		Placeholder = model == nil,
 		Size = templateRoot.Size,
+		Color = templateRoot.Color,
 		Radius = if type(radius) == "number" and radius > 0 then radius else nil,
 		Lift = if type(lift) == "number" then lift else 0,
 	}
@@ -526,6 +542,7 @@ local function spawnEffect(
 			Born = 0,
 			Scale = Vector3.one,
 			Long = false,
+			Flash = -1,
 		}
 	end
 	effectCount += 1
@@ -533,7 +550,7 @@ local function spawnEffect(
 	rec.Index, rec.Root, rec.Pool = effectCount, root, pool
 	rec.Position = position
 	rec.Motion, rec.Born, rec.Long = motion, simTime + (delay or 0), scale ~= nil
-	rec.Radius, rec.Start = radius, rec.Born
+	rec.Radius, rec.Start, rec.Flash = radius, rec.Born, -1
 	rec.Anchor, rec.OffsetX, rec.OffsetZ = anchor, offsetX, offsetZ
 	rec.Duration, rec.Key, rec.Moving = duration or EFFECT_DURATION, key, velocity ~= nil
 	rec.Net, rec.Velocity, rec.Error = rec.Position, velocity or Vector3.zero, Vector3.zero
@@ -557,16 +574,69 @@ local function spawnEffect(
 end
 
 -- İstemcinin eklediği efekt: modeli yoksa çizilmez. height verilirse zemin yerine o yükseklikte durur.
-local function spawnLocal(name: string, x: number, y: number, z: number, yaw: number, height: number?)
+local function spawnLocal(
+	name: string,
+	x: number,
+	y: number,
+	z: number,
+	yaw: number,
+	height: number?,
+	radius: number?,
+	delay: number?,
+	scale: number?
+): Effect?
 	local number = effectNumbers[name]
 	local pool = if number then effectPools[number] else nil
 	if pool == nil or pool.Placeholder then
-		return
+		return nil
 	end
-	local rec = spawnEffect(number, x, y, z, 0, nil, 0, 0, yaw)
+	local rec = spawnEffect(number, x, y, z, radius or 0, nil, 0, 0, yaw, nil, nil, nil, nil, delay)
 	if rec and height then
 		rec.Position = Vector3.new(x, height - pool.Lift, z)
 	end
+	if rec and scale then
+		rec.Scale *= scale
+	end
+	return rec
+end
+
+-- Yıldırımın çarptığı yer: temas kıvılcımı, yerde açılan halka, sıçrayan parçalar.
+local function spawnContact(x: number, y: number, z: number, yaw: number, radius: number, scale: number, delay: number)
+	spawnLocal("LightningContact", x, y, z, yaw, nil, nil, delay, scale)
+	spawnLocal("LightningRing", x, y, z, yaw, nil, radius, delay)
+	spawnLocal("LightningSparks", x, y, z, yaw, nil, radius * SPARK_SHARE, delay)
+end
+
+-- Thunderbolt / Storm Cloud yıldırımı: üstündeki bulut parlar, yıldırım iner, ince bir ikinci çakma gelir.
+local function spawnStrike(effect: number, x: number, y: number, z: number, radius: number)
+	arcCount, strikeDelay = 0, 0
+	local clouds = effectPools[effectNumbers.StormCloud]
+	local cloud: Effect? = nil
+	local best = CLOUD_RANGE
+	for k = 1, effectCount do
+		local e = effects[k]
+		if e.Pool == clouds and not clouds.Placeholder then
+			local distance = math.sqrt((e.Position.X - x) ^ 2 + (e.Position.Z - z) ^ 2)
+			if distance < best then
+				cloud, best = e, distance
+			end
+		end
+	end
+	if cloud then
+		cloud.Flash = simTime
+		strikeDelay = CLOUD_LEAD
+	end
+	local yaw = (x * 7.3 + z * 3.1) % (2 * math.pi)
+	spawnEffect(effect, x, y, z, radius, nil, 0, 0, yaw, nil, nil, nil, nil, strikeDelay)
+	if effectPools[effect].Placeholder then
+		return
+	end
+	local after = spawnLocal("Lightning", x + 0.5, y, z + 0.3, yaw + 3.3, nil, nil, strikeDelay + AFTER_DELAY)
+	local motion = EffectMotion.Get("LightningAfter")
+	if after and motion then
+		after.Motion, after.Duration = motion, EffectMotion.Life(motion)
+	end
+	spawnContact(x, y, z, yaw, radius, 1.4, strikeDelay + STRIKE_FALL)
 end
 
 -- Çizgi efekti: model çizginin boyuna uzatılır (genişlik ve yükseklik yarım genişlikle büyür); model yoksa
@@ -609,6 +679,12 @@ local function spawnLine(
 		end
 		return
 	end
+	local delay: number? = nil
+	if effect == effectNumbers.LightningArc then
+		delay = strikeDelay + STRIKE_FALL + CHAIN_TIME * (1 - CHAIN_RATIO ^ arcCount)
+		arcCount += 1
+		spawnContact(x + dirX * length, y, z + dirZ * length, yaw, ARC_RING, 1, delay + ARC_GROW)
+	end
 	local middle = length / 2
 	spawnEffect(
 		effect,
@@ -620,12 +696,12 @@ local function spawnLine(
 		0,
 		0,
 		yaw,
-		Vector3.new(wide, wide, length)
+		Vector3.new(wide, wide, length),
+		nil,
+		nil,
+		nil,
+		delay
 	)
-	local tip = LINE_ENDS[Config.Visuals.Effects[effect]]
-	if tip then
-		spawnLocal(tip, x + dirX * length, y, z + dirZ * length, yaw)
-	end
 end
 
 local function rootOf(userId: number): BasePart?
@@ -826,6 +902,10 @@ local handlers: ProjectileProtocol.Handlers = {
 		end
 	end,
 	Effect = function(effect, x, y, z, radius, yaw)
+		if effect == effectNumbers.Lightning and radius > STRIKE_RADIUS then
+			spawnStrike(effect, x, y, z, radius)
+			return
+		end
 		spawnEffect(effect, x, y, z, radius, nil, 0, 0, yaw)
 	end,
 	Moving = function(effect, x, y, z, radius, yaw, velX, velZ, duration, track)
@@ -867,6 +947,12 @@ local function releaseEffect(e: Effect)
 	effectCount -= 1
 	if e.Pool.Placeholder then
 		e.Root.Transparency = 0.3
+	end
+	if e.Motion and e.Motion.Fade then
+		e.Root.Transparency = 0
+	end
+	if e.Flash >= 0 then
+		e.Root.Color = e.Pool.Color
 	end
 	if e.Key > 0 then
 		tracked[e.Key] = nil
@@ -956,9 +1042,32 @@ local function render(frameDt: number)
 				local wide, tall =
 					EffectMotion.Scale(motion, age, e.Start + e.Duration - now, now + e.Position.Z * 0.13)
 				local rotation = if motion.Spin then e.Rotation * CFrame.Angles(0, motion.Spin * age, 0) else e.Rotation
+				if motion.Turns then
+					local turn = EffectMotion.Turn(motion, age)
+					rotation *= if e.Long then CFrame.Angles(0, 0, turn) else CFrame.Angles(0, turn, 0)
+				end
+				if motion.Fade then
+					e.Root.Transparency = math.clamp(1 - (e.Start + e.Duration - now) / motion.Fade, 0, 1)
+				end
+				if e.Flash >= 0 then
+					local flash = math.max(1 - (now - e.Flash) / CLOUD_FLASH, 0)
+					e.Root.Color = e.Pool.Color:Lerp(FLASH_COLOR, flash)
+					wide *= 1 + 0.12 * flash
+					tall *= 1 + 0.12 * flash
+					if flash == 0 then
+						e.Flash = -1
+					end
+				end
 				local base = e.Scale
-				local scale = Vector3.new(base.X * wide, base.Y * tall, if e.Long then base.Z else base.Z * wide)
+				local grown = if motion.Grow then math.clamp(age / motion.Grow, 0.02, 1) else 1
+				local scale =
+					Vector3.new(base.X * wide, base.Y * tall, if e.Long then base.Z * grown else base.Z * wide)
 				e.Local = fitModel(e.Pool, e.Root, rotation, scale)
+				if motion.Drop then
+					e.Local += Vector3.new(0, e.Pool.Size.Y * base.Y * (1 - tall), 0)
+				elseif grown < 1 then
+					e.Local += e.Rotation.LookVector * (-base.Z * (1 - grown) / 2) -- başı yerinde kalır
+				end
 			end
 			moveCFrames[n] = CFrame.new(e.Position) * e.Local
 		end

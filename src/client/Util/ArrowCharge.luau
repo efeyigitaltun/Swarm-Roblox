@@ -14,6 +14,7 @@ export type Pool = {
 	Placeholder: boolean,
 	Size: Vector3,
 	Radius: number?,
+	Color: Color3,
 	Lift: number,
 }
 
@@ -110,6 +111,7 @@ function ArrowCharge.Init(
 		Placeholder = false,
 		Size = Vector3.one,
 		Radius = nil,
+		Color = Color3.new(1, 1, 1),
 		Lift = 0,
 	}
 	for k = 1, SPARK_POOL do

@@ -12,6 +12,11 @@ export type Motion = {
 	Sway: { Min: number, Max: number, Time: number }?, -- yükseklik bu aralıkta, Time sn'lik turlarla oynar
 	Scatter: boolean?, -- her kopya yerine göre başka yöne döner (yan yana aynı görünmesinler)
 	Ends: string?, -- doğduğu yerdeki bu efekti bitirir
+	Drop: boolean?, -- yükseklik çarpanı yukarıdan aşağı uzatır (tepe yerinde kalır)
+	Grow: number?, -- sn; çizgi efekti başından sonuna bu sürede uzar
+	-- Her Every sn'de sıradaki açıya atlar (titreme): dikey eksende, çizgi efektinde kendi ekseninde.
+	Turns: { Every: number, Angles: { number } }?,
+	Fade: number?, -- sn; biterken saydamlaşır
 }
 
 local POP = { { 0, 0.35, 0.35 }, { 0.07, 1.14, 1.14 }, { 0.13, 1, 1 }, { 0.2, 0.48, 0.48 }, { 0.27, 0.03, 0.03 } }
@@ -27,21 +32,41 @@ local MOTIONS: { [string]: Motion } = {
 		Keys = { { 0, 0.4, 1 }, { 0.07, 0.95, 1 }, { 0.17, 1, 1 }, { 0.24, 0.8, 1 }, { 0.32, 0.1, 0.5 } },
 		Spin = 6,
 	},
+	-- Gökten iner, çakar, bir an kesilir, her çakışta başka yöne döner, incelir.
 	Lightning = {
 		Keys = {
-			{ 0, 0.45, 1 },
-			{ 0.03, 1, 1 },
-			{ 0.07, 0.75, 1 },
-			{ 0.13, 0.9, 1 },
-			{ 0.24, 0.85, 1 },
-			{ 0.32, 0.1, 0.1 },
+			{ 0, 0.7, 0.05 },
+			{ 0.05, 1.75, 1 },
+			{ 0.09, 1.05, 1 },
+			{ 0.1, 0.03, 1 },
+			{ 0.115, 0.03, 1 },
+			{ 0.13, 1.45, 1 },
+			{ 0.2, 1.05, 1 },
+			{ 0.34, 0.04, 1 },
 		},
+		Drop = true,
+		Turns = { Every = 0.06, Angles = { 0, 2.1, 4, 0.9 } },
+	},
+	-- Aynı modelin ince ikinci çakması.
+	LightningAfter = {
+		Keys = { { 0, 0.2, 1 }, { 0.02, 0.75, 1 }, { 0.08, 0.5, 1 }, { 0.2, 0.03, 1 } },
 	},
 	LightningArc = {
-		Keys = { { 0, 0.15, 0.15 }, { 0.03, 1, 1 }, { 0.13, 0.9, 0.9 }, { 0.2, 0.5, 0.5 }, { 0.27, 0.05, 0.05 } },
+		Keys = { { 0, 0.6, 0.6 }, { 0.06, 1.2, 1.2 }, { 0.12, 0.7, 0.7 }, { 0.17, 1, 1 }, { 0.3, 0.04, 0.04 } },
+		Grow = 0.06,
+		Turns = { Every = 0.05, Angles = { 0, math.pi } },
 	},
 	LightningContact = {
-		Keys = { { 0, 0.8, 0.8 }, { 0.03, 1, 1 }, { 0.13, 0.86, 0.86 }, { 0.2, 0.4, 0.4 }, { 0.24, 0.05, 0.05 } },
+		Keys = { { 0, 0.5, 0.5 }, { 0.03, 1.15, 1.15 }, { 0.13, 0.9, 0.9 }, { 0.24, 0.05, 0.05 } },
+		Spin = 6,
+	},
+	LightningRing = {
+		Keys = { { 0, 0.05, 1 }, { 0.05, 0.33, 1 }, { 0.1, 0.58, 1 }, { 0.2, 0.88, 1 }, { 0.4, 1, 1 } },
+		Fade = 0.28,
+	},
+	LightningSparks = {
+		Keys = { { 0, 0.1, 0.1 }, { 0.12, 0.45, 0.85 }, { 0.2, 0.68, 1 }, { 0.4, 1, 0.1 } },
+		Fade = 0.15,
 	},
 	StormCloud = { Hold = true, In = 0.3, Out = 0.15 },
 	AquaWave = { Hold = true, In = 0.12, Out = 0.1, Sway = { Min = 1, Max = 1.16, Time = 0.27 } },
@@ -143,6 +168,12 @@ function EffectMotion.Scale(motion: Motion, age: number, left: number, clock: nu
 		return size * wide, size * tall * (sway.Min + (sway.Max - sway.Min) * wave)
 	end
 	return size * wide, size * tall
+end
+
+-- Titreme açısı (rad).
+function EffectMotion.Turn(motion: Motion, age: number): number
+	local turns = motion.Turns
+	return if turns then turns.Angles[math.min(math.floor(age / turns.Every), #turns.Angles - 1) + 1] else 0
 end
 
 return EffectMotion

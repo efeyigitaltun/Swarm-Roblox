@@ -11,7 +11,7 @@ local WeaponBase = require(ServerScriptService.Server.Core.WeaponBase)
 local Config = require(game:GetService("ReplicatedStorage").Shared.Config)
 local Types = require(game:GetService("ReplicatedStorage").Shared.Types)
 
-local STRIKE_EFFECT_RADIUS = 3 -- görsel boyut (denge değeri değil)
+local STRIKE_EFFECT_RADIUS = 4 -- görsel: yerdeki halkanın boyu; istemci bu boyda çift çakma, halka ve kıvılcım çizer
 local ARC_EFFECT_WIDTH = 1 -- zincir çizgisinin görsel kalınlığı
 
 local rng = Random.new()

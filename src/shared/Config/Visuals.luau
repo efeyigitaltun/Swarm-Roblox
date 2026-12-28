@@ -135,6 +135,8 @@ local visuals: Types.VisualSettings = {
 		"BlossomInner", -- Blossom Ring iç halka dalı (istemci çizer, sunucu göndermez)
 		"QuincyDraw", -- Quincy Arrow atıştan önce oyuncunun yanında şarj olan oku (izsiz; Radius = ok sayısı, 0 = atıldı)
 		"EchoDraw", -- Echo Arrow'un şarj olan oku (QuincyDraw gibi)
+		"LightningRing", -- yıldırımın yere çarptığı yerde açılan halka (istemci çizer)
+		"LightningSparks", -- yıldırımın yerden sıçrattığı kıvılcımlar (istemci çizer)
 	},
 }
 
