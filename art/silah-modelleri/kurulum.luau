@@ -150,6 +150,7 @@ local MODELS = {
 		Size = Vector3.new(40, 10.598, 12.818),
 		Center = Vector3.new(0, 5.323, 2.39),
 		Radius = 20,
+		Stretch = Vector3.new(1, 0.42, 0.65), -- 40 stud geniş kalır, karakter boyunda (4,5 stud)
 	},
 	DesertStorm = {
 		Folder = "Effects",
@@ -275,8 +276,9 @@ for name, spec in MODELS do
 		if not root then
 			continue
 		end
-		setup(root, spec.Size, spec.Center)
-		root.PivotOffset = CFrame.new(-spec.Center)
+		local stretch = spec.Stretch or Vector3.one
+		setup(root, spec.Size * stretch, spec.Center * stretch)
+		root.PivotOffset = CFrame.new(-spec.Center * stretch)
 	end
 	local folder = assets:FindFirstChild(spec.Folder) or Instance.new("Folder")
 	folder.Name = spec.Folder
