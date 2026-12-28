@@ -502,6 +502,8 @@ local settings: Types.SoundSettings = {
 		SpiralBlast = { Id = "rbxassetid://137231920197356", Volume = 0.38 },
 		SlayerBeam = { Id = "rbxassetid://113363294416214", Volume = 0.46, EndAt = 1.8 },
 		SlayerBeam2 = { Id = "rbxassetid://100314935265480", Volume = 0.196, EndAt = 1.3, FadeTime = 0.08 },
+		-- Meteorun yere çarpması: BossBlast dosyasının yavaşlatılmış, daha tok hali; SlayerFire ile aynı anda çalar
+		SlayerImpact = { Id = "rbxassetid://9125484743", Volume = 0.25, Speed = 0.8, EndAt = 1.5, FadeTime = 0.08 },
 		SlayerFire = { Id = "rbxassetid://111280053910468", Volume = 3.49, EndAt = 4.4 },
 		PanHimeShield = { Id = "rbxassetid://135542215299934", Volume = 0.33 },
 		MonarchExtract = { Id = "rbxassetid://127701594884286", Volume = 0.51, StartAt = 0.3, EndAt = 1.5 },
@@ -956,6 +958,7 @@ local settings: Types.SoundSettings = {
 	--   Land   Blast God yere iner                  Dash    Thunderclap'in her atılması
 	--   Blast  sonradan gelen patlama (Dattebayo shurikeni, Crimson Archwizard, The Honored One Kırmızı, The Slayer meteoru,
 	--          Vengeful Shinobi Q'sunun sonu, Half-Cold Half-Hot'ta buz çözülürken)
+	--   Impact  The Slayer meteoru yere çarpar (Blast'teki ateş sesinin üstüne biner)
 	--   Crows  Crow Ninja ultisinin üstüne binen karga sesi
 	--   Passive  pasifin belli bir anı (engelleme, iyileştirme, pençe; anı Soul modülü bildirir)
 	AbilityVolume = 0.375, -- tüm Soul seslerinin çarpanı; WeaponVolume ile aynı ölçek, Volume'lar kıyaslanabilir
@@ -990,6 +993,7 @@ local settings: Types.SoundSettings = {
 		soul_the_slayer = {
 			Skill = { "SlayerBeam", "SlayerBeam2" },
 			Ultimate = { "SlayerCharge" },
+			Impact = { "SlayerImpact" },
 			Blast = { "SlayerFire" },
 		},
 		soul_pan_hime = { Skill = { "PanHimeShield" }, Ultimate = { "PanHimeRevive" } },
