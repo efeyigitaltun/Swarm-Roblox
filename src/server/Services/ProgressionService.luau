@@ -81,7 +81,7 @@ local function stateOf(player: Player): PlayerState
 			OfferLevel = 1,
 			Resolved = true,
 			Scene = false,
-			Used = { Rerolls = 0, Skips = 0, Banishes = 0 },
+			Used = { Rerolls = 0, Banishes = 0 },
 			Banished = {},
 		}
 		states[player] = state
@@ -95,7 +95,6 @@ local function charges(player: Player, state: PlayerState): Types.CardCharges
 	local nodes: { string } = if data then data.TreeNodes else {}
 	return {
 		Rerolls = math.max(Tree.Perk(nodes, "CardRerolls") - state.Used.Rerolls, 0),
-		Skips = math.max(Tree.Perk(nodes, "CardSkips") - state.Used.Skips, 0),
 		Banishes = math.max(Tree.Perk(nodes, "CardBanishes") - state.Used.Banishes, 0),
 	}
 end
@@ -399,7 +398,7 @@ local function choose(player: Player, index: number, byPlayer: boolean?)
 	Remotes.CardOffer:FireClient(player, nil)
 end
 
--- Kart ekranı hakkı: "Reroll" | "Skip" | ("Banish", kartın sırası). Hak yoksa ya da teklif yoksa yok sayılır.
+-- Kart ekranı hakkı: "Reroll" | ("Banish", kartın sırası). Hak yoksa ya da teklif yoksa yok sayılır.
 local function act(player: Player, action: string, index: number?)
 	local state = states[player]
 	if not roundActive or state == nil or state.Resolved or state.Offer == nil then
@@ -412,14 +411,6 @@ local function act(player: Player, action: string, index: number?)
 			return
 		end
 		state.Used.Rerolls += 1
-	elseif action == "Skip" then
-		if left.Skips <= 0 then
-			return
-		end
-		state.Used.Skips += 1
-		state.Resolved = true
-		Remotes.CardOffer:FireClient(player, nil)
-		return
 	elseif action == "Banish" then
 		local option = if index then offer[index] else nil
 		if left.Banishes <= 0 or option == nil then
@@ -610,7 +601,7 @@ function ProgressionService:Init()
 			end
 			return
 		end
-		if action ~= "Reroll" and action ~= "Skip" and action ~= "Banish" then
+		if action ~= "Reroll" and action ~= "Banish" then
 			return
 		end
 		local slot: number? = nil

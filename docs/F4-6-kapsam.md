@@ -16,11 +16,11 @@ Tarih: 2026-12-11. Bu belgeden sonra kapalı betaya (Faz 5) kadar **yeni sistem 
 
 ## 1b. Kapsama eklenenler (Efe onayı 2026-12-18, ekip onayı 2026-12-19)
 
-Pasif ağaç büyütüldü (28 dal, 383 düğüm; çoğu stat dalı 20 kademe). Ağaçla birlikte gelen yeni küçük sistemler:
+Pasif ağaç büyütüldü (28 dal, 383 düğüm; çoğu stat dalı 20 kademe. 2026-12-28: 27 dal, 295 düğüm, stat dalları 15 kademe). Ağaçla birlikte gelen yeni küçük sistemler:
 
 | Sistem | Nerede |
 | --- | --- |
-| Kart ekranında Yenile / Atla / Sürgün (run başına hak, ağaçtan) | `ProgressionService`, `Remotes.CardAction`, `UIController` |
+| Kart ekranında Yenile / Sürgün (run başına hak, ağaçtan; Atla 2026-12-28'de kaldırıldı) | `ProgressionService`, `Remotes.CardAction`, `UIController` |
 | Run sonu +1 sandık şansı ("Ganimet") | `MatchService.grantRewards` |
 | Arkadaşla oynayınca run altınına oran ("Arkadaş Bonusu") | `MatchService` (`IsFriendsWith`, run'a girişte bir kez) |
 | Çevrimdışı altın (lobiye girişte, saat başı, tavanlı) ve günlük girişe ek altın | `DailyService`, şema v15 `LastOnline` |
@@ -32,6 +32,8 @@ Pasif ağaç büyütüldü (28 dal, 383 düğüm; çoğu stat dalı 20 kademe). 
 **Efe'nin isteği (2026-12-26), ekip onayı bekliyor:** ödül kodları ve topluluk ödülü. Günlük bedava bileti artırmak yerine seyrek kod (Discord'da paylaşılır) ve Roblox grubuna katılana bir kerelik ödül. Kodlar Creator Hub Configs'te (`docs/odul-kodlari.md`), ayarlar `Config/Community`. Kod: `CommunityService`, `Core/PromoCodes`, istemcide `Util/CodesView`; şema v17.
 
 **Efe'nin isteği (2026-12-26), ekip onayı bekliyor:** oyun müzikleri. Lobide iki müzik dönüşümlü, run'da aşamaya göre üç kale müziği, ara bosslar ve ana boss için ayrı müzik, zafer ve yenilgi jingle'ı. Ayarlar `Config/Music` (`Enabled = false` ile kapanır). Kod: istemcide `MusicController`.
+
+**Efe'nin isteği (2026-12-28), ekip onayı bekliyor:** Ayarlar ekranı (lobide ve run'da). Müzik ve ses efekti yüksekliği, hasar sayıları, boss sahnelerinde sarsıntı ve parlama, gölge ve ışıltı. Liste ve varsayılanlar `Config/Settings`. Kod: `SettingsService`, istemcide `SettingsController`, `Util/SettingsStore`; şema v21.
 
 ## 2. Yayın öncesi yapılması gerekenler (engelleyici)
 

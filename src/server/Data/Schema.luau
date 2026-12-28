@@ -22,6 +22,8 @@
 --   v17 RedeemedCodes (kullanılan ödül kodları), GroupRewardClaimed (topluluk ödülü)
 --   v18 Item.Copies (aynı item'lar tek yuvada birikir), Weapons (silahların kalıcı seviyesi ve kopyaları)
 --   v19 ilk 6 eski item kaldırıldı (altın karşılığı verilir)
+--   v20 pasif ağaçta 16-20. kademeler ve Kart Atlama dalı kaldırıldı (altını geri verilir)
+--   v21 Settings (Ayarlar ekranı)
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
@@ -29,7 +31,7 @@ local Types = require(ReplicatedStorage.Shared.Types)
 
 local Schema = {}
 
-Schema.SCHEMA_VERSION = 19
+Schema.SCHEMA_VERSION = 21
 
 -- Item kısa formatı: ID + nadirlik + seviye + kimlik (Seed) + yedek kopya. Aynı item profilde bir kez durur.
 -- Profilde en fazla Config.Account.MaxItems item tutulur.
@@ -95,6 +97,8 @@ export type Profile = {
 	LastOnline: number,
 	RedeemedCodes: { [string]: boolean }, -- kullanılmış ödül kodları (CommunityService); sadece geçerli kodlar yazılır
 	GroupRewardClaimed: boolean, -- topluluk (Roblox grubu) ödülü alındı mı
+	-- Ayarlar ekranı (Config/Settings): ayar ID'si -> değer; varsayılanda kalan ayar yazılmaz (SettingsService)
+	Settings: { [string]: number | boolean },
 }
 
 function Schema.Default(): Profile
@@ -132,6 +136,7 @@ function Schema.Default(): Profile
 		LastOnline = 0,
 		RedeemedCodes = {},
 		GroupRewardClaimed = false,
+		Settings = {},
 	}
 end
 

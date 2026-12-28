@@ -508,6 +508,7 @@ export type SoundConfig = {
 	Speed: number?, -- çalma hızı (varsayılan 1)
 	StartAt: number?, -- sn; dosyanın bu anından başlar
 	EndAt: number?, -- sn; dosyanın bu anında kısılarak biter
+	FadeTime: number?, -- sn; EndAt'ten önceki kısılma (varsayılan 0.6; kısa seslerde küçük olmalı)
 	ReplacesClick: boolean?,
 	Bass: number?, -- dB; bu sesin bası (düşük frekans) bu kadar artar (0..10)
 }
@@ -537,6 +538,17 @@ export type MusicTrack = {
 export type MusicStage = {
 	From: number, -- ana boss'un geliş zamanının oranı (0..1)
 	Track: string,
+}
+
+-- Ayarlar ekranı (Config/Settings).
+export type PlayerSettingItem = {
+	Id: string, -- profilde tutulur, değişmez
+	Kind: "Volume" | "Toggle",
+	Default: number | boolean,
+}
+export type PlayerSettingsConfig = {
+	VolumeStep: number, -- yüzde
+	Items: { PlayerSettingItem },
 }
 
 export type MusicSettings = {
@@ -579,6 +591,10 @@ export type SoundSettings = {
 	WeaponSoundGaps: { [string]: { [string]: number } }, -- silah ID'si -> an -> WeaponSoundGap yerine geçen aralık
 	WeaponSounds: { [string]: { [string]: { string } } }, -- silah ID'si -> an -> sırayla çalan sesler
 	ChargeLead: number, -- sn; Charge sesi atıştan bu kadar önce
+	BossVolume: number, -- tüm boss seslerinin çarpanı (0..1)
+	BossSoundGap: number, -- sn; aynı saldırının sesinin en kısa tekrar aralığı
+	BossSounds: { [string]: { [string]: { string } } }, -- boss ID'si -> saldırı ID'si -> sırayla çalan sesler
+	BossLayers: { [string]: { [string]: { string } } }, -- aynı düzen; BossSounds sesiyle aynı anda, üstüne çalar
 	AbilityVolume: number, -- tüm Soul yetenek seslerinin çarpanı (0..1)
 	AbilitySounds: { [string]: { [string]: { string } } }, -- Soul ID'si -> an -> sırayla çalan sesler
 	PassiveSoundGap: number, -- sn; bir Soul'un pasif sesinin en kısa tekrar aralığı
@@ -945,7 +961,6 @@ export type WeaponProgress = { Level: number, Copies: number }
 -- Stat dışı ağaç ödülleri (düğüm başına; toplam = açılmış düğümlerin toplamı).
 export type TreePerk =
 	"CardRerolls" -- run başına kart yenileme hakkı (kart ekranında "Yenile")
-	| "CardSkips" -- run başına kart atlama hakkı (kart almadan geçer)
 	| "CardBanishes" -- run başına kartı havuzdan çıkarma hakkı (o run boyunca bir daha çıkmaz)
 	| "BonusChestChance" -- run sonunda +1 chest ihtimali (0.05 = %5)
 	| "OfflineGoldPerHour" -- oyunda değilken saatte kazanılan altın (lobiye girince verilir)
@@ -1203,7 +1218,7 @@ export type CardOption = {
 	Rarity: Rarity?, -- sadece pasif kartlarda (bonus çarpanı); silah kartının rengi Config.Weapons[id].Rarity
 }
 -- Kart ekranındaki kalan haklar (pasif ağaçtan; run başına). CardOffer ile istemciye gider.
-export type CardCharges = { Rerolls: number, Skips: number, Banishes: number }
+export type CardCharges = { Rerolls: number, Banishes: number }
 
 -- Hasarın kaynağı: analitik, krit hesabı ve ödül paylaşımı için.
 export type DamageSource = {
@@ -1386,8 +1401,9 @@ export type Context = {
 	DrawOrbit: (spec: OrbitSpec) -> (),
 	-- Boss saldırısı uyarısı (yerde, Duration boyunca dolan şekil). Hasar vermez.
 	SpawnTelegraph: (spec: TelegraphSpec) -> (),
-	-- Silah sesi (Config.Sounds.Sounds adı): herkese gider, istemci sahibine göre yüksekliği seçer. Sadece ses.
-	PlaySound: (owner: Player, name: string) -> (),
+	-- Dövüş sesi (Config.Sounds.Sounds adı): herkese gider, istemci sahibine göre yüksekliği seçer. Sahibi nil ise
+	-- boss sesidir, herkes duyar. Sadece ses.
+	PlaySound: (owner: Player?, name: string) -> (),
 	-- Boss'un mob çağırması: konumda (harita alanına kırpılır) dalga dışı bir mob doğurur. Havuz doluysa false.
 	SpawnMob: (mobId: string, position: Vector3) -> boolean,
 	-- Mobun oyuncuya attığı mermi (sunucuda simüle edilir, istemciye sadece görsel gider).

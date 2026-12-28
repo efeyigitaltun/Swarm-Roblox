@@ -228,6 +228,7 @@ local Sounds = require(script.Sounds) :: Types.SoundSettings
 local Music = require(script.Music) :: Types.MusicSettings
 local BossCinematics = require(script.BossCinematics) :: Types.BossCinematicSettings
 local Training = require(script.Training) :: Types.TrainingSettings
+local Settings = require(script.Settings) :: Types.PlayerSettingsConfig
 
 for _, w in Weapons do
 	validateWeapon(w)
@@ -905,8 +906,9 @@ do
 			(sound.Speed or 1) <= 0
 			or (sound.StartAt or 0) < 0
 			or (sound.EndAt or math.huge) <= (sound.StartAt or 0)
+			or (sound.FadeTime or 1) <= 0
 		then
-			fail("Sounds", `{name}: Speed 0'dan büyük, EndAt StartAt'tan büyük olmalı`)
+			fail("Sounds", `{name}: Speed 0'dan büyük, EndAt StartAt'tan büyük, FadeTime 0'dan büyük olmalı`)
 		end
 		if sound.Id ~= "" and string.match(sound.Id, "^rbxassetid://%d+$") == nil then
 			fail("Sounds", `{name}: Id "rbxassetid://<sayı>" ya da boş olmalı`)
@@ -950,6 +952,38 @@ do
 				check(name)
 			end
 		end
+	end
+	for bossId, attacks in Sounds.BossSounds do
+		local boss = Bosses[bossId]
+		if boss == nil then
+			fail("Sounds", `BossSounds: bilinmeyen boss {bossId}`)
+		end
+		for attackId, names in attacks do
+			local known = false
+			for _, attack in boss.Attacks do
+				known = known or attack.Id == attackId
+			end
+			if not known then
+				fail("Sounds", `BossSounds: {bossId} bossunun {attackId} saldırısı yok`)
+			end
+			for _, name in names do
+				check(name)
+			end
+		end
+	end
+	for bossId, attacks in Sounds.BossLayers do
+		for attackId, names in attacks do
+			local main = Sounds.BossSounds[bossId]
+			if main == nil or main[attackId] == nil then
+				fail("Sounds", `BossLayers: {bossId}.{attackId} BossSounds'ta da olmalı`)
+			end
+			for _, name in names do
+				check(name)
+			end
+		end
+	end
+	if Sounds.BossVolume < 0 or Sounds.BossVolume > 1 or Sounds.BossSoundGap < 0 then
+		fail("Sounds", "BossVolume 0..1, BossSoundGap 0 ya da büyük olmalı")
 	end
 	if Sounds.AbilityVolume < 0 or Sounds.AbilityVolume > 1 then
 		fail("Sounds", "AbilityVolume 0..1 olmalı")
@@ -1092,6 +1126,28 @@ do
 			"Maps",
 			"MobSpawnMaxDistance, Swarm.SpawnRadiusMin'den büyük ve Swarm.DespawnDistance'tan küçük olmalı"
 		)
+	end
+end
+
+-- Oyuncu ayarları.
+do
+	if Settings.VolumeStep <= 0 or Settings.VolumeStep > 100 then
+		fail("Settings", "VolumeStep 0 ile 100 arasında olmalı")
+	end
+	local seen = {}
+	for _, item in Settings.Items do
+		if seen[item.Id] then
+			fail("Settings", `"{item.Id}" iki kez var`)
+		end
+		seen[item.Id] = true
+		if item.Kind == "Volume" then
+			local default = item.Default
+			if type(default) ~= "number" or default < 0 or default > 100 then
+				fail("Settings", `"{item.Id}" Default 0..100 sayı olmalı`)
+			end
+		elseif item.Kind ~= "Toggle" or type(item.Default) ~= "boolean" then
+			fail("Settings", `"{item.Id}" Kind Volume ya da Toggle, Toggle'ın Default'u true / false olmalı`)
+		end
 	end
 end
 
@@ -1257,6 +1313,7 @@ local Config = {
 	Music = Music,
 	BossCinematics = BossCinematics,
 	Training = Training,
+	Settings = Settings,
 	PlayerStats = PlayerStats,
 }
 

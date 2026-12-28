@@ -305,7 +305,6 @@ Tree.BossDamage.Name,Boss Damage,,,Boss Hasarı
 Tree.Bounce.Name,Ricochet,,,Sekme
 Tree.CardBanish.Name,Banish,,,Sürgün
 Tree.CardReroll.Name,Card Reroll,,,Kart Yenileme
-Tree.CardSkip.Name,Card Skip,,,Kart Atlama
 Tree.CritChance.Name,Crit Chance,,,Kritik Şans
 Tree.CritDamage.Name,Crit Damage,,,Kritik Hasar
 Tree.DailyGold.Name,Daily Gold,,,Günlük Altın
@@ -355,7 +354,6 @@ UI.CardPick.EvolveScene,EVOLUTION!,,,EVRİM!
 UI.CardPick.EvolveTitle,Evolution ready!,,,Evrim hazır!
 UI.CardPick.LegendaryTitle,Legendary card!,,,Efsanevi kart!
 UI.CardPick.Reroll,Reroll,,,Yenile
-UI.CardPick.Skip,Skip,,,Atla
 UI.CardPick.Subtitle,Choose a card,,,Bir kart seç
 UI.CardPick.Timer,{1},,,{1}
 UI.CardPick.Title,Level up!,,,Seviye atladın!
@@ -567,6 +565,21 @@ UI.Run.Unlocked,New difficulty unlocked: {1}!,,,Yeni zorluk açıldı: {1}!
 UI.Run.Victory,Victory!,,,Zafer!
 UI.Run.WaitingPlayers,Waiting for the team... {1}/{2},,,Takım bekleniyor... {1}/{2}
 UI.Security.Kicked,Disconnected for sending too many invalid requests.,,,Çok fazla geçersiz istek gönderdiğin için bağlantın kesildi.
+UI.Settings.DamageNumbers.Hint,Numbers that pop up above enemies you hit,,,Vurduğun düşmanların üstünde çıkan sayılar
+UI.Settings.DamageNumbers.Name,Damage numbers,,,Hasar sayıları
+UI.Settings.LightEffects.Hint,Turn off for a simpler picture,,,Kapatınca görüntü sadeleşir
+UI.Settings.LightEffects.Name,Shadows and glow,,,Gölge ve ışıltı
+UI.Settings.Music.Hint,"Lobby, run and boss music",,,"Lobi, run ve boss müzikleri"
+UI.Settings.Music.Name,Music,,,Müzik
+UI.Settings.Off,Off,,,Kapalı
+UI.Settings.On,On,,,Açık
+UI.Settings.Percent,{1}%,,,%{1}
+UI.Settings.Reset,Reset to default,,,Varsayılana dön
+UI.Settings.ScreenShake.Hint,Camera shake and white flash in boss scenes,,,Boss sahnelerinde ekran sallanması ve beyaz parlama
+UI.Settings.ScreenShake.Name,Shake and flash,,,Sarsıntı ve parlama
+UI.Settings.Sfx.Hint,"Buttons, weapons, Souls and bosses",,,"Silah, Soul, boss ve düğme sesleri"
+UI.Settings.Sfx.Name,Sound effects,,,Ses efektleri
+UI.Settings.Title,Settings,,,Ayarlar
 UI.Shop.Bundle,BUNDLE,,,PAKET
 UI.Shop.Buy,Buy,,,Satın al
 UI.Shop.Card.auto_roll.Sub,Uses all tickets,,,Kendisi çağırır
@@ -685,7 +698,6 @@ UI.Tree.Owned,Unlocked,,,Açık
 UI.Tree.Perk.BonusChestChance,+{1}% chance of an extra chest after a run,,,Run sonunda +%{1} ekstra sandık şansı
 UI.Tree.Perk.CardBanishes,+{1} banish per run,,,Run başına +{1} sürgün
 UI.Tree.Perk.CardRerolls,+{1} card reroll per run,,,Run başına +{1} kart yenileme
-UI.Tree.Perk.CardSkips,+{1} card skip per run,,,Run başına +{1} kart atlama
 UI.Tree.Perk.DailyLoginGold,+{1} gold on daily login,,,Günlük girişte +{1} altın
 UI.Tree.Perk.FriendGoldBonus,+{1}% run gold when playing with a friend,,,Arkadaşla oynayınca run altınına +%{1}
 UI.Tree.Perk.OfflineGoldPerHour,+{1} gold per hour while offline,,,Çevrimdışıyken saatte +{1} altın

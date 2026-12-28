@@ -271,7 +271,7 @@ ctx = {
 	end,
 	DrawOrbit = ProjectileReplicator.OnOrbit,
 	PlaySound = function(owner, name)
-		ProjectileReplicator.OnSound(name, owner.UserId)
+		ProjectileReplicator.OnSound(name, if owner then owner.UserId else 0)
 	end,
 	GetStats = getStats,
 	GetPlayerPosition = function(player)

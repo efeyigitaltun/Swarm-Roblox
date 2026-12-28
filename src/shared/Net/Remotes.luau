@@ -14,7 +14,7 @@ local DEFINITIONS: { [string]: "RemoteEvent" | "UnreliableRemoteEvent" } = {
 	OrbEvents = "RemoteEvent", -- XP orb'u doğumu / toplanması (sadece görsel)
 	CardOffer = "RemoteEvent", -- sunucu -> istemci: seçilecek kartlar (nil = ekranı kapat)
 	CardPick = "RemoteEvent", -- istemci -> sunucu: seçilen kartın sırası (1..CardOptions), başka değer yok
-	-- istemci -> sunucu: kart ekranı hakkı ("Reroll" | "Skip") | ("Banish", kartın sırası); haklar pasif ağaçtan.
+	-- istemci -> sunucu: kart ekranı hakkı "Reroll" | ("Banish", kartın sırası); haklar pasif ağaçtan.
 	-- "SceneDone": oyuncu evrim sahnesini atladı, run beklemesin
 	CardAction = "RemoteEvent",
 	PartyRequest = "RemoteEvent", -- istemci -> sunucu: (eylem adı, hedef UserId?) parti isteği
@@ -46,6 +46,8 @@ local DEFINITIONS: { [string]: "RemoteEvent" | "UnreliableRemoteEvent" } = {
 	CommunityState = "RemoteEvent", -- sunucu -> istemci: { GroupClaimed, Action?, Result?, Reward? } (CommunityService)
 	AchievementRequest = "RemoteEvent", -- istemci -> sunucu: ("Claim", başarım ID'si)
 	AchievementState = "RemoteEvent", -- sunucu -> istemci: sayaçlar, alınan başarımlar, Soul dex
+	SettingsRequest = "RemoteEvent", -- istemci -> sunucu: (ayar ID'si, sayı | boolean) Ayarlar ekranı (Config/Settings)
+	SettingsState = "RemoteEvent", -- sunucu -> istemci: kayıtlı ayarlar { ID -> değer }, profil yüklenince bir kez
 	MapSelect = "RemoteEvent", -- istemci -> sunucu: (harita ID'si) lobide run haritasını seç
 	RoomState = "RemoteEvent", -- sunucu -> istemci: oda sahibinin penceresi { Room, Map, Difficulty, Allowed, Started, Count, Max } (nil = kapat)
 	RoomSelect = "RemoteEvent", -- istemci -> sunucu: (oda ID'si, harita ID'si, zorluk ID'si) oda sahibi seçer
@@ -129,6 +131,8 @@ return {
 	CommunityState = get("CommunityState") :: RemoteEvent,
 	AchievementRequest = get("AchievementRequest") :: RemoteEvent,
 	AchievementState = get("AchievementState") :: RemoteEvent,
+	SettingsRequest = get("SettingsRequest") :: RemoteEvent,
+	SettingsState = get("SettingsState") :: RemoteEvent,
 	MapSelect = get("MapSelect") :: RemoteEvent,
 	RoomState = get("RoomState") :: RemoteEvent,
 	RoomSelect = get("RoomSelect") :: RemoteEvent,

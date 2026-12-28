@@ -24,7 +24,6 @@ return {
 	["Tree.GoldGain.Name"] = "Altın Kazanımı",
 	["Tree.CardReroll.Name"] = "Kart Yenileme",
 	["Tree.BonusChest.Name"] = "Ganimet",
-	["Tree.CardSkip.Name"] = "Kart Atlama",
 	["Tree.OfflineGold.Name"] = "Çevrimdışı Altın",
 	["Tree.CardBanish.Name"] = "Sürgün",
 	["Tree.FriendBonus.Name"] = "Arkadaş Bonusu",

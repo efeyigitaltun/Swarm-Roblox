@@ -8,6 +8,7 @@ local SoundService = game:GetService("SoundService")
 local TweenService = game:GetService("TweenService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local SettingsStore = require(script.Parent.SettingsStore)
 
 type Channel = {
 	Players: { AudioPlayer },
@@ -17,7 +18,7 @@ type Channel = {
 }
 
 local SETTINGS = Config.Sounds
-local FADE_TIME = 0.6 -- sn; EndAt verilen sesin sonundaki kısılma
+local FADE_TIME = 0.6 -- sn; EndAt verilen sesin sonundaki kısılma (sesin FadeTime'ı yoksa)
 
 local Sfx = {}
 
@@ -43,6 +44,17 @@ for _, events in SETTINGS.AbilitySounds do
 		end
 	end
 end
+-- Boss saldırı sesleri (BossSounds'ta geçenler): sahibi yoktur, takımdaki herkes duyar.
+local bossSoundNames: { [string]: boolean } = {}
+for _, sounds in { SETTINGS.BossSounds, SETTINGS.BossLayers } do
+	for _, attacks in sounds do
+		for _, names in attacks do
+			for _, name in names do
+				bossSoundNames[name] = true
+			end
+		end
+	end
+end
 local weaponPlayers: { AudioPlayer } = {}
 local teammatePlayer: { [AudioPlayer]: boolean } = {} -- son çalışı takım arkadaşının silahından mı
 local startedAt: { [AudioPlayer]: number } = {}
@@ -61,7 +73,9 @@ local function build()
 	output.Parent = folder
 	local fader = Instance.new("AudioFader")
 	fader.Name = "MasterFader"
-	fader.Volume = SETTINGS.MasterVolume
+	SettingsStore.Observe("Sfx", function()
+		fader.Volume = SETTINGS.MasterVolume * SettingsStore.Volume("Sfx")
+	end)
 	fader.Parent = folder
 	wire(fader, output)
 	-- Silah sesleri ortak ekolayzırdan geçer (tizler WeaponTreble kadar); Bass'lı sesin ayrıca kendi ekolayzırı var.
@@ -99,7 +113,8 @@ local function build()
 					table.insert(weaponPlayers, player)
 				end
 				if config.EndAt then
-					fades[player] = TweenService:Create(player, TweenInfo.new(FADE_TIME), { Volume = 0 })
+					fades[player] =
+						TweenService:Create(player, TweenInfo.new(config.FadeTime or FADE_TIME), { Volume = 0 })
 				end
 			end
 		end
@@ -108,15 +123,15 @@ local function build()
 end
 
 -- Sesi duration sn sonra bitecek şekilde kısar.
-local function fadeOut(player: AudioPlayer, duration: number)
+local function fadeOut(player: AudioPlayer, duration: number, fadeTime: number)
 	local id = (playIds[player] or 0) + 1
 	playIds[player] = id
-	task.delay(math.max(duration - FADE_TIME, 0), function()
+	task.delay(math.max(duration - fadeTime, 0), function()
 		if playIds[player] ~= id then
 			return
 		end
 		fades[player]:Play()
-		task.wait(FADE_TIME)
+		task.wait(fadeTime)
 		if playIds[player] == id then
 			player:Stop()
 		end
@@ -155,7 +170,7 @@ local function play(name: string, volumeScale: number?): AudioPlayer?
 	local volume = config.Volume * (volumeScale or 1)
 	if config.EndAt then
 		fades[player]:Cancel()
-		fadeOut(player, (config.EndAt - startAt) / speed)
+		fadeOut(player, (config.EndAt - startAt) / speed, config.FadeTime or FADE_TIME)
 	end
 	player.Volume = volume
 	player.TimePosition = startAt
@@ -167,9 +182,11 @@ function Sfx.Play(name: string, volumeScale: number?)
 	play(name, volumeScale)
 end
 
--- Oyundan gelen ses: Soul yeteneğiyse sadece kendi yeteneğin duyulur, değilse silah sesidir.
+-- Oyundan gelen ses: boss sesini herkes duyar; Soul yeteneğiyse sadece kendi yeteneğin duyulur, değilse silah sesidir.
 function Sfx.PlayCombat(name: string, own: boolean)
-	if not abilitySoundNames[name] then
+	if bossSoundNames[name] then
+		play(name, SETTINGS.BossVolume)
+	elseif not abilitySoundNames[name] then
 		Sfx.PlayWeapon(name, own)
 	elseif own then
 		play(name, SETTINGS.AbilityVolume)

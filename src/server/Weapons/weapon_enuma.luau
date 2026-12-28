@@ -108,6 +108,7 @@ return WeaponBase.define({
 				}, weapon.Source)
 			end
 			if level.BeamDamage and not extra then
+				weapon:Sound(ctx, "Beam")
 				ctx.SpawnProjectile({
 					Origin = origin + direction * level.Range,
 					Direction = direction,

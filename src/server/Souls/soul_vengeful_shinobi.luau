@@ -39,6 +39,7 @@ return Behaviors.soul({
 		if point and ctx.Now() >= state.BlastAt then
 			state.BlastPoint = nil
 			blast(point, ctx, state.Source)
+			SoulSound.Play(owner, "soul_vengeful_shinobi", "Blast", ctx)
 		end
 		if not state.Hurt then
 			return
