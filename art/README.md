@@ -17,6 +17,7 @@ Kart ortasındaki silah ikonları. Dosya adı = içerik ID'si (`weapon_kunai.png
 
 - 2026-12-16: 20 silahın hepsinin ikonu var (Efe). Kaynaklar beyaz zeminli 2048 px JPG'ydi; zemin silindi, içerik ortalanıp karenin ~%94'üne sığdırıldı. Önceki üçlü kunai görseli yerine `weapon_kunai` tek kunai, `weapon_kunai_storm` üç kunai.
 - 2026-12-20: `weapon_quincy_arrow`, `weapon_echo_arrow`, `weapon_lava_staff`, `weapon_eruption` (Efe). Kaynaklar siyah zeminliydi, zemin silindi; iki evrim ikonu kareye otursun diye 14 derece döndürüldü.
+- 2026-12-28: PR 229'daki 6 silah ve evrimleri, 12 ikon (Efe): `grand_shears`, `blood_shears`, `cain_abel`, `sin_virtue`, `hornet`, `raiko`, `spear_of_heaven`, `last_chance`, `longinus`, `divine_rupture`, `enuma`, `elish`. Siyah zeminli üçünün zemini silindi; `weapon_elish` ışını kaynakta kenarda kesikti, ucu yumuşatıldı. Blood Shears'ın ilk görseli kan yüzünden Roblox'tan ihlal aldı; kansız sürüm `weapon_blood_shears_v2.png`, ilk yüklenen ID kullanılmaz.
 
 ## pasifler/
 
