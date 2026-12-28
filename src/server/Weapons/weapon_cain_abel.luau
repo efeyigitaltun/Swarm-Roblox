@@ -55,7 +55,8 @@ return WeaponBase.define({
 		end
 		local attackSpeed = math.max(1 + (stats.AttackSpeed or 0), 0.1)
 		local extra = stats.ProjectileCount or 0
-		local function shoot(from: Vector3, angle: number, damage: number)
+		-- Sol tabanca kırmızı, sağ tabanca sarı atar; evriminki daha küçük (salvoda ekranı kapatmasın).
+		local function shoot(from: Vector3, angle: number, damage: number, left: boolean)
 			ctx.SpawnProjectile({
 				Origin = from,
 				Direction = Vector3.new(math.cos(angle), 0, math.sin(angle)),
@@ -64,7 +65,9 @@ return WeaponBase.define({
 				Pierce = level.Pierce or 1,
 				Damage = damage,
 				HitRadius = HIT_RADIUS,
-				VisualId = "TwinBullet",
+				VisualId = if left
+					then (if volleyEvery then "SinBullet" else "TwinBulletRed")
+					else (if volleyEvery then "VirtueBullet" else "TwinBullet"),
 			}, weapon.Source)
 		end
 
@@ -85,7 +88,7 @@ return WeaponBase.define({
 			while state.VolleyWaves > 0 and now >= state.NextWave do
 				local count = (level.VolleyCount or 1) + extra
 				for i = 1, count do
-					shoot(origin, state.Twist + 2 * math.pi * i / count, level.VolleyDamage or 0)
+					shoot(origin, state.Twist + 2 * math.pi * i / count, level.VolleyDamage or 0, i % 2 == 1)
 				end
 				state.Twist += WAVE_TWIST
 				state.VolleyWaves -= 1
@@ -111,10 +114,11 @@ return WeaponBase.define({
 		local gap = math.min(level.BurstInterval or 0.07, level.Cooldown / attackSpeed / (level.Projectiles + extra))
 		local base = math.atan2(facing.Z, facing.X)
 		while state.Shots > 0 and now >= state.NextShot do
-			local side = if state.Left then GUN_OFFSET else -GUN_OFFSET
-			state.Left = not state.Left
+			local left = state.Left
+			local side = if left then GUN_OFFSET else -GUN_OFFSET
+			state.Left = not left
 			local from = origin + Vector3.new(facing.Z, 0, -facing.X) * side
-			shoot(from, base + math.rad(rng:NextNumber(-cone / 2, cone / 2)), level.Damage)
+			shoot(from, base + math.rad(rng:NextNumber(-cone / 2, cone / 2)), level.Damage, left)
 			state.Shots -= 1
 			state.NextShot += gap
 		end

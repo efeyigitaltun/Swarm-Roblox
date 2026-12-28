@@ -19,6 +19,10 @@ local visuals: Types.VisualSettings = {
 		QuincyArrow = "LightImpact",
 		EchoArrow = "LightImpact",
 		Icicle = "IceImpact",
+		TwinBullet = "TwinHit",
+		TwinBulletRed = "TwinHitRed",
+		VirtueBullet = "TwinHit",
+		SinBullet = "TwinHitRed",
 	},
 	-- Quincy / Echo Arrow oku atıştan bu kadar sn önce belirip şarj olur. Atış hızını değiştirmez.
 	ArrowChargeTime = 1,
@@ -40,7 +44,7 @@ local visuals: Types.VisualSettings = {
 		"GiantArrow", -- Vengeful Shinobi dev oku (6 stud geniş, 16 stud uzun)
 		"SpiralShuriken", -- Dattebayo dev shurikeni (10 stud çap)
 		"RedOrb", -- The Honored One Kırmızı küresi (4 stud çap)
-		"TwinBullet", -- Cain & Abel / Sin & Virtue mermisi (küçük, çok sayıda)
+		"TwinBullet", -- Cain & Abel sağ tabanca mermisi (sarı, çok sayıda)
 		"HornetStinger", -- Hornet zehirli dikeni
 		"RaikoRocket", -- Raiko füzesi (çarpınca "RaikoBlast")
 		"Longinus", -- Longinus / Divine Rupture mızrağı (gider ve döner; ~6.5 stud geniş vuruş)
@@ -52,6 +56,9 @@ local visuals: Types.VisualSettings = {
 		"SlayerOrbRise", -- The Slayer kızıl kara deliği havaya atılırken (5 stud çap; yüksekliği istemci çizer)
 		"SlayerMeteor", -- aynı küre meteor gibi düşerken (modeli yoksa SlayerOrbRise kullanılır)
 		"ElishTrail", -- Elish lazerinin yerdeki yanık izi (tek parça; istemci Root'un Z boyunu lazer boyuna uzatır)
+		"TwinBulletRed", -- Cain & Abel sol tabanca mermisi (kırmızı)
+		"VirtueBullet", -- Sin & Virtue sağ tabanca mermisi (sarı, daha küçük)
+		"SinBullet", -- Sin & Virtue sol tabanca mermisi (kırmızı, daha küçük)
 	},
 	Effects = {
 		"SpiritPulse", -- silah kaldırıldı; sıra kaymasın diye ad listede kalıyor
@@ -137,6 +144,10 @@ local visuals: Types.VisualSettings = {
 		"EchoDraw", -- Echo Arrow'un şarj olan oku (QuincyDraw gibi)
 		"LightningRing", -- yıldırımın yere çarptığı yerde açılan halka (istemci çizer)
 		"LightningSparks", -- yıldırımın yerden sıçrattığı kıvılcımlar (istemci çizer)
+		"TwinFlash", -- Cain & Abel / Sin & Virtue sarı mermi atılırken namlu parlaması (istemci çizer)
+		"TwinFlashRed", -- aynısı, kırmızı mermi
+		"TwinHit", -- Cain & Abel / Sin & Virtue sarı mermisi çarpınca (ShotHits)
+		"TwinHitRed", -- aynısı, kırmızı mermi
 	},
 }
 

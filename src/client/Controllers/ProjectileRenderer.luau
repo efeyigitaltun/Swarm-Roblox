@@ -50,6 +50,7 @@ type Shot = {
 	Hold: boolean, -- yerinde durur (HOLD_SHOTS)
 	Line: boolean, -- uçmaz: yolunun tamamı yerde bir şerit olarak durur (LINE_SHOTS)
 	Spin: number, -- rad/sn (SHOT_SPINS)
+	Roll: number, -- rad/sn (SHOT_ROLLS)
 	Side: Vector3?, -- şarjdan çıkan okun çıkış yerinin farkı; yolda kapanır
 }
 
@@ -117,10 +118,18 @@ local ORBIT_WAVE = 0.3 -- stud; dönen yaprak kümeleri dönerken bu kadar alça
 -- İç halkası ayrı modelle çizilen yörüngeler (Blossom Ring: Senbonzakura dalları, iç halka daha kıvrık).
 local ORBIT_INNERS: { [string]: string } = { BlossomBlade = "BlossomInner" }
 -- Düz modeller: kameraya döner.
-local BILLBOARD_EFFECTS: { [string]: boolean } = { ArrowEcho = true, LightImpact = true, BloodSpark = true }
+local BILLBOARD_EFFECTS: { [string]: boolean } =
+	{ ArrowEcho = true, LightImpact = true, BloodSpark = true, TwinHit = true, TwinHitRed = true }
 -- İstemcinin kendi eklediği efektler (ağdan gelmez, modeli yoksa çizilmez): mermi çıkarken, çizginin ucunda.
-local SHOT_FLASHES: { [string]: string } =
-	{ BloodShot = "BloodSpark", QuincyArrow = "LightCharge", EchoArrow = "EchoCharge" }
+local SHOT_FLASHES: { [string]: string } = {
+	BloodShot = "BloodSpark",
+	QuincyArrow = "LightCharge",
+	EchoArrow = "EchoCharge",
+	TwinBullet = "TwinFlash",
+	TwinBulletRed = "TwinFlashRed",
+	VirtueBullet = "TwinFlash",
+	SinBullet = "TwinFlashRed",
+}
 -- Tek parça uzatılmayan çizgiler: bu boyda (stud) parçalara bölünür, parçalar çizginin başından sonuna sırayla çıkar.
 local LINE_PIECES: { [string]: number } = { FireBurst = 4 }
 -- Yıldırım (spawnStrike): süreler sn, uzunluklar stud.
@@ -137,6 +146,8 @@ local LINE_WAVE_TIME = 0.3 -- sn; dalganın çizginin sonuna varması
 local MUZZLE_BLEND = 20 -- stud; şarjdan (oyuncunun yanından) çıkan ok bu yolda sunucudaki çizgisine süzülür
 local FLASH_FORWARD = 1.5 -- stud; çıkış parlaması oyuncunun bu kadar önünde
 local SHOT_SPINS: { [string]: number } = { Shuriken = 13 } -- rad/sn; dikey eksende dönerek uçan mermiler
+-- rad/sn; uçuş ekseninde burgu gibi dönen mermiler
+local SHOT_ROLLS: { [string]: number } = { TwinBullet = 18, TwinBulletRed = 18, VirtueBullet = 18, SinBullet = 18 }
 local HOLD_DISTANCE = 0.3 -- stud; yenilenen sabit efekt bu kadar yakınındakiyle aynı sayılır
 -- Aynı anda çok kopyası ekranda duran efektler için daha büyük havuz. PetalBlade: 4 oyuncu x en fazla 12 yaprak.
 local EFFECT_POOL_SIZES: { [string]: number } = {
@@ -171,6 +182,10 @@ local EFFECT_POOL_SIZES: { [string]: number } = {
 	EchoCharge = 24,
 	QuincyDraw = 16,
 	EchoDraw = 16,
+	TwinFlash = 32,
+	TwinFlashRed = 32,
+	TwinHit = 32,
+	TwinHitRed = 32,
 }
 -- Yörüngede düz duran değil, oyuncudan dışarı uzanan parçalar (zincirli mızrak). Modelin "Root"u uçta, önü dışarı bakar.
 local ORBIT_ARMS: { [string]: boolean } = { HeavenSpear = true }
@@ -185,7 +200,10 @@ local SHOT_POOL_SIZES: { [string]: number } = {
 	BlueOrbHold = 8,
 	SlayerOrbRise = 8,
 	SlayerMeteor = 8,
-	TwinBullet = 160,
+	TwinBullet = 48,
+	TwinBulletRed = 48,
+	VirtueBullet = 80,
+	SinBullet = 80,
 	HornetStinger = 48,
 	RaikoRocket = 32,
 	Longinus = 48,
@@ -882,6 +900,7 @@ local handlers: ProjectileProtocol.Handlers = {
 				Hold = false,
 				Line = false,
 				Spin = 0,
+				Roll = 0,
 				Side = nil,
 			}
 		end
@@ -895,6 +914,7 @@ local handlers: ProjectileProtocol.Handlers = {
 		s.Hold, s.Line = HOLD_SHOTS[visualName] == true, LINE_SHOTS[visualName] == true
 		s.Heights = SHOT_HEIGHTS[visualName]
 		s.Spin = SHOT_SPINS[visualName] or 0
+		s.Roll = SHOT_ROLLS[visualName] or 0
 		if s.Line or s.Heights then
 			s.Y = effectGroundY(x, y, z)
 		end
@@ -1021,6 +1041,9 @@ local function render(frameDt: number)
 			local rotation = shot.Rotation
 			if shot.Spin ~= 0 then
 				rotation = CFrame.Angles(0, shot.Spin * (now - shot.Start), 0) * rotation
+			elseif shot.Roll ~= 0 then
+				local axis = Vector3.new(shot.DirX, 0, shot.DirZ)
+				rotation = CFrame.fromAxisAngle(axis, shot.Roll * (now - shot.Start)) * rotation
 			end
 			moveCFrames[n] = rotation
 				+ Vector3.new(shot.X + shot.DirX * distance, height, shot.Z + shot.DirZ * distance)

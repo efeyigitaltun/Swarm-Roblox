@@ -22,6 +22,8 @@ export type Motion = {
 }
 
 local POP = { { 0, 0.35, 0.35 }, { 0.07, 1.14, 1.14 }, { 0.13, 1, 1 }, { 0.2, 0.48, 0.48 }, { 0.27, 0.03, 0.03 } }
+local TWIN_FLASH = { { 0, 0.5, 0.5 }, { 0.025, 1.1, 1.1 }, { 0.08, 0.05, 0.05 } }
+local TWIN_HIT = { { 0, 0.4, 0.4 }, { 0.05, 1.1, 1.1 }, { 0.1, 1, 1 }, { 0.2, 0.05, 0.05 } }
 local SPARK = { { 0, 0.35, 0.35 }, { 0.03, 0.75, 0.75 }, { 0.07, 0.35, 0.35 }, { 0.1, 0.03, 0.03 } }
 local CHARGE = { { 0, 0.4, 0.4 }, { 0.05, 0.75, 0.75 }, { 0.14, 0.03, 0.03 } }
 local FLAMES = { Min = 0.45, Max = 0.85, Time = 0.25 } -- yarım genişliğe oranla
@@ -121,6 +123,10 @@ local MOTIONS: { [string]: Motion } = {
 	LightCharge = { Keys = CHARGE },
 	EchoCharge = { Keys = CHARGE },
 	BloodSpark = { Keys = SPARK },
+	TwinFlash = { Keys = TWIN_FLASH },
+	TwinFlashRed = { Keys = TWIN_FLASH },
+	TwinHit = { Keys = TWIN_HIT },
+	TwinHitRed = { Keys = TWIN_HIT },
 }
 
 local HOLD_LIFE = 0.5 -- sunucu 0.2-0.25 sn'de bir yeniler; gecikmede küçülüp büyümesin diye daha uzun
