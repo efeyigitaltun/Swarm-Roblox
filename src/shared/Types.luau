@@ -1151,6 +1151,7 @@ export type PlayerScaling = {
 
 -- İstemcinin çizebildiği görsel adları (Config/Visuals). Ağda dizideki sıra numarasıyla gider.
 export type VisualSettings = {
+	ShotHits: { [string]: string }, -- mermi adı -> çarptığı düşmanda çizilen efekt
 	Projectiles: { string },
 	Effects: { string },
 }

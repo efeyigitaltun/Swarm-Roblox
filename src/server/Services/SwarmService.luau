@@ -1126,7 +1126,12 @@ end
 
 -- Mermiler ve silahlar -------------------------------------------------------------------
 local function onProjectileHit(p: ProjectileSystem.Projectile, mob: Types.Mob)
+	local position = mob.Position -- mob ölünce havuza döner
 	ctx.DealDamage(mob, p.Damage, p.Source)
+	local hitEffect = Config.Visuals.ShotHits[p.VisualId]
+	if hitEffect then
+		ctx.SpawnEffect({ EffectId = hitEffect, Position = position, Radius = 1 })
+	end
 	local onHit = p.OnHit
 	if onHit then
 		onHit(mob)

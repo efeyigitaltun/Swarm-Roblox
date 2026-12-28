@@ -14,6 +14,12 @@
 local Types = require(script.Parent.Parent.Types)
 
 local visuals: Types.VisualSettings = {
+	ShotHits = {
+		BloodShot = "BloodSpark",
+		QuincyArrow = "LightImpact",
+		EchoArrow = "LightImpact",
+		Icicle = "IceImpact",
+	},
 	Projectiles = {
 		"Kunai",
 		"Shuriken",
@@ -119,11 +125,11 @@ local visuals: Types.VisualSettings = {
 		"LightningContact", -- zincirin çarptığı düşman; istemci LightningArc'ın ucuna çizer
 		"DesertStorm", -- Desert Storm hortumu (SandTornado gibi; kum rüzgârlı kendi modeli)
 		"FireTongues", -- Sun Axe / Pride Axe yanan çizgisinin alevleri (FireTrail'in üstüne, aynı çizgi)
-		"BloodSpark", -- Bloodshot / Supernova mermisi çıkarken ve çarpınca (istemci çizer, sunucu göndermez)
+		"BloodSpark", -- Bloodshot / Supernova mermisi çarpınca (ShotHits) ve çıkarken (istemci çizer)
 		"LightCharge", -- Quincy Arrow atılırken parlama (istemci çizer)
 		"EchoCharge", -- Echo Arrow atılırken parlama (istemci çizer)
-		"LightImpact", -- Quincy / Echo Arrow oku çarpınca (istemci çizer)
-		"IceImpact", -- Ice Age sarkıtı çarpınca (istemci çizer)
+		"LightImpact", -- Quincy / Echo Arrow oku çarpınca (ShotHits)
+		"IceImpact", -- Ice Age sarkıtı çarpınca (ShotHits)
 	},
 }
 

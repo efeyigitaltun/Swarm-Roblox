@@ -50,7 +50,6 @@ type Shot = {
 	Hold: boolean, -- yerinde durur (HOLD_SHOTS)
 	Line: boolean, -- uçmaz: yolunun tamamı yerde bir şerit olarak durur (LINE_SHOTS)
 	Spin: number, -- rad/sn (SHOT_SPINS)
-	Visual: string?, -- mermi adı
 }
 
 type Effect = {
@@ -120,12 +119,9 @@ local RING_POOL_SIZE = 5 -- halka modeli oyuncu başına bir tanedir
 local RING_BASE_SPIN = 10 -- rad/sn; vuruşlar bu hızla dönerken animasyon normal hızında oynar
 -- Düz modeller: kameraya döner.
 local BILLBOARD_EFFECTS: { [string]: boolean } = { ArrowEcho = true, LightImpact = true, BloodSpark = true }
--- İstemcinin kendi eklediği efektler (ağdan gelmez, modeli yoksa çizilmez): mermi çıkarken / çarpınca, çizginin ucunda.
+-- İstemcinin kendi eklediği efektler (ağdan gelmez, modeli yoksa çizilmez): mermi çıkarken, çizginin ucunda.
 local SHOT_FLASHES: { [string]: string } =
 	{ BloodShot = "BloodSpark", QuincyArrow = "LightCharge", EchoArrow = "EchoCharge" }
-local SHOT_HITS: { [string]: string } =
-	{ BloodShot = "BloodSpark", QuincyArrow = "LightImpact", EchoArrow = "LightImpact", Icicle = "IceImpact" }
-local GROUND_HITS: { [string]: boolean } = { IceImpact = true } -- merminin yüksekliğinde değil zeminde
 local LINE_ENDS: { [string]: string } = { LightningArc = "LightningContact" }
 local FLASH_FORWARD = 1.5 -- stud; çıkış parlaması oyuncunun bu kadar önünde
 local SHOT_SPINS: { [string]: number } = { Shuriken = 13 } -- rad/sn; dikey eksende dönerek uçan mermiler
@@ -613,7 +609,7 @@ local function spawnLocal(name: string, x: number, y: number, z: number, yaw: nu
 	end
 	local rec = spawnEffect(number, x, y, z, 0, nil, 0, 0, yaw)
 	if rec and height then
-		rec.Position = Vector3.new(x, height, z)
+		rec.Position = Vector3.new(x, height - pool.Lift, z)
 	end
 end
 
@@ -810,7 +806,6 @@ local handlers: ProjectileProtocol.Handlers = {
 				Hold = false,
 				Line = false,
 				Spin = 0,
-				Visual = nil,
 			}
 		end
 		local s = shot :: Shot
@@ -822,7 +817,7 @@ local handlers: ProjectileProtocol.Handlers = {
 		local visualName = Config.Visuals.Projectiles[visual]
 		s.Hold, s.Line = HOLD_SHOTS[visualName] == true, LINE_SHOTS[visualName] == true
 		s.Heights = SHOT_HEIGHTS[visualName]
-		s.Spin, s.Visual = SHOT_SPINS[visualName] or 0, visualName
+		s.Spin = SHOT_SPINS[visualName] or 0
 		if s.Line or s.Heights then
 			s.Y = effectGroundY(x, y, z)
 		end
@@ -841,13 +836,6 @@ local handlers: ProjectileProtocol.Handlers = {
 		local shot = shotById[id]
 		if shot then
 			stats.Ended += 1
-			-- Erken biten mermi çarpmıştır (menzili dolan mermi için kayıt gelmez).
-			local hit = if shot.Visual then SHOT_HITS[shot.Visual] else nil
-			if hit then
-				local distance = math.min(shot.Speed * (simTime - shot.Start), shot.Range)
-				local hx, hz = shot.X + shot.DirX * distance, shot.Z + shot.DirZ * distance
-				spawnLocal(hit, hx, shot.Y, hz, 0, if GROUND_HITS[hit] then nil else shot.Y)
-			end
 			releaseShot(shot)
 		end
 	end,

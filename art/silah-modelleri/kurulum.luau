@@ -191,11 +191,32 @@ local MODELS = {
 		Center = Vector3.new(-0.118, 0.652, 0),
 	},
 	IceImpact = { Folder = "Effects", Size = Vector3.new(2.767, 2.365, 2.821), Center = Vector3.new(0.063, 1.222, 0) },
-	BloodSpark = { Folder = "Effects", Size = Vector3.new(2.978, 2.579, 0.606), Center = Vector3.new(0, 0, 0.399) },
+	BloodSpark = {
+		Folder = "Effects",
+		Size = Vector3.new(2.978, 2.579, 0.606),
+		Center = Vector3.new(0, 0, 0.399),
+		Lift = 2.5,
+	},
 }
 -- Kaynak sahnelerde renkler ışıktan etkilenmez ("FX | Unlit"). Neon aynı işi görür; açık tonlar Bloom'la beyaza
 -- patlamasın diye parça rengi kısılır (köşe renkleri bununla çarpılır).
-local BRIGHTNESS = 0.7
+-- Osman'ın render'larıyla oyunda karşılaştırılan değerler: sıcak renkler 0.5'te doğru, soğuklar daha parlak ister.
+local DEFAULT_BRIGHTNESS = 0.5
+local BRIGHTNESS = {
+	Kunai = 0.9,
+	QuincyArrow = 1,
+	EchoArrow = 1,
+	StormCloud = 0.7,
+	Shuriken = 0.7,
+	Icicle = 0.7,
+	LightCharge = 0.7,
+	EchoCharge = 0.7,
+	BloodShot = 0.65,
+	BloodStar = 0.6,
+	IceTrail = 0.6,
+	AquaWave = 0.6,
+	TsunamiWave = 0.6,
+}
 local assets = game.ReplicatedStorage:FindFirstChild("Assets") or Instance.new("Folder")
 assets.Name = "Assets"
 assets.Parent = game.ReplicatedStorage
@@ -207,7 +228,7 @@ local function setup(part, size, center)
 	part.Material = Enum.Material.Neon
 end
 -- Eksik ya da boyu orantısız mesh'te nil döner.
-local function meshOf(source, size, label)
+local function meshOf(source, size, name, label)
 	local mesh = source and (if source:IsA("MeshPart") then source else source:FindFirstChildWhichIsA("MeshPart", true))
 	if not mesh then
 		warn("[silah] içe aktarılmamış: " .. label)
@@ -220,7 +241,8 @@ local function meshOf(source, size, label)
 	local copy = mesh:Clone()
 	copy:ClearAllChildren()
 	copy.DoubleSided = true
-	copy.Color = Color3.new(BRIGHTNESS, BRIGHTNESS, BRIGHTNESS)
+	local bright = BRIGHTNESS[name] or DEFAULT_BRIGHTNESS
+	copy.Color = Color3.new(bright, bright, bright)
 	return copy
 end
 for name, spec in MODELS do
@@ -232,7 +254,7 @@ for name, spec in MODELS do
 		local missing = false
 		for i, size in spec.Parts do
 			local label = string.format("P%02d", i)
-			local part = meshOf(source and source:FindFirstChild(label, true), size, name .. "." .. label)
+			local part = meshOf(source and source:FindFirstChild(label, true), size, name, name .. "." .. label)
 			if part then
 				part.Name = label
 				setup(part, size, Vector3.zero)
@@ -248,7 +270,7 @@ for name, spec in MODELS do
 		root.Transparency = 1
 		setup(root, Vector3.one * 0.2, Vector3.zero)
 	else
-		root = meshOf(source, spec.Size, name)
+		root = meshOf(source, spec.Size, name, name)
 		if not root then
 			continue
 		end
