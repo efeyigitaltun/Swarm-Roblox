@@ -77,6 +77,15 @@ return WeaponBase.define({
 			directions[i] = if flat.Magnitude > 1e-3 then flat.Unit else Vector3.zAxis
 		end
 		local width = (level.Width or 3) * (1 + (stats.Area or 0))
+		local evolved = level.BeamDamage ~= nil
+		-- Oyuncunun yanındaki silah: istemci hedefe döndürür ve geri teptirir (client/Util/RecoilWeapon).
+		ctx.SpawnEffect({
+			EffectId = if evolved then "ElishWeapon" else "EnumaWeapon",
+			Position = origin,
+			Radius = 1,
+			Direction = directions[1],
+			Anchor = weapon.Owner,
+		})
 		for i = 1, count do
 			local direction = directions[i]
 			local extra = i > level.Projectiles
@@ -84,17 +93,20 @@ return WeaponBase.define({
 			for k = 1, Targeting.InBox(ctx, origin, direction, level.Range, width, hits) do
 				ctx.DealDamage(hits[k], damage, weapon.Source)
 			end
-			ctx.SpawnProjectile({
-				Origin = origin,
-				Direction = direction,
-				Speed = THRUST_SPEED,
-				Range = level.Range,
-				Pierce = 1,
-				Damage = 0,
-				HitRadius = 0,
-				VisualId = "EnumaThrust",
-				NoHit = true,
-			}, weapon.Source)
+			-- Elish'in ana atışında saplama çizilmez: yandaki silah lazeri kendi namlusundan atar.
+			if extra or not evolved then
+				ctx.SpawnProjectile({
+					Origin = origin,
+					Direction = direction,
+					Speed = THRUST_SPEED,
+					Range = level.Range,
+					Pierce = 1,
+					Damage = 0,
+					HitRadius = 0,
+					VisualId = if evolved then "ElishThrust" else "EnumaThrust",
+					NoHit = true,
+				}, weapon.Source)
+			end
 			if level.BeamDamage and not extra then
 				ctx.SpawnProjectile({
 					Origin = origin + direction * level.Range,

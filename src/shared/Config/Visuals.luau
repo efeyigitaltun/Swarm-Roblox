@@ -50,8 +50,8 @@ local visuals: Types.VisualSettings = {
 		"RaikoRocket", -- Raiko füzesi (çarpınca "RaikoBlast")
 		"Longinus", -- Longinus mızrağı giderken (~6.5 stud geniş vuruş; dönüşü LonginusSpin)
 		"RuptureSlash", -- Divine Rupture yan kesiği (9 stud geniş)
-		"EnumaThrust", -- Enuma / Elish saplaması (oyuncudan ileri, 14-18 stud)
-		"ElishBeam", -- Elish lazeri (ileri uzanan uzun ışın)
+		"EnumaThrust", -- Enuma saplaması (oyuncudan ileri, 14-18 stud)
+		"ElishBeam", -- Elish lazeri (istemci silahın namlusundan uzanan ışın olarak çizer)
 		"BlueOrb", -- The Honored One Mavi küresi (4 stud çap), çekim noktasına uçar
 		"BlueOrbHold", -- aynı küre çekim noktasında dururken (modeli yoksa BlueOrb kullanılır)
 		"SlayerOrbRise", -- The Slayer kızıl kara deliği havaya atılırken (5 stud çap; yüksekliği istemci çizer)
@@ -63,6 +63,7 @@ local visuals: Types.VisualSettings = {
 		"DivineRupture", -- Divine Rupture mızrağı giderken (Longinus: evrimden önceki)
 		"LonginusSpin", -- Longinus dönerken: yatay çark gibi döner, ışık yayları modelin içinde
 		"RuptureSpin", -- Divine Rupture mızrağı dönerken
+		"ElishThrust", -- Elish ek saplaması (ana atışta saplama çizilmez, silah lazer atar)
 	},
 	Effects = {
 		"SpiritPulse", -- silah kaldırıldı; sıra kaymasın diye ad listede kalıyor
@@ -157,6 +158,12 @@ local visuals: Types.VisualSettings = {
 		"SpearBurstGold", -- aynısı, Divine Rupture
 		"SpearRing", -- Longinus uçarken arkasında açılan halkalar (istemci çizer)
 		"SpearRingGold", -- aynısı, Divine Rupture
+		"EnumaWeapon", -- Enuma: oyuncunun yanındaki silah; her atışta bir kayıt, geri tepmeyi istemci çizer (Util/RecoilWeapon)
+		"ElishWeapon", -- aynısı, Elish
+		"EnumaMuzzle", -- Enuma saplanırken namlu patlaması (istemci çizer)
+		"ElishMuzzle", -- Elish lazeri çıkarken namlu patlaması (istemci çizer)
+		"EnumaHit", -- Enuma saplamasının vardığı yer (istemci çizer)
+		"ElishHit", -- Elish ek saplamasının vardığı yer (istemci çizer)
 	},
 }
 

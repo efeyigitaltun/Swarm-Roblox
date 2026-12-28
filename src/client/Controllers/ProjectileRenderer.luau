@@ -15,6 +15,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local ProjectileProtocol = require(ReplicatedStorage.Shared.Net.ProjectileProtocol)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local ArrowCharge = require(script.Parent.Parent.Util.ArrowCharge)
+local RecoilWeapon = require(script.Parent.Parent.Util.RecoilWeapon)
 local EffectMotion = require(script.Parent.Parent.Util.EffectMotion)
 local ModelTemplate = require(script.Parent.Parent.Util.ModelTemplate)
 local Sfx = require(script.Parent.Parent.Util.Sfx)
@@ -53,6 +54,8 @@ type Shot = {
 	Roll: number, -- rad/sn (SHOT_ROLLS)
 	Ring: string?, -- SHOT_RINGS
 	RingAt: number, -- sıradaki halkanın yolu (stud)
+	Ends: string?, -- SHOT_ENDS
+	Beam: boolean, -- BEAM_SHOTS
 	Side: Vector3?, -- şarjdan çıkan okun çıkış yerinin farkı; yolda kapanır
 }
 
@@ -156,6 +159,24 @@ local SHOT_ROLLS: { [string]: number } =
 -- Uçarken RING_SPACING studda bir arkasında halka bırakan mermiler.
 local SHOT_RINGS: { [string]: string } = { Longinus = "SpearRing", DivineRupture = "SpearRingGold" }
 local RING_SPACING = 7
+-- Yanda duran silahtan (Util/RecoilWeapon) çıkan mermiler. At: parlamanın yeri, From: merminin çıktığı yer; merminin
+-- sunucudaki çıkış noktasına göre sağa, yukarı, geriye (stud). Delay: parlama gecikmesi (sn).
+type Muzzle = { Flash: string, At: Vector3, From: Vector3, Delay: number }
+local SHOT_MUZZLES: { [string]: Muzzle } = {
+	EnumaThrust = {
+		Flash = "EnumaMuzzle",
+		At = Vector3.new(1.9, 0.7, -10),
+		From = Vector3.new(1.9, 0.7, 0),
+		Delay = 0.04,
+	},
+	ElishBeam = { Flash = "ElishMuzzle", At = Vector3.new(2.7, 0.9, 10.8), From = Vector3.new(2.7, 0.8, 11), Delay = 0 },
+}
+-- Yolunun sonuna varınca çizilen efekt.
+local SHOT_ENDS: { [string]: string } = { EnumaThrust = "EnumaHit", ElishThrust = "ElishHit" }
+-- Mermi yerine namludan uzanan ışın: BEAM_LENGTH'e Speed ile uzar, parlayıp incelir. Vuruşu sunucudaki mermi verir.
+local BEAM_SHOTS: { [string]: boolean } = { ElishBeam = true }
+local BEAM_START, BEAM_LENGTH = 14, 110 -- stud; ilk ve en uzun boyu
+local BEAM_WIDTHS = { { 0, 0.6 }, { 0.02, 1.7 }, { 0.12, 1.45 }, { 0.2, 0.8 }, { 0.3, 0.03 } } -- sn, kalınlık çarpanı
 local HOLD_DISTANCE = 0.3 -- stud; yenilenen sabit efekt bu kadar yakınındakiyle aynı sayılır
 -- Aynı anda çok kopyası ekranda duran efektler için daha büyük havuz. PetalBlade: 4 oyuncu x en fazla 12 yaprak.
 local EFFECT_POOL_SIZES: { [string]: number } = {
@@ -199,6 +220,11 @@ local EFFECT_POOL_SIZES: { [string]: number } = {
 	SpearBurstGold = 24,
 	SpearRing = 40,
 	SpearRingGold = 40,
+	EnumaWeapon = 4,
+	ElishWeapon = 4,
+	EnumaMuzzle = 24,
+	EnumaHit = 32,
+	ElishHit = 32,
 	RaikoBlast = 24,
 }
 -- Yörüngede düz duran değil, oyuncudan dışarı uzanan parçalar (zincirli mızrak). Modelin "Root"u uçta, önü dışarı bakar.
@@ -225,9 +251,10 @@ local SHOT_POOL_SIZES: { [string]: number } = {
 	LonginusSpin = 24,
 	RuptureSpin = 24,
 	RuptureSlash = 48,
-	EnumaThrust = 48,
-	ElishBeam = 64,
-	ElishTrail = 48,
+	EnumaThrust = 32,
+	ElishThrust = 32,
+	ElishBeam = 24,
+	ElishTrail = 32,
 }
 -- Uçmayan, bütün yolunu ömrü boyunca yerde şerit olarak gösteren "mermiler" (ömür = Range / Speed).
 local LINE_SHOTS: { [string]: boolean } = { ElishTrail = true }
@@ -344,6 +371,7 @@ local PLACEHOLDER_BLOCKS: { [string]: Vector3 } = {
 	Longinus = Vector3.new(1.4, 1.4, 11),
 	RuptureSlash = Vector3.new(9, 0.5, 2),
 	EnumaThrust = Vector3.new(1, 1, 8),
+	ElishThrust = Vector3.new(1, 1, 8),
 	ElishBeam = Vector3.new(1.6, 1.6, 24),
 	ElishTrail = Vector3.new(2.5, 0.15, 24),
 }
@@ -920,6 +948,8 @@ local handlers: ProjectileProtocol.Handlers = {
 				Roll = 0,
 				Ring = nil,
 				RingAt = 0,
+				Ends = nil,
+				Beam = false,
 				Side = nil,
 			}
 		end
@@ -935,6 +965,7 @@ local handlers: ProjectileProtocol.Handlers = {
 		s.Spin = SHOT_SPINS[visualName] or 0
 		s.Roll = SHOT_ROLLS[visualName] or 0
 		s.Ring, s.RingAt = SHOT_RINGS[visualName], RING_SPACING
+		s.Ends, s.Beam = SHOT_ENDS[visualName], BEAM_SHOTS[visualName] == true and not pool.Placeholder
 		if s.Line or s.Heights then
 			s.Y = effectGroundY(x, y, z)
 		end
@@ -946,7 +977,14 @@ local handlers: ProjectileProtocol.Handlers = {
 		local flash = SHOT_FLASHES[visualName]
 		local muzzle = ArrowCharge.Muzzle(simTime, visualName, x, z)
 		s.Side = if muzzle then muzzle - Vector3.new(x, y, z) else nil
-		if flash and muzzle then
+		local gun = SHOT_MUZZLES[visualName]
+		if gun and not pool.Placeholder then
+			local yaw = ProjectileProtocol.Yaw(Vector3.new(dirX, 0, dirZ))
+			local turn = CFrame.Angles(0, yaw, 0)
+			local at = turn * gun.At
+			s.Side = turn * gun.From
+			spawnLocal(gun.Flash, x + at.X, y + at.Y, z + at.Z, yaw, y + at.Y, nil, gun.Delay)
+		elseif flash and muzzle then
 			spawnLocal(
 				flash,
 				muzzle.X,
@@ -990,6 +1028,10 @@ local handlers: ProjectileProtocol.Handlers = {
 			ArrowCharge.Update(simTime, name, userId, root, yaw, math.round(radius))
 			return
 		end
+		if name and RecoilWeapon.Handles(name) then
+			RecoilWeapon.Update(simTime, name, userId, root, yaw)
+			return
+		end
 		local p = root.Position
 		spawnEffect(effect, p.X + dx, p.Y + dy, p.Z + dz, radius, root, dx, dz, yaw)
 	end,
@@ -1030,6 +1072,17 @@ local function releaseEffect(e: Effect)
 end
 
 -- Kare döngüsü --------------------------------------------------------------------------
+-- Işının kalınlığı; bittiyse nil.
+local function beamWidth(age: number): number?
+	for k = 2, #BEAM_WIDTHS do
+		local a, b = BEAM_WIDTHS[k - 1], BEAM_WIDTHS[k]
+		if age <= b[1] then
+			return a[2] + (b[2] - a[2]) * (age - a[1]) / (b[1] - a[1])
+		end
+	end
+	return nil
+end
+
 local function render(frameDt: number)
 	-- Seviye atlama duraklamasında sunucu mermileri de durur; görsel saat de durur.
 	if not paused then
@@ -1043,7 +1096,28 @@ local function render(frameDt: number)
 		local shot = shots[i]
 		i -= 1
 		local distance = shot.Speed * (now - shot.Start)
-		if distance >= shot.Range then
+		if shot.Beam then
+			local age = now - shot.Start
+			local width = beamWidth(age)
+			if width then
+				local from = Vector3.new(shot.X, shot.Y, shot.Z) + (shot.Side or Vector3.zero)
+				local reach = math.min(BEAM_START + distance, BEAM_LENGTH, shot.Range)
+				local to = Vector3.new(shot.X + shot.DirX * BEAM_LENGTH, shot.Y, shot.Z + shot.DirZ * BEAM_LENGTH)
+				local scale = Vector3.new(width, width, reach / shot.Pool.Size.Z)
+				n += 1
+				moveParts[n] = shot.Root
+				moveCFrames[n] = CFrame.lookAt(from, to)
+					* CFrame.new(0, 0, -reach / 2)
+					* fitModel(shot.Pool, shot.Root, CFrame.identity, scale)
+			else
+				releaseShot(shot)
+			end
+		elseif distance >= shot.Range then
+			local ends = shot.Ends
+			if ends then
+				local x, z = shot.X + shot.DirX * shot.Range, shot.Z + shot.DirZ * shot.Range
+				spawnLocal(ends, x, shot.Y, z, ProjectileProtocol.Yaw(Vector3.new(shot.DirX, 0, shot.DirZ)), shot.Y)
+			end
 			releaseShot(shot)
 		else
 			if shot.Line then
@@ -1212,6 +1286,7 @@ local function render(frameDt: number)
 	end
 
 	n = ArrowCharge.Render(now, moveParts, moveCFrames, n)
+	n = RecoilWeapon.Render(now, moveParts, moveCFrames, n)
 	TelegraphRenderer.Render(now)
 
 	for k = 1, parkCount do
@@ -1254,6 +1329,9 @@ function ProjectileRenderer:Init()
 		local size = EFFECT_POOL_SIZES[name] or EFFECT_POOL_SIZE
 		effectPools[index] = buildPool(folder, "Effects", name, size, effectPlaceholder)
 	end
+	RecoilWeapon.Init(function(name)
+		return effectPools[effectNumbers[name]]
+	end, giveBack, fitModel)
 	ArrowCharge.Init(function(name)
 		return effectPools[effectNumbers[name]]
 	end, function()

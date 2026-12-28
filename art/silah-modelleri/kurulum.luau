@@ -100,6 +100,46 @@ local MODELS = {
 		Size = Vector3.new(9, 0.512, 6.138),
 		Center = Vector3.new(0, -0.006, 0.769),
 	},
+	EnumaThrust = {
+		Folder = "Projectiles",
+		Size = Vector3.new(3.654, 3.178, 9.204),
+		Center = Vector3.new(0.161, 0.131, -0.198),
+	},
+	ElishThrust = {
+		Folder = "Projectiles",
+		Size = Vector3.new(4.055, 3.449, 9.787),
+		Center = Vector3.new(-0.015, 0.322, 0.093),
+	},
+	ElishBeam = { Folder = "Projectiles", Size = Vector3.new(3.902, 3.243, 48), Center = Vector3.new(-0.069, 0.121, 0) },
+	ElishTrail = { Folder = "Projectiles", Size = Vector3.new(2.579, 0.989, 340), Center = Vector3.new(0.04, 0.505, 0) },
+	EnumaWeapon = { Folder = "Effects", Size = Vector3.new(2.1, 2.198, 10.992), Center = Vector3.new(0, 0.05, -0.909) },
+	ElishWeapon = {
+		Folder = "Effects",
+		Size = Vector3.new(2.442, 2.31, 10.992),
+		Center = Vector3.new(-0.017, -0.006, -0.909),
+	},
+	EnumaMuzzle = {
+		Folder = "Effects",
+		Size = Vector3.new(4.974, 4.964, 2.896),
+		Center = Vector3.new(0.107, -0.031, 0.066),
+	},
+	ElishMuzzle = {
+		Folder = "Effects",
+		Size = Vector3.new(7.106, 7.092, 4.138),
+		Center = Vector3.new(0.153, -0.045, 0.094),
+	},
+	EnumaHit = {
+		Folder = "Effects",
+		Size = Vector3.new(5.593, 5.267, 2.254),
+		Center = Vector3.new(-0.014, 0.143, -0.468),
+		Lift = 2.7,
+	},
+	ElishHit = {
+		Folder = "Effects",
+		Size = Vector3.new(5.593, 5.267, 2.254),
+		Center = Vector3.new(-0.014, 0.143, -0.468),
+		Lift = 2.7,
+	},
 	Icicle = { Folder = "Projectiles", Size = Vector3.new(1.14, 0.911, 8.7), Center = Vector3.new(0, 0, 1.49) },
 	Kunai = {
 		Folder = "Projectiles",
@@ -312,6 +352,16 @@ local BRIGHTNESS = {
 	EchoCharge = 0.7,
 	BloodShot = 0.65,
 	BloodStar = 0.6,
+	EnumaThrust = 0.65,
+	ElishThrust = 0.65,
+	ElishBeam = 0.65,
+	ElishTrail = 0.55,
+	EnumaWeapon = 0.95,
+	ElishWeapon = 0.95,
+	EnumaMuzzle = 0.6,
+	ElishMuzzle = 0.6,
+	EnumaHit = 0.6,
+	ElishHit = 0.6,
 	Longinus = 0.65,
 	LonginusSpin = 0.65,
 	SpearBurst = 0.6,
@@ -351,6 +401,8 @@ local MATTE = {
 	AquaWave = true,
 	TsunamiWave = true,
 	RaikoRocket = true,
+	EnumaWeapon = true,
+	ElishWeapon = true,
 } -- parlamayan modeller
 local function setup(part, size, center, name)
 	part.Size = size

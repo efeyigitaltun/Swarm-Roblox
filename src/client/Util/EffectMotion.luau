@@ -23,6 +23,8 @@ export type Motion = {
 
 local POP = { { 0, 0.35, 0.35 }, { 0.07, 1.14, 1.14 }, { 0.13, 1, 1 }, { 0.2, 0.48, 0.48 }, { 0.27, 0.03, 0.03 } }
 local TWIN_FLASH = { { 0, 0.5, 0.5 }, { 0.025, 1.1, 1.1 }, { 0.08, 0.05, 0.05 } }
+local MUZZLE = { { 0, 0.4, 0.4 }, { 0.03, 1.1, 1.1 }, { 0.1, 1, 1 }, { 0.24, 0.5, 0.5 } }
+local THRUST_HIT = { { 0, 0.35, 0.35 }, { 0.04, 1.08, 1.08 }, { 0.12, 1, 1 }, { 0.24, 0.04, 0.04 } }
 local SPEAR_BURST = { { 0, 0.3, 0.3 }, { 0.05, 1, 1 }, { 0.14, 1.08, 1.08 }, { 0.28, 1.2, 1.2 } }
 local SPEAR_RING = { { 0, 0.25, 0.25 }, { 0.08, 0.65, 0.65 }, { 0.3, 1, 1 } }
 local TWIN_HIT = { { 0, 0.4, 0.4 }, { 0.05, 1.1, 1.1 }, { 0.1, 1, 1 }, { 0.2, 0.05, 0.05 } }
@@ -134,6 +136,10 @@ local MOTIONS: { [string]: Motion } = {
 	SpearBurstGold = { Keys = SPEAR_BURST, Fade = 0.12 },
 	SpearRing = { Keys = SPEAR_RING, Fade = 0.2 },
 	SpearRingGold = { Keys = SPEAR_RING, Fade = 0.2 },
+	EnumaMuzzle = { Keys = MUZZLE, Fade = 0.08 },
+	ElishMuzzle = { Keys = MUZZLE, Fade = 0.1 },
+	EnumaHit = { Keys = THRUST_HIT },
+	ElishHit = { Keys = THRUST_HIT },
 	RaikoBlast = {
 		Keys = { { 0, 0.2, 0.3 }, { 0.05, 0.85, 1.15 }, { 0.12, 1, 1 }, { 0.24, 1, 0.55 }, { 0.36, 0.9, 0.05 } },
 	},
