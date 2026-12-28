@@ -508,6 +508,7 @@ export type SoundConfig = {
 	Speed: number?, -- çalma hızı (varsayılan 1)
 	StartAt: number?, -- sn; dosyanın bu anından başlar
 	EndAt: number?, -- sn; dosyanın bu anında kısılarak biter
+	FadeTime: number?, -- sn; EndAt'ten önceki kısılma (varsayılan 0.6; kısa seslerde küçük olmalı)
 	ReplacesClick: boolean?,
 	Bass: number?, -- dB; bu sesin bası (düşük frekans) bu kadar artar (0..10)
 }

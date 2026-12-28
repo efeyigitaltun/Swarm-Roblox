@@ -905,8 +905,9 @@ do
 			(sound.Speed or 1) <= 0
 			or (sound.StartAt or 0) < 0
 			or (sound.EndAt or math.huge) <= (sound.StartAt or 0)
+			or (sound.FadeTime or 1) <= 0
 		then
-			fail("Sounds", `{name}: Speed 0'dan büyük, EndAt StartAt'tan büyük olmalı`)
+			fail("Sounds", `{name}: Speed 0'dan büyük, EndAt StartAt'tan büyük, FadeTime 0'dan büyük olmalı`)
 		end
 		if sound.Id ~= "" and string.match(sound.Id, "^rbxassetid://%d+$") == nil then
 			fail("Sounds", `{name}: Id "rbxassetid://<sayı>" ya da boş olmalı`)
