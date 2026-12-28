@@ -1,5 +1,5 @@
 --!strict
--- Takım sahnesi: oyuncuların kendi karakterleri yan yana, ortak ahşap bir sahnenin üstünde (tek ViewportFrame),
+-- Takım sahnesi: oyuncuların kendi karakterleri yan yana, haritaya özel ortak bir sahnenin üstünde (tek ViewportFrame),
 -- başlarının üstünde Soul'u ve adı. Herkes durduğu yere göre rastgele bir duruş alır; kişi sayısı değişince diziliş
 -- ortalanır. Diziliş, sahne ve duruşların verisi Util/TeamScene. Oda ekranı ve run sonu kullanır.
 -- Ölçüler 1920x1080 tasarım pikseli; sahne o alanın tamamını kaplar.
@@ -45,6 +45,7 @@ export type Stage = typeof(setmetatable(
 		View: ViewportFrame?,
 		World: WorldModel?,
 		Posing: RBXScriptConnection?,
+		Sets: { [string]: Folder }, -- kurulmuş sahneler; sadece seçili haritanınki görünür
 		Clock: number,
 		MotionAt: number,
 		Motion: Motion,
@@ -147,6 +148,7 @@ function TeamStage.new(kit: DesignKit.Kit, parent: Instance, onInvite: (() -> ()
 		View = nil :: ViewportFrame?,
 		World = nil :: WorldModel?,
 		Posing = nil :: RBXScriptConnection?,
+		Sets = {},
 		Clock = 0,
 		MotionAt = 0,
 		Motion = "Idle" :: Motion,
@@ -169,18 +171,6 @@ function TeamStage.Open(self: Stage)
 	local world = make("WorldModel", {}, view) :: WorldModel
 	local eye = make("Camera", { FieldOfView = TeamScene.CAMERA.FieldOfView, CFrame = EYE }, view) :: Camera
 	view.CurrentCamera = eye
-	for _, block in TeamScene.DECK do
-		make("Part", {
-			Name = block.Name,
-			Anchored = true,
-			CanCollide = false,
-			CastShadow = false,
-			Material = Enum.Material.SmoothPlastic,
-			Size = Vector3.new(block.Size[1], block.Size[2], block.Size[3]),
-			Position = Vector3.new(block.At[1], block.At[2], block.At[3]),
-			Color = Color3.fromHex(block.Color),
-		}, world)
-	end
 	for _, slot in self.Slots do
 		local shadow = CharacterCopy.disc(world, CFrame.identity, "Shadow", 0, 0.04, 3.2, SHADOW)
 		shadow.Transparency = 1
@@ -211,7 +201,62 @@ function TeamStage.Close(self: Stage)
 	if self.View then
 		self.View:Destroy()
 	end
+	for _, folder in self.Sets do
+		folder:Destroy() -- görünmeyen sahneler view'un dışında durur
+	end
+	table.clear(self.Sets)
 	self.View, self.World = nil, nil
+end
+
+local function buildSet(name: string, blocks: { TeamScene.Block }): Folder
+	local folder = Instance.new("Folder")
+	folder.Name = name
+	for _, block in blocks do
+		local size = block.Size
+		local spot = CFrame.new(block.At[1], block.At[2], block.At[3]) * CFrame.Angles(0, math.rad(block.Yaw or 0), 0)
+		local part = Instance.new("Part")
+		part.Name = block.Name
+		part.Anchored = true
+		part.CanCollide = false
+		part.CastShadow = false
+		part.Material = Enum.Material.SmoothPlastic
+		part.Color = Color3.fromHex(block.Color)
+		part.Transparency = block.Clear or 0
+		if block.Shape == "Ball" then
+			part.Shape = Enum.PartType.Ball
+			part.Size = Vector3.new(size[1], size[1], size[1])
+		elseif block.Shape == "Disc" then
+			part.Shape = Enum.PartType.Cylinder
+			part.Size = Vector3.new(size[2], size[1], size[1])
+			spot *= LEVEL
+		else
+			part.Size = Vector3.new(size[1], size[2], size[3])
+		end
+		part.CFrame = spot
+		part.Parent = folder
+	end
+	return folder
+end
+
+-- Haritanın sahnesi (Open'dan sonra). Bir kez kurulur; harita değişince sadece görünen sahne değişir.
+function TeamStage.SetMap(self: Stage, mapId: string)
+	local view, world = self.View, self.World
+	if view == nil or world == nil then
+		return
+	end
+	local id = if TeamScene.SETS[mapId] then mapId else TeamScene.DEFAULT
+	local set = TeamScene.SETS[id]
+	if self.Sets[id] == nil then
+		self.Sets[id] = buildSet(id, set.Blocks)
+	end
+	for name, folder in self.Sets do
+		local parent = if name == id then world else nil
+		if folder.Parent ~= parent then
+			folder.Parent = parent
+		end
+	end
+	view.Ambient = Color3.fromHex(set.Ambient)
+	view.LightColor = Color3.fromHex(set.Light)
 end
 
 -- Durduğu yere göre rastgele duruş: ortadakiler ve kenardakiler ayrı listeden alır. Sahnedeki başka birinin duruşu

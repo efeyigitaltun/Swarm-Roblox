@@ -152,6 +152,7 @@ local function render()
 
 	if root.Visible then
 		view.Stage:Open()
+		view.Stage:SetMap(map.Id)
 		-- Sahip hep birinci sırada.
 		local members: { TeamStage.Member } = {}
 		for _, entry in current.Players do
