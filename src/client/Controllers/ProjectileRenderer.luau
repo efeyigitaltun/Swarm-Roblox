@@ -14,6 +14,7 @@ local RunService = game:GetService("RunService")
 local Config = require(ReplicatedStorage.Shared.Config)
 local ProjectileProtocol = require(ReplicatedStorage.Shared.Net.ProjectileProtocol)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
+local ArrowCharge = require(script.Parent.Parent.Util.ArrowCharge)
 local EffectMotion = require(script.Parent.Parent.Util.EffectMotion)
 local ModelTemplate = require(script.Parent.Parent.Util.ModelTemplate)
 local Sfx = require(script.Parent.Parent.Util.Sfx)
@@ -48,6 +49,7 @@ type Shot = {
 	Hold: boolean, -- yerinde durur (HOLD_SHOTS)
 	Line: boolean, -- uçmaz: yolunun tamamı yerde bir şerit olarak durur (LINE_SHOTS)
 	Spin: number, -- rad/sn (SHOT_SPINS)
+	Side: Vector3?, -- şarjdan çıkan okun çıkış yerinin farkı; yolda kapanır
 }
 
 type Effect = {
@@ -121,6 +123,7 @@ local LINE_ENDS: { [string]: string } = { LightningArc = "LightningContact" }
 -- Tek parça uzatılmayan çizgiler: bu boyda (stud) parçalara bölünür, parçalar çizginin başından sonuna sırayla çıkar.
 local LINE_PIECES: { [string]: number } = { FireBurst = 4 }
 local LINE_WAVE_TIME = 0.3 -- sn; dalganın çizginin sonuna varması
+local MUZZLE_BLEND = 20 -- stud; şarjdan (oyuncunun yanından) çıkan ok bu yolda sunucudaki çizgisine süzülür
 local FLASH_FORWARD = 1.5 -- stud; çıkış parlaması oyuncunun bu kadar önünde
 local SHOT_SPINS: { [string]: number } = { Shuriken = 13 } -- rad/sn; dikey eksende dönerek uçan mermiler
 local HOLD_DISTANCE = 0.3 -- stud; yenilenen sabit efekt bu kadar yakınındakiyle aynı sayılır
@@ -150,6 +153,10 @@ local EFFECT_POOL_SIZES: { [string]: number } = {
 	LavaBurst = 32,
 	BloodSpark = 32,
 	LightImpact = 24,
+	LightCharge = 24,
+	EchoCharge = 24,
+	QuincyDraw = 16,
+	EchoDraw = 16,
 }
 -- Yörüngede düz duran değil, oyuncudan dışarı uzanan parçalar (zincirli mızrak). Modelin "Root"u uçta, önü dışarı bakar.
 local ORBIT_ARMS: { [string]: boolean } = { HeavenSpear = true }
@@ -773,6 +780,7 @@ local handlers: ProjectileProtocol.Handlers = {
 				Hold = false,
 				Line = false,
 				Spin = 0,
+				Side = nil,
 			}
 		end
 		local s = shot :: Shot
@@ -794,7 +802,18 @@ local handlers: ProjectileProtocol.Handlers = {
 		shots[shotCount] = s
 		shotById[id] = s
 		local flash = SHOT_FLASHES[visualName]
-		if flash then
+		local muzzle = ArrowCharge.Muzzle(simTime, visualName, x, z)
+		s.Side = if muzzle then muzzle - Vector3.new(x, y, z) else nil
+		if flash and muzzle then
+			spawnLocal(
+				flash,
+				muzzle.X,
+				muzzle.Y,
+				muzzle.Z,
+				ProjectileProtocol.Yaw(Vector3.new(dirX, 0, dirZ)),
+				muzzle.Y
+			)
+		elseif flash then
 			local yaw = ProjectileProtocol.Yaw(Vector3.new(dirX, 0, dirZ))
 			spawnLocal(flash, x + dirX * FLASH_FORWARD, y, z + dirZ * FLASH_FORWARD, yaw, y)
 		end
@@ -818,6 +837,11 @@ local handlers: ProjectileProtocol.Handlers = {
 		-- Sahibinin karakteri bu istemcide yoksa (yüklenmedi, çıktı) efekt bağsız çizilemez; atlanır.
 		local root = rootOf(userId)
 		if root == nil then
+			return
+		end
+		local name = Config.Visuals.Effects[effect]
+		if name and ArrowCharge.Handles(name) then
+			ArrowCharge.Update(simTime, name, userId, root, yaw, math.round(radius))
 			return
 		end
 		local p = root.Position
@@ -888,6 +912,10 @@ local function render(frameDt: number)
 			end
 			moveCFrames[n] = rotation
 				+ Vector3.new(shot.X + shot.DirX * distance, height, shot.Z + shot.DirZ * distance)
+			local side = shot.Side
+			if side and distance < MUZZLE_BLEND then
+				moveCFrames[n] += side * (1 - distance / MUZZLE_BLEND)
+			end
 		end
 	end
 
@@ -992,6 +1020,7 @@ local function render(frameDt: number)
 		end
 	end
 
+	n = ArrowCharge.Render(now, moveParts, moveCFrames, n)
 	TelegraphRenderer.Render(now)
 
 	for k = 1, parkCount do
@@ -1034,6 +1063,19 @@ function ProjectileRenderer:Init()
 		local size = EFFECT_POOL_SIZES[name] or EFFECT_POOL_SIZE
 		effectPools[index] = buildPool(folder, "Effects", name, size, effectPlaceholder)
 	end
+	ArrowCharge.Init(function(name)
+		return effectPools[effectNumbers[name]]
+	end, function()
+		local spark = Instance.new("Part")
+		spark.Name = "ChargeSpark"
+		spark.Size = Vector3.new(0.14, 0.24, 0.14)
+		spark.Material = Enum.Material.Neon
+		spark.Anchored = true
+		spark.CFrame = PARK
+		ModelTemplate.QuietPart(spark)
+		spark.Parent = folder
+		return spark
+	end, giveBack, fitModel)
 	folder.Parent = workspace
 	TelegraphRenderer.Init(folder)
 

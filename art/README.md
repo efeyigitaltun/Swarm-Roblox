@@ -107,7 +107,7 @@ Sandık açılış sahnelerinin sesleri (Kişi 3, 2026-12-25). Hidora Games grub
 
 Silah mermisi ve efekt modellerinin kaynakları (.glb, Osman). Rojo ağacında değil: Studio'da 3D Importer ile içe aktarılır, `kurulum.luau` komut satırında çalıştırılır (ad, boyut, pivot, nitelikler), sonra `assets/Projectiles` ve `assets/Effects` altına `.rbxm` olarak kaydedilir. `Elde/` içindeki silahı oyun henüz çizmez.
 
-`PetalBlade.glb`, PetalWindPlus sahnesinin bir yaprak kümesidir. `BlossomBlade.glb` ve `BlossomInner.glb`, Senbonzakura sahnesinin dış ve iç halka dallarıdır (OuterSilk, InnerSilk; oyundaki dönüş yönü için aynalandı).
+`PetalBlade.glb`, PetalWindPlus sahnesinin bir yaprak kümesidir. `QuincyDraw.glb` ve `EchoDraw.glb`, atıştan önce oyuncunun yanında şarj olan oklardır (mermi modellerinin izsiz hâli). `BlossomBlade.glb` ve `BlossomInner.glb`, Senbonzakura sahnesinin dış ve iç halka dallarıdır (OuterSilk, InnerSilk; oyundaki dönüş yönü için aynalandı).
 
 `QuincyArrow` ve `EchoArrow` arkasındaki ışık izini de içerir (LightTrail, EchoTrail). `DesertStorm` = SandTornado + DesertGust. `LightningArc`, `LightningContact`, `BloodSpark` ve `IceImpact` Osman'ın .blend sahnelerinden (StormPlay, CrimsonV3, IcePlay) çıkarıldı. Efektlerin büyüme, dönme ve sönme değerleri aynı sahnelerdeki animasyonlardandır: `src/client/Util/EffectMotion.luau`.
 

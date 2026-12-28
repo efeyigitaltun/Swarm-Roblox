@@ -32,6 +32,8 @@ export type Definition = {
 	-- Bekleme süresi dolunca çağrılır. Hedef bulunamadıysa false döndürün: bekleme sıfırlanmaz,
 	-- silah bir sonraki tick'te tekrar dener.
 	Fire: (weapon: Weapon, ctx: Types.Context, level: Types.WeaponLevel, stats: Types.Stats) -> boolean,
+	-- İsteğe bağlı: atışa Config/Visuals ArrowChargeTime kala her tick çağrılır (sadece görsel şarj).
+	Charge: ((weapon: Weapon, ctx: Types.Context, level: Types.WeaponLevel, stats: Types.Stats) -> ())?,
 }
 
 -- Silah davranış modüllerinin kayıt defteri: Id -> Definition. Content.luau doldurur.
@@ -110,6 +112,10 @@ function WeaponBase.Tick(self: Weapon, dt: number, ctx: Types.Context)
 		self:Sound(ctx, "Charge")
 	end
 	if self.Cooldown > 0 then
+		local charge = self.Definition.Charge
+		if charge and self.Cooldown <= Config.Visuals.ArrowChargeTime then
+			charge(self, ctx, self:GetLevelData(), ctx.GetStats(self.Owner))
+		end
 		return
 	end
 	local level = self:GetLevelData()

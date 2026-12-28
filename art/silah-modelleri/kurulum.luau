@@ -152,6 +152,8 @@ local MODELS = {
 		Center = Vector3.new(-0.409, 0.109, 0.074),
 		Lift = 3,
 	},
+	QuincyDraw = { Folder = "Effects", Size = Vector3.new(0.506, 1.242, 5.24), Center = Vector3.new(0.009, 0, 0) },
+	EchoDraw = { Folder = "Effects", Size = Vector3.new(1.988, 2.012, 5.24), Center = Vector3.new(0.02, 0.008, 0) },
 	LightCharge = {
 		Folder = "Effects",
 		Size = Vector3.new(2.296, 2.55, 1.33),
@@ -189,6 +191,8 @@ local DEFAULT_BRIGHTNESS = 0.5
 local BRIGHTNESS = {
 	Kunai = 0.9,
 	QuincyArrow = 1,
+	EchoDraw = 1,
+	QuincyDraw = 1,
 	EchoArrow = 1,
 	StormCloud = 0.7,
 	Shuriken = 0.7,

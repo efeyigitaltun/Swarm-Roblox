@@ -5,39 +5,28 @@
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local WeaponBase = require(ServerScriptService.Server.Core.WeaponBase)
-local Config = require(game:GetService("ReplicatedStorage").Shared.Config)
+local ArrowCharge = require(script.Parent._ArrowCharge)
 local Types = require(game:GetService("ReplicatedStorage").Shared.Types)
 
 local SPREAD = math.rad(4) -- ek oklar arası açı (görsel düzen)
 local HIT_RADIUS = 1
-local found = {} -- FindMobsInRadius sonuç tablosu (tekrar kullanılır)
 
 return WeaponBase.define({
 	Id = "weapon_quincy_arrow",
+	Charge = function(weapon, ctx, level, stats)
+		ArrowCharge.Show(weapon, ctx, level, stats, "QuincyDraw")
+	end,
 	Fire = function(weapon, ctx, level, stats)
 		local origin = ctx.GetPlayerPosition(weapon.Owner)
 		if origin == nil then
 			return false
 		end
-		local count = ctx.FindMobsInRadius(origin, level.Range, found)
-		local target: Types.Mob? = nil
-		local bestBoss, bestHealth = false, -math.huge
-		for i = 1, count do
-			local mob = found[i]
-			local isBoss = Config.Bosses[mob.TypeId] ~= nil
-			if mob.Alive and ((isBoss and not bestBoss) or (isBoss == bestBoss and mob.Health > bestHealth)) then
-				target, bestBoss, bestHealth = mob, isBoss, mob.Health
-			end
-			found[i] = nil :: any
-		end
+		local target = ArrowCharge.FindTarget(ctx, origin, level.Range)
 		if target == nil then
 			return false -- hedef yok: bekleme başlamaz
 		end
 
-		local flat = Vector3.new(target.Position.X - origin.X, 0, target.Position.Z - origin.Z)
-		if flat.Magnitude < 1e-3 then
-			flat = Vector3.xAxis
-		end
+		local flat = ArrowCharge.Direction(origin, target)
 		local baseAngle = math.atan2(flat.Z, flat.X)
 		local arrows = level.Projectiles + (stats.ProjectileCount or 0)
 		local function onHit(_mob: Types.Mob)
@@ -58,6 +47,7 @@ return WeaponBase.define({
 				OnHit = onHit,
 			}, weapon.Source)
 		end
+		ArrowCharge.Fired(weapon, ctx, origin, "QuincyDraw")
 		weapon:Sound(ctx, "Fire")
 		return true
 	end,

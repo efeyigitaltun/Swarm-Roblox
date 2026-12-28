@@ -1152,6 +1152,7 @@ export type PlayerScaling = {
 -- İstemcinin çizebildiği görsel adları (Config/Visuals). Ağda dizideki sıra numarasıyla gider.
 export type VisualSettings = {
 	ShotHits: { [string]: string }, -- mermi adı -> çarptığı düşmanda çizilen efekt
+	ArrowChargeTime: number, -- sn; Quincy / Echo Arrow oku atıştan bu kadar önce oyuncunun yanında belirir (sadece görsel)
 	Projectiles: { string },
 	Effects: { string },
 }

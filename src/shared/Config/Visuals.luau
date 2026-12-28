@@ -20,6 +20,8 @@ local visuals: Types.VisualSettings = {
 		EchoArrow = "LightImpact",
 		Icicle = "IceImpact",
 	},
+	-- Quincy / Echo Arrow oku atıştan bu kadar sn önce belirip şarj olur. Atış hızını değiştirmez.
+	ArrowChargeTime = 1,
 	Projectiles = {
 		"Kunai",
 		"Shuriken",
@@ -131,6 +133,8 @@ local visuals: Types.VisualSettings = {
 		"LightImpact", -- Quincy / Echo Arrow oku çarpınca (ShotHits)
 		"IceImpact", -- Ice Age sarkıtı çarpınca (ShotHits)
 		"BlossomInner", -- Blossom Ring iç halka dalı (istemci çizer, sunucu göndermez)
+		"QuincyDraw", -- Quincy Arrow atıştan önce oyuncunun yanında şarj olan oku (izsiz; Radius = ok sayısı, 0 = atıldı)
+		"EchoDraw", -- Echo Arrow'un şarj olan oku (QuincyDraw gibi)
 	},
 }
 
