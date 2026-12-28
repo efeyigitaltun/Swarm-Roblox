@@ -830,6 +830,8 @@ local settings: Types.SoundSettings = {
 			blood_dash = { "BossDash1", "BossDash2" },
 		},
 	},
+	-- Aynı düzen; saldırının BossSounds sesiyle aynı anda, üstüne çalar (ör. kırbaçta kan sıçraması).
+	BossLayers = {},
 
 	-- Soul yetenek sesleri: Soul ID'si -> an -> sırayla çalan sesler. Sadece yeteneği kullanan duyar.
 	--   Skill, Ultimate  yetenek kullanılınca       Recast  Q'nun ikinci basışı

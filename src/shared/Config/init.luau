@@ -970,6 +970,17 @@ do
 			end
 		end
 	end
+	for bossId, attacks in Sounds.BossLayers do
+		for attackId, names in attacks do
+			local main = Sounds.BossSounds[bossId]
+			if main == nil or main[attackId] == nil then
+				fail("Sounds", `BossLayers: {bossId}.{attackId} BossSounds'ta da olmalı`)
+			end
+			for _, name in names do
+				check(name)
+			end
+		end
+	end
 	if Sounds.BossVolume < 0 or Sounds.BossVolume > 1 or Sounds.BossSoundGap < 0 then
 		fail("Sounds", "BossVolume 0..1, BossSoundGap 0 ya da büyük olmalı")
 	end

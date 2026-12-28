@@ -45,10 +45,12 @@ for _, events in SETTINGS.AbilitySounds do
 end
 -- Boss saldırı sesleri (BossSounds'ta geçenler): sahibi yoktur, takımdaki herkes duyar.
 local bossSoundNames: { [string]: boolean } = {}
-for _, attacks in SETTINGS.BossSounds do
-	for _, names in attacks do
-		for _, name in names do
-			bossSoundNames[name] = true
+for _, sounds in { SETTINGS.BossSounds, SETTINGS.BossLayers } do
+	for _, attacks in sounds do
+		for _, names in attacks do
+			for _, name in names do
+				bossSoundNames[name] = true
+			end
 		end
 	end
 end

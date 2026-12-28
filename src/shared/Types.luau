@@ -583,6 +583,7 @@ export type SoundSettings = {
 	BossVolume: number, -- tüm boss seslerinin çarpanı (0..1)
 	BossSoundGap: number, -- sn; aynı saldırının sesinin en kısa tekrar aralığı
 	BossSounds: { [string]: { [string]: { string } } }, -- boss ID'si -> saldırı ID'si -> sırayla çalan sesler
+	BossLayers: { [string]: { [string]: { string } } }, -- aynı düzen; BossSounds sesiyle aynı anda, üstüne çalar
 	AbilityVolume: number, -- tüm Soul yetenek seslerinin çarpanı (0..1)
 	AbilitySounds: { [string]: { [string]: { string } } }, -- Soul ID'si -> an -> sırayla çalan sesler
 	PassiveSoundGap: number, -- sn; bir Soul'un pasif sesinin en kısa tekrar aralığı

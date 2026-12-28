@@ -295,6 +295,11 @@ local function playSound(boss: Types.Mob, bossId: string, attack: Types.BossAtta
 	last.At = now
 	last.Turn = last.Turn % #names + 1
 	ctx.PlaySound(nil, names[last.Turn])
+	local layers = Config.Sounds.BossLayers[bossId]
+	local extra = layers and layers[attack.Id]
+	if extra and #extra > 0 then
+		ctx.PlaySound(nil, extra[(last.Turn - 1) % #extra + 1])
+	end
 end
 
 local function startAttack(
