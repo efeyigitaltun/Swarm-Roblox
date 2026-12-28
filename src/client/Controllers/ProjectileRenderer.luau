@@ -102,13 +102,14 @@ local EFFECT_DURATION = 0.35
 local EFFECT_POOL_SIZE = 12
 local TRACK_CORRECTION = 12 -- 1/sn; takipli efektte konum farkı bu hızla kapanır
 local LINE_DISC_SPACING = 4 -- stud; modeli olmayan çizgi efekti bu aralıkla yer tutucu diskler çizer
-local ORBIT_MODEL_HEIGHT = 2.5 -- stud; dönen yaprak modelinin zeminden yüksekliği
-local ORBIT_WAVE = 0.8 -- stud; dönen yaprak kümeleri dönerken bu kadar alçalıp yükselir
+local ORBIT_MODEL_HEIGHT = 1.2 -- stud; dönen yaprak modelinin zeminden yüksekliği (alçak: kamerayı kapatmasın)
+local ORBIT_WAVE = 0.3 -- stud; dönen yaprak kümeleri dönerken bu kadar alçalıp yükselir
 -- Modeli tek parça hâlinde bütün halkayı çizen yörüngeler (Blossom Ring yaprak seli); model yoksa tek tek diskler çizilir.
 local ORBIT_RINGS: { [string]: boolean } = { BlossomBlade = true }
 local RING_POOL_SIZE = 5 -- halka modeli oyuncu başına bir tanedir
 local RING_SPIN = 0.35 -- halka, vuruş noktalarının dönüşünün bu katı hızla döner (hızlısı göz yorar)
-local RING_TILT = CFrame.new(0, 3.8, 0) * CFrame.Angles(0, 0, math.rad(10)) -- zeminden yükseklik ve sabit eğim
+local RING_SCALE = Vector3.new(1, 0.6, 1) -- halka modeli bu kadar basılır: alçak kalsın, kamerayı kapatmasın
+local RING_TILT = CFrame.new(0, 1.7, 0) * CFrame.Angles(0, 0, math.rad(3)) -- zeminden yükseklik ve sabit eğim
 local BILLBOARD_EFFECTS: { [string]: boolean } = { ArrowEcho = true } -- düz modeller: kameraya döner
 -- Aynı anda çok kopyası ekranda duran efektler için daha büyük havuz. PetalBlade: 4 oyuncu x en fazla 12 yaprak.
 local EFFECT_POOL_SIZES: { [string]: number } = {
@@ -607,7 +608,7 @@ local function updateOrbit(
 				part.Size = Vector3.new(if orbit.Ball then radius * 2 else 0.2, radius * 2, radius * 2)
 			end
 		elseif not orbit.Pool.Placeholder and not orbit.Arm and not orbit.Ball then
-			local scale = radiusScale(orbit.Pool, radius)
+			local scale = if orbit.Ring then RING_SCALE else radiusScale(orbit.Pool, radius)
 			for _, part in orbit.Roots do
 				orbit.Local = fitModel(orbit.Pool, part, CFrame.identity, scale)
 			end
