@@ -58,7 +58,7 @@ local function buildSlider(row: Frame, id: string)
 	local function render()
 		local percent = tonumber(SettingsStore.Get(id)) or 0
 		DesignKit.setBar(bar, percent / 100)
-		knob.Position = UDim2.new(percent / 100, 0, 0.5, 0)
+		knob.Position = UDim2.fromScale(percent / 100, 0.5)
 		value.Text = Text.Format("UI.Settings.Percent", percent)
 	end
 	table.insert(renders, render)
