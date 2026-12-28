@@ -545,7 +545,109 @@ local settings: Types.SoundSettings = {
 		DattebayoHeal = { Id = "rbxassetid://132624504008840", EndAt = 0.97, FadeTime = 0.08, Volume = 0.11 },
 		DemonGirlBurn = { Id = "rbxassetid://111751465660035", EndAt = 0.78, FadeTime = 0.08, Volume = 0.09 },
 
-		-- Boss saldırıları (BossSounds; Ekin seçti)
+		ArchwizardChant1 = {
+			Id = "rbxassetid://101937236820642",
+			StartAt = 1.76,
+			EndAt = 3.76,
+			FadeTime = 0.08,
+			Volume = 0.127,
+		},
+		ArchwizardChant2 = {
+			Id = "rbxassetid://114080552800319",
+			StartAt = 0.12,
+			EndAt = 2.12,
+			FadeTime = 0.08,
+			Volume = 0.236,
+		},
+
+		-- Petal Blades ve Blossom Ring: kesik ve rüzgar aynı anda (Ekin seçti)
+		PetalCut1 = {
+			Id = "rbxassetid://9119749145",
+			StartAt = 0.02,
+			EndAt = 0.26,
+			FadeTime = 0.08,
+			Volume = 0.234,
+			Voices = 2,
+			PitchVariance = 0.05,
+		},
+		PetalCut2 = {
+			Id = "rbxassetid://130842421411875",
+			EndAt = 0.18,
+			FadeTime = 0.08,
+			Volume = 1.989,
+			Voices = 2,
+			PitchVariance = 0.05,
+		},
+		PetalWind1 = {
+			Id = "rbxassetid://9113079455",
+			StartAt = 0.28,
+			EndAt = 1.06,
+			FadeTime = 0.08,
+			Volume = 0.203,
+			Voices = 2,
+			PitchVariance = 0.05,
+		},
+		PetalWind2 = {
+			Id = "rbxassetid://9113079624",
+			StartAt = 0.39,
+			EndAt = 1.17,
+			FadeTime = 0.08,
+			Volume = 0.218,
+			Voices = 2,
+			PitchVariance = 0.05,
+		},
+
+		-- Boss saldırıları (BossSounds, BossLayers; Ekin seçti)
+		DemonRoar = {
+			Id = "rbxassetid://102409839001527",
+			StartAt = 0.07,
+			EndAt = 2.55,
+			FadeTime = 0.08,
+			Volume = 0.201,
+		},
+		BloodSpikes1 = {
+			Id = "rbxassetid://112172878334797",
+			EndAt = 0.98,
+			FadeTime = 0.08,
+			Volume = 0.6,
+			Voices = 2,
+			PitchVariance = 0.05,
+		},
+		BloodSpikes2 = {
+			Id = "rbxassetid://89882424353628",
+			StartAt = 0.04,
+			EndAt = 1,
+			FadeTime = 0.08,
+			Volume = 0.241,
+			Voices = 2,
+			PitchVariance = 0.05,
+		},
+		BossWhipBlood1 = {
+			Id = "rbxassetid://8164951181",
+			StartAt = 0.11,
+			EndAt = 0.59,
+			FadeTime = 0.08,
+			Volume = 0.208,
+			Voices = 2,
+			PitchVariance = 0.05,
+		},
+		BossWhipBlood2 = {
+			Id = "rbxassetid://73721371926276",
+			StartAt = 0.07,
+			EndAt = 0.55,
+			FadeTime = 0.08,
+			Volume = 0.225,
+			Voices = 2,
+			PitchVariance = 0.05,
+		},
+		BossWhipBlood3 = {
+			Id = "rbxassetid://9120627691",
+			EndAt = 0.41,
+			FadeTime = 0.08,
+			Volume = 0.362,
+			Voices = 2,
+			PitchVariance = 0.05,
+		},
 		BloodWave = {
 			Id = "rbxassetid://94286084940962",
 			StartAt = 0.01,
@@ -725,6 +827,7 @@ local settings: Types.SoundSettings = {
 	--   Burn     yerde kalan ateş başlar      Land  lav topu yere düşer      Icicle  Ice Age sarkıtları
 	--   Charge   atıştan ChargeLead sn önce   Hit   okun isabeti (Echo Arrow'da yankı vuruşunda, Spear of Heaven'da mızrak ucu)
 	--   Star     Supernova kan yıldızı patlar             Slash  Divine Rupture yan kesikleri      Beam  Elish lazeri
+	--   Wind     Petal Blades ve Blossom Ring rüzgarı (Fire kesiğiyle aynı anda)
 	WeaponVolume = 0.375, -- tüm silah seslerinin çarpanı (Ekin: önce %50, sonra %25 daha kısıldı); sesler arası denge Volume'larda
 	TeammateVolume = 0, -- Ekin: oyuncu takım arkadaşlarının silah seslerini duymaz (0 = hiç çalmaz)
 	-- Aynı anda en fazla bu kadar silah sesi (istemci). Doluysa takım arkadaşının yeni sesi çalmaz; kendi
@@ -740,8 +843,13 @@ local settings: Types.SoundSettings = {
 		-- Zincir sürekli döner; sadece düşmana değince ve seyrek duyulur.
 		weapon_spear_of_heaven = { Fire = 4 },
 		weapon_last_chance = { Fire = 4 },
+		-- Yapraklar sürekli keser; kesik ve rüzgar birlikte, seyrek duyulur.
+		weapon_petal_blades = { Fire = 3, Wind = 3 },
+		weapon_blossom_ring = { Fire = 3, Wind = 3 },
 	},
 	WeaponSounds = {
+		weapon_petal_blades = { Fire = { "PetalCut1", "PetalCut2" }, Wind = { "PetalWind1", "PetalWind2" } },
+		weapon_blossom_ring = { Fire = { "PetalCut1", "PetalCut2" }, Wind = { "PetalWind1", "PetalWind2" } },
 		weapon_kunai = { Fire = { "KunaiThrow", "KunaiThrow2", "KunaiThrow3" } },
 		weapon_kunai_storm = { Fire = { "KunaiThrow", "KunaiThrow2", "KunaiThrow3" } },
 		weapon_shuriken = { Fire = { "ShurikenThrow", "ShurikenThrow2" } },
@@ -820,7 +928,10 @@ local settings: Types.SoundSettings = {
 			half_moon_sweep = { "MoonBladeHeavy" },
 		},
 		boss_demon_lord = {
+			entry_roar = { "DemonRoar" },
 			blood_wave = { "BloodWave" },
+			blood_spikes = { "BloodSpikes1", "BloodSpikes2" },
+			blood_spikes_p2 = { "BloodSpikes1", "BloodSpikes2" },
 			spike_pounce = { "BossDash1", "BossDash2" },
 			whip_lash = { "BossWhip1", "BossWhip2", "BossWhip3" },
 			whip_spear = { "BossWhip1", "BossWhip2", "BossWhip3" },
@@ -831,7 +942,13 @@ local settings: Types.SoundSettings = {
 		},
 	},
 	-- Aynı düzen; saldırının BossSounds sesiyle aynı anda, üstüne çalar (ör. kırbaçta kan sıçraması).
-	BossLayers = {},
+	BossLayers = {
+		boss_demon_lord = {
+			whip_lash = { "BossWhipBlood1", "BossWhipBlood2", "BossWhipBlood3" },
+			whip_spear = { "BossWhipBlood1", "BossWhipBlood2", "BossWhipBlood3" },
+			tentacles = { "BossWhipBlood1", "BossWhipBlood2", "BossWhipBlood3" },
+		},
+	},
 
 	-- Soul yetenek sesleri: Soul ID'si -> an -> sırayla çalan sesler. Sadece yeteneği kullanan duyar.
 	--   Skill, Ultimate  yetenek kullanılınca       Recast  Q'nun ikinci basışı
@@ -876,7 +993,7 @@ local settings: Types.SoundSettings = {
 			Ultimate = { "MonarchArise" },
 			Passive = { "MonarchRise" },
 		},
-		soul_crimson_archwizard = { Blast = { "ArchwizardBlast" } },
+		soul_crimson_archwizard = { Skill = { "ArchwizardChant1", "ArchwizardChant2" }, Blast = { "ArchwizardBlast" } },
 		soul_humanitys_strongest = { Skill = { "StrongestSlash" } },
 		soul_vengeful_shinobi = {
 			Skill = { "ShinobiLightning" },
