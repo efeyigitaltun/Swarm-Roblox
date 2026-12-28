@@ -7,7 +7,8 @@
 --   Radius (sayı): model bu yarıçap için yapıldı; vuruş alanı değişince istemci modeli oranla büyütür. Yoksa büyümez.
 --   Lift (sayı): zeminden yükseklik (stud); büyümeden etkilenmez.
 -- Büyüyen efektte sadece Root (tek MeshPart) olur. Çizgi efektleri (FireTrail, FireBurst) 1 stud uzunluğundadır,
--- pivotu ortasındadır; istemci çizginin boyuna uzatır. Yaprak ve bıçaklar (PetalBlade, BlossomBlade) uçuş yönüne bakar.
+-- pivotu ortasındadır; istemci çizginin boyuna uzatır. PetalBlade yaprak kümesidir, uçuş yönüne bakar.
+-- BlossomBlade tek modelde bütün halkadır (yaprak seli): pivotu oyuncunun ortası, 10.5 stud halkaya göre yapıldı, büyümez.
 -- Yeni ad SONA eklenir (sıra değişirse eski istemciler yanlış görsel çizer).
 local Types = require(script.Parent.Parent.Types)
 
@@ -112,7 +113,7 @@ local visuals: Types.VisualSettings = {
 		"SlayerOrb", -- The Slayer şarjda başının üstünde büyüyen kızıl kara delik (oyuncuyu izler)
 		"HellBurst", -- The Slayer meteorunun patlaması (Radius = vuruş alanı); sonra Hellfire yanar
 		"TsunamiWave", -- Tsunami dalgası (AquaWave gibi; çok daha geniş, kendi modeli)
-		"BlossomBlade", -- Blossom Ring bıçağı (PetalBlade gibi döner, kendi modeli)
+		"BlossomBlade", -- Blossom Ring yaprak seli (tek model bütün halka; model yoksa PetalBlade gibi diskler)
 	},
 }
 

@@ -87,6 +87,8 @@ type Orbit = {
 	Seen: number, -- son kaydın geldiği görsel saat
 	Local: CFrame, -- model: yaprak noktası -> Root (ölçekli)
 	Arm: boolean, -- oyuncudan dışarı uzanır (ORBIT_ARMS)
+	Ring: boolean, -- tek model bütün halkayı çizer (ORBIT_RINGS)
+	RingAngle: number, -- halka modelinin dönüşü (rad)
 	Ball: number?, -- küre: zeminden yüksekliği (ORBIT_BALLS)
 }
 
@@ -101,6 +103,12 @@ local EFFECT_POOL_SIZE = 12
 local TRACK_CORRECTION = 12 -- 1/sn; takipli efektte konum farkı bu hızla kapanır
 local LINE_DISC_SPACING = 4 -- stud; modeli olmayan çizgi efekti bu aralıkla yer tutucu diskler çizer
 local ORBIT_MODEL_HEIGHT = 2.5 -- stud; dönen yaprak modelinin zeminden yüksekliği
+local ORBIT_WAVE = 0.8 -- stud; dönen yaprak kümeleri dönerken bu kadar alçalıp yükselir
+-- Modeli tek parça hâlinde bütün halkayı çizen yörüngeler (Blossom Ring yaprak seli); model yoksa tek tek diskler çizilir.
+local ORBIT_RINGS: { [string]: boolean } = { BlossomBlade = true }
+local RING_POOL_SIZE = 5 -- halka modeli oyuncu başına bir tanedir
+local RING_SPIN = 0.35 -- halka, vuruş noktalarının dönüşünün bu katı hızla döner (hızlısı göz yorar)
+local RING_TILT = CFrame.new(0, 3.8, 0) * CFrame.Angles(0, 0, math.rad(10)) -- zeminden yükseklik ve sabit eğim
 local BILLBOARD_EFFECTS: { [string]: boolean } = { ArrowEcho = true } -- düz modeller: kameraya döner
 -- Aynı anda çok kopyası ekranda duran efektler için daha büyük havuz. PetalBlade: 4 oyuncu x en fazla 12 yaprak.
 local EFFECT_POOL_SIZES: { [string]: number } = {
@@ -304,6 +312,9 @@ local function buildPool(
 			base:ScaleTo(base:GetScale() * fallback.Scale)
 			model, offset = base, base:GetPivot():ToObjectSpace(baseRoot.CFrame)
 		end
+	end
+	if model and category == "Effects" and ORBIT_RINGS[name] then
+		size = RING_POOL_SIZE
 	end
 	local template: Instance = model or makePlaceholder(name)
 	local templateRoot = if template:IsA("BasePart") then template else (template :: any).Root :: BasePart
@@ -540,8 +551,11 @@ local function updateOrbit(
 	end
 	local key = `{userId}:{effect}`
 	local orbit = orbits[key]
+	local pool = effectPools[effect] or effectPools[0]
+	local ring = ORBIT_RINGS[Config.Visuals.Effects[effect]] == true and not pool.Placeholder
+	local total = if ring then 1 else count + secondCount
 	-- Yaprak sayısı ya da karakter değişince (seviye, evrim, dirilme) halka yeniden kurulur.
-	if orbit and (orbit.Count ~= count or #orbit.Roots ~= count + secondCount or orbit.Anchor ~= root) then
+	if orbit and (orbit.Count ~= count or #orbit.Roots ~= total or orbit.Anchor ~= root) then
 		releaseOrbit(key, orbit)
 		orbit = nil :: any
 	end
@@ -553,8 +567,6 @@ local function updateOrbit(
 	end
 	local p = root.Position
 	if orbit == nil then
-		local pool = effectPools[effect] or effectPools[0]
-		local total = count + secondCount
 		if pool.FreeCount < total then
 			return -- eksik yapraklı halka çizilmez; yer açılınca sonraki kayıtta kurulur
 		end
@@ -582,6 +594,8 @@ local function updateOrbit(
 			Seen = simTime,
 			Local = pool.Offset,
 			Arm = ORBIT_ARMS[Config.Visuals.Effects[effect]] == true,
+			Ring = ring,
+			RingAngle = angle,
 			Ball = ORBIT_BALLS[Config.Visuals.Effects[effect]],
 		}
 		orbits[key] = orbit
@@ -797,6 +811,16 @@ local function render(frameDt: number)
 			orbit.OrbitRadius += (orbit.OrbitTarget - orbit.OrbitRadius) * math.min(ARM_RADIUS_SPEED * step, 1)
 		end
 		local center = orbit.Anchor.Position
+		if orbit.Ring then
+			orbit.RingAngle = (orbit.RingAngle + orbit.Spin * RING_SPIN * step) % (2 * math.pi)
+			n += 1
+			moveParts[n] = orbit.Roots[1]
+			moveCFrames[n] = CFrame.new(center.X, orbit.Y, center.Z)
+				* RING_TILT
+				* CFrame.Angles(0, -orbit.RingAngle, 0)
+				* orbit.Local
+			continue
+		end
 		local total = #orbit.Roots
 		for k, root in orbit.Roots do
 			local index, ring, angle, radius = k - 1, orbit.Count, orbit.Angle, orbit.OrbitRadius
@@ -823,10 +847,11 @@ local function render(frameDt: number)
 				continue
 			end
 			if not orbit.Pool.Placeholder then
-				-- Bıçağın ucu uçuş yönüne bakar; ters dönen iç halkada da.
+				-- Kümenin ucu uçuş yönüne bakar; ters dönen iç halkada da.
 				local turn = if (index ~= k - 1) == (orbit.Spin >= 0) then -1 else 1
 				local out = Vector3.new(math.cos(angle), 0, math.sin(angle))
-				local position = Vector3.new(center.X, orbit.Y + ORBIT_MODEL_HEIGHT, center.Z) + out * radius
+				local height = ORBIT_MODEL_HEIGHT + ORBIT_WAVE * math.sin(angle + k * 2.4)
+				local position = Vector3.new(center.X, orbit.Y + height, center.Z) + out * radius
 				moveCFrames[n] = CFrame.lookAlong(position, Vector3.new(-out.Z, 0, out.X) * turn) * orbit.Local
 				continue
 			end
