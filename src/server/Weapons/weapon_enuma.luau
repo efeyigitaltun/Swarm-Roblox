@@ -3,6 +3,7 @@
 -- genişliği büyütür). Ek saplamalar (ProjectileCount) sıradaki en yakın düşmanlara gider, düşman azsa atılmaz;
 -- hasarları ExtraDamage oranındadır ve lazer çıkarmazlar.
 -- BeamDamage varsa (evrimi Elish): her saplamada mızrağın ucundan BeamRange giden, herkesi delen bir lazer çıkar.
+-- ActivateRange varsa düşman bu mesafedeyken saplama başlar (yoksa Range); kimseye yetişmeyen ek saplama atılmaz.
 -- TrailDamage varsa lazerin geçtiği hat TrailDuration sn yerde kalır ve üstündekilere HitInterval'da bir hasar verir;
 -- düşman kaç izin üstünde olursa olsun bir hasar alır.
 -- Bu modülü weapon_elish de kullanır. Bekleme kendisi tutulur: tick'ten (1/15 sn) kalan pay sıradaki saplamaya sayılır,
@@ -66,7 +67,7 @@ return WeaponBase.define({
 			return false
 		end
 		local wanted = level.Projectiles + (stats.ProjectileCount or 0)
-		local count = Targeting.Nearest(ctx, origin, level.Range, wanted, targets)
+		local count = Targeting.Nearest(ctx, origin, level.ActivateRange or level.Range, wanted, targets)
 		if count == 0 then
 			return false
 		end
@@ -81,7 +82,11 @@ return WeaponBase.define({
 			local direction = directions[i]
 			local extra = i > level.Projectiles
 			local damage = level.Damage * (if extra then level.ExtraDamage or 1 else 1)
-			for k = 1, Targeting.InBox(ctx, origin, direction, level.Range, width, hits) do
+			local struck = Targeting.InBox(ctx, origin, direction, level.Range, width, hits)
+			if extra and struck == 0 then
+				continue -- lazersiz saplama kimseye yetişmiyor
+			end
+			for k = 1, struck do
 				ctx.DealDamage(hits[k], damage, weapon.Source)
 			end
 			ctx.SpawnProjectile({
