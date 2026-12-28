@@ -106,3 +106,9 @@ Sandık açılış sahnelerinin sesleri (Kişi 3, 2026-12-25). Hidora Games grub
 ## silah-modelleri/
 
 Silah mermisi ve efekt modellerinin kaynakları (.glb, Osman). Rojo ağacında değil: Studio'da 3D Importer ile içe aktarılır, `kurulum.luau` komut satırında çalıştırılır (ad, boyut, pivot, nitelikler), sonra `assets/Projectiles` ve `assets/Effects` altına `.rbxm` olarak kaydedilir. `Elde/` içindeki silahı oyun henüz çizmez.
+
+Oyundaki `.rbxm`'ler bu kaynaklardan üretildi, mesh'leri Hidora Games grubuna yüklü. Bir modeli yenilerken 3D Importer ayarları:
+
+- **Creator:** Hidora Games. Varsayılan "Me"dir ve ön ayar bunu değiştirmez; her satırda elle seçin. "Upload to Roblox" kapalıyken de mesh yüklenir, denemede bile önce sahibi seçin.
+- **World Forward:** Back, **World Up:** Top, **Scale Unit:** Stud, **Scale Factor:** 1. (Varsayılan yönle model 180 derece dönük gelir, `kurulum.luau` bunu yakalamaz.)
+- **Renk:** .glb'deki köşe renkleri (COLOR_0) lineerdir, Importer çevirmez ve model koyu görünür. Yüklenecek kopyada her R, G, B değerini sRGB'ye çevirin: `c <= 0.0031308` ise `12.92*c`, değilse `1.055*c^(1/2.4) - 0.055`. Alfa aynı kalır, buradaki kaynak dosya değişmez.

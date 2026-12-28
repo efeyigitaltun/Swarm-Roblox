@@ -1,5 +1,5 @@
 -- Studio komut satırı betiği: içe aktarılan .glb modellerini oyunun beklediği hâle getirir.
--- 1) Projectiles ve Effects klasörlerindeki .glb'leri Studio'da 3D Importer ile içe aktarın.
+-- 1) Projectiles ve Effects klasörlerindeki .glb'leri Studio'da 3D Importer ile içe aktarın (ayarlar ve renk dönüşümü: art/README.md).
 -- 2) Bu dosyanın tamamını komut satırına (View > Command Bar) yapıştırıp çalıştırın.
 -- 3) ReplicatedStorage.Assets altında oluşan her modeli assets/Projectiles ya da assets/Effects'e <ad>.rbxm olarak kaydedin.
 local MODELS = {
