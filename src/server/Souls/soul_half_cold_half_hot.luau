@@ -6,6 +6,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Types = require(ReplicatedStorage.Shared.Types)
 local Behaviors = require(ServerScriptService.Server.Core.Behaviors)
+local SoulSound = require(ServerScriptService.Server.Core.SoulSound)
 local Targeting = require(ServerScriptService.Server.Core.Targeting)
 
 local skill = Config.Souls["soul_half_cold_half_hot"].Skill :: Types.SoulAbility
@@ -35,6 +36,7 @@ return Behaviors.soul({
 			return
 		end
 		state.FireAt = nil
+		SoulSound.Play(owner, "soul_half_cold_half_hot", "Blast", ctx)
 		local range = skill.Range or 0
 		ctx.SpawnEffect({
 			EffectId = "FireBloom",

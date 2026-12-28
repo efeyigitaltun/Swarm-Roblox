@@ -43,6 +43,15 @@ for _, events in SETTINGS.AbilitySounds do
 		end
 	end
 end
+-- Boss saldırı sesleri (BossSounds'ta geçenler): sahibi yoktur, takımdaki herkes duyar.
+local bossSoundNames: { [string]: boolean } = {}
+for _, attacks in SETTINGS.BossSounds do
+	for _, names in attacks do
+		for _, name in names do
+			bossSoundNames[name] = true
+		end
+	end
+end
 local weaponPlayers: { AudioPlayer } = {}
 local teammatePlayer: { [AudioPlayer]: boolean } = {} -- son çalışı takım arkadaşının silahından mı
 local startedAt: { [AudioPlayer]: number } = {}
@@ -168,9 +177,11 @@ function Sfx.Play(name: string, volumeScale: number?)
 	play(name, volumeScale)
 end
 
--- Oyundan gelen ses: Soul yeteneğiyse sadece kendi yeteneğin duyulur, değilse silah sesidir.
+-- Oyundan gelen ses: boss sesini herkes duyar; Soul yeteneğiyse sadece kendi yeteneğin duyulur, değilse silah sesidir.
 function Sfx.PlayCombat(name: string, own: boolean)
-	if not abilitySoundNames[name] then
+	if bossSoundNames[name] then
+		play(name, SETTINGS.BossVolume)
+	elseif not abilitySoundNames[name] then
 		Sfx.PlayWeapon(name, own)
 	elseif own then
 		play(name, SETTINGS.AbilityVolume)

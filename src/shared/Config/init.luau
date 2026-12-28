@@ -952,6 +952,27 @@ do
 			end
 		end
 	end
+	for bossId, attacks in Sounds.BossSounds do
+		local boss = Bosses[bossId]
+		if boss == nil then
+			fail("Sounds", `BossSounds: bilinmeyen boss {bossId}`)
+		end
+		for attackId, names in attacks do
+			local known = false
+			for _, attack in boss.Attacks do
+				known = known or attack.Id == attackId
+			end
+			if not known then
+				fail("Sounds", `BossSounds: {bossId} bossunun {attackId} saldırısı yok`)
+			end
+			for _, name in names do
+				check(name)
+			end
+		end
+	end
+	if Sounds.BossVolume < 0 or Sounds.BossVolume > 1 or Sounds.BossSoundGap < 0 then
+		fail("Sounds", "BossVolume 0..1, BossSoundGap 0 ya da büyük olmalı")
+	end
 	if Sounds.AbilityVolume < 0 or Sounds.AbilityVolume > 1 then
 		fail("Sounds", "AbilityVolume 0..1 olmalı")
 	end

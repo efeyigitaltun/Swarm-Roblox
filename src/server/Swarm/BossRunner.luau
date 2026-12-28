@@ -272,6 +272,31 @@ local function tickRegen(
 	setRegenState(state, mode)
 end
 
+-- Saldırının sesi (Config/Sounds BossSounds): vuruş anında, atılmada kalkışta. Çok vuruşluda BossSoundGap'ten sık çalmaz.
+local function playSound(boss: Types.Mob, bossId: string, attack: Types.BossAttack, ctx: Types.Context, now: number)
+	local sounds = Config.Sounds.BossSounds[bossId]
+	local names = sounds and sounds[attack.Id]
+	if names == nil or #names == 0 then
+		return
+	end
+	local heard: { [string]: { At: number, Turn: number } } = boss.State.Heard
+	if heard == nil then
+		heard = {} -- boss başına bir kez
+		boss.State.Heard = heard
+	end
+	local last = heard[attack.Id]
+	if last == nil then
+		last = { At = -math.huge, Turn = 0 }
+		heard[attack.Id] = last
+	end
+	if now - last.At < Config.Sounds.BossSoundGap then
+		return
+	end
+	last.At = now
+	last.Turn = last.Turn % #names + 1
+	ctx.PlaySound(nil, names[last.Turn])
+end
+
 local function startAttack(
 	boss: Types.Mob,
 	attack: Types.BossAttack,
@@ -437,6 +462,7 @@ function BossRunner.Tick(
 			state.Pending = nil
 			state.Dashing = pending
 			state.DashLeft = pending.Range
+			playSound(boss, config.Id, pending, ctx, now)
 			state.DashHit = {} -- atılma başına bir kez: her oyuncu bir atılmada en fazla bir kez vurulur
 			return
 		end
@@ -446,6 +472,7 @@ function BossRunner.Tick(
 			showTelegraph(boss, pending, ctx, (hitsLeft - 1) * (pending.HitInterval or 0.35))
 		end
 		definition.Attacks[pending.Id](boss, pending, target, ctx, source)
+		playSound(boss, config.Id, pending, ctx, now)
 		hitsLeft -= 1
 		if hitsLeft > 0 then
 			-- Kombo / süreli alan: aynı yöne sonraki vuruş.

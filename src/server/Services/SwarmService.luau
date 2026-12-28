@@ -815,7 +815,7 @@ ctx = {
 		return spawnSummon(mobId, position)
 	end,
 	PlaySound = function(owner, name)
-		ProjectileReplicator.OnSound(name, owner.UserId)
+		ProjectileReplicator.OnSound(name, if owner then owner.UserId else 0)
 	end,
 	SpawnTelegraph = function(spec)
 		ProjectileReplicator.OnTelegraph(

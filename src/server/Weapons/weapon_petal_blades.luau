@@ -68,6 +68,7 @@ return WeaponBase.define({
 				found[i] = nil :: any
 				if MobHitTimer.Ready(state.Hits, mob, now, interval) then
 					ctx.DealDamage(mob, damage, weapon.Source)
+					weapon:Sound(ctx, "Fire") -- sıklığı WeaponSoundGaps belirler
 					-- Hafif itme: oyuncudan dışarı doğru (bosslar ve itilemez moblar etkilenmez, PushMob).
 					if knockback > 0 and mob.Alive then
 						local away = Vector3.new(mob.Position.X - origin.X, 0, mob.Position.Z - origin.Z)

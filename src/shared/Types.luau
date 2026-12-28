@@ -580,6 +580,9 @@ export type SoundSettings = {
 	WeaponSoundGaps: { [string]: { [string]: number } }, -- silah ID'si -> an -> WeaponSoundGap yerine geçen aralık
 	WeaponSounds: { [string]: { [string]: { string } } }, -- silah ID'si -> an -> sırayla çalan sesler
 	ChargeLead: number, -- sn; Charge sesi atıştan bu kadar önce
+	BossVolume: number, -- tüm boss seslerinin çarpanı (0..1)
+	BossSoundGap: number, -- sn; aynı saldırının sesinin en kısa tekrar aralığı
+	BossSounds: { [string]: { [string]: { string } } }, -- boss ID'si -> saldırı ID'si -> sırayla çalan sesler
 	AbilityVolume: number, -- tüm Soul yetenek seslerinin çarpanı (0..1)
 	AbilitySounds: { [string]: { [string]: { string } } }, -- Soul ID'si -> an -> sırayla çalan sesler
 	PassiveSoundGap: number, -- sn; bir Soul'un pasif sesinin en kısa tekrar aralığı
@@ -1376,8 +1379,9 @@ export type Context = {
 	DrawOrbit: (spec: OrbitSpec) -> (),
 	-- Boss saldırısı uyarısı (yerde, Duration boyunca dolan şekil). Hasar vermez.
 	SpawnTelegraph: (spec: TelegraphSpec) -> (),
-	-- Silah sesi (Config.Sounds.Sounds adı): herkese gider, istemci sahibine göre yüksekliği seçer. Sadece ses.
-	PlaySound: (owner: Player, name: string) -> (),
+	-- Dövüş sesi (Config.Sounds.Sounds adı): herkese gider, istemci sahibine göre yüksekliği seçer. Sahibi nil ise
+	-- boss sesidir, herkes duyar. Sadece ses.
+	PlaySound: (owner: Player?, name: string) -> (),
 	-- Boss'un mob çağırması: konumda (harita alanına kırpılır) dalga dışı bir mob doğurur. Havuz doluysa false.
 	SpawnMob: (mobId: string, position: Vector3) -> boolean,
 	-- Mobun oyuncuya attığı mermi (sunucuda simüle edilir, istemciye sadece görsel gider).
