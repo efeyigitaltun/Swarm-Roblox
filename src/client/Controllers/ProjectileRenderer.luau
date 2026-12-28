@@ -127,7 +127,7 @@ local LINE_PIECES: { [string]: number } = { FireBurst = 4 }
 local STRIKE_RADIUS = 3.5 -- bundan büyük Radius'lu "Lightning" tam çarpmadır (Thunderbolt); küçüğü sade çizilir (Soul)
 local STRIKE_FALL = 0.05 -- yere varması
 local AFTER_DELAY = 0.16
-local CLOUD_RANGE, CLOUD_LEAD, CLOUD_FLASH = 8, 0.06, 0.25 -- bulut çakmadan CLOUD_LEAD önce parlar
+local CLOUD_RANGE, CLOUD_LEAD, CLOUD_FLASH = 10, 0.06, 0.25 -- bulut çakmadan CLOUD_LEAD önce parlar
 local CHAIN_TIME, CHAIN_RATIO = 0.36, 0.75 -- zincir sırayla atlar, atlamalar giderek hızlanır (toplam en fazla CHAIN_TIME)
 local ARC_GROW = 0.06 -- EffectMotion LightningArc.Grow
 local ARC_RING = 2.2 -- zincirin çarptığı yerdeki halka
@@ -611,6 +611,20 @@ local function spawnGroundHit(x: number, y: number, z: number, yaw: number, radi
 	spawnLocal("LightningSparks", x, y, z, yaw, nil, radius * SPARK_SHARE, delay)
 end
 
+-- Yıldırımın tepesini from noktasına getirir (dibi yerinde kalır).
+local function aimBolt(bolt: Effect?, from: Vector3)
+	if bolt == nil or bolt.Pool.Placeholder then
+		return
+	end
+	local up = from - bolt.Position
+	local flat = math.sqrt(up.X * up.X + up.Z * up.Z)
+	if flat > 1e-3 then
+		local axis = Vector3.new(up.Z / flat, 0, -up.X / flat)
+		bolt.Rotation = CFrame.fromAxisAngle(axis, math.atan2(flat, up.Y)) * bolt.Rotation
+	end
+	bolt.Scale = Vector3.new(bolt.Scale.X, up.Magnitude / bolt.Pool.Size.Y, bolt.Scale.Z)
+end
+
 -- Thunderbolt / Storm Cloud yıldırımı: üstündeki bulut parlar, yıldırım iner, ince bir ikinci çakma gelir.
 local function spawnStrike(effect: number, x: number, y: number, z: number, radius: number)
 	arcCount, strikeDelay = 0, 0
@@ -631,7 +645,7 @@ local function spawnStrike(effect: number, x: number, y: number, z: number, radi
 		strikeDelay = CLOUD_LEAD
 	end
 	local yaw = (x * 7.3 + z * 3.1) % (2 * math.pi)
-	spawnEffect(effect, x, y, z, radius, nil, 0, 0, yaw, nil, nil, nil, nil, strikeDelay)
+	local bolt = spawnEffect(effect, x, y, z, radius, nil, 0, 0, yaw, nil, nil, nil, nil, strikeDelay)
 	if effectPools[effect].Placeholder then
 		return
 	end
@@ -639,6 +653,12 @@ local function spawnStrike(effect: number, x: number, y: number, z: number, radi
 	local motion = EffectMotion.Get("LightningAfter")
 	if after and motion then
 		after.Motion, after.Duration = motion, EffectMotion.Life(motion)
+	end
+	if cloud then
+		-- Bulut hedefin tam üstünde olmayabilir: yıldırım buluttan hedefe eğik iner.
+		local from = cloud.Position + Vector3.new(0, clouds.Lift, 0)
+		aimBolt(bolt, from)
+		aimBolt(after, from)
 	end
 	spawnGroundHit(x, y, z, yaw, radius, strikeDelay + STRIKE_FALL)
 end
@@ -1076,7 +1096,7 @@ local function render(frameDt: number)
 					e.Local += Vector3.new(0, motion.Bob * math.sin(now * 4 + e.Pool.Size.X + e.Key), 0)
 				end
 				if motion.Drop then
-					e.Local += Vector3.new(0, e.Pool.Size.Y * base.Y * (1 - tall), 0)
+					e.Local += e.Rotation.UpVector * (e.Pool.Size.Y * base.Y * (1 - tall))
 				elseif grown < 1 then
 					e.Local += e.Rotation.LookVector * (-base.Z * (1 - grown) / 2) -- başı yerinde kalır
 				end

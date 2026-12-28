@@ -18,6 +18,9 @@ local EFFECT_EVERY = 0.25 -- bulut görselinin yenilenme aralığı (sn)
 local EFFECT_LIFE = 0.45 -- yenilenmeyen görselin ömrü (sn)
 local CLOUD_EFFECT_RADIUS = 4 -- bulut görselinin boyutu (denge değeri değil)
 local ARRIVE_DISTANCE = 1
+local SPACING = 6.5 -- stud; bulutlar birbirine bundan fazla yaklaşmaz (görsel: üst üste binmesinler)
+local SPREAD_PASSES = 4 -- bir itme başka çifti yaklaştırabilir
+local TARGET_TRIES = 4 -- başka bulutun hedefinden uzak düşman bulmak için deneme sayısı
 
 type Cloud = {
 	Position: Vector3,
@@ -27,6 +30,7 @@ type Cloud = {
 	NextStrike: number,
 	NextEffect: number, -- görselin sıradaki kaydı
 	Track: number, -- görselin takip numarası
+	Redirected: boolean, -- bu güncellemede hedefi değişti
 }
 type State = { Clouds: { Cloud }, LastUpdate: number }
 
@@ -50,10 +54,65 @@ local function targetValid(cloud: Cloud, origin: Vector3, wander: number): boole
 	return dx * dx + dz * dz <= wander * wander
 end
 
-local function pickTarget(cloud: Cloud, ctx, origin: Vector3, wander: number)
+-- Bu yer başka bir bulutun hedefine yakın mı.
+local function crowded(clouds: { Cloud }, cloud: Cloud, position: Vector3): boolean
+	for _, other in clouds do
+		if other ~= cloud and other.Target then
+			local dx, dz = other.Goal.X - position.X, other.Goal.Z - position.Z
+			if dx * dx + dz * dz < SPACING * SPACING then
+				return true
+			end
+		end
+	end
+	return false
+end
+
+-- Üst üste binen bulutları birbirinden iter (yatayda).
+local function spread(clouds: { Cloud })
+	for i = 1, #clouds do
+		for j = i + 1, #clouds do
+			local a, b = clouds[i], clouds[j]
+			local dx, dz = b.Position.X - a.Position.X, b.Position.Z - a.Position.Z
+			local distance = math.sqrt(dx * dx + dz * dz)
+			if distance < SPACING then
+				if distance < 1e-3 then
+					dx, dz, distance = math.cos(j * 2.4), math.sin(j * 2.4), 1
+				end
+				local push = (SPACING - math.min(distance, SPACING)) / 2 / distance
+				local offset = Vector3.new(dx * push, 0, dz * push)
+				a.Position -= offset
+				b.Position += offset
+			end
+		end
+	end
+end
+
+-- Görsel hızdan yanındaki buluta doğru olan payı çıkarır (istemci iki kayıt arasında içine kaymasın).
+local function avoid(clouds: { Cloud }, cloud: Cloud, velocity: Vector3): Vector3
+	for _, other in clouds do
+		local dx, dz = other.Position.X - cloud.Position.X, other.Position.Z - cloud.Position.Z
+		local distance = math.sqrt(dx * dx + dz * dz)
+		if other ~= cloud and distance > 1e-3 and distance < SPACING + 1 then
+			local toward = Vector3.new(dx / distance, 0, dz / distance)
+			local share = velocity.X * toward.X + velocity.Z * toward.Z
+			if share > 0 then
+				velocity -= toward * share
+			end
+		end
+	end
+	return velocity
+end
+
+local function pickTarget(clouds: { Cloud }, cloud: Cloud, ctx, origin: Vector3, wander: number)
 	local count = ctx.FindMobsInRadius(origin, wander, found)
 	if count > 0 then
 		local mob = found[rng:NextInteger(1, count)]
+		for _ = 1, TARGET_TRIES do
+			if not crowded(clouds, cloud, mob.Position) then
+				break
+			end
+			mob = found[rng:NextInteger(1, count)]
+		end
 		cloud.Target, cloud.TargetUid = mob, mob.Uid
 	else
 		cloud.Target, cloud.TargetUid = nil, 0
@@ -93,6 +152,7 @@ return WeaponBase.define({
 				NextStrike = now,
 				NextEffect = now,
 				Track = EffectTrack.Next("StormCloud"),
+				Redirected = false,
 			})
 		end
 		while #clouds > count do
@@ -105,7 +165,7 @@ return WeaponBase.define({
 			local previousUid = cloud.TargetUid
 			local redirected = false -- hedef değişti: görselin yeni yolu beklemeden gönderilir
 			if not targetValid(cloud, origin, wander) then
-				pickTarget(cloud, ctx, origin, wander)
+				pickTarget(clouds, cloud, ctx, origin, wander)
 				redirected = cloud.TargetUid ~= previousUid
 			end
 			local target = cloud.Target
@@ -127,14 +187,23 @@ return WeaponBase.define({
 				local step = math.min(speed * dt, distance)
 				local moved = cloud.Position + toGoal.Unit * step
 				cloud.Position = Vector3.new(moved.X, origin.Y, moved.Z)
-				distance -= step
 			end
+			cloud.Redirected = redirected
+		end
+		for _ = 1, SPREAD_PASSES do
+			spread(clouds)
+		end
+		for _, cloud in clouds do
+			local target = cloud.Target
+			local redirected = cloud.Redirected
+			local toGoal = Vector3.new(cloud.Goal.X - cloud.Position.X, 0, cloud.Goal.Z - cloud.Position.Z)
+			local distance = toGoal.Magnitude
 
 			-- Hedefin üstüne gelince (Range içinde) yıldırım o hedefe düşer, bulut yeni hedef seçer.
 			if target and distance <= radius and now >= cloud.NextStrike then
 				if LightningFire.Strike(weapon, ctx, level, cloud.Position, radius, target) then
 					cloud.NextStrike = now + interval
-					pickTarget(cloud, ctx, origin, wander)
+					pickTarget(clouds, cloud, ctx, origin, wander)
 					redirected = true
 					if cloud.Target then
 						cloud.Goal = cloud.Target.Position
@@ -149,6 +218,7 @@ return WeaponBase.define({
 				local velocity = if distance > 1e-3
 					then toGoal.Unit * math.min(speed, distance / EFFECT_EVERY)
 					else Vector3.zero
+				velocity = avoid(clouds, cloud, velocity)
 				ctx.SpawnEffect({
 					EffectId = "StormCloud",
 					Position = cloud.Position,

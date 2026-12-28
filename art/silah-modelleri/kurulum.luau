@@ -14,7 +14,12 @@ local MODELS = {
 		Center = Vector3.new(0.02, 0.008, 5.5),
 	},
 	Icicle = { Folder = "Projectiles", Size = Vector3.new(1.14, 0.911, 8.7), Center = Vector3.new(0, 0, 1.49) },
-	Kunai = { Folder = "Projectiles", Size = Vector3.new(0.598, 0.234, 3.684), Center = Vector3.new(0, 0, 0.618) },
+	Kunai = {
+		Folder = "Projectiles",
+		Size = Vector3.new(0.598, 0.234, 3.684),
+		Center = Vector3.new(0, 0, 0.618),
+		Stretch = Vector3.new(1.3, 1.3, 1.3),
+	},
 	LavaBall = {
 		Folder = "Projectiles",
 		Size = Vector3.new(1.99, 1.99, 4.711),
@@ -30,7 +35,12 @@ local MODELS = {
 		Size = Vector3.new(0.506, 1.242, 16.24),
 		Center = Vector3.new(0.009, 0, 5.5),
 	},
-	Shuriken = { Folder = "Projectiles", Size = Vector3.new(2.032, 0.228, 2.281), Center = Vector3.new(0, 0, 0) },
+	Shuriken = {
+		Folder = "Projectiles",
+		Size = Vector3.new(2.032, 0.228, 2.281),
+		Center = Vector3.new(0, 0, 0),
+		Stretch = Vector3.new(1.3, 1.3, 1.3),
+	},
 	AquaWave = {
 		Folder = "Effects",
 		Size = Vector3.new(7.048, 3.163, 4.42),
@@ -144,6 +154,7 @@ local MODELS = {
 		Size = Vector3.new(8.49, 8.42, 8.282),
 		Center = Vector3.new(0.264, 4.261, -0.071),
 		Radius = 4,
+		Stretch = Vector3.new(0.85, 0.6, 0.85),
 	},
 	FireTongues = {
 		Folder = "Effects",
@@ -215,13 +226,17 @@ local BRIGHTNESS = {
 	BloodShot = 0.65,
 	BloodStar = 0.6,
 	IceTrail = 0.9,
-	AquaWave = 0.6,
-	TsunamiWave = 0.6,
+	SandTornado = 0.9,
+	DesertStorm = 0.9,
+	LavaPool = 0.4,
+	AquaWave = 0.85,
+	TsunamiWave = 0.85,
 }
 local assets = game.ReplicatedStorage:FindFirstChild("Assets") or Instance.new("Folder")
 assets.Name = "Assets"
 assets.Parent = game.ReplicatedStorage
-local MATTE = { StormCloud = true, IceTrail = true } -- parlamayan modeller
+local MATTE =
+	{ StormCloud = true, IceTrail = true, SandTornado = true, DesertStorm = true, AquaWave = true, TsunamiWave = true } -- parlamayan modeller
 local function setup(part, size, center, name)
 	part.Size = size
 	part.CFrame = CFrame.new(center)
