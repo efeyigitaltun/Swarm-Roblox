@@ -1,7 +1,7 @@
 --!strict
 -- Takım sahnesi: oyuncuların kendi karakterleri yan yana, haritaya özel ortak bir sahnenin üstünde (tek ViewportFrame),
 -- başlarının üstünde Soul'u ve adı. Herkes durduğu yere göre rastgele bir duruş alır; kişi sayısı değişince diziliş
--- ortalanır. Diziliş, sahne ve duruşların verisi Util/TeamScene. Oda ekranı ve run sonu kullanır.
+-- ortalanır. Oyuncunun attığı Roblox emote'u sahnedeki karakterinde de oynar. Diziliş, sahne ve duruşların verisi Util/TeamScene. Oda ekranı ve run sonu kullanır.
 -- Ölçüler 1920x1080 tasarım pikseli; sahne o alanın tamamını kaplar.
 -- Open: sahne kurulur, Close: silinir (kapalıyken bellekte karakter durmaz). Step her karede çağrılır.
 local Players = game:GetService("Players")
@@ -47,6 +47,7 @@ export type Stage = typeof(setmetatable(
 		Posing: RBXScriptConnection?,
 		Sets: { [string]: Folder }, -- kurulmuş sahneler; sadece seçili haritanınki görünür
 		Clock: number,
+		WatchAt: number, -- emote'lara yeniden bakılacak an
 		MotionAt: number,
 		Motion: Motion,
 	},
@@ -60,6 +61,7 @@ local FOCAL = 540 / math.tan(math.rad(TeamScene.CAMERA.FieldOfView) / 2) -- tasa
 local TAG_HEIGHT, TAG_SIZE, NAME_WIDTH = 66, 27, 176 -- yan yana duran adlar birbirine girmesin
 local MIN_TALL, MAX_TALL = 5.2, 7 -- stud; etiket karakterin boyuna göre, bu sınırlar içinde
 local INVITE_HEIGHT = 2.7 -- boş yerdeki "+" (stud)
+local WATCH_EVERY = 0.15 -- sn; oyuncular emote atıyor mu diye bakma aralığı
 local SHADOW = Color3.fromRGB(20, 8, 38)
 local SHADOW_CLEAR = 0.55
 local LEVEL = CFrame.Angles(0, 0, math.pi / 2) -- yatık disk
@@ -150,6 +152,7 @@ function TeamStage.new(kit: DesignKit.Kit, parent: Instance, onInvite: (() -> ()
 		Posing = nil :: RBXScriptConnection?,
 		Sets = {},
 		Clock = 0,
+		WatchAt = 0,
 		MotionAt = 0,
 		Motion = "Idle" :: Motion,
 	}, TeamStage) :: Stage
@@ -179,10 +182,10 @@ function TeamStage.Open(self: Stage)
 	view.Parent = self.Parent
 	self.View, self.World = view, world
 	self.Motion, self.MotionAt = "Idle", self.Clock
-	self.Posing = RunService.PreSimulation:Connect(function()
+	self.Posing = RunService.PreSimulation:Connect(function(delta)
 		for _, slot in self.Slots do
 			if slot.Copy then
-				slot.Copy:ApplyPose()
+				slot.Copy:ApplyPose(delta)
 			end
 		end
 	end)
@@ -379,8 +382,15 @@ function TeamStage.Step(self: Stage, delta: number)
 	self.Clock += delta
 	local clock, since = self.Clock, self.Clock - self.MotionAt
 	local glide = 1 - math.exp(-delta * 8)
+	local watch = clock >= self.WatchAt
+	if watch then
+		self.WatchAt = clock + WATCH_EVERY
+	end
 	for index, slot in self.Slots do
 		local copy = slot.Copy
+		if copy and watch then
+			copy:Watch()
+		end
 		if (slot.Goal - slot.At).Magnitude > 0.01 then
 			slot.At = slot.At:Lerp(slot.Goal, glide)
 			placeTag(slot)
@@ -396,8 +406,8 @@ function TeamStage.Step(self: Stage, delta: number)
 			if hop > 0 and hop < 0.45 then
 				lift += math.sin(hop / 0.45 * math.pi) * 1
 			end
-			if self.Motion == "Hop" then
-				-- Saniyede bir küçük zıplama, sırayla; arada duruş görünür.
+			if self.Motion == "Hop" and not copy.Emoting then
+				-- Saniyede bir küçük zıplama, sırayla; arada duruş görünür. Emote atan zıplamaz.
 				local beat = (since - index * 0.1) % 1
 				lift += if since > index * 0.1 and beat < 0.35 then math.sin(beat / 0.35 * math.pi) * 0.7 else 0
 			elseif self.Motion == "Gone" then

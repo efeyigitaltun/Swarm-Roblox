@@ -13,6 +13,9 @@ export type Copy = typeof(setmetatable(
 		Feet: number,
 		Height: number,
 		Joints: { [string]: Joint },
+		Source: Source?, -- emote'u yansıtılan gerçek karakter
+		Emoting: boolean,
+		Mirror: number, -- 0 = kendi duruşu, 1 = gerçek karakterin emote'u
 	},
 	CharacterCopy
 ))
@@ -24,6 +27,17 @@ type Joint = {
 	Base: CFrame, -- animasyonun son verdiği poz
 	Written: CFrame?, -- bizim son yazdığımız
 }
+
+type Source = {
+	Character: Model,
+	Animator: Animator,
+	Joints: { [string]: Joint },
+	Basic: { [string]: boolean }, -- emote sayılmayan animasyonlar (Animate script'inin temel hareketleri)
+}
+
+local MIRROR_SPEED = 5 -- emote'a geçiş hızı (1/sn)
+local EMOTE_FOLDERS =
+	{ wave = true, point = true, dance = true, dance2 = true, dance3 = true, laugh = true, cheer = true }
 
 -- Duruş verilen karakter kendi bekleme animasyonu yerine sakin Roblox animasyonunu oynar: özel paketlerin kolları
 -- savuran beklemesi duruşu bozar.
@@ -40,6 +54,25 @@ local function findJoints(model: Model): { [string]: Joint }
 		end
 	end
 	return joints
+end
+
+local function findSource(character: Model): Source?
+	local humanoid = character:FindFirstChildOfClass("Humanoid")
+	local animator = humanoid and humanoid:FindFirstChildOfClass("Animator")
+	local animate = character:FindFirstChild("Animate")
+	if animator == nil or animate == nil then
+		return nil
+	end
+	local basic: { [string]: boolean } = {}
+	for _, object in animate:GetDescendants() do
+		if object:IsA("Animation") and not (object.Parent and EMOTE_FOLDERS[object.Parent.Name]) then
+			local id = string.match(object.AnimationId, "%d+")
+			if id then
+				basic[id] = true
+			end
+		end
+	end
+	return { Character = character, Animator = animator, Joints = findJoints(character), Basic = basic }
 end
 
 local function setup(copy: Model, world: WorldModel, calm: boolean?): Copy?
@@ -83,6 +116,9 @@ local function setup(copy: Model, world: WorldModel, calm: boolean?): Copy?
 		Feet = if body.RigType == Enum.HumanoidRigType.R6 then 3 else body.HipHeight + root.Size.Y / 2,
 		Height = copy:GetExtentsSize().Y,
 		Joints = findJoints(copy),
+		Source = nil :: Source?,
+		Emoting = false,
+		Mirror = 0,
 	}, CharacterCopy)
 	if calm then
 		idleId = if body.RigType == Enum.HumanoidRigType.R6 then CALM_IDLE.R6 else CALM_IDLE.R15
@@ -112,7 +148,11 @@ function CharacterCopy.new(player: Player, world: WorldModel, calm: boolean?): C
 	character.Archivable = true
 	local copy = character:Clone()
 	character.Archivable = archivable
-	return if copy then setup(copy, world, calm) else nil
+	local made = if copy then setup(copy, world, calm) else nil
+	if made and calm then
+		made.Source = findSource(character)
+	end
+	return made
 end
 
 -- Oyuncunun avatarı sunucudan yüklenir (bekler); yüklenemezse nil.
@@ -156,18 +196,46 @@ function CharacterCopy.SetPose(self: Copy, turns: { [string]: { number } }, mirr
 	end
 end
 
--- Animasyondan sonra, fizikten önce (PreSimulation) her karede çağrılır.
-function CharacterCopy.ApplyPose(self: Copy)
-	for _, joint in self.Joints do
+-- Oyuncunun gerçek karakteri şu an emote oynuyor mu (yürüme, bekleme gibi temel animasyonlar sayılmaz). Emote'lar
+-- Roblox tarafından bütün istemcilere gider; herkes herkesin emote'unu sahnede görür. Seyrek çağrılır (Step).
+function CharacterCopy.Watch(self: Copy)
+	self.Emoting = false
+	local source = self.Source
+	if source == nil or source.Character.Parent == nil then
+		return
+	end
+	for _, track in source.Animator:GetPlayingAnimationTracks() do
+		local animation = track.Animation
+		local id = if animation then string.match(animation.AnimationId, "%d+") else nil
+		if id and not source.Basic[id] and track.WeightTarget > 0 then
+			self.Emoting = true
+			return
+		end
+	end
+end
+
+-- Animasyondan sonra, fizikten önce (PreSimulation) her karede çağrılır: duruşu ya da emote'u eklemlere yazar.
+-- Emote yüklenmez; gerçek karakterin eklemleri aynen kopyalanır, yumuşak geçişle.
+function CharacterCopy.ApplyPose(self: Copy, delta: number)
+	local goal = if self.Emoting then 1 else 0
+	self.Mirror += math.clamp(goal - self.Mirror, -delta * MIRROR_SPEED, delta * MIRROR_SPEED)
+	local mirror = self.Mirror
+	local real = self.Source and self.Source.Joints
+	for name, joint in self.Joints do
 		local offset = joint.Offset
-		if offset == nil then
+		local motor = joint.Motor
+		if offset == nil and mirror == 0 and joint.Written == nil then
 			continue
 		end
-		local motor = joint.Motor
 		if motor.Transform ~= joint.Written then
 			joint.Base = motor.Transform
 		end
-		motor.Transform = offset * joint.Base
+		local pose = if offset then offset * joint.Base else joint.Base
+		local twin = if real and mirror > 0 then real[name] else nil
+		if twin then
+			pose = pose:Lerp(twin.Motor.Transform, mirror)
+		end
+		motor.Transform = pose
 		joint.Written = motor.Transform
 	end
 end
