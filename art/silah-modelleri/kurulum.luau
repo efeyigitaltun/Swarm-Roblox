@@ -100,7 +100,12 @@ local MODELS = {
 		Center = Vector3.new(0.049, 0.329, -0.19),
 		Radius = 4.75,
 	},
-	Lightning = { Folder = "Effects", Size = Vector3.new(4.628, 8.06, 4.208), Center = Vector3.new(0, 4.03, -0.069) },
+	Lightning = {
+		Folder = "Effects",
+		Size = Vector3.new(2.346, 9.2, 2.135),
+		Center = Vector3.new(-0.038, 4.6, -0.017),
+		Lift = 0,
+	},
 	MoonSlash = {
 		Folder = "Effects",
 		Size = Vector3.new(12.581, 0.719, 12.581),

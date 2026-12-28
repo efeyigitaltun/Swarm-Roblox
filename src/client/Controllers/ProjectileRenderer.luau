@@ -591,8 +591,7 @@ local function spawnLocal(
 	yaw: number,
 	height: number?,
 	radius: number?,
-	delay: number?,
-	scale: number?
+	delay: number?
 ): Effect?
 	local number = effectNumbers[name]
 	local pool = if number then effectPools[number] else nil
@@ -603,15 +602,11 @@ local function spawnLocal(
 	if rec and height then
 		rec.Position = Vector3.new(x, height - pool.Lift, z)
 	end
-	if rec and scale then
-		rec.Scale *= scale
-	end
 	return rec
 end
 
--- Yıldırımın çarptığı yer: temas kıvılcımı, yerde açılan halka, sıçrayan parçalar.
-local function spawnContact(x: number, y: number, z: number, yaw: number, radius: number, scale: number, delay: number)
-	spawnLocal("LightningContact", x, y, z, yaw, nil, nil, delay, scale)
+-- Yıldırımın çarptığı yer: yerde açılan halka ve sıçrayan parçalar.
+local function spawnGroundHit(x: number, y: number, z: number, yaw: number, radius: number, delay: number)
 	spawnLocal("LightningRing", x, y, z, yaw, nil, radius, delay)
 	spawnLocal("LightningSparks", x, y, z, yaw, nil, radius * SPARK_SHARE, delay)
 end
@@ -645,7 +640,7 @@ local function spawnStrike(effect: number, x: number, y: number, z: number, radi
 	if after and motion then
 		after.Motion, after.Duration = motion, EffectMotion.Life(motion)
 	end
-	spawnContact(x, y, z, yaw, radius, 1.4, strikeDelay + STRIKE_FALL)
+	spawnGroundHit(x, y, z, yaw, radius, strikeDelay + STRIKE_FALL)
 end
 
 -- Çizgi efekti: model çizginin boyuna uzatılır (genişlik ve yükseklik yarım genişlikle büyür); model yoksa
@@ -692,7 +687,9 @@ local function spawnLine(
 	if effect == effectNumbers.LightningArc then
 		delay = strikeDelay + STRIKE_FALL + CHAIN_TIME * (1 - CHAIN_RATIO ^ arcCount)
 		arcCount += 1
-		spawnContact(x + dirX * length, y, z + dirZ * length, yaw, ARC_RING, 1, delay + ARC_GROW)
+		local tipX, tipZ = x + dirX * length, z + dirZ * length
+		spawnLocal("LightningContact", tipX, y, tipZ, yaw, nil, nil, delay + ARC_GROW)
+		spawnGroundHit(tipX, y, tipZ, yaw, ARC_RING, delay + ARC_GROW)
 	end
 	local middle = length / 2
 	spawnEffect(
