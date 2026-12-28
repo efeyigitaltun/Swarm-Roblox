@@ -69,7 +69,6 @@ local PASSIVE_ICONS: { [string]: string } = {
 local UI_ICONS: { [string]: string } = {
 	soul_slot = "ui_i_soul",
 	card_reroll = "ui_tree_i_reroll",
-	card_skip = "ui_tree_i_skip",
 	card_banish = "ui_tree_i_banish",
 	bonus_chest = "ui_i_bag",
 	offline_gold = "ui_i_gold",

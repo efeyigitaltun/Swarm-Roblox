@@ -22,6 +22,7 @@
 --   v17 RedeemedCodes (kullanılan ödül kodları), GroupRewardClaimed (topluluk ödülü)
 --   v18 Item.Copies (aynı item'lar tek yuvada birikir), Weapons (silahların kalıcı seviyesi ve kopyaları)
 --   v19 ilk 6 eski item kaldırıldı (altın karşılığı verilir)
+--   v20 pasif ağaçta 16-20. kademeler ve Kart Atlama dalı kaldırıldı (altını geri verilir)
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
@@ -29,7 +30,7 @@ local Types = require(ReplicatedStorage.Shared.Types)
 
 local Schema = {}
 
-Schema.SCHEMA_VERSION = 19
+Schema.SCHEMA_VERSION = 20
 
 -- Item kısa formatı: ID + nadirlik + seviye + kimlik (Seed) + yedek kopya. Aynı item profilde bir kez durur.
 -- Profilde en fazla Config.Account.MaxItems item tutulur.

@@ -946,7 +946,6 @@ export type WeaponProgress = { Level: number, Copies: number }
 -- Stat dışı ağaç ödülleri (düğüm başına; toplam = açılmış düğümlerin toplamı).
 export type TreePerk =
 	"CardRerolls" -- run başına kart yenileme hakkı (kart ekranında "Yenile")
-	| "CardSkips" -- run başına kart atlama hakkı (kart almadan geçer)
 	| "CardBanishes" -- run başına kartı havuzdan çıkarma hakkı (o run boyunca bir daha çıkmaz)
 	| "BonusChestChance" -- run sonunda +1 chest ihtimali (0.05 = %5)
 	| "OfflineGoldPerHour" -- oyunda değilken saatte kazanılan altın (lobiye girince verilir)
@@ -1202,7 +1201,7 @@ export type CardOption = {
 	Rarity: Rarity?, -- sadece pasif kartlarda (bonus çarpanı); silah kartının rengi Config.Weapons[id].Rarity
 }
 -- Kart ekranındaki kalan haklar (pasif ağaçtan; run başına). CardOffer ile istemciye gider.
-export type CardCharges = { Rerolls: number, Skips: number, Banishes: number }
+export type CardCharges = { Rerolls: number, Banishes: number }
 
 -- Hasarın kaynağı: analitik, krit hesabı ve ödül paylaşımı için.
 export type DamageSource = {
