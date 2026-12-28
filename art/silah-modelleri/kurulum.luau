@@ -214,14 +214,14 @@ local BRIGHTNESS = {
 	EchoCharge = 0.7,
 	BloodShot = 0.65,
 	BloodStar = 0.6,
-	IceTrail = 0.6,
+	IceTrail = 0.9,
 	AquaWave = 0.6,
 	TsunamiWave = 0.6,
 }
 local assets = game.ReplicatedStorage:FindFirstChild("Assets") or Instance.new("Folder")
 assets.Name = "Assets"
 assets.Parent = game.ReplicatedStorage
-local MATTE = { StormCloud = true } -- parlamayan modeller
+local MATTE = { StormCloud = true, IceTrail = true } -- parlamayan modeller
 local function setup(part, size, center, name)
 	part.Size = size
 	part.CFrame = CFrame.new(center)
