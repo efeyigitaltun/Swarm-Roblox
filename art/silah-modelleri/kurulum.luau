@@ -167,6 +167,7 @@ local MODELS = {
 		Folder = "Effects",
 		Size = Vector3.new(5.853, 5.904, 1.267),
 		Center = Vector3.new(-0.409, 0.109, 0.074),
+		Lift = 3,
 	},
 	LightCharge = {
 		Folder = "Effects",
