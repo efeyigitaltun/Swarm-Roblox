@@ -209,6 +209,27 @@ function DesignKit.hit(parent: Instance, name: string): TextButton
 	}, parent)
 end
 
+-- Beyaz dişli simgesi (Ayarlar). Görsel yüklenmeden çerçevelerle çizilir: önce koyu kenar, üstüne beyazı.
+function DesignKit.gear(parent: Instance, x: number, y: number, size: number): Frame
+	local object = DesignKit.frame(parent, "GearFrame", x, y, size, size)
+	local function piece(name: string, w: number, h: number, turn: number, radius: number, color: Color3)
+		local part = DesignKit.frame(object, name, size / 2, size / 2, w, h)
+		part.AnchorPoint = Vector2.new(0.5, 0.5)
+		part.Rotation = turn
+		part.BackgroundColor3 = color
+		part.BackgroundTransparency = 0
+		make("UICorner", { CornerRadius = UDim.new(0, radius) }, part)
+	end
+	for _, layer in { { Grow = size * 0.14, Color = INK }, { Grow = 0, Color = Color3.new(1, 1, 1) } } do
+		for turn = 0, 135, 45 do
+			piece("ToothFrame", size + layer.Grow, size * 0.24 + layer.Grow, turn, size * 0.06, layer.Color)
+		end
+		piece("DiscFrame", size * 0.74 + layer.Grow, size * 0.74 + layer.Grow, 0, size, layer.Color)
+	end
+	piece("HoleFrame", size * 0.34, size * 0.34, 0, size, INK)
+	return object
+end
+
 -- Sandığın görseli (Config/Chests ID'si).
 local CHEST_IMAGES: { [string]: string } = {
 	Common = "ui_chest_common",

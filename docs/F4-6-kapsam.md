@@ -33,6 +33,8 @@ Pasif ağaç büyütüldü (28 dal, 383 düğüm; çoğu stat dalı 20 kademe. 2
 
 **Efe'nin isteği (2026-12-26), ekip onayı bekliyor:** oyun müzikleri. Lobide iki müzik dönüşümlü, run'da aşamaya göre üç kale müziği, ara bosslar ve ana boss için ayrı müzik, zafer ve yenilgi jingle'ı. Ayarlar `Config/Music` (`Enabled = false` ile kapanır). Kod: istemcide `MusicController`.
 
+**Efe'nin isteği (2026-12-28), ekip onayı bekliyor:** Ayarlar ekranı (lobide ve run'da). Müzik ve ses efekti yüksekliği, hasar sayıları, boss sahnelerinde sarsıntı ve parlama, gölge ve ışıltı. Liste ve varsayılanlar `Config/Settings`. Kod: `SettingsService`, istemcide `SettingsController`, `Util/SettingsStore`; şema v21.
+
 ## 2. Yayın öncesi yapılması gerekenler (engelleyici)
 
 | # | İş | Kim | Durum |

@@ -565,6 +565,21 @@ UI.Run.Unlocked,New difficulty unlocked: {1}!,,,Yeni zorluk açıldı: {1}!
 UI.Run.Victory,Victory!,,,Zafer!
 UI.Run.WaitingPlayers,Waiting for the team... {1}/{2},,,Takım bekleniyor... {1}/{2}
 UI.Security.Kicked,Disconnected for sending too many invalid requests.,,,Çok fazla geçersiz istek gönderdiğin için bağlantın kesildi.
+UI.Settings.DamageNumbers.Hint,Numbers that pop up above enemies you hit,,,Vurduğun düşmanların üstünde çıkan sayılar
+UI.Settings.DamageNumbers.Name,Damage numbers,,,Hasar sayıları
+UI.Settings.LightEffects.Hint,Turn off for a simpler picture,,,Kapatınca görüntü sadeleşir
+UI.Settings.LightEffects.Name,Shadows and glow,,,Gölge ve ışıltı
+UI.Settings.Music.Hint,"Lobby, run and boss music",,,"Lobi, run ve boss müzikleri"
+UI.Settings.Music.Name,Music,,,Müzik
+UI.Settings.Off,Off,,,Kapalı
+UI.Settings.On,On,,,Açık
+UI.Settings.Percent,{1}%,,,%{1}
+UI.Settings.Reset,Reset to default,,,Varsayılana dön
+UI.Settings.ScreenShake.Hint,Camera shake and white flash in boss scenes,,,Boss sahnelerinde ekran sallanması ve beyaz parlama
+UI.Settings.ScreenShake.Name,Shake and flash,,,Sarsıntı ve parlama
+UI.Settings.Sfx.Hint,"Buttons, weapons, Souls and bosses",,,"Silah, Soul, boss ve düğme sesleri"
+UI.Settings.Sfx.Name,Sound effects,,,Ses efektleri
+UI.Settings.Title,Settings,,,Ayarlar
 UI.Shop.Bundle,BUNDLE,,,PAKET
 UI.Shop.Buy,Buy,,,Satın al
 UI.Shop.Card.auto_roll.Sub,Uses all tickets,,,Kendisi çağırır

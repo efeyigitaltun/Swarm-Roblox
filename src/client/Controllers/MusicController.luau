@@ -10,6 +10,7 @@ local TweenService = game:GetService("TweenService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Maps = require(ReplicatedStorage.Shared.Progression.Maps)
+local SettingsStore = require(script.Parent.Parent.Util.SettingsStore)
 
 local SETTINGS = Config.Music
 local PLAYLIST_CHECK = 0.5 -- sn; listede sıradaki müziğe geçme zamanı bu aralıkla denetlenir
@@ -28,6 +29,7 @@ local localPlayer = Players.LocalPlayer :: Player
 local fader: AudioFader
 local players: { [string]: AudioPlayer } = {}
 local fades: { [string]: Tween } = {}
+local duckTween: Tween? = nil
 local scene: Scene = { Tracks = {}, Boss = false }
 local current: string? = nil
 local quietUntil = 0 -- os.clock; ana boss ölünce zafer jingle'ı bitene kadar müzik yok
@@ -230,11 +232,24 @@ local function stepPlaylist()
 	end
 end
 
-local function updateDuck()
+-- Genel yükseklik: Config x oyuncunun ayarı, kart seçerken ve düşünce kısık.
+local function faderVolume(): number
 	local ducked = localPlayer:GetAttribute("CardPickOpen") == true or localPlayer:GetAttribute("RunOverlay") == "Down"
-	TweenService:Create(fader, TweenInfo.new(SETTINGS.DuckTime), {
-		Volume = SETTINGS.Volume * (if ducked then SETTINGS.DuckVolume else 1),
-	}):Play()
+	return SETTINGS.Volume * SettingsStore.Volume("Music") * (if ducked then SETTINGS.DuckVolume else 1)
+end
+
+local function updateDuck()
+	local tween = TweenService:Create(fader, TweenInfo.new(SETTINGS.DuckTime), { Volume = faderVolume() })
+	duckTween = tween
+	tween:Play()
+end
+
+-- Ayar çubuğu sürüklenirken ses hemen değişir.
+local function onVolumeSetting()
+	if duckTween then
+		duckTween:Cancel()
+	end
+	fader.Volume = faderVolume()
 end
 
 local function preload()
@@ -302,6 +317,7 @@ function MusicController:Start()
 		updateDuck()
 	end)
 	localPlayer:GetAttributeChangedSignal("CardPickOpen"):Connect(updateDuck)
+	SettingsStore.Observe("Music", onVolumeSetting)
 	update()
 	updateDuck()
 	while true do

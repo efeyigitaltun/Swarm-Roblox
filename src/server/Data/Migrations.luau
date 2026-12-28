@@ -271,6 +271,12 @@ local Migrations: { [number]: Step } = {
 		profile.TreeNodes = kept
 		profile.Gold = (tonumber(profile.Gold) or 0) + refund
 	end,
+	-- v20 -> v21: Ayarlar ekranı. Eski hesaplar bütün ayarlarda varsayılanla başlar.
+	[20] = function(profile)
+		if type(profile.Settings) ~= "table" then
+			profile.Settings = {}
+		end
+	end,
 }
 
 -- Profili yerinde günceller. steps/target sadece test içindir (varsayılan: gerçek adımlar ve

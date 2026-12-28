@@ -19,6 +19,7 @@ local RunService = game:GetService("RunService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local Text = require(ReplicatedStorage.Shared.Localization.Text)
+local SettingsStore = require(script.Parent.Parent.Util.SettingsStore)
 local MobRenderer = require(script.Parent.MobRenderer)
 
 local CINEMATICS = Config.BossCinematics
@@ -323,7 +324,7 @@ local function step()
 		cf = hold
 	end
 	local shakeT = (os.clock() - shakeStart) / SHAKE_TIME
-	if shakeT < 1 then
+	if shakeT < 1 and SettingsStore.IsOn("ScreenShake") then
 		local power = SHAKE_POWER * (1 - shakeT) * (if isDeath then 1.3 else 1)
 		local sx = math.random() * 2 - 1
 		local sy = math.random() * 2 - 1
@@ -369,7 +370,9 @@ local function step()
 			pillar.CFrame = PARK
 		end
 	end
-	local flashAlpha = if shot.Impacted then 1 - clamp01((p - impactAt) / 0.08) else 0
+	local flashAlpha = if shot.Impacted and SettingsStore.IsOn("ScreenShake")
+		then 1 - clamp01((p - impactAt) / 0.08)
+		else 0
 	flash.BackgroundTransparency = 1 - flashAlpha * (if isDeath then 0.7 else 0.45)
 	local gradeAlpha = math.min(clamp01(p / 0.12), clamp01((1 - p) / 0.15))
 	grade.Contrast = 0.25 * gradeAlpha

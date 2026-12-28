@@ -8,6 +8,7 @@ local SoundService = game:GetService("SoundService")
 local TweenService = game:GetService("TweenService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local SettingsStore = require(script.Parent.SettingsStore)
 
 type Channel = {
 	Players: { AudioPlayer },
@@ -72,7 +73,9 @@ local function build()
 	output.Parent = folder
 	local fader = Instance.new("AudioFader")
 	fader.Name = "MasterFader"
-	fader.Volume = SETTINGS.MasterVolume
+	SettingsStore.Observe("Sfx", function()
+		fader.Volume = SETTINGS.MasterVolume * SettingsStore.Volume("Sfx")
+	end)
 	fader.Parent = folder
 	wire(fader, output)
 	-- Silah sesleri ortak ekolayzırdan geçer (tizler WeaponTreble kadar); Bass'lı sesin ayrıca kendi ekolayzırı var.

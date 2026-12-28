@@ -228,6 +228,7 @@ local Sounds = require(script.Sounds) :: Types.SoundSettings
 local Music = require(script.Music) :: Types.MusicSettings
 local BossCinematics = require(script.BossCinematics) :: Types.BossCinematicSettings
 local Training = require(script.Training) :: Types.TrainingSettings
+local Settings = require(script.Settings) :: Types.PlayerSettingsConfig
 
 for _, w in Weapons do
 	validateWeapon(w)
@@ -1128,6 +1129,28 @@ do
 	end
 end
 
+-- Oyuncu ayarları.
+do
+	if Settings.VolumeStep <= 0 or Settings.VolumeStep > 100 then
+		fail("Settings", "VolumeStep 0 ile 100 arasında olmalı")
+	end
+	local seen = {}
+	for _, item in Settings.Items do
+		if seen[item.Id] then
+			fail("Settings", `"{item.Id}" iki kez var`)
+		end
+		seen[item.Id] = true
+		if item.Kind == "Volume" then
+			local default = item.Default
+			if type(default) ~= "number" or default < 0 or default > 100 then
+				fail("Settings", `"{item.Id}" Default 0..100 sayı olmalı`)
+			end
+		elseif item.Kind ~= "Toggle" or type(item.Default) ~= "boolean" then
+			fail("Settings", `"{item.Id}" Kind Volume ya da Toggle, Toggle'ın Default'u true / false olmalı`)
+		end
+	end
+end
+
 -- Başarımlar.
 do
 	local kinds = {
@@ -1290,6 +1313,7 @@ local Config = {
 	Music = Music,
 	BossCinematics = BossCinematics,
 	Training = Training,
+	Settings = Settings,
 	PlayerStats = PlayerStats,
 }
 
