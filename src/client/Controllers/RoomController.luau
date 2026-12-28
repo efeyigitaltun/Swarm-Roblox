@@ -1,7 +1,8 @@
 --!strict
 -- Lobi odası ekranı. Boş odaya giren lider ya da tek oyuncu odanın sahibi olur; sunucu ona RoomState gönderir ve bu
 -- ekran açılır. Sahip haritayı ve zorluğu seçer, "Başlat"a basar; geri sayım bitince geçiş oynar ve run'a gidilir.
--- Odadan çıkınca (ya da sahiplik geçince) sunucu nil gönderir, ekran kapanır. Yürüyüş kilitlenmez: oyuncu ekran
+-- Odadaki diğerlerinde ekran geri sayım başlayınca açılır, sahip iptal edince kapanır; seçim ve İptal onlarda yoktur.
+-- Odadan çıkınca sunucu nil gönderir, ekran kapanır. Yürüyüş kilitlenmez: oyuncu ekran
 -- açıkken de odadan çıkabilir; kapatırsa odada kalır (çıkıp girince yeniden açılır).
 -- Seçenekler sadece gösterilir; sunucu her seçimi doğrular (zorluk odadakilerin hepsinde açık olmalı).
 -- Parçalar: Util/RoomView (RoomGui > RoomFrame > ScreenFrame), oyuncular Util/TeamStage.
@@ -97,7 +98,9 @@ end
 local function render()
 	local current = state
 	local onRun = ReplicatedStorage:GetAttribute("ServerRole") == "Run"
-	root.Visible = not onRun and (leaving ~= nil or (current ~= nil and not dismissed))
+	local owner = current ~= nil and current.Owner == localPlayer.UserId
+	local shown = current ~= nil and (owner or current.Started) and not dismissed
+	root.Visible = not onRun and (leaving ~= nil or shown)
 	-- Rehber kutusu ekranın üstüne binmesin diye gizlenir (OnboardingController).
 	localPlayer:SetAttribute("RoomWindowOpen", root.Visible)
 	view.LeaveLabel.Text = Text.Get("UI.Room.Leaving")
@@ -140,13 +143,16 @@ local function render()
 	local counting = current.Started or leaving ~= nil
 	view.Choices.Visible = not counting
 	view.Screen.Header.Visible = not counting
-	view.Screen.Close.Visible = not counting
+	-- Üye geri sayımı kapatabilir: telefonda yürüme düğmeleri geri gelir, odadan çıkabilir.
+	view.Screen.Close.Visible = leaving == nil and not (counting and owner)
 	view.Counting.Visible = current.Started and leaving == nil
+	view.CountingNote.Text = view.StartNote.Text
+	view.Cancel.Visible = owner
 	view.Danger:SetAttribute("On", modeIndex >= HARD_FROM)
 
 	if root.Visible then
 		view.Stage:Open()
-		-- Sahip hep ortada (birinci kaide).
+		-- Sahip hep birinci sırada.
 		local members: { TeamStage.Member } = {}
 		for _, entry in current.Players do
 			local member = {
@@ -164,10 +170,7 @@ local function render()
 			shownMap, shownMode = current.Map, current.Difficulty
 		end
 		for _, slot in view.Stage.Slots do
-			slot.Tag.Visible = slot.Tag.Visible and not counting
-			if slot.Plus and counting then
-				slot.Plus.Visible = false
-			end
+			slot.Tag.Visible = slot.Tag.Visible and leaving == nil
 		end
 	end
 end
@@ -221,6 +224,7 @@ local function step(delta: number)
 		view.Wheel.Rotation = clock * 90 % 360
 		view.LeaveLabel.Visible = k > 0.75
 		if clock - start > LEAVE_LIMIT then
+			state = nil -- ışınlanma olmadı; oda sürüyorsa sunucu yeni durumu gönderir
 			stopLeaving()
 		end
 	end
@@ -250,6 +254,11 @@ local function onState(received: RoomState?)
 	if received then
 		leaving = nil
 		view.Leave.Visible, view.LeaveLabel.Visible = false, false
+		-- Üyenin kapattığı geri sayım bir sonrakinde yeniden açılır; oda ona geçerse penceresi de açılır.
+		local owner = received.Owner == localPlayer.UserId
+		if (not owner and not received.Started) or (owner and before ~= nil and before.Owner ~= received.Owner) then
+			dismissed = false
+		end
 	else
 		dismissed = false
 		shownMap, shownMode = "", ""
