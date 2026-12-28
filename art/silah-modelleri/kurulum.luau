@@ -62,6 +62,13 @@ local MODELS = {
 		Center = Vector3.new(-0.085, -0.049, 0.213),
 		Lift = 2.5,
 	},
+	RaikoRocket = { Folder = "Projectiles", Size = Vector3.new(2.418, 2.418, 6.859), Center = Vector3.new(0, 0, 0.31) },
+	RaikoBlast = {
+		Folder = "Effects",
+		Size = Vector3.new(14.281, 5.948, 14.899),
+		Center = Vector3.new(-0.216, 1.924, -0.338),
+		Radius = 7,
+	},
 	Icicle = { Folder = "Projectiles", Size = Vector3.new(1.14, 0.911, 8.7), Center = Vector3.new(0, 0, 1.49) },
 	Kunai = {
 		Folder = "Projectiles",
@@ -274,6 +281,8 @@ local BRIGHTNESS = {
 	EchoCharge = 0.7,
 	BloodShot = 0.65,
 	BloodStar = 0.6,
+	RaikoRocket = 0.95,
+	RaikoBlast = 0.6,
 	HornetStinger = 0.7,
 	HornetHit = 0.6,
 	TwinBullet = 0.6,
@@ -294,8 +303,15 @@ local BRIGHTNESS = {
 local assets = game.ReplicatedStorage:FindFirstChild("Assets") or Instance.new("Folder")
 assets.Name = "Assets"
 assets.Parent = game.ReplicatedStorage
-local MATTE =
-	{ StormCloud = true, IceTrail = true, SandTornado = true, DesertStorm = true, AquaWave = true, TsunamiWave = true } -- parlamayan modeller
+local MATTE = {
+	StormCloud = true,
+	IceTrail = true,
+	SandTornado = true,
+	DesertStorm = true,
+	AquaWave = true,
+	TsunamiWave = true,
+	RaikoRocket = true,
+} -- parlamayan modeller
 local function setup(part, size, center, name)
 	part.Size = size
 	part.CFrame = CFrame.new(center)

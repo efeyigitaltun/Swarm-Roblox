@@ -128,6 +128,9 @@ local MOTIONS: { [string]: Motion } = {
 	TwinHit = { Keys = TWIN_HIT },
 	TwinHitRed = { Keys = TWIN_HIT },
 	HornetHit = { Keys = TWIN_HIT },
+	RaikoBlast = {
+		Keys = { { 0, 0.2, 0.3 }, { 0.05, 0.85, 1.15 }, { 0.12, 1, 1 }, { 0.24, 1, 0.55 }, { 0.36, 0.9, 0.05 } },
+	},
 }
 
 local HOLD_LIFE = 0.5 -- sunucu 0.2-0.25 sn'de bir yeniler; gecikmede küçülüp büyümesin diye daha uzun

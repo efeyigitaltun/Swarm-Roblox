@@ -187,6 +187,7 @@ local EFFECT_POOL_SIZES: { [string]: number } = {
 	TwinHit = 32,
 	TwinHitRed = 32,
 	HornetHit = 32,
+	RaikoBlast = 24,
 }
 -- Yörüngede düz duran değil, oyuncudan dışarı uzanan parçalar (zincirli mızrak). Modelin "Root"u uçta, önü dışarı bakar.
 local ORBIT_ARMS: { [string]: boolean } = { HeavenSpear = true }
