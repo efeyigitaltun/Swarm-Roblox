@@ -9,7 +9,7 @@
 -- Efektlerin büyüme, dönme ve sönmesi: client/Util/EffectMotion.
 -- Büyüyen efektte sadece Root (tek MeshPart) olur. Çizgi efektleri (FireTrail, FireTongues, FireBurst, LightningArc) 1 stud uzunluğundadır,
 -- pivotu ortasındadır; istemci çizginin boyuna uzatır. PetalBlade yaprak kümesidir, uçuş yönüne bakar.
--- BlossomBlade dış halkanın, BlossomInner iç halkanın dalıdır: ikisi de uçuş yönüne bakar, dal sayısı silahın bıçak sayısıdır.
+-- BlossomBlade bütün halkadır (yaprak seli): istemci iç içe, ters dönen katmanlarla vuruş alanını doldurur.
 -- Yeni ad SONA eklenir (sıra değişirse eski istemciler yanlış görsel çizer).
 local Types = require(script.Parent.Parent.Types)
 
@@ -48,7 +48,7 @@ local visuals: Types.VisualSettings = {
 		"TwinBullet", -- Cain & Abel sağ tabanca mermisi (sarı, çok sayıda)
 		"HornetStinger", -- Hornet zehirli dikeni
 		"RaikoRocket", -- Raiko füzesi (çarpınca "RaikoBlast")
-		"Longinus", -- Longinus mızrağı giderken (~6.5 stud geniş vuruş; dönüşü LonginusSpin)
+		"Longinus", -- Longinus mızrağı giderken (~6.5 stud geniş vuruş; dönüşü LonginusBack)
 		"RuptureSlash", -- Divine Rupture yan kesiği (9 stud geniş)
 		"EnumaThrust", -- Enuma saplaması (oyuncudan ileri, 14-18 stud)
 		"ElishBeam", -- Elish lazeri (istemci silahın namlusundan uzanan ışın olarak çizer)
@@ -61,9 +61,13 @@ local visuals: Types.VisualSettings = {
 		"VirtueBullet", -- Sin & Virtue sağ tabanca mermisi (sarı, daha küçük)
 		"SinBullet", -- Sin & Virtue sol tabanca mermisi (kırmızı, daha küçük)
 		"DivineRupture", -- Divine Rupture mızrağı giderken (Longinus: evrimden önceki)
-		"LonginusSpin", -- Longinus dönerken: yatay çark gibi döner, ışık yayları modelin içinde
-		"RuptureSpin", -- Divine Rupture mızrağı dönerken
+		"LonginusBack", -- Longinus dönerken: ucu önde, oyuncunun soluna uçar (ışığı arkasında)
+		"RuptureBack", -- Divine Rupture mızrağı dönerken
 		"ElishThrust", -- Elish ek saplaması (ana atışta saplama çizilmez, silah lazer atar)
+		"LonginusTurn", -- en uzak noktada ucu yukarıdan aşıp ters döner; modeli LonginusHeld (istemci: SHOT_FLIPS)
+		"RuptureTurn", -- aynısı, Divine Rupture
+		"SunAxe", -- Sun Axe: balta oyuncunun yanında belirir, çizgi boyunca fırlar (sadece görsel; istemci: SHOT_THROWS)
+		"PrideAxe", -- aynısı, Pride Axe
 	},
 	Effects = {
 		"SpiritPulse", -- silah kaldırıldı; sıra kaymasın diye ad listede kalıyor
@@ -130,11 +134,11 @@ local visuals: Types.VisualSettings = {
 		"ShearCut", -- Grand Shears / Blood Shears kesişi (Position = kesilen yarım dairenin ortası)
 		"Bleed", -- Blood Shears kanaması, kanayan düşmanın altında tekrar eder
 		"RaikoBlast", -- Raiko füzesinin zehirli patlaması (Radius = vuruş alanı)
-		"HeavenSpear", -- Spear of Heaven / Last Chance zincirli mızrak ucu (yörüngede döner, ucu dışarı bakar)
+		"HeavenSpear", -- Spear of Heaven zincirli mızrak ucu (yörüngede döner, ucu dışarı bakar)
 		"SlayerOrb", -- The Slayer şarjda başının üstünde büyüyen kızıl kara delik (oyuncuyu izler)
 		"HellBurst", -- The Slayer meteorunun patlaması (Radius = vuruş alanı); sonra Hellfire yanar
 		"TsunamiWave", -- Tsunami dalgası (AquaWave gibi; çok daha geniş, kendi modeli)
-		"BlossomBlade", -- Blossom Ring dış halka dalı (Senbonzakura; PetalBlade gibi)
+		"BlossomBlade", -- Blossom Ring yaprak seli: tek halka modeli, istemci iç içe katmanlarla çizer (ORBIT_TIDES)
 		"LightningArc", -- Thunderbolt / Storm Cloud zinciri: önceki düşmandan sıradakine çizgi (ucunda LightningContact)
 		"LightningContact", -- zincirin çarptığı düşman; istemci LightningArc'ın ucuna çizer
 		"DesertStorm", -- Desert Storm hortumu (SandTornado gibi; kum rüzgârlı kendi modeli)
@@ -144,7 +148,7 @@ local visuals: Types.VisualSettings = {
 		"EchoCharge", -- Echo Arrow atılırken parlama (istemci çizer)
 		"LightImpact", -- Quincy / Echo Arrow oku çarpınca (ShotHits)
 		"IceImpact", -- Ice Age sarkıtı çarpınca (ShotHits)
-		"BlossomInner", -- Blossom Ring iç halka dalı (istemci çizer, sunucu göndermez)
+		"DesertDust", -- Desert Storm hortumunun dibindeki kum halkası (istemci çizer: Util/EffectLayers)
 		"QuincyDraw", -- Quincy Arrow atıştan önce oyuncunun yanında şarj olan oku (izsiz; Radius = ok sayısı, 0 = atıldı)
 		"EchoDraw", -- Echo Arrow'un şarj olan oku (QuincyDraw gibi)
 		"LightningRing", -- yıldırımın yere çarptığı yerde açılan halka (istemci çizer)
@@ -164,6 +168,37 @@ local visuals: Types.VisualSettings = {
 		"ElishMuzzle", -- Elish lazeri çıkarken namlu patlaması (istemci çizer)
 		"EnumaHit", -- Enuma saplamasının vardığı yer (istemci çizer)
 		"ElishHit", -- Elish ek saplamasının vardığı yer (istemci çizer)
+		"BloodCut", -- Blood Shears kesişi; ShearCut gibi, kırmızı makasla (hareketi istemci çizer: Util/ShearCut)
+		"ShearBladeR", -- aşağıdakiler makasın parçaları (Util/ShearCut): sağ bıçak
+		"ShearBladeL", -- sol bıçak ve perno
+		"ShearSweepR", -- bıçağın ardındaki ışık
+		"ShearSweepL",
+		"ShearArc", -- kesilen yarım dairenin kenarı
+		"ShearSnip", -- kapanış parıltısı
+		"BloodBladeR",
+		"BloodBladeL",
+		"BloodGlowR", -- kırmızı makasın ışıyan ağzı
+		"BloodGlowL",
+		"BloodSweepR",
+		"BloodSweepL",
+		"BloodArc",
+		"BloodSnip",
+		"ChanceSpear", -- Last Chance mızrağı (HeavenSpear gibi)
+		"HeavenChain", -- aşağıdakiler mızrağın parçaları (Util/ChainSpear): zincir, geçtiği yay, ışıyan işaretler
+		"HeavenTrail",
+		"ChanceChain",
+		"ChanceTrail",
+		"ChanceGlow",
+		"LonginusHeld", -- Longinus atılmadığı sürece oyuncunun yanında süzülür (Util/HeldSpear; yarıçap = durum)
+		"RuptureHeld", -- aynısı, Divine Rupture
+		"TsunamiRoll", -- aşağıdakiler Tsunami dalgasının katmanları (Util/EffectLayers): önde yuvarlanan köpük
+		"TsunamiFoam", -- sırttan tepeye akan köpük
+		"TsunamiSpray", -- tepeden sıçrayan damlalar
+		"TsunamiWake", -- dalganın geçtiği yerde kalan köpük
+		"AquaRoll", -- Aqua Splash dalgasının aynı katmanları
+		"AquaFoam",
+		"AquaSpray",
+		"AquaWake",
 	},
 }
 

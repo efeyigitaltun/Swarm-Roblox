@@ -2,6 +2,7 @@
 -- F2-4 Sun Axe: Cooldown dolunca oyuncunun baktığı yöne Range uzunluğunda, Width genişliğinde ateş çizgisi atar
 -- (Area statı ikisini de büyütür). Çizgideki moblar anında Damage alır. Çizgi Duration sn yanar: HitInterval
 -- sn'de bir içindeki moblara BurnDamage verir. Çizgide mob yoksa atmaz (bekleme başlamaz), Katana gibi.
+-- Balta oyuncunun yanında belirip çizgi boyunca fırlar ("SunAxe" / "PrideAxe" mermisi, sadece görsel).
 -- Delay varsa (evrimi Pride Axe): çizgi önce yere düşer, Delay sn sonra boydan boya patlar (Damage, "FireBurst"
 -- efekti), yanma patlamadan sonra başlar. Bu modül weapon_pride_axe tarafından da kullanılır.
 -- Yanan izler sunucuda tutulur; istemciye "FireTrail" çizgisi, yanarken üstüne "FireTongues" alevleri gider.
@@ -13,6 +14,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 local Types = require(ReplicatedStorage.Shared.Types)
 local WeaponBase = require(ServerScriptService.Server.Core.WeaponBase)
 
+local THROW_TIME = 0.38 -- sn; baltanın belirip çizginin sonuna uçması (sadece görsel)
 local FUSE_WIDTH = 0.45 -- patlamadan önce yere düşen çizginin görsel genişliği (orana göre)
 local EFFECT_EVERY = 0.25 -- iz görselinin yenilenme aralığı (sn; istemcide efekt 0.35 sn yaşar)
 
@@ -131,6 +133,17 @@ return WeaponBase.define({
 					inLine[i] = nil
 				end
 				table.insert(zones, zone)
+				ctx.SpawnProjectile({
+					Origin = zone.Start,
+					Direction = zone.Dir,
+					Speed = zone.Length / THROW_TIME,
+					Range = zone.Length,
+					Pierce = 1,
+					Damage = 0,
+					HitRadius = 0,
+					VisualId = if delay > 0 then "PrideAxe" else "SunAxe",
+					NoHit = true,
+				}, weapon.Source)
 				drawFire(ctx, zone)
 				weapon:Sound(ctx, "Fire")
 				if zone.ExplodeAt == nil then

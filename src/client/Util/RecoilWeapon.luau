@@ -39,7 +39,7 @@ local KICKS: { [string]: Kick } = {
 		{ 0.42, 0.6, 0, 1 / 3 },
 	},
 }
-local SIDE, HEIGHT, FORWARD = 2.7, 0.9, 1.2 -- stud; oyuncunun gövdesinden sağa, yukarı, öne
+local SIDE, HEIGHT, FORWARD = 2.3, 0.8, 1.2 -- stud; oyuncunun gövdesinden sağa, yukarı, öne
 local INWARD = 0.35 -- saplanırken yana uzaklığın bu payı kapanır
 local INWARD_AT = 5 -- stud; bu kadar ileride tam kapanır
 local LIFT_BACK = 0.12 -- geri tepmenin her studunda bu kadar yükselir

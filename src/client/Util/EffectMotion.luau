@@ -8,6 +8,7 @@ export type Motion = {
 	Hold: boolean?,
 	In: number?, -- sn; açılırken büyüme
 	Out: number?, -- sn; biterken küçülme
+	Rise: boolean?, -- In / Out sadece yüksekliği değiştirir
 	Spin: number?, -- rad/sn (dikey eksende)
 	Sway: { Min: number, Max: number, Time: number }?, -- yükseklik bu aralıkta, Time sn'lik turlarla oynar
 	Scatter: boolean?, -- her kopya yerine göre başka yöne döner (yan yana aynı görünmesinler)
@@ -80,12 +81,16 @@ local MOTIONS: { [string]: Motion } = {
 		Fade = 0.15,
 	},
 	StormCloud = { Hold = true, In = 0.3, Out = 0.15, Bob = 0.15 },
-	AquaWave = { Hold = true, In = 0.12, Out = 0.1, Sway = { Min = 1, Max = 1.16, Time = 0.27 } },
-	TsunamiWave = { Hold = true, In = 0.12, Out = 0.1, Sway = { Min = 0.95, Max = 1.1, Time = 0.4 } },
+	AquaWave = { Hold = true, In = 0.18, Out = 0.2, Rise = true, Sway = { Min = 0.94, Max = 1.1, Time = 0.4 } },
+	AquaWake = { Keys = { { 0, 0.9, 1 }, { 0.12, 1, 1 }, { 0.5, 1.06, 1 } }, Fade = 0.4 },
+	-- Yerden kabarır, sonunda çöker; genişliği değişmez. Köpük ve damlalar: Util/EffectLayers.
+	TsunamiWave = { Hold = true, In = 0.25, Out = 0.3, Rise = true, Sway = { Min = 0.94, Max = 1.08, Time = 0.5 } },
+	TsunamiWake = { Keys = { { 0, 0.94, 1 }, { 0.15, 1, 1 }, { 0.65, 1.04, 1 } }, Fade = 0.5 },
 	SandTornado = { Hold = true, In = 0.35, Out = 0.15, Spin = -9, Sway = { Min = 1.03, Max = 1.13, Time = 0.8 } },
 	DesertStorm = { Hold = true, In = 0.35, Out = 0.15, Spin = -9, Sway = { Min = 1.03, Max = 1.13, Time = 0.8 } },
-	FireTrail = { Hold = true, In = 0.1, Out = 0.15 },
-	FireTongues = { Hold = true, In = 0.1, Out = 0.15, Sway = FLAMES },
+	-- Fırlayan baltanın arkasından uzar (ProjectileRenderer LINE_DELAYS).
+	FireTrail = { Hold = true, In = 0.1, Out = 0.15, Grow = 0.24 },
+	FireTongues = { Hold = true, In = 0.1, Out = 0.15, Grow = 0.24, Sway = FLAMES },
 	-- Pride Axe: alev fışkırır, sonra çizgi yandıkça alçak alev olarak kalır.
 	FireBurst = {
 		Hold = true,
@@ -97,18 +102,13 @@ local MOTIONS: { [string]: Motion } = {
 	IceImpact = {
 		Keys = { { 0, 0.22, 0.22 }, { 0.07, 1.37, 1.37 }, { 0.13, 0.8, 0.8 }, { 0.2, 0.1, 0.1 } },
 	},
-	BloodStar = { Hold = true, In = 0.3, Out = 0.06, Spin = 6 },
+	BloodStar = { Hold = true, In = 0.3, Out = 0.06, Spin = 6 }, -- düşmanın gövdesinde, onunla kayar
+	-- Gövdede patlar, savrulup dağılır.
 	BloodNova = {
-		Keys = {
-			{ 0, 0.21, 1.08 },
-			{ 0.07, 1, 1.15 },
-			{ 0.13, 1, 0.9 },
-			{ 0.2, 0.99, 0.49 },
-			{ 0.27, 0.96, 0.2 },
-			{ 0.33, 0.14, 0.02 },
-		},
-		Spin = 2,
-		Ends = "BloodStar",
+		Keys = { { 0, 0.3, 0.3 }, { 0.05, 0.95, 0.95 }, { 0.1, 1.08, 1.08 }, { 0.2, 1.15, 1.1 }, { 0.34, 1.25, 0.95 } },
+		Scatter = true,
+		Spin = 1.5,
+		Fade = 0.16,
 	},
 	LavaBurst = {
 		Keys = {
@@ -140,6 +140,18 @@ local MOTIONS: { [string]: Motion } = {
 	ElishMuzzle = { Keys = MUZZLE, Fade = 0.1 },
 	EnumaHit = { Keys = THRUST_HIT },
 	ElishHit = { Keys = THRUST_HIT },
+	-- Kanayan düşmanın altında; sunucu yeniledikçe yeniden sıçrar.
+	Bleed = {
+		Keys = { { 0, 0.7, 0.35 }, { 0.08, 1.05, 0.9 }, { 0.2, 1, 1.45 }, { 0.38, 1, 0.5 }, { 0.5, 0.85, 0.3 } },
+		Scatter = true,
+		Fade = 0.12,
+	},
+	-- Zehirli düşmanın altında; sunucu yeniledikçe yeniden kabarır.
+	PoisonMark = {
+		Keys = { { 0, 0.7, 0.2 }, { 0.1, 1.05, 0.75 }, { 0.3, 1, 1.1 }, { 0.5, 0.95, 0.8 }, { 0.62, 0.8, 0.3 } },
+		Scatter = true,
+		Fade = 0.15,
+	},
 	RaikoBlast = {
 		Keys = { { 0, 0.2, 0.3 }, { 0.05, 0.85, 1.15 }, { 0.12, 1, 1 }, { 0.24, 1, 0.55 }, { 0.36, 0.9, 0.05 } },
 	},
@@ -189,6 +201,10 @@ function EffectMotion.Scale(motion: Motion, age: number, left: number, clock: nu
 		size = math.min(size, left / motion.Out)
 	end
 	size = math.max(size, 0.02)
+	if motion.Rise then
+		tall *= size
+		size = 1
+	end
 	local sway = motion.Sway
 	if sway then
 		local wave = 0.5 + 0.5 * math.sin(clock * 2 * math.pi / sway.Time)

@@ -7,6 +7,7 @@
 --     model yoksa yerde genişleyip solan bir disk. Dalga, hortum ve bulut sunucunun verdiği hızla kayar.
 --   * Yörünge (Petal Blades): aynı parçalar oyuncunun çevresinde kesintisiz döner; sunucu ayarları ve açıyı yeniler.
 --   * Tüm modeller Init'te havuza alınır; oyun sırasında Instance yaratılmaz.
+local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -15,7 +16,11 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local ProjectileProtocol = require(ReplicatedStorage.Shared.Net.ProjectileProtocol)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local ArrowCharge = require(script.Parent.Parent.Util.ArrowCharge)
+local ChainSpear = require(script.Parent.Parent.Util.ChainSpear)
+local HeldSpear = require(script.Parent.Parent.Util.HeldSpear)
 local RecoilWeapon = require(script.Parent.Parent.Util.RecoilWeapon)
+local ShearCut = require(script.Parent.Parent.Util.ShearCut)
+local EffectLayers = require(script.Parent.Parent.Util.EffectLayers)
 local EffectMotion = require(script.Parent.Parent.Util.EffectMotion)
 local ModelTemplate = require(script.Parent.Parent.Util.ModelTemplate)
 local Sfx = require(script.Parent.Parent.Util.Sfx)
@@ -30,6 +35,8 @@ type Pool = {
 	Size: Vector3, -- Root'un modeldeki boyu
 	Radius: number?, -- modelin yapıldığı yarıçap ("Radius" niteliği); yoksa model büyütülmez
 	Color: Color3,
+	All: { BasePart }, -- havuzun bütün kopyaları
+	Glow: Color3?, -- ışıyan (Neon) modelin asıl rengi (updateGlow)
 	Lift: number, -- modelin zeminden yüksekliği ("Lift" niteliği)
 }
 
@@ -56,6 +63,8 @@ type Shot = {
 	RingAt: number, -- sıradaki halkanın yolu (stud)
 	Ends: string?, -- SHOT_ENDS
 	Beam: boolean, -- BEAM_SHOTS
+	Flip: boolean, -- SHOT_FLIPS
+	Throw: boolean, -- SHOT_THROWS
 	Side: Vector3?, -- şarjdan çıkan okun çıkış yerinin farkı; yolda kapanır
 }
 
@@ -83,6 +92,9 @@ type Effect = {
 	Scale: Vector3, -- hareketsiz boyu
 	Long: boolean, -- çizgi: Z boyu hareketten etkilenmez
 	Flash: number, -- parladığı an (Storm Cloud bulutu); -1 = parlamıyor
+	Layers: { EffectLayers.Layer }?, -- ek katmanlar
+	Trail: EffectLayers.Trail?, -- yolda bırakılan efekt
+	TrailAt: number, -- sıradaki izin yolu (stud)
 	Error: Vector3, -- yeni kayıt gelince görselin sıçramaması için kalan fark, zamanla kapanır
 }
 
@@ -103,13 +115,17 @@ type Orbit = {
 	Seen: number, -- son kaydın geldiği görsel saat
 	Local: CFrame, -- model: yaprak noktası -> Root (ölçekli)
 	Arm: boolean, -- oyuncudan dışarı uzanır (ORBIT_ARMS)
-	Inner: Pool?, -- iç halkanın kendi modeli (ORBIT_INNERS)
-	InnerLocal: CFrame,
+	Extras: { ChainSpear.Extra }, -- zincir, iz (Util/ChainSpear)
+	Tide: { TideLayer }?, -- ORBIT_TIDES
+	Turned: number, -- rad; toplam dönüş (sıfırlanmaz: katman hızları farklı)
 	Ball: number?, -- küre: zeminden yüksekliği (ORBIT_BALLS)
 }
 
 -- Görsel sabitler (denge değil).
 local PARK = CFrame.new(0, 5100, 0)
+-- Işıyan modellerin rengi run ışığına (Endless Keep, pozlama 1.15) göre ayarlı; pozlaması düşük lobide / antrenman
+-- alanında koyu kalıyordu. Ölçüm: pozlama 0'da ~1.25 kat açmak run'daki görüntüye en yakını.
+local GLOW_EXPOSURE, GLOW_BOOST = 1.15, 1.25
 local ROOT_HEIGHT = 3 -- sunucudaki Y oyuncu kök parçası yüksekliği; zemin bulunamazsa efekt diski bu kadar iner
 local GROUND_RAY_UP = 2 -- zemin ışını efekt noktasının bu kadar üstünden başlar (stud)
 local GROUND_RAY_DOWN = 12
@@ -120,8 +136,22 @@ local TRACK_CORRECTION = 12 -- 1/sn; takipli efektte konum farkı bu hızla kapa
 local LINE_DISC_SPACING = 4 -- stud; modeli olmayan çizgi efekti bu aralıkla yer tutucu diskler çizer
 local ORBIT_MODEL_HEIGHT = 1.2 -- stud; dönen yaprak modelinin zeminden yüksekliği (alçak: kamerayı kapatmasın)
 local ORBIT_WAVE = 0.3 -- stud; dönen yaprak kümeleri dönerken bu kadar alçalıp yükselir
--- İç halkası ayrı modelle çizilen yörüngeler (Blossom Ring: Senbonzakura dalları, iç halka daha kıvrık).
-local ORBIT_INNERS: { [string]: string } = { BlossomBlade = "BlossomInner" }
+-- Tek halka modeliyle, iç içe katmanlarla çizilen yörüngeler (Blossom Ring yaprak seli): vuruş alanı içten dışa dolar.
+-- Size: modelin boyu (dış katman, dış halkanın vuruş kenarına; iç katman, iç halkanınkine oranla), Spin: dönüş hızı çarpanı.
+-- Fazladan yaprak (ProjectileCount) sıradaki katmanı ekler.
+type TideLayer = { Size: number, Inner: boolean?, Spin: number, Tilt: number }
+local ORBIT_TIDES: { [string]: { TideLayer } } = {
+	BlossomBlade = {
+		{ Size = 1.02, Spin = 0.6, Tilt = 0.05 },
+		{ Size = 0.8, Spin = 0.85, Tilt = -0.07 },
+		{ Size = 0.98, Inner = true, Spin = -0.8, Tilt = 0.09 },
+		{ Size = 0.62, Inner = true, Spin = -1.1, Tilt = -0.12 },
+		{ Size = 0.92, Spin = 0.45, Tilt = -0.06 },
+		{ Size = 0.7, Spin = 1, Tilt = 0.08 },
+	},
+}
+local TIDE_BASE_LAYERS, TIDE_BASE_COUNT = 4, 10 -- 10 yaprakta 4 katman
+local TIDE_HEIGHT = 1.8 -- stud; zeminden
 -- Düz modeller: kameraya döner.
 local BILLBOARD_EFFECTS: { [string]: boolean } =
 	{ ArrowEcho = true, LightImpact = true, BloodSpark = true, TwinHit = true, TwinHitRed = true, HornetHit = true }
@@ -152,7 +182,7 @@ local FLASH_COLOR = Color3.new(1, 1, 1)
 local LINE_WAVE_TIME = 0.3 -- sn; dalganın çizginin sonuna varması
 local MUZZLE_BLEND = 20 -- stud; şarjdan (oyuncunun yanından) çıkan ok bu yolda sunucudaki çizgisine süzülür
 local FLASH_FORWARD = 1.5 -- stud; çıkış parlaması oyuncunun bu kadar önünde
-local SHOT_SPINS: { [string]: number } = { Shuriken = 13, LonginusSpin = -22, RuptureSpin = -22 } -- rad/sn; dikey eksende dönerek uçan mermiler
+local SHOT_SPINS: { [string]: number } = { Shuriken = 13 } -- rad/sn; dikey eksende dönerek uçan mermiler
 -- rad/sn; uçuş ekseninde burgu gibi dönen mermiler
 local SHOT_ROLLS: { [string]: number } =
 	{ TwinBullet = 18, TwinBulletRed = 18, VirtueBullet = 18, SinBullet = 18, Longinus = 24, DivineRupture = 24 }
@@ -165,14 +195,33 @@ type Muzzle = { Flash: string, At: Vector3, From: Vector3, Delay: number }
 local SHOT_MUZZLES: { [string]: Muzzle } = {
 	EnumaThrust = {
 		Flash = "EnumaMuzzle",
-		At = Vector3.new(1.9, 0.7, -10),
-		From = Vector3.new(1.9, 0.7, 0),
+		At = Vector3.new(1.6, 0.6, -8.5),
+		From = Vector3.new(1.6, 0.6, 0),
 		Delay = 0.04,
 	},
-	ElishBeam = { Flash = "ElishMuzzle", At = Vector3.new(2.7, 0.9, 10.8), From = Vector3.new(2.7, 0.8, 11), Delay = 0 },
+	ElishBeam = {
+		Flash = "ElishMuzzle",
+		At = Vector3.new(2.3, 0.8, 12.3),
+		From = Vector3.new(2.3, 0.7, 12.5),
+		Delay = 0,
+	},
 }
 -- Yolunun sonuna varınca çizilen efekt.
 local SHOT_ENDS: { [string]: string } = { EnumaThrust = "EnumaHit", ElishThrust = "ElishHit" }
+-- Yerde duran çizgi: { sn, en çarpanı, yükseklik çarpanı }; açılır, alevi parlar, titrer, ömrünün sonunda kapanır.
+local LINE_OPEN = { { 0, 0.15, 0.1 }, { 0.06, 1.25, 2.1 }, { 0.13, 1, 1.4 }, { 0.2, 1, 1.1 }, { 0.3, 1, 1 } }
+local LINE_CLOSE = 0.4 -- sn
+-- Yönüne ters başlayıp ucu yukarıdan aşarak dönen mermiler ve modeli (Effects klasöründen).
+local SHOT_FLIPS: { [string]: string } = { LonginusTurn = "LonginusHeld", RuptureTurn = "RuptureHeld" }
+-- Oyuncunun yanında belirip kaldırılan, sonra yolunun sonuna taklalar atarak fırlayan silah (Sun Axe). Ömrünün THROW_WINDUP
+-- kadarı hazırlık, gerisi uçuş.
+local SHOT_THROWS: { [string]: boolean } = { SunAxe = true, PrideAxe = true }
+local THROW_WINDUP = 0.36
+local THROW_SIDE = Vector3.new(2, 1.9, 0) -- stud; oyuncunun sağında, yukarıda
+local THROW_TURNS = 2.25 -- tur
+-- sn; baltanın arkasından uzayan çizgiler ilk çizilişte bu kadar bekler (balta fırlayana kadar).
+local LINE_DELAYS: { [string]: number } = { FireTrail = 0.14, FireTongues = 0.18 }
+local FLIP_TIME, FLIP_HEIGHT = 0.17, 2.6 -- sn, stud
 -- Mermi yerine namludan uzanan ışın: BEAM_LENGTH'e Speed ile uzar, parlayıp incelir. Vuruşu sunucudaki mermi verir.
 local BEAM_SHOTS: { [string]: boolean } = { ElishBeam = true }
 local BEAM_START, BEAM_LENGTH = 14, 110 -- stud; ilk ve en uzun boyu
@@ -181,8 +230,22 @@ local HOLD_DISTANCE = 0.3 -- stud; yenilenen sabit efekt bu kadar yakınındakiy
 -- Aynı anda çok kopyası ekranda duran efektler için daha büyük havuz. PetalBlade: 4 oyuncu x en fazla 12 yaprak.
 local EFFECT_POOL_SIZES: { [string]: number } = {
 	PetalBlade = 48,
-	BlossomBlade = 32,
-	BlossomInner = 32,
+	BlossomBlade = 40,
+	SandTornado = 32,
+	DesertStorm = 24,
+	DesertDust = 24,
+	AquaWave = 16,
+	AquaRoll = 16,
+	AquaFoam = 32,
+	AquaSpray = 32,
+	AquaWake = 48,
+	TsunamiWave = 8,
+	TsunamiRoll = 8,
+	TsunamiFoam = 16,
+	TsunamiSpray = 16,
+	TsunamiWake = 40,
+	BloodNova = 24,
+	BloodStar = 24,
 	BlackFlame = 32,
 	DemonFire = 24,
 	PoisonMark = 32,
@@ -221,6 +284,29 @@ local EFFECT_POOL_SIZES: { [string]: number } = {
 	SpearRing = 40,
 	SpearRingGold = 40,
 	EnumaWeapon = 4,
+	HeavenSpear = 4,
+	HeavenChain = 4,
+	HeavenTrail = 4,
+	ChanceSpear = 4,
+	ChanceChain = 4,
+	ChanceTrail = 4,
+	ChanceGlow = 4,
+	LonginusHeld = 4,
+	RuptureHeld = 4,
+	ShearBladeR = 12,
+	ShearBladeL = 12,
+	ShearSweepR = 12,
+	ShearSweepL = 12,
+	ShearArc = 12,
+	ShearSnip = 12,
+	BloodBladeR = 12,
+	BloodBladeL = 12,
+	BloodGlowR = 12,
+	BloodGlowL = 12,
+	BloodSweepR = 12,
+	BloodSweepL = 12,
+	BloodArc = 12,
+	BloodSnip = 12,
 	ElishWeapon = 4,
 	EnumaMuzzle = 24,
 	EnumaHit = 32,
@@ -228,7 +314,7 @@ local EFFECT_POOL_SIZES: { [string]: number } = {
 	RaikoBlast = 24,
 }
 -- Yörüngede düz duran değil, oyuncudan dışarı uzanan parçalar (zincirli mızrak). Modelin "Root"u uçta, önü dışarı bakar.
-local ORBIT_ARMS: { [string]: boolean } = { HeavenSpear = true }
+local ORBIT_ARMS: { [string]: boolean } = { HeavenSpear = true, ChanceSpear = true }
 local ARM_HEIGHT = 2.5 -- stud; zeminden
 local ARM_RADIUS_SPEED = 8 -- 1/sn; mızrağın yarıçapı son kayda bu hızla yaklaşır
 -- Aynı anda az uçan iri mermiler: MaxProjectiles kadar kopya gerekmez.
@@ -248,8 +334,12 @@ local SHOT_POOL_SIZES: { [string]: number } = {
 	RaikoRocket = 32,
 	Longinus = 24,
 	DivineRupture = 24,
-	LonginusSpin = 24,
-	RuptureSpin = 24,
+	LonginusTurn = 12,
+	RuptureTurn = 12,
+	SunAxe = 8,
+	PrideAxe = 8,
+	LonginusBack = 24,
+	RuptureBack = 24,
 	RuptureSlash = 48,
 	EnumaThrust = 32,
 	ElishThrust = 32,
@@ -446,6 +536,8 @@ local function buildPool(
 		Placeholder = model == nil,
 		Size = templateRoot.Size,
 		Color = templateRoot.Color,
+		All = table.create(size),
+		Glow = if model and templateRoot.Material == Enum.Material.Neon then templateRoot.Color else nil,
 		Radius = if type(radius) == "number" and radius > 0 then radius else nil,
 		Lift = if type(lift) == "number" then lift else 0,
 	}
@@ -462,6 +554,7 @@ local function buildPool(
 		copy.Parent = sub
 		pool.FreeCount += 1
 		pool.Free[pool.FreeCount] = root
+		pool.All[i] = root
 	end
 	sub.Parent = folder
 	return pool
@@ -482,6 +575,23 @@ local function giveBack(pool: Pool, root: BasePart)
 	pool.Free[pool.FreeCount] = root
 	parkCount += 1
 	parkQueue[parkCount] = root
+end
+
+local function updateGlow()
+	local share = math.clamp((GLOW_EXPOSURE - Lighting.ExposureCompensation) / GLOW_EXPOSURE, 0, 1)
+	local boost = GLOW_BOOST ^ share
+	for _, pools in { shotPools, effectPools } do
+		for _, pool in pools do
+			local glow = pool.Glow
+			if glow then
+				pool.Color =
+					Color3.new(math.min(glow.R * boost, 1), math.min(glow.G * boost, 1), math.min(glow.B * boost, 1))
+				for _, root in pool.All do
+					root.Color = pool.Color
+				end
+			end
+		end
+	end
 end
 
 -- Mermiler ---------------------------------------------------------------------------------
@@ -608,6 +718,9 @@ local function spawnEffect(
 			Scale = Vector3.one,
 			Long = false,
 			Flash = -1,
+			Layers = nil,
+			Trail = nil,
+			TrailAt = 0,
 		}
 	end
 	effectCount += 1
@@ -638,6 +751,9 @@ local function spawnEffect(
 		rec.Scale = scale or radiusScale(pool, radius)
 		rec.Local = fitModel(pool, root, rec.Rotation, rec.Scale)
 	end
+	local name = Config.Visuals.Effects[effect]
+	rec.Layers = if pool.Placeholder then nil else EffectLayers.Take(name)
+	rec.Trail, rec.TrailAt = EffectLayers.Trail(name), 0
 	if key > 0 then
 		tracked[key] = rec
 	end
@@ -766,7 +882,7 @@ local function spawnLine(
 		end
 		return
 	end
-	local delay: number? = nil
+	local delay: number? = LINE_DELAYS[Config.Visuals.Effects[effect]]
 	if effect == effectNumbers.LightningArc then
 		delay = strikeDelay + STRIKE_FALL + CHAIN_TIME * (1 - CHAIN_RATIO ^ arcCount)
 		arcCount += 1
@@ -801,12 +917,13 @@ local function rootOf(userId: number): BasePart?
 end
 
 local function releaseOrbit(key: string, orbit: Orbit)
-	for k, root in orbit.Roots do
+	for _, root in orbit.Roots do
 		if orbit.Pool.Placeholder then
 			root.Transparency = 0.3
 		end
-		giveBack(if orbit.Inner and k > orbit.Count then orbit.Inner else orbit.Pool, root)
+		giveBack(orbit.Pool, root)
 	end
+	ChainSpear.Release(orbit.Extras)
 	orbits[key] = nil
 end
 
@@ -830,10 +947,9 @@ local function updateOrbit(
 	local orbit = orbits[key]
 	local pool = effectPools[effect] or effectPools[0]
 	local total = count + secondCount
-	local innerName = ORBIT_INNERS[Config.Visuals.Effects[effect]]
-	local inner = if innerName then effectPools[effectNumbers[innerName]] else nil
-	if inner and (inner.Placeholder or pool.Placeholder) then
-		inner = nil
+	local tide = if pool.Placeholder then nil else ORBIT_TIDES[Config.Visuals.Effects[effect]]
+	if tide then
+		total = math.clamp(TIDE_BASE_LAYERS + total - TIDE_BASE_COUNT, TIDE_BASE_LAYERS, #tide)
 	end
 	-- Yaprak sayısı ya da karakter değişince (seviye, evrim, dirilme) halka yeniden kurulur.
 	if orbit and (orbit.Count ~= count or #orbit.Roots ~= total or orbit.Anchor ~= root) then
@@ -848,13 +964,12 @@ local function updateOrbit(
 	end
 	local p = root.Position
 	if orbit == nil then
-		local fromInner = if inner then secondCount else 0
-		if pool.FreeCount < total - fromInner or (inner and inner.FreeCount < fromInner) then
+		if pool.FreeCount < total then
 			return -- eksik yapraklı halka çizilmez; yer açılınca sonraki kayıtta kurulur
 		end
 		local roots: { BasePart } = table.create(total)
-		for k = 1, total do
-			local part = take(if inner and k > count then inner else pool) :: BasePart
+		for _ = 1, total do
+			local part = take(pool) :: BasePart
 			if pool.Placeholder then
 				part.Transparency = ORBIT_TRANSPARENCY
 			end
@@ -876,8 +991,9 @@ local function updateOrbit(
 			Seen = simTime,
 			Local = pool.Offset,
 			Arm = ORBIT_ARMS[Config.Visuals.Effects[effect]] == true,
-			Inner = inner,
-			InnerLocal = CFrame.identity,
+			Extras = if pool.Placeholder then {} else ChainSpear.Take(Config.Visuals.Effects[effect]),
+			Tide = tide,
+			Turned = 0,
 			Ball = ORBIT_BALLS[Config.Visuals.Effects[effect]],
 		}
 		orbits[key] = orbit
@@ -888,14 +1004,10 @@ local function updateOrbit(
 			for _, part in orbit.Roots do
 				part.Size = Vector3.new(if orbit.Ball then radius * 2 else 0.2, radius * 2, radius * 2)
 			end
-		elseif not orbit.Pool.Placeholder and not orbit.Arm and not orbit.Ball then
+		elseif not orbit.Pool.Placeholder and not orbit.Arm and not orbit.Ball and not orbit.Tide then
 			local scale = radiusScale(orbit.Pool, radius)
-			for k, part in orbit.Roots do
-				if orbit.Inner and k > orbit.Count then
-					orbit.InnerLocal = fitModel(orbit.Inner, part, CFrame.identity, radiusScale(orbit.Inner, radius))
-				else
-					orbit.Local = fitModel(orbit.Pool, part, CFrame.identity, scale)
-				end
+			for _, part in orbit.Roots do
+				orbit.Local = fitModel(orbit.Pool, part, CFrame.identity, scale)
 			end
 		end
 	end
@@ -950,6 +1062,8 @@ local handlers: ProjectileProtocol.Handlers = {
 				RingAt = 0,
 				Ends = nil,
 				Beam = false,
+				Flip = false,
+				Throw = false,
 				Side = nil,
 			}
 		end
@@ -965,6 +1079,8 @@ local handlers: ProjectileProtocol.Handlers = {
 		s.Spin = SHOT_SPINS[visualName] or 0
 		s.Roll = SHOT_ROLLS[visualName] or 0
 		s.Ring, s.RingAt = SHOT_RINGS[visualName], RING_SPACING
+		s.Flip = SHOT_FLIPS[visualName] ~= nil
+		s.Throw = SHOT_THROWS[visualName] == true
 		s.Ends, s.Beam = SHOT_ENDS[visualName], BEAM_SHOTS[visualName] == true and not pool.Placeholder
 		if s.Line or s.Heights then
 			s.Y = effectGroundY(x, y, z)
@@ -975,7 +1091,7 @@ local handlers: ProjectileProtocol.Handlers = {
 		shots[shotCount] = s
 		shotById[id] = s
 		local flash = SHOT_FLASHES[visualName]
-		local muzzle = ArrowCharge.Muzzle(simTime, visualName, x, z)
+		local muzzle = ArrowCharge.Muzzle(simTime, visualName, x, z) or HeldSpear.Muzzle(simTime, visualName, x, z)
 		s.Side = if muzzle then muzzle - Vector3.new(x, y, z) else nil
 		local gun = SHOT_MUZZLES[visualName]
 		if gun and not pool.Placeholder then
@@ -1032,6 +1148,14 @@ local handlers: ProjectileProtocol.Handlers = {
 			RecoilWeapon.Update(simTime, name, userId, root, yaw)
 			return
 		end
+		if name and HeldSpear.Handles(name) then
+			HeldSpear.Update(simTime, name, userId, root, yaw, math.round(radius))
+			return
+		end
+		if name and ShearCut.Handles(name) then
+			ShearCut.Start(simTime, name, root, yaw, radius * 2) -- kayıttaki yarıçap yarım dairenin yarısıdır
+			return
+		end
 		local p = root.Position
 		spawnEffect(effect, p.X + dx, p.Y + dy, p.Z + dz, radius, root, dx, dz, yaw)
 	end,
@@ -1066,12 +1190,32 @@ local function releaseEffect(e: Effect)
 		tracked[e.Key] = nil
 		e.Key = 0
 	end
+	if e.Layers then
+		EffectLayers.Release(e.Layers)
+		e.Layers = nil
+	end
 	e.Anchor = nil
 	giveBack(e.Pool, e.Root)
 	table.insert(freeEffects, e)
 end
 
 -- Kare döngüsü --------------------------------------------------------------------------
+-- Yerdeki çizginin (LINE_SHOTS) boyu; yaşı ve kalan ömrüne göre.
+local function lineScale(age: number, left: number): Vector3
+	local wide, tall = 1, 1
+	for k = 2, #LINE_OPEN do
+		local a, b = LINE_OPEN[k - 1], LINE_OPEN[k]
+		if age <= b[1] then
+			local t = (age - a[1]) / (b[1] - a[1])
+			wide, tall = a[2] + (b[2] - a[2]) * t, a[3] + (b[3] - a[3]) * t
+			break
+		end
+	end
+	local close = math.clamp(left / LINE_CLOSE, 0.05, 1)
+	local flicker = 1 + 0.16 * math.sin(age * 23) + 0.09 * math.sin(age * 37 + 1)
+	return Vector3.new(wide * close, tall * close * flicker, 1)
+end
+
 -- Işının kalınlığı; bittiyse nil.
 local function beamWidth(age: number): number?
 	for k = 2, #BEAM_WIDTHS do
@@ -1146,8 +1290,45 @@ local function render(frameDt: number)
 				local axis = Vector3.new(shot.DirX, 0, shot.DirZ)
 				rotation = CFrame.fromAxisAngle(axis, shot.Roll * (now - shot.Start)) * rotation
 			end
+			if shot.Flip then
+				local age = now - shot.Start
+				local share = math.clamp(age / FLIP_TIME, 0, 1)
+				local turn = math.pi * (1 - share * share * (3 - 2 * share))
+				local facing = CFrame.lookAlong(Vector3.zero, Vector3.new(shot.DirX, 0, shot.DirZ))
+				rotation = facing * CFrame.Angles(turn, 0, 0) * shot.Pool.Offset
+				height += FLIP_HEIGHT * math.sin(math.pi * math.min(age / 0.2, 1))
+			end
 			moveCFrames[n] = rotation
 				+ Vector3.new(shot.X + shot.DirX * distance, height, shot.Z + shot.DirZ * distance)
+			if shot.Line and not shot.Pool.Placeholder then
+				local age = now - shot.Start
+				local scale = lineScale(age, shot.Range / shot.Speed - age)
+					* Vector3.new(1, 1, shot.Range / shot.Pool.Size.Z)
+				local facing = CFrame.lookAlong(Vector3.zero, Vector3.new(shot.DirX, 0, shot.DirZ))
+				moveCFrames[n] = facing * fitModel(shot.Pool, shot.Root, CFrame.identity, scale)
+					+ moveCFrames[n].Position
+			end
+			if shot.Throw then
+				local share = distance / shot.Range
+				local facing =
+					CFrame.lookAlong(Vector3.new(shot.X, shot.Y, shot.Z), Vector3.new(shot.DirX, 0, shot.DirZ))
+				local size, tilt, at = 1, 0, THROW_SIDE
+				if share < THROW_WINDUP then
+					local ready = share / THROW_WINDUP
+					size = 0.2 + 0.8 * math.min(ready * 2, 1)
+					tilt = 1.1 * ready * ready
+					at *= Vector3.new(1, 0.4 + 0.6 * ready, 0)
+					at += Vector3.new(0, 0, 0.9 * ready)
+				else
+					local fly = (share - THROW_WINDUP) / (1 - THROW_WINDUP)
+					size = math.min(1, (1 - fly) * 12 + 0.1)
+					tilt = 1.1 - THROW_TURNS * 2 * math.pi * fly
+					at = at * (1 - fly)
+						+ Vector3.new(0, 1.2 * math.sin(math.pi * fly), 0.9 * (1 - fly) - shot.Range * fly)
+				end
+				local turn = CFrame.Angles(tilt, 0, 0)
+				moveCFrames[n] = facing * CFrame.new(at) * fitModel(shot.Pool, shot.Root, turn, Vector3.one * size)
+			end
 			local side = shot.Side
 			if side and distance < MUZZLE_BLEND then
 				moveCFrames[n] += side * (1 - distance / MUZZLE_BLEND)
@@ -1172,7 +1353,8 @@ local function render(frameDt: number)
 				e.Root.Transparency = 0.3 + 0.7 * grow
 			end
 			n += 1
-			moveParts[n] = e.Root
+			local slot = n -- katmanlar n'yi ilerletir
+			moveParts[slot] = e.Root
 			local anchor = e.Anchor
 			if anchor and anchor.Parent then
 				-- Yükseklik doğuşta bulunan zeminde kalır; yatayda sahibini takip eder.
@@ -1185,7 +1367,7 @@ local function render(frameDt: number)
 			end
 			local motion = e.Motion
 			if motion and now < e.Born then
-				moveCFrames[n] = PARK
+				moveCFrames[slot] = PARK
 				continue
 			elseif motion then
 				local age = now - e.Born
@@ -1211,6 +1393,21 @@ local function render(frameDt: number)
 						e.Flash = -1
 					end
 				end
+				local layers = e.Layers
+				if layers then
+					local frame = CFrame.new(e.Position) * e.Rotation
+					n = EffectLayers.Render(layers, frame, e.Radius, wide, tall, age, moveParts, moveCFrames, n)
+				end
+				local trail = e.Trail
+				if trail and e.Moving then
+					local moved = e.Velocity.Magnitude * age
+					if moved >= e.TrailAt + trail.Back then
+						local at = e.Net + e.Velocity.Unit * e.TrailAt
+						e.TrailAt += trail.Every
+						local look = ProjectileProtocol.Yaw(e.Velocity)
+						spawnLocal(trail.Model, at.X, at.Y + 1, at.Z, look, nil, e.Radius)
+					end
+				end
 				local base = e.Scale
 				local grown = if motion.Grow then math.clamp(age / motion.Grow, 0.02, 1) else 1
 				local scale =
@@ -1225,7 +1422,7 @@ local function render(frameDt: number)
 					e.Local += e.Rotation.LookVector * (-base.Z * (1 - grown) / 2) -- başı yerinde kalır
 				end
 			end
-			moveCFrames[n] = CFrame.new(e.Position) * e.Local
+			moveCFrames[slot] = CFrame.new(e.Position) * e.Local
 		end
 	end
 
@@ -1242,6 +1439,30 @@ local function render(frameDt: number)
 			orbit.OrbitRadius += (orbit.OrbitTarget - orbit.OrbitRadius) * math.min(ARM_RADIUS_SPEED * step, 1)
 		end
 		local center = orbit.Anchor.Position
+		local tide = orbit.Tide
+		if tide then
+			orbit.Turned += orbit.Spin * step
+			for k, root in orbit.Roots do
+				local layer = tide[k]
+				local reach = (if layer.Inner then orbit.SecondOrbitRadius else orbit.OrbitRadius) + orbit.Radius
+				local wide = layer.Size * reach / (orbit.Pool.Size.X / 2)
+				local spun = layer.Spin * orbit.Turned
+				local tilt = layer.Tilt * (1 + 0.4 * math.sin(now * 1.7 + k))
+				n += 1
+				moveParts[n] = root
+				-- Artan açı sunucudaki gibi +X'ten +Z'ye döner.
+				moveCFrames[n] = CFrame.new(
+					center.X,
+					orbit.Y + TIDE_HEIGHT + 0.2 * math.sin(now * 2.3 + k * 2),
+					center.Z
+				) * CFrame.Angles(0, -spun * 0.35 + k * 1.9, 0) * CFrame.Angles(tilt, 0, tilt * 0.6) * CFrame.Angles(
+					0,
+					-spun * 0.65,
+					0
+				) * fitModel(orbit.Pool, root, CFrame.identity, Vector3.new(wide, 1, wide))
+			end
+			continue
+		end
 		local total = #orbit.Roots
 		for k, root in orbit.Roots do
 			local index, ring, angle, radius = k - 1, orbit.Count, orbit.Angle, orbit.OrbitRadius
@@ -1261,6 +1482,7 @@ local function render(frameDt: number)
 				end
 				local position = Vector3.new(center.X, orbit.Y + ARM_HEIGHT, center.Z) + out * distance
 				moveCFrames[n] = CFrame.lookAlong(position, out) * orbit.Pool.Offset
+				n = ChainSpear.Render(orbit.Extras, position - out * distance, out, radius, moveParts, moveCFrames, n)
 				continue
 			end
 			if orbit.Ball then
@@ -1273,8 +1495,7 @@ local function render(frameDt: number)
 				local out = Vector3.new(math.cos(angle), 0, math.sin(angle))
 				local height = ORBIT_MODEL_HEIGHT + ORBIT_WAVE * math.sin(angle + k * 2.4)
 				local position = Vector3.new(center.X, orbit.Y + height, center.Z) + out * radius
-				moveCFrames[n] = CFrame.lookAlong(position, Vector3.new(-out.Z, 0, out.X) * turn)
-					* (if orbit.Inner and k > orbit.Count then orbit.InnerLocal else orbit.Local)
+				moveCFrames[n] = CFrame.lookAlong(position, Vector3.new(-out.Z, 0, out.X) * turn) * orbit.Local
 				continue
 			end
 			moveCFrames[n] = CFrame.new(
@@ -1287,6 +1508,8 @@ local function render(frameDt: number)
 
 	n = ArrowCharge.Render(now, moveParts, moveCFrames, n)
 	n = RecoilWeapon.Render(now, moveParts, moveCFrames, n)
+	n = HeldSpear.Render(now, moveParts, moveCFrames, n)
+	n = ShearCut.Render(now, moveParts, moveCFrames, n, PARK)
 	TelegraphRenderer.Render(now)
 
 	for k = 1, parkCount do
@@ -1322,13 +1545,28 @@ function ProjectileRenderer:Init()
 	shotPools[0] = buildPool(folder, "Projectiles", "Default", DEFAULT_POOL_SIZE, projectilePlaceholder)
 	for index, name in Config.Visuals.Projectiles do
 		local size = SHOT_POOL_SIZES[name] or MAX_SHOTS
-		shotPools[index] = buildPool(folder, "Projectiles", name, size, projectilePlaceholder)
+		local flipModel = SHOT_FLIPS[name]
+		shotPools[index] = if flipModel
+			then buildPool(folder, "Effects", flipModel, size, projectilePlaceholder)
+			else buildPool(folder, "Projectiles", name, size, projectilePlaceholder)
 	end
 	effectPools[0] = buildPool(folder, "Effects", "Default", EFFECT_POOL_SIZE, effectPlaceholder)
 	for index, name in Config.Visuals.Effects do
 		local size = EFFECT_POOL_SIZES[name] or EFFECT_POOL_SIZE
 		effectPools[index] = buildPool(folder, "Effects", name, size, effectPlaceholder)
 	end
+	EffectLayers.Init(function(name)
+		return effectPools[effectNumbers[name]]
+	end, giveBack, fitModel)
+	ChainSpear.Init(function(name)
+		return effectPools[effectNumbers[name]]
+	end, giveBack, fitModel)
+	HeldSpear.Init(function(name)
+		return effectPools[effectNumbers[name]]
+	end, giveBack, fitModel)
+	ShearCut.Init(function(name)
+		return effectPools[effectNumbers[name]]
+	end, giveBack, fitModel)
 	RecoilWeapon.Init(function(name)
 		return effectPools[effectNumbers[name]]
 	end, giveBack, fitModel)
@@ -1345,6 +1583,8 @@ function ProjectileRenderer:Init()
 		spark.Parent = folder
 		return spark
 	end, giveBack, fitModel)
+	updateGlow()
+	Lighting:GetPropertyChangedSignal("ExposureCompensation"):Connect(updateGlow)
 	folder.Parent = workspace
 	TelegraphRenderer.Init(folder)
 

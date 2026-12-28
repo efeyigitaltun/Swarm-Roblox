@@ -36,7 +36,7 @@ return WeaponBase.define({
 				applyDot(weapon, ctx, level, hits[i], "Bleed", "Bleed")
 			end
 			ctx.SpawnEffect({
-				EffectId = "ShearCut",
+				EffectId = if level.DotPerSecond then "BloodCut" else "ShearCut",
 				Position = origin + facing * (radius * 0.5),
 				Radius = radius * 0.5,
 				Direction = facing,
