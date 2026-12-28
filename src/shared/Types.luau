@@ -1166,6 +1166,8 @@ export type PlayerScaling = {
 
 -- İstemcinin çizebildiği görsel adları (Config/Visuals). Ağda dizideki sıra numarasıyla gider.
 export type VisualSettings = {
+	ShotHits: { [string]: string }, -- mermi adı -> çarptığı düşmanda çizilen efekt
+	ArrowChargeTime: number, -- sn; Quincy / Echo Arrow oku atıştan bu kadar önce oyuncunun yanında belirir (sadece görsel)
 	Projectiles: { string },
 	Effects: { string },
 }
@@ -1287,7 +1289,16 @@ export type EnemyProjectileSpec = {
 export type EffectSpec = {
 	EffectId: string, -- istemcinin çizeceği efekt (Assets/Effects/<EffectId>)
 	Position: Vector3,
-	Radius: number, -- stud
+	Radius: number, -- stud; Length varsa çizginin yarım genişliği
+	Direction: Vector3?, -- XZ yönü: modelin önü (-Z) buraya bakar (kesik, dalga). Verilmezse dönmez.
+	-- Verilirse efekt, Position'dan Direction boyunca bu kadar uzanan tek bir çizgidir (Sun Axe ateşi). Anchor ile kullanılmaz.
+	Length: number?,
+	-- Verilirse efekt Duration sn boyunca bu hızla (XZ, stud/sn) kayar (dalga, hortum, bulut). Anchor ile kullanılmaz.
+	Velocity: Vector3?,
+	Duration: number?, -- sn (en fazla 5); sadece Velocity ile
+	-- Yolu değişen, kısa aralıkla yenilenen efektte hep aynı numara verilir (Core/EffectTrack): istemci yeni parça
+	-- çizmek yerine aynı parçanın yolunu düzeltir. Sadece Velocity ile.
+	Track: number?,
 	-- Verilirse efekt bu oyuncuya bağlı çizilir: ekranda kaldığı sürece karakteriyle birlikte hareket eder
 	-- (etrafında dönen ya da elinden çıkan görseller için). Yerde kalması gereken efektlerde verilmez.
 	Anchor: Player?,

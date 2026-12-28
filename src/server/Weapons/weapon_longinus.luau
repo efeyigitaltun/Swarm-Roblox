@@ -1,7 +1,8 @@
 --!strict
 -- Longinus: mızrak en yakın düşmana doğru Range kadar fırlar, sonra oyuncunun o anki yerine döner. Yolundaki (Width) her düşman
 -- gidişte bir, dönüşte bir kez vurulur. Vuruşu bu modül hesaplar (dönüş oyuncuyu takip ettiği için); istemciye giden
--- mermi sadece görseldir (NoHit) ve dönüşte LEG_TIME'da bir yeni yönüyle yeniden çizilir.
+-- mermi sadece görseldir (NoHit): giderken burgu döner; en uzakta ters
+-- dönüp ucu önde gelir, LEG_TIME'da bir yeni yönüyle yeniden çizilir ve oyuncunun soluna, beklediği yere (HOME_SIDE) varır.
 -- SlashDamage varsa (evrimi Divine Rupture): en uzak noktada ve oyuncuya ulaşınca sağa ve sola birer kesik atar.
 -- Bu modülü weapon_divine_rupture de kullanır. Bekleme kendisi tutulur (Fire hep false döner).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -13,7 +14,13 @@ local WeaponBase = require(ServerScriptService.Server.Core.WeaponBase)
 
 local SPREAD = math.rad(18) -- ek mızraklar arası açı (görsel düzen)
 local LEG_TIME = 0.2 -- sn; dönüş görselinin yön yenileme aralığı
+local LEG_EARLY = 0.02 -- sn; yuvarlama yüzünden bir tick geç kalıp görsel boşluk bırakmasın
+local HOME_SIDE = 2.7 -- stud; mızrağın beklediği yer, oyuncunun solunda (client/Util/HeldSpear SIDE)
 local PIERCE_ALL = 10000
+-- Mızrak atılmadığı sürece oyuncunun yanında süzülür; istemciye durumu yollanır (client/Util/HeldSpear).
+local HELD_GONE, HELD_IDLE, HELD_READY = 0, 1, 2
+local HELD_EVERY = 0.5 -- sn; durum değişmese de yenilenir
+local READY_TIME = 0.3 -- sn; atıştan bu kadar önce hedefe dönüp geri çekilir
 
 type Spear = {
 	Position: Vector3,
@@ -22,8 +29,11 @@ type Spear = {
 	Hit: { [number]: boolean }, -- bu yönde vurulanların Uid'i
 	Power: number, -- hasar çarpanı; ek mızrakta (ProjectileCount) ExtraDamage
 	NextLeg: number,
+	Shown: Vector3, -- dönüş görselinin son çizildiği yer, yönü ve anı
+	ShownDirection: Vector3,
+	ShownAt: number,
 }
-type State = { Spears: { Spear }, NextCast: number, LastUpdate: number }
+type State = { Spears: { Spear }, NextCast: number, LastUpdate: number, Held: number, NextHeld: number, Aim: Vector3 }
 
 local states: { [any]: State } = setmetatable({}, { __mode = "k" }) :: any
 local hits: { Types.Mob } = {} -- tekrar kullanılan sonuç tablosu
@@ -38,7 +48,8 @@ return WeaponBase.define({
 		local now = ctx.Now()
 		local state = states[weapon]
 		if state == nil then
-			state = { Spears = {}, NextCast = now, LastUpdate = now }
+			state =
+				{ Spears = {}, NextCast = now, LastUpdate = now, Held = HELD_GONE, NextHeld = now, Aim = Vector3.zAxis }
 			states[weapon] = state
 		end
 		local dt = math.clamp(now - state.LastUpdate, 0, 1)
@@ -47,7 +58,11 @@ return WeaponBase.define({
 		local speed = level.ProjectileSpeed or 60
 		local halfWidth = (level.Width or 4) * area / 2
 
-		local function draw(from: Vector3, direction: Vector3, range: number)
+		local evolved = level.SlashDamage ~= nil
+		local outward = if evolved then "DivineRupture" else "Longinus"
+		local returning = if evolved then "RuptureBack" else "LonginusBack"
+		local turning = if evolved then "RuptureTurn" else "LonginusTurn"
+		local function draw(visual: string, from: Vector3, direction: Vector3, range: number)
 			ctx.SpawnProjectile({
 				Origin = from,
 				Direction = direction,
@@ -56,9 +71,17 @@ return WeaponBase.define({
 				Pierce = 1,
 				Damage = 0,
 				HitRadius = 0,
-				VisualId = "Longinus",
+				VisualId = visual,
 				NoHit = true,
 			}, weapon.Source)
+		end
+		local function burst(at: Vector3, direction: Vector3)
+			ctx.SpawnEffect({
+				EffectId = if evolved then "SpearBurstGold" else "SpearBurst",
+				Position = at,
+				Direction = direction,
+				Radius = 1,
+			})
 		end
 		local function slashes(from: Vector3, direction: Vector3, power: number)
 			local damage = level.SlashDamage
@@ -91,6 +114,8 @@ return WeaponBase.define({
 			spear.Position = to
 		end
 
+		local look = ctx.GetPlayerFacing(weapon.Owner) or Vector3.zAxis
+		local rest = origin + Vector3.new(look.Z, 0, -look.X) * HOME_SIDE
 		local spears = state.Spears
 		for s = #spears, 1, -1 do
 			local spear = spears[s]
@@ -101,9 +126,11 @@ return WeaponBase.define({
 				strike(spear, spear.Position + spear.Direction * travel)
 				if spear.Left <= 1e-3 then
 					spear.Left = 0
+					burst(spear.Position, spear.Direction)
 					slashes(spear.Position, spear.Direction, spear.Power)
 					table.clear(spear.Hit)
 					spear.NextLeg = now
+					spear.Shown, spear.ShownDirection, spear.ShownAt = spear.Position, Vector3.zero, now
 				end
 				continue
 			end
@@ -111,14 +138,24 @@ return WeaponBase.define({
 			local distance = home.Magnitude
 			if distance <= step then
 				strike(spear, spear.Position + home)
+				burst(rest, spear.Direction)
 				slashes(spear.Position, spear.Direction, spear.Power)
+				state.Aim = -spear.Direction -- istemci dik duruşa bunun tersinden kalkar
 				table.remove(spears, s)
 				continue
 			end
 			spear.Direction = home / distance
 			if now >= spear.NextLeg then
-				spear.NextLeg = now + LEG_TIME
-				draw(spear.Position, spear.Direction, math.min(speed * LEG_TIME, distance))
+				spear.NextLeg = now + LEG_TIME - LEG_EARLY
+				local shown = spear.Shown + spear.ShownDirection * (speed * (now - spear.ShownAt))
+				local path = Vector3.new(rest.X - shown.X, 0, rest.Z - shown.Z)
+				if path.Magnitude > 1 then
+					local direction = path.Unit
+					local first = spear.ShownDirection.Magnitude == 0
+					spear.Shown, spear.ShownDirection, spear.ShownAt = shown, direction, now
+					local visual = if first then turning else returning
+					draw(visual, shown, direction, math.min(speed * LEG_TIME, path.Magnitude))
+				end
 			end
 			strike(spear, spear.Position + spear.Direction * step)
 		end
@@ -140,11 +177,37 @@ return WeaponBase.define({
 						Hit = {},
 						Power = if i > level.Projectiles then level.ExtraDamage or 1 else 1,
 						NextLeg = now,
+						Shown = origin,
+						ShownDirection = Vector3.zero,
+						ShownAt = now,
 					})
-					draw(origin, direction, level.Range)
+					draw(outward, origin, direction, level.Range)
 				end
 				weapon:Sound(ctx, "Fire")
 			end
+		end
+
+		local held, aim = HELD_IDLE, state.Aim
+		if #spears > 0 then
+			held = HELD_GONE
+		elseif state.NextCast - now <= READY_TIME and state.NextCast > now then
+			local target = ctx.FindNearestMob(origin, level.Range)
+			local to = if target
+				then Vector3.new(target.Position.X - origin.X, 0, target.Position.Z - origin.Z)
+				else Vector3.zero
+			if to.Magnitude > 1e-3 then
+				held, aim = HELD_READY, to.Unit
+			end
+		end
+		if held ~= state.Held or (held ~= HELD_GONE and now >= state.NextHeld) or held == HELD_READY then
+			state.Held, state.NextHeld = held, now + HELD_EVERY
+			ctx.SpawnEffect({
+				EffectId = if evolved then "RuptureHeld" else "LonginusHeld",
+				Position = origin,
+				Radius = held,
+				Direction = aim,
+				Anchor = weapon.Owner,
+			})
 		end
 		return false
 	end,

@@ -1,19 +1,29 @@
 --!strict
 -- F4-4 evrimi Supernova: Cooldown sn'de bir, Range içindeki rastgele Projectiles + ProjectileCount kadar düşmanın
--- yanında (STAR_OFFSET içinde) kan yıldızı çıkar. Yıldız Delay sn sonra patlar: Area yarıçapındaki (Area statı
+-- gövdesinde kan yıldızı çıkar ve onunla gider (Osman). Yıldız Delay sn sonra patlar: Area yarıçapındaki (Area statı
 -- büyütür) moblar Damage alır. Can çalma DealDamage'de (DamageSource'a LifeSteal yazılır), Bloodshot gibi.
 -- Ayrıca Bloodshot'ın serisi (Burst* alanları): BurstCooldown dolunca BurstRange içinde düşman varsa
 -- BurstCount + ProjectileCount mermi, BurstInterval arayla en yakın düşmana; seri ve yıldız ayrı sayaçla.
 -- Düşman yıldızdan azsa kalan yıldızlar aynı düşmanlara çıkar. Menzilde düşman yoksa yıldız çıkmaz, bekleme başlamaz. İstemciye "BloodStar" ve "BloodNova" efekti gider.
 local ServerScriptService = game:GetService("ServerScriptService")
 
+local EffectTrack = require(ServerScriptService.Server.Core.EffectTrack)
 local WeaponBase = require(ServerScriptService.Server.Core.WeaponBase)
+local Types = require(game:GetService("ReplicatedStorage").Shared.Types)
 
-local STAR_OFFSET = 2 -- yıldızın düşmandan en fazla uzaklığı (stud; görsel düzen)
-local EFFECT_EVERY = 0.2 -- yıldız görselinin yenilenme aralığı (sn)
+local EFFECT_EVERY = 0.1 -- yıldız görselinin yenilenme aralığı (sn)
+local EFFECT_LIFE = 0.25 -- yenilenmeyen görselin ömrü (sn)
 local SHOT_HIT_RADIUS = 1 -- seri mermisi (Bloodshot ile aynı)
 
-type Star = { Position: Vector3, ExplodeAt: number }
+type Star = {
+	Mob: Types.Mob,
+	Uid: number, -- mob tablosu havuzdan yeniden kullanılır; Uid değiştiyse yıldız olduğu yerde kalır
+	Position: Vector3,
+	Drawn: Vector3, -- son gönderilen yer ve anı
+	DrawnAt: number,
+	ExplodeAt: number,
+	Track: number,
+}
 type State = {
 	Stars: { Star },
 	NextCast: number,
@@ -111,16 +121,16 @@ return WeaponBase.define({
 					else
 						pick = rng:NextInteger(1, count)
 					end
-					local angle = rng:NextNumber() * 2 * math.pi
-					local offset = rng:NextNumber() * STAR_OFFSET
-					local p = found[pick].Position
+					local mob = found[pick]
+					local position = Vector3.new(mob.Position.X, origin.Y, mob.Position.Z)
 					table.insert(stars, {
-						Position = Vector3.new(
-							p.X + math.cos(angle) * offset,
-							origin.Y,
-							p.Z + math.sin(angle) * offset
-						),
+						Mob = mob,
+						Uid = mob.Uid,
+						Position = position,
+						Drawn = position,
+						DrawnAt = now,
 						ExplodeAt = now + (level.Delay or 0.8),
+						Track = EffectTrack.Next("BloodStar"),
 					})
 				end
 				state.NextCast = now + level.Cooldown / attackSpeed
@@ -136,6 +146,10 @@ return WeaponBase.define({
 		end
 		for s = #stars, 1, -1 do
 			local star = stars[s]
+			local mob = star.Mob
+			if mob.Alive and mob.Uid == star.Uid then
+				star.Position = Vector3.new(mob.Position.X, star.Position.Y, mob.Position.Z)
+			end
 			if now >= star.ExplodeAt then
 				local count = ctx.FindMobsInRadius(star.Position, radius, found)
 				for i = 1, count do
@@ -146,7 +160,15 @@ return WeaponBase.define({
 				weapon:Sound(ctx, "Star")
 				table.remove(stars, s)
 			elseif drawEffect then
-				ctx.SpawnEffect({ EffectId = "BloodStar", Position = star.Position, Radius = radius })
+				ctx.SpawnEffect({
+					EffectId = "BloodStar",
+					Position = star.Position,
+					Radius = radius,
+					Velocity = (star.Position - star.Drawn) / math.max(now - star.DrawnAt, EFFECT_EVERY),
+					Duration = math.min(EFFECT_LIFE, star.ExplodeAt - now),
+					Track = star.Track,
+				})
+				star.Drawn, star.DrawnAt = star.Position, now
 			end
 		end
 		return false

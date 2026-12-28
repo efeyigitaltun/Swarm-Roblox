@@ -798,17 +798,7 @@ ctx = {
 	IsBurning = MobStatus.IsBurning,
 	SpawnEffect = function(spec)
 		local anchor = spec.Anchor
-		local anchorPosition = if anchor then playerPositions[anchor] else nil
-		if anchor and anchorPosition then
-			ProjectileReplicator.OnAttachedEffect(
-				spec.EffectId,
-				anchor.UserId,
-				spec.Position - anchorPosition,
-				spec.Radius
-			)
-		else
-			ProjectileReplicator.OnEffect(spec.EffectId, spec.Position, spec.Radius)
-		end
+		ProjectileReplicator.OnEffect(spec, if anchor then playerPositions[anchor] else nil)
 	end,
 	DrawOrbit = ProjectileReplicator.OnOrbit,
 	SpawnMob = function(mobId, position)
@@ -1136,7 +1126,12 @@ end
 
 -- Mermiler ve silahlar -------------------------------------------------------------------
 local function onProjectileHit(p: ProjectileSystem.Projectile, mob: Types.Mob)
+	local position = mob.Position -- mob ölünce havuza döner
 	ctx.DealDamage(mob, p.Damage, p.Source)
+	local hitEffect = Config.Visuals.ShotHits[p.VisualId]
+	if hitEffect then
+		ctx.SpawnEffect({ EffectId = hitEffect, Position = position, Radius = 1 })
+	end
 	local onHit = p.OnHit
 	if onHit then
 		onHit(mob)
