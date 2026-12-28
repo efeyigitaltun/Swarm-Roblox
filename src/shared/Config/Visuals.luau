@@ -23,6 +23,7 @@ local visuals: Types.VisualSettings = {
 		TwinBulletRed = "TwinHitRed",
 		VirtueBullet = "TwinHit",
 		SinBullet = "TwinHitRed",
+		HornetStinger = "HornetHit",
 	},
 	-- Quincy / Echo Arrow oku atıştan bu kadar sn önce belirip şarj olur. Atış hızını değiştirmez.
 	ArrowChargeTime = 1,
@@ -148,6 +149,7 @@ local visuals: Types.VisualSettings = {
 		"TwinFlashRed", -- aynısı, kırmızı mermi
 		"TwinHit", -- Cain & Abel / Sin & Virtue sarı mermisi çarpınca (ShotHits)
 		"TwinHitRed", -- aynısı, kırmızı mermi
+		"HornetHit", -- Hornet iğnesi çarpınca (ShotHits)
 	},
 }
 

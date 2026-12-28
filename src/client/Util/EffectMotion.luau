@@ -127,6 +127,7 @@ local MOTIONS: { [string]: Motion } = {
 	TwinFlashRed = { Keys = TWIN_FLASH },
 	TwinHit = { Keys = TWIN_HIT },
 	TwinHitRed = { Keys = TWIN_HIT },
+	HornetHit = { Keys = TWIN_HIT },
 }
 
 local HOLD_LIFE = 0.5 -- sunucu 0.2-0.25 sn'de bir yeniler; gecikmede küçülüp büyümesin diye daha uzun

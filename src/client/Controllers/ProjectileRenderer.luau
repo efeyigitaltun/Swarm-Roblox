@@ -119,7 +119,7 @@ local ORBIT_WAVE = 0.3 -- stud; dönen yaprak kümeleri dönerken bu kadar alça
 local ORBIT_INNERS: { [string]: string } = { BlossomBlade = "BlossomInner" }
 -- Düz modeller: kameraya döner.
 local BILLBOARD_EFFECTS: { [string]: boolean } =
-	{ ArrowEcho = true, LightImpact = true, BloodSpark = true, TwinHit = true, TwinHitRed = true }
+	{ ArrowEcho = true, LightImpact = true, BloodSpark = true, TwinHit = true, TwinHitRed = true, HornetHit = true }
 -- İstemcinin kendi eklediği efektler (ağdan gelmez, modeli yoksa çizilmez): mermi çıkarken, çizginin ucunda.
 local SHOT_FLASHES: { [string]: string } = {
 	BloodShot = "BloodSpark",
@@ -186,6 +186,7 @@ local EFFECT_POOL_SIZES: { [string]: number } = {
 	TwinFlashRed = 32,
 	TwinHit = 32,
 	TwinHitRed = 32,
+	HornetHit = 32,
 }
 -- Yörüngede düz duran değil, oyuncudan dışarı uzanan parçalar (zincirli mızrak). Modelin "Root"u uçta, önü dışarı bakar.
 local ORBIT_ARMS: { [string]: boolean } = { HeavenSpear = true }

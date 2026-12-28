@@ -51,6 +51,17 @@ local MODELS = {
 		Center = Vector3.new(-0.062, 0.045, 0.154),
 		Lift = 2.5,
 	},
+	HornetStinger = {
+		Folder = "Projectiles",
+		Size = Vector3.new(0.909, 0.955, 5.266),
+		Center = Vector3.new(-0.005, -0.038, 0.733),
+	},
+	HornetHit = {
+		Folder = "Effects",
+		Size = Vector3.new(2.464, 2.642, 0.957),
+		Center = Vector3.new(-0.085, -0.049, 0.213),
+		Lift = 2.5,
+	},
 	Icicle = { Folder = "Projectiles", Size = Vector3.new(1.14, 0.911, 8.7), Center = Vector3.new(0, 0, 1.49) },
 	Kunai = {
 		Folder = "Projectiles",
@@ -263,6 +274,8 @@ local BRIGHTNESS = {
 	EchoCharge = 0.7,
 	BloodShot = 0.65,
 	BloodStar = 0.6,
+	HornetStinger = 0.7,
+	HornetHit = 0.6,
 	TwinBullet = 0.6,
 	TwinBulletRed = 0.6,
 	VirtueBullet = 0.6,
