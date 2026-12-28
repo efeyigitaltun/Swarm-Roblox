@@ -5,8 +5,8 @@
 local MODELS = {
 	BloodShot = {
 		Folder = "Projectiles",
-		Size = Vector3.new(2.049, 0.974, 3.789),
-		Center = Vector3.new(0.025, 0.099, 0.919),
+		Size = Vector3.new(0.964, 0.964, 5.836),
+		Center = Vector3.new(0, 0, 2.19),
 	},
 	EchoArrow = {
 		Folder = "Projectiles",
