@@ -21,7 +21,8 @@ local settings: Types.ChestSettings = {
 	-- Weapon: item'a ek silahlar (Ekin: birden fazla çıkabilir). Chances[i] = en az i silah çıkma şansı (azalarak gider);
 	-- her silah ayrı çekilir: nadirliği Rarities ağırlığıyla, o nadirlikteki silahlar
 	-- eşit şansla (evrimler hariç). Her sandıktan kendi nadirliği ve altındaki bütün silahlar çıkar, üstü asla (Ekin).
-	-- Mitik silah yok.
+	-- Mitik silah yok. Ekin: Epic ve Legendary silahlar seyrekleşti (Epic sandıkta Epic 0.45 -> 0.2; Legendary sandıkta
+	-- Epic 0.35 -> 0.22, Legendary 0.3 -> 0.06). Mythic sandık Robux'la da satıldığı için kendi silah oranı aynı kaldı.
 	-- Weight'ler oransaldır; gösterilen yüzde Progression/Chests.Odds ile hesaplanır.
 	Types = {
 		chest_common = {
@@ -44,7 +45,7 @@ local settings: Types.ChestSettings = {
 			Id = "chest_epic",
 			Rarity = "Epic",
 			Bonus = { Rare = 0.35, Common = 1 },
-			Weapon = { Chances = { 0.4, 0.2 }, Rarities = { Common = 0.1, Uncommon = 0.15, Rare = 0.3, Epic = 0.45 } },
+			Weapon = { Chances = { 0.4, 0.2 }, Rarities = { Common = 0.18, Uncommon = 0.27, Rare = 0.35, Epic = 0.2 } },
 			Weight = 7,
 			IconAssetId = "rbxassetid://0",
 		},
@@ -54,12 +55,12 @@ local settings: Types.ChestSettings = {
 			Bonus = { Epic = 0.3, Rare = 1, Common = 1 },
 			Weapon = {
 				Chances = { 1, 0.4, 0.15 },
-				Rarities = { Common = 0.05, Uncommon = 0.1, Rare = 0.2, Epic = 0.35, Legendary = 0.3 },
+				Rarities = { Common = 0.14, Uncommon = 0.22, Rare = 0.36, Epic = 0.22, Legendary = 0.06 },
 			},
 			Weight = 1,
 			IconAssetId = "rbxassetid://0",
 		},
-		-- Run'da çok nadir düşer (~%0.2, Ekin); mağazada da satılır (Config/Shop chest_mythic).
+		-- Run'da çok nadir düşer (~%0.1; Ekin: Mythic item'lar seyrekleşti, 0.2 -> 0.1); mağazada da satılır (Config/Shop chest_mythic).
 		chest_mythic = {
 			Id = "chest_mythic",
 			Rarity = "Mythic",
@@ -68,7 +69,7 @@ local settings: Types.ChestSettings = {
 				Chances = { 1, 0.6, 0.25 },
 				Rarities = { Common = 0.03, Uncommon = 0.05, Rare = 0.12, Epic = 0.35, Legendary = 0.45 },
 			},
-			Weight = 0.2,
+			Weight = 0.1,
 			IconAssetId = "rbxassetid://0",
 		},
 	},
