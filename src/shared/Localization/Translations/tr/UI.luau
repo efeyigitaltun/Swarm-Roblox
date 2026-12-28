@@ -393,7 +393,7 @@ return {
 	["UI.Settings.Music.Name"] = "Müzik",
 	["UI.Settings.Music.Hint"] = "Lobi, run ve boss müzikleri",
 	["UI.Settings.Sfx.Name"] = "Ses efektleri",
-	["UI.Settings.Sfx.Hint"] = "Düğmeler, silahlar, Soul'lar ve bosslar",
+	["UI.Settings.Sfx.Hint"] = "Silah, Soul, boss ve düğme sesleri",
 	["UI.Settings.DamageNumbers.Name"] = "Hasar sayıları",
 	["UI.Settings.DamageNumbers.Hint"] = "Vurduğun düşmanların üstünde çıkan sayılar",
 	["UI.Settings.ScreenShake.Name"] = "Sarsıntı ve parlama",

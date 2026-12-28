@@ -577,7 +577,7 @@ UI.Settings.Percent,{1}%,,,%{1}
 UI.Settings.Reset,Reset to default,,,Varsayılana dön
 UI.Settings.ScreenShake.Hint,Camera shake and white flash in boss scenes,,,Boss sahnelerinde ekran sallanması ve beyaz parlama
 UI.Settings.ScreenShake.Name,Shake and flash,,,Sarsıntı ve parlama
-UI.Settings.Sfx.Hint,"Buttons, weapons, Souls and bosses",,,"Düğmeler, silahlar, Soul'lar ve bosslar"
+UI.Settings.Sfx.Hint,"Buttons, weapons, Souls and bosses",,,"Silah, Soul, boss ve düğme sesleri"
 UI.Settings.Sfx.Name,Sound effects,,,Ses efektleri
 UI.Settings.Title,Settings,,,Ayarlar
 UI.Shop.Bundle,BUNDLE,,,PAKET

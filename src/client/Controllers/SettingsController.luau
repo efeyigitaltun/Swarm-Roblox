@@ -44,7 +44,7 @@ end
 -- Kaydırma çubuğu: satırın sağ yarısının tamamı dokunma alanıdır (telefonda ince çubuk zor tutulur).
 local function buildSlider(row: Frame, id: string)
 	local holder = DesignKit.frame(row, "SliderFrame", BOX_W - PAD * 2 - CONTROL_W - 24, 0, CONTROL_W, ROW_H)
-	local bar = kit.meter(holder, "SliderBar", "Purple", KNOB / 2, (ROW_H - TRACK_H) / 2, CONTROL_W - 150, TRACK_H, 22)
+	local bar = kit.meter(holder, "SliderBar", "Purple", KNOB / 2, (ROW_H - TRACK_H) / 2, CONTROL_W - 180, TRACK_H, 22)
 	bar.Label.Visible = false
 	local track = bar.Frame
 	local knob = DesignKit.frame(track, "KnobFrame", 0, TRACK_H / 2, KNOB, KNOB)
@@ -74,6 +74,10 @@ local function buildSlider(row: Frame, id: string)
 		end
 	end
 	hit.InputBegan:Connect(function(input)
+		-- Başka satırdan kayarak gelen parmak da InputBegan verir (durumu Change): sadece burada başlayan dokunuş tutar.
+		if input.UserInputState ~= Enum.UserInputState.Begin then
+			return
+		end
 		if
 			input.UserInputType == Enum.UserInputType.MouseButton1
 			or input.UserInputType == Enum.UserInputType.Touch
@@ -123,14 +127,14 @@ local function buildRow(box: Frame, index: number, item: Types.PlayerSettingItem
 	local row = kit.slate(box, item.Id, PAD, PAD + (index - 1) * ROW_STEP, BOX_W - PAD * 2, ROW_H, 24)
 	row.BackgroundColor3 = DesignKit.WELL
 	row.BackgroundTransparency = 0.25
-	local width = BOX_W - PAD * 2 - CONTROL_W - 72
+	local width = BOX_W - PAD * 2 - (if item.Kind == "Volume" then CONTROL_W else 210) - 72
 	local name = kit.text(row, "NameLabel", 28, 40, 32, { Align = "Left", Width = width, Phone = 38 })
 	local hint = kit.text(row, "HintLabel", 28, 87, 21, {
 		Align = "Left",
 		Width = width,
 		Clean = true,
 		Color = DesignKit.LILAC,
-		Phone = 27,
+		Phone = 31,
 	})
 	UiBuild.setText(name, `UI.Settings.{item.Id}.Name`)
 	UiBuild.setText(hint, `UI.Settings.{item.Id}.Hint`)
@@ -171,21 +175,36 @@ local function build(screen: ScreenGui)
 	kit.follow(screen)
 end
 
+-- Süren boss sinematiğinin bitmesine kalan süre (sn). Sunucu niteliği sinematik bitince silmez; bitiş, içindeki
+-- başlangıç ve süreden bulunur ("tür:boss:uid:x:y:z:başlangıç:süre:sıra", SwarmService).
+local function cinematicLeft(): number
+	local value = ReplicatedStorage:GetAttribute("BossCinematic")
+	if type(value) ~= "string" then
+		return 0
+	end
+	local startText, durationText = string.match(value, ":([%d%.]+):([%d%.]+):%d+$")
+	local start, duration = tonumber(startText), tonumber(durationText)
+	return if start and duration then math.max(start + duration - workspace:GetServerTimeNow(), 0) else 0
+end
+
 -- Run'da kart seçimi, düşme / sonuç ekranı ve boss sinematiği varken düğme görünmez, açık pencere kapanır.
 local function update()
 	local run = inRun()
-	local cinematic = ReplicatedStorage:GetAttribute("BossCinematic")
+	local cinematic = cinematicLeft()
 	local busy = run
 		and (
 			localPlayer:GetAttribute("CardPickOpen") == true
 			or localPlayer:GetAttribute("RunOverlay") ~= nil
-			or (type(cinematic) == "string" and cinematic ~= "")
+			or cinematic > 0
 		)
 	if busy then
 		view.Root.Visible = false
 	end
 	lobbyButton.Visible = not run
 	runButton.Visible = run and not busy
+	if cinematic > 0 then
+		task.delay(cinematic + 0.1, update)
+	end
 end
 
 -- Gölgeler ve ekran efektleri. Sunucu (SkyService) bunların gücünü yazar, açık/kapalı oluşuna dokunmaz.
