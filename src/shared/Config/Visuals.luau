@@ -48,7 +48,7 @@ local visuals: Types.VisualSettings = {
 		"TwinBullet", -- Cain & Abel sağ tabanca mermisi (sarı, çok sayıda)
 		"HornetStinger", -- Hornet zehirli dikeni
 		"RaikoRocket", -- Raiko füzesi (çarpınca "RaikoBlast")
-		"Longinus", -- Longinus / Divine Rupture mızrağı (gider ve döner; ~6.5 stud geniş vuruş)
+		"Longinus", -- Longinus mızrağı giderken (~6.5 stud geniş vuruş; dönüşü LonginusSpin)
 		"RuptureSlash", -- Divine Rupture yan kesiği (9 stud geniş)
 		"EnumaThrust", -- Enuma / Elish saplaması (oyuncudan ileri, 14-18 stud)
 		"ElishBeam", -- Elish lazeri (ileri uzanan uzun ışın)
@@ -60,6 +60,9 @@ local visuals: Types.VisualSettings = {
 		"TwinBulletRed", -- Cain & Abel sol tabanca mermisi (kırmızı)
 		"VirtueBullet", -- Sin & Virtue sağ tabanca mermisi (sarı, daha küçük)
 		"SinBullet", -- Sin & Virtue sol tabanca mermisi (kırmızı, daha küçük)
+		"DivineRupture", -- Divine Rupture mızrağı giderken (Longinus: evrimden önceki)
+		"LonginusSpin", -- Longinus dönerken: yatay çark gibi döner, ışık yayları modelin içinde
+		"RuptureSpin", -- Divine Rupture mızrağı dönerken
 	},
 	Effects = {
 		"SpiritPulse", -- silah kaldırıldı; sıra kaymasın diye ad listede kalıyor
@@ -150,6 +153,10 @@ local visuals: Types.VisualSettings = {
 		"TwinHit", -- Cain & Abel / Sin & Virtue sarı mermisi çarpınca (ShotHits)
 		"TwinHitRed", -- aynısı, kırmızı mermi
 		"HornetHit", -- Hornet iğnesi çarpınca (ShotHits)
+		"SpearBurst", -- Longinus fırlarken (istemci), en uzak noktada ve ele dönünce (sunucu)
+		"SpearBurstGold", -- aynısı, Divine Rupture
+		"SpearRing", -- Longinus uçarken arkasında açılan halkalar (istemci çizer)
+		"SpearRingGold", -- aynısı, Divine Rupture
 	},
 }
 

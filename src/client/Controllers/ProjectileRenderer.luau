@@ -51,6 +51,8 @@ type Shot = {
 	Line: boolean, -- uçmaz: yolunun tamamı yerde bir şerit olarak durur (LINE_SHOTS)
 	Spin: number, -- rad/sn (SHOT_SPINS)
 	Roll: number, -- rad/sn (SHOT_ROLLS)
+	Ring: string?, -- SHOT_RINGS
+	RingAt: number, -- sıradaki halkanın yolu (stud)
 	Side: Vector3?, -- şarjdan çıkan okun çıkış yerinin farkı; yolda kapanır
 }
 
@@ -129,6 +131,8 @@ local SHOT_FLASHES: { [string]: string } = {
 	TwinBulletRed = "TwinFlashRed",
 	VirtueBullet = "TwinFlash",
 	SinBullet = "TwinFlashRed",
+	Longinus = "SpearBurst",
+	DivineRupture = "SpearBurstGold",
 }
 -- Tek parça uzatılmayan çizgiler: bu boyda (stud) parçalara bölünür, parçalar çizginin başından sonuna sırayla çıkar.
 local LINE_PIECES: { [string]: number } = { FireBurst = 4 }
@@ -145,9 +149,13 @@ local FLASH_COLOR = Color3.new(1, 1, 1)
 local LINE_WAVE_TIME = 0.3 -- sn; dalganın çizginin sonuna varması
 local MUZZLE_BLEND = 20 -- stud; şarjdan (oyuncunun yanından) çıkan ok bu yolda sunucudaki çizgisine süzülür
 local FLASH_FORWARD = 1.5 -- stud; çıkış parlaması oyuncunun bu kadar önünde
-local SHOT_SPINS: { [string]: number } = { Shuriken = 13 } -- rad/sn; dikey eksende dönerek uçan mermiler
+local SHOT_SPINS: { [string]: number } = { Shuriken = 13, LonginusSpin = -22, RuptureSpin = -22 } -- rad/sn; dikey eksende dönerek uçan mermiler
 -- rad/sn; uçuş ekseninde burgu gibi dönen mermiler
-local SHOT_ROLLS: { [string]: number } = { TwinBullet = 18, TwinBulletRed = 18, VirtueBullet = 18, SinBullet = 18 }
+local SHOT_ROLLS: { [string]: number } =
+	{ TwinBullet = 18, TwinBulletRed = 18, VirtueBullet = 18, SinBullet = 18, Longinus = 24, DivineRupture = 24 }
+-- Uçarken RING_SPACING studda bir arkasında halka bırakan mermiler.
+local SHOT_RINGS: { [string]: string } = { Longinus = "SpearRing", DivineRupture = "SpearRingGold" }
+local RING_SPACING = 7
 local HOLD_DISTANCE = 0.3 -- stud; yenilenen sabit efekt bu kadar yakınındakiyle aynı sayılır
 -- Aynı anda çok kopyası ekranda duran efektler için daha büyük havuz. PetalBlade: 4 oyuncu x en fazla 12 yaprak.
 local EFFECT_POOL_SIZES: { [string]: number } = {
@@ -187,6 +195,10 @@ local EFFECT_POOL_SIZES: { [string]: number } = {
 	TwinHit = 32,
 	TwinHitRed = 32,
 	HornetHit = 32,
+	SpearBurst = 24,
+	SpearBurstGold = 24,
+	SpearRing = 40,
+	SpearRingGold = 40,
 	RaikoBlast = 24,
 }
 -- Yörüngede düz duran değil, oyuncudan dışarı uzanan parçalar (zincirli mızrak). Modelin "Root"u uçta, önü dışarı bakar.
@@ -208,7 +220,10 @@ local SHOT_POOL_SIZES: { [string]: number } = {
 	SinBullet = 80,
 	HornetStinger = 48,
 	RaikoRocket = 32,
-	Longinus = 48,
+	Longinus = 24,
+	DivineRupture = 24,
+	LonginusSpin = 24,
+	RuptureSpin = 24,
 	RuptureSlash = 48,
 	EnumaThrust = 48,
 	ElishBeam = 64,
@@ -903,6 +918,8 @@ local handlers: ProjectileProtocol.Handlers = {
 				Line = false,
 				Spin = 0,
 				Roll = 0,
+				Ring = nil,
+				RingAt = 0,
 				Side = nil,
 			}
 		end
@@ -917,6 +934,7 @@ local handlers: ProjectileProtocol.Handlers = {
 		s.Heights = SHOT_HEIGHTS[visualName]
 		s.Spin = SHOT_SPINS[visualName] or 0
 		s.Roll = SHOT_ROLLS[visualName] or 0
+		s.Ring, s.RingAt = SHOT_RINGS[visualName], RING_SPACING
 		if s.Line or s.Heights then
 			s.Y = effectGroundY(x, y, z)
 		end
@@ -1040,9 +1058,16 @@ local function render(frameDt: number)
 			end
 			n += 1
 			moveParts[n] = shot.Root
+			local ring = shot.Ring
+			if ring and distance >= shot.RingAt then
+				local at = shot.RingAt
+				shot.RingAt += RING_SPACING
+				local yaw = ProjectileProtocol.Yaw(Vector3.new(shot.DirX, 0, shot.DirZ))
+				spawnLocal(ring, shot.X + shot.DirX * at, shot.Y, shot.Z + shot.DirZ * at, yaw, shot.Y)
+			end
 			local rotation = shot.Rotation
 			if shot.Spin ~= 0 then
-				rotation = CFrame.Angles(0, shot.Spin * (now - shot.Start), 0) * rotation
+				rotation = CFrame.Angles(0, shot.Spin * now, 0) * rotation -- ortak saat: parça parça gelen dönüşte sıçramaz
 			elseif shot.Roll ~= 0 then
 				local axis = Vector3.new(shot.DirX, 0, shot.DirZ)
 				rotation = CFrame.fromAxisAngle(axis, shot.Roll * (now - shot.Start)) * rotation

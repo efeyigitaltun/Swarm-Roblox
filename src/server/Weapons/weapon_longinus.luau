@@ -1,7 +1,7 @@
 --!strict
 -- Longinus: mızrak en yakın düşmana doğru Range kadar fırlar, sonra oyuncunun o anki yerine döner. Yolundaki (Width) her düşman
 -- gidişte bir, dönüşte bir kez vurulur. Vuruşu bu modül hesaplar (dönüş oyuncuyu takip ettiği için); istemciye giden
--- mermi sadece görseldir (NoHit) ve dönüşte LEG_TIME'da bir yeni yönüyle yeniden çizilir.
+-- mermi sadece görseldir (NoHit): giderken burgu, dönerken çark gibi döner ve dönüşte LEG_TIME'da bir yeni yönüyle yeniden çizilir.
 -- SlashDamage varsa (evrimi Divine Rupture): en uzak noktada ve oyuncuya ulaşınca sağa ve sola birer kesik atar.
 -- Bu modülü weapon_divine_rupture de kullanır. Bekleme kendisi tutulur (Fire hep false döner).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -13,6 +13,7 @@ local WeaponBase = require(ServerScriptService.Server.Core.WeaponBase)
 
 local SPREAD = math.rad(18) -- ek mızraklar arası açı (görsel düzen)
 local LEG_TIME = 0.2 -- sn; dönüş görselinin yön yenileme aralığı
+local LEG_EARLY = 0.02 -- sn; yuvarlama yüzünden bir tick geç kalıp görsel boşluk bırakmasın
 local PIERCE_ALL = 10000
 
 type Spear = {
@@ -47,7 +48,10 @@ return WeaponBase.define({
 		local speed = level.ProjectileSpeed or 60
 		local halfWidth = (level.Width or 4) * area / 2
 
-		local function draw(from: Vector3, direction: Vector3, range: number)
+		local evolved = level.SlashDamage ~= nil
+		local outward = if evolved then "DivineRupture" else "Longinus"
+		local returning = if evolved then "RuptureSpin" else "LonginusSpin"
+		local function draw(visual: string, from: Vector3, direction: Vector3, range: number)
 			ctx.SpawnProjectile({
 				Origin = from,
 				Direction = direction,
@@ -56,9 +60,17 @@ return WeaponBase.define({
 				Pierce = 1,
 				Damage = 0,
 				HitRadius = 0,
-				VisualId = "Longinus",
+				VisualId = visual,
 				NoHit = true,
 			}, weapon.Source)
+		end
+		local function burst(at: Vector3, direction: Vector3)
+			ctx.SpawnEffect({
+				EffectId = if evolved then "SpearBurstGold" else "SpearBurst",
+				Position = at,
+				Direction = direction,
+				Radius = 1,
+			})
 		end
 		local function slashes(from: Vector3, direction: Vector3, power: number)
 			local damage = level.SlashDamage
@@ -101,6 +113,7 @@ return WeaponBase.define({
 				strike(spear, spear.Position + spear.Direction * travel)
 				if spear.Left <= 1e-3 then
 					spear.Left = 0
+					burst(spear.Position, spear.Direction)
 					slashes(spear.Position, spear.Direction, spear.Power)
 					table.clear(spear.Hit)
 					spear.NextLeg = now
@@ -111,14 +124,15 @@ return WeaponBase.define({
 			local distance = home.Magnitude
 			if distance <= step then
 				strike(spear, spear.Position + home)
+				burst(spear.Position, spear.Direction)
 				slashes(spear.Position, spear.Direction, spear.Power)
 				table.remove(spears, s)
 				continue
 			end
 			spear.Direction = home / distance
 			if now >= spear.NextLeg then
-				spear.NextLeg = now + LEG_TIME
-				draw(spear.Position, spear.Direction, math.min(speed * LEG_TIME, distance))
+				spear.NextLeg = now + LEG_TIME - LEG_EARLY
+				draw(returning, spear.Position, spear.Direction, math.min(speed * LEG_TIME, distance))
 			end
 			strike(spear, spear.Position + spear.Direction * step)
 		end
@@ -141,7 +155,7 @@ return WeaponBase.define({
 						Power = if i > level.Projectiles then level.ExtraDamage or 1 else 1,
 						NextLeg = now,
 					})
-					draw(origin, direction, level.Range)
+					draw(outward, origin, direction, level.Range)
 				end
 				weapon:Sound(ctx, "Fire")
 			end
