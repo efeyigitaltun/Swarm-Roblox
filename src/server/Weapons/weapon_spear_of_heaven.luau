@@ -110,7 +110,8 @@ return WeaponBase.define({
 			state.Since[uid] = if swiped then now else since
 			if swiped then
 				ctx.DealDamage(mob, level.Damage, weapon.Source)
-				weapon:Sound(ctx, "Fire") -- sıklığı WeaponSoundGaps belirler
+				weapon:Sound(ctx, "Fire") -- zincir; sıklığı WeaponSoundGaps belirler
+				weapon:Sound(ctx, "Hit") -- mızrak ucunun kesişi
 				if level.KillRadius and not mob.Alive then
 					state.Kills += 1
 				end

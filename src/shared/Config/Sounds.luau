@@ -467,6 +467,16 @@ local settings: Types.SoundSettings = {
 			Voices = 2,
 			PitchVariance = 0.05,
 		},
+		SpearCut = {
+			Id = "rbxassetid://121823203989463",
+			StartAt = 0.11,
+			EndAt = 0.59,
+			FadeTime = 0.08,
+			Volume = 0.23,
+			MinInterval = 0.1,
+			Voices = 2,
+			PitchVariance = 0.05,
+		},
 
 		-- Soul yetenekleri (AbilitySounds; Ekin seçti)
 		BlastGodLand = { Id = "rbxassetid://138533090376585", Volume = 0.67, EndAt = 1.9 },
@@ -506,6 +516,17 @@ local settings: Types.SoundSettings = {
 		HonoredVoid = { Id = "rbxassetid://9120059060", Volume = 0.52, EndAt = 2.64 },
 		ShinobiArrow = { Id = "rbxassetid://71940599521278", Volume = 0.41, EndAt = 1.93 },
 		PanHimeRevive = { Id = "rbxassetid://9116395085", Volume = 7.15, StartAt = 0.49, EndAt = 4 },
+		SlayerCharge = { Id = "rbxassetid://113662490644023", EndAt = 1.5, FadeTime = 0.08, Volume = 0.13 },
+		BlastGodJump = {
+			Id = "rbxassetid://91480328878047",
+			StartAt = 0.04,
+			EndAt = 1.0,
+			FadeTime = 0.08,
+			Volume = 0.24,
+		},
+		ShinobiBurst = { Id = "rbxassetid://93664018931780", EndAt = 0.78, FadeTime = 0.08, Volume = 0.38 },
+		HalfFire1 = { Id = "rbxassetid://103911273184692", StartAt = 0.21, EndAt = 1.4, FadeTime = 0.08, Volume = 0.21 },
+		HalfFire2 = { Id = "rbxassetid://99265113726181", StartAt = 0.24, EndAt = 1.44, FadeTime = 0.08, Volume = 0.24 },
 		-- Pasifler (kısık: Q'dan ~7-11 dB aşağıda; sıklığı PassiveSoundGap belirler)
 		HeroStand = { Id = "rbxassetid://114700932959965", Volume = 0.13, StartAt = 0.09, EndAt = 0.61 },
 		KnightGuard = { Id = "rbxassetid://9119072674", Volume = 0.17, EndAt = 0.35 },
@@ -521,6 +542,238 @@ local settings: Types.SoundSettings = {
 		ShinobiSpark = { Id = "rbxassetid://9116278351", Volume = 0.13 },
 		MonarchRise = { Id = "rbxassetid://9125989548", Volume = 0.22, StartAt = 0.43, EndAt = 1.76 },
 		SweatPop = { Id = "rbxassetid://129848017786439", Volume = 0.12, EndAt = 0.58 },
+		DattebayoHeal = { Id = "rbxassetid://132624504008840", EndAt = 0.97, FadeTime = 0.08, Volume = 0.11 },
+		DemonGirlBurn = { Id = "rbxassetid://111751465660035", EndAt = 0.78, FadeTime = 0.08, Volume = 0.09 },
+
+		ArchwizardChant1 = {
+			Id = "rbxassetid://101937236820642",
+			StartAt = 1.76,
+			EndAt = 3.76,
+			FadeTime = 0.08,
+			Volume = 0.127,
+		},
+		ArchwizardChant2 = {
+			Id = "rbxassetid://114080552800319",
+			StartAt = 0.12,
+			EndAt = 2.12,
+			FadeTime = 0.08,
+			Volume = 0.236,
+		},
+
+		-- Petal Blades ve Blossom Ring: kesik ve rüzgar aynı anda (Ekin seçti)
+		PetalCut1 = {
+			Id = "rbxassetid://9119749145",
+			StartAt = 0.02,
+			EndAt = 0.26,
+			FadeTime = 0.08,
+			Volume = 0.234,
+			Voices = 2,
+			PitchVariance = 0.05,
+		},
+		PetalCut2 = {
+			Id = "rbxassetid://130842421411875",
+			EndAt = 0.18,
+			FadeTime = 0.08,
+			Volume = 1.989,
+			Voices = 2,
+			PitchVariance = 0.05,
+		},
+		PetalWind1 = {
+			Id = "rbxassetid://9113079455",
+			StartAt = 0.28,
+			EndAt = 1.06,
+			FadeTime = 0.08,
+			Volume = 0.203,
+			Voices = 2,
+			PitchVariance = 0.05,
+		},
+		PetalWind2 = {
+			Id = "rbxassetid://9113079624",
+			StartAt = 0.39,
+			EndAt = 1.17,
+			FadeTime = 0.08,
+			Volume = 0.218,
+			Voices = 2,
+			PitchVariance = 0.05,
+		},
+
+		-- Boss saldırıları (BossSounds, BossLayers; Ekin seçti)
+		DemonRoar = {
+			Id = "rbxassetid://102409839001527",
+			StartAt = 0.07,
+			EndAt = 2.55,
+			FadeTime = 0.08,
+			Volume = 0.201,
+		},
+		BloodSpikes1 = {
+			Id = "rbxassetid://112172878334797",
+			EndAt = 0.98,
+			FadeTime = 0.08,
+			Volume = 0.6,
+			Voices = 2,
+			PitchVariance = 0.05,
+		},
+		BloodSpikes2 = {
+			Id = "rbxassetid://89882424353628",
+			StartAt = 0.04,
+			EndAt = 1,
+			FadeTime = 0.08,
+			Volume = 0.241,
+			Voices = 2,
+			PitchVariance = 0.05,
+		},
+		BossWhipBlood1 = {
+			Id = "rbxassetid://8164951181",
+			StartAt = 0.11,
+			EndAt = 0.59,
+			FadeTime = 0.08,
+			Volume = 0.208,
+			Voices = 2,
+			PitchVariance = 0.05,
+		},
+		BossWhipBlood2 = {
+			Id = "rbxassetid://73721371926276",
+			StartAt = 0.07,
+			EndAt = 0.55,
+			FadeTime = 0.08,
+			Volume = 0.225,
+			Voices = 2,
+			PitchVariance = 0.05,
+		},
+		BossWhipBlood3 = {
+			Id = "rbxassetid://9120627691",
+			EndAt = 0.41,
+			FadeTime = 0.08,
+			Volume = 0.362,
+			Voices = 2,
+			PitchVariance = 0.05,
+		},
+		BloodWave = {
+			Id = "rbxassetid://94286084940962",
+			StartAt = 0.01,
+			EndAt = 1.15,
+			FadeTime = 0.08,
+			Volume = 0.49,
+			Voices = 2,
+			PitchVariance = 0.05,
+		},
+		BossWhip1 = {
+			Id = "rbxassetid://9113612888",
+			StartAt = 0.02,
+			EndAt = 0.28,
+			FadeTime = 0.08,
+			Speed = 0.85,
+			Volume = 1.77,
+			Voices = 2,
+			PitchVariance = 0.05,
+		},
+		BossWhip2 = {
+			Id = "rbxassetid://9113611449",
+			StartAt = 0.04,
+			EndAt = 0.39,
+			FadeTime = 0.08,
+			Speed = 0.85,
+			Volume = 1.23,
+			Voices = 2,
+			PitchVariance = 0.05,
+		},
+		BossWhip3 = {
+			Id = "rbxassetid://9113612424",
+			StartAt = 0.02,
+			EndAt = 0.28,
+			FadeTime = 0.08,
+			Volume = 2.35,
+			Voices = 2,
+			PitchVariance = 0.05,
+		},
+		BossBlast = {
+			Id = "rbxassetid://9125484743",
+			EndAt = 1.5,
+			FadeTime = 0.08,
+			Volume = 0.28,
+			Voices = 2,
+			PitchVariance = 0.05,
+		},
+		BossDash1 = {
+			Id = "rbxassetid://127269027780741",
+			StartAt = 0.07,
+			EndAt = 0.78,
+			FadeTime = 0.08,
+			Volume = 0.25,
+			Voices = 2,
+			PitchVariance = 0.05,
+		},
+		BossDash2 = {
+			Id = "rbxassetid://128243710043038",
+			StartAt = 0.09,
+			EndAt = 0.56,
+			FadeTime = 0.08,
+			Volume = 0.38,
+			Voices = 2,
+			PitchVariance = 0.05,
+		},
+		MoonBlade1 = {
+			Id = "rbxassetid://78598828697350",
+			StartAt = 0.13,
+			EndAt = 0.72,
+			FadeTime = 0.08,
+			Volume = 0.18,
+			Voices = 2,
+			PitchVariance = 0.05,
+		},
+		MoonBlade2 = {
+			Id = "rbxassetid://70722645550296",
+			StartAt = 0.13,
+			EndAt = 0.78,
+			FadeTime = 0.08,
+			Volume = 0.49,
+			Voices = 2,
+			PitchVariance = 0.05,
+		},
+		MoonBladeHeavy = {
+			Id = "rbxassetid://121272356429838",
+			StartAt = 0.04,
+			EndAt = 0.35,
+			FadeTime = 0.08,
+			Speed = 0.85,
+			Volume = 0.51,
+			Voices = 2,
+			PitchVariance = 0.05,
+		},
+		BossPunch1 = {
+			Id = "rbxassetid://82235785832022",
+			EndAt = 0.5,
+			FadeTime = 0.08,
+			Volume = 0.1,
+			Voices = 2,
+			PitchVariance = 0.05,
+		},
+		BossPunch2 = {
+			Id = "rbxassetid://113828106042161",
+			StartAt = 0.02,
+			EndAt = 0.35,
+			FadeTime = 0.08,
+			Volume = 0.15,
+			Voices = 2,
+			PitchVariance = 0.05,
+		},
+		BossSlam1 = {
+			Id = "rbxassetid://107670829150182",
+			EndAt = 0.54,
+			FadeTime = 0.08,
+			Volume = 0.17,
+			Voices = 2,
+			PitchVariance = 0.05,
+		},
+		BossSlam2 = {
+			Id = "rbxassetid://128730858767696",
+			StartAt = 0.19,
+			EndAt = 1.45,
+			FadeTime = 0.08,
+			Volume = 0.16,
+			Voices = 2,
+			PitchVariance = 0.05,
+		},
 	},
 
 	-- Açılan sandıkların en yükseğinin nadirliği -> ses (listede olmayan: ChestOpen).
@@ -572,8 +825,9 @@ local settings: Types.SoundSettings = {
 	-- Sunucu anı bildirir; takım arkadaşının silahı TeammateVolume kadar (0: hiç duyulmaz).
 	--   Fire     atış (mermi başına ya da atış başına, silaha göre)
 	--   Burn     yerde kalan ateş başlar      Land  lav topu yere düşer      Icicle  Ice Age sarkıtları
-	--   Charge   atıştan ChargeLead sn önce   Hit   okun isabeti (Echo Arrow'da yankı vuruşunda da)
+	--   Charge   atıştan ChargeLead sn önce   Hit   okun isabeti (Echo Arrow'da yankı vuruşunda, Spear of Heaven'da mızrak ucu)
 	--   Star     Supernova kan yıldızı patlar             Slash  Divine Rupture yan kesikleri      Beam  Elish lazeri
+	--   Wind     Petal Blades ve Blossom Ring rüzgarı (Fire kesiğiyle aynı anda)
 	WeaponVolume = 0.375, -- tüm silah seslerinin çarpanı (Ekin: önce %50, sonra %25 daha kısıldı); sesler arası denge Volume'larda
 	TeammateVolume = 0, -- Ekin: oyuncu takım arkadaşlarının silah seslerini duymaz (0 = hiç çalmaz)
 	-- Aynı anda en fazla bu kadar silah sesi (istemci). Doluysa takım arkadaşının yeni sesi çalmaz; kendi
@@ -589,8 +843,13 @@ local settings: Types.SoundSettings = {
 		-- Zincir sürekli döner; sadece düşmana değince ve seyrek duyulur.
 		weapon_spear_of_heaven = { Fire = 4 },
 		weapon_last_chance = { Fire = 4 },
+		-- Yapraklar sürekli keser; kesik ve rüzgar birlikte, seyrek duyulur.
+		weapon_petal_blades = { Fire = 3, Wind = 3 },
+		weapon_blossom_ring = { Fire = 3, Wind = 3 },
 	},
 	WeaponSounds = {
+		weapon_petal_blades = { Fire = { "PetalCut1", "PetalCut2" }, Wind = { "PetalWind1", "PetalWind2" } },
+		weapon_blossom_ring = { Fire = { "PetalCut1", "PetalCut2" }, Wind = { "PetalWind1", "PetalWind2" } },
 		weapon_kunai = { Fire = { "KunaiThrow", "KunaiThrow2", "KunaiThrow3" } },
 		weapon_kunai_storm = { Fire = { "KunaiThrow", "KunaiThrow2", "KunaiThrow3" } },
 		weapon_shuriken = { Fire = { "ShurikenThrow", "ShurikenThrow2" } },
@@ -634,16 +893,68 @@ local settings: Types.SoundSettings = {
 		},
 		weapon_enuma = { Fire = { "QuickStab1", "QuickStab2" } },
 		weapon_elish = { Fire = { "QuickStab1", "QuickStab2" }, Beam = { "LaserBeam1", "LaserBeam2" } },
-		weapon_spear_of_heaven = { Fire = { "ChainSpin1", "ChainSpin2", "ChainSpin3" } },
-		weapon_last_chance = { Fire = { "ChainSpin1", "ChainSpin2", "ChainSpin3" } },
+		weapon_spear_of_heaven = {
+			Fire = { "ChainSpin1", "ChainSpin2", "ChainSpin3" },
+			Hit = { "SpearCut" },
+		},
+		weapon_last_chance = { Fire = { "ChainSpin1", "ChainSpin2", "ChainSpin3" }, Hit = { "SpearCut" } },
 	},
 	-- Charge sesi atıştan bu kadar sn önce başlar (ArrowCharge dosyası 1.6 sn).
 	ChargeLead = 1.5,
 
+	-- Boss saldırı sesleri: boss ID'si -> saldırı ID'si -> sırayla çalan sesler. Vuruş anında (atılmada kalkışta)
+	-- çalar, takımdaki herkes duyar. Listede olmayan saldırı sessizdir.
+	BossVolume = 0.375, -- tüm boss seslerinin çarpanı; WeaponVolume ile aynı ölçek
+	BossSoundGap = 0.3, -- sn; çok vuruşlu saldırı (yumruk barajı, dokunaçlar) bundan sık ses çıkarmaz
+	BossSounds = {
+		boss_upper_moon_warrior = {
+			shockwave = { "BossSlam1", "BossSlam2" },
+			combo = { "BossPunch1", "BossPunch2" },
+			dash = { "BossDash1", "BossDash2" },
+			fist_barrage = { "BossPunch1", "BossPunch2" },
+			leap_slam = { "BossSlam1", "BossSlam2" },
+		},
+		boss_crescent_moon_demon = {
+			crescent_slash = { "MoonBlade1", "MoonBlade2" },
+			moon_dance = { "MoonBlade1", "MoonBlade2" },
+			piercing_moon = { "BossDash1", "BossDash2" },
+			moonfall = { "MoonBladeHeavy" },
+			crescent_barrage = { "MoonBlade1", "MoonBlade2" },
+			moon_wheel = { "MoonBlade1", "MoonBlade2" },
+			lunar_execution = { "MoonBladeHeavy" },
+			moon_pursuit = { "BossDash1", "BossDash2" },
+			great_slash = { "MoonBladeHeavy" },
+			slash_barrage = { "MoonBlade1", "MoonBlade2" },
+			half_moon_sweep = { "MoonBladeHeavy" },
+		},
+		boss_demon_lord = {
+			entry_roar = { "DemonRoar" },
+			blood_wave = { "BloodWave" },
+			blood_spikes = { "BloodSpikes1", "BloodSpikes2" },
+			blood_spikes_p2 = { "BloodSpikes1", "BloodSpikes2" },
+			spike_pounce = { "BossDash1", "BossDash2" },
+			whip_lash = { "BossWhip1", "BossWhip2", "BossWhip3" },
+			whip_spear = { "BossWhip1", "BossWhip2", "BossWhip3" },
+			summon = { "BossBlast" },
+			counter = { "BossBlast" },
+			tentacles = { "BossWhip1", "BossWhip2", "BossWhip3" },
+			blood_dash = { "BossDash1", "BossDash2" },
+		},
+	},
+	-- Aynı düzen; saldırının BossSounds sesiyle aynı anda, üstüne çalar (ör. kırbaçta kan sıçraması).
+	BossLayers = {
+		boss_demon_lord = {
+			whip_lash = { "BossWhipBlood1", "BossWhipBlood2", "BossWhipBlood3" },
+			whip_spear = { "BossWhipBlood1", "BossWhipBlood2", "BossWhipBlood3" },
+			tentacles = { "BossWhipBlood1", "BossWhipBlood2", "BossWhipBlood3" },
+		},
+	},
+
 	-- Soul yetenek sesleri: Soul ID'si -> an -> sırayla çalan sesler. Sadece yeteneği kullanan duyar.
 	--   Skill, Ultimate  yetenek kullanılınca       Recast  Q'nun ikinci basışı
 	--   Land   Blast God yere iner                  Dash    Thunderclap'in her atılması
-	--   Blast  sonradan gelen patlama (Dattebayo shurikeni, Crimson Archwizard, The Honored One Kırmızı, The Slayer meteoru)
+	--   Blast  sonradan gelen patlama (Dattebayo shurikeni, Crimson Archwizard, The Honored One Kırmızı, The Slayer meteoru,
+	--          Vengeful Shinobi Q'sunun sonu, Half-Cold Half-Hot'ta buz çözülürken)
 	--   Crows  Crow Ninja ultisinin üstüne binen karga sesi
 	--   Passive  pasifin belli bir anı (engelleme, iyileştirme, pençe; anı Soul modülü bildirir)
 	AbilityVolume = 0.375, -- tüm Soul seslerinin çarpanı; WeaponVolume ile aynı ölçek, Volume'lar kıyaslanabilir
@@ -653,9 +964,9 @@ local settings: Types.SoundSettings = {
 	PassiveSharedGap = 5,
 	PassiveAlwaysHeard = { soul_c_class_hero = true, soul_dattebayo = true },
 	AbilitySounds = {
-		soul_blast_god = { Land = { "BlastGodLand" }, Passive = { "SweatPop" } },
+		soul_blast_god = { Skill = { "BlastGodJump" }, Land = { "BlastGodLand" }, Passive = { "SweatPop" } },
 		soul_devil_child = { Skill = { "DevilChildHands" }, Passive = { "DevilHold" } },
-		soul_half_cold_half_hot = { Skill = { "HalfFrost" } },
+		soul_half_cold_half_hot = { Skill = { "HalfFrost" }, Blast = { "HalfFire1", "HalfFire2" } },
 		soul_insect_pillar = { Skill = { "InsectStab" } },
 		soul_thunderclap = { Skill = { "ThunderclapCharge" }, Dash = { "ThunderclapDash" } },
 		soul_crow_ninja = { Skill = { "CrowFlame" }, Ultimate = { "CrowNight" }, Crows = { "CrowCall" } },
@@ -669,19 +980,25 @@ local settings: Types.SoundSettings = {
 		soul_mr_prince = { Skill = { "PrinceKick" }, Ultimate = { "PrinceBlaze" }, Passive = { "PrinceMeal" } },
 		soul_pirate_hunter = { Skill = { "HunterDash" }, Ultimate = { "HunterCyclone" } },
 		soul_black_swordsman = { Skill = { "GreatswordCleave" }, Ultimate = { "BerserkStart" } },
-		soul_dattebayo = { Skill = { "DattebayoSurge" }, Ultimate = { "SpiralFlight" }, Blast = { "SpiralBlast" } },
-		soul_the_slayer = { Skill = { "SlayerBeam" }, Blast = { "SlayerFire" } },
+		soul_dattebayo = {
+			Skill = { "DattebayoSurge" },
+			Ultimate = { "SpiralFlight" },
+			Blast = { "SpiralBlast" },
+			Passive = { "DattebayoHeal" },
+		},
+		soul_the_slayer = { Skill = { "SlayerBeam" }, Ultimate = { "SlayerCharge" }, Blast = { "SlayerFire" } },
 		soul_pan_hime = { Skill = { "PanHimeShield" }, Ultimate = { "PanHimeRevive" } },
 		soul_shadow_monarch = {
 			Skill = { "MonarchExtract" },
 			Ultimate = { "MonarchArise" },
 			Passive = { "MonarchRise" },
 		},
-		soul_crimson_archwizard = { Blast = { "ArchwizardBlast" } },
+		soul_crimson_archwizard = { Skill = { "ArchwizardChant1", "ArchwizardChant2" }, Blast = { "ArchwizardBlast" } },
 		soul_humanitys_strongest = { Skill = { "StrongestSlash" } },
 		soul_vengeful_shinobi = {
 			Skill = { "ShinobiLightning" },
 			Ultimate = { "ShinobiArrow" },
+			Blast = { "ShinobiBurst" },
 			Passive = { "ShinobiSpark" },
 		},
 		soul_honored_one = {
@@ -695,6 +1012,7 @@ local settings: Types.SoundSettings = {
 		soul_goddess_of_water = { Passive = { "WaterBless" } },
 		soul_blood_fiend = { Passive = { "BloodHammer" } },
 		soul_greatest_psychic = { Passive = { "PsychicSalt" } },
+		soul_demon_girl = { Passive = { "DemonGirlBurn" } },
 		soul_desert_bandit = { Passive = { "BanditCombo" } },
 		soul_simple_domain_user = { Passive = { "DomainCut" } },
 	},

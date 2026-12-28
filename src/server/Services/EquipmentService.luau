@@ -50,7 +50,7 @@ export type OpenResult = {
 	Gold: number, -- otomatik satıştan gelen altın
 	Full: boolean, -- envanter dolduğu için durdu
 	Chest: string?, -- açılan en iyi sandığın ID'si
-	Items: { DroppedItem }, -- çıkanlar (istemcinin açılış animasyonu), en fazla MAX_SHOWN
+	Items: { DroppedItem }, -- çıkanlar (istemcinin açılış animasyonu); çoksa en iyi MAX_SHOWN tanesi
 }
 
 local EquipmentService = {
@@ -175,9 +175,7 @@ function EquipmentService.OpenChests(
 		end
 	end
 	local function show(drop: DroppedItem)
-		if #result.Items < MAX_SHOWN then
-			table.insert(result.Items, drop)
-		end
+		table.insert(result.Items, drop)
 		if drop.Sold then
 			result.Sold += 1
 			result.Gold += drop.Gold
@@ -262,6 +260,19 @@ function EquipmentService.OpenChests(
 	end
 	if result.Opened == 0 then
 		return result
+	end
+	-- Sandıklar düşükten yükseğe açılır: liste baştan kesilseydi çok sandıkta sadece Sıradan'dan çıkanlar görünürdü.
+	if #result.Items > MAX_SHOWN then
+		table.sort(result.Items, function(a: DroppedItem, b: DroppedItem)
+			local ra, rb = Equipment.Rank(a.Rarity :: any), Equipment.Rank(b.Rarity :: any)
+			if ra ~= rb then
+				return ra > rb
+			end
+			return a.Id < b.Id
+		end)
+		for index = #result.Items, MAX_SHOWN + 1, -1 do
+			result.Items[index] = nil
+		end
 	end
 	if result.Gold > 0 then
 		data.Gold += result.Gold
