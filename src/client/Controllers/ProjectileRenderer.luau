@@ -14,6 +14,7 @@ local RunService = game:GetService("RunService")
 local Config = require(ReplicatedStorage.Shared.Config)
 local ProjectileProtocol = require(ReplicatedStorage.Shared.Net.ProjectileProtocol)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
+local BlossomStormData = require(script.Parent.Parent.Util.BlossomStormData)
 local ModelTemplate = require(script.Parent.Parent.Util.ModelTemplate)
 local Sfx = require(script.Parent.Parent.Util.Sfx)
 local TelegraphRenderer = require(script.Parent.Parent.Util.TelegraphRenderer)
@@ -27,6 +28,7 @@ type Pool = {
 	Size: Vector3, -- Root'un modeldeki boyu
 	Radius: number?, -- modelin yapıldığı yarıçap ("Radius" niteliği); yoksa model büyütülmez
 	Lift: number, -- modelin zeminden yüksekliği ("Lift" niteliği)
+	Petals: { [BasePart]: { BasePart } }?, -- halka modeli: Root -> yaprak grupları (ORBIT_RINGS)
 }
 
 type Shot = {
@@ -87,8 +89,8 @@ type Orbit = {
 	Seen: number, -- son kaydın geldiği görsel saat
 	Local: CFrame, -- model: yaprak noktası -> Root (ölçekli)
 	Arm: boolean, -- oyuncudan dışarı uzanır (ORBIT_ARMS)
-	Ring: boolean, -- tek model bütün halkayı çizer (ORBIT_RINGS)
-	RingAngle: number, -- halka modelinin dönüşü (rad)
+	Petals: { BasePart }?, -- halka modelinin yaprak grupları (ORBIT_RINGS)
+	RingTime: number, -- halka animasyonunun anı (0-1)
 	Ball: number?, -- küre: zeminden yüksekliği (ORBIT_BALLS)
 }
 
@@ -104,12 +106,11 @@ local TRACK_CORRECTION = 12 -- 1/sn; takipli efektte konum farkı bu hızla kapa
 local LINE_DISC_SPACING = 4 -- stud; modeli olmayan çizgi efekti bu aralıkla yer tutucu diskler çizer
 local ORBIT_MODEL_HEIGHT = 1.2 -- stud; dönen yaprak modelinin zeminden yüksekliği (alçak: kamerayı kapatmasın)
 local ORBIT_WAVE = 0.3 -- stud; dönen yaprak kümeleri dönerken bu kadar alçalıp yükselir
--- Modeli tek parça hâlinde bütün halkayı çizen yörüngeler (Blossom Ring yaprak seli); model yoksa tek tek diskler çizilir.
+-- Bütün halkayı kendi animasyonuyla çizen yörüngeler (Blossom Ring yaprak seli): modelin P01, P02 ... parçaları
+-- BlossomStormData'daki yolu izler. Model yoksa tek tek diskler çizilir.
 local ORBIT_RINGS: { [string]: boolean } = { BlossomBlade = true }
 local RING_POOL_SIZE = 5 -- halka modeli oyuncu başına bir tanedir
-local RING_SPIN = 0.35 -- halka, vuruş noktalarının dönüşünün bu katı hızla döner (hızlısı göz yorar)
-local RING_SCALE = Vector3.new(1, 0.6, 1) -- halka modeli bu kadar basılır: alçak kalsın, kamerayı kapatmasın
-local RING_TILT = CFrame.new(0, 1.7, 0) * CFrame.Angles(0, 0, math.rad(3)) -- zeminden yükseklik ve sabit eğim
+local RING_BASE_SPIN = 10 -- rad/sn; vuruşlar bu hızla dönerken animasyon normal hızında oynar
 local BILLBOARD_EFFECTS: { [string]: boolean } = { ArrowEcho = true } -- düz modeller: kameraya döner
 -- Aynı anda çok kopyası ekranda duran efektler için daha büyük havuz. PetalBlade: 4 oyuncu x en fazla 12 yaprak.
 local EFFECT_POOL_SIZES: { [string]: number } = {
@@ -211,6 +212,25 @@ local effectCount = 0
 local freeEffects: { Effect } = {}
 local tracked: { [number]: Effect } = {} -- efekt numarası * 256 + Track -> çizilen efekt
 local orbits: { [string]: Orbit } = {} -- "<userId>:<efekt>"
+
+-- Yaprak selinin yolu: grup -> kayıt başına CFrame (halkanın zemindeki merkezine göre).
+local ringPaths: { { CFrame } } = {}
+for g, keys in BlossomStormData.GROUPS do
+	local path: { CFrame } = table.create(BlossomStormData.KEYS)
+	for k = 0, BlossomStormData.KEYS - 1 do
+		local o = k * 7
+		path[k + 1] = CFrame.new(
+			keys[o + 1] / 100,
+			keys[o + 2] / 100,
+			keys[o + 3] / 100,
+			keys[o + 4] / 1000,
+			keys[o + 5] / 1000,
+			keys[o + 6] / 1000,
+			keys[o + 7] / 1000
+		)
+	end
+	ringPaths[g] = path
+end
 
 local moveParts: { BasePart } = {}
 local moveCFrames: { CFrame } = {}
@@ -330,6 +350,26 @@ local function buildPool(
 		Radius = if type(radius) == "number" and radius > 0 then radius else nil,
 		Lift = if type(lift) == "number" then lift else 0,
 	}
+	if model and category == "Effects" and ORBIT_RINGS[name] then
+		-- Yaprak grupları ayrı ayrı taşınır: Root'a bağlı kalmazlar.
+		local groups = 0
+		for _, part in model:GetChildren() do
+			if part:IsA("BasePart") and part ~= templateRoot then
+				local weld = part:FindFirstChildWhichIsA("WeldConstraint")
+				if weld then
+					weld:Destroy()
+				end
+				part.Anchored = true
+				groups += 1
+			end
+		end
+		pool.Petals = {}
+		if groups ~= #BlossomStormData.GROUPS then
+			warn(
+				`[ProjectileRenderer] "{name}" modelinde {groups} yaprak grubu var, {#BlossomStormData.GROUPS} olmalı`
+			)
+		end
+	end
 	local sub = Instance.new("Folder")
 	sub.Name = `{category}_{name}`
 	for i = 1, size do
@@ -341,6 +381,16 @@ local function buildPool(
 			root.CFrame = PARK
 		end
 		copy.Parent = sub
+		if pool.Petals then
+			local petals: { BasePart } = {}
+			for g = 1, #BlossomStormData.GROUPS do
+				local part = copy:FindFirstChild(string.format("P%02d", g))
+				if part and part:IsA("BasePart") then
+					petals[#petals + 1] = part
+				end
+			end
+			pool.Petals[root] = petals
+		end
 		pool.FreeCount += 1
 		pool.Free[pool.FreeCount] = root
 	end
@@ -531,6 +581,12 @@ local function releaseOrbit(key: string, orbit: Orbit)
 		end
 		giveBack(orbit.Pool, root)
 	end
+	if orbit.Petals then
+		for _, part in orbit.Petals do
+			parkCount += 1
+			parkQueue[parkCount] = part
+		end
+	end
 	orbits[key] = nil
 end
 
@@ -553,8 +609,8 @@ local function updateOrbit(
 	local key = `{userId}:{effect}`
 	local orbit = orbits[key]
 	local pool = effectPools[effect] or effectPools[0]
-	local ring = ORBIT_RINGS[Config.Visuals.Effects[effect]] == true and not pool.Placeholder
-	local total = if ring then 1 else count + secondCount
+	local ringPetals = pool.Petals
+	local total = if ringPetals then 1 else count + secondCount
 	-- Yaprak sayısı ya da karakter değişince (seviye, evrim, dirilme) halka yeniden kurulur.
 	if orbit and (orbit.Count ~= count or #orbit.Roots ~= total or orbit.Anchor ~= root) then
 		releaseOrbit(key, orbit)
@@ -595,8 +651,8 @@ local function updateOrbit(
 			Seen = simTime,
 			Local = pool.Offset,
 			Arm = ORBIT_ARMS[Config.Visuals.Effects[effect]] == true,
-			Ring = ring,
-			RingAngle = angle,
+			Petals = if ringPetals then ringPetals[roots[1]] else nil,
+			RingTime = 0,
 			Ball = ORBIT_BALLS[Config.Visuals.Effects[effect]],
 		}
 		orbits[key] = orbit
@@ -608,7 +664,7 @@ local function updateOrbit(
 				part.Size = Vector3.new(if orbit.Ball then radius * 2 else 0.2, radius * 2, radius * 2)
 			end
 		elseif not orbit.Pool.Placeholder and not orbit.Arm and not orbit.Ball then
-			local scale = if orbit.Ring then RING_SCALE else radiusScale(orbit.Pool, radius)
+			local scale = radiusScale(orbit.Pool, radius)
 			for _, part in orbit.Roots do
 				orbit.Local = fitModel(orbit.Pool, part, CFrame.identity, scale)
 			end
@@ -812,14 +868,19 @@ local function render(frameDt: number)
 			orbit.OrbitRadius += (orbit.OrbitTarget - orbit.OrbitRadius) * math.min(ARM_RADIUS_SPEED * step, 1)
 		end
 		local center = orbit.Anchor.Position
-		if orbit.Ring then
-			orbit.RingAngle = (orbit.RingAngle + orbit.Spin * RING_SPIN * step) % (2 * math.pi)
-			n += 1
-			moveParts[n] = orbit.Roots[1]
-			moveCFrames[n] = CFrame.new(center.X, orbit.Y, center.Z)
-				* RING_TILT
-				* CFrame.Angles(0, -orbit.RingAngle, 0)
-				* orbit.Local
+		local petals = orbit.Petals
+		if petals then
+			orbit.RingTime = (orbit.RingTime + orbit.Spin / RING_BASE_SPIN * step / BlossomStormData.LOOP) % 1
+			local at = orbit.RingTime * BlossomStormData.KEYS
+			local index = math.floor(at)
+			local blend = at - index
+			local origin = CFrame.new(center.X, orbit.Y, center.Z)
+			for g, part in petals do
+				local path = ringPaths[g]
+				n += 1
+				moveParts[n] = part
+				moveCFrames[n] = origin * path[index + 1]:Lerp(path[(index + 1) % BlossomStormData.KEYS + 1], blend)
+			end
 			continue
 		end
 		local total = #orbit.Roots

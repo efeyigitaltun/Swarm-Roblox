@@ -107,7 +107,7 @@ Sandık açılış sahnelerinin sesleri (Kişi 3, 2026-12-25). Hidora Games grub
 
 Silah mermisi ve efekt modellerinin kaynakları (.glb, Osman). Rojo ağacında değil: Studio'da 3D Importer ile içe aktarılır, `kurulum.luau` komut satırında çalıştırılır (ad, boyut, pivot, nitelikler), sonra `assets/Projectiles` ve `assets/Effects` altına `.rbxm` olarak kaydedilir. `Elde/` içindeki silahı oyun henüz çizmez.
 
-`PetalBlade.glb`, PetalWindPlus sahnesinin bir yaprak kümesidir. `BlossomBlade.glb`, PetalTideLite sahnesinin tek kareye sabitlenmiş, oyundaki halkaya göre genişletilmiş hâlidir; eğimini ve dönüşünü istemci verir. İkisinin yaprak animasyonu yoktur.
+`PetalBlade.glb`, PetalWindPlus sahnesinin bir yaprak kümesidir. `BlossomBlade.glb`, PetalTideLite sahnesidir: her kemiğin yaprakları ayrı bir mesh'tir (P01..P24), sahnenin animasyonu `src/client/Util/BlossomStormData.luau` dosyasındadır ve istemci oynatır. Yörünge, vuruş alanına yaklaşsın diye %25 geniş, kamerayı kapatmasın diye %20 alçaktır.
 
 Oyundaki `.rbxm`'ler bu kaynaklardan üretildi, mesh'leri Hidora Games grubuna yüklü. Bir modeli yenilerken 3D Importer ayarları:
 
