@@ -6,7 +6,8 @@
 -- Mermi modelinin önü -Z'ye bakar. Efekt modeli dik durur, pivotu zemindedir, önü -Z'dir; Model'deki nitelikler:
 --   Radius (sayı): model bu yarıçap için yapıldı; vuruş alanı değişince istemci modeli oranla büyütür. Yoksa büyümez.
 --   Lift (sayı): zeminden yükseklik (stud); büyümeden etkilenmez.
--- Büyüyen efektte sadece Root (tek MeshPart) olur. Çizgi efektleri (FireTrail, FireBurst) 1 stud uzunluğundadır,
+-- Efektlerin büyüme, dönme ve sönmesi: client/Util/EffectMotion.
+-- Büyüyen efektte sadece Root (tek MeshPart) olur. Çizgi efektleri (FireTrail, FireTongues, FireBurst, LightningArc) 1 stud uzunluğundadır,
 -- pivotu ortasındadır; istemci çizginin boyuna uzatır. PetalBlade yaprak kümesidir, uçuş yönüne bakar.
 -- BlossomBlade bütün halkadır (yaprak seli): görünmez Root + P01..P24 yaprak grupları; yolları client/Util/BlossomStormData'da.
 -- Yeni ad SONA eklenir (sıra değişirse eski istemciler yanlış görsel çizer).
@@ -114,6 +115,15 @@ local visuals: Types.VisualSettings = {
 		"HellBurst", -- The Slayer meteorunun patlaması (Radius = vuruş alanı); sonra Hellfire yanar
 		"TsunamiWave", -- Tsunami dalgası (AquaWave gibi; çok daha geniş, kendi modeli)
 		"BlossomBlade", -- Blossom Ring yaprak seli (tek model bütün halka, kendi animasyonuyla; model yoksa PetalBlade gibi diskler)
+		"LightningArc", -- Thunderbolt / Storm Cloud zinciri: önceki düşmandan sıradakine çizgi (ucunda LightningContact)
+		"LightningContact", -- zincirin çarptığı düşman; istemci LightningArc'ın ucuna çizer
+		"DesertStorm", -- Desert Storm hortumu (SandTornado gibi; kum rüzgârlı kendi modeli)
+		"FireTongues", -- Sun Axe / Pride Axe yanan çizgisinin alevleri (FireTrail'in üstüne, aynı çizgi)
+		"BloodSpark", -- Bloodshot / Supernova mermisi çıkarken ve çarpınca (istemci çizer, sunucu göndermez)
+		"LightCharge", -- Quincy Arrow atılırken parlama (istemci çizer)
+		"EchoCharge", -- Echo Arrow atılırken parlama (istemci çizer)
+		"LightImpact", -- Quincy / Echo Arrow oku çarpınca (istemci çizer)
+		"IceImpact", -- Ice Age sarkıtı çarpınca (istemci çizer)
 	},
 }
 

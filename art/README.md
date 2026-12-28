@@ -109,6 +109,8 @@ Silah mermisi ve efekt modellerinin kaynakları (.glb, Osman). Rojo ağacında d
 
 `PetalBlade.glb`, PetalWindPlus sahnesinin bir yaprak kümesidir. `BlossomBlade.glb`, PetalTideLite sahnesidir: her kemiğin yaprakları ayrı bir mesh'tir (P01..P24), sahnenin animasyonu `src/client/Util/BlossomStormData.luau` dosyasındadır ve istemci oynatır. Yörünge, vuruş alanına yaklaşsın diye %25 geniş, kamerayı kapatmasın diye %20 alçaktır.
 
+`QuincyArrow` ve `EchoArrow` arkasındaki ışık izini de içerir (LightTrail, EchoTrail). `DesertStorm` = SandTornado + DesertGust. `LightningArc`, `LightningContact`, `BloodSpark` ve `IceImpact` Osman'ın .blend sahnelerinden (StormPlay, CrimsonV3, IcePlay) çıkarıldı. Efektlerin büyüme, dönme ve sönme değerleri aynı sahnelerdeki animasyonlardandır: `src/client/Util/EffectMotion.luau`.
+
 Oyundaki `.rbxm`'ler bu kaynaklardan üretildi, mesh'leri Hidora Games grubuna yüklü. Bir modeli yenilerken 3D Importer ayarları:
 
 - **Creator:** Hidora Games. Varsayılan "Me"dir ve ön ayar bunu değiştirmez; her satırda elle seçin. "Upload to Roblox" kapalıyken de mesh yüklenir, denemede bile önce sahibi seçin.

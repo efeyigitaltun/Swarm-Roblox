@@ -6,7 +6,7 @@
 -- bosslar ve Giant Demon çekilmez, yavaşlamaz). Aynı mob, kaç hortuma değerse değsin, HitInterval sn'de bir vurulur
 -- (saldırı hızı statı bu aralığı da kısaltır) ve aynı anda tek hortum tarafından çekilir.
 -- Bu modül evrimi weapon_desert_storm tarafından da kullanılır.
--- Hortumlar sunucuda tutulur; istemciye "SandTornado" efekti gider.
+-- Hortumlar sunucuda tutulur; istemciye "SandTornado" (evrimde "DesertStorm") efekti gider.
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local EffectTrack = require(ServerScriptService.Server.Core.EffectTrack)
@@ -54,6 +54,7 @@ return WeaponBase.define({
 		local dt = math.clamp(now - state.LastUpdate, 0, 1)
 		state.LastUpdate = now
 		local tornadoes = state.Tornadoes
+		local effectId = if weapon.Id == "weapon_desert_storm" then "DesertStorm" else "SandTornado"
 		local attackSpeed = math.max(1 + (stats.AttackSpeed or 0), 0.1)
 		local speed = level.ProjectileSpeed or 10
 		local duration = level.Duration or 3
@@ -73,7 +74,7 @@ return WeaponBase.define({
 					Side = if rng:NextNumber() < 0.5 then 1 else -1,
 					Start = now,
 					Until = now + duration,
-					Track = EffectTrack.Next("SandTornado"),
+					Track = EffectTrack.Next(effectId),
 				})
 			end
 			weapon:Sound(ctx, "Fire")
@@ -132,7 +133,7 @@ return WeaponBase.define({
 				local nextSide = math.sin((age + EFFECT_EVERY) * zigzagSpin) * zigzagWidth * tornado.Side
 				local sway = (nextSide - side) / EFFECT_EVERY
 				ctx.SpawnEffect({
-					EffectId = "SandTornado",
+					EffectId = effectId,
 					Position = position,
 					Radius = hitRadius,
 					Velocity = direction * speed + Vector3.new(-direction.Z * sway, 0, direction.X * sway),

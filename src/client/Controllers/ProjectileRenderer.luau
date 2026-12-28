@@ -15,6 +15,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local ProjectileProtocol = require(ReplicatedStorage.Shared.Net.ProjectileProtocol)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local BlossomStormData = require(script.Parent.Parent.Util.BlossomStormData)
+local EffectMotion = require(script.Parent.Parent.Util.EffectMotion)
 local ModelTemplate = require(script.Parent.Parent.Util.ModelTemplate)
 local Sfx = require(script.Parent.Parent.Util.Sfx)
 local TelegraphRenderer = require(script.Parent.Parent.Util.TelegraphRenderer)
@@ -48,6 +49,8 @@ type Shot = {
 	Heights: { From: number, To: number }?, -- SHOT_HEIGHTS; varsa Y zemindir
 	Hold: boolean, -- yerinde durur (HOLD_SHOTS)
 	Line: boolean, -- uçmaz: yolunun tamamı yerde bir şerit olarak durur (LINE_SHOTS)
+	Spin: number, -- rad/sn (SHOT_SPINS)
+	Visual: string?, -- mermi adı
 }
 
 type Effect = {
@@ -69,6 +72,10 @@ type Effect = {
 	Key: number,
 	Net: Vector3,
 	Velocity: Vector3,
+	Motion: EffectMotion.Motion?, -- büyüme, dönme, sönme (EffectMotion)
+	Born: number, -- ilk çizildiği görsel saat (yenilenen efektte Start değişir, bu değişmez)
+	Scale: Vector3, -- hareketsiz boyu
+	Long: boolean, -- çizgi: Z boyu hareketten etkilenmez
 	Error: Vector3, -- yeni kayıt gelince görselin sıçramaması için kalan fark, zamanla kapanır
 }
 
@@ -111,7 +118,18 @@ local ORBIT_WAVE = 0.3 -- stud; dönen yaprak kümeleri dönerken bu kadar alça
 local ORBIT_RINGS: { [string]: boolean } = { BlossomBlade = true }
 local RING_POOL_SIZE = 5 -- halka modeli oyuncu başına bir tanedir
 local RING_BASE_SPIN = 10 -- rad/sn; vuruşlar bu hızla dönerken animasyon normal hızında oynar
-local BILLBOARD_EFFECTS: { [string]: boolean } = { ArrowEcho = true } -- düz modeller: kameraya döner
+-- Düz modeller: kameraya döner.
+local BILLBOARD_EFFECTS: { [string]: boolean } = { ArrowEcho = true, LightImpact = true, BloodSpark = true }
+-- İstemcinin kendi eklediği efektler (ağdan gelmez, modeli yoksa çizilmez): mermi çıkarken / çarpınca, çizginin ucunda.
+local SHOT_FLASHES: { [string]: string } =
+	{ BloodShot = "BloodSpark", QuincyArrow = "LightCharge", EchoArrow = "EchoCharge" }
+local SHOT_HITS: { [string]: string } =
+	{ BloodShot = "BloodSpark", QuincyArrow = "LightImpact", EchoArrow = "LightImpact", Icicle = "IceImpact" }
+local GROUND_HITS: { [string]: boolean } = { IceImpact = true } -- merminin yüksekliğinde değil zeminde
+local LINE_ENDS: { [string]: string } = { LightningArc = "LightningContact" }
+local FLASH_FORWARD = 1.5 -- stud; çıkış parlaması oyuncunun bu kadar önünde
+local SHOT_SPINS: { [string]: number } = { Shuriken = 13 } -- rad/sn; dikey eksende dönerek uçan mermiler
+local HOLD_DISTANCE = 0.3 -- stud; yenilenen sabit efekt bu kadar yakınındakiyle aynı sayılır
 -- Aynı anda çok kopyası ekranda duran efektler için daha büyük havuz. PetalBlade: 4 oyuncu x en fazla 12 yaprak.
 local EFFECT_POOL_SIZES: { [string]: number } = {
 	PetalBlade = 48,
@@ -128,6 +146,14 @@ local EFFECT_POOL_SIZES: { [string]: number } = {
 	ShadowAura = 48,
 	Bleed = 32,
 	TripleSlash = 40,
+	Lightning = 24,
+	LightningArc = 48,
+	LightningContact = 48,
+	IceTrail = 48,
+	LavaPool = 24,
+	LavaBurst = 32,
+	BloodSpark = 32,
+	LightImpact = 24,
 }
 -- Yörüngede düz duran değil, oyuncudan dışarı uzanan parçalar (zincirli mızrak). Modelin "Root"u uçta, önü dışarı bakar.
 local ORBIT_ARMS: { [string]: boolean } = { HeavenSpear = true }
@@ -230,6 +256,17 @@ for g, keys in BlossomStormData.GROUPS do
 		)
 	end
 	ringPaths[g] = path
+end
+
+-- Efekt adı <-> ağdaki sıra numarası, numara -> hareket.
+local effectNumbers: { [string]: number } = {}
+local effectMotions: { [number]: EffectMotion.Motion } = {}
+for number, name in Config.Visuals.Effects do
+	effectNumbers[name] = number
+	local motion = EffectMotion.Get(name)
+	if motion then
+		effectMotions[number] = motion
+	end
 end
 
 local moveParts: { BasePart } = {}
@@ -444,6 +481,17 @@ local function radiusScale(pool: Pool, radius: number): Vector3
 	return if base and radius > 0 then Vector3.one * (radius / base) else Vector3.one
 end
 
+-- Aynı yerde duran, yenilenen sabit efekt (lav birikintisi, buz izi, alev çizgisi).
+local function heldEffect(pool: Pool, position: Vector3): Effect?
+	for k = 1, effectCount do
+		local e = effects[k]
+		if e.Pool == pool and not e.Moving and (e.Position - position).Magnitude < HOLD_DISTANCE then
+			return e
+		end
+	end
+	return nil
+end
+
 local function spawnEffect(
 	effect: number,
 	x: number,
@@ -458,7 +506,7 @@ local function spawnEffect(
 	velocity: Vector3?,
 	duration: number?,
 	track: number?
-)
+): Effect?
 	stats.Effects += 1
 	local pool = effectPools[effect] or effectPools[0]
 	local key = if track and track > 0 then effect * 256 + track else 0
@@ -472,13 +520,35 @@ local function spawnEffect(
 		current.Radius = radius
 		if not pool.Placeholder then
 			current.Rotation = CFrame.Angles(0, yaw, 0)
-			current.Local = fitModel(pool, current.Root, current.Rotation, radiusScale(pool, radius))
+			current.Scale = radiusScale(pool, radius)
+			current.Local = fitModel(pool, current.Root, current.Rotation, current.Scale)
 		end
-		return
+		return current
+	end
+	local position = Vector3.new(x, effectGroundY(x, y, z), z)
+	local motion = if pool.Placeholder then nil else effectMotions[effect]
+	if motion then
+		if motion.Hold and velocity == nil and anchor == nil then
+			local held = heldEffect(pool, position)
+			if held then
+				held.Start, held.Scale = simTime, scale or radiusScale(pool, radius)
+				return held
+			end
+		end
+		if motion.Ends then
+			local ended = heldEffect(effectPools[effectNumbers[motion.Ends]], position)
+			if ended then
+				ended.Duration = 0
+			end
+		end
+		if motion.Scatter then
+			yaw = (x * 7.3 + z * 3.1) % (2 * math.pi)
+		end
+		duration = duration or EffectMotion.Life(motion)
 	end
 	local root = take(pool)
 	if root == nil then
-		return
+		return nil
 	end
 	local e = table.remove(freeEffects)
 	if e == nil then
@@ -500,12 +570,17 @@ local function spawnEffect(
 			Net = Vector3.zero,
 			Velocity = Vector3.zero,
 			Error = Vector3.zero,
+			Motion = nil,
+			Born = 0,
+			Scale = Vector3.one,
+			Long = false,
 		}
 	end
 	effectCount += 1
 	local rec = e :: Effect
 	rec.Index, rec.Root, rec.Pool = effectCount, root, pool
-	rec.Position = Vector3.new(x, effectGroundY(x, y, z), z)
+	rec.Position = position
+	rec.Motion, rec.Born, rec.Long = motion, simTime, scale ~= nil
 	rec.Radius, rec.Start = radius, simTime
 	rec.Anchor, rec.OffsetX, rec.OffsetZ = anchor, offsetX, offsetZ
 	rec.Duration, rec.Key, rec.Moving = duration or EFFECT_DURATION, key, velocity ~= nil
@@ -519,12 +594,27 @@ local function spawnEffect(
 			yaw = ProjectileProtocol.Yaw(if camera then camera.CFrame.LookVector else nil)
 		end
 		rec.Rotation = CFrame.Angles(0, yaw, 0)
-		rec.Local = fitModel(pool, root, rec.Rotation, scale or radiusScale(pool, radius))
+		rec.Scale = scale or radiusScale(pool, radius)
+		rec.Local = fitModel(pool, root, rec.Rotation, rec.Scale)
 	end
 	if key > 0 then
 		tracked[key] = rec
 	end
 	effects[effectCount] = rec
+	return rec
+end
+
+-- İstemcinin eklediği efekt: modeli yoksa çizilmez. height verilirse zemin yerine o yükseklikte durur.
+local function spawnLocal(name: string, x: number, y: number, z: number, yaw: number, height: number?)
+	local number = effectNumbers[name]
+	local pool = if number then effectPools[number] else nil
+	if pool == nil or pool.Placeholder then
+		return
+	end
+	local rec = spawnEffect(number, x, y, z, 0, nil, 0, 0, yaw)
+	if rec and height then
+		rec.Position = Vector3.new(x, height, z)
+	end
 end
 
 -- Çizgi efekti: model çizginin boyuna uzatılır (genişlik ve yükseklik yarım genişlikle büyür); model yoksa
@@ -565,6 +655,10 @@ local function spawnLine(
 		yaw,
 		Vector3.new(wide, wide, length)
 	)
+	local tip = LINE_ENDS[Config.Visuals.Effects[effect]]
+	if tip then
+		spawnLocal(tip, x + dirX * length, y, z + dirZ * length, yaw)
+	end
 end
 
 local function rootOf(userId: number): BasePart?
@@ -715,6 +809,8 @@ local handlers: ProjectileProtocol.Handlers = {
 				Heights = nil,
 				Hold = false,
 				Line = false,
+				Spin = 0,
+				Visual = nil,
 			}
 		end
 		local s = shot :: Shot
@@ -726,6 +822,7 @@ local handlers: ProjectileProtocol.Handlers = {
 		local visualName = Config.Visuals.Projectiles[visual]
 		s.Hold, s.Line = HOLD_SHOTS[visualName] == true, LINE_SHOTS[visualName] == true
 		s.Heights = SHOT_HEIGHTS[visualName]
+		s.Spin, s.Visual = SHOT_SPINS[visualName] or 0, visualName
 		if s.Line or s.Heights then
 			s.Y = effectGroundY(x, y, z)
 		end
@@ -734,11 +831,23 @@ local handlers: ProjectileProtocol.Handlers = {
 		end
 		shots[shotCount] = s
 		shotById[id] = s
+		local flash = SHOT_FLASHES[visualName]
+		if flash then
+			local yaw = ProjectileProtocol.Yaw(Vector3.new(dirX, 0, dirZ))
+			spawnLocal(flash, x + dirX * FLASH_FORWARD, y, z + dirZ * FLASH_FORWARD, yaw, y)
+		end
 	end,
 	End = function(id)
 		local shot = shotById[id]
 		if shot then
 			stats.Ended += 1
+			-- Erken biten mermi çarpmıştır (menzili dolan mermi için kayıt gelmez).
+			local hit = if shot.Visual then SHOT_HITS[shot.Visual] else nil
+			if hit then
+				local distance = math.min(shot.Speed * (simTime - shot.Start), shot.Range)
+				local hx, hz = shot.X + shot.DirX * distance, shot.Z + shot.DirZ * distance
+				spawnLocal(hit, hx, shot.Y, hz, 0, if GROUND_HITS[hit] then nil else shot.Y)
+			end
 			releaseShot(shot)
 		end
 	end,
@@ -818,7 +927,11 @@ local function render(frameDt: number)
 			end
 			n += 1
 			moveParts[n] = shot.Root
-			moveCFrames[n] = shot.Rotation
+			local rotation = shot.Rotation
+			if shot.Spin ~= 0 then
+				rotation = CFrame.Angles(0, shot.Spin * (now - shot.Start), 0) * rotation
+			end
+			moveCFrames[n] = rotation
 				+ Vector3.new(shot.X + shot.DirX * distance, height, shot.Z + shot.DirZ * distance)
 		end
 	end
@@ -827,7 +940,7 @@ local function render(frameDt: number)
 	while i >= 1 do
 		local e = effects[i]
 		i -= 1
-		local alpha = (now - e.Start) / e.Duration
+		local alpha = if e.Duration > 0 then (now - e.Start) / e.Duration else 1
 		if alpha >= 1 then
 			releaseEffect(e)
 		else
@@ -850,6 +963,15 @@ local function render(frameDt: number)
 			if e.Moving then
 				local age = now - e.Start
 				e.Position = e.Net + e.Velocity * age + e.Error * math.exp(-TRACK_CORRECTION * age)
+			end
+			local motion = e.Motion
+			if motion then
+				local age = now - e.Born
+				local wide, tall = EffectMotion.Scale(motion, age, e.Start + e.Duration - now, now)
+				local rotation = if motion.Spin then e.Rotation * CFrame.Angles(0, motion.Spin * age, 0) else e.Rotation
+				local base = e.Scale
+				local scale = Vector3.new(base.X * wide, base.Y * tall, if e.Long then base.Z else base.Z * wide)
+				e.Local = fitModel(e.Pool, e.Root, rotation, scale)
 			end
 			moveCFrames[n] = CFrame.new(e.Position) * e.Local
 		end

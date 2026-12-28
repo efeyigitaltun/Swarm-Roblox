@@ -10,8 +10,8 @@ local MODELS = {
 	},
 	EchoArrow = {
 		Folder = "Projectiles",
-		Size = Vector3.new(1.988, 2.012, 5.24),
-		Center = Vector3.new(0.02, 0.008, -0),
+		Size = Vector3.new(1.988, 2.012, 16.24),
+		Center = Vector3.new(0.02, 0.008, 5.5),
 	},
 	Icicle = { Folder = "Projectiles", Size = Vector3.new(1.14, 0.911, 8.7), Center = Vector3.new(0, 0, 1.49) },
 	Kunai = { Folder = "Projectiles", Size = Vector3.new(0.598, 0.234, 3.684), Center = Vector3.new(0, 0, 0.618) },
@@ -25,7 +25,11 @@ local MODELS = {
 		Size = Vector3.new(0.738, 0.776, 2.48),
 		Center = Vector3.new(-0.039, 0, 0.581),
 	},
-	QuincyArrow = { Folder = "Projectiles", Size = Vector3.new(0.506, 1.242, 5.24), Center = Vector3.new(0.009, 0, -0) },
+	QuincyArrow = {
+		Folder = "Projectiles",
+		Size = Vector3.new(0.506, 1.242, 16.24),
+		Center = Vector3.new(0.009, 0, 5.5),
+	},
 	Shuriken = { Folder = "Projectiles", Size = Vector3.new(2.032, 0.228, 2.281), Center = Vector3.new(0, 0, 0) },
 	AquaWave = {
 		Folder = "Effects",
@@ -57,7 +61,7 @@ local MODELS = {
 		Size = Vector3.new(4.356, 1.884, 4.356),
 		Center = Vector3.new(0, 0.236, 0),
 		Radius = 4,
-		Lift = 2.5,
+		Lift = 4,
 	},
 	BlossomBlade = {
 		Folder = "Effects",
@@ -147,7 +151,51 @@ local MODELS = {
 		Center = Vector3.new(0, 5.323, 2.39),
 		Radius = 20,
 	},
+	DesertStorm = {
+		Folder = "Effects",
+		Size = Vector3.new(8.49, 8.42, 8.282),
+		Center = Vector3.new(0.264, 4.261, -0.071),
+		Radius = 4,
+	},
+	FireTongues = {
+		Folder = "Effects",
+		Size = Vector3.new(1.504, 1.113, 0.97),
+		Center = Vector3.new(-0.055, 0.504, -0.002),
+		Radius = 1,
+	},
+	LightImpact = {
+		Folder = "Effects",
+		Size = Vector3.new(5.853, 5.904, 1.267),
+		Center = Vector3.new(-0.409, 0.109, 0.074),
+	},
+	LightCharge = {
+		Folder = "Effects",
+		Size = Vector3.new(2.296, 2.55, 1.33),
+		Center = Vector3.new(0.111, -0.106, 0.135),
+	},
+	EchoCharge = {
+		Folder = "Effects",
+		Size = Vector3.new(2.804, 2.55, 1.536),
+		Center = Vector3.new(-0.142, -0.106, 0.032),
+	},
+	LightningArc = {
+		Folder = "Effects",
+		Size = Vector3.new(0.732, 0.729, 1.076),
+		Center = Vector3.new(-0.123, 0.075, 0.011),
+		Radius = 1,
+		Lift = 2.3,
+	},
+	LightningContact = {
+		Folder = "Effects",
+		Size = Vector3.new(2.536, 1.45, 2.242),
+		Center = Vector3.new(-0.118, 0.652, 0),
+	},
+	IceImpact = { Folder = "Effects", Size = Vector3.new(2.767, 2.365, 2.821), Center = Vector3.new(0.063, 1.222, 0) },
+	BloodSpark = { Folder = "Effects", Size = Vector3.new(2.978, 2.579, 0.606), Center = Vector3.new(0, 0, 0.399) },
 }
+-- Kaynak sahnelerde renkler ışıktan etkilenmez ("FX | Unlit"). Neon aynı işi görür; açık tonlar Bloom'la beyaza
+-- patlamasın diye parça rengi kısılır (köşe renkleri bununla çarpılır).
+local BRIGHTNESS = 0.7
 local assets = game.ReplicatedStorage:FindFirstChild("Assets") or Instance.new("Folder")
 assets.Name = "Assets"
 assets.Parent = game.ReplicatedStorage
@@ -156,7 +204,7 @@ local function setup(part, size, center)
 	part.CFrame = CFrame.new(center)
 	part.Anchored = true
 	part.CanCollide, part.CanQuery, part.CanTouch, part.CastShadow = false, false, false, false
-	part.Material = Enum.Material.SmoothPlastic
+	part.Material = Enum.Material.Neon
 end
 -- Eksik ya da boyu orantısız mesh'te nil döner.
 local function meshOf(source, size, label)
@@ -172,7 +220,7 @@ local function meshOf(source, size, label)
 	local copy = mesh:Clone()
 	copy:ClearAllChildren()
 	copy.DoubleSided = true
-	copy.Color = Color3.new(1, 1, 1) -- köşe renkleri parça rengiyle çarpılır
+	copy.Color = Color3.new(BRIGHTNESS, BRIGHTNESS, BRIGHTNESS)
 	return copy
 end
 for name, spec in MODELS do

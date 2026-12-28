@@ -1,0 +1,144 @@
+--!strict
+-- Silah efektlerinin hareketi (sadece görsel): büyüme, sönme, dönme, dalgalanma. Değerler Osman'ın Blender
+-- sahnelerindeki animasyonlardan (art/silah-modelleri). Listede olmayan efekt sabit durur.
+export type Motion = {
+	-- Tek seferlik efekt: { an (sn), en çarpanı, yükseklik çarpanı } listesi; son anda biter.
+	Keys: { { number } }?,
+	-- Yerde / havada kalan, sunucunun kısa aralıkla yenilediği efekt: aynı yere gelen yenileme yeni parça çizmez.
+	Hold: boolean?,
+	In: number?, -- sn; açılırken büyüme
+	Out: number?, -- sn; biterken küçülme
+	Spin: number?, -- rad/sn (dikey eksende)
+	Sway: { Min: number, Max: number, Time: number }?, -- yükseklik bu aralıkta, Time sn'lik turlarla oynar
+	Scatter: boolean?, -- her kopya yerine göre başka yöne döner (yan yana aynı görünmesinler)
+	Ends: string?, -- doğduğu yerdeki bu efekti bitirir
+}
+
+local POP = { { 0, 0.35, 0.35 }, { 0.07, 1.14, 1.14 }, { 0.13, 1, 1 }, { 0.2, 0.48, 0.48 }, { 0.27, 0.03, 0.03 } }
+local SPARK = { { 0, 0.35, 0.35 }, { 0.03, 0.75, 0.75 }, { 0.07, 0.35, 0.35 }, { 0.1, 0.03, 0.03 } }
+local CHARGE = { { 0, 0.4, 0.4 }, { 0.05, 0.75, 0.75 }, { 0.14, 0.03, 0.03 } }
+local FLAMES = { Min = 0.45, Max = 0.85, Time = 0.25 } -- yarım genişliğe oranla
+
+local MOTIONS: { [string]: Motion } = {
+	ArcSlash = {
+		Keys = { { 0, 0.5, 0.5 }, { 0.07, 0.95, 0.95 }, { 0.17, 1, 1 }, { 0.24, 0.85, 0.85 }, { 0.32, 0.1, 0.1 } },
+	},
+	MoonSlash = {
+		Keys = { { 0, 0.4, 1 }, { 0.07, 0.95, 1 }, { 0.17, 1, 1 }, { 0.24, 0.8, 1 }, { 0.32, 0.1, 0.5 } },
+		Spin = 6,
+	},
+	Lightning = {
+		Keys = {
+			{ 0, 0.45, 1 },
+			{ 0.03, 1, 1 },
+			{ 0.07, 0.75, 1 },
+			{ 0.13, 0.9, 1 },
+			{ 0.24, 0.85, 1 },
+			{ 0.32, 0.1, 0.1 },
+		},
+	},
+	LightningArc = {
+		Keys = { { 0, 0.15, 0.15 }, { 0.03, 1, 1 }, { 0.13, 0.9, 0.9 }, { 0.2, 0.5, 0.5 }, { 0.27, 0.05, 0.05 } },
+	},
+	LightningContact = {
+		Keys = { { 0, 0.8, 0.8 }, { 0.03, 1, 1 }, { 0.13, 0.86, 0.86 }, { 0.2, 0.4, 0.4 }, { 0.24, 0.05, 0.05 } },
+	},
+	StormCloud = { Hold = true, In = 0.3, Out = 0.15 },
+	AquaWave = { Hold = true, In = 0.12, Out = 0.1, Sway = { Min = 1, Max = 1.16, Time = 0.27 } },
+	TsunamiWave = { Hold = true, In = 0.12, Out = 0.1, Sway = { Min = 0.95, Max = 1.1, Time = 0.4 } },
+	SandTornado = { Hold = true, In = 0.35, Out = 0.15, Spin = -9, Sway = { Min = 1.03, Max = 1.13, Time = 0.8 } },
+	DesertStorm = { Hold = true, In = 0.35, Out = 0.15, Spin = -9, Sway = { Min = 1.03, Max = 1.13, Time = 0.8 } },
+	FireTrail = { Hold = true, In = 0.1, Out = 0.15 },
+	FireTongues = { Hold = true, In = 0.1, Out = 0.15, Sway = FLAMES },
+	FireBurst = {
+		Keys = {
+			{ 0, 0.42, 0.1 },
+			{ 0.07, 0.85, 2.15 },
+			{ 0.13, 1.1, 2.15 },
+			{ 0.2, 1.19, 1.3 },
+			{ 0.27, 1.13, 0.37 },
+			{ 0.33, 0.2, 0.05 },
+		},
+	},
+	IceTrail = { Hold = true, In = 0.15, Out = 0.15, Scatter = true },
+	IceImpact = {
+		Keys = { { 0, 0.22, 0.22 }, { 0.07, 1.37, 1.37 }, { 0.13, 0.8, 0.8 }, { 0.2, 0.1, 0.1 } },
+	},
+	BloodStar = { Hold = true, In = 0.3, Out = 0.06, Spin = 6 },
+	BloodNova = {
+		Keys = {
+			{ 0, 0.21, 1.08 },
+			{ 0.07, 1, 1.15 },
+			{ 0.13, 1, 0.9 },
+			{ 0.2, 0.99, 0.49 },
+			{ 0.27, 0.96, 0.2 },
+			{ 0.33, 0.14, 0.02 },
+		},
+		Spin = 2,
+		Ends = "BloodStar",
+	},
+	LavaBurst = {
+		Keys = {
+			{ 0, 0.22, 0.24 },
+			{ 0.07, 0.82, 1.17 },
+			{ 0.13, 1, 1 },
+			{ 0.2, 0.99, 0.68 },
+			{ 0.27, 0.88, 0.31 },
+			{ 0.33, 0.07, 0.02 },
+		},
+		Spin = 2,
+	},
+	LavaPool = { Hold = true, In = 0.1, Out = 0.12 },
+	ArrowEcho = { Keys = POP },
+	LightImpact = { Keys = POP },
+	LightCharge = { Keys = CHARGE },
+	EchoCharge = { Keys = CHARGE },
+	BloodSpark = { Keys = SPARK },
+}
+
+local HOLD_LIFE = 0.5 -- sunucu 0.2-0.25 sn'de bir yeniler; gecikmede küçülüp büyümesin diye daha uzun
+
+local EffectMotion = {}
+
+function EffectMotion.Get(name: string): Motion?
+	return MOTIONS[name]
+end
+
+-- Efektin süresi (sn); kalıcı efektte yenilenmezse bu kadar sonra biter.
+function EffectMotion.Life(motion: Motion): number
+	local keys = motion.Keys
+	return if keys then keys[#keys][1] else HOLD_LIFE
+end
+
+-- (en, yükseklik) çarpanı. age: doğduğundan beri, left: bitmesine kalan süre, clock: ortak görsel saat.
+function EffectMotion.Scale(motion: Motion, age: number, left: number, clock: number): (number, number)
+	local keys = motion.Keys
+	if keys then
+		for k = 2, #keys do
+			local b = keys[k]
+			if age <= b[1] then
+				local a = keys[k - 1]
+				local t = (age - a[1]) / (b[1] - a[1])
+				return a[2] + (b[2] - a[2]) * t, a[3] + (b[3] - a[3]) * t
+			end
+		end
+		local last = keys[#keys]
+		return last[2], last[3]
+	end
+	local size = 1
+	if motion.In then
+		size = math.min(size, 0.15 + 0.85 * age / motion.In)
+	end
+	if motion.Out then
+		size = math.min(size, left / motion.Out)
+	end
+	size = math.max(size, 0.02)
+	local sway = motion.Sway
+	if sway then
+		local wave = 0.5 + 0.5 * math.sin(clock * 2 * math.pi / sway.Time)
+		return size, size * (sway.Min + (sway.Max - sway.Min) * wave)
+	end
+	return size, size
+end
+
+return EffectMotion

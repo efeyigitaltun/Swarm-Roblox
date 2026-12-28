@@ -4,7 +4,7 @@
 -- sn'de bir içindeki moblara BurnDamage verir. Çizgide mob yoksa atmaz (bekleme başlamaz), Katana gibi.
 -- Delay varsa (evrimi Pride Axe): çizgi önce yere düşer, Delay sn sonra boydan boya patlar (Damage, "FireBurst"
 -- efekti), yanma patlamadan sonra başlar. Bu modül weapon_pride_axe tarafından da kullanılır.
--- Yanan izler sunucuda tutulur; istemciye tek bir "FireTrail" çizgisi gider.
+-- Yanan izler sunucuda tutulur; istemciye "FireTrail" çizgisi, yanarken üstüne "FireTongues" alevleri gider.
 -- KillDamageBonus varsa (Pride Axe, Ekin): silahın öldürdüğü her mob hasarını bu kadar artırır (en fazla
 -- KillDamageBonusMax); run boyunca kalır.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -13,6 +13,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 local Types = require(ReplicatedStorage.Shared.Types)
 local WeaponBase = require(ServerScriptService.Server.Core.WeaponBase)
 
+local FUSE_WIDTH = 0.45 -- patlamadan önce yere düşen çizginin görsel genişliği (orana göre)
 local EFFECT_EVERY = 0.25 -- iz görselinin yenilenme aralığı (sn; istemcide efekt 0.35 sn yaşar)
 
 type Zone = {
@@ -65,14 +66,22 @@ local function damageLine(ctx: Types.Context, zone: Zone, damage: number, source
 	return kills
 end
 
-local function drawLine(ctx: Types.Context, zone: Zone, effectId: string?)
+local function drawLine(ctx: Types.Context, zone: Zone, effectId: string)
 	ctx.SpawnEffect({
-		EffectId = effectId or "FireTrail",
+		EffectId = effectId,
 		Position = zone.Start,
-		Radius = zone.HalfWidth,
+		Radius = zone.HalfWidth * (if zone.ExplodeAt then FUSE_WIDTH else 1),
 		Direction = zone.Dir,
 		Length = zone.Length,
 	})
+end
+
+-- Yerdeki çizgi; yanarken (patlamayı beklemiyorsa) üstünde alevler.
+local function drawFire(ctx: Types.Context, zone: Zone)
+	drawLine(ctx, zone, "FireTrail")
+	if zone.ExplodeAt == nil then
+		drawLine(ctx, zone, "FireTongues")
+	end
 end
 
 return WeaponBase.define({
@@ -121,7 +130,7 @@ return WeaponBase.define({
 					inLine[i] = nil
 				end
 				table.insert(zones, zone)
-				drawLine(ctx, zone)
+				drawFire(ctx, zone)
 				weapon:Sound(ctx, "Fire")
 				if zone.ExplodeAt == nil then
 					weapon:Sound(ctx, "Burn")
@@ -153,7 +162,7 @@ return WeaponBase.define({
 			if zone.NextTick > zone.Until + 1e-3 then
 				table.remove(zones, z)
 			elseif drawEffect then
-				drawLine(ctx, zone)
+				drawFire(ctx, zone)
 			end
 		end
 		if bonus > 0 then
