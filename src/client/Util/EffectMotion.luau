@@ -17,6 +17,8 @@ export type Motion = {
 	-- Her Every sn'de sıradaki açıya atlar (titreme): dikey eksende, çizgi efektinde kendi ekseninde.
 	Turns: { Every: number, Angles: { number } }?,
 	Fade: number?, -- sn; biterken saydamlaşır
+	Sweep: { From: number, To: number, Time: number }?, -- rad, sn; dikey eksende hızlı başlayıp yavaşlayan savrulma
+	Bob: number?, -- stud; havada hafifçe inip çıkar
 }
 
 local POP = { { 0, 0.35, 0.35 }, { 0.07, 1.14, 1.14 }, { 0.13, 1, 1 }, { 0.2, 0.48, 0.48 }, { 0.27, 0.03, 0.03 } }
@@ -25,8 +27,11 @@ local CHARGE = { { 0, 0.4, 0.4 }, { 0.05, 0.75, 0.75 }, { 0.14, 0.03, 0.03 } }
 local FLAMES = { Min = 0.45, Max = 0.85, Time = 0.25 } -- yarım genişliğe oranla
 
 local MOTIONS: { [string]: Motion } = {
+	-- Oyuncunun önünden savrulur; bir vuruş sağdan sola, sıradaki soldan sağa.
 	ArcSlash = {
-		Keys = { { 0, 0.5, 0.5 }, { 0.07, 0.95, 0.95 }, { 0.17, 1, 1 }, { 0.24, 0.85, 0.85 }, { 0.32, 0.1, 0.1 } },
+		Keys = { { 0, 0.35, 1 }, { 0.05, 1, 1 }, { 0.34, 1, 1 } },
+		Sweep = { From = math.rad(25), To = math.rad(165), Time = 0.2 },
+		Fade = 0.14,
 	},
 	MoonSlash = {
 		Keys = { { 0, 0.4, 1 }, { 0.07, 0.95, 1 }, { 0.17, 1, 1 }, { 0.24, 0.8, 1 }, { 0.32, 0.1, 0.5 } },
@@ -68,7 +73,7 @@ local MOTIONS: { [string]: Motion } = {
 		Keys = { { 0, 0.1, 0.1 }, { 0.12, 0.45, 0.85 }, { 0.2, 0.68, 1 }, { 0.4, 1, 0.1 } },
 		Fade = 0.15,
 	},
-	StormCloud = { Hold = true, In = 0.3, Out = 0.15 },
+	StormCloud = { Hold = true, In = 0.3, Out = 0.15, Bob = 0.15 },
 	AquaWave = { Hold = true, In = 0.12, Out = 0.1, Sway = { Min = 1, Max = 1.16, Time = 0.27 } },
 	TsunamiWave = { Hold = true, In = 0.12, Out = 0.1, Sway = { Min = 0.95, Max = 1.1, Time = 0.4 } },
 	SandTornado = { Hold = true, In = 0.35, Out = 0.15, Spin = -9, Sway = { Min = 1.03, Max = 1.13, Time = 0.8 } },
@@ -168,6 +173,16 @@ function EffectMotion.Scale(motion: Motion, age: number, left: number, clock: nu
 		return size * wide, size * tall * (sway.Min + (sway.Max - sway.Min) * wave)
 	end
 	return size * wide, size * tall
+end
+
+-- Savrulma açısı (rad).
+function EffectMotion.Sweep(motion: Motion, age: number): number
+	local sweep = motion.Sweep
+	if sweep == nil then
+		return 0
+	end
+	local share = 1 - (1 - math.clamp(age / sweep.Time, 0, 1)) ^ 2.4
+	return sweep.From + (sweep.To - sweep.From) * share
 end
 
 -- Titreme açısı (rad).

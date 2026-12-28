@@ -39,10 +39,10 @@ local MODELS = {
 	},
 	ArcSlash = {
 		Folder = "Effects",
-		Size = Vector3.new(13.345, 0.357, 3.846),
-		Center = Vector3.new(-0.016, 0, -2.327),
-		Radius = 4.25,
-		Lift = 2.5,
+		Size = Vector3.new(11.848, 0.2, 9.096),
+		Center = Vector3.new(3.176, 0.1, 4.548),
+		Radius = 8.5,
+		Lift = 2.6,
 	},
 	ArrowEcho = {
 		Folder = "Effects",
@@ -103,7 +103,7 @@ local MODELS = {
 	Lightning = { Folder = "Effects", Size = Vector3.new(4.628, 8.06, 4.208), Center = Vector3.new(0, 4.03, -0.069) },
 	MoonSlash = {
 		Folder = "Effects",
-		Size = Vector3.new(12.6, 0.359, 12.6),
+		Size = Vector3.new(12.581, 0.719, 12.581),
 		Center = Vector3.new(0, 0.124, 0),
 		Radius = 6.3,
 		Lift = 2.5,
@@ -122,8 +122,8 @@ local MODELS = {
 	},
 	StormCloud = {
 		Folder = "Effects",
-		Size = Vector3.new(5.203, 3.063, 3.388),
-		Center = Vector3.new(-0.021, 0.585, 0.094),
+		Size = Vector3.new(6.3, 2.522, 4),
+		Center = Vector3.new(0.05, 0.854, 0),
 		Radius = 4,
 		Lift = 9,
 	},
@@ -202,7 +202,7 @@ local BRIGHTNESS = {
 	EchoDraw = 1,
 	QuincyDraw = 1,
 	EchoArrow = 1,
-	StormCloud = 0.7,
+	StormCloud = 0.75, -- çakarken beyaza açılır (istemci)
 	Shuriken = 0.7,
 	Icicle = 0.7,
 	LightCharge = 0.7,
@@ -216,12 +216,13 @@ local BRIGHTNESS = {
 local assets = game.ReplicatedStorage:FindFirstChild("Assets") or Instance.new("Folder")
 assets.Name = "Assets"
 assets.Parent = game.ReplicatedStorage
-local function setup(part, size, center)
+local MATTE = { StormCloud = true } -- parlamayan modeller
+local function setup(part, size, center, name)
 	part.Size = size
 	part.CFrame = CFrame.new(center)
 	part.Anchored = true
 	part.CanCollide, part.CanQuery, part.CanTouch, part.CastShadow = false, false, false, false
-	part.Material = Enum.Material.Neon
+	part.Material = if MATTE[name] then Enum.Material.SmoothPlastic else Enum.Material.Neon
 end
 -- Eksik ya da boyu orantısız mesh'te nil döner.
 local function meshOf(source, size, name)
@@ -250,7 +251,7 @@ for name, spec in MODELS do
 		continue
 	end
 	local stretch = spec.Stretch or Vector3.one
-	setup(root, spec.Size * stretch, spec.Center * stretch)
+	setup(root, spec.Size * stretch, spec.Center * stretch, name)
 	root.PivotOffset = CFrame.new(-spec.Center * stretch)
 	local folder = assets:FindFirstChild(spec.Folder) or Instance.new("Folder")
 	folder.Name = spec.Folder

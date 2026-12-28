@@ -272,6 +272,8 @@ local moveCFrames: { CFrame } = {}
 local lastMoveCount = 0
 local parkQueue: { BasePart } = {}
 local parkCount = 0
+-- Oyuncunun son savuruşu hangi yöndeydi (karakter gidince kayıt da gider).
+local sweepBack: { [BasePart]: boolean } = setmetatable({}, { __mode = "k" }) :: any
 local arcCount, strikeDelay = 0, 0 -- son yıldırımın zinciri: sunucu çizgileri yıldırımın hemen ardından sırayla yollar
 local simTime = 0 -- duraklamada duran görsel saat
 local paused = false
@@ -563,6 +565,13 @@ local function spawnEffect(
 			yaw = ProjectileProtocol.Yaw(if camera then camera.CFrame.LookVector else nil)
 		end
 		rec.Rotation = CFrame.Angles(0, yaw, 0)
+		if motion and motion.Sweep and anchor then
+			local back = not sweepBack[anchor]
+			sweepBack[anchor] = back
+			if not back then
+				rec.Rotation *= CFrame.Angles(0, 0, math.pi) -- ters yüz: aynı model öbür yöne savrulur
+			end
+		end
 		rec.Scale = scale or radiusScale(pool, radius)
 		rec.Local = fitModel(pool, root, rec.Rotation, rec.Scale)
 	end
@@ -1042,6 +1051,9 @@ local function render(frameDt: number)
 				local wide, tall =
 					EffectMotion.Scale(motion, age, e.Start + e.Duration - now, now + e.Position.Z * 0.13)
 				local rotation = if motion.Spin then e.Rotation * CFrame.Angles(0, motion.Spin * age, 0) else e.Rotation
+				if motion.Sweep then
+					rotation *= CFrame.Angles(0, EffectMotion.Sweep(motion, age), 0)
+				end
 				if motion.Turns then
 					local turn = EffectMotion.Turn(motion, age)
 					rotation *= if e.Long then CFrame.Angles(0, 0, turn) else CFrame.Angles(0, turn, 0)
@@ -1063,6 +1075,9 @@ local function render(frameDt: number)
 				local scale =
 					Vector3.new(base.X * wide, base.Y * tall, if e.Long then base.Z * grown else base.Z * wide)
 				e.Local = fitModel(e.Pool, e.Root, rotation, scale)
+				if motion.Bob then
+					e.Local += Vector3.new(0, motion.Bob * math.sin(now * 4 + e.Pool.Size.X + e.Key), 0)
+				end
 				if motion.Drop then
 					e.Local += Vector3.new(0, e.Pool.Size.Y * base.Y * (1 - tall), 0)
 				elseif grown < 1 then
