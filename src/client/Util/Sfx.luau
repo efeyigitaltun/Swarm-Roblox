@@ -17,7 +17,7 @@ type Channel = {
 }
 
 local SETTINGS = Config.Sounds
-local FADE_TIME = 0.6 -- sn; EndAt verilen sesin sonundaki kısılma
+local FADE_TIME = 0.6 -- sn; EndAt verilen sesin sonundaki kısılma (sesin FadeTime'ı yoksa)
 
 local Sfx = {}
 
@@ -99,7 +99,8 @@ local function build()
 					table.insert(weaponPlayers, player)
 				end
 				if config.EndAt then
-					fades[player] = TweenService:Create(player, TweenInfo.new(FADE_TIME), { Volume = 0 })
+					fades[player] =
+						TweenService:Create(player, TweenInfo.new(config.FadeTime or FADE_TIME), { Volume = 0 })
 				end
 			end
 		end
@@ -108,15 +109,15 @@ local function build()
 end
 
 -- Sesi duration sn sonra bitecek şekilde kısar.
-local function fadeOut(player: AudioPlayer, duration: number)
+local function fadeOut(player: AudioPlayer, duration: number, fadeTime: number)
 	local id = (playIds[player] or 0) + 1
 	playIds[player] = id
-	task.delay(math.max(duration - FADE_TIME, 0), function()
+	task.delay(math.max(duration - fadeTime, 0), function()
 		if playIds[player] ~= id then
 			return
 		end
 		fades[player]:Play()
-		task.wait(FADE_TIME)
+		task.wait(fadeTime)
 		if playIds[player] == id then
 			player:Stop()
 		end
@@ -155,7 +156,7 @@ local function play(name: string, volumeScale: number?): AudioPlayer?
 	local volume = config.Volume * (volumeScale or 1)
 	if config.EndAt then
 		fades[player]:Cancel()
-		fadeOut(player, (config.EndAt - startAt) / speed)
+		fadeOut(player, (config.EndAt - startAt) / speed, config.FadeTime or FADE_TIME)
 	end
 	player.Volume = volume
 	player.TimePosition = startAt
