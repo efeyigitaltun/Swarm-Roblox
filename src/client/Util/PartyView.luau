@@ -11,6 +11,7 @@ local IMAGES = require(ReplicatedStorage.Shared.Config.UiImages)
 local Config = require(ReplicatedStorage.Shared.Config)
 local CharacterCopy = require(script.Parent.CharacterCopy)
 local DesignKit = require(script.Parent.DesignKit)
+local EmoteMirror = require(script.Parent.EmoteMirror)
 local UiBuild = require(script.Parent.UiBuild)
 
 local make = UiBuild.make
@@ -39,6 +40,7 @@ export type Card = {
 	Kick: TextButton,
 	UserId: number?, -- kartta karakteri duran oyuncu
 	View: ViewportFrame?,
+	Emote: EmoteMirror.Mirror?, -- oyuncunun attığı emote karttaki karakterde de oynar
 }
 export type Row = {
 	Frame: Frame,
@@ -116,7 +118,7 @@ local function clearCharacter(card: Card)
 	if card.View then
 		card.View:Destroy()
 	end
-	card.View, card.UserId = nil, nil
+	card.View, card.UserId, card.Emote = nil, nil, nil
 end
 
 -- Kartta oyuncunun karakteri durur (nil: silinir). Ekran kapalıyken bellekte karakter kalmaz.
@@ -149,6 +151,8 @@ function PartyView.setCharacter(card: Card, userId: number?)
 		local studs = VIEW_STUDS * math.max(copy.Height / TALLEST, 1)
 		local distance = studs / 2 / math.tan(math.rad(FIELD_OF_VIEW / 2))
 		eye.CFrame = CFrame.new(0, studs * (0.5 - FEET), distance)
+		local owner = Players:GetPlayerByUserId(userId)
+		card.Emote = if owner then EmoteMirror.new(owner, copy.Model) else nil
 	end
 	local player = Players:GetPlayerByUserId(userId)
 	local copy = if player then CharacterCopy.new(player, world) else nil
@@ -164,6 +168,15 @@ function PartyView.setCharacter(card: Card, userId: number?)
 				loaded:Destroy()
 			end
 		end)
+	end
+end
+
+-- Ekran açıkken her karede (PreSimulation): emote atan üyenin kartı aynısını oynar.
+function PartyView.step(cards: { Card }, delta: number)
+	for _, card in cards do
+		if card.Emote then
+			EmoteMirror.step(card.Emote, delta, false)
+		end
 	end
 end
 
@@ -240,6 +253,7 @@ local function buildCard(kit: DesignKit.Kit, panel: Frame, index: number): Card
 		Kick = kick,
 		UserId = nil,
 		View = nil,
+		Emote = nil,
 	}
 end
 

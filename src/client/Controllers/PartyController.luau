@@ -4,6 +4,7 @@
 -- Sadece lobi sunucusunda görünür.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 local SocialService = game:GetService("SocialService")
 local TweenService = game:GetService("TweenService")
 
@@ -208,7 +209,19 @@ local function bind()
 
 	local root = view.Screen.Root
 	FullScreen.Bind(gui, root)
-	root:GetPropertyChangedSignal("Visible"):Connect(render)
+	local stepping: RBXScriptConnection? = nil
+	root:GetPropertyChangedSignal("Visible"):Connect(function()
+		if stepping then
+			stepping:Disconnect()
+			stepping = nil
+		end
+		render()
+		if root.Visible then
+			stepping = RunService.PreSimulation:Connect(function(delta)
+				PartyView.step(view.Cards, delta)
+			end)
+		end
+	end)
 	view.Toggle.Activated:Connect(function()
 		root.Visible = true
 	end)
