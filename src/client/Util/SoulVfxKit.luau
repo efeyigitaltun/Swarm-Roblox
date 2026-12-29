@@ -1,6 +1,6 @@
 --!strict
 -- Soul yetenek görsellerinin ortak parçaları (sadece istemci): diken, blok ve top havuzu, kıvılcım, toz, ışık, parlama,
--- kamera sarsıntısı. BlastGodVFX, ArchwizardVFX, DevilChildVFX, HalfColdVFX ve StrongestVFX kullanır; yeni Soul görselleri de kendi havuzunu kurmaz.
+-- kamera sarsıntısı. BlastGodVFX, ArchwizardVFX, DevilChildVFX, HalfColdVFX, StrongestVFX ve ThunderclapVFX kullanır; yeni Soul görselleri de kendi havuzunu kurmaz.
 -- Alınan parçanın yerini alan modül her kare Render listesine yazar; geri verilen parça sıradaki karede park yerine gider.
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -17,6 +17,7 @@ local WHITE, YELLOW = Color3.fromRGB(255, 246, 207), Color3.fromRGB(255, 201, 58
 local ORANGE, RED = Color3.fromRGB(255, 122, 20), Color3.fromRGB(217, 58, 16)
 local SOOT, DUST = Color3.fromRGB(36, 20, 16), Color3.fromRGB(150, 120, 95)
 local THICK = 0.08 -- stud; yerdeki çizgilerin yüksekliği
+local ARC_THICK = 0.1 -- stud; hilal kesiklerin kalınlığı
 local FLASH_TIME, LIGHT_TIME = 0.06, 0.4 -- sn
 local SHAKE_TIME = 0.35 -- sn
 local SHAKE_NAME = "SwarmSoulShake"
@@ -130,6 +131,68 @@ function SoulVfxKit.Fit(part: BasePart, size: Vector3)
 	if change.X > old.X * 0.03 or change.Y > old.Y * 0.03 or change.Z > old.Z * 0.03 then
 		part.Size = size
 	end
+end
+
+function SoulVfxKit.TakeBlocks(count: number, color: Color3, neon: boolean): { BasePart }
+	local blocks = {}
+	for _ = 1, count do
+		local part = SoulVfxKit.Take("Block", color, neon)
+		if part then
+			table.insert(blocks, part)
+		end
+	end
+	return blocks
+end
+
+function SoulVfxKit.GiveBlocks(blocks: { BasePart })
+	for _, part in blocks do
+		SoulVfxKit.Give("Block", part)
+	end
+end
+
+function SoulVfxKit.ParkBlocks(
+	blocks: { BasePart },
+	parts: { BasePart },
+	cframes: { CFrame },
+	n: number,
+	park: CFrame
+): number
+	for _, part in blocks do
+		n += 1
+		parts[n] = part
+		cframes[n] = park
+	end
+	return n
+end
+
+-- frame düzleminde yay (ön -Z, artı açı sağa), from'dan to'ya. tail: from ucu kalın, to ucu ince (iz); değilse iki uç ince.
+function SoulVfxKit.DrawArc(
+	blocks: { BasePart },
+	frame: CFrame,
+	radius: number,
+	from: number,
+	to: number,
+	width: number,
+	tail: boolean,
+	parts: { BasePart },
+	cframes: { CFrame },
+	n: number,
+	park: CFrame
+): number
+	local count = #blocks
+	if math.abs(to - from) < 0.05 or width < 0.04 then
+		return SoulVfxKit.ParkBlocks(blocks, parts, cframes, n, park)
+	end
+	local long = math.abs(to - from) * radius / count * 1.12
+	for k, part in blocks do
+		local share = (k - 0.5) / count
+		local taper = if tail then (1 - share) ^ 0.8 else math.sin(math.pi * share) ^ 0.7
+		n += 1
+		parts[n] = part
+		SoulVfxKit.Fit(part, Vector3.new(long, ARC_THICK, math.max(width * taper, 0.05)))
+		cframes[n] = frame * CFrame.Angles(0, -(from + (to - from) * share), 0) * CFrame.new(0, 0, -radius)
+	end
+	return n
 end
 
 -- thin: çizgi kalınlığının payı (sönerken incelir).

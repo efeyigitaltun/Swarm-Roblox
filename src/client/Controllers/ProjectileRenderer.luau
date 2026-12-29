@@ -22,6 +22,7 @@ local DevilChildVFX = require(script.Parent.Parent.Util.DevilChildVFX)
 local HalfColdVFX = require(script.Parent.Parent.Util.HalfColdVFX)
 local SoulVfxKit = require(script.Parent.Parent.Util.SoulVfxKit)
 local StrongestVFX = require(script.Parent.Parent.Util.StrongestVFX)
+local ThunderclapVFX = require(script.Parent.Parent.Util.ThunderclapVFX)
 local ChainSpear = require(script.Parent.Parent.Util.ChainSpear)
 local HeldSpear = require(script.Parent.Parent.Util.HeldSpear)
 local RecoilWeapon = require(script.Parent.Parent.Util.RecoilWeapon)
@@ -247,6 +248,8 @@ local EFFECT_POOL_SIZES: { [string]: number } = {
 	StrongestCast = 1, -- bu üçünü Util/StrongestVFX çizer
 	StrongestFinish = 1,
 	SpinSlash = 1,
+	ThunderCast = 1, -- bu ikisini Util/ThunderclapVFX çizer
+	ThunderDash = 1,
 	PetalBlade = 48,
 	BlossomBlade = 40,
 	SandTornado = 32,
@@ -1198,6 +1201,14 @@ local handlers: ProjectileProtocol.Handlers = {
 			StrongestVFX.Cast(simTime, userId, root, yaw, radius)
 			return
 		end
+		if name == "ThunderCast" then
+			ThunderclapVFX.Cast(simTime, userId, root, math.round(radius))
+			return
+		end
+		if name == "ThunderDash" then
+			ThunderclapVFX.Dash(simTime, userId, root, yaw, radius)
+			return
+		end
 		if name == "ChantCircle" then
 			local at = root.Position
 			ArchwizardVFX.Chant(simTime, userId, root, effectGroundY(at.X, at.Y, at.Z))
@@ -1578,6 +1589,7 @@ local function render(frameDt: number)
 	n = DevilChildVFX.Render(now, moveParts, moveCFrames, n, PARK)
 	n = HalfColdVFX.Render(now, moveParts, moveCFrames, n, PARK)
 	n = StrongestVFX.Render(now, moveParts, moveCFrames, n, PARK)
+	n = ThunderclapVFX.Render(now, moveParts, moveCFrames, n, PARK)
 	n = BlastGodVFX.Render(now, moveParts, moveCFrames, n, PARK)
 	TelegraphRenderer.Render(now)
 
@@ -1658,6 +1670,7 @@ function ProjectileRenderer:Init()
 	DevilChildVFX.Init(folder, PARK)
 	HalfColdVFX.Init(folder, PARK)
 	StrongestVFX.Init(folder, PARK)
+	ThunderclapVFX.Init(folder, PARK)
 	updateGlow()
 	Lighting:GetPropertyChangedSignal("ExposureCompensation"):Connect(updateGlow)
 	folder.Parent = workspace

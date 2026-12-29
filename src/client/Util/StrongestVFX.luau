@@ -65,7 +65,6 @@ local GAS, GAS_EVERY, GAS_TIME = 15, 0.017, 0.3 -- adet, sn, sn
 local STREAKS = 6
 local STREAK_CATCH = 0.2 -- sn; çizgilerin arkası bu kadar geriden yetişir
 local TRAIL_PARTS, TRAIL_RADIUS, TRAIL_WIDTH, TRAIL_ARC = 11, 5.4, 1.4, 2.2 -- adet, stud, stud, rad
-local TRAIL_THICK = 0.1 -- stud
 local MIN_CUT, MAX_CUT = 4, 11 -- stud; kesiğin yarıçapı hedefin gövdesiyle büyür
 local FINAL_SCALE = 1.35 -- son kesik
 local ARC_PARTS, ARC_HALF = 12, 1.85 -- adet, rad
@@ -88,62 +87,6 @@ local pose: { [string]: CFrame } = {}
 local random = Random.new()
 local ease = SoulVfxKit.EaseOut
 
-local function takeBlocks(count: number, color: Color3, neon: boolean): { BasePart }
-	local blocks = {}
-	for _ = 1, count do
-		local part = SoulVfxKit.Take("Block", color, neon)
-		if part then
-			table.insert(blocks, part)
-		end
-	end
-	return blocks
-end
-
-local function giveBlocks(blocks: { BasePart })
-	for _, part in blocks do
-		SoulVfxKit.Give("Block", part)
-	end
-end
-
-local function parkAll(blocks: { BasePart }, parts: { BasePart }, cframes: { CFrame }, n: number, park: CFrame): number
-	for _, part in blocks do
-		n += 1
-		parts[n] = part
-		cframes[n] = park
-	end
-	return n
-end
-
--- frame düzleminde yay (ön -Z, artı açı sağa), from'dan to'ya. tail: from ucu kalın, to ucu ince (iz); değilse iki uç ince.
-local function drawArc(
-	blocks: { BasePart },
-	frame: CFrame,
-	radius: number,
-	from: number,
-	to: number,
-	width: number,
-	tail: boolean,
-	parts: { BasePart },
-	cframes: { CFrame },
-	n: number,
-	park: CFrame
-): number
-	local count = #blocks
-	if math.abs(to - from) < 0.05 or width < 0.04 then
-		return parkAll(blocks, parts, cframes, n, park)
-	end
-	local long = math.abs(to - from) * radius / count * 1.12
-	for k, part in blocks do
-		local share = (k - 0.5) / count
-		local taper = if tail then (1 - share) ^ 0.8 else math.sin(math.pi * share) ^ 0.7
-		n += 1
-		parts[n] = part
-		SoulVfxKit.Fit(part, Vector3.new(long, TRAIL_THICK, math.max(width * taper, 0.05)))
-		cframes[n] = frame * CFrame.Angles(0, -(from + (to - from) * share), 0) * CFrame.new(0, 0, -radius)
-	end
-	return n
-end
-
 -- Oyuncu --------------------------------------------------------------------------------------------
 local function finish(index: number)
 	local cast = casts[index]
@@ -163,7 +106,7 @@ local function finish(index: number)
 		SoulVfxKit.Give("Block", streak.Part)
 	end
 	for _, trail in cast.Trails do
-		giveBlocks(trail)
+		SoulVfxKit.GiveBlocks(trail)
 	end
 	table.remove(casts, index)
 end
@@ -209,7 +152,7 @@ function StrongestVFX.Cast(now: number, userId: number, root: BasePart, yaw: num
 		Wires = {},
 		Gas = {},
 		Streaks = {},
-		Trails = { takeBlocks(TRAIL_PARTS, WHITE, true), takeBlocks(TRAIL_PARTS, TEAL, true) },
+		Trails = { SoulVfxKit.TakeBlocks(TRAIL_PARTS, WHITE, true), SoulVfxKit.TakeBlocks(TRAIL_PARTS, TEAL, true) },
 		Landed = false,
 	}
 	for side, grip in GRIPS do
@@ -373,12 +316,12 @@ local function renderCast(
 	local frame = cast.Root.CFrame * CFrame.new(0, 1.8, 0) * cast.Body
 	for index, trail in cast.Trails do
 		if spin <= 0 then
-			n = parkAll(trail, parts, cframes, n, park)
+			n = SoulVfxKit.ParkBlocks(trail, parts, cframes, n, park)
 			continue
 		end
 		-- Sağ kılıç sağda, sol kılıç solda; iz dönüşün tersine uzar.
 		local from = if index == 1 then 1.1 else 1.1 - math.pi
-		n = drawArc(
+		n = SoulVfxKit.DrawArc(
 			trail,
 			frame,
 			TRAIL_RADIUS,
@@ -414,21 +357,21 @@ function StrongestVFX.Slash(now: number, ground: Vector3, size: number, yaw: num
 			* CFrame.Angles(0, 0, roll)
 		-- Dışta koyu, ortada turkuaz, içte beyaz: simgedeki gibi kalın hilal.
 		table.insert(slash.Arcs, {
-			Parts = takeBlocks(ARC_PARTS, DEEP, false),
+			Parts = SoulVfxKit.TakeBlocks(ARC_PARTS, DEEP, false),
 			Frame = frame * CFrame.new(0, -0.08, 0),
 			Radius = radius * 1.06,
 			Width = radius * 0.34,
 			Delay = delay,
 		})
 		table.insert(slash.Arcs, {
-			Parts = takeBlocks(ARC_PARTS, TEAL, true),
+			Parts = SoulVfxKit.TakeBlocks(ARC_PARTS, TEAL, true),
 			Frame = frame,
 			Radius = radius * 1.03,
 			Width = radius * 0.24,
 			Delay = delay,
 		})
 		table.insert(slash.Arcs, {
-			Parts = takeBlocks(ARC_PARTS, WHITE, true),
+			Parts = SoulVfxKit.TakeBlocks(ARC_PARTS, WHITE, true),
 			Frame = frame * CFrame.new(0, 0.05, 0),
 			Radius = radius * 0.98,
 			Width = radius * 0.13,
@@ -439,7 +382,7 @@ function StrongestVFX.Slash(now: number, ground: Vector3, size: number, yaw: num
 	if final then
 		add(0.8, 0)
 		add(-0.8, 0.03)
-		slash.Ring = takeBlocks(RING, WHITE, true)
+		slash.Ring = SoulVfxKit.TakeBlocks(RING, WHITE, true)
 		SoulVfxKit.Flash(now, center + CFrame.Angles(0, yaw, 0).LookVector * -cut * 0.6, 2)
 	else
 		add(ROLLS[rollIndex], 0)
@@ -462,12 +405,12 @@ end
 local function release(index: number)
 	local slash = slashes[index]
 	for _, arc in slash.Arcs do
-		giveBlocks(arc.Parts)
+		SoulVfxKit.GiveBlocks(arc.Parts)
 	end
 	for _, shard in slash.Shards do
 		SoulVfxKit.Give("Spike", shard.Part)
 	end
-	giveBlocks(slash.Ring)
+	SoulVfxKit.GiveBlocks(slash.Ring)
 	slashes[index] = slashes[#slashes]
 	slashes[#slashes] = nil
 end
@@ -486,7 +429,7 @@ local function renderSlash(
 		local since = age - arc.Delay
 		local head = ease(since / SWEEP, 2)
 		local back = math.clamp((since - 0.06) / (ARC_TIME - 0.06), 0, 1) ^ 1.6
-		n = drawArc(
+		n = SoulVfxKit.DrawArc(
 			arc.Parts,
 			arc.Frame,
 			arc.Radius,
@@ -518,7 +461,7 @@ local function renderSlash(
 	if #slash.Ring > 0 then
 		local spread = math.clamp(age / RING_TIME, 0, 1)
 		if spread >= 1 then
-			return parkAll(slash.Ring, parts, cframes, n, park)
+			return SoulVfxKit.ParkBlocks(slash.Ring, parts, cframes, n, park)
 		end
 		n = SoulVfxKit.DrawRing(
 			slash.Ring,

@@ -97,7 +97,7 @@ local visuals: Types.VisualSettings = {
 		"BloodHammer", -- Blood Fiend kan çekici (Position = inişi, Radius = vuruş alanı)
 		"BlackFlame", -- Crow Ninja kara alevi: yanan alan ve yanan düşman (tekrar eder)
 		"RedMoon", -- Crow Ninja illüzyonu, ulti boyunca tekrar eder (Position = alanın ortası, Radius = alan)
-		"ThunderDash", -- Thunderclap atılması (yol boyunca halkalar; Radius = yarım genişlik)
+		"ThunderDash", -- Thunderclap atılması (Anchor = oyuncu, Direction = yol, Radius = yolun boyu): şimşek ve kesikler (Util/ThunderclapVFX)
 		"ButterflyStab", -- Insect Pillar saplaması (Position = vurulan mob)
 		"PoisonMark", -- Insect Pillar zehri, zehirli düşmanın altında tekrar eder
 		"ChantCircle", -- Crimson Archwizard büyü çemberi, okurken tekrar eder (Position = oyuncu; Util/ArchwizardVFX çizer)
@@ -204,6 +204,7 @@ local visuals: Types.VisualSettings = {
 		"HalfColdCast", -- Half-Cold Half-Hot Q'su (Anchor = oyuncu): hareket, buz ve ateş eldiveni (Util/HalfColdVFX)
 		"StrongestCast", -- Humanity's Strongest Q'su (Anchor = oyuncu, Direction = hedefe, Radius = hedefe uzaklık): halatlar, uçuş, dönüş, çift kılıç (Util/StrongestVFX)
 		"StrongestFinish", -- Humanity's Strongest'ın son kesiği (SpinSlash gibi, daha büyük; Util/StrongestVFX)
+		"ThunderCast", -- Thunderclap Q'su (Anchor = oyuncu, Radius = atılma sayısı): çömelme, katana ve kın (Util/ThunderclapVFX)
 	},
 }
 
