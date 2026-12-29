@@ -1,6 +1,6 @@
 --!strict
 -- Soul görsellerinin pürüzsüz şekilleri (sadece istemci, açılışta bir kez): tüylü kanat (katman katman, sağ ve sol),
--- tek tüy, hilal, damla, halka, su birikintisi, mürekkep gibi akan alev. Osman'ın modellerinden gelen şekiller (Crow Ninja ultisi) CrowNinjaShapes'tedir. Havuz ortaktır: Soul modülü Init'inde Reserve ile
+-- tek tüy, hilal, damla, halka, su birikintisi, mürekkep gibi akan alev. Osman'ın modellerinden gelen şekiller (Crow Ninja ultisi) CrowNinjaShapes'te, Flame Pillar ejderhası FlamePillarShapes'tedir. Havuz ortaktır: Soul modülü Init'inde Reserve ile
 -- kaç parça istediğini söyler, sonra Take / Give / Place kullanır; Init bütün Reserve'lerden sonra bir kez çağrılır. Şekiller burada hesaplanır ve EditableMesh ile MeshPart'a çevrilir (yüklenmiş asset gerekmez).
 -- Lobi haritası belleği doldurduğu için önce burası biter: LobbyMapController haritayı WaitReady'den sonra kurar.
 -- İstemcide aynı anda en fazla sekiz kadar boş EditableMesh açılabilir (lobi haritası da kullanır): her şekil kurulunca
@@ -9,6 +9,7 @@
 local AssetService = game:GetService("AssetService")
 
 local CrowNinjaShapes = require(script.Parent.CrowNinjaShapes)
+local FlamePillarShapes = require(script.Parent.FlamePillarShapes)
 local ModelTemplate = require(script.Parent.ModelTemplate)
 local SoulVfxKit = require(script.Parent.SoulVfxKit)
 
@@ -25,6 +26,14 @@ export type Kind =
 	| "Puddle"
 	| "Blaze"
 	| "Fire"
+	| "FlameArc"
+	| "DragonHead"
+	| "DragonBright"
+	| "DragonGlow"
+	| "DragonJaw"
+	| "DragonJawGlow"
+	| "DragonBody"
+	| "DragonRidge"
 	| "Crow"
 	| "Quill"
 	| "Flash"
@@ -266,8 +275,8 @@ end
 
 -- Mürekkep gibi akan alev: yukarı doğru kıvrılan, incelip kalınlaşan yumuşak teller. Dibi sık ve dolu, tepesi seyrek;
 -- bazı teller kopup havada damla olur. Dibi kökte, boyu ~1, çapı ~1.
-function SoulMesh.BlazeShape(seed: number, count: number, wide: number): Shape
-	local STEPS, SIDES = 11, 4
+function SoulMesh.BlazeShape(seed: number, count: number, wide: number, steps: number?, sides: number?): Shape
+	local STEPS, SIDES = steps or 11, sides or 4
 	local random = Random.new(seed)
 	local points, triangles = {}, {}
 	for k = 1, count do
@@ -418,7 +427,7 @@ end
 local function model(name: string): Look
 	return {
 		Shape = function()
-			return SoulMesh.ModelShape(CrowNinjaShapes[name])
+			return SoulMesh.ModelShape(CrowNinjaShapes[name] or FlamePillarShapes[name])
 		end,
 	}
 end
@@ -441,9 +450,17 @@ local LOOKS: { [Kind]: Look } = {
 	},
 	Fire = {
 		Shape = function()
-			return SoulMesh.BlazeShape(11, 13, 0.13)
+			return SoulMesh.BlazeShape(11, 13, 0.13, 12, 5)
 		end,
 	},
+	FlameArc = model("FlameArc"),
+	DragonHead = model("DragonHead"),
+	DragonBright = model("DragonBright"),
+	DragonGlow = model("DragonGlow"),
+	DragonJaw = model("DragonJaw"),
+	DragonJawGlow = model("DragonJawGlow"),
+	DragonBody = model("DragonBody"),
+	DragonRidge = model("DragonRidge"),
 	Crow = model("Crow"),
 	Quill = model("Quill"),
 	Flash = model("Flash"),

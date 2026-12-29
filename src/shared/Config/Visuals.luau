@@ -111,7 +111,7 @@ local visuals: Types.VisualSettings = {
 		"TripleSlash", -- Pirate Hunter atılması (yol boyunca halkalar), sonra kesilen her düşmanda bir kez
 		"SwordTornado", -- Pirate Hunter kılıç hortumu, tekrar eder (Radius = çekim alanı)
 		"FlameDash", -- Flame Pillar'ın yanan izi (yol boyunca halkalar, tekrar eder; Util/FlamePillarVFX)
-		"FlameCharge", -- Flame Pillar ultisi (Anchor = oyuncu, Radius = alevin boyu; tekrar eder): duruş ve öndeki alev (Util/FlamePillarVFX)
+		"FlameCharge", -- Flame Pillar ultisi (Anchor = oyuncu, Radius = alanın boyu; tekrar eder): kılıç savurma ve oyuncuya dolanan ateş ejderhası (Util/FlamePillarVFX)
 		"WhipSpin", -- Love Pillar kırbaç turu (Position = oyuncu, Radius = vuruş alanı)
 		"FoodPlate", -- Mr. Prince yemeği, yerdeyken tekrar eder
 		"FireKick", -- Mr. Prince tekmesi (Position = vurulan mob)

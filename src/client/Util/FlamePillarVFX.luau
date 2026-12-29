@@ -3,8 +3,9 @@
 --   * Slash ("FlameSlash", Q'da bir kez, oyuncuya bağlı; Direction = yol, Radius = yolun boyu): elinde alevli kılıç
 --     (assets/SoulWeapons/FlameSword) belirir, arkasında alevle atılır, varırken alev hilali çizer; yol tutuşur.
 --   * Trail ("FlameDash", iz yandıkça 0.3 sn'de bir, yol boyunca halkalar): izi yanar tutar.
---   * Breath ("FlameCharge", ulti boyunca 0.3 sn'de bir, oyuncuya bağlı; Radius = alevin boyu): kılıcı iki elle öne
---     uzatır, namludan öne doğru sürekli alev akar. Alev oyuncunun baktığı yöne döner.
+--   * Breath ("FlameCharge", ulti boyunca 0.3 sn'de bir, oyuncuya bağlı; Radius = alanın boyu): alevden bir ejderha
+--     (Util/FlamePillarShapes) oyuncuya dolanır, başı önde durur ve kılıcın her savruluşuyla birlikte saldırır; ağzından
+--     alev çıkar, önündeki yer yanar. Ejderha oyuncunun baktığı yöne döner.
 -- Hareket Util/FlamePillarPose'da. Alev demetleri Util/SoulMesh havuzundan, parçacıklar açılışta kurulan yayıcılardan gelir.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -18,23 +19,34 @@ local SoulVfxKit = require(script.Parent.SoulVfxKit)
 
 type Tongue = { Shot: SoulMesh.Shot, At: Vector3, Tall: number, Wide: number, Period: number, Phase: number }
 type Fan = { Anchor: BasePart, Emitters: { ParticleEmitter } } -- havuzdaki yayıcı kutusu
-type Jet = { Shot: SoulMesh.Shot, Side: number, Size: number, Period: number, Phase: number }
+type Lick = { Shot: SoulMesh.Shot, At: number, Side: number, Phase: number, Period: number } -- At: baştan uzaklık (stud)
 type Breath = {
 	Start: number,
 	Last: number, -- son yenilenme
+	Tick: number, -- son kare
 	Range: number,
-	Jets: { Jet },
+	Yaw: number, -- ejderhanın yönü; oyuncunun yönünü yumuşakça izler
+	Head: { SoulMesh.Shot },
+	Jaw: { SoulMesh.Shot },
+	Body: { SoulMesh.Shot },
+	Ridge: { SoulMesh.Shot },
+	Mane: { SoulMesh.Shot },
+	Licks: { Lick }, -- gövdeden kalkan alevler
+	Arcs: { SoulMesh.Shot }, -- kılıcın savurduğu hilal
 	Glow: SoulMesh.Shot?,
-	Muzzle: Fan?, -- namlunun ucu
+	Muzzle: Fan?, -- ejderhanın ağzı
 	Field: Fan?, -- yanan zemin
 	Lit: boolean,
+	Cut: number, -- son savruluş (sarsıntı bir kez)
 }
+type Pose = { Time: number, X: number, Y: number, Z: number, Jaw: number } -- başın oyuncuya göre yeri, ağız açıklığı (0-1)
 type Slash = {
 	Start: number,
 	Yaw: number,
 	Arcs: { SoulMesh.Shot },
 	Comet: { SoulMesh.Shot },
-	Crest: { SoulMesh.Shot },
+	Burst: { SoulMesh.Shot },
+	Ring: SoulMesh.Shot?,
 	Landed: boolean,
 }
 type Cast = {
@@ -64,22 +76,43 @@ type Trail = {
 
 local RED, ORANGE, YELLOW = Color3.fromRGB(206, 44, 10), Color3.fromRGB(255, 112, 16), Color3.fromRGB(255, 208, 84)
 local EMBER, SCORCH, SOOT = Color3.fromRGB(190, 58, 12), Color3.fromRGB(110, 28, 8), Color3.fromRGB(34, 20, 16)
+local WHITE, SCALE = Color3.fromRGB(255, 246, 214), Color3.fromRGB(148, 30, 12) -- en sıcak yer, ejderhanın pulu
 local UP = Vector3.yAxis
 
 local CASTERS, BREATHS, TRAILS = 4, 3, 3 -- aynı anda kılıçla, ultide, yanan izle çizilen
 local GRIP = CFrame.Angles(math.rad(-140), 0, 0) -- kaynak/fp.py'deki TILT ile aynı (sol el buna göre uzanır)
 local R6_HAND = CFrame.new(0, -1.02, 0)
-local TIP = CFrame.new(0, 3.4, 0) -- namlunun alev çıkan yeri
 local DASH_TIME = 0.17 -- sn
 local COMET, COMET_TIME = 3, 0.3 -- atılırken arkadaki alev: demet, sn
-local ARCS, ARC_RADIUS, ARC_TIME = 3, 7, 0.26 -- kesik: hilal, stud, sn
-local CREST = 6 -- hilalin dış kenarından savrulan alev
+local ARC_RADIUS, ARC_TIME = 7.4, 0.3 -- kesik: stud, sn
+local BURST, BURST_TIME = 6, 0.4 -- kesiğin vurduğu yerden fışkıran alev
 local SITE_GAP, MAX_SITES, SITE_SIDE = 2.7, 15, 1.7 -- izdeki alevlerin arası (stud), en çok kaç yerde, yana kayması
 local TRAIL_WIDTH = 8 -- stud
-local JETS = 8 -- ultideki alev akıntısı; her biri üç renk demet
+-- Ejderha: gövde halkası, aralığı (stud), baştan sonra oyuncuya dolanan kısım (tur, yarıçap, yükseklik).
+local SEGMENTS, SPACING = 34, 1.22
+local COIL_FROM, COIL_TURNS, COIL_NEAR, COIL_FAR = math.rad(-25), 1.2, 3.7, 5.2
+local COIL_TOP, COIL_LOW = 4.3, 0.9
+local NECK_STEPS, COIL_STEPS = 12, 36 -- omurga eğrisinin örnekleri
+local MANE, LICKS = 5, 12
+local ARRIVE = 0.7 -- sn; ejderha oyuncunun çevresinden dönerek öne çıkar
+local TURN_SPEED = 9 -- 1/sn; ejderhanın oyuncunun yönünü izlemesi
+local HINGE = Vector3.new(0, -0.1, -1.3) -- çenenin kafadaki menteşesi (kaynak/ejderha.py)
+-- Başın savrulması; anlar kılıcınkiyle aynıdır (FlamePillarPose.Cuts: sola, sağa, aşağı).
+local LUNGES: { Pose } = {
+	{ Time = 0, X = 2.6, Y = 4.6, Z = -4.6, Jaw = 0.35 },
+	{ Time = 0.24, X = -3.6, Y = 2.7, Z = -6.6, Jaw = 1 },
+	{ Time = 0.55, X = -3.4, Y = 3.2, Z = -6, Jaw = 0.55 },
+	{ Time = 0.82, X = -2.8, Y = 4.6, Z = -4.6, Jaw = 0.35 },
+	{ Time = 1.04, X = 3.6, Y = 2.7, Z = -6.6, Jaw = 1 },
+	{ Time = 1.35, X = 3.2, Y = 3.4, Z = -5.8, Jaw = 0.55 },
+	{ Time = 1.64, X = 0.4, Y = 6.4, Z = -3.8, Jaw = 0.25 },
+	{ Time = 1.86, X = 0, Y = 2.4, Z = -8.6, Jaw = 1.1 },
+	{ Time = 2.12, X = 0.2, Y = 2.7, Z = -7.8, Jaw = 0.5 },
+	{ Time = 2.4, X = 2.6, Y = 4.6, Z = -4.6, Jaw = 0.35 },
+}
 -- sn; yenilenmeyen alev HOLD kadar tam yanar, FADE_TIME'da söner. Sunucu 0.3 sn'de bir yeniler: HOLD ondan büyük kalmalı.
 local HOLD, FADE_TIME = 0.55, 0.3
-local SHAKE_CUT, SHAKE_BREATH, SHAKE_RANGE = 0.35, 0.3, 55
+local SHAKE_CUT, SHAKE_BREATH, SHAKE_LUNGE, SHAKE_RANGE = 0.4, 0.4, 0.12, 55
 local WALKING, LEG_BLEND = 1.5, 12 -- stud/sn, 1/sn
 
 local FlamePillarVFX = {}
@@ -91,6 +124,9 @@ local casts: { Cast } = {}
 local trails: { Trail } = {}
 local clock = 0
 local width = 12 -- stud; ulti alevinin genişliği (Config)
+-- Omurga eğrisi: baştan kuyruğa noktalar ve baştan uzaklıkları. Her karede yeniden yazılır.
+local spine: { Vector3 } = table.create(NECK_STEPS + COIL_STEPS + 1, Vector3.zero)
+local spans: { number } = table.create(NECK_STEPS + COIL_STEPS + 1, 0)
 local pose: { [string]: CFrame } = {}
 local under: { [string]: CFrame } = {}
 local random = Random.new()
@@ -128,13 +164,57 @@ local function takeShots(list: { SoulMesh.Shot }, kind: SoulMesh.Kind, count: nu
 	end
 end
 
+-- Alev hilali: dilli iki katman, içinde sarı ve beyaz öz.
+local function takeArcs(list: { SoulMesh.Shot })
+	for k, color in { RED, ORANGE, YELLOW, WHITE } do
+		local shot = SoulMesh.Take(if k <= 2 then "FlameArc" else "Crescent", color, true)
+		if shot then
+			table.insert(list, shot)
+		end
+	end
+end
+
+-- plane: savruluşun düzlemi (sağdan sola, -X'e doğru), since: başından beri geçen süre.
+local function renderArcs(
+	arcs: { SoulMesh.Shot },
+	plane: CFrame,
+	since: number,
+	size: number,
+	parts: { BasePart },
+	cframes: { CFrame },
+	n: number,
+	park: CFrame
+): number
+	local sweep, gone = ease(since / 0.1, 2), math.clamp((since - 0.07) / (ARC_TIME - 0.07), 0, 1)
+	local shown = since > 0 and gone < 1
+	local wide = size * (0.7 + 0.3 * sweep + 0.14 * gone)
+	for k, shot in arcs do
+		n += 1
+		parts[n] = shot.Part
+		if not shown then
+			cframes[n] = park
+			continue
+		end
+		-- Öz önce söner, dış alev en son; hepsi savruluş yönünde biraz ayrı durur.
+		local radius = wide * (1.1 - 0.085 * k)
+		shot.Part.Transparency = math.clamp(gone * (0.9 + 0.35 * k) - 0.1, 0, 1)
+		cframes[n] = place(
+			shot,
+			plane * CFrame.Angles(0, math.rad(-70 + 95 * sweep) - 0.07 * k, 0) * CFrame.new(0, 0.05 * k, 0),
+			Vector3.new(radius, radius * 1.3, radius * (1 - 0.03 * k))
+		)
+	end
+	return n
+end
+
 -- Oyuncu --------------------------------------------------------------------------------------------
 local function endSlash(cast: Cast)
 	local slash = cast.Slash
 	if slash then
 		SoulMesh.GiveAll(slash.Arcs)
 		SoulMesh.GiveAll(slash.Comet)
-		SoulMesh.GiveAll(slash.Crest)
+		SoulMesh.GiveAll(slash.Burst)
+		SoulMesh.Give(slash.Ring)
 		cast.Slash = nil
 	end
 end
@@ -142,8 +222,11 @@ end
 local function endBreath(cast: Cast)
 	local breath = cast.Breath
 	if breath then
-		for _, jet in breath.Jets do
-			SoulMesh.Give(jet.Shot)
+		for _, list in { breath.Head, breath.Jaw, breath.Body, breath.Ridge, breath.Mane, breath.Arcs } do
+			SoulMesh.GiveAll(list)
+		end
+		for _, lick in breath.Licks do
+			SoulMesh.Give(lick.Shot)
 		end
 		SoulMesh.Give(breath.Glow)
 		giveFan(muzzles, breath.Muzzle)
@@ -225,19 +308,19 @@ local function light(now: number, from: Vector3, yaw: number, distance: number)
 		local side = (if site % 2 == 0 then SITE_SIDE else -SITE_SIDE) * random:NextNumber(0.5, 1.1)
 		local at = Vector3.new(side, 0, -distance * (site - 0.5) / sites)
 		local tall, period = random:NextNumber(4.2, 5.8), random:NextNumber(0.55, 0.8)
-		-- Dışta kızıl-turuncu, içte sarı demet; nöbetleşe yükselirler.
-		for k = 1, 2 do
+		-- Dışta turuncu, içte sarı demet, iki yerde bir arkada büyük kızıl; nöbetleşe yükselirler.
+		for k = 1, if site % 2 == 0 then 3 else 2 do
 			local outer = k == 1
-			local color = if not outer then YELLOW elseif site % 3 == 0 then RED else ORANGE
+			local color = ({ ORANGE, YELLOW, RED })[k]
 			local shot = SoulMesh.Take("Fire", color, true)
 			if shot then
 				table.insert(trail.Tongues, {
 					Shot = shot,
 					At = at + Vector3.new(0, 0, if outer then 0 else SITE_GAP / 2),
-					Tall = if outer then tall else tall * 0.62,
-					Wide = if outer then 4.6 else 3,
+					Tall = tall * ({ 1, 0.62, 1.3 })[k],
+					Wide = ({ 4.6, 3, 5.6 })[k],
 					Period = period,
-					Phase = (site * 0.37 + k * 0.5) % 1,
+					Phase = (site * 0.37 + k * 0.45) % 1,
 				})
 			end
 		end
@@ -305,7 +388,7 @@ local function renderTrail(
 		local life = cycle % 1
 		local tall, wide = tongue.Tall * power, tongue.Wide * (0.3 + 0.7 * power)
 		local lift = tall * (0.4 * life - 0.7 * (1 - math.min(life / 0.35, 1)) ^ 2) - 0.2
-		tongue.Shot.Part.Transparency = 0.1 + 0.9 * math.clamp((life - 0.55) / 0.45, 0, 1)
+		tongue.Shot.Part.Transparency = 0.05 + 0.95 * math.clamp((life - 0.5) / 0.5, 0, 1)
 		cframes[n] = place(
 			tongue.Shot,
 			base
@@ -354,13 +437,21 @@ function FlamePillarVFX.Slash(
 	local cast = castOf(userId, root)
 	if cast then
 		endSlash(cast)
-		local slash: Slash = { Start = now, Yaw = yaw, Arcs = {}, Comet = {}, Crest = {}, Landed = false }
-		takeShots(slash.Arcs, "Crescent", ARCS)
+		local slash: Slash = {
+			Start = now,
+			Yaw = yaw,
+			Arcs = {},
+			Comet = {},
+			Burst = {},
+			Ring = SoulMesh.Take("Ring", ORANGE, true),
+			Landed = false,
+		}
+		takeArcs(slash.Arcs)
 		takeShots(slash.Comet, "Fire", COMET)
-		for k = 1, CREST do
+		for k = 1, BURST do
 			local shot = SoulMesh.Take("Fire", if k % 2 == 0 then YELLOW else ORANGE, true)
 			if shot then
-				table.insert(slash.Crest, shot)
+				table.insert(slash.Burst, shot)
 			end
 		end
 		cast.Slash = slash
@@ -400,64 +491,76 @@ local function renderSlash(
 			Vector3.new(5 * slim, 11 * slim * trailing, 5 * slim)
 		)
 	end
-	-- Kesik: alev hilali sağ üstten sola iner, incelerek söner.
+	-- Kesik: alev hilali sağ üstten sola iner.
 	local since = time - FlamePillarPose.SkillCut
+	local front = frame * CFrame.new(0, 0, -4)
 	if since >= 0.05 and not slash.Landed then
 		slash.Landed = true
-		local front = (frame * CFrame.new(0, 0, -4)).Position
-		SoulVfxKit.Shake(front, SHAKE_CUT, SHAKE_RANGE)
-		SoulVfxKit.Embers(front, 22)
-		SoulVfxKit.Light(front, 6)
+		SoulVfxKit.Shake(front.Position, SHAKE_CUT, SHAKE_RANGE)
+		SoulVfxKit.Embers(front.Position, 34)
+		SoulVfxKit.Dust(front.Position - UP * 2.4, 8)
+		SoulVfxKit.Light(front.Position, 8)
+		SoulVfxKit.Flash(now, front.Position, 1.8)
 	end
-	local sweep, gone = ease(since / 0.1, 2), math.clamp((since - 0.07) / (ARC_TIME - 0.07), 0, 1)
-	local plane = frame
-		* CFrame.new(0, 0.2, 0)
-		* CFrame.Angles(0, 0, math.rad(32))
-		* CFrame.Angles(0, math.rad(-70 + 95 * sweep), 0)
-	local size = ARC_RADIUS * (0.7 + 0.3 * sweep + 0.12 * gone)
-	local shown = since > 0 and gone < 1
-	for k, shot in slash.Arcs do
+	n = renderArcs(
+		slash.Arcs,
+		frame * CFrame.new(0, 0.2, 0) * CFrame.Angles(0, 0, math.rad(32)),
+		since,
+		ARC_RADIUS,
+		parts,
+		cframes,
+		n,
+		park
+	)
+	-- Vurduğu yerden yelpaze gibi fışkıran alev ve yerde açılan halka.
+	local share = (since - 0.05) / BURST_TIME
+	local shown = share > 0 and share < 1
+	local ground = front * CFrame.new(0, -2.8, -1)
+	for k, shot in slash.Burst do
 		n += 1
 		parts[n] = shot.Part
 		if not shown then
 			cframes[n] = park
 			continue
 		end
-		local radius = size * (1.12 - 0.09 * k)
-		shot.Part.Transparency = gone * gone
+		local side = (k - 0.5) / BURST * 2 - 1
+		local tall = (6.5 - 2 * math.abs(side)) * ease(share / 0.35, 2)
+		shot.Part.Transparency = math.clamp((share - 0.35) / 0.65, 0, 1)
 		cframes[n] = place(
 			shot,
-			plane * CFrame.Angles(0, -0.08 * k, 0) * CFrame.new(0, 0.06 * k, 0),
-			Vector3.new(radius, radius * (1.4 - 0.2 * k), radius)
-		)
-	end
-	for k, shot in slash.Crest do
-		n += 1
-		parts[n] = shot.Part
-		if not shown then
-			cframes[n] = park
-			continue
-		end
-		-- Hilalin kenarında dışa ve savruluşun gerisine yatık diller.
-		local along = (k - 0.5) / CREST
-		local tall = (2.2 + 2.6 * math.sin(math.pi * along)) * (0.6 + 0.9 * gone)
-		shot.Part.Transparency = 0.1 + 0.9 * gone
-		cframes[n] = place(
-			shot,
-			plane
-				* CFrame.Angles(0, math.rad(70 - 140 * along), 0)
-				* CFrame.new(0, 0, -size * 0.92)
-				* CFrame.Angles(0, math.rad(-38), 0)
-				* CFrame.Angles(math.rad(-90), 0, 0)
+			ground
+				* CFrame.Angles(0, -side * 1.1, 0)
+				* CFrame.new(0, 2 * share * share, -1.5 - 3.5 * ease(share, 2))
+				* CFrame.Angles(math.rad(-38), 0, 0)
 				* CFrame.Angles(0, k * 2.1, 0),
-			Vector3.new(2.6, tall, 2.6)
+			Vector3.new(3.6, tall, 3.6)
 		)
+	end
+	if slash.Ring then
+		n += 1
+		parts[n] = slash.Ring.Part
+		if shown then
+			local wide = 4 + 13 * ease(share, 3)
+			slash.Ring.Part.Transparency = share
+			cframes[n] = place(slash.Ring, ground * CFrame.new(0, 0.1, 0), Vector3.new(wide, 6, wide))
+		else
+			cframes[n] = park
+		end
 	end
 	return n
 end
 
 -- Ulti ----------------------------------------------------------------------------------------------
--- range: alevin boyu. Sürerken yeniden çağrılınca alev sürer.
+local function takeInto(list: { SoulMesh.Shot }, kind: SoulMesh.Kind, color: Color3, neon: boolean, count: number)
+	for _ = 1, count do
+		local shot = SoulMesh.Take(kind, color, neon)
+		if shot then
+			table.insert(list, shot)
+		end
+	end
+end
+
+-- range: alanın boyu. Sürerken yeniden çağrılınca ejderha kalır.
 function FlamePillarVFX.Breath(now: number, userId: number, root: BasePart, range: number)
 	local cast = castOf(userId, root)
 	if cast == nil then
@@ -468,33 +571,121 @@ function FlamePillarVFX.Breath(now: number, userId: number, root: BasePart, rang
 		old.Last = now
 		return
 	end
+	local look = root.CFrame.LookVector
 	local breath: Breath = {
 		Start = now,
 		Last = now,
+		Tick = now,
 		Range = range,
-		Jets = {},
+		Yaw = math.atan2(-look.X, -look.Z),
+		Head = {},
+		Jaw = {},
+		Body = {},
+		Ridge = {},
+		Mane = {},
+		Licks = {},
+		Arcs = {},
 		Glow = SoulMesh.Take("Puddle", SCORCH, true),
 		Muzzle = table.remove(muzzles),
 		Field = table.remove(fields),
 		Lit = false,
+		Cut = 0,
 	}
-	for jet = 1, JETS do
-		local side = (jet - 0.5) / JETS * 2 - 1
-		local period = random:NextNumber(0.5, 0.62)
-		for k, color in { RED, ORANGE, YELLOW } do
-			local shot = SoulMesh.Take("Fire", color, true)
-			if shot then
-				table.insert(breath.Jets, {
-					Shot = shot,
-					Side = side + random:NextNumber(-0.1, 0.1),
-					Size = 1.14 - 0.17 * k,
-					Period = period,
-					Phase = (jet * 0.382 + k / 3) % 1,
-				})
-			end
+	-- Pullar gölgelidir, boynuz, yele, dişler ve pul araları kor gibi parlar.
+	takeInto(breath.Head, "DragonHead", SCALE, false, 1)
+	takeInto(breath.Head, "DragonBright", ORANGE, true, 1)
+	takeInto(breath.Head, "DragonGlow", YELLOW, true, 1)
+	takeInto(breath.Jaw, "DragonJaw", SCALE, false, 1)
+	takeInto(breath.Jaw, "DragonJawGlow", YELLOW, true, 1)
+	takeInto(breath.Body, "DragonBody", SCALE, false, SEGMENTS)
+	takeInto(breath.Ridge, "DragonRidge", ORANGE, true, SEGMENTS)
+	for k = 1, MANE do
+		takeInto(breath.Mane, "Fire", if k % 2 == 0 then YELLOW else ORANGE, true, 1)
+	end
+	for k = 1, LICKS do
+		local shot = SoulMesh.Take("Fire", ({ ORANGE, YELLOW, RED })[k % 3 + 1], true)
+		if shot then
+			table.insert(breath.Licks, {
+				Shot = shot,
+				At = k * SEGMENTS * SPACING * 0.9 / LICKS,
+				Side = if k % 2 == 0 then 0.5 else -0.5,
+				Phase = k * 0.382 % 1,
+				Period = random:NextNumber(0.5, 0.7),
+			})
 		end
 	end
+	takeArcs(breath.Arcs)
 	cast.Breath = breath
+end
+
+-- Başın döngüdeki yeri ve ağız açıklığı.
+local function lungeAt(time: number): (Vector3, number)
+	local k = 1
+	while k < #LUNGES - 1 and time > LUNGES[k + 1].Time do
+		k += 1
+	end
+	local a, b = LUNGES[k], LUNGES[k + 1]
+	local share = math.clamp((time - a.Time) / (b.Time - a.Time), 0, 1)
+	share = share * share * (3 - 2 * share)
+	return Vector3.new(a.X, a.Y, a.Z):Lerp(Vector3.new(b.X, b.Y, b.Z), share), a.Jaw + (b.Jaw - a.Jaw) * share
+end
+
+-- Omurgayı oyuncunun eksenlerinde kurar: head'den arkaya iner, oyuncunun sağından geçip çevresine dolanır. Boyunu döner.
+local function layPath(head: CFrame, age: number, scale: number): number
+	local start = head.Position
+	local entry = Vector3.new(math.cos(COIL_FROM) * COIL_NEAR, COIL_TOP, math.sin(COIL_FROM) * COIL_NEAR) * scale
+	local reach = (entry - start).Magnitude * 0.5
+	local a, b =
+		start - head.LookVector * reach, entry - Vector3.new(-math.sin(COIL_FROM), 0.1, math.cos(COIL_FROM)) * reach
+	local long = 0
+	for k = 1, NECK_STEPS + COIL_STEPS + 1 do
+		local point: Vector3
+		if k <= NECK_STEPS then
+			local s = (k - 1) / NECK_STEPS
+			local r = 1 - s
+			point = start * r ^ 3 + a * (3 * r * r * s) + b * (3 * r * s * s) + entry * s ^ 3
+		else
+			local s = (k - 1 - NECK_STEPS) / COIL_STEPS
+			local turn = COIL_FROM + s * COIL_TURNS * 2 * math.pi
+			-- Gövde boyunca kuyruğa akan dalga; dolanmanın başında sıfırdır.
+			local calm = math.min(s * 5, 1)
+			local out = COIL_NEAR + (COIL_FAR - COIL_NEAR) * s + 0.45 * calm * math.sin(s * 15 - age * 6)
+			local high = COIL_TOP + (COIL_LOW - COIL_TOP) * s ^ 0.8 + 0.4 * calm * math.sin(s * 17 - age * 5)
+			point = Vector3.new(math.cos(turn) * out, high, math.sin(turn) * out) * scale
+		end
+		if k > 1 then
+			long += (point - spine[k - 1]).Magnitude
+		end
+		spine[k], spans[k] = point, long
+	end
+	return long
+end
+
+-- Omurganın baştan distance uzaktaki noktası, başa doğru yönü ve bulunduğu örnek. hint: aramanın başladığı örnek.
+local function spineAt(distance: number, hint: number): (Vector3, Vector3, number)
+	local k = hint
+	while k < #spine - 1 and distance > spans[k + 1] do
+		k += 1
+	end
+	local share = (distance - spans[k]) / math.max(spans[k + 1] - spans[k], 0.01)
+	-- Yön örnekler arasında yumuşar; halkalar basamak yapmaz.
+	local near = spine[math.max(k - 1, 1)] - spine[k + 1]
+	local far = spine[k] - spine[math.min(k + 2, #spine)]
+	return spine[k]:Lerp(spine[k + 1], share), near.Unit:Lerp(far.Unit, share), k
+end
+
+local function parkShots(
+	list: { SoulMesh.Shot },
+	parts: { BasePart },
+	cframes: { CFrame },
+	n: number,
+	park: CFrame
+): number
+	for _, shot in list do
+		n += 1
+		parts[n], cframes[n] = shot.Part, park
+	end
+	return n
 end
 
 local function renderBreath(
@@ -506,81 +697,194 @@ local function renderBreath(
 	n: number,
 	park: CFrame
 ): number
-	local age = now - breath.Start - FlamePillarPose.Aimed + 0.06
+	local age = now - breath.Start
 	local fade = fadeOf(breath.Last, now)
 	local root = cast.Root
 	local look = root.CFrame.LookVector
+	local behind = math.atan2(-look.X, -look.Z) - breath.Yaw
+	behind = math.atan2(math.sin(behind), math.cos(behind))
+	breath.Yaw += behind * (1 - math.exp(-TURN_SPEED * (now - breath.Tick)))
+	breath.Tick = now
 	local high = 3 * SkillPose.HeightScale(cast.Character, root)
-	local base = CFrame.new(root.Position - UP * high) * CFrame.Angles(0, math.atan2(-look.X, -look.Z), 0)
-	-- Alevin yanlara açıklığı ve boyu ilk anda öne doğru uzar.
-	local reach = breath.Range * ease(age / 0.3, 2)
-	local burning = age > 0 and now - breath.Last <= HOLD
-	if age > 0 and not breath.Lit then
+	local base = CFrame.new(root.Position - UP * high) * CFrame.Angles(0, breath.Yaw, 0)
+	local scale = breath.Range / 15
+	local arrive = ease((age - 0.06) / ARRIVE, 2)
+	local burning = arrive > 0.6 and now - breath.Last <= HOLD
+
+	-- Baş: kılıçla aynı anda savrulur, hızlanınca yatar, gittiği yana bakar.
+	local time = math.max(age - FlamePillarPose.Aimed, 0) % FlamePillarPose.Loop
+	local spot, jaw = lungeAt(time)
+	local before = lungeAt(math.max(time - 0.05, 0))
+	local rush = math.clamp((spot.X - before.X) / 1.5, -1, 1)
+	local head = CFrame.new(spot * scale)
+		* CFrame.Angles(0, math.rad(-6 * spot.X) - 0.35 * rush, 0)
+		* CFrame.Angles(math.rad(-5 * (spot.Y - 2.6)) + 0.05 * math.sin(age * 5), 0, 0)
+		* CFrame.Angles(0, 0, -0.4 * rush + 0.06 * math.sin(age * 3.4))
+	local long = layPath(head, age, scale)
+	-- Gelirken baş omurgayı kuyruktan öne doğru izler, gövde arkasından çıkar.
+	local late = (1 - arrive) * long
+	if late > 0.05 then
+		local at, toward = spineAt(late, 1)
+		head = CFrame.lookAt(at, at + toward):Lerp(head, math.clamp(1 - late / 4, 0, 1))
+		jaw = 0.8
+	end
+
+	local mouth = base * head * CFrame.new(Vector3.new(0, 0, -5) * scale)
+	if burning and not breath.Lit then
 		breath.Lit = true
-		local front = (base * CFrame.new(0, 2, -4)).Position
-		SoulVfxKit.Shake(front, SHAKE_BREATH, SHAKE_RANGE)
-		SoulVfxKit.Light(front, 7)
-		SoulVfxKit.Embers(front, 20)
+		SoulVfxKit.Shake(mouth.Position, SHAKE_BREATH, SHAKE_RANGE)
+		SoulVfxKit.Light(mouth.Position, 7)
+		SoulVfxKit.Embers(mouth.Position, 30)
 		if breath.Field then
-			breath.Field.Anchor.Size = Vector3.new(width * 0.8, 0.6, breath.Range * 0.7)
+			breath.Field.Anchor.Size = Vector3.new(width * 0.85, 0.6, breath.Range * 0.75)
 		end
 	end
-	local hand = cast.Hand
-	local tip = if hand then (hand.CFrame * cast.Grip * TIP).Position else (base * CFrame.new(0, high, -3)).Position
 	if breath.Muzzle then
-		breath.Muzzle.Anchor.CFrame = CFrame.new(tip) * base.Rotation
+		breath.Muzzle.Anchor.CFrame = mouth
 	end
 	if breath.Field then
-		breath.Field.Anchor.CFrame = base * CFrame.new(0, 0.4, -breath.Range * 0.62)
+		breath.Field.Anchor.CFrame = base * CFrame.new(0, 0.4, -breath.Range * 0.6)
 	end
 	burn(breath.Muzzle, burning)
 	burn(breath.Field, burning)
-	-- Demetler namludan çıkar, öne akarken yanlara açılıp doğrulur ve alanın ucunda saydamlaşır.
-	local muzzle = base:PointToObjectSpace(tip)
-	for _, jet in breath.Jets do
+
+	-- Kılıcın savurduğu alev hilali.
+	local cut, since = 0, -1
+	if age > FlamePillarPose.Aimed and fade > 0.5 then
+		for k, moment in FlamePillarPose.Cuts do
+			if time >= moment and time < moment + ARC_TIME then
+				cut, since = k, time - moment
+			end
+		end
+	end
+	if cut ~= 0 and cut ~= breath.Cut and since > 0.08 then
+		SoulVfxKit.Shake(mouth.Position, if cut == 3 then SHAKE_LUNGE * 2.5 else SHAKE_LUNGE, SHAKE_RANGE)
+		SoulVfxKit.Embers(mouth.Position, if cut == 3 then 24 else 12)
+		breath.Cut = cut
+	end
+	-- Sağdan sola, ters çevrilince soldan sağa, dik çevrilince yukarıdan aşağı.
+	local tilt = ({ math.rad(24), math.rad(180 - 24), math.rad(80) })[cut] or 0
+	n = renderArcs(
+		breath.Arcs,
+		base * CFrame.new(0, high + 0.3, 0) * CFrame.Angles(0, 0, tilt),
+		since,
+		5.6 * scale,
+		parts,
+		cframes,
+		n,
+		park
+	)
+
+	if fade <= 0.04 or arrive <= 0 then
+		for _, list in { breath.Head, breath.Jaw, breath.Body, breath.Ridge, breath.Mane } do
+			n = parkShots(list, parts, cframes, n, park)
+		end
+		for _, lick in breath.Licks do
+			n += 1
+			parts[n], cframes[n] = lick.Shot.Part, park
+		end
+		if breath.Glow then
+			n += 1
+			parts[n], cframes[n] = breath.Glow.Part, park
+		end
+		return n
+	end
+
+	-- Biterken incelip saydamlaşır.
+	local solid = scale * (0.35 + 0.65 * fade)
+	local clear = 1 - fade
+	for _, shot in breath.Head do
 		n += 1
-		parts[n] = jet.Shot.Part
-		local cycle = age / jet.Period + jet.Phase
+		parts[n] = shot.Part
+		shot.Part.Transparency = clear
+		cframes[n] = place(shot, base * head, Vector3.one * solid)
+	end
+	local hinge = head * CFrame.new(HINGE * solid) * CFrame.Angles(math.rad(-4 - 30 * jaw), 0, 0)
+	for _, shot in breath.Jaw do
+		n += 1
+		parts[n] = shot.Part
+		shot.Part.Transparency = clear
+		cframes[n] = place(shot, base * hinge, Vector3.one * solid)
+	end
+	-- Yele: başın arkasından geriye akan alev.
+	for k, shot in breath.Mane do
+		n += 1
+		parts[n] = shot.Part
+		local around = (k - 1) / (MANE - 1) * 2 - 1
+		shot.Part.Transparency = 0.15 + 0.85 * clear
+		cframes[n] = place(
+			shot,
+			base
+				* head
+				* CFrame.new(Vector3.new(around * 0.9, 1.3 - 0.8 * around * around, 0.2) * solid)
+				* CFrame.Angles(0, around * 0.35, 0)
+				* CFrame.Angles(math.rad(68) + 0.08 * math.sin(age * 9 + k), 0, 0)
+				* CFrame.Angles(0, k * 2.4 + 0.35 * math.sin(age * 7 + k * 2), 0),
+			Vector3.new(2.6, 5.2 + 0.4 * math.sin(age * 11 + k * 1.7), 2.6) * solid
+		)
+	end
+	-- Gövde: halkalar omurgada dizilir, kuyruğa doğru incelir.
+	local step = math.min(SPACING * scale, long / SEGMENTS)
+	local hint = 1
+	for k = 1, SEGMENTS do
+		local distance = late + (k - 0.45) * step
+		local body, ridge = breath.Body[k], breath.Ridge[k]
+		local at, toward, found = spineAt(math.min(distance, long), hint)
+		hint = found
+		local share = k / SEGMENTS
+		-- Boyun kafaya uyar, ortası dolgun, son üçte biri sivrilir.
+		local thick = (1 + 0.12 * math.sin(math.pi * math.min(share * 1.6, 1)))
+			* math.min((1.02 - share) / 0.42, 1) ^ 0.8
+		local shown = distance < long
+		local frame = if shown then base * CFrame.lookAt(at, at + toward) else park
+		local size = Vector3.new(thick * solid, thick * solid, step)
+		if body then
+			n += 1
+			parts[n] = body.Part
+			body.Part.Transparency = clear
+			cframes[n] = if shown then place(body, frame, size) else park
+		end
+		if ridge then
+			n += 1
+			parts[n] = ridge.Part
+			ridge.Part.Transparency = clear
+			cframes[n] = if shown then place(ridge, frame, size) else park
+		end
+	end
+	-- Gövdeden kalkıp kuyruğa doğru yatan alevler.
+	for _, lick in breath.Licks do
+		n += 1
+		parts[n] = lick.Shot.Part
+		local cycle = age / lick.Period + lick.Phase
 		local life = cycle % 1
-		if age <= 0 or fade <= 0.04 or cycle < 1 - jet.Phase then
+		local distance = late + (lick.At + 1.6 * life) * scale
+		if distance >= long - 1 then
 			cframes[n] = park
 			continue
 		end
-		local out = life ^ 0.85
-		local open = 0.1 + 0.9 * out ^ 0.7
-		local goal = Vector3.new(jet.Side * (width / 2 - 1.6), 0.1, math.min(3.4 - reach, muzzle.Z - 1))
-		local at = Vector3.new(
-			muzzle.X + (goal.X - muzzle.X) * open,
-			muzzle.Y + (goal.Y - muzzle.Y) * math.min(out * 1.5, 1),
-			muzzle.Z + (goal.Z - muzzle.Z) * out
-		)
-		local tall = (3.2 + 5.6 * open) * jet.Size * fade
-		local wide = (1.2 + 5 * open) * jet.Size
-		jet.Shot.Part.Transparency = 1 - (0.92 - 0.92 * math.clamp((life - 0.72) / 0.28, 0, 1)) * fade
+		local at, toward = spineAt(distance, 1)
+		local thin = 1 - 0.6 * distance / long
+		lick.Shot.Part.Transparency = 1 - (1 - math.clamp((life - 0.5) / 0.5, 0, 1)) * 0.9 * fade
 		cframes[n] = place(
-			jet.Shot,
+			lick.Shot,
 			base
-				* CFrame.new(at)
-				* CFrame.Angles(0, -jet.Side * 0.35, 0)
-				* CFrame.Angles(math.rad(-86 + 56 * out), 0, 0)
-				* CFrame.Angles(0, math.floor(cycle) * 2.4 + jet.Phase * 6.28 + life, 0),
-			Vector3.new(wide, tall, wide)
+				* CFrame.lookAt(at, at + toward)
+				* CFrame.new(lick.Side * thin, (0.1 + 1.1 * life) * thin, 0)
+				* CFrame.Angles(math.rad(48), 0, 0)
+				* CFrame.Angles(0, math.floor(cycle) * 2.4 + lick.Phase * 6.28, 0),
+			Vector3.new(2.4, 3.8 * math.min(life / 0.25, 1), 2.4) * thin * solid
 		)
 	end
 	local glow = breath.Glow
 	if glow then
 		n += 1
 		parts[n] = glow.Part
-		if age <= 0 or fade <= 0.04 then
-			cframes[n] = park
-		else
-			glow.Part.Transparency = 1 - 0.4 * fade
-			cframes[n] = place(
-				glow,
-				base * CFrame.new(0, 0.05, -1.5 - reach / 2),
-				Vector3.new(width * (0.4 + 0.65 * reach / breath.Range), 1.2, reach)
-			)
-		end
+		glow.Part.Transparency = 1 - 0.45 * fade * arrive
+		cframes[n] = place(
+			glow,
+			base * CFrame.new(0, 0.05, -breath.Range / 2 - 0.5),
+			Vector3.new(width * 1.05, 1.2, breath.Range * math.max(arrive, 0.05))
+		)
 	end
 	return n
 end
@@ -722,12 +1026,12 @@ function FlamePillarVFX.Init(parent: Instance, park: CFrame)
 	SoulVfxKit.FillProps(swords, "FlameSword", CASTERS, parent, park)
 	for _ = 1, BREATHS do
 		local fan = newFan("FlameMuzzle", parent, park)
-		local jet = addFlame(fan, 55, 1, 4.2)
+		local jet = addFlame(fan, 50, 0.9, 3)
 		jet.Name = "Jet"
 		jet.EmissionDirection = Enum.NormalId.Front
 		jet.SpreadAngle = Vector2.new(20, 5)
-		jet.Speed = NumberRange.new(20, 27)
-		jet.Lifetime = NumberRange.new(0.4, 0.52)
+		jet.Speed = NumberRange.new(12, 18)
+		jet.Lifetime = NumberRange.new(0.25, 0.4)
 		local sparks = addSparks(fan, 14)
 		sparks.Name = "Sparks"
 		sparks.EmissionDirection = Enum.NormalId.Front
@@ -752,8 +1056,16 @@ function FlamePillarVFX.Init(parent: Instance, park: CFrame)
 		sparks.Speed = NumberRange.new(5, 11)
 		table.insert(fields, fan)
 	end
-	SoulMesh.Reserve("Fire", TRAILS * 2 * MAX_SITES + BREATHS * 3 * JETS + CASTERS * (COMET + CREST))
-	SoulMesh.Reserve("Crescent", CASTERS * ARCS)
+	SoulMesh.Reserve("Fire", TRAILS * math.ceil(2.5 * MAX_SITES) + BREATHS * (MANE + LICKS) + CASTERS * (COMET + BURST))
+	for _, kind in { "FlameArc", "Crescent" } :: { SoulMesh.Kind } do
+		SoulMesh.Reserve(kind, 2 * (CASTERS + BREATHS))
+	end
+	for _, kind in { "DragonHead", "DragonBright", "DragonGlow", "DragonJaw", "DragonJawGlow" } :: { SoulMesh.Kind } do
+		SoulMesh.Reserve(kind, BREATHS)
+	end
+	SoulMesh.Reserve("DragonBody", BREATHS * SEGMENTS)
+	SoulMesh.Reserve("DragonRidge", BREATHS * SEGMENTS)
+	SoulMesh.Reserve("Ring", CASTERS)
 	SoulMesh.Reserve("Puddle", TRAILS * 2 + BREATHS)
 	RunService.PreSimulation:Connect(applyPoses)
 end
