@@ -1,10 +1,11 @@
 --!strict
 -- Half-Cold Half-Hot'un görselleri (sadece istemci, hasar yok):
 --   * Cast ("HalfColdCast", Q'da bir kez, oyuncuya bağlı): karakter Util/HalfColdPose hareketini oynar; sol kolda buz, sağ
---     kolda ateş eldiveni belirir (assets/SoulWeapons/HalfFrost*, HalfEmber*), ateş atılmadan önce sağ elde alev büyür.
---   * Ice ("IceBloom"): öndeki dilimde dışarı doğru yayılan buz sivrileri, düşmanların üstünde buz blokları.
---   * Fire ("FireBloom", geniş olanı): aynı dilimden geçen alev dalgası. Yanan düşmanın küçük alevi assets/Effects/FireBloom
---     modelidir, onu ProjectileRenderer çizer.
+--     kolda ateş eldiveni belirir (assets/SoulWeapons/HalfFrost*, HalfEmber*), ateş çıkmadan önce sağ yumrukta alev topu büyür.
+--   * Ice ("IceBloom"): öndeki dilimde dışarı doğru yayılan buz sivrileri, düşmanların üstünde buz blokları. Beklerken
+--     buzun altında yer çatlar, çatlaklardan kor görünür; ateş gelince buz kırılır, zemin plakaları havaya fırlar.
+--   * Fire ("FireBloom", geniş olanı): çatlaklardan yelpaze gibi açılan yuvarlak alev sütunları, sonda büyük patlama.
+--     Yanan düşmanın küçük alevi assets/Effects/FireBloom modelidir, onu ProjectileRenderer çizer.
 -- Dilim: efektin konumu alanın ortası, yarıçapı menzilin yarısı, yönü oyuncunun baktığı yön; açısı Config'ten.
 -- Parçalar Util/SoulVfxKit havuzundan gelir; yerlerini ProjectileRenderer'ın kare döngüsü taşır (Render).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -32,9 +33,13 @@ type Cast = {
 	Stomped: boolean,
 	Thrown: boolean,
 }
-type Spike = { Part: BasePart, At: Vector3, Turn: CFrame, Length: number, Width: number, Delay: number, Phase: number }
+type Spike = { Part: BasePart, At: Vector3, Turn: CFrame, Length: number, Width: number, Delay: number }
 type Cube = { Part: BasePart, At: CFrame, Size: Vector3, Delay: number }
 type Shard = { Part: BasePart, At: Vector3, Way: Vector3, Up: number, Spin: number, Delay: number }
+type Crack = { Part: BasePart, At: CFrame, Length: number, Width: number, Delay: number }
+type Slab = { Part: BasePart, At: Vector3, Turn: CFrame, Way: Vector3, Up: number, Spin: number, Delay: number }
+type Geyser = { Parts: { BasePart }, At: Vector3, Height: number, Width: number, Delay: number, Phase: number }
+type Puff = { Part: BasePart, Way: Vector3, Size: number }
 type Field = {
 	Hot: boolean,
 	Origin: Vector3,
@@ -42,17 +47,27 @@ type Field = {
 	Range: number,
 	Start: number,
 	Hold: number,
+	-- buz
 	Spikes: { Spike },
 	Cubes: { Cube },
 	Shards: { Shard },
-	Fan: SoulVfxKit.Sigil,
-	Crest: { BasePart },
+	Cracks: { Crack },
+	Slabs: { Slab },
+	Fan: SoulVfxKit.Sigil?,
+	NextSpark: number,
+	-- ateş
+	Geysers: { Geyser },
+	Puffs: { Puff },
+	Ring: { BasePart },
+	Finish: Vector3,
+	Finished: boolean,
 }
 
 local FROST, PALE = Color3.fromRGB(150, 214, 240), Color3.fromRGB(224, 247, 255)
 local GLOW, DEEP = Color3.fromRGB(110, 226, 255), Color3.fromRGB(84, 156, 206)
 local RED, ORANGE = Color3.fromRGB(226, 52, 22), Color3.fromRGB(255, 116, 26)
-local YELLOW = Color3.fromRGB(255, 204, 74)
+local YELLOW, SOOT = Color3.fromRGB(255, 214, 92), Color3.fromRGB(58, 30, 26)
+local BASALT = Color3.fromRGB(52, 40, 40)
 
 local MIN_BIG = 6 -- stud; bundan geniş "FireBloom" Q'dur
 local CASTERS = 4 -- aynı anda eldivenle çizilen oyuncu
@@ -60,19 +75,13 @@ local KINDS = { "HalfFrostCuff", "HalfFrostFist", "HalfEmberCuff", "HalfEmberFis
 -- R6 kolunda önkol ve el parçası yoktur; eldiven kolun altına oturur.
 local R6_CUFF, R6_HAND = CFrame.new(0, -0.35, 0), CFrame.new(0, -1.02, 0)
 local PALM = CFrame.new(0, -0.35, 0) * CFrame.Angles(math.pi, 0, 0) -- +Y'si parmak ucuna
-local JETS, JET = 4, 4.4 -- adet, stud
+local JETS, JET = 5, 1.5 -- sağ yumruktaki alev topu: adet, stud
 local WALKING, LEG_BLEND = 1.5, 8 -- stud/sn, 1/sn
 local STOMP_UNTIL = 0.3 -- sn; ayak vuruşu yürürken de görünür
 
--- Dilimdeki sıralar: menzilin payı, buz ve alev sayısı.
-local ROWS = {
-	{ At = 0.16, Ice = 3, Fire = 4 },
-	{ At = 0.34, Ice = 5, Fire = 6 },
-	{ At = 0.53, Ice = 7, Fire = 9 },
-	{ At = 0.73, Ice = 10, Fire = 12 },
-	{ At = 0.93, Ice = 13, Fire = 15 },
-}
-local SPREAD_ICE, SPREAD_FIRE = 0.24, 0.3 -- sn; dalganın menzil sonuna varması
+-- Buz sıraları: menzilin payı, sivri sayısı.
+local ROWS = { { 0.16, 3 }, { 0.34, 5 }, { 0.53, 7 }, { 0.73, 10 }, { 0.93, 13 } }
+local SPREAD_ICE, SPREAD_FIRE = 0.24, 0.24 -- sn; dalganın menzil sonuna varması
 local GROW, SHATTER = 0.14, 0.12 -- sn
 local ICE_FROM, ICE_TO = 2.4, 6.2 -- stud; sivrilerin boyu, uzakta daha uzun
 local CUBES = 14 -- buz içindeki düşman; fazlası bloksuz
@@ -80,11 +89,30 @@ local CUBE = Vector3.new(3, 3.6, 3)
 local CUBE_CLEAR = 0.4 -- saydamlık
 local SHARDS, GRAVITY = 22, 80 -- adet, stud/sn²
 local SHARD_TIME = 0.7 -- sn
-local FLAME_TIME = 0.6 -- sn; bir alevin ömrü
-local FLAME_FROM, FLAME_TO = 4, 8.5 -- stud
-local CREST = 14 -- alev dalgasının önündeki yay
+-- Çatlaklar ve plakalar.
+local CRACKS, CRACK_STEPS = 5, 7 -- ana çatlak ve parça sayısı; her birinden üç dal çıkar
+local CRACK_WIDTH = 0.75 -- stud; ateş anında
+local CRACK_COOL = 0.9 -- sn; ateşten sonra soğuma
+local SLABS, SLAB_LIFT = 18, 0.5 -- adet, stud (beklerken kabarma)
+local SPARK_EVERY = 0.16 -- sn; çatlaklardan kıvılcım
+-- Alev sütunları: menzilin payı, açının payı, boy çarpanı. Yakından uzağa, yelpaze gibi açılır.
+local GEYSERS = {
+	{ 0.2, 0, 0.7 },
+	{ 0.44, -0.5, 0.85 },
+	{ 0.44, 0.5, 0.85 },
+	{ 0.72, -0.78, 1 },
+	{ 0.72, 0.78, 1 },
+	{ 0.92, -0.32, 1.1 },
+	{ 0.92, 0.32, 1.1 },
+}
+local GEYSER_BALLS = 9
+local GEYSER_TIME, GEYSER_HEIGHT, GEYSER_WIDTH = 0.6, 9.5, 3.4 -- sn, stud, stud
+local FLOW = 2.6 -- 1/sn; alevin sütunda yükselişi
+local FINISH_AT, FINISH_DELAY, FINISH_TIME = 0.64, 0.24, 0.55 -- menzilin payı, sn, sn
+local FINISH_BALLS, FINISH_REACH = 26, 8.5 -- adet, stud
+local RING = 24
 local FAN_FADE = 0.45 -- sn
-local SHAKE_ICE, SHAKE_FIRE, SHAKE_RANGE = 0.4, 0.8, 65 -- stud
+local SHAKE_ICE, SHAKE_FIRE, SHAKE_RANGE = 0.4, 0.9, 65 -- stud
 
 local HalfColdVFX = {}
 
@@ -147,7 +175,7 @@ local function finish(index: number)
 		SoulVfxKit.Park(worn.Glove.Root)
 	end
 	for _, part in cast.Jets do
-		SoulVfxKit.Give("Spike", part)
+		SoulVfxKit.Give("Ball", part)
 	end
 	table.remove(casts, index)
 end
@@ -213,7 +241,7 @@ function HalfColdVFX.Cast(now: number, userId: number, root: BasePart)
 	end
 	for k = 1, JETS do
 		local color = if k == 1 then RED elseif k == JETS then YELLOW else ORANGE
-		local jet = SoulVfxKit.Take("Spike", color, true)
+		local jet = SoulVfxKit.Take("Ball", color, true)
 		if jet then
 			table.insert(cast.Jets, jet)
 		end
@@ -250,25 +278,27 @@ local function renderCast(
 		parts[n] = worn.Glove.Root
 		cframes[n] = worn.Limb.CFrame * worn.Offset
 	end
-	-- Sağ eldeki alev: gerilirken büyür, savurunca uzar ve söner.
+	-- Sağ yumruktaki alev topu: beklerken büyür, yumruk yukarı kalkınca dağılır.
 	local fist = cast.Fist
-	local charge = math.clamp((time - HalfColdPose.Windup) / 0.35, 0, 1)
-	local spent = math.clamp((time - HalfColdPose.Fire) / 0.22, 0, 1)
-	local length = JET * charge * (1 - spent) * (if time > HalfColdPose.Fire - 0.08 then 1.6 else 1)
+	local charge = math.clamp((time - HalfColdPose.Windup) / 0.6, 0, 1)
+	local spent = math.clamp((time - HalfColdPose.Fire) / 0.2, 0, 1)
+	local power = charge * (1 - spent)
 	for k, jet in cast.Jets do
 		n += 1
 		parts[n] = jet
-		if fist == nil or length < 0.2 then
+		if fist == nil or power < 0.08 then
 			cframes[n] = park
 			continue
 		end
-		local share = 1 - 0.18 * (k - 1)
-		local size = Vector3.new(1.3 * share, length * share * random:NextNumber(0.8, 1.15), 1.3 * share)
-		jet.Size = size
-		local palm = fist.CFrame * cast.Palm
-		local turn = palm.Rotation
-			* CFrame.Angles(random:NextNumber(-0.18, 0.18), random:NextNumber(0, 6.28), random:NextNumber(-0.18, 0.18))
-		cframes[n] = SoulVfxKit.SpikeCFrame(palm.Position, turn, size)
+		-- Biri ortada, diğerleri çevresinde dolanır.
+		local turn = now * 9 + k * 2.4
+		local away = if k == 1 then 0 else 0.55 * power
+		local size = JET * power * (if k == 1 then 1.25 else 0.7) * random:NextNumber(0.85, 1.15)
+		jet.Size = Vector3.one * size
+		cframes[n] = CFrame.new(
+			(fist.CFrame * cast.Palm * CFrame.new(0, 0.3, 0)).Position
+				+ Vector3.new(math.cos(turn), math.sin(turn * 0.7), math.sin(turn)) * away
+		)
 	end
 	if fist and not cast.Thrown and time >= HalfColdPose.Fire then
 		cast.Thrown = true
@@ -282,13 +312,8 @@ local function renderCast(
 end
 
 -- Alan -----------------------------------------------------------------------------------------------
--- center: dilimin ortası (yerde), radius: menzilin yarısı, yaw: bakılan yön.
-function HalfColdVFX.Field(now: number, name: string, center: Vector3, radius: number, yaw: number)
-	local hot = name == "FireBloom"
-	local turn = CFrame.Angles(0, yaw, 0)
-	local range, half = radius * 2, halfAngle()
-	local origin = center - turn.LookVector * radius
-	local field: Field = {
+local function newField(now: number, origin: Vector3, yaw: number, range: number, hot: boolean): Field
+	return {
 		Hot = hot,
 		Origin = origin,
 		Yaw = yaw,
@@ -298,102 +323,204 @@ function HalfColdVFX.Field(now: number, name: string, center: Vector3, radius: n
 		Spikes = {},
 		Cubes = {},
 		Shards = {},
-		Fan = SoulVfxKit.TakeSigil(drawFan(half), if hot then RED else FROST, if hot then YELLOW else GLOW),
-		Crest = {},
+		Cracks = {},
+		Slabs = {},
+		Fan = nil,
+		NextSpark = 0,
+		Geysers = {},
+		Puffs = {},
+		Ring = {},
+		Finish = origin,
+		Finished = false,
 	}
-	local spread = if hot then SPREAD_FIRE else SPREAD_ICE
+end
+
+-- Buzun altında yayılan çatlaklar: kırık çizgiler, bekleme boyunca oyuncudan dışarı ilerler.
+local function addCracks(field: Field, half: number)
+	local function at(angle: number, reach: number): Vector3
+		local way = CFrame.Angles(0, field.Yaw - angle, 0).LookVector
+		return field.Origin + way * field.Range * reach + Vector3.new(0, 0.12, 0)
+	end
+	local function add(from: Vector3, to: Vector3, reach: number, width: number)
+		local part = SoulVfxKit.Take("Block", if width > 0.7 then ORANGE else RED, true)
+		if part then
+			table.insert(field.Cracks, {
+				Part = part,
+				At = CFrame.new((from + to) / 2) * CFrame.Angles(0, math.atan2(from.X - to.X, from.Z - to.Z), 0),
+				Length = (to - from).Magnitude + 0.2,
+				Width = width,
+				Delay = HalfColdPose.Stomp + 0.2 + reach * (field.Hold - HalfColdPose.Stomp - 0.4),
+			})
+		end
+	end
+	for k = 1, CRACKS do
+		local middle = half * (2 * (k - 0.5) / CRACKS - 1) * 1.05
+		local last, lastAngle = at(middle * 0.5, 0.05), middle
+		for step = 1, CRACK_STEPS do
+			local reach = 0.05 + 0.92 * step / CRACK_STEPS
+			local angle = math.clamp(middle + random:NextNumber(-0.12, 0.12) / (0.4 + reach), -half, half)
+			local point = at(angle, reach)
+			add(last, point, reach, 1 - 0.35 * reach)
+			if step % 2 == 0 then
+				local side = if random:NextNumber() < 0.5 then -1 else 1
+				local tip =
+					at(math.clamp(lastAngle + side * 0.2 / (0.4 + reach), -half, half), math.min(reach + 0.08, 0.99))
+				add(last, tip, reach, 0.5)
+			end
+			last, lastAngle = point, angle
+		end
+	end
+end
+
+local function addIce(field: Field, half: number)
+	local origin, range, turn = field.Origin, field.Range, CFrame.Angles(0, field.Yaw, 0)
 	-- Buz, ayak yere vurunca çıkar.
-	local wait = if hot then 0 else HalfColdPose.Stomp - 0.06
+	local wait = HalfColdPose.Stomp - 0.06
 	for _, row in ROWS do
-		local count = if hot then row.Fire else row.Ice
+		local count = row[2]
 		for k = 1, count do
 			local angle = half * (2 * (k - 0.5 + random:NextNumber(-0.3, 0.3)) / count - 1) * 0.96
-			local reach = range * math.min(row.At + random:NextNumber(-0.05, 0.05), 0.97)
+			local reach = range * math.min(row[1] + random:NextNumber(-0.05, 0.05), 0.97)
 			local way = turn * CFrame.Angles(0, -angle, 0)
-			local color, neon = PALE, false
-			if hot then
-				color, neon = if k % 3 == 0 then YELLOW elseif k % 3 == 1 then RED else ORANGE, true
-			elseif k % 4 == 0 then
-				color, neon = GLOW, true
-			elseif k % 2 == 0 then
-				color = FROST
-			end
-			local part = SoulVfxKit.Take("Spike", color, neon)
+			local color = if k % 4 == 0 then GLOW elseif k % 2 == 0 then FROST else PALE
+			local part = SoulVfxKit.Take("Spike", color, k % 4 == 0)
 			if part == nil then
 				break
 			end
-			local low, high = if hot then FLAME_FROM else ICE_FROM, if hot then FLAME_TO else ICE_TO
-			local tall = (low + (high - low) * row.At) * random:NextNumber(0.75, 1.15)
-			local lean = random:NextNumber(0.2, 0.6) * (if hot then 0.7 else 1)
+			local tall = (ICE_FROM + (ICE_TO - ICE_FROM) * row[1]) * random:NextNumber(0.75, 1.15)
 			table.insert(field.Spikes, {
 				Part = part,
 				At = origin + way.LookVector * reach,
 				-- Dışarı yatık, kendi çevresinde rastgele dönük.
-				Turn = way * CFrame.Angles(-lean, 0, 0) * CFrame.Angles(0, random:NextNumber(0, 6.28), 0),
+				Turn = way
+					* CFrame.Angles(-random:NextNumber(0.2, 0.6), 0, 0)
+					* CFrame.Angles(0, random:NextNumber(0, 6.28), 0),
 				Length = tall,
-				Width = tall * (if hot then 0.34 else 0.3) + 0.4,
-				Delay = wait + reach / range * spread,
-				Phase = random:NextNumber(0, 6.28),
+				Width = tall * 0.3 + 0.4,
+				Delay = wait + reach / range * SPREAD_ICE,
 			})
 		end
 	end
-	if hot then
-		for _ = 1, CREST do
-			local part = SoulVfxKit.Take("Block", YELLOW, true)
-			if part then
-				table.insert(field.Crest, part)
-			end
+	local minCos = math.cos(half)
+	for _, mob in MobSyncController:GetMobs() do
+		if #field.Cubes >= CUBES then
+			break
 		end
-		for _, share in { 0.35, 0.75 } do
-			SoulVfxKit.Embers(origin + turn.LookVector * range * share + Vector3.new(0, 2, 0), 18)
+		local offset = Vector3.new(mob.Position.X - origin.X, 0, mob.Position.Z - origin.Z)
+		local far = offset.Magnitude
+		if not mob.Alive or Config.Bosses[mob.TypeId] or far > range then
+			continue
 		end
-		SoulVfxKit.Light(center + Vector3.new(0, 5, 0), 3)
-		SoulVfxKit.Shake(center, SHAKE_FIRE, SHAKE_RANGE)
-	else
-		local minCos = math.cos(half)
-		for _, mob in MobSyncController:GetMobs() do
-			if #field.Cubes >= CUBES then
-				break
-			end
-			local offset = Vector3.new(mob.Position.X - origin.X, 0, mob.Position.Z - origin.Z)
-			local far = offset.Magnitude
-			if not mob.Alive or Config.Bosses[mob.TypeId] or far > range then
-				continue
-			end
-			if far > 1e-3 and offset.Unit:Dot(turn.LookVector) < minCos then
-				continue
-			end
-			local part = SoulVfxKit.Take("Block", FROST, false)
-			if part == nil then
-				break
-			end
-			part.Transparency = CUBE_CLEAR
-			local size = CUBE * random:NextNumber(0.9, 1.1)
-			table.insert(field.Cubes, {
+		if far > 1e-3 and offset.Unit:Dot(turn.LookVector) < minCos then
+			continue
+		end
+		local part = SoulVfxKit.Take("Block", FROST, false)
+		if part == nil then
+			break
+		end
+		part.Transparency = CUBE_CLEAR
+		table.insert(field.Cubes, {
+			Part = part,
+			At = CFrame.new(origin + offset)
+				* CFrame.Angles(0, random:NextNumber(0, 6.28), random:NextNumber(-0.08, 0.08)),
+			Size = CUBE * random:NextNumber(0.9, 1.1),
+			Delay = wait + far / range * SPREAD_ICE,
+		})
+	end
+	for k = 1, SHARDS + SLABS do
+		local slab = k > SHARDS
+		local part = SoulVfxKit.Take("Block", if slab then BASALT elseif k % 2 == 0 then PALE else DEEP, false)
+		if part == nil then
+			break
+		end
+		local angle = half * random:NextNumber(-0.9, 0.9)
+		local share = random:NextNumber(0.2, 0.95)
+		local way = (turn * CFrame.Angles(0, -angle, 0)).LookVector
+		if slab then
+			part.Size = Vector3.new(random:NextNumber(1.2, 2.4), 0.5, random:NextNumber(1, 1.9))
+			table.insert(field.Slabs, {
 				Part = part,
-				At = CFrame.new(origin + offset)
-					* CFrame.Angles(0, random:NextNumber(0, 6.28), random:NextNumber(-0.08, 0.08)),
-				Size = size,
-				Delay = wait + far / range * spread,
+				At = origin + way * range * share,
+				Turn = CFrame.Angles(
+					random:NextNumber(-0.3, 0.3),
+					random:NextNumber(0, 6.28),
+					random:NextNumber(-0.3, 0.3)
+				),
+				Way = way * random:NextNumber(3, 10),
+				Up = random:NextNumber(16, 30),
+				Spin = random:NextNumber(4, 9),
+				Delay = share * SPREAD_FIRE,
+			})
+		else
+			part.Size = Vector3.new(0.3, random:NextNumber(0.6, 1.4), 0.3)
+			table.insert(field.Shards, {
+				Part = part,
+				At = origin + way * range * share,
+				Way = way * random:NextNumber(4, 14),
+				Up = random:NextNumber(12, 24),
+				Spin = random:NextNumber(6, 14),
+				Delay = share * SPREAD_FIRE,
 			})
 		end
-		for k = 1, SHARDS do
-			local part = SoulVfxKit.Take("Block", if k % 2 == 0 then PALE else DEEP, false)
+	end
+	field.Fan = SoulVfxKit.TakeSigil(drawFan(half), FROST, GLOW)
+	addCracks(field, half)
+end
+
+local function addFire(field: Field, half: number)
+	local turn = CFrame.Angles(0, field.Yaw, 0)
+	for _, spot in GEYSERS do
+		local balls = {}
+		for _ = 1, GEYSER_BALLS do
+			local part = SoulVfxKit.Take("Ball", ORANGE, true)
 			if part then
-				part.Size = Vector3.new(0.3, random:NextNumber(0.6, 1.4), 0.3)
-				local angle = half * random:NextNumber(-0.9, 0.9)
-				local share = random:NextNumber(0.2, 0.95)
-				local way = (turn * CFrame.Angles(0, -angle, 0)).LookVector
-				table.insert(field.Shards, {
-					Part = part,
-					At = origin + way * range * share,
-					Way = way * random:NextNumber(4, 14),
-					Up = random:NextNumber(12, 24),
-					Spin = random:NextNumber(6, 14),
-					Delay = share * SPREAD_FIRE,
-				})
+				table.insert(balls, part)
 			end
 		end
+		table.insert(field.Geysers, {
+			Parts = balls,
+			At = field.Origin + (turn * CFrame.Angles(0, -half * spot[2], 0)).LookVector * field.Range * spot[1],
+			Height = GEYSER_HEIGHT * spot[3],
+			Width = GEYSER_WIDTH * spot[3],
+			Delay = spot[1] * SPREAD_FIRE,
+			Phase = random:NextNumber(0, 6.28),
+		})
+	end
+	field.Finish = field.Origin + turn.LookVector * field.Range * FINISH_AT
+	for k = 1, FINISH_BALLS do
+		local color = if k % 4 == 0 then SOOT elseif k % 4 == 1 then YELLOW elseif k % 4 == 2 then ORANGE else RED
+		local part = SoulVfxKit.Take("Ball", color, k % 4 ~= 0)
+		if part == nil then
+			break
+		end
+		-- Yarım küreye eşit dağılım (altın açı).
+		local up = (k - 0.5) / FINISH_BALLS
+		local flat, angle = math.sqrt(1 - up * up), k * 2.4
+		table.insert(field.Puffs, {
+			Part = part,
+			Way = Vector3.new(math.cos(angle) * flat, up, math.sin(angle) * flat),
+			Size = random:NextNumber(2.6, 4.4),
+		})
+	end
+	for _ = 1, RING do
+		local part = SoulVfxKit.Take("Block", YELLOW, true)
+		if part then
+			table.insert(field.Ring, part)
+		end
+	end
+	SoulVfxKit.Shake(field.Origin, SHAKE_ICE, SHAKE_RANGE)
+	SoulVfxKit.Embers(field.Origin + turn.LookVector * field.Range * 0.4 + Vector3.new(0, 2, 0), 16)
+end
+
+-- center: dilimin ortası (yerde), radius: menzilin yarısı, yaw: bakılan yön.
+function HalfColdVFX.Field(now: number, name: string, center: Vector3, radius: number, yaw: number)
+	local hot = name == "FireBloom"
+	local origin = center - CFrame.Angles(0, yaw, 0).LookVector * radius
+	local field = newField(now, origin, yaw, radius * 2, hot)
+	if hot then
+		addFire(field, halfAngle())
+	else
+		addIce(field, halfAngle())
 	end
 	table.insert(fields, field)
 end
@@ -409,10 +536,26 @@ local function release(index: number)
 	for _, shard in field.Shards do
 		SoulVfxKit.Give("Block", shard.Part)
 	end
-	for _, part in field.Fan.Parts do
-		SoulVfxKit.Give("Block", part)
+	for _, slab in field.Slabs do
+		SoulVfxKit.Give("Block", slab.Part)
 	end
-	for _, part in field.Crest do
+	for _, crack in field.Cracks do
+		SoulVfxKit.Give("Block", crack.Part)
+	end
+	if field.Fan then
+		for _, part in field.Fan.Parts do
+			SoulVfxKit.Give("Block", part)
+		end
+	end
+	for _, geyser in field.Geysers do
+		for _, part in geyser.Parts do
+			SoulVfxKit.Give("Ball", part)
+		end
+	end
+	for _, puff in field.Puffs do
+		SoulVfxKit.Give("Ball", puff.Part)
+	end
+	for _, part in field.Ring do
 		SoulVfxKit.Give("Block", part)
 	end
 	fields[index] = fields[#fields]
@@ -420,10 +563,12 @@ local function release(index: number)
 end
 
 local function lifeOf(field: Field): number
-	return if field.Hot then SPREAD_FIRE + FLAME_TIME + 0.1 else field.Hold + SPREAD_FIRE + SHARD_TIME
+	return if field.Hot
+		then math.max(FINISH_DELAY + FINISH_TIME, SPREAD_FIRE + GEYSER_TIME)
+		else field.Hold + CRACK_COOL
 end
 
-local function renderField(
+local function renderIce(
 	field: Field,
 	now: number,
 	parts: { BasePart },
@@ -432,20 +577,16 @@ local function renderField(
 	park: CFrame
 ): number
 	local age, hold, range = now - field.Start, field.Hold, field.Range
+	-- Ateş oraya varınca buz kırılır.
+	local function left(delay: number): number
+		return 1 - math.clamp((age - hold - delay + HalfColdPose.Stomp) / SHATTER, 0, 1)
+	end
 	for _, spike in field.Spikes do
 		local since = age - spike.Delay
-		local tall, wide = 0, 1
-		if field.Hot then
-			local life = since / FLAME_TIME
-			if life > 0 and life < 1 then
-				tall = math.sin(math.pi * life ^ 0.6) * (1 + 0.16 * math.sin(now * 45 + spike.Phase))
-				wide = 1 - 0.5 * life
-			end
-		elseif since > 0 then
-			-- Alev dalgası oraya varınca buz kırılır.
-			local broken = (age - hold - spike.Delay + HalfColdPose.Stomp) / SHATTER
-			local pop = ease(since / GROW, 3) + 0.15 * math.sin(math.pi * math.clamp(since / (GROW * 2), 0, 1))
-			tall = pop * (1 - math.clamp(broken, 0, 1))
+		local tall = 0
+		if since > 0 then
+			local pop = 0.15 * math.sin(math.pi * math.clamp(since / (GROW * 2), 0, 1))
+			tall = (ease(since / GROW, 3) + pop) * left(spike.Delay)
 		end
 		n += 1
 		parts[n] = spike.Part
@@ -453,15 +594,14 @@ local function renderField(
 			cframes[n] = park
 			continue
 		end
-		local size = Vector3.new(spike.Width * wide, spike.Length * tall, spike.Width * wide)
+		local size = Vector3.new(spike.Width, spike.Length * tall, spike.Width)
 		SoulVfxKit.Fit(spike.Part, size)
 		cframes[n] = SoulVfxKit.SpikeCFrame(spike.At - Vector3.new(0, 0.15, 0), spike.Turn, size)
 	end
 
 	for _, cube in field.Cubes do
 		local since = age - cube.Delay
-		local left = 1 - math.clamp((age - hold - cube.Delay + HalfColdPose.Stomp) / SHATTER, 0, 1)
-		local share = ease(since / GROW, 3) * left
+		local share = ease(since / GROW, 3) * left(cube.Delay)
 		n += 1
 		parts[n] = cube.Part
 		if since <= 0 or share < 0.05 then
@@ -478,7 +618,9 @@ local function renderField(
 		local height = 1.2 + shard.Up * since - GRAVITY / 2 * since * since
 		n += 1
 		parts[n] = shard.Part
-		cframes[n] = if since <= 0 or height < -1
+		cframes[n] = if since <= 0
+				or since > SHARD_TIME
+				or height < -1
 			then park
 			else CFrame.new(shard.At + shard.Way * since + Vector3.new(0, height, 0)) * CFrame.Angles(
 				shard.Spin * since,
@@ -487,38 +629,147 @@ local function renderField(
 			)
 	end
 
-	local wait = if field.Hot then 0 else HalfColdPose.Stomp - 0.06
-	local last = if field.Hot then SPREAD_FIRE + 0.15 else hold
-	n = SoulVfxKit.DrawSigil(
-		field.Fan,
-		field.Origin + Vector3.new(0, 0.1, 0),
-		range * ease((age - wait) / (if field.Hot then SPREAD_FIRE else SPREAD_ICE), 1.6),
-		field.Yaw,
-		1 - math.clamp((age - last) / FAN_FADE, 0, 1),
-		parts,
-		cframes,
-		n,
-		park
-	)
+	-- Kor birikir: çatlaklar uzar, kalınlaşır, titrer; ateşten sonra soğuyup kapanır.
+	local charge = math.clamp((age - HalfColdPose.Stomp) / (hold - HalfColdPose.Stomp), 0, 1)
+	local cool = math.clamp((age - hold - 0.15) / (CRACK_COOL - 0.15), 0, 1)
+	local heat = (0.3 + 0.7 * charge * charge) * (1 + 0.18 * charge * math.sin(now * 26)) * (1 - cool)
+	for _, crack in field.Cracks do
+		local share = ease((age - crack.Delay) / 0.12, 2)
+		n += 1
+		parts[n] = crack.Part
+		if share <= 0 or heat < 0.04 then
+			cframes[n] = park
+			continue
+		end
+		SoulVfxKit.Fit(crack.Part, Vector3.new(CRACK_WIDTH * crack.Width * heat, 0.14, crack.Length * share))
+		cframes[n] = crack.At * CFrame.new(0, 0, crack.Length * (1 - share) / 2)
+	end
+	if charge > 0.25 and age < hold and age >= field.NextSpark and #field.Cracks > 0 then
+		field.NextSpark = age + SPARK_EVERY
+		local reached = math.max(math.floor(#field.Cracks * charge), 1)
+		SoulVfxKit.Embers(field.Cracks[random:NextInteger(1, reached)].At.Position, 3)
+	end
 
-	if #field.Crest > 0 then
-		local share = age / SPREAD_FIRE
-		local reach = range * math.clamp(share, 0.05, 1)
-		local half = halfAngle()
-		local count = #field.Crest
-		local size =
-			Vector3.new(2 * half * reach / count * 1.1, 0.3 + 1.6 * math.sin(math.pi * math.min(share, 1)), 0.7)
-		for k, part in field.Crest do
+	-- Plakalar beklerken kabarır ve titrer, ateşle havaya fırlar.
+	local swell = math.clamp((charge - 0.35) / 0.65, 0, 1)
+	for _, slab in field.Slabs do
+		local since = age - hold - slab.Delay
+		n += 1
+		parts[n] = slab.Part
+		if swell <= 0 then
+			cframes[n] = park
+		elseif since <= 0 then
+			local height = SLAB_LIFT * swell - 0.3 + 0.07 * swell * math.sin(now * 40 + slab.Spin * 9)
+			cframes[n] = CFrame.new(slab.At + Vector3.new(0, height, 0)) * slab.Turn
+		else
+			local height = SLAB_LIFT - 0.3 + slab.Up * since - GRAVITY / 2 * since * since
+			cframes[n] = if height < -1
+				then park
+				else CFrame.new(slab.At + slab.Way * since + Vector3.new(0, height, 0)) * CFrame.Angles(
+					slab.Spin * since,
+					0,
+					slab.Spin * since * 0.5
+				) * slab.Turn
+		end
+	end
+
+	if field.Fan then
+		n = SoulVfxKit.DrawSigil(
+			field.Fan,
+			field.Origin + Vector3.new(0, 0.08, 0),
+			range * ease((age - HalfColdPose.Stomp + 0.06) / SPREAD_ICE, 1.6),
+			field.Yaw,
+			1 - math.clamp((age - hold) / FAN_FADE, 0, 1),
+			parts,
+			cframes,
+			n,
+			park
+		)
+	end
+	return n
+end
+
+local function renderFire(
+	field: Field,
+	now: number,
+	parts: { BasePart },
+	cframes: { CFrame },
+	n: number,
+	park: CFrame
+): number
+	local age = now - field.Start
+	for _, geyser in field.Geysers do
+		local life = (age - geyser.Delay) / GEYSER_TIME
+		local count = #geyser.Parts
+		-- Çabuk fışkırır, aşağıdan incelerek söner.
+		local rise, fade = ease(life / 0.22, 2), math.clamp((1 - life) / 0.45, 0, 1)
+		for k, part in geyser.Parts do
 			n += 1
 			parts[n] = part
-			if share >= 1 then
+			-- Her top sütunda durmadan yükselir; tepeye varınca dibe döner.
+			local flow = (k / count + math.max(age - geyser.Delay, 0) * FLOW) % 1
+			local size = geyser.Width * (1 - flow ^ 1.6 * 0.85) * rise * fade
+			if life <= 0 or life >= 1 or size < 0.15 then
 				cframes[n] = park
 				continue
 			end
-			part.Size = size
-			cframes[n] = CFrame.new(field.Origin)
-				* CFrame.Angles(0, field.Yaw + half * (2 * (k - 0.5) / count - 1), 0)
-				* CFrame.new(0, size.Y / 2, -reach)
+			local color = if flow < 0.3 then YELLOW elseif flow < 0.65 then ORANGE else RED
+			if part.Color ~= color then
+				part.Color = color
+			end
+			SoulVfxKit.Fit(part, Vector3.one * size)
+			local sway = flow * 1.3
+			local swirl = geyser.Phase + flow * 7 + k * 2.1
+			cframes[n] = CFrame.new(
+				geyser.At
+					+ Vector3.new(
+						math.cos(swirl) * sway,
+						geyser.Height * flow * rise + size * 0.25,
+						math.sin(swirl) * sway
+					)
+			)
+		end
+	end
+
+	local since = age - FINISH_DELAY
+	local share = math.clamp(since / FINISH_TIME, 0, 1)
+	if since >= 0 and not field.Finished then
+		field.Finished = true
+		SoulVfxKit.Flash(now, field.Finish + Vector3.new(0, 2, 0), 7)
+		SoulVfxKit.Light(field.Finish + Vector3.new(0, 5, 0), 4)
+		SoulVfxKit.Embers(field.Finish + Vector3.new(0, 2, 0), 30)
+		SoulVfxKit.Dust(field.Finish + Vector3.new(0, 1, 0), 8)
+		SoulVfxKit.Shake(field.Finish, SHAKE_FIRE, SHAKE_RANGE)
+	end
+	local active = since > 0 and share < 1
+	for _, puff in field.Puffs do
+		n += 1
+		parts[n] = puff.Part
+		if not active then
+			cframes[n] = park
+			continue
+		end
+		local size = puff.Size * math.sin(math.pi * math.clamp(0.12 + share * 0.88, 0, 1) ^ 0.7)
+		SoulVfxKit.Fit(puff.Part, Vector3.one * math.max(size, 0.1))
+		cframes[n] =
+			CFrame.new(field.Finish + puff.Way * FINISH_REACH * ease(share, 3) + Vector3.new(0, 0.6 + 3 * share, 0))
+	end
+	if active then
+		n = SoulVfxKit.DrawRing(
+			field.Ring,
+			field.Finish + Vector3.new(0, 0.1, 0),
+			2 + field.Range * 0.42 * ease(share, 2.5),
+			0.1 + 0.9 * (1 - share),
+			0.1 + 1.3 * (1 - share),
+			parts,
+			cframes,
+			n
+		)
+	else
+		for _, part in field.Ring do
+			n += 1
+			parts[n] = part
+			cframes[n] = park
 		end
 	end
 	return n
@@ -543,7 +794,8 @@ function HalfColdVFX.Render(now: number, parts: { BasePart }, cframes: { CFrame 
 		if now - field.Start >= lifeOf(field) then
 			release(index)
 		else
-			n = renderField(field, now, parts, cframes, n, park)
+			local draw = if field.Hot then renderFire else renderIce
+			n = draw(field, now, parts, cframes, n, park)
 		end
 	end
 	return n
