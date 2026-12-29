@@ -2,7 +2,7 @@
 -- Soul görsellerinin pürüzsüz şekilleri (sadece istemci, açılışta bir kez): tüylü kanat (katman katman, sağ ve sol),
 -- tek tüy, hilal, damla, halka, su birikintisi. Şekiller burada hesaplanır ve EditableMesh ile MeshPart'a çevrilir (yüklenmiş asset gerekmez).
 -- İstemcide aynı anda en fazla sekiz kadar boş EditableMesh açılabilir (lobi haritası da kullanır): her şekil kurulunca
--- sabit boyutlu kopyaya çevrilir ve ilki silinir. Kurulamayan şekil (bellek, ya da Game Settings > Security'deki
+-- sabit içeriğe çevrilir (bütçeden yer yemez) ve düzenlenebilir mesh silinir. Kurulamayan şekil (bellek, ya da Game Settings > Security'deki
 -- mesh izni) listede olmaz; çağıran onun yerine düz parça kullanır.
 local AssetService = game:GetService("AssetService")
 
@@ -273,10 +273,22 @@ local function newMesh(): EditableMesh
 	error("EditableMesh belleği yetmedi")
 end
 
+-- Düzenlenebilir mesh'in sabit içeriği; olmazsa az bellekli sabit boyutlu kopyası.
+local function settle(mesh: EditableMesh): Content
+	local editable = Content.fromObject(mesh)
+	local ok, result, content = pcall(function()
+		return AssetService:CreateDataModelContentAsync(editable)
+	end)
+	if ok and result == Enum.CreateContentResult.Success then
+		return content
+	end
+	return Content.fromObject(AssetService:CreateEditableMeshAsync(editable, { FixedSize = true }))
+end
+
 -- Bekler (açılışta ayrı thread'de çağrılır); kurulamazsa hata verir.
 local function newTemplate(shape: Shape): Template
 	local mesh = newMesh()
-	local ok, result = pcall(function(): EditableMesh
+	local ok, result = pcall(function(): Content
 		local ids = {}
 		for k, point in shape.Points do
 			ids[k] = mesh:AddVertex(point)
@@ -284,13 +296,13 @@ local function newTemplate(shape: Shape): Template
 		for _, triangle in shape.Triangles do
 			mesh:AddTriangle(ids[triangle[1]], ids[triangle[2]], ids[triangle[3]])
 		end
-		return AssetService:CreateEditableMeshAsync(Content.fromObject(mesh), { FixedSize = true })
+		return settle(mesh)
 	end)
 	mesh:Destroy()
 	if not ok then
 		error(result)
 	end
-	local part = AssetService:CreateMeshPartAsync(Content.fromObject(result), {
+	local part = AssetService:CreateMeshPartAsync(result, {
 		CollisionFidelity = Enum.CollisionFidelity.Box,
 		RenderFidelity = Enum.RenderFidelity.Precise,
 	})
