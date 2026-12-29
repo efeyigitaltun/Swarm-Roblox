@@ -3,6 +3,7 @@
 -- üstünde, pencerenin içindeki bir ViewportFrame'de durur. Oyunun kamerasına ve kontrollerine dokunmaz.
 --   * Open(host): sahne host'un içine kurulur. Close: silinir.
 --   * Travel: sekme değişirken sahne silinmez, sıradaki Open'da eski yerinden yenisine süzülür (Util/TabSlide).
+--   * Uçan animasyonlu karakter sunağa indirilir; boy, animasyonlu pozda ölçülür.
 --   * SetLook: kuşanılan item'lar kopyada görünür (Shared/ItemLook).
 --   * SetAura: kuşanılan Soul'un nadirlik rengi karakterin arkasında ve zemindeki ışıklarda parlar.
 --   * LevelUp: Soul yükselince karakter kollarını kaldırır, ışık ve kıvılcım saçılır.
@@ -19,6 +20,12 @@ local CharacterCopy = require(script.Parent.CharacterCopy)
 
 local STAGE = SETTINGS.Stage
 local MIN_HEIGHT, MAX_HEIGHT = 5, 8.5 -- stud; kadraj karakterin boyuna göre, bu sınırlar içinde
+local HAIR = 0.35 -- stud; kafanın üstünde saça bırakılan pay
+local OVERSCAN = 1.5 -- görüntü yerinden bu kat büyük çizilir: kanat, şapka ve uzun saç kenarda kesilmesin
+-- Uçan bekleme animasyonları: ayakların en alçak anı sunağa değecek kadar karakter indirilir.
+local SETTLE_TIME = 1 -- sn; açılışta boy ve yükseklik bu sürede oturur, boy sonra değişmez
+local SETTLE_RATE, SINK_RATE = 8, 0.4 -- 1/sn; açılışta (ve ayak zemine girince) hızlı, sonra yavaş
+local MAX_DROP = 5 -- stud
 local MIN_WIDTH = 6.4 -- stud; kaide dar panelde kesilmesin
 local TILT = math.rad(8) -- kamera hafif yukarıdan bakar
 local FULL_TURN = math.pi * 2
@@ -67,6 +74,10 @@ local cloneHand: BasePart? = nil
 local joints: { [string]: Joint } = {}
 local connections: { RBXScriptConnection } = {}
 local height = 6
+local copy: CharacterCopy.Copy? = nil
+local feet: { BasePart } = {}
+local drop = 0 -- karakterin indirildiği miktar (stud)
+local settleUntil, lastStep = 0, 0
 local objects: { Instance } = {} -- kapanınca silinenler
 local aura: ImageLabel? = nil
 local auraColor: Color3? = nil
@@ -156,25 +167,36 @@ local function setJaw(open: number)
 end
 
 local function buildClone(world: WorldModel): Model?
-	local copy = CharacterCopy.new(localPlayer, world)
-	if copy == nil then
+	local made = CharacterCopy.new(localPlayer, world)
+	copy = made
+	if made == nil then
 		return nil
 	end
 	-- Kopya kameraya bakar (kamera sahnenin +Z tarafında; karakterin önü -Z).
-	copy:Place(CFrame.Angles(0, math.pi, 0))
+	drop = 0
+	made:Place(CFrame.Angles(0, math.pi, 0))
 	table.clear(joints)
 	for name, aliases in JOINT_NAMES do
-		local joint = findJoint(copy.Model, aliases)
+		local joint = findJoint(made.Model, aliases)
 		if joint then
 			joints[name] = joint
 		end
 	end
-	local head = copy.Model:FindFirstChild("Head")
+	local head = made.Model:FindFirstChild("Head")
 	cloneHead = if head and head:IsA("BasePart") then head else nil
-	local hand = copy.Model:FindFirstChild("RightHand") or copy.Model:FindFirstChild("Right Arm")
+	local hand = made.Model:FindFirstChild("RightHand") or made.Model:FindFirstChild("Right Arm")
 	cloneHand = if hand and hand:IsA("BasePart") then hand else nil
-	height = math.clamp(copy.Model:GetExtentsSize().Y, MIN_HEIGHT, MAX_HEIGHT)
-	return copy.Model
+	height = math.clamp(made.Model:GetExtentsSize().Y, MIN_HEIGHT, MAX_HEIGHT)
+	table.clear(feet)
+	for _, name in { "LeftFoot", "RightFoot", "Left Leg", "Right Leg" } do
+		local foot = made.Model:FindFirstChild(name)
+		if foot and foot:IsA("BasePart") then
+			table.insert(feet, foot)
+		end
+	end
+	lastStep = os.clock()
+	settleUntil = lastStep + SETTLE_TIME
+	return made.Model
 end
 
 -- Karakterin arkasında ya da önünde ışık görseli. size: host'un yüksekliğine oran.
@@ -334,7 +356,9 @@ local function buildScene(place: GuiObject)
 	local view = Instance.new("ViewportFrame")
 	view.Name = "CharacterViewport"
 	view.BackgroundTransparency = 1
-	view.Size = UDim2.fromScale(1, 1)
+	view.AnchorPoint = Vector2.new(0.5, 0.5)
+	view.Position = UDim2.fromScale(0.5, 0.5)
+	view.Size = UDim2.fromScale(OVERSCAN, OVERSCAN)
 	view.ZIndex = 2
 	view.Ambient = AMBIENT
 	view.LightColor = LIGHT
@@ -348,7 +372,7 @@ local function buildScene(place: GuiObject)
 	buildFloor(world)
 
 	local eye = Instance.new("Camera")
-	eye.FieldOfView = STAGE.FieldOfView
+	eye.FieldOfView = 2 * math.deg(math.atan(OVERSCAN * math.tan(math.rad(STAGE.FieldOfView) / 2)))
 	eye.Parent = view
 	view.CurrentCamera = eye
 	camera = eye
@@ -523,6 +547,42 @@ local function stepSwallow(current: Swallow)
 	stepSparks(current.Color, k * 90, math.clamp((k - 0.6) / 0.3, 0, 1), tall)
 end
 
+-- Parçanın en alt noktasının yüksekliği (dönük olsa da).
+local function bottomOf(object: BasePart): number
+	local spot, half = object.CFrame, object.Size / 2
+	return spot.Y
+		- math.abs(spot.RightVector.Y) * half.X
+		- math.abs(spot.UpVector.Y) * half.Y
+		- math.abs(spot.LookVector.Y) * half.Z
+end
+
+-- Karakteri sunağa oturtur ve açılışta kadraj için boyunu ölçer.
+local function stepGround()
+	local now = os.clock()
+	local passed = math.min(now - lastStep, 0.1)
+	lastStep = now
+	local current, head = copy, cloneHead
+	if current == nil or #feet == 0 then
+		return
+	end
+	local lowest = math.huge
+	for _, foot in feet do
+		lowest = math.min(lowest, bottomOf(foot))
+	end
+	local settling = now < settleUntil
+	local rate = if settling or lowest < 0 then SETTLE_RATE else SINK_RATE
+	local share = 1 - math.exp(-rate * passed)
+	if settling and head then
+		local tall = head.Position.Y + head.Size.Y / 2 - lowest + HAIR
+		height += (math.clamp(tall, MIN_HEIGHT, MAX_HEIGHT) - height) * share
+	end
+	local target = math.clamp(drop + lowest * share, 0, MAX_DROP)
+	if math.abs(target - drop) > 0.001 then
+		drop = target
+		current:Place(CFrame.new(0, -drop, 0) * CFrame.Angles(0, math.pi, 0))
+	end
+end
+
 -- Süzülme: sahneyi eski yeriyle yeni yeri arasına koyar, o anki boyunu (piksel) döndürür.
 local function stepTravel(parent: GuiObject, frame: Frame): Vector2
 	local size = parent.AbsoluteSize
@@ -551,6 +611,7 @@ local function step()
 	if parent == nil or eye == nil or frame == nil or parent.AbsoluteSize.Y <= 0 then
 		return
 	end
+	stepGround()
 	-- Kadraj: karakterin boyu yüksekliğin CharacterShare'i; dar panelde kaide sığana kadar uzaklaşır.
 	local size = stepTravel(parent, frame)
 	local visible = math.max(height / STAGE.CharacterShare, MIN_WIDTH * size.Y / size.X)
@@ -594,7 +655,8 @@ function SoulStage.Close()
 	table.clear(lights)
 	table.clear(crystals)
 	host, mover, viewport, camera = nil, nil, nil, nil
-	clone, cloneHead, cloneHand = nil, nil, nil
+	copy, clone, cloneHead, cloneHand = nil, nil, nil, nil
+	table.clear(feet)
 	aura, rays, burst = nil, nil, nil
 end
 
