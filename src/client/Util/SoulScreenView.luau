@@ -5,6 +5,7 @@
 local TweenService = game:GetService("TweenService")
 
 local DesignKit = require(script.Parent.DesignKit)
+local TabSlide = require(script.Parent.TabSlide)
 local UiBuild = require(script.Parent.UiBuild)
 
 local make = UiBuild.make
@@ -536,7 +537,6 @@ local function buildStatRow(plate: Frame, index: number): StatRow
 end
 
 local function buildCharacter(panel: Instance, view: any)
-	view.Stage = frame(panel, "StageFrame", 85, 170, 450, 560)
 	local plate = frame(panel, "EquippedSoulPlate", 84, PLATE_Y, 452, PLATE_H)
 	local shadow = solid(plate, "ShadowFrame", -3, 5, 458, PLATE_H + 4, 18)
 	shadow.BackgroundColor3 = INK
@@ -676,18 +676,19 @@ function SoulScreenView.build(
 	trayCount: number
 ): View
 	local window = kit.screen(screen, "GachaFrame")
-	local panel = window.Panel
+	local layers = TabSlide.layers(window.Panel)
 	local view: any = { Screen = window, Root = window.Root, Title = window.Title, CloseButton = window.Close }
 	view.EquipmentTab, view.EquipmentLabel = kit.tab(window, "EquipmentTab", false)
 	local _, soulLabel = kit.tab(window, "SoulTab", true)
 	view.SoulLabel = soulLabel
 	view.GoldLabel = kit.coin(window, "Gold", "ui_i_gold")
 	view.TicketsLabel = kit.coin(window, "Tickets", "ui_soul_i_ticket")
-	buildSummon(panel, view, trayCount)
-	buildCharacter(panel, view)
-	buildRates(panel, view, order, pool)
-	buildActions(panel, view)
-	buildSlots(panel, view, slotCount)
+	view.Stage = frame(window.Panel, "StageFrame", 85, 170, 450, 560)
+	buildSummon(layers.Middle, view, trayCount)
+	buildCharacter(layers.Left, view)
+	buildRates(layers.Right, view, order, pool)
+	buildActions(layers.Middle, view)
+	buildSlots(layers.Middle, view, slotCount)
 	view.FlyIcon = make("ImageLabel", {
 		Name = "FlyIcon",
 		AnchorPoint = Vector2.new(0.5, 0.5),

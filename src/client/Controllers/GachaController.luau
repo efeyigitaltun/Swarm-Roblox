@@ -28,6 +28,7 @@ local Sfx = require(script.Parent.Parent.Util.Sfx)
 local SoulInfo = require(script.Parent.Parent.Util.SoulInfo)
 local SoulScreenView = require(script.Parent.Parent.Util.SoulScreenView)
 local SoulStage = require(script.Parent.Parent.Util.SoulStage)
+local TabSlide = require(script.Parent.Parent.Util.TabSlide)
 local UiBuild = require(script.Parent.Parent.Util.UiBuild)
 
 local SETTINGS = require(ReplicatedStorage.Shared.Config.SoulScreen)
@@ -795,7 +796,10 @@ local function bind()
 		end
 	end)
 	view.EquipmentTab.Activated:Connect(function()
-		goTo("EquipmentGui", "EquipmentFrame")
+		local panel = lobbyGui("EquipmentGui", "EquipmentFrame")
+		if panel then
+			TabSlide.go(frame, panel)
+		end
 	end)
 	view.CloseButton.Activated:Connect(function()
 		frame.Visible = false

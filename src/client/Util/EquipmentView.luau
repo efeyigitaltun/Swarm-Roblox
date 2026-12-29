@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local DesignKit = require(script.Parent.DesignKit)
+local TabSlide = require(script.Parent.TabSlide)
 local UiBuild = require(script.Parent.UiBuild)
 
 local make = UiBuild.make
@@ -333,7 +334,6 @@ local function buildList(panel: Instance, view: any)
 end
 
 local function buildCharacter(panel: Instance, view: any)
-	view.Stage = frame(panel, "StageFrame", 738, 190, 445, 578)
 	view.Slots, view.Eyes = {}, {}
 	for slot, place in SLOT_PLACES do
 		view.Slots[slot] = hexCard(`Slot_{slot}`, panel, place)
@@ -408,9 +408,11 @@ function EquipmentView.build(screen: ScreenGui): View
 	view.EquipmentLabel = equipmentLabel
 	view.SoulTab, view.SoulLabel = kit.tab(window, "SoulTab", false)
 	view.GoldLabel = kit.coin(window, "Gold", "ui_i_gold")
-	buildList(window.Panel, view)
-	buildCharacter(window.Panel, view)
-	buildDetail(window.Panel, view)
+	view.Stage = frame(window.Panel, "StageFrame", 749, 176, 424, 536)
+	local layers = TabSlide.layers(window.Panel)
+	buildList(layers.Left, view)
+	buildCharacter(layers.Middle, view)
+	buildDetail(layers.Right, view)
 	return view :: View
 end
 

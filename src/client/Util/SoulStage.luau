@@ -2,6 +2,7 @@
 -- Envanter penceresindeki 3D sahne (Ekipman ve Soul tarafı ortak): oyuncunun kendi karakterinin kopyası bir kaidenin
 -- üstünde, pencerenin içindeki bir ViewportFrame'de durur. Oyunun kamerasına ve kontrollerine dokunmaz.
 --   * Open(host): sahne host'un içine kurulur. Close: silinir.
+--   * Travel: sekme değişirken sahne silinmez, sıradaki Open'da eski yerinden yenisine süzülür (Util/TabSlide).
 --   * SetLook: kuşanılan item'lar kopyada görünür (Shared/ItemLook).
 --   * SetAura: kuşanılan Soul'un nadirlik rengi karakterin arkasında ve zemindeki ışıklarda parlar.
 --   * LevelUp: Soul yükselince karakter kollarını kaldırır, ışık ve kıvılcım saçılır.
@@ -22,6 +23,7 @@ local MIN_WIDTH = 6.4 -- stud; kaide dar panelde kesilmesin
 local TILT = math.rad(8) -- kamera hafif yukarıdan bakar
 local FULL_TURN = math.pi * 2
 local AMBIENT, LIGHT = Color3.fromRGB(190, 184, 214), Color3.fromRGB(255, 247, 235)
+local TRAVEL_HOLD = 0.5 -- sn; Travel'dan sonra yeni yer bu kadar beklenir, açılmazsa sahne kapanır
 local SPARKS = 14 -- yutunca ve seviye atlayınca saçılan kıvılcım
 
 -- Zemin: altın kenarlı, sekizgen taş sunak; halkası, işaretleri, yan ışıkları ve kristalleri Soul'un renginde yanar.
@@ -42,6 +44,7 @@ type Joint = {
 }
 type Pose = { Pitch: number, Yaw: number, Roll: number }
 type LevelUp = { Color: Color3, Start: number }
+type Travel = { Position: Vector2, Size: Vector2, Start: number, Time: number, Moved: boolean } -- eski yer (piksel)
 type Swallow = {
 	Icon: GuiObject,
 	From: Vector2, -- ikonun ekranında (piksel)
@@ -55,6 +58,7 @@ local SoulStage = {}
 
 local localPlayer = Players.LocalPlayer :: Player
 local host: GuiObject? = nil -- sahnenin içinde durduğu parça; nil = kapalı
+local mover: Frame? = nil -- host'un içinde sahnenin tamamı; süzülürken yeri ve boyu değişir
 local viewport: ViewportFrame? = nil
 local camera: Camera? = nil
 local clone: Model? = nil
@@ -71,6 +75,7 @@ local burst: ImageLabel? = nil
 local sparks: { ImageLabel } = {}
 local swallow: Swallow? = nil
 local levelUp: LevelUp? = nil
+local travel: Travel? = nil
 -- Zeminin Soul renginde yanan parçaları. Mix: karıştığı renk, Share: ne kadar.
 local lights: { { Part: BasePart, Mix: Color3, Share: number } } = {}
 local crystals: { { Part: BasePart, Rest: CFrame, Phase: number } } = {}
@@ -309,7 +314,15 @@ local function stepCrystals()
 	end
 end
 
-local function buildScene(parent: GuiObject)
+local function buildScene(place: GuiObject)
+	local parent = Instance.new("Frame")
+	parent.Name = "SceneFrame"
+	parent.BackgroundTransparency = 1
+	parent.Size = UDim2.fromScale(1, 1)
+	parent.Parent = place
+	mover = parent
+	table.insert(objects, parent)
+
 	local images = SETTINGS.Images
 	aura = glow(parent, "Aura", images.ui_fx_flash, 1.05, 1)
 	rays = glow(parent, "Rays", images.ui_fx_ray, 1.2, 1)
@@ -510,13 +523,36 @@ local function stepSwallow(current: Swallow)
 	stepSparks(current.Color, k * 90, math.clamp((k - 0.6) / 0.3, 0, 1), tall)
 end
 
+-- Süzülme: sahneyi eski yeriyle yeni yeri arasına koyar, o anki boyunu (piksel) döndürür.
+local function stepTravel(parent: GuiObject, frame: Frame): Vector2
+	local size = parent.AbsoluteSize
+	local current = travel
+	if current == nil or not current.Moved then
+		return size
+	end
+	local left = (1 - math.min((os.clock() - current.Start) / current.Time, 1)) ^ 3
+	if left <= 0 then
+		travel = nil
+		frame.Position, frame.Size = UDim2.new(), UDim2.fromScale(1, 1)
+		return size
+	end
+	local now = size:Lerp(current.Size, left)
+	local offset = (current.Position - parent.AbsolutePosition) * left / size
+	frame.Position = UDim2.fromScale(offset.X, offset.Y)
+	frame.Size = UDim2.fromScale(now.X / size.X, now.Y / size.Y)
+	return now
+end
+
 local function step()
-	local parent, eye = host, camera
-	if parent == nil or eye == nil or parent.AbsoluteSize.Y <= 0 then
+	if travel and not travel.Moved and os.clock() - travel.Start > TRAVEL_HOLD then
+		SoulStage.Close()
+	end
+	local parent, eye, frame = host, camera, mover
+	if parent == nil or eye == nil or frame == nil or parent.AbsoluteSize.Y <= 0 then
 		return
 	end
 	-- Kadraj: karakterin boyu yüksekliğin CharacterShare'i; dar panelde kaide sığana kadar uzaklaşır.
-	local size = parent.AbsoluteSize
+	local size = stepTravel(parent, frame)
 	local visible = math.max(height / STAGE.CharacterShare, MIN_WIDTH * size.Y / size.X)
 	local distance = visible / (2 * math.tan(math.rad(STAGE.FieldOfView) / 2))
 	-- Altta kaideye pay: bakılan nokta karakterin ortasının biraz altında.
@@ -541,6 +577,10 @@ function SoulStage.Close()
 	end
 	endSwallow()
 	endLevelUp()
+	if travel and not travel.Moved and os.clock() - travel.Start <= TRAVEL_HOLD then
+		return -- sahne yeni sekmeye taşınacak
+	end
+	travel = nil
 	for _, connection in connections do
 		connection:Disconnect()
 	end
@@ -553,13 +593,22 @@ function SoulStage.Close()
 	table.clear(joints)
 	table.clear(lights)
 	table.clear(crystals)
-	host, viewport, camera, clone, cloneHead, cloneHand = nil, nil, nil, nil, nil, nil
+	host, mover, viewport, camera = nil, nil, nil, nil
+	clone, cloneHead, cloneHand = nil, nil, nil
 	aura, rays, burst = nil, nil, nil
 end
 
 -- Sahneyi parent'ın içine kurar (başka yerde açıksa oradan taşınır).
 function SoulStage.Open(parent: GuiObject)
+	local current, frame = travel, mover
 	if host == parent then
+		return
+	end
+	if host and frame and current and not current.Moved then
+		host = parent
+		current.Moved, current.Start = true, os.clock()
+		frame.Parent = parent
+		step()
 		return
 	end
 	SoulStage.Close()
@@ -568,6 +617,19 @@ function SoulStage.Open(parent: GuiObject)
 	step()
 	table.insert(connections, RunService.RenderStepped:Connect(step))
 	table.insert(connections, RunService.PreSimulation:Connect(applyPose))
+end
+
+-- Sekme değişmeden hemen önce çağrılır: sıradaki Close sahneyi silmez, sıradaki Open onu yeni yerine süzer.
+function SoulStage.Travel(time: number)
+	if host then
+		travel = {
+			Position = host.AbsolutePosition,
+			Size = host.AbsoluteSize,
+			Start = os.clock(),
+			Time = time,
+			Moved = false,
+		}
+	end
 end
 
 -- Kopya, açılırken karakterin o anki görünümünü alır; sahne açıkken kuşanılan item bununla yenilenir.

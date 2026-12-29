@@ -18,6 +18,8 @@ export type SoulScreenSettings = {
 	AutoResultTime: number,
 	SwallowTime: number,
 	LevelUpTime: number,
+	TabOutTime: number,
+	TabInTime: number,
 	ResponseTimeout: number,
 }
 
@@ -53,6 +55,8 @@ local settings: SoulScreenSettings = {
 	AutoResultTime = 1.2, -- otomatik çağırmada sonuç ekranda bu kadar kalır
 	SwallowTime = 2.8, -- sn; Soul'un ele gelmesi, yutulması ve parıldama
 	LevelUpTime = 2.2, -- sn; Soul yükselince parıldama ve kazanılan statların yazısı
+	TabOutTime = 0.16, -- sn; Ekipman / Soul'lar geçişinde açık sekmenin kenarlara kayması
+	TabInTime = 0.42, -- sn; yeni sekmenin gelmesi ve karakterin yeni yerine süzülmesi
 	ResponseTimeout = 4, -- sn; sunucu cevap vermezse düğmeler geri açılır
 }
 
