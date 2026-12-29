@@ -200,7 +200,7 @@ local function buildResult(kit: DesignKit.Kit, screen: ScreenGui): Result
 	local stageFrame = frame(panel, "StageFrame", -318, 74, 1920, 1080)
 	stageFrame.ZIndex = 3
 	make("UIScale", { Scale = 0.82 }, stageFrame)
-	local stage = TeamStage.new(kit, stageFrame, TeamStage.SEATS)
+	local stage = TeamStage.new(kit, stageFrame)
 
 	local stats = {}
 	for index, stat in STATS do

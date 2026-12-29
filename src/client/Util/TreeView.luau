@@ -1,7 +1,9 @@
 --!strict
 -- Pasif Ağaç ekranının parçalarını kurar. Mantık PassiveTreeController'da.
 --   MapFrame: sürüklenen ve yakınlaşan petek. Her kademe ayrı bir altıgen; altıgenler bitişik, çizgi yok.
---   DetailFrame: haritanın sağındaki seçili kademe. ZoomFrame: yakınlaştır, uzaklaştır, ortala. ArmsFrame: dört kolun sayaçları (basınca oraya gider).
+--   DetailFrame: haritanın üstünde, sağda duran kart; seçili kademe. Boyu içeriği kadardır.
+--   ArmsFrame: ortaya dön ve dört kolun sayaçları (basınca oraya gider). Yakınlaştırma tekerlek ya da iki parmakla.
+--   SlotsFrame: başlığın yanında silah ve Soul yuvaları; açık yuva renkli, kapalı yuva kilitli altıgen (basınca dalına gider).
 -- Konum yarım adım cinsindendir (Config/init): komşu altıgen aynı satırda ±2, üst/alt satırda ±1 sütun.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -18,9 +20,15 @@ local STEP_X = 66 -- yarım sütun
 local STEP_Y = 114 -- satır arası
 local HEX_W, HEX_H, HEX_SHIFT = 150, 164, 4 -- görselin gölgesi altta: ortası 4 piksel aşağıda
 local HIT_W, HIT_H = 124, 112 -- dokunma alanı: komşu satırla çakışmaz
+local SELECTED_Z = 2
 local STROKE = 0.14 -- yazı kenarı / yazı boyu
-local MAP_W, MAP_H = 1330, 1080 -- haritanın sürüklenen kısmı (sağı panel)
-local DETAIL_X, DETAIL_Y, DETAIL_W = 1370, 130, 460
+local FOCUS = Vector2.new(705, 545) -- haritanın görünen ortası (sağda kart durur)
+local CARD_X, CARD_Y, CARD_W, CARD_PAD = 1430, 150, 400, 14
+local INNER_W = CARD_W - CARD_PAD * 2 -- kartın içi
+local HEAD_H = 184 -- ikonun durduğu renkli kutu
+local PIP_W, PIP_H, PIP_STEP = 52, 57, 53 -- başlıktaki yuva altıgeni
+local CENTER_COLOR = Color3.fromRGB(190, 140, 255)
+local ROW_H, UNLOCK_H, NEXT_H, EMPTY_H = 46, 74, 96, 124
 local MAX_NEXT = 3 -- "Açınca sırada" en fazla kaç kademe gösterir
 
 export type Look = { Suffix: string, Color: string, Tone: DesignKit.CardColors }
@@ -87,6 +95,8 @@ export type Node = {
 	Look: Look,
 }
 export type Next = { Button: TextButton, Icon: ImageLabel, Name: TextLabel }
+export type Pip = { Hex: ImageLabel, Glyph: ImageLabel, Lock: ImageLabel }
+export type Slots = { Button: TextButton, Label: TextLabel, Pips: { Pip }, Hex: string }
 export type Arm = { Button: TextButton, Name: TextLabel, Count: TextLabel }
 export type View = {
 	Root: Frame,
@@ -97,16 +107,19 @@ export type View = {
 	CenterLabel: TextLabel,
 	Title: TextLabel,
 	GoldLabel: TextLabel,
-	WeaponSlots: TextLabel,
-	SoulSlots: TextLabel,
+	WeaponSlots: Slots,
+	SoulSlots: Slots,
 	Arms: { [string]: Arm },
+	Card: Frame,
+	CardEdge: UIStroke,
 	Content: Frame,
-	Rays: ImageLabel,
+	Head: DesignKit.Tile,
 	Disc: ImageLabel,
 	HeroIcon: ImageLabel,
 	Name: TextLabel,
 	LevelBar: Frame,
 	LevelCells: { Frame },
+	NowRow: Frame,
 	NowTitle: TextLabel,
 	NowValue: TextLabel,
 	TotalRow: Frame,
@@ -119,16 +132,15 @@ export type View = {
 	UnlockCost: TextLabel,
 	Description: TextLabel,
 	Empty: TextLabel,
-	ZoomIn: TextButton,
-	ZoomOut: TextButton,
 	Center: TextButton,
+	CenterName: TextLabel,
 	CloseButton: TextButton,
 }
 
 local TreeView = {}
 TreeView.ARMS = ARMS
 TreeView.PHONE_SCALE = DesignKit.PHONE_SCREEN
-TreeView.MAP_SIZE = Vector2.new(MAP_W, MAP_H)
+TreeView.FOCUS = FOCUS
 
 local kit = DesignKit.new(1.18)
 local text = kit.text
@@ -282,7 +294,7 @@ function TreeView.paint(node: Node, state: string, isPhone: boolean, affordable:
 	node.Price.Visible = state == "Available"
 	-- Fiyat etiketi alttaki komşunun üstüne taşar: açılabilir düğümler önde, aralarında üst sıradaki öndedir.
 	local row = math.floor(node.Button.Position.Y.Offset / HIT_H)
-	node.Button.ZIndex = if state == "Available" then math.clamp(500 - row, 2, 1000) else 1
+	node.Button.ZIndex = if state == "Available" then math.clamp(500 - row, 3, 1000) else 1
 	if teaser then
 		node.Teaser.Text = "?"
 		node.Teaser.TextColor3 = node.Look.Tone.Top
@@ -303,7 +315,20 @@ function TreeView.paint(node: Node, state: string, isPhone: boolean, affordable:
 	end
 end
 
--- Kenarlara doğru koyulaşan perde: harita başlığın ve panelin altında kaybolur.
+-- Seçim halkası düğümün içinde durur: altıgenin üstünde, fiyat etiketinin altında.
+function TreeView.select(view: View, node: Node?)
+	local before = view.Select.Parent
+	if before and before:IsA("TextButton") and before.ZIndex == SELECTED_Z then
+		before.ZIndex = 1
+	end
+	view.Select.Visible = node ~= nil
+	view.Select.Parent = if node then node.Button else view.Canvas
+	if node and node.Button.ZIndex == 1 then
+		node.Button.ZIndex = SELECTED_Z -- açılmış komşular halkayı örtmesin
+	end
+end
+
+-- Kenarlara doğru koyulaşan perde: harita başlığın ve alttaki düğmelerin arkasında kaybolur.
 local function shade(parent: Instance, name: string, position: UDim2, size: UDim2, rotation: number, solid: number)
 	local object = make("Frame", {
 		Name = name,
@@ -325,7 +350,7 @@ local function shade(parent: Instance, name: string, position: UDim2, size: UDim
 end
 
 local function buildMap(panel: Instance, view: any)
-	local map = frame(panel, "MapFrame", 0, 0, MAP_W, MAP_H)
+	local map = frame(panel, "MapFrame", 0, 0, 1920, 1080)
 	local canvas = frame(map, "NodesFrame", 0, 0, 0, 0)
 	view.Map, view.Canvas = map, canvas
 	view.CanvasScale = make("UIScale", {}, canvas)
@@ -340,52 +365,69 @@ local function buildMap(panel: Instance, view: any)
 	view.CenterLabel =
 		mapText(center, "TitleLabel", HIT_W / 2, HIT_H / 2 + 19, 118, 15.5, 2, Color3.fromRGB(44, 11, 108))
 
-	local select = image(canvas, "ui_node_select", 0, 0, HEX_W, HEX_H)
+	local select = image(canvas, "ui_node_select", HIT_W / 2, HIT_H / 2 + HEX_SHIFT, HEX_W, HEX_H)
 	select.AnchorPoint = Vector2.new(0.5, 0.5)
 	select.BackgroundTransparency = 1
-	select.ZIndex = 4
+	select.ZIndex = 3
 	select.Visible = false
 	view.Select = select
 
-	shade(panel, "TopShade", UDim2.fromOffset(-2000, -400), UDim2.fromOffset(3400, 590), 90, 0.86)
-	shade(panel, "BottomShade", UDim2.fromOffset(-2000, 900), UDim2.fromOffset(3400, 600), -90, 0.88)
-	-- Sağdaki panelin zemini; haritaya geçen tıklamayı da keser.
-	shade(panel, "SideShade", UDim2.fromOffset(1190, -1000), UDim2.fromOffset(2600, 3080), 180, 0.93).Active = true
+	shade(panel, "TopShade", UDim2.fromOffset(-2000, -400), UDim2.fromOffset(6000, 590), 90, 0.86)
+	shade(panel, "BottomShade", UDim2.fromOffset(-2000, 900), UDim2.fromOffset(6000, 600), -90, 0.88)
 end
 
-local function chip(parent: Instance, name: string, order: number, icon: string, branch: string?): TextLabel
-	local box = kit.slate(parent, name, 0, 0, 0, 46, 13)
-	box.AutomaticSize = Enum.AutomaticSize.X
-	box.LayoutOrder = order
-	make("UIPadding", { PaddingLeft = UDim.new(0, 10), PaddingRight = UDim.new(0, 16) }, box)
-	make("UIListLayout", {
-		FillDirection = Enum.FillDirection.Horizontal,
-		VerticalAlignment = Enum.VerticalAlignment.Center,
-		SortOrder = Enum.SortOrder.LayoutOrder,
-		Padding = UDim.new(0, 8),
-	}, box)
-	local glyph = image(box, icon, 0, 0, 34)
-	glyph.BackgroundTransparency = 1
-	if branch then
-		TreeView.setIcon(glyph, branch)
+-- Yuva sırası: üstte adı ve sayısı, altında yuva başına bir altıgen. hex: açık yuvanın görseli.
+local function slotRow(parent: Instance, name: string, order: number, hex: string, glyph: string, most: number): Slots
+	local width = most * PIP_STEP
+	local button = make("TextButton", {
+		Name = name,
+		BackgroundTransparency = 1,
+		LayoutOrder = order,
+		Size = UDim2.fromOffset(width, 88),
+		Text = "",
+	}, parent) :: TextButton
+	local pips: { Pip } = {}
+	for index = 1, most do
+		local object = image(button, hex, (index - 1) * PIP_STEP, 30, PIP_W, PIP_H)
+		object.Name = `Slot_{index}`
+		local size = if glyph == "ui_i_soul" then 38 else 29
+		local filled = image(object, glyph, (PIP_W - size) / 2, 26 - size / 2, size)
+		filled.BackgroundTransparency = 1
+		local lock = image(object, "ui_g_lock", (PIP_W - 21) / 2, 16, 21)
+		lock.BackgroundTransparency = 1
+		lock.ImageTransparency = 0.45
+		pips[index] = { Hex = object, Glyph = filled, Lock = lock }
 	end
-	local label = text(box, "CountLabel", 0, 0, 19, { Flow = true, Clean = true })
-	label.LayoutOrder = 2
-	return label
+	return {
+		Button = button,
+		Label = text(button, "CountLabel", 1, 11, 18, { Align = "Left", Width = width, Clean = true }),
+		Pips = pips,
+		Hex = hex,
+	}
+end
+
+-- Açık yuvalar renkli, kalanlar kilitli.
+function TreeView.setSlots(slots: Slots, count: number)
+	for index, pip in slots.Pips do
+		local open = index <= count
+		DesignKit.setImage(pip.Hex, if open then slots.Hex else "ui_node_hidden")
+		pip.Glyph.Visible = open
+		pip.Lock.Visible = not open
+	end
 end
 
 local function buildControls(panel: Instance, header: Frame, view: any)
-	local chips = frame(header, "SlotsFrame", 0, 0, 0, 60)
-	chips.AutomaticSize = Enum.AutomaticSize.X
-	chips.LayoutOrder = 2
+	local slots = frame(header, "SlotsFrame", 0, 0, 0, 88)
+	slots.AutomaticSize = Enum.AutomaticSize.X
+	slots.LayoutOrder = 2
 	make("UIListLayout", {
 		FillDirection = Enum.FillDirection.Horizontal,
-		VerticalAlignment = Enum.VerticalAlignment.Center,
 		SortOrder = Enum.SortOrder.LayoutOrder,
-		Padding = UDim.new(0, 12),
-	}, chips)
-	view.WeaponSlots = chip(chips, "WeaponSlotsFrame", 1, "ui_fx_none", "weapon_slot")
-	view.SoulSlots = chip(chips, "SoulSlotsFrame", 2, "ui_i_soul", nil)
+		Padding = UDim.new(0, 36),
+	}, slots)
+	view.WeaponSlots =
+		slotRow(slots, "WeaponSlotsFrame", 1, "ui_node_r_open", "ui_inv_i_weapon", Config.Progression.MaxWeapons)
+	view.SoulSlots = slotRow(slots, "SoulSlotsFrame", 2, "ui_node_center", "ui_i_soul", Config.PassiveTree.MaxSoulSlots)
 
 	local arms = frame(panel, "ArmsFrame", 90, 968, 940, 58)
 	arms.ZIndex = 5
@@ -394,19 +436,17 @@ local function buildControls(panel: Instance, header: Frame, view: any)
 		SortOrder = Enum.SortOrder.LayoutOrder,
 		Padding = UDim.new(0, 14),
 	}, arms)
-	view.Arms = {}
-	for index, branch in ARMS do
-		local tone = TreeView.look(branch).Tone
+	local function pill(name: string, order: number, color: Color3): (TextButton, ImageLabel, TextLabel)
 		local button = make("TextButton", {
-			Name = branch,
+			Name = name,
 			AutomaticSize = Enum.AutomaticSize.X,
 			BackgroundColor3 = DesignKit.SLATE,
 			BackgroundTransparency = 0.12,
-			LayoutOrder = index,
+			LayoutOrder = order,
 			Size = UDim2.fromOffset(0, 58),
 			Text = "",
 		}, arms) :: TextButton
-		kit.border(button, tone.Top, 4, 17)
+		kit.border(button, color, 4, 17)
 		make("UIPadding", { PaddingLeft = UDim.new(0, 12), PaddingRight = UDim.new(0, 18) }, button)
 		make("UIListLayout", {
 			FillDirection = Enum.FillDirection.Horizontal,
@@ -414,36 +454,46 @@ local function buildControls(panel: Instance, header: Frame, view: any)
 			SortOrder = Enum.SortOrder.LayoutOrder,
 			Padding = UDim.new(0, 9),
 		}, button)
-		TreeView.setIcon(DesignKit.icon(button, 0, 0, 40), branch)
-		local name = text(button, "NameLabel", 0, 0, 19, { Flow = true, Clean = true })
-		name.LayoutOrder = 2
+		local icon = DesignKit.icon(button, 0, 0, 40)
+		local label = text(button, "NameLabel", 0, 0, 19, { Flow = true, Clean = true })
+		label.LayoutOrder = 2
+		return button, icon, label
+	end
+	-- Haritayı ortaya ve ilk yakınlığa döndürür.
+	local center, centerIcon, centerName = pill("CenterButton", 0, CENTER_COLOR)
+	DesignKit.setImage(centerIcon, "ui_lobby_icon_tree")
+	centerIcon.BackgroundTransparency = 1
+	view.Center, view.CenterName = center, centerName
+	view.Arms = {}
+	for index, branch in ARMS do
+		local tone = TreeView.look(branch).Tone
+		local button, icon, name = pill(branch, index, tone.Top)
+		TreeView.setIcon(icon, branch)
 		local count = text(button, "CountLabel", 0, 0, 19, { Flow = true, Clean = true, Color = tone.Top })
 		count.LayoutOrder = 3
 		view.Arms[branch] = { Button = button, Name = name, Count = count }
 	end
-
-	local zoom = frame(panel, "ZoomFrame", 1080, 966, 212, 60)
-	zoom.ZIndex = 5
-	view.ZoomIn = kit.gloss(zoom, "ZoomInButton", "Purple", 0, 0, 60, 60, 38)
-	view.ZoomOut = kit.gloss(zoom, "ZoomOutButton", "Purple", 72, 0, 60, 60, 38)
-	view.Center = kit.gloss(zoom, "CenterButton", "Purple", 144, 0, 60, 60, 38)
-	view.ZoomIn.Text, view.ZoomOut.Text = "+", "–"
-	image(view.Center, "ui_hex", 16, 11, 28, 31).BackgroundTransparency = 1
 end
 
 local function buildDetail(panel: Instance, view: any)
-	local holder = frame(panel, "DetailFrame", DETAIL_X, DETAIL_Y, DETAIL_W, 850)
-	holder.ZIndex = 4
-	local content = frame(holder, "ContentFrame", 0, 0, DETAIL_W, 850)
+	local middle = INNER_W / 2
+	local card = kit.slate(panel, "DetailFrame", CARD_X, CARD_Y, CARD_W, 600, 26)
+	card.Active = true -- arkadaki altıgenlere basılmasın
+	card.BackgroundTransparency = 0.06
+	card.ZIndex = 4
+	view.Card = card
+	view.CardEdge = kit.border(card, WHITE, 4)
+	local content = frame(card, "ContentFrame", CARD_PAD, CARD_PAD, INNER_W, 0)
 	view.Content = content
-	view.Rays = image(content, "ui_fx_burst_soft", -170, -250, 800, 800)
-	view.Rays.ImageTransparency = 0.45
-	view.Rays.ZIndex = 0
-	view.Disc = image(content, "ui_fx_disc", 105, 222, 250, 62)
-	view.HeroIcon = DesignKit.icon(content, 115, 14, 230)
+	-- Işınlar kutunun içinde kalır (kit.tile görseli kutuya kırpar).
+	local head = kit.tile(content, "HeadTile", "Grey", 0, 0, INNER_W, HEAD_H, 18)
+	head.Rays.ImageTransparency = 0.6
+	view.Head = head
+	view.Disc = image(head.Frame, "ui_fx_disc", middle - 95, 134, 190, 44)
+	view.HeroIcon = DesignKit.icon(head.Frame, middle - 78, 8, 156)
 	view.HeroIcon.ZIndex = 2
-	view.Name = text(content, "NameLabel", 230, 324, 42, { Width = DETAIL_W, Phone = 46 })
-	view.LevelBar = frame(content, "LevelBar", 0, 364, DETAIL_W, 20)
+	view.Name = text(content, "NameLabel", middle, HEAD_H + 34, 34, { Width = INNER_W, Phone = 40 })
+	view.LevelBar = frame(content, "LevelBar", 0, HEAD_H + 62, INNER_W, 14)
 	view.LevelCells = {}
 	local most = 1
 	for _, branch in Config.PassiveTree.Branches do
@@ -455,60 +505,80 @@ local function buildDetail(panel: Instance, view: any)
 			BackgroundColor3 = WHITE,
 			BorderSizePixel = 0,
 		}, view.LevelBar) :: Frame
-		make("UICorner", { CornerRadius = UDim.new(0, 5) }, cell)
+		make("UICorner", { CornerRadius = UDim.new(0, 4) }, cell)
 		table.insert(view.LevelCells, cell)
 	end
-	local function row(name: string, y: number, color: Color3?): (Frame, TextLabel, TextLabel)
-		local item = kit.slate(content, name, 0, y, DETAIL_W, 56, 15)
+	local function row(name: string, color: Color3?): (Frame, TextLabel, TextLabel)
+		local item = kit.slate(content, name, 0, 0, INNER_W, ROW_H, 13)
+		item.BackgroundColor3 = WHITE
+		item.BackgroundTransparency = 0.92
 		return item,
-			text(item, "NameLabel", 20, 28, 20, { Align = "Left", Width = 190, Clean = true, Phone = 25 }),
-			text(item, "ValueLabel", DETAIL_W - 20, 28, 20, {
+			text(item, "NameLabel", 16, ROW_H / 2, 19, { Align = "Left", Width = 140, Clean = true }),
+			text(item, "ValueLabel", INNER_W - 16, ROW_H / 2, 19, {
 				Align = "Right",
-				Width = 220,
+				Width = 190,
 				Color = color,
 				Clean = true,
-				Phone = 25,
 			})
 	end
-	local _, nowTitle, nowValue = row("NowRow", 404, DesignKit.GREEN)
-	view.NowTitle, view.NowValue = nowTitle, nowValue
-	view.TotalRow, view.TotalTitle, view.TotalValue = row("TotalRow", 470, nil)
-	view.Unlock = kit.gloss(content, "UnlockButton", "Green", 0, 552, DETAIL_W, 88, 36, "ui_i_gold", true)
+	view.NowRow, view.NowTitle, view.NowValue = row("NowRow", DesignKit.GREEN)
+	view.TotalRow, view.TotalTitle, view.TotalValue = row("TotalRow", nil)
+	view.Description = text(
+		content,
+		"DescriptionLabel",
+		middle,
+		0,
+		18,
+		{ Width = INNER_W - 16, Color = LILAC, Clean = true, Lines = 2 }
+	)
+	view.Unlock = kit.gloss(content, "UnlockButton", "Green", 0, 0, INNER_W, UNLOCK_H, 31, "ui_i_gold", true)
 	local inner = view.Unlock:FindFirstChild("ContentFrame") :: Frame
 	view.UnlockIcon = inner:FindFirstChild("IconImage")
-	view.UnlockIcon.Size = UDim2.fromOffset(42, 42)
-	view.UnlockCost = text(inner, "CostLabel", 0, 0, 32, { Flow = true, Ink = Color3.fromRGB(12, 74, 23) })
+	view.UnlockIcon.Size = UDim2.fromOffset(38, 38)
+	view.UnlockCost = text(inner, "CostLabel", 0, 0, 28, { Flow = true, Ink = Color3.fromRGB(12, 74, 23) })
 	view.UnlockCost.LayoutOrder = 4
-	view.NextTitle =
-		text(content, "NextTitleLabel", 230, 672, 18, { Width = DETAIL_W, Color = LILAC, Clean = true, Phone = 23 })
+	view.NextTitle = text(content, "NextTitleLabel", middle, 0, 17, { Width = INNER_W, Color = LILAC, Clean = true })
 	view.Next = {}
 	for index = 1, MAX_NEXT do
 		local button = make("TextButton", {
 			Name = `Next_{index}`,
-			BackgroundColor3 = DesignKit.SLATE,
-			BackgroundTransparency = 0.35,
+			BackgroundColor3 = WHITE,
+			BackgroundTransparency = 0.92,
 			Text = "",
 		}, content) :: TextButton
 		make("UICorner", { CornerRadius = UDim.new(0, 15) }, button)
 		view.Next[index] = {
 			Button = button,
-			Icon = DesignKit.icon(button, 10, 11, 44),
-			Name = text(button, "NameLabel", 62, 33, 17, { Align = "Left", Width = 90, Clean = true, Lines = 2 }),
+			Icon = DesignKit.icon(button, 0, 0, 48),
+			Name = text(button, "NameLabel", 0, 74, 15, { Width = 90, Clean = true, Lines = 2 }),
 		}
 	end
-	view.Description =
-		text(content, "DescriptionLabel", 230, 796, 19, { Width = DETAIL_W, Color = LILAC, Clean = true, Lines = 2 })
-	view.Empty = text(holder, "RequiresLabel", 230, 330, 25, { Width = 400, Color = LILAC, Clean = true, Lines = 5 })
+	view.Empty = text(
+		card,
+		"RequiresLabel",
+		CARD_W / 2,
+		EMPTY_H / 2,
+		22,
+		{ Width = CARD_W - 40, Color = LILAC, Clean = true, Lines = 3 }
+	)
+end
+
+-- Kartın renkleri: başlık kutusu ve kenar, dalın renginde.
+function TreeView.setTone(view: View, tone: DesignKit.CardColors)
+	view.Head.Fill.Color = ColorSequence.new(tone.Top, tone.Bottom)
+	view.Head.Dots.ImageColor3 = tone.Ink
+	view.Head.Outline.Color = tone.Ink
+	view.CardEdge.Color = tone.Top
 end
 
 -- Seviye çubuğu: dalın kademe sayısı kadar kutu; açılanlar dalın renginde, seçili kademe beyaz.
 function TreeView.setLevel(view: View, tone: DesignKit.CardColors, owned: number, tiers: number, current: number)
 	view.LevelBar.Visible = tiers > 1
-	local step = (DETAIL_W + 4) / tiers
+	local step = (INNER_W + 4) / tiers
 	for index, cell in view.LevelCells do
 		cell.Visible = index <= tiers
 		cell.Position = UDim2.fromOffset((index - 1) * step, 0)
-		cell.Size = UDim2.fromOffset(step - 4, 20)
+		cell.Size = UDim2.fromOffset(step - 4, 14)
 		cell.BackgroundColor3 = if index <= owned then tone.Top:Lerp(tone.Bottom, 0.35) else WHITE
 		cell.BackgroundTransparency = if index <= owned or index == current then 0 else 0.86
 	end
@@ -524,17 +594,45 @@ function TreeView.setUnlock(view: View, owned: boolean, affordable: boolean)
 	view.Unlock:SetAttribute("Blocked", owned or not affordable)
 end
 
--- "Açınca sırada" kutularını yan yana dizer.
-function TreeView.layoutNext(view: View, count: number)
+-- Görünen parçaları alt alta dizer ve kartı içeriği kadar uzatır. count: "Açınca sırada" kutusu sayısı.
+-- Telefonda kutularda sadece ikon durur (ad sığmaz).
+function TreeView.layoutDetail(view: View, count: number, isPhone: boolean)
+	if not view.Content.Visible then
+		view.CardEdge.Color = CENTER_COLOR
+		view.Card.Size = UDim2.fromOffset(CARD_W, EMPTY_H)
+		return
+	end
+	local y = HEAD_H + (if view.LevelBar.Visible then 92 else 66)
+	local function put(item: GuiObject, height: number, gap: number)
+		if item.Visible then
+			-- Satırlar üstten, yazı ve düğme ortadan tutunur.
+			local x = item.Position.X.Offset
+			item.Position = UDim2.fromOffset(x, y + height * item.AnchorPoint.Y)
+			y += height + gap
+		end
+	end
+	put(view.NowRow, ROW_H, 8)
+	put(view.TotalRow, ROW_H, 8)
+	put(view.Description, if isPhone then 68 else 50, 4)
+	y += 8
+	put(view.Unlock, UNLOCK_H, 18)
+	put(view.NextTitle, 26, 8)
 	local gap = 10
-	local width = math.min((DETAIL_W - gap * (count - 1)) / math.max(count, 1), 225)
-	local left = (DETAIL_W - width * count - gap * (count - 1)) / 2
+	local width = math.min((INNER_W - gap * (count - 1)) / math.max(count, 1), 181)
+	local left = (INNER_W - width * count - gap * (count - 1)) / 2
+	local iconSize = if isPhone then 76 else 48
 	for index, item in view.Next do
 		item.Button.Visible = index <= count
-		item.Button.Position = UDim2.fromOffset(left + (index - 1) * (width + gap), 694)
-		item.Button.Size = UDim2.fromOffset(width, 66)
-		item.Name.Size = UDim2.fromOffset(width - 68, item.Name.Size.Y.Offset)
+		item.Button.Position = UDim2.fromOffset(left + (index - 1) * (width + gap), y)
+		item.Button.Size = UDim2.fromOffset(width, NEXT_H)
+		item.Icon.Position = UDim2.fromOffset((width - iconSize) / 2, if isPhone then 10 else 5)
+		item.Icon.Size = UDim2.fromOffset(iconSize, iconSize)
+		item.Name.Visible = not isPhone
+		item.Name.Position = UDim2.fromOffset(width / 2, 74)
+		item.Name.Size = UDim2.fromOffset(width - 10, item.Name.Size.Y.Offset)
 	end
+	y += if count > 0 then NEXT_H else -10
+	view.Card.Size = UDim2.fromOffset(CARD_W, y + CARD_PAD * 2)
 end
 
 function TreeView.build(screen: ScreenGui, onLayout: (DesignKit.Layout) -> ()): View

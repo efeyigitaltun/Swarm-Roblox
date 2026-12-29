@@ -25,6 +25,7 @@ local LobbyMenu = require(script.Parent.Parent.Util.LobbyMenu)
 local LobbyZones = require(script.Parent.Parent.Util.LobbyZones)
 local Sfx = require(script.Parent.Parent.Util.Sfx)
 local SoulStage = require(script.Parent.Parent.Util.SoulStage)
+local TabSlide = require(script.Parent.Parent.Util.TabSlide)
 local UiBuild = require(script.Parent.Parent.Util.UiBuild)
 
 local MAX_ROWS = 100 -- listede en fazla bu kadar item gösterilir (kuşanılanlar ve en iyiler önce)
@@ -595,13 +596,12 @@ local function bind()
 	view.CloseButton.Activated:Connect(function()
 		view.Root.Visible = false
 	end)
-	-- Soul'lar sekmesi: bu ekran kapanır, Soul ekranı açılır.
+	-- Soul'lar sekmesi: bu ekranın parçaları kenarlara kayar, karakter Soul ekranına süzülür.
 	view.SoulTab.Activated:Connect(function()
-		view.Root.Visible = false
 		local screen = playerGui:FindFirstChild("GachaGui")
 		local target = screen and screen:FindFirstChild("GachaFrame")
 		if target and target:IsA("GuiObject") then
-			target.Visible = true
+			TabSlide.go(view.Root, target)
 		end
 	end)
 	view.Root:GetPropertyChangedSignal("Visible"):Connect(onVisible)
