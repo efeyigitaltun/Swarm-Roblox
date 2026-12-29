@@ -7,7 +7,6 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local IMAGES = require(ReplicatedStorage.Shared.Config.UiImages)
 local Config = require(ReplicatedStorage.Shared.Config)
 local CharacterCopy = require(script.Parent.CharacterCopy)
 local DesignKit = require(script.Parent.DesignKit)
@@ -75,11 +74,6 @@ export type Popup = {
 }
 
 local PartyView = {}
-
--- Yeni görsel henüz yüklenmediyse eskisi çizilir.
-local function pick(key: string, fallback: string): string
-	return if (IMAGES[key] or "") ~= "" then key else fallback
-end
 
 local function glyph(parent: Instance, key: string, x: number, y: number, w: number, h: number?): ImageLabel
 	local object = image(parent, key, x, y, w, h)
@@ -270,7 +264,7 @@ local function buildToggle(kit: DesignKit.Kit, screen: ScreenGui): (TextButton, 
 		TextTransparency = 1,
 	}, holder) :: TextButton
 	kit.tile(toggle, "Card", "Indigo", 4, 4, 132, 128)
-	glyph(toggle, pick("ui_i_party", "ui_lobby_icon_team"), 20, -10, 100).ZIndex = 2
+	glyph(toggle, "ui_i_party", 20, -10, 100).ZIndex = 2
 	kit.mirror(
 		toggle,
 		kit.text(toggle, "TitleLabel", 70, 108, 20, { Width = 116, Ink = DesignKit.TILE_COLORS.Indigo.Ink, Phone = 23 })
@@ -360,17 +354,17 @@ function PartyView.build(screen: ScreenGui): View
 	end
 
 	local friends = kit.soft(panel, "InviteFriendsButton", "Purple", 90, 840, 520, 92, 30, {
-		Icon = pick("ui_g_friend", "ui_lobby_icon_friends"),
+		Icon = "ui_g_friend",
 		IconSize = 44,
 	})
 	UiBuild.setText(friends, "UI.Party.InviteFriends")
 	local quickJoin = kit.soft(panel, "QuickJoinButton", "Blue", 630, 840, 370, 92, 30, {
-		Icon = pick("ui_g_bolt", "ui_lobby_icon_quickjoin"),
+		Icon = "ui_g_bolt",
 		IconSize = 44,
 	})
 	UiBuild.setText(quickJoin, "UI.Party.QuickJoin")
 	local leave = kit.soft(panel, "LeaveButton", "Red", LIST_X, 840, LIST_W, 92, 30, {
-		Icon = pick("ui_g_exit", "ui_lobby_icon_leave"),
+		Icon = "ui_g_exit",
 		IconSize = 42,
 	})
 	UiBuild.setText(leave, "UI.Party.Leave")
