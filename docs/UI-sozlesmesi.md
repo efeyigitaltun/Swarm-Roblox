@@ -25,13 +25,13 @@ Lobi ekranları **çerçevesizdir** ve şablondan değil koddan kurulur: `Util/D
 | `EquipmentGui` | `EquipmentFrame` | `Util/EquipmentView` | sol liste ve süzgeçler, ortada karakter ve altıgen yuvalar (göz düğmesi eşyayı karakterde gizler), sağda seçili eşya; `SoulTab` Soul tarafına geçer |
 | `GachaGui` | `GachaFrame` | `Util/SoulScreenView` | karakter, dönen Soul'lar, çağırma, Soul yuvaları, çıkma oranları, parçalar |
 | `ChestGui` | `ChestFrame` | `Util/ChestView` | 5 sandık, aç / hepsini aç, içinden çıkabilecekler ve yüzdeleri, otomatik sat, açılma animasyonu; `zone_chests` ve rehber açar |
-| `TreeGui` | `TreeFrame` | `Util/TreeView` | altıgen ağaç (sürükle, yakınlaştır), sağda seçili kademe |
+| `TreeGui` | `TreeFrame` | `Util/TreeView` | altıgen ağaç (sürükle, tekerlek ya da iki parmakla yakınlaştır), başlıkta silah ve Soul yuvaları, sağda seçili kademenin kartı |
 | `ShopGui` | `ShopFrame` | `Util/ShopView` | ürün kartları; ücretli rastgele üründe `OddsButton` ile oranlar ve Soul sayfası (`Util/SoulDetail`) |
 | `PartyGui` | `PartyFrame` | `Util/PartyView` | solda karakterli 4 üye kartı (lider taçlı, lider `KickButton` ile atar; üyenin emote'u kartında da oynar), sağda lobideki oyuncular ve `InviteButton`, altta arkadaş daveti, hızlı katıl, ayrıl; lobide sol üstteki `ToggleButton` açar. Gelen davet ayrı ekranda: `PartyInviteGui` > `InvitePopupFrame` (`AcceptButton`, `DeclineButton`, akan süre), başka pencere açıkken de görünür |
 | `DailyGui` | `DailyFrame` | `DailyController` | `DailyTab`: 7 gün, 3 görev, sıfırlanma süresi; `CodesTab` (`Util/CodesView`): ödül kodu ve topluluk ödülü |
 | `AchievementsGui` | `AchievementsFrame` | `AchievementController` | Başarımlar ve Soul Rehberi sekmeleri |
 | `SettingsGui` | `SettingsFrame` | `SettingsController` | Ayarlar: ses çubukları, aç / kapat düğmeleri, varsayılana dön; lobide sağ menüdeki, run'da sağ üstteki dişli açar (run'da oyun durmaz, HUD gizlenmez) |
-| `RoomGui` | `RoomFrame` | `Util/RoomView` | arkada haritanın görünümü, harita ve zorluk kartları, takımın karakterleri, bosslar, Başlat, geri sayım |
+| `RoomGui` | `RoomFrame` | `Util/RoomView` | arkada haritanın görünümü, harita ve zorluk kartları, takımın karakterleri (haritaya özel ortak sahnede, yere göre rastgele duruşla: `Util/TeamStage`, verisi `Util/TeamScene`), bosslar, Başlat; geri sayım odadaki herkeste açılır (`CountingNoteLabel` harita ve zorluk, `CancelButton` sadece sahipte); oyuncunun Roblox emote'u (nokta tuşu) sahnedeki karakterinde herkese görünür |
 
 ## Ekranlar
 
@@ -80,10 +80,11 @@ Kart sayısı `Config/Progression` `CardOptions` kadardır, şu an 3.
 
 Envanter penceresinin Soul tarafı (`Util/SoulScreenView`, `GachaController`).
 
-- **3D sahne:** `Util/SoulStage`. Oyuncunun karakterinin kopyası pencerenin içindeki bir ViewportFrame'de durur (Ekipman tarafında da aynı); Soul yutma animasyonu. Süreler `Config/SoulScreen`.
-- **Oranlar:** nadirlik yüzdeleri (toplam %100), bir Soul'un tek başına yüzdesi ve garanti sayıları her zaman ekranda (Roblox kuralı).
+- **3D sahne:** `Util/SoulStage`. Oyuncunun karakterinin kopyası pencerenin içindeki bir ViewportFrame'de durur (Ekipman tarafında da aynı); Soul yutma ve seviye atlama animasyonu. Zemin altın kenarlı sekizgen taş sunaktır, ışıkları ve kristalleri kuşanılan Soul'un rengini alır. Ekipman ile Soul'lar sekmesi arasında karakter silinmeden yeni yerine süzülür, diğer parçalar kenarlara kayar (`Util/TabSlide`; parçalar `LeftLayer`, `MiddleLayer`, `RightLayer` katmanlarında). Oyuncu emote atınca (bilgisayarda nokta tuşu) sahnedeki karakter de oynar (`Util/EmoteMirror`). Süreler `Config/SoulScreen`.
+- **Oranlar:** nadirlik yüzdeleri (toplam %100), bir Soul'un tek başına yüzdesi ve garanti sayıları her zaman ekranda (Roblox kuralı). Sahip olunmayan Soul "?" görünür; `DetailsButton` mağazadaki tam oran listesini açar (Roblox kuralı: çıkabilecek her şey oranıyla görülebilmeli), kapanınca Soul ekranına dönülür.
+- **Kuşanılan Soul kartı:** seviye çubukları, her statın şimdiki ve sonraki değeri, `UpgradeButton` (gereken ve eldeki parça). Yükselince kazanılan statlar karakterin yanında yazar.
 - Ücretli rastgele ürünün yasak olduğu bölgede biletli düğmeler gizlenir, yalnız orada altınla tek çağırma görünür.
-- Soul ikonunun üstüne gelince / basılı tutunca `SoulInfoGui` açılır; sahip olunan ikona dokunmak kuşanır.
+- Sahip olunan Soul'un ikonunun üstüne gelince / basılı tutunca `SoulInfoGui` açılır; sahip olunan ikona dokunmak kuşanır.
 - Altın kilitli yuva Pasif Ağaç'ı, zincirli yuva Mağaza'yı açar.
 - Menü düğmesi ayrı `GachaMenuGui > OpenButton`'dadır.
 

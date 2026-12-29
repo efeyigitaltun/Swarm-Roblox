@@ -49,7 +49,7 @@ local DEFINITIONS: { [string]: "RemoteEvent" | "UnreliableRemoteEvent" } = {
 	SettingsRequest = "RemoteEvent", -- istemci -> sunucu: (ayar ID'si, sayı | boolean) Ayarlar ekranı (Config/Settings)
 	SettingsState = "RemoteEvent", -- sunucu -> istemci: kayıtlı ayarlar { ID -> değer }, profil yüklenince bir kez
 	MapSelect = "RemoteEvent", -- istemci -> sunucu: (harita ID'si) lobide run haritasını seç
-	RoomState = "RemoteEvent", -- sunucu -> istemci: oda sahibinin penceresi { Room, Map, Difficulty, Allowed, Started, Count, Max } (nil = kapat)
+	RoomState = "RemoteEvent", -- sunucu -> istemci: odadaki herkese oda durumu { Room, Map, Difficulty, Allowed, Started, EndsAt, Owner, Players, Max } (nil = kapat)
 	RoomSelect = "RemoteEvent", -- istemci -> sunucu: (oda ID'si, harita ID'si, zorluk ID'si) oda sahibi seçer
 	ZoneTeleport = "RemoteEvent", -- istemci -> sunucu: (bölge ID'si) lobide menü düğmesi oyuncuyu bölgeye ışınlar
 	RoomStart = "RemoteEvent", -- istemci -> sunucu: (oda ID'si, true = Başlat | false = İptal)
