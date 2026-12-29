@@ -17,7 +17,7 @@ local SkillPose = require(script.Parent.SkillPose)
 local SoulMesh = require(script.Parent.SoulMesh)
 local SoulVfxKit = require(script.Parent.SoulVfxKit)
 
-type Shot = { Kind: SoulMesh.Kind, Part: BasePart, Mesh: boolean, Left: boolean }
+type Shot = SoulMesh.Shot
 type Cast = {
 	UserId: number,
 	Character: Model,
@@ -60,7 +60,6 @@ local POISON_TIME = (Config.Souls["soul_insect_pillar"].Passive :: any).PoisonDu
 
 local CASTERS, HITS = 4, 20 -- aynı anda çizilen oyuncu ve hedef
 local DROPS, SWIRLS = 5, 3
-local FALLBACK: { [SoulMesh.Kind]: "Spike" | "Block" } = { Feather = "Spike", Drop = "Spike", Puddle = "Block" }
 local WINGS: { { Kind: SoulMesh.Kind, Color: Color3, Neon: boolean } } = {
 	{ Kind = "WingDark", Color = INK, Neon = false },
 	{ Kind = "WingMid", Color = PLUM, Neon = false },
@@ -102,11 +101,6 @@ local WALKING, LEG_BLEND = 1.5, 12 -- stud/sn, 1/sn
 local InsectPillarVFX = {}
 
 local needles: { SoulVfxKit.Prop } = {}
-type Pool = { [SoulMesh.Kind]: { BasePart } }
-local shots: Pool = {}
-local leftShots: Pool = {}
-local meshes: { [SoulMesh.Kind]: SoulMesh.Template } = {} -- kurulana kadar boş
-local leftMeshes: { [SoulMesh.Kind]: SoulMesh.Template } = {}
 local venomAnchor: BasePart
 local smoke: ParticleEmitter
 local sparks: ParticleEmitter
@@ -116,66 +110,8 @@ local clock = 0
 local pose: { [string]: CFrame } = {}
 local random = Random.new()
 local ease = SoulVfxKit.EaseOut
-
-local function takeShot(kind: SoulMesh.Kind, color: Color3, neon: boolean, left: boolean?): Shot?
-	if (if left then leftMeshes else meshes)[kind] then
-		local pool = (if left then leftShots else shots)[kind]
-		local part = if pool then table.remove(pool) else nil
-		if part == nil then
-			return nil
-		end
-		SoulVfxKit.Unpark(part)
-		part.Color, part.Transparency = color, 0
-		part.Material = if neon then Enum.Material.Neon else Enum.Material.SmoothPlastic
-		return { Kind = kind, Part = part, Mesh = true, Left = left == true }
-	end
-	local plain = FALLBACK[kind]
-	local part = if plain then SoulVfxKit.Take(plain, color, neon) else nil
-	return if part then { Kind = kind, Part = part, Mesh = false, Left = false } else nil
-end
-
-local function giveShot(shot: Shot?)
-	if shot == nil then
-		return
-	elseif shot.Mesh then
-		table.insert((if shot.Left then leftShots else shots)[shot.Kind], shot.Part)
-		SoulVfxKit.Park(shot.Part)
-	else
-		SoulVfxKit.Give(FALLBACK[shot.Kind], shot.Part)
-	end
-end
-
-local function giveAll(list: { Shot })
-	for _, shot in list do
-		giveShot(shot)
-	end
-	table.clear(list)
-end
-
--- Şekli frame'in köküne oturtur; scale: birim şeklin eksen eksen katı.
-local function place(shot: Shot, frame: CFrame, scale: Vector3): CFrame
-	local source = if shot.Left then leftMeshes else meshes
-	local template = source[shot.Kind]
-	if shot.Mesh and template then
-		SoulVfxKit.Fit(shot.Part, template.Size * scale)
-		return frame * CFrame.new(template.Offset * scale)
-	end
-	if shot.Kind == "Puddle" then
-		SoulVfxKit.Fit(shot.Part, Vector3.new(scale.X * 0.7, 0.08, scale.Z * 0.7))
-		return frame
-	end
-	local size = Vector3.new(scale.X * 0.25, scale.Y, scale.Z * 0.25)
-	SoulVfxKit.Fit(shot.Part, size)
-	return SoulVfxKit.SpikeCFrame(frame.Position, frame.Rotation, size)
-end
-
--- Dibi from'da, +Y'si along yönünde; yassı yüzü hint'e bakar.
-local function aim(from: Vector3, along: Vector3, hint: Vector3): CFrame
-	local y = if along.Magnitude > 0.01 then along.Unit else UP
-	local flat = hint - y * hint:Dot(y)
-	local z = if flat.Magnitude > 0.01 then flat.Unit else y:Cross(Vector3.xAxis).Unit
-	return CFrame.fromMatrix(from, y:Cross(z), y, z)
-end
+local takeShot, giveShot, giveAll = SoulMesh.Take, SoulMesh.Give, SoulMesh.GiveAll
+local place, aim = SoulMesh.Place, SoulMesh.Aim
 
 local function venom(position: Vector3, clouds: number, count: number)
 	venomAnchor.CFrame = CFrame.new(position)
@@ -563,18 +499,6 @@ local function newEmitter(name: string): ParticleEmitter
 	return emitter
 end
 
-local function fill(pool: Pool, kind: SoulMesh.Kind, source: MeshPart, count: number, parent: Instance, park: CFrame)
-	local list: { BasePart } = {}
-	for _ = 1, count do
-		local part = source:Clone()
-		part.Name = kind
-		part.CFrame = park
-		part.Parent = parent
-		table.insert(list, part)
-	end
-	pool[kind] = list
-end
-
 function InsectPillarVFX.Init(parent: Instance, park: CFrame)
 	SoulVfxKit.FillProps(needles, "InsectNeedle", CASTERS, parent, park)
 	venomAnchor = Instance.new("Part")
@@ -600,17 +524,12 @@ function InsectPillarVFX.Init(parent: Instance, park: CFrame)
 	sparks.Size = NumberSequence.new(0.6, 0)
 	sparks.Lifetime = NumberRange.new(0.3, 0.7)
 	sparks.Speed = NumberRange.new(8, 22)
-	-- Mesh kurulumu bekler; o sırada açılış durmaz.
-	task.spawn(function()
-		local built, leftBuilt = SoulMesh.Build()
-		for kind, template in built do
-			fill(shots, kind, template.Part, SHOTS[kind] or CASTERS, parent, park)
-		end
-		for kind, template in leftBuilt do
-			fill(leftShots, kind, template.Part, CASTERS, parent, park)
-		end
-		meshes, leftMeshes = built, leftBuilt
-	end)
+	for kind, count in SHOTS do
+		SoulMesh.Reserve(kind, count)
+	end
+	for _, layer in WINGS do
+		SoulMesh.Reserve(layer.Kind, CASTERS)
+	end
 	RunService.PreSimulation:Connect(applyPoses)
 end
 

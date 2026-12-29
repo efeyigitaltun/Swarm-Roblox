@@ -1,12 +1,14 @@
 --!strict
 -- Soul görsellerinin pürüzsüz şekilleri (sadece istemci, açılışta bir kez): tüylü kanat (katman katman, sağ ve sol),
--- tek tüy, hilal, damla, halka, su birikintisi. Şekiller burada hesaplanır ve EditableMesh ile MeshPart'a çevrilir (yüklenmiş asset gerekmez).
+-- tek tüy, hilal, damla, halka, su birikintisi, alev dili, karga. Havuz ortaktır: Soul modülü Init'inde Reserve ile
+-- kaç parça istediğini söyler, sonra Take / Give / Place kullanır; Init bütün Reserve'lerden sonra bir kez çağrılır. Şekiller burada hesaplanır ve EditableMesh ile MeshPart'a çevrilir (yüklenmiş asset gerekmez).
 -- İstemcide aynı anda en fazla sekiz kadar boş EditableMesh açılabilir (lobi haritası da kullanır): her şekil kurulunca
 -- sabit içeriğe çevrilir (bütçeden yer yemez) ve düzenlenebilir mesh silinir. Kurulamayan şekil (bellek, ya da Game Settings > Security'deki
--- mesh izni) listede olmaz; çağıran onun yerine düz parça kullanır.
+-- mesh izni) yerine SoulVfxKit'in düz parçası verilir (karşılığı yoksa Take nil döner).
 local AssetService = game:GetService("AssetService")
 
 local ModelTemplate = require(script.Parent.ModelTemplate)
+local SoulVfxKit = require(script.Parent.SoulVfxKit)
 
 export type Kind =
 	"WingDark"
@@ -19,9 +21,13 @@ export type Kind =
 	| "Drop"
 	| "Ring"
 	| "Puddle"
+	| "Flame"
+	| "CrowBody"
+	| "CrowWing"
 -- Köşeler kendi kutusunun ortasına göredir; Offset ortanın şeklin köküne göre yeridir.
 export type Shape = { Points: { Vector3 }, Triangles: { { number } }, Offset: Vector3, Size: Vector3 }
-export type Template = { Part: MeshPart, Offset: Vector3, Size: Vector3 }
+type Template = { Part: MeshPart, Offset: Vector3, Size: Vector3 }
+export type Shot = { Kind: Kind, Part: BasePart, Mesh: boolean, Left: boolean } -- havuzdan alınmış parça
 
 -- Kanat: menteşe kökte, sağ kanat +X'e, baş +Y'ye, sırt +Z'ye. Tüylerin boyu yönüne göre: üstte uzun, ortada girintili,
 -- altta ikinci bir dilim; siluet kelebek kanadına benzer. { derece, stud }
@@ -108,9 +114,10 @@ local function addFeather(
 	out: Vector3,
 	long: number,
 	wide: number,
-	flip: boolean
+	flip: boolean,
+	coarse: boolean?
 )
-	local ROWS_ALONG, HALF = 9, 2
+	local ROWS_ALONG, HALF = if coarse then 4 else 9, if coarse then 1 else 2
 	for face = 1, -1, -2 do
 		local first = #points
 		for r = 0, ROWS_ALONG do
@@ -243,6 +250,49 @@ function SoulMesh.DropShape(): Shape
 	end)
 end
 
+-- Alev dili: dibi kökte, kıvrılan sivri ucu +Y'de, boyu 1, dibi ~0.4 geniş.
+function SoulMesh.FlameShape(): Shape
+	return weave(18, 10, false, function(share, turn)
+		local wide = math.max(0.21 * math.max(math.sin(math.pi * share ^ 0.55), 0) ^ 1.15, 0.002)
+		-- Yukarı çıktıkça büyüyen S kıvrımı.
+		local sway, lean = 0.2 * math.sin(share * 5.4) * share, 0.08 * math.sin(share * 4 + 1) * share
+		return Vector3.new(math.sin(turn) * wide + sway, share, math.cos(turn) * wide * 0.75 + lean)
+	end)
+end
+
+-- Karga: gagası -Z'de, kuyruğu +Z'de, boyu ~1.
+function SoulMesh.CrowBodyShape(): Shape
+	return weave(12, 8, false, function(share, turn)
+		local wide: number
+		if share < 0.16 then
+			wide = 0.04 * share / 0.16 -- gaga
+		elseif share < 0.34 then
+			wide = 0.075 + 0.02 * math.sin((share - 0.16) / 0.18 * math.pi) -- baş
+		elseif share < 0.75 then
+			wide = 0.085 + 0.045 * math.sin((share - 0.34) / 0.41 * math.pi)
+		else
+			wide = 0.06 + 0.09 * (share - 0.75) / 0.25 -- yelpaze kuyruk
+		end
+		local flat = if share > 0.75 then 1 - 0.85 * (share - 0.75) / 0.25 else 1
+		wide = math.max(wide, 0.002)
+		return Vector3.new(math.cos(turn) * wide, math.sin(turn) * wide * flat, share - 0.5)
+	end)
+end
+
+-- side: 1 sağ (+X), -1 sol; omuz kökte, uç telekleri parmak gibi ayrık, boyu ~0.9.
+function SoulMesh.CrowWingShape(side: number): Shape
+	local points, triangles = {}, {}
+	for k = 0, 6 do
+		local share = k / 6
+		local turn = math.rad(-72 + 80 * share)
+		local along = Vector3.new(math.cos(turn) * side, 0, -math.sin(turn))
+		local across = Vector3.new(math.sin(turn) * side, 0, math.cos(turn))
+		local base = Vector3.new((0.04 + 0.34 * share) * side, 0.004 * k, -0.06 - 0.05 * math.sin(share * math.pi))
+		addFeather(points, triangles, base, along, across, Vector3.yAxis, 0.34 + 0.24 * share, 0.17, side > 0, true)
+	end
+	return close(points, triangles)
+end
+
 -- XZ düzleminde, çapı 1; dış kenarı keskin.
 function SoulMesh.RingShape(): Shape
 	return weave(56, 4, true, function(share, turn)
@@ -312,34 +362,148 @@ local function newTemplate(shape: Shape): Template
 	return { Part = part, Offset = shape.Offset, Size = shape.Size }
 end
 
--- Kurulabilen şekiller; ikinci liste sol kanattır, diğer şekillerin solu yoktur. Önce kanatlar kurulur.
-function SoulMesh.Build(): ({ [Kind]: Template }, { [Kind]: Template })
-	local right: { [Kind]: Template }, left: { [Kind]: Template } = {}, {}
-	local function add(list: { [Kind]: Template }, kind: Kind, shape: () -> Shape)
-		local ok, result = pcall(function()
-			return newTemplate(shape())
-		end)
-		if ok then
-			list[kind] = result
-		else
-			warn(`[SoulMesh] {kind} kurulamadı, düz parça kullanılıyor: {result}`)
+-- Ortak havuz ---------------------------------------------------------------------------------------
+type Look = { Shape: () -> Shape, Left: (() -> Shape)? }
+
+local function wing(kind: string): Look
+	return {
+		Shape = function()
+			return SoulMesh.WingShape(kind, 1)
+		end,
+		Left = function()
+			return SoulMesh.WingShape(kind, -1)
+		end,
+	}
+end
+
+local LOOKS: { [Kind]: Look } = {
+	WingDark = wing("WingDark"),
+	WingMid = wing("WingMid"),
+	WingLight = wing("WingLight"),
+	WingGlow = wing("WingGlow"),
+	Feather = { Shape = SoulMesh.FeatherShape },
+	FeatherGlow = { Shape = SoulMesh.FeatherGlowShape },
+	Crescent = { Shape = SoulMesh.CrescentShape },
+	Drop = { Shape = SoulMesh.DropShape },
+	Ring = { Shape = SoulMesh.RingShape },
+	Puddle = { Shape = SoulMesh.PuddleShape },
+	Flame = { Shape = SoulMesh.FlameShape },
+	CrowBody = { Shape = SoulMesh.CrowBodyShape },
+	CrowWing = {
+		Shape = function()
+			return SoulMesh.CrowWingShape(1)
+		end,
+		Left = function()
+			return SoulMesh.CrowWingShape(-1)
+		end,
+	},
+}
+local FALLBACK: { [Kind]: SoulVfxKit.Kind } =
+	{ Feather = "Spike", Drop = "Spike", Flame = "Spike", Puddle = "Block", CrowBody = "Block" }
+
+type Side = { Templates: { [Kind]: Template }, Free: { [Kind]: { BasePart } } }
+local right: Side = { Templates = {}, Free = {} }
+local left: Side = { Templates = {}, Free = {} }
+local wanted: { [Kind]: number } = {}
+
+-- Init'ten önce: kind'dan count parça daha (solu olanlardan her yana count).
+function SoulMesh.Reserve(kind: Kind, count: number)
+	wanted[kind] = (wanted[kind] or 0) + count
+end
+
+function SoulMesh.Take(kind: Kind, color: Color3, neon: boolean, isLeft: boolean?): Shot?
+	local side = if isLeft then left else right
+	if side.Templates[kind] then
+		local part = table.remove(side.Free[kind])
+		if part == nil then
+			return nil
 		end
+		SoulVfxKit.Unpark(part)
+		part.Color, part.Transparency = color, 0
+		part.Material = if neon then Enum.Material.Neon else Enum.Material.SmoothPlastic
+		return { Kind = kind, Part = part, Mesh = true, Left = isLeft == true }
 	end
-	local layers: { Kind } = { "WingDark", "WingMid", "WingLight", "WingGlow" }
-	for _, kind in layers do
-		for index, list in { right, left } do
-			add(list, kind, function()
-				return SoulMesh.WingShape(kind, if index == 1 then 1 else -1)
-			end)
+	local plain = FALLBACK[kind]
+	local part = if plain then SoulVfxKit.Take(plain, color, neon) else nil
+	return if part then { Kind = kind, Part = part, Mesh = false, Left = false } else nil
+end
+
+function SoulMesh.Give(shot: Shot?)
+	if shot == nil then
+		return
+	elseif shot.Mesh then
+		table.insert((if shot.Left then left else right).Free[shot.Kind], shot.Part)
+		SoulVfxKit.Park(shot.Part)
+	else
+		SoulVfxKit.Give(FALLBACK[shot.Kind], shot.Part)
+	end
+end
+
+function SoulMesh.GiveAll(list: { Shot })
+	for _, shot in list do
+		SoulMesh.Give(shot)
+	end
+	table.clear(list)
+end
+
+-- Şekli frame'in köküne oturtur; scale: birim şeklin eksen eksen katı.
+function SoulMesh.Place(shot: Shot, frame: CFrame, scale: Vector3): CFrame
+	local template = (if shot.Left then left else right).Templates[shot.Kind]
+	if shot.Mesh and template then
+		SoulVfxKit.Fit(shot.Part, template.Size * scale)
+		return frame * CFrame.new(template.Offset * scale)
+	end
+	if shot.Kind == "Puddle" then
+		SoulVfxKit.Fit(shot.Part, Vector3.new(scale.X * 0.7, 0.08, scale.Z * 0.7))
+		return frame
+	elseif shot.Kind == "CrowBody" then
+		SoulVfxKit.Fit(shot.Part, Vector3.new(scale.X * 0.9, scale.Y * 0.1, scale.Z * 0.3))
+		return frame
+	end
+	local size = Vector3.new(scale.X * 0.25, scale.Y, scale.Z * 0.25)
+	SoulVfxKit.Fit(shot.Part, size)
+	return SoulVfxKit.SpikeCFrame(frame.Position, frame.Rotation, size)
+end
+
+-- Dibi from'da, +Y'si along yönünde; yassı yüzü hint'e bakar.
+function SoulMesh.Aim(from: Vector3, along: Vector3, hint: Vector3): CFrame
+	local y = if along.Magnitude > 0.01 then along.Unit else Vector3.yAxis
+	local flat = hint - y * hint:Dot(y)
+	local z = if flat.Magnitude > 0.01 then flat.Unit else y:Cross(Vector3.xAxis).Unit
+	return CFrame.fromMatrix(from, y:Cross(z), y, z)
+end
+
+local function build(side: Side, kind: Kind, shape: () -> Shape, parent: Instance, park: CFrame)
+	local ok, result = pcall(function(): Template
+		return newTemplate(shape())
+	end)
+	if not ok then
+		warn(`[SoulMesh] {kind} kurulamadı, düz parça kullanılıyor: {result}`)
+		return
+	end
+	local list = {} :: { BasePart }
+	for _ = 1, wanted[kind] do
+		local part = result.Part:Clone()
+		part.Name = kind
+		part.CFrame = park
+		part.Parent = parent
+		table.insert(list, part)
+	end
+	side.Free[kind] = list
+	side.Templates[kind] = result
+end
+
+-- Mesh kurulumu bekler; o sırada açılış durmaz, gelen efektler düz parçayla çizilir.
+function SoulMesh.Init(parent: Instance, park: CFrame)
+	task.spawn(function()
+		for kind in wanted do
+			local look = LOOKS[kind]
+			build(right, kind, look.Shape, parent, park)
+			if look.Left then
+				build(left, kind, look.Left, parent, park)
+			end
 		end
-	end
-	add(right, "Feather", SoulMesh.FeatherShape)
-	add(right, "FeatherGlow", SoulMesh.FeatherGlowShape)
-	add(right, "Crescent", SoulMesh.CrescentShape)
-	add(right, "Drop", SoulMesh.DropShape)
-	add(right, "Ring", SoulMesh.RingShape)
-	add(right, "Puddle", SoulMesh.PuddleShape)
-	return right, left
+	end)
 end
 
 return SoulMesh
