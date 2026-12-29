@@ -79,10 +79,11 @@ Kart sayısı `Config/Progression` `CardOptions` kadardır, şu an 3.
 
 Envanter penceresinin Soul tarafı (`Util/SoulScreenView`, `GachaController`).
 
-- **3D sahne:** `Util/SoulStage`. Oyuncunun karakterinin kopyası pencerenin içindeki bir ViewportFrame'de durur (Ekipman tarafında da aynı); Soul yutma animasyonu. Süreler `Config/SoulScreen`.
-- **Oranlar:** nadirlik yüzdeleri (toplam %100), bir Soul'un tek başına yüzdesi ve garanti sayıları her zaman ekranda (Roblox kuralı).
+- **3D sahne:** `Util/SoulStage`. Oyuncunun karakterinin kopyası pencerenin içindeki bir ViewportFrame'de durur (Ekipman tarafında da aynı); Soul yutma ve seviye atlama animasyonu. Zemin altın kenarlı sekizgen taş sunaktır, ışıkları ve kristalleri kuşanılan Soul'un rengini alır. Ekipman ile Soul'lar sekmesi arasında karakter silinmeden yeni yerine süzülür, diğer parçalar kenarlara kayar (`Util/TabSlide`; parçalar `LeftLayer`, `MiddleLayer`, `RightLayer` katmanlarında). Oyuncu emote atınca (bilgisayarda nokta tuşu) sahnedeki karakter de oynar (`Util/EmoteMirror`). Süreler `Config/SoulScreen`.
+- **Oranlar:** nadirlik yüzdeleri (toplam %100), bir Soul'un tek başına yüzdesi ve garanti sayıları her zaman ekranda (Roblox kuralı). Sahip olunmayan Soul "?" görünür; `DetailsButton` mağazadaki tam oran listesini açar (Roblox kuralı: çıkabilecek her şey oranıyla görülebilmeli), kapanınca Soul ekranına dönülür.
+- **Kuşanılan Soul kartı:** seviye çubukları, her statın şimdiki ve sonraki değeri, `UpgradeButton` (gereken ve eldeki parça). Yükselince kazanılan statlar karakterin yanında yazar.
 - Ücretli rastgele ürünün yasak olduğu bölgede biletli düğmeler gizlenir, yalnız orada altınla tek çağırma görünür.
-- Soul ikonunun üstüne gelince / basılı tutunca `SoulInfoGui` açılır; sahip olunan ikona dokunmak kuşanır.
+- Sahip olunan Soul'un ikonunun üstüne gelince / basılı tutunca `SoulInfoGui` açılır; sahip olunan ikona dokunmak kuşanır.
 - Altın kilitli yuva Pasif Ağaç'ı, zincirli yuva Mağaza'yı açar.
 - Menü düğmesi ayrı `GachaMenuGui > OpenButton`'dadır.
 

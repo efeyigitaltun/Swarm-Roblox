@@ -48,6 +48,7 @@ local ownedSouls: { [string]: any } = {}
 local pity: { [string]: number } = {}
 local shownOdds: Entry? = nil -- oran penceresi açık olan ürün
 local shownSoul: string? = nil
+local returnTo: GuiObject? = nil -- oranlar Soul ekranından açıldıysa kapanınca dönülecek pencere
 
 -- Kartların ekrandaki sırası (Util/ShopView satırları); listede olmayan ürün sona eklenir.
 local ORDER = {
@@ -268,7 +269,9 @@ local function render()
 		table.insert(cards, card)
 	end
 	ShopView.arrange(cards)
-	if shownOdds and restricted then
+	-- Soul ekranından bakan kısıtlı oyuncu da oranları görür (altınla çağırabilir), satın alamaz.
+	view.Odds.Buy.Visible = not restricted
+	if shownOdds and restricted and returnTo == nil then
 		shownOdds = nil
 	end
 	if shownOdds then
@@ -415,6 +418,11 @@ local function bind()
 	odds.Close.Activated:Connect(function()
 		shownOdds = nil
 		renderOdds()
+		local back = returnTo
+		if back then
+			root.Visible = false
+			back.Visible = true
+		end
 	end)
 	odds.DetailBack.Activated:Connect(function()
 		shownSoul = nil
@@ -426,11 +434,28 @@ local function bind()
 		end
 	end)
 	root:GetPropertyChangedSignal("Visible"):Connect(function()
-		shownOdds = nil
+		if root.Visible then
+			return -- ShowSoulOdds pencereyi oranlarla açar; olay sonradan gelirse silmesin
+		end
+		shownOdds, returnTo = nil, nil
 		renderOdds()
 	end)
 	fillSouls()
 	buildEntries()
+end
+
+-- Soul çağırmanın tam oran listesini açar (Soul ekranındaki Ayrıntılar). from: kapanınca dönülecek pencere.
+function ShopController.ShowSoulOdds(_self: typeof(ShopController), from: GuiObject)
+	for _, entry in entries do
+		if entry.Product and entry.Product.Grant.Tickets then
+			from.Visible = false
+			root.Visible = true
+			returnTo = from
+			shownOdds, shownSoul = entry, nil
+			render()
+			return
+		end
+	end
 end
 
 -- Test için: ekranın görünen hali ("key=düğme yazısı", gizliler "key=gizli").
