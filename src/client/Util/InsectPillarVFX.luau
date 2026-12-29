@@ -1,14 +1,19 @@
 --!strict
 -- Insect Pillar'ın Q görselleri (sadece istemci, hasar yok):
---   * Cast ("InsectCast", Q'da bir kez, oyuncuya bağlı; Direction = en yakın hedef): karakter Util/InsectPillarPose
---     hareketini oynar. Elinde iğne gibi ince kılıç (assets/SoulWeapons/InsectNeedle), sırtında açılıp kapanan kelebek
---     kanatları (InsectWing) belirir; kılıcın ucundan ince izler fırlar.
---   * Stab ("ButterflyStab", hedef başına bir kez; Direction = saplayanın yönü, Radius = hedefin boyu): ince bir iz hedefi
---     delip geçer, üstünden kanat çırpan bir kelebek ile küçükleri havalanır, zehir damlaları ve bulutu dağılır.
+--   * Cast ("InsectCast", Q'da bir kez, oyuncuya bağlı; Direction = en yakın hedef, Radius = menzil): karakter
+--     Util/InsectPillarPose hareketini oynar. Elinde iğne gibi ince kılıç (assets/SoulWeapons/InsectNeedle), sırtında çırpan
+--     büyük kelebek kanatları belirir; kılıçtan ışıktan bir iğne fırlar, yerde menzile kadar halka açılır.
+--   * Stab ("ButterflyStab", hedef başına bir kez; Direction = saplayanın yönü, Radius = hedefin boyu): yukarıdan ışıktan
+--     bir iğne saplanır, iğnenin dibinde büyük bir kelebek açılır; iğne sönünce kelebek uçar. Zehir halkası, damlalar, sis
+--     ve küçük kelebekler dağılır.
+-- Kanatlar, iğne, damla ve halka Util/ButterflyMesh'in pürüzsüz şekilleridir; mesh kurulamazsa kanatlar parçalı modele
+-- (assets/SoulWeapons/InsectWing), diğerleri havuzdaki parçalara düşer.
 -- Parçalar Util/SoulVfxKit havuzundan gelir; yerlerini ProjectileRenderer'ın kare döngüsü taşır (Render).
 local RunService = game:GetService("RunService")
 
+local ButterflyMesh = require(script.Parent.ButterflyMesh)
 local InsectPillarPose = require(script.Parent.InsectPillarPose)
+local ModelTemplate = require(script.Parent.ModelTemplate)
 local SkillPose = require(script.Parent.SkillPose)
 local SoulVfxKit = require(script.Parent.SoulVfxKit)
 
@@ -18,59 +23,85 @@ type Cast = {
 	Root: BasePart,
 	Start: number,
 	Yaw: number, -- hedefin yönü
+	Range: number,
 	Joints: SkillPose.Joints,
 	Lower: number, -- bacakların poz ağırlığı (yürürken 0)
 	Needle: SoulVfxKit.Prop?,
 	Hand: BasePart?,
 	Grip: CFrame,
 	Wings: { SoulVfxKit.Prop }, -- sağ, sol
-	Lances: { BasePart },
+	Lance: { Shot }, -- dış, iç
+	Rings: { Shot },
+	Floor: Shot?,
+	Moths: { Moth },
+	Thrust: boolean,
 }
-type Moth = { Wings: { BasePart }, From: Vector3, Drift: Vector3, Size: number, Phase: number }
-type Drop = { Part: BasePart, Way: Vector3, Length: number }
+type Kind = "Needle" | "Drop" | "Ring"
+type Shot = { Kind: Kind, Part: BasePart }
+type Moth = { Wings: { SoulVfxKit.Prop }, From: Vector3, Drift: Vector3, Phase: number, Delay: number }
+type Drop = { Shot: Shot, Way: Vector3, Length: number }
 type Stab = {
-	At: Vector3, -- hedefin gövdesi
+	Ground: Vector3,
+	At: Vector3, -- iğnenin saplandığı yer, kelebeğin ortası
 	Start: number, -- saplama anı
 	Yaw: number,
 	Size: number,
 	Pierced: boolean,
-	Line: { BasePart }, -- dış, iç
+	Pin: { Shot }, -- dış, iç
 	Wings: { SoulVfxKit.Prop },
-	Body: BasePart?,
+	Body: Shot?,
 	Phase: number,
 	Moths: { Moth },
 	Drops: { Drop },
-	Cloud: { BasePart },
+	Ring: Shot?,
 }
 
-local WHITE, LILAC = Color3.fromRGB(248, 240, 255), Color3.fromRGB(206, 150, 255)
-local VIOLET, PLUM = Color3.fromRGB(142, 72, 214), Color3.fromRGB(78, 40, 120)
-local DARK = Color3.fromRGB(38, 24, 52)
+local WHITE, LILAC = Color3.fromRGB(252, 244, 255), Color3.fromRGB(214, 160, 255)
+local VIOLET, PURPLE = Color3.fromRGB(150, 70, 240), Color3.fromRGB(112, 40, 190)
+local DARK = Color3.fromRGB(30, 16, 46)
 
-local CASTERS, BUTTERFLIES = 4, 16 -- aynı anda kılıçla çizilen oyuncu, hedeflerdeki büyük kelebek
+local CASTERS, BUTTERFLIES, MOTHS = 4, 16, 24 -- aynı anda çizilen oyuncu, büyük ve küçük kelebek
 local GRIP = CFrame.Angles(math.pi, 0, 0) -- kılıç kolun uzantısında
 local R6_HAND = CFrame.new(0, -1.02, 0)
 local FOOT = Vector3.new(0, 2.9, 0) -- kökün yerden yüksekliği
-local BACK = CFrame.new(0, 0.9, 0.75) -- kanatların köke göre yeri
-local BACK_SCALE, BACK_TIME = 1.7, 0.42 -- kanat boyu; açılıp kapanma süresi (sn)
-local LANCES, LANCE_TIME = 5, 0.16 -- kılıcın ucundan fırlayan izler
-local LANCE_LONG, LANCE_REACH = 6, 13 -- stud
-local SPREAD = 0.06 -- sn; hedeflerdeki saplamalar bu aralıkta art arda gelir
-local LINE_TIME, LINE_BEFORE, LINE_AFTER = 0.16, 7, 3.5 -- sn, stud: hedefi delen iz
-local FLY_TIME, FLY_RISE = 0.85, 4.2 -- sn, stud: kelebeğin ömrü ve yükselmesi
-local FLAP, FLAP_ANGLE = 26, 1.05 -- rad/sn, rad
-local TILT = math.rad(-42) -- kelebek kameraya doğru yatar
-local MOTHS, MOTH_TIME = 2, 0.7
-local DROPS, DROP_TIME = 4, 0.28
-local CLOUD, CLOUD_TIME, CLOUD_CLEAR = 3, 0.6, 0.45
-local SHAKE, SHAKE_RANGE = 0.16, 40
+local FALLBACK: { [Kind]: "Spike" | "Block" } = { Needle = "Block", Drop = "Spike", Ring = "Block" }
+local SHOTS: { [Kind]: number } = { Needle = 48, Drop = 56, Ring = 28 }
+-- Sırttaki kanatlar: yeri, boyu, ömrü (sn).
+local BACK, BACK_SCALE, BACK_TIME = CFrame.new(0, 0.7, 0.8), 1.45, 0.8
+-- Fırlayan ışık iğnesi: boyu, kalınlığı, gittiği yer (stud), ömrü (sn).
+local LANCE_LONG, LANCE_WIDE, LANCE_REACH, LANCE_TIME = 17, 1.5, 9, 0.3
+local SPEED_RINGS, SPEED_GAP, SPEED_SIZE, SPEED_TIME = 3, 3.6, 5.5, 0.28
+local FLOOR_TIME = 0.4
+local CAST_MOTHS = 4
+local SPREAD = 0.16 -- sn; hedeflerdeki saplamalar bu aralıkta art arda gelir
+-- Hedefe saplanan iğne: boyu, kalınlığı (stud), dikliği, saplı kaldığı süre (sn).
+local PIN_LONG, PIN_WIDE, PIN_TILT, PIN_TIME = 8.5, 0.7, math.rad(-58), 0.5
+local WING_SCALE, SMALL_SCALE = 1.15, 0.36
+local FLY_TIME, FLY_RISE = 1.25, 6 -- sn, stud: kelebeğin ömrü ve yükselmesi
+local FLAP, FLAP_ANGLE = 22, 1 -- rad/sn, rad
+local FACE = math.rad(-52) -- kelebek kameraya doğru yatar
+local TARGET_MOTHS, MOTH_TIME = 2, 0.95
+local DROPS, DROP_TIME = 5, 0.36
+local RING_SIZE, RING_TIME = 5.2, 0.4 -- hedefin boyunun katı, sn
+local MIST = 5 -- hedef başına sis parçacığı
+local SPARKLES, CAST_SPARKLES = 9, 22
+local SHAKE_CAST, SHAKE_HIT, SHAKE_RANGE = 0.3, 0.14, 45
+local CAST_TIME = 1.2 -- sn; küçük kelebekler dahil
 local WALKING, LEG_BLEND = 1.5, 12 -- stud/sn, 1/sn
 
 local InsectPillarVFX = {}
 
 local needles: { SoulVfxKit.Prop } = {}
-local backWings: { SoulVfxKit.Prop } = {}
-local wings: { SoulVfxKit.Prop } = {}
+-- Sağ ve sol kanatların havuzları.
+type WingPool = { { SoulVfxKit.Prop } }
+local backWings: WingPool = { {}, {} }
+local wings: WingPool = { {}, {} }
+local smallWings: WingPool = { {}, {} }
+local shots: { [Kind]: { BasePart } } = { Needle = {}, Drop = {}, Ring = {} }
+local smooth = false -- mesh'ler hazır
+local sparkleAnchor: BasePart
+local sparkles: ParticleEmitter
+local mist: ParticleEmitter -- mor zehir sisi
 local casts: { Cast } = {}
 local stabs: { Stab } = {}
 local clock = 0
@@ -80,7 +111,105 @@ local ease = SoulVfxKit.EaseOut
 
 -- Kanat çifti: menteşe frame'in ekseninde (+Y baş yönü); angle: 0 düz, pi/2 kapalı.
 local function wingFrame(frame: CFrame, index: number, angle: number): CFrame
-	return if index == 1 then frame * CFrame.Angles(0, -angle, 0) else frame * CFrame.Angles(0, angle + math.pi, 0)
+	-- Parçalı modelin sol kanadı sağın arkaya çevrilmişidir.
+	return frame * CFrame.Angles(0, if index == 1 then -angle elseif smooth then angle else angle + math.pi, 0)
+end
+
+local function takeWings(pool: WingPool, scale: number): { SoulVfxKit.Prop }
+	local pair = {}
+	if #pool[1] > 0 and #pool[2] > 0 then
+		for index = 1, 2 do
+			pair[index] = SoulVfxKit.TakeProp(pool[index], scale) :: SoulVfxKit.Prop
+		end
+	end
+	return pair
+end
+
+local function giveWings(pool: WingPool, pair: { SoulVfxKit.Prop })
+	for index, wing in pair do
+		SoulVfxKit.GiveProp(pool[index], wing)
+	end
+end
+
+local function takeShot(kind: Kind, color: Color3, transparency: number): Shot?
+	local part: BasePart?
+	if smooth then
+		part = table.remove(shots[kind])
+		if part then
+			SoulVfxKit.Unpark(part)
+			part.Color = color
+			part.Material = Enum.Material.Neon
+		end
+	elseif kind ~= "Ring" then
+		part = SoulVfxKit.Take(FALLBACK[kind], color, true)
+	end
+	if part == nil then
+		return nil
+	end
+	part.Transparency = transparency
+	return { Kind = kind, Part = part }
+end
+
+local function giveShot(shot: Shot)
+	if smooth and shot.Part:IsA("MeshPart") then
+		table.insert(shots[shot.Kind], shot.Part)
+		SoulVfxKit.Park(shot.Part)
+	else
+		SoulVfxKit.Give(FALLBACK[shot.Kind], shot.Part)
+	end
+end
+
+local function takeAll(kind: Kind, looks: { { any } }): { Shot }
+	local list = {}
+	for _, look in looks do
+		local shot = takeShot(kind, look[1], look[2])
+		if shot then
+			table.insert(list, shot)
+		end
+	end
+	return list
+end
+
+local function sparkle(position: Vector3, count: number)
+	sparkleAnchor.CFrame = CFrame.new(position)
+	sparkles:Emit(count)
+end
+
+local function newMoth(from: Vector3, spread: number, rise: number, delay: number): Moth
+	local angle = random:NextNumber(0, 6.28)
+	return {
+		Wings = takeWings(smallWings, SMALL_SCALE),
+		From = from,
+		Drift = Vector3.new(math.cos(angle) * spread, rise * random:NextNumber(0.7, 1.2), math.sin(angle) * spread),
+		Phase = random:NextNumber(0, 6.28),
+		Delay = delay,
+	}
+end
+
+local function renderMoth(
+	moth: Moth,
+	age: number,
+	parts: { BasePart },
+	cframes: { CFrame },
+	n: number,
+	park: CFrame
+): number
+	local time = age - moth.Delay
+	local share = time / MOTH_TIME
+	local beat = 0.2 + 1.15 * (0.5 + 0.5 * math.sin(time * FLAP * 1.4 + moth.Phase))
+	if share > 0.88 then
+		beat += (1.55 - beat) * math.min((share - 0.88) / 0.12, 1)
+	end
+	local curl = Vector3.new(math.sin(time * 8 + moth.Phase), 0, math.cos(time * 6.5 + moth.Phase)) * 0.7
+	local frame = CFrame.new(moth.From + moth.Drift * ease(share, 1.6) + curl)
+		* CFrame.Angles(0, moth.Phase + time * 1.8, 0)
+		* CFrame.Angles(FACE, 0, 0)
+	for index, wing in moth.Wings do
+		n += 1
+		parts[n] = wing.Root
+		cframes[n] = if share <= 0 or share >= 1 then park else wingFrame(frame, index, beat)
+	end
+	return n
 end
 
 -- Oyuncu --------------------------------------------------------------------------------------------
@@ -90,14 +219,24 @@ local function finish(index: number)
 	if cast.Needle then
 		SoulVfxKit.GiveProp(needles, cast.Needle)
 	end
-	for _, wing in cast.Wings do
-		SoulVfxKit.GiveProp(backWings, wing)
+	giveWings(backWings, cast.Wings)
+	for _, shot in cast.Lance do
+		giveShot(shot)
 	end
-	SoulVfxKit.GiveBlocks(cast.Lances)
+	for _, shot in cast.Rings do
+		giveShot(shot)
+	end
+	if cast.Floor then
+		giveShot(cast.Floor)
+	end
+	for _, moth in cast.Moths do
+		giveWings(smallWings, moth.Wings)
+	end
 	table.remove(casts, index)
 end
 
-function InsectPillarVFX.Cast(now: number, userId: number, root: BasePart, yaw: number)
+-- range: saplamanın menzili (yerdeki halka).
+function InsectPillarVFX.Cast(now: number, userId: number, root: BasePart, yaw: number, range: number)
 	for index = #casts, 1, -1 do
 		if casts[index].UserId == userId then
 			finish(index)
@@ -113,13 +252,18 @@ function InsectPillarVFX.Cast(now: number, userId: number, root: BasePart, yaw: 
 		Root = root,
 		Start = now,
 		Yaw = yaw,
+		Range = range,
 		Joints = SkillPose.JointsOf(character),
 		Lower = 1,
 		Needle = nil,
 		Hand = nil,
 		Grip = GRIP,
-		Wings = {},
-		Lances = SoulVfxKit.TakeBlocks(LANCES, LILAC, true),
+		Wings = takeWings(backWings, BACK_SCALE),
+		Lance = takeAll("Needle", { { VIOLET, 0.3 }, { WHITE, 0 } }),
+		Rings = {},
+		Floor = takeShot("Ring", VIOLET, 0.2),
+		Moths = {},
+		Thrust = false,
 	}
 	local hand, arm = character:FindFirstChild("RightHand"), character:FindFirstChild("Right Arm")
 	if hand and hand:IsA("BasePart") then
@@ -129,11 +273,14 @@ function InsectPillarVFX.Cast(now: number, userId: number, root: BasePart, yaw: 
 		cast.Hand, cast.Grip = arm, R6_HAND * GRIP
 		cast.Needle = SoulVfxKit.TakeProp(needles, 1)
 	end
-	for _ = 1, 2 do
-		local wing = SoulVfxKit.TakeProp(backWings, BACK_SCALE)
-		if wing then
-			table.insert(cast.Wings, wing)
+	for _ = 1, SPEED_RINGS do
+		local ring = takeShot("Ring", LILAC, 0)
+		if ring then
+			table.insert(cast.Rings, ring)
 		end
+	end
+	for k = 1, CAST_MOTHS do
+		table.insert(cast.Moths, newMoth(root.Position, 5, 4, InsectPillarPose.Stab + k * 0.03))
 	end
 	SoulVfxKit.Dust(root.Position - FOOT, 3)
 	table.insert(casts, cast)
@@ -175,35 +322,72 @@ local function renderCast(
 		parts[n], cframes[n] = cast.Needle.Root, cast.Hand.CFrame * cast.Grip
 	end
 	local base = CFrame.new(cast.Root.Position) * CFrame.Angles(0, cast.Yaw, 0)
-	-- Sırtta önce kapalı duran, saplarken açılan kanatlar.
-	local open = ease((time - 0.05) / 0.09, 2) * (1 - math.clamp((time - 0.28) / (BACK_TIME - 0.28), 0, 1) ^ 2)
+	-- Sırtta kapalı belirir, saplarken sonuna kadar açılır, iki kez çırpıp kapanır.
+	local open = ease((time - 0.02) / 0.1, 2)
+	local angle = 1.5 - 1.35 * open + 0.45 * (0.5 - 0.5 * math.cos(math.max(time - 0.2, 0) * 21))
+	local shut = math.clamp((time - BACK_TIME + 0.14) / 0.14, 0, 1)
+	angle += (1.56 - angle) * shut
 	for index, wing in cast.Wings do
 		n += 1
 		parts[n] = wing.Root
-		cframes[n] = if time < 0.04 or time >= BACK_TIME
+		cframes[n] = if time >= BACK_TIME
 			then park
-			else wingFrame(base * BACK * CFrame.Angles(math.rad(-24), 0, 0), index, 1.45 - 1.15 * open)
+			else wingFrame(base * BACK * CFrame.Angles(math.rad(-20), 0, 0), index, angle)
 	end
-	-- Kılıcın ucundan öne fırlayan ince izler.
-	local share = (time - InsectPillarPose.Stab + 0.02) / LANCE_TIME
-	for k, lance in cast.Lances do
+	local since = time - InsectPillarPose.Stab + 0.02
+	if since >= 0 and not cast.Thrust then
+		cast.Thrust = true
+		local front = (base * CFrame.new(0, 0.6, -4)).Position
+		sparkle(front, CAST_SPARKLES)
+		SoulVfxKit.Flash(now, front, 1.1)
+		SoulVfxKit.Shake(front, SHAKE_CAST, SHAKE_RANGE)
+	end
+	-- Işıktan iğne: kılıçtan fırlar, incelerek söner.
+	local push = ease(since / 0.09, 2)
+	local thin = 1 - math.clamp((since - 0.1) / (LANCE_TIME - 0.1), 0, 1) ^ 1.5
+	for k, shot in cast.Lance do
 		n += 1
-		parts[n] = lance
+		parts[n] = shot.Part
+		if since <= 0 or thin <= 0.03 then
+			cframes[n] = park
+			continue
+		end
+		local wide = LANCE_WIDE * thin * (if k == 1 then 1 else 0.45)
+		local long = LANCE_LONG * (0.35 + 0.65 * push) * (if k == 1 then 1 else 1.08)
+		SoulVfxKit.Fit(shot.Part, Vector3.new(wide, wide, long))
+		cframes[n] = base * CFrame.new(0, 0.6, -1.5 - LANCE_REACH * push) * CFrame.Angles(0, math.pi, 0)
+	end
+	-- İğnenin geçtiği yerde dik halkalar.
+	for k, shot in cast.Rings do
+		local share = (since - k * 0.025) / SPEED_TIME
+		n += 1
+		parts[n] = shot.Part
 		if share <= 0 or share >= 1 then
 			cframes[n] = park
 			continue
 		end
-		local around = k * 2.4
-		local wide = if k == 1 then 0 else 0.55
-		local thick = (if k == 1 then 0.3 else 0.1) * (1 - share)
-		local long = LANCE_LONG * (if k == 1 then 1.5 else 1) * (1 - 0.5 * share)
-		SoulVfxKit.Fit(lance, Vector3.new(thick, thick, long))
-		cframes[n] = base
-			* CFrame.new(
-				math.cos(around) * wide,
-				0.6 + math.sin(around) * wide,
-				-2 - (LANCE_REACH - (k % 3) * 2) * ease(share, 2)
-			)
+		local wide = (SPEED_SIZE - k) * ease(share, 2.5)
+		SoulVfxKit.Fit(shot.Part, Vector3.new(wide, 0.4 * (1 - share), wide))
+		shot.Part.Transparency = share * share
+		cframes[n] = base * CFrame.new(0, 0.6, -2 - k * SPEED_GAP) * CFrame.Angles(math.pi / 2, 0, 0)
+	end
+	-- Yerde menzile kadar açılan halka.
+	local floor = cast.Floor
+	if floor then
+		local share = since / FLOOR_TIME
+		n += 1
+		parts[n] = floor.Part
+		if share <= 0 or share >= 1 then
+			cframes[n] = park
+		else
+			local wide = math.max(2 * cast.Range * ease(share, 2.5), 1)
+			SoulVfxKit.Fit(floor.Part, Vector3.new(wide, 0.3, wide))
+			floor.Part.Transparency = 0.2 + 0.8 * share * share
+			cframes[n] = CFrame.new(cast.Root.Position - FOOT + Vector3.new(0, 0.15, 0))
+		end
+	end
+	for _, moth in cast.Moths do
+		n = renderMoth(moth, time, parts, cframes, n, park)
 	end
 	return n
 end
@@ -211,66 +395,37 @@ end
 -- Hedef ----------------------------------------------------------------------------------------------
 -- ground: hedefin altındaki yer, yaw: saplayandan hedefe yön, size: hedefin yarıçapı ve payı (stud).
 function InsectPillarVFX.Stab(now: number, ground: Vector3, size: number, yaw: number)
-	local at = ground + Vector3.new(0, math.max(size, 2), 0)
+	local at = ground + Vector3.new(0, size * 1.6, 0)
 	local stab: Stab = {
+		Ground = ground,
 		At = at,
 		Start = now + InsectPillarPose.Stab + random:NextNumber(0, SPREAD),
-		Yaw = yaw,
+		Yaw = yaw + random:NextNumber(-0.35, 0.35),
 		Size = size,
 		Pierced = false,
-		Line = {},
-		Wings = {},
-		Body = nil,
+		Pin = takeAll("Needle", { { VIOLET, 0.25 }, { WHITE, 0 } }),
+		Wings = takeWings(wings, WING_SCALE),
+		Body = takeShot("Needle", DARK, 0),
 		Phase = random:NextNumber(0, 6.28),
 		Moths = {},
 		Drops = {},
-		Cloud = {},
+		Ring = takeShot("Ring", LILAC, 0),
 	}
-	for k = 1, 2 do
-		local part = SoulVfxKit.Take("Block", if k == 1 then VIOLET else WHITE, true)
-		if part then
-			table.insert(stab.Line, part)
-		end
+	if stab.Body then
+		stab.Body.Part.Material = Enum.Material.SmoothPlastic
 	end
-	if #wings >= 2 then
-		for _ = 1, 2 do
-			table.insert(stab.Wings, SoulVfxKit.TakeProp(wings, 1) :: SoulVfxKit.Prop)
-		end
-		stab.Body = SoulVfxKit.Take("Block", DARK, false)
-	end
-	for _ = 1, MOTHS do
-		local moth: Moth = {
-			Wings = {},
-			From = at + Vector3.new(random:NextNumber(-1, 1), random:NextNumber(-0.5, 0.5), random:NextNumber(-1, 1)),
-			Drift = Vector3.new(random:NextNumber(-3.5, 3.5), random:NextNumber(3, 6), random:NextNumber(-3.5, 3.5)),
-			Size = random:NextNumber(0.7, 1),
-			Phase = random:NextNumber(0, 6.28),
-		}
-		for _ = 1, 2 do
-			local part = SoulVfxKit.Take("Spike", LILAC, true)
-			if part then
-				table.insert(moth.Wings, part)
-			end
-		end
-		table.insert(stab.Moths, moth)
+	for k = 1, TARGET_MOTHS do
+		table.insert(stab.Moths, newMoth(at, 4.5, 5, 0.05 + 0.1 * k))
 	end
 	for k = 1, DROPS do
-		local part = SoulVfxKit.Take("Spike", if k % 2 == 0 then VIOLET else LILAC, true)
-		if part then
-			-- Damlalar iğnenin çıktığı yöne saçılır.
-			local way = CFrame.Angles(0, yaw + random:NextNumber(-0.8, 0.8), 0).LookVector
+		local shot = takeShot("Drop", if k % 2 == 0 then VIOLET else LILAC, 0)
+		if shot then
+			local angle = 2 * math.pi * k / DROPS + stab.Phase
 			table.insert(stab.Drops, {
-				Part = part,
-				Way = (way + Vector3.new(0, random:NextNumber(-0.1, 0.8), 0)).Unit,
-				Length = random:NextNumber(0.9, 1.7),
+				Shot = shot,
+				Way = Vector3.new(math.cos(angle), random:NextNumber(0.5, 1.2), math.sin(angle)).Unit,
+				Length = random:NextNumber(0.9, 1.6),
 			})
-		end
-	end
-	for _ = 1, CLOUD do
-		local part = SoulVfxKit.Take("Ball", PLUM, false)
-		if part then
-			part.Transparency = CLOUD_CLEAR
-			table.insert(stab.Cloud, part)
 		end
 	end
 	table.insert(stabs, stab)
@@ -278,23 +433,21 @@ end
 
 local function release(index: number)
 	local stab = stabs[index]
-	SoulVfxKit.GiveBlocks(stab.Line)
-	for _, wing in stab.Wings do
-		SoulVfxKit.GiveProp(wings, wing)
+	giveWings(wings, stab.Wings)
+	for _, shot in stab.Pin do
+		giveShot(shot)
 	end
 	if stab.Body then
-		SoulVfxKit.Give("Block", stab.Body)
+		giveShot(stab.Body)
+	end
+	if stab.Ring then
+		giveShot(stab.Ring)
 	end
 	for _, moth in stab.Moths do
-		for _, part in moth.Wings do
-			SoulVfxKit.Give("Spike", part)
-		end
+		giveWings(smallWings, moth.Wings)
 	end
 	for _, drop in stab.Drops do
-		SoulVfxKit.Give("Spike", drop.Part)
-	end
-	for _, part in stab.Cloud do
-		SoulVfxKit.Give("Ball", part)
+		giveShot(drop.Shot)
 	end
 	stabs[index] = stabs[#stabs]
 	stabs[#stabs] = nil
@@ -309,99 +462,94 @@ local function renderStab(
 	park: CFrame
 ): number
 	local age = now - stab.Start
-	if age >= 0 and not stab.Pierced then
+	if age >= 0.05 and not stab.Pierced then
 		stab.Pierced = true
-		SoulVfxKit.Shake(stab.At, SHAKE, SHAKE_RANGE)
+		sparkle(stab.At, SPARKLES)
+		mist:Emit(MIST)
+		SoulVfxKit.Shake(stab.At, SHAKE_HIT, SHAKE_RANGE)
 	end
 	local turn = CFrame.new(stab.At) * CFrame.Angles(0, stab.Yaw, 0)
 
-	-- İz: önden girer, arkadan çıkar.
-	local head = -LINE_BEFORE + (LINE_BEFORE + LINE_AFTER + stab.Size) * ease(age / 0.05, 1)
-	local tail = -LINE_BEFORE + (LINE_BEFORE + LINE_AFTER + stab.Size) * ease((age - 0.05) / (LINE_TIME - 0.05), 2)
-	for k, part in stab.Line do
+	-- İğne yukarıdan, saplayanın yönünden iner; saplı kalır, sonra incelerek söner.
+	local drop = 1 - ease(age / 0.06, 1)
+	local thin = 1 - math.clamp((age - PIN_TIME + 0.12) / 0.12, 0, 1)
+	for k, shot in stab.Pin do
 		n += 1
-		parts[n] = part
-		if age <= 0 or head - tail < 0.2 then
+		parts[n] = shot.Part
+		if age <= 0 or thin <= 0.03 then
 			cframes[n] = park
 			continue
 		end
-		local thick = if k == 1 then 0.2 else 0.1
-		SoulVfxKit.Fit(part, Vector3.new(thick, thick, (head - tail) * (if k == 1 then 0.85 else 1)))
-		cframes[n] = turn * CFrame.new(0, 0, -(head + tail) / 2) * CFrame.Angles(0, 0, math.pi / 4)
+		local wide = PIN_WIDE * thin * (if k == 1 then 1 else 0.45)
+		SoulVfxKit.Fit(shot.Part, Vector3.new(wide, wide, PIN_LONG * (if k == 1 then 1 else 1.05)))
+		cframes[n] = turn * CFrame.Angles(PIN_TILT, 0, 0) * CFrame.new(0, 0, PIN_LONG * 0.28 + 9 * drop)
 	end
 
-	-- Kelebek saplanan yerden açılır, kanat çırparak yükselir, sonda kanatlarını kapatıp kaybolur.
-	local life = age / FLY_TIME
-	local flying = age > 0.03 and life < 1
-	local rise = FLY_RISE * ease(life, 1.6)
-	local sway = math.sin(age * 5 + stab.Phase) * 0.6
-	local fly = turn * CFrame.new(sway, stab.Size * 0.4 + rise, 0) * CFrame.Angles(TILT, 0, sway * 0.3)
-	local flap = 0.35 + FLAP_ANGLE * (0.5 + 0.5 * math.sin(age * FLAP + stab.Phase))
-	if life > 0.85 then
-		flap += (1.5 - flap) * (life - 0.85) / 0.15
+	-- Kelebek iğnenin dibinde açılır, titrer; iğne sönünce kanat çırparak uçar ve kapanıp kaybolur.
+	local shown = age > 0.05 and age < FLY_TIME
+	local free = math.clamp((age - PIN_TIME + 0.08) / (FLY_TIME - PIN_TIME + 0.08), 0, 1)
+	local angle = 1.5 - 1.42 * ease((age - 0.05) / 0.12, 3)
+	if free <= 0 then
+		angle += 0.1 * (0.5 + 0.5 * math.sin(age * 45 + stab.Phase))
+	else
+		angle += FLAP_ANGLE * (0.5 - 0.5 * math.cos((age - PIN_TIME + 0.08) * FLAP))
+		if free > 0.86 then
+			angle += (1.56 - angle) * (free - 0.86) / 0.14
+		end
 	end
+	local sway = math.sin(free * 7) * 0.9
+	local fly = turn
+		* CFrame.new(sway, stab.Size * 0.35 + FLY_RISE * free ^ 1.4, 0)
+		* CFrame.Angles(FACE, 0, -sway * 0.25)
 	for index, wing in stab.Wings do
 		n += 1
 		parts[n] = wing.Root
-		cframes[n] = if flying then wingFrame(fly, index, flap) else park
+		cframes[n] = if shown then wingFrame(fly, index, angle) else park
 	end
 	if stab.Body then
 		n += 1
-		parts[n] = stab.Body
-		SoulVfxKit.Fit(stab.Body, Vector3.new(0.16, 1.5, 0.16))
-		cframes[n] = if flying then fly else park
+		parts[n] = stab.Body.Part
+		SoulVfxKit.Fit(stab.Body.Part, Vector3.new(0.3, 0.3, 2.3))
+		cframes[n] = if shown and #stab.Wings > 0 then fly * CFrame.Angles(math.pi / 2, 0, 0) else park
+	end
+	for _, moth in stab.Moths do
+		n = renderMoth(moth, age, parts, cframes, n, park)
 	end
 
-	for _, moth in stab.Moths do
-		local share = age / MOTH_TIME
-		local size = moth.Size * math.clamp(share * 8, 0, 1) * (1 - math.clamp(share, 0, 1) ^ 4)
-		local beat = 0.25 + 1.1 * (0.5 + 0.5 * math.sin(age * FLAP * 1.3 + moth.Phase))
-		local at = moth.From
-			+ moth.Drift * ease(share, 1.5)
-			+ Vector3.new(math.sin(age * 9 + moth.Phase), 0, math.cos(age * 7 + moth.Phase)) * 0.5
-		local frame = CFrame.new(at) * CFrame.Angles(0, moth.Phase + age * 2, 0) * CFrame.Angles(TILT, 0, 0)
-		for index, part in moth.Wings do
-			n += 1
-			parts[n] = part
-			if share <= 0 or share >= 1 or size < 0.1 then
-				cframes[n] = park
-				continue
-			end
-			SoulVfxKit.Fit(part, Vector3.new(size, size * 1.3, 0.06))
-			-- Üçgenin dik köşesi menteşede.
-			cframes[n] = wingFrame(frame, index, beat) * CFrame.new(size / 2, 0, 0) * CFrame.Angles(0, 0, -0.5)
+	local since = age - 0.05
+	local ring = stab.Ring
+	if ring then
+		local share = since / RING_TIME
+		n += 1
+		parts[n] = ring.Part
+		if share <= 0 or share >= 1 then
+			cframes[n] = park
+		else
+			local wide = stab.Size * RING_SIZE * ease(share, 2.5)
+			SoulVfxKit.Fit(ring.Part, Vector3.new(wide, 0.35, wide))
+			ring.Part.Transparency = share * share
+			cframes[n] = CFrame.new(stab.Ground + Vector3.new(0, 0.2, 0))
 		end
 	end
-
-	local splash = age / DROP_TIME
-	for _, drop in stab.Drops do
+	local splash = since / DROP_TIME
+	for _, each in stab.Drops do
 		n += 1
-		parts[n] = drop.Part
+		parts[n] = each.Shot.Part
 		if splash <= 0 or splash >= 1 then
 			cframes[n] = park
 			continue
 		end
-		local size = Vector3.new(0.26 * (1 - splash), drop.Length * (1 - 0.5 * splash), 0.26 * (1 - splash))
-		SoulVfxKit.Fit(drop.Part, size)
-		-- +Y'si gittiği yöne bakan dönüş.
-		local out = CFrame.lookAt(Vector3.zero, drop.Way).Rotation * CFrame.Angles(-math.pi / 2, 0, 0)
-		cframes[n] = SoulVfxKit.SpikeCFrame(stab.At + drop.Way * (stab.Size * 0.6 + 4 * ease(splash, 2)), out, size)
-	end
-
-	local puff = age / CLOUD_TIME
-	for k, part in stab.Cloud do
-		n += 1
-		parts[n] = part
-		if puff <= 0 or puff >= 1 then
-			cframes[n] = park
-			continue
-		end
-		local angle = k * 2.1 + stab.Phase
-		local out = stab.Size * 0.5 * (0.6 + ease(puff, 2))
-		SoulVfxKit.Fit(part, Vector3.one * math.max(stab.Size * (0.35 + 0.3 * puff) * (1 - puff ^ 3), 0.05))
-		cframes[n] = CFrame.new(
-			stab.At + Vector3.new(math.cos(angle) * out, 1.2 * puff - stab.Size * 0.4, math.sin(angle) * out)
+		-- Damla yay çizer, sivri ucu geride kalır.
+		local out = each.Way * stab.Size * (0.5 + 2.4 * ease(splash, 1.6))
+		local way = each.Way - Vector3.new(0, 2 * splash, 0)
+		local size = each.Length * (1 - 0.6 * splash)
+		SoulVfxKit.Fit(
+			each.Shot.Part,
+			if smooth then Vector3.new(size * 0.5, size, size * 0.5) else Vector3.one * size * 0.4
 		)
+		cframes[n] = CFrame.new(stab.At + out - Vector3.new(0, 4 * splash * splash, 0))
+			* CFrame.Angles(0, math.atan2(-way.X, -way.Z), 0)
+			* CFrame.Angles(math.asin(math.clamp(way.Unit.Y, -1, 1)) + math.pi / 2, 0, 0)
 	end
 	return n
 end
@@ -413,7 +561,7 @@ function InsectPillarVFX.Render(now: number, parts: { BasePart }, cframes: { CFr
 		local cast = casts[index]
 		local humanoid = cast.Character:FindFirstChildOfClass("Humanoid")
 		local dead = humanoid ~= nil and humanoid.Health <= 0
-		if cast.Root.Parent == nil or dead or InsectPillarPose.IsOver(now - cast.Start) then
+		if cast.Root.Parent == nil or dead or now - cast.Start >= CAST_TIME then
 			finish(index)
 		else
 			n = renderCast(cast, now, parts, cframes, n, park)
@@ -421,7 +569,7 @@ function InsectPillarVFX.Render(now: number, parts: { BasePart }, cframes: { CFr
 	end
 	for index = #stabs, 1, -1 do
 		local stab = stabs[index]
-		if now - stab.Start >= FLY_TIME then
+		if now - stab.Start >= FLY_TIME + 0.05 then
 			release(index)
 		else
 			n = renderStab(stab, now, parts, cframes, n, park)
@@ -430,10 +578,90 @@ function InsectPillarVFX.Render(now: number, parts: { BasePart }, cframes: { CFr
 	return n
 end
 
+local function fillWings(
+	pool: WingPool,
+	templates: { Model },
+	scale: number,
+	count: number,
+	parent: Instance,
+	park: CFrame
+)
+	for index, template in templates do
+		for _ = 1, count do
+			local copy, root = ModelTemplate.CloneWithRoot(template)
+			local model = copy :: Model
+			model:ScaleTo(scale)
+			model:PivotTo(park)
+			model.Parent = parent
+			table.insert(pool[index], { Model = model, Root = root, Scale = scale })
+		end
+	end
+end
+
+local function newSparkles(parent: Instance, park: CFrame)
+	sparkleAnchor = Instance.new("Part")
+	sparkleAnchor.Name = "Emitter"
+	sparkleAnchor.Size = Vector3.one
+	sparkleAnchor.Transparency = 1
+	sparkleAnchor.Anchored = true
+	sparkleAnchor.CFrame = park
+	ModelTemplate.QuietPart(sparkleAnchor)
+	sparkles = Instance.new("ParticleEmitter")
+	sparkles.Enabled = false
+	sparkles.Color = ColorSequence.new(WHITE, VIOLET)
+	sparkles.LightEmission = 1
+	sparkles.Size = NumberSequence.new(0.9, 0)
+	sparkles.Lifetime = NumberRange.new(0.4, 0.9)
+	sparkles.Speed = NumberRange.new(5, 17)
+	sparkles.SpreadAngle = Vector2.new(180, 180)
+	sparkles.Drag = 3
+	sparkles.Rotation = NumberRange.new(0, 360)
+	sparkles.Parent = sparkleAnchor
+	mist = Instance.new("ParticleEmitter")
+	mist.Enabled = false
+	mist.Texture = "rbxasset://textures/particles/smoke_main.dds"
+	mist.Color = ColorSequence.new(VIOLET, PURPLE)
+	mist.LightEmission = 0.4
+	mist.Size = NumberSequence.new(1.6, 4.2)
+	mist.Transparency = NumberSequence.new(0.45, 1)
+	mist.Lifetime = NumberRange.new(0.6, 1.1)
+	mist.Speed = NumberRange.new(2, 6)
+	mist.SpreadAngle = Vector2.new(180, 180)
+	mist.Drag = 3
+	mist.Rotation = NumberRange.new(0, 360)
+	mist.RotSpeed = NumberRange.new(-60, 60)
+	mist.Parent = sparkleAnchor
+	sparkleAnchor.Parent = parent
+end
+
 function InsectPillarVFX.Init(parent: Instance, park: CFrame)
 	SoulVfxKit.FillProps(needles, "InsectNeedle", CASTERS, parent, park)
-	SoulVfxKit.FillProps(backWings, "InsectWing", CASTERS * 2, parent, park)
-	SoulVfxKit.FillProps(wings, "InsectWing", BUTTERFLIES * 2, parent, park)
+	newSparkles(parent, park)
+	-- Mesh kurulumu bekler; o sırada açılış durmaz.
+	task.spawn(function()
+		local meshes = ButterflyMesh.Build()
+		if meshes == nil then
+			for index = 1, 2 do
+				SoulVfxKit.FillProps(backWings[index], "InsectWing", CASTERS, parent, park)
+				SoulVfxKit.FillProps(wings[index], "InsectWing", BUTTERFLIES, parent, park)
+			end
+			return
+		end
+		for kind, count in SHOTS do
+			local source: MeshPart = (meshes :: any)[kind]
+			for _ = 1, count do
+				local part = source:Clone()
+				part.Name = kind
+				part.CFrame = park
+				part.Parent = parent
+				table.insert(shots[kind], part)
+			end
+		end
+		fillWings(backWings, meshes.Wings, BACK_SCALE, CASTERS, parent, park)
+		fillWings(wings, meshes.Wings, WING_SCALE, BUTTERFLIES, parent, park)
+		fillWings(smallWings, meshes.SmallWings, SMALL_SCALE, MOTHS, parent, park)
+		smooth = true
+	end)
 	RunService.PreSimulation:Connect(applyPoses)
 end
 

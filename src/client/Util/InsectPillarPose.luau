@@ -177,10 +177,6 @@ function InsectPillarPose.Weight(time: number): number
 	return math.clamp(math.min(time / FADE_IN, (FADE_OUT[2] - time) / (FADE_OUT[2] - FADE_OUT[1])), 0, 1)
 end
 
-function InsectPillarPose.IsOver(time: number): boolean
-	return time >= FADE_OUT[2]
-end
-
 -- Eklem açılarını out'a yazar (CFrame), gövdenin alçalmasını döner.
 function InsectPillarPose.Sample(time: number, out: { [string]: CFrame }): number
 	return (SkillPose.Sample(KEYS, time, out))

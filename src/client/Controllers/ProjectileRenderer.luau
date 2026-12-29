@@ -1209,7 +1209,7 @@ local handlers: ProjectileProtocol.Handlers = {
 			return
 		end
 		if name == "InsectCast" then
-			InsectPillarVFX.Cast(simTime, userId, root, yaw)
+			InsectPillarVFX.Cast(simTime, userId, root, yaw, radius)
 			return
 		end
 		if name == "ThunderCast" then

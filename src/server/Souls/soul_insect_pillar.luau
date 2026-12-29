@@ -47,7 +47,7 @@ return Behaviors.soul({
 				ctx.SpawnEffect({
 					EffectId = "InsectCast",
 					Position = origin,
-					Radius = 1,
+					Radius = ability.Range or 0,
 					Direction = way,
 					Anchor = owner,
 				})

@@ -205,7 +205,7 @@ local visuals: Types.VisualSettings = {
 		"StrongestCast", -- Humanity's Strongest Q'su (Anchor = oyuncu, Direction = hedefe, Radius = hedefe uzaklık): halatlar, uçuş, dönüş, çift kılıç (Util/StrongestVFX)
 		"StrongestFinish", -- Humanity's Strongest'ın son kesiği (SpinSlash gibi, daha büyük; Util/StrongestVFX)
 		"ThunderCast", -- Thunderclap Q'su (Anchor = oyuncu, Radius = atılma sayısı): çömelme, katana ve kın (Util/ThunderclapVFX)
-		"InsectCast", -- Insect Pillar Q'su (Anchor = oyuncu, Direction = en yakın hedefe): saplama hareketi, ince kılıç, sırtta kanatlar (Util/InsectPillarVFX)
+		"InsectCast", -- Insect Pillar Q'su (Anchor = oyuncu, Direction = en yakın hedefe, Radius = menzil): saplama hareketi, ince kılıç, sırtta kanatlar (Util/InsectPillarVFX)
 	},
 }
 
