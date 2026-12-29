@@ -17,6 +17,7 @@ export type SoulScreenSettings = {
 	MultiPause: number,
 	AutoResultTime: number,
 	SwallowTime: number,
+	LevelUpTime: number,
 	ResponseTimeout: number,
 }
 
@@ -43,7 +44,7 @@ local settings: SoulScreenSettings = {
 	Stage = {
 		-- Oyuncunun kopyası pencerenin içinde durur (Util/SoulStage).
 		FieldOfView = 30,
-		CharacterShare = 0.74, -- karakterin boyu alanın yüksekliğinin en fazla bu kadarı
+		CharacterShare = 0.7, -- karakterin boyu alanın yüksekliğinin en fazla bu kadarı
 	},
 	ReelTime = 3, -- sn; Soul şeridinin dönmesi
 	AutoReelTime = 0.9, -- otomatik çağırmada
@@ -51,6 +52,7 @@ local settings: SoulScreenSettings = {
 	MultiPause = 0.4, -- sn; çıkan Soul bir sonraki bilete kadar ortada durur
 	AutoResultTime = 1.2, -- otomatik çağırmada sonuç ekranda bu kadar kalır
 	SwallowTime = 2.8, -- sn; Soul'un ele gelmesi, yutulması ve parıldama
+	LevelUpTime = 2.2, -- sn; Soul yükselince parıldama ve kazanılan statların yazısı
 	ResponseTimeout = 4, -- sn; sunucu cevap vermezse düğmeler geri açılır
 }
 

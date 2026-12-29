@@ -3,7 +3,8 @@
 -- üstünde, pencerenin içindeki bir ViewportFrame'de durur. Oyunun kamerasına ve kontrollerine dokunmaz.
 --   * Open(host): sahne host'un içine kurulur. Close: silinir.
 --   * SetLook: kuşanılan item'lar kopyada görünür (Shared/ItemLook).
---   * SetAura: kuşanılan Soul'un nadirlik rengi karakterin arkasında parlar.
+--   * SetAura: kuşanılan Soul'un nadirlik rengi karakterin arkasında ve zemindeki ışıklarda parlar.
+--   * LevelUp: Soul yükselince karakter kollarını kaldırır, ışık ve kıvılcım saçılır.
 --   * Swallow: uçan Soul ikonu ele gelir, el ağza gider, Soul yutulur, karakter parıldar.
 -- Eklemler elle (Transform, animasyonun üstüne) hareket eder: R6'da Motor6D, R15'te AnimationConstraint. Animasyon
 -- asset'i gerekmez. Eklem bulunamazsa (alışılmadık avatar) Soul doğrudan ağza uçar.
@@ -21,7 +22,16 @@ local MIN_WIDTH = 6.4 -- stud; kaide dar panelde kesilmesin
 local TILT = math.rad(8) -- kamera hafif yukarıdan bakar
 local FULL_TURN = math.pi * 2
 local AMBIENT, LIGHT = Color3.fromRGB(190, 184, 214), Color3.fromRGB(255, 247, 235)
-local SPARKS = 14 -- yutunca saçılan kıvılcım
+local SPARKS = 14 -- yutunca ve seviye atlayınca saçılan kıvılcım
+
+-- Zemin: altın kenarlı, sekizgen taş sunak; halkası, işaretleri, yan ışıkları ve kristalleri Soul'un renginde yanar.
+local GOLD, GOLD_DARK = Color3.fromRGB(240, 180, 64), Color3.fromRGB(201, 138, 38)
+local STONE_TOP, STONE_SIDE = Color3.fromRGB(43, 33, 80), Color3.fromRGB(58, 45, 109)
+local STONE_STEP, STONE_BASE = Color3.fromRGB(50, 38, 92), Color3.fromRGB(36, 26, 71)
+local NO_SOUL = Color3.fromRGB(168, 134, 255) -- Soul kuşanılmamışken ışığın rengi
+local MARKS, SIDES = 16, 8 -- üstteki işaretler, sekizgenin kenarları
+local CRYSTAL = Vector2.new(0.19, 0.36) -- kristalin yarı eni ve yarı boyu
+local CRYSTAL_BOB, CRYSTAL_TIME = 0.07, 3 -- süzülme: stud, sn
 
 type Joint = {
 	Motor: Motor6D | AnimationConstraint,
@@ -31,6 +41,7 @@ type Joint = {
 	Written: CFrame?, -- bizim son yazdığımız (animasyon durduysa üst üste binmesin)
 }
 type Pose = { Pitch: number, Yaw: number, Roll: number }
+type LevelUp = { Color: Color3, Start: number }
 type Swallow = {
 	Icon: GuiObject,
 	From: Vector2, -- ikonun ekranında (piksel)
@@ -59,6 +70,10 @@ local rays: ImageLabel? = nil
 local burst: ImageLabel? = nil
 local sparks: { ImageLabel } = {}
 local swallow: Swallow? = nil
+local levelUp: LevelUp? = nil
+-- Zeminin Soul renginde yanan parçaları. Mix: karıştığı renk, Share: ne kadar.
+local lights: { { Part: BasePart, Mix: Color3, Share: number } } = {}
+local crystals: { { Part: BasePart, Rest: CFrame, Phase: number } } = {}
 
 local function smooth(x: number): number
 	x = math.clamp(x, 0, 1)
@@ -174,6 +189,126 @@ local function glow(parent: GuiObject, name: string, image: string, size: number
 	return label
 end
 
+local function dress(object: BasePart, world: Instance, name: string, size: Vector3, spot: CFrame, color: Color3)
+	object.Name = name
+	object.Anchored = true
+	object.CanCollide = false
+	object.CastShadow = false
+	object.Material = Enum.Material.SmoothPlastic
+	object.Size = size
+	object.CFrame = spot
+	object.Color = color
+	object.Parent = world
+end
+
+local function block(world: Instance, name: string, size: Vector3, spot: CFrame, color: Color3): Part
+	local object = Instance.new("Part")
+	dress(object, world, name, size, spot, color)
+	return object
+end
+
+-- top: üst yüzün yüksekliği (ayaklar 0'da). width: karşılıklı iki kenarın arası.
+local function octagon(world: Instance, name: string, width: number, top: number, thickness: number, color: Color3)
+	local size = Vector3.new(width, thickness, width * math.tan(math.pi / 8))
+	for index = 0, 3 do
+		local turn = CFrame.Angles(0, math.pi / 8 + index * math.pi / 4, 0)
+		block(world, name, size, CFrame.new(0, top - thickness / 2, 0) * turn, color)
+	end
+end
+
+local function circle(world: Instance, name: string, diameter: number, top: number, color: Color3): Part
+	local thickness = 0.05
+	local spot = CFrame.new(0, top - thickness / 2, 0) * CFrame.Angles(0, 0, math.pi / 2)
+	local object = block(world, name, Vector3.new(thickness, diameter, diameter), spot, color)
+	object.Shape = Enum.PartType.Cylinder
+	return object
+end
+
+-- Zeminin ışıkları kuşanılan Soul'un rengini alır.
+local function tintFloor()
+	local color = auraColor or NO_SOUL
+	for _, light in lights do
+		light.Part.Color = color:Lerp(light.Mix, light.Share)
+	end
+end
+
+local function addLight(object: BasePart, mix: Color3?, share: number?)
+	object.Material = Enum.Material.Neon
+	table.insert(lights, { Part = object, Mix = mix or STONE_BASE, Share = share or 0 })
+end
+
+-- Ucu yukarı ve aşağı bakan kristal: ortada birleşen dört kama. Kameraya bakar.
+local function buildCrystal(world: Instance, spot: CFrame, phase: number)
+	local size = Vector3.new(0.16, CRYSTAL.Y, CRYSTAL.X)
+	for _, flip in { 0, math.pi } do
+		for _, side in { -1, 1 } do
+			local rest = spot
+				* CFrame.Angles(0, 0, flip)
+				* CFrame.new(side * CRYSTAL.X / 2, CRYSTAL.Y / 2, 0)
+				* CFrame.Angles(0, -side * math.pi / 2, 0)
+			local wedge = Instance.new("WedgePart")
+			dress(wedge, world, "Crystal", size, rest, NO_SOUL)
+			addLight(wedge, Color3.new(1, 1, 1), 0.25)
+			table.insert(crystals, { Part = wedge, Rest = rest, Phase = phase })
+		end
+	end
+end
+
+local function buildFloor(world: Instance)
+	table.clear(lights)
+	table.clear(crystals)
+	-- Alttan üste: geniş taban, dar gövde, geniş üst taş.
+	octagon(world, "Base", 5.7, -0.98, 0.26, STONE_BASE)
+	octagon(world, "BaseTrim", 5.76, -0.92, 0.09, GOLD)
+	octagon(world, "BaseTop", 5.4, -0.86, 0.1, STONE_STEP)
+	octagon(world, "Foot", 4.9, -0.74, 0.14, STONE_SIDE)
+	octagon(world, "Waist", 4.2, -0.34, 0.44, STONE_BASE)
+	octagon(world, "Neck", 4.7, -0.24, 0.14, STONE_SIDE)
+	octagon(world, "Slab", 5.2, -0.03, 0.24, STONE_SIDE)
+	octagon(world, "SlabTrim", 5.27, -0.06, 0.1, GOLD)
+	octagon(world, "Top", 4.95, 0, 0.12, STONE_TOP)
+	-- İç içe diskler: üstteki alttakinin ortasını kapatır, kenarda halka kalır.
+	circle(world, "GoldRing", 4.35, 0.02, GOLD)
+	circle(world, "GoldFill", 4.25, 0.035, STONE_TOP)
+	addLight(circle(world, "OuterRing", 3.95, 0.05, NO_SOUL))
+	circle(world, "OuterFill", 3.75, 0.065, STONE_TOP)
+	addLight(circle(world, "InnerRing", 2.7, 0.08, NO_SOUL), STONE_BASE, 0.4)
+	circle(world, "InnerFill", 2.6, 0.095, STONE_STEP)
+	-- Halkaların arasındaki işaretler: bir baklava, bir çizgi.
+	for index = 1, MARKS do
+		local spot = CFrame.Angles(0, (index + 0.5) * FULL_TURN / MARKS, 0) * CFrame.new(0, 0.075, 1.6)
+		if index % 2 == 0 then
+			local turned = spot * CFrame.Angles(0, math.pi / 4, 0)
+			addLight(block(world, "Mark", Vector3.new(0.26, 0.04, 0.26), turned, NO_SOUL))
+		else
+			addLight(block(world, "Mark", Vector3.new(0.1, 0.04, 0.3), spot, NO_SOUL), STONE_BASE, 0.35)
+		end
+	end
+	for index = 1, SIDES do
+		-- Yan yüzde altın çerçeveli ışık, köşelerde altın parçalar.
+		local face = CFrame.Angles(0, (index + 0.5) * FULL_TURN / SIDES, 0)
+		block(world, "PanelFrame", Vector3.new(1.05, 0.26, 0.06), face * CFrame.new(0, -0.54, 2.1), GOLD_DARK)
+		addLight(block(world, "Panel", Vector3.new(0.93, 0.18, 0.08), face * CFrame.new(0, -0.54, 2.1), NO_SOUL))
+		local corner = CFrame.Angles(0, index * FULL_TURN / SIDES, 0)
+		block(world, "Pillar", Vector3.new(0.24, 0.46, 0.24), corner * CFrame.new(0, -0.53, 2.26), GOLD)
+		block(world, "SlabCorner", Vector3.new(0.34, 0.2, 0.2), corner * CFrame.new(0, -0.13, 2.76), GOLD)
+		block(world, "BaseCorner", Vector3.new(0.3, 0.16, 0.26), corner * CFrame.new(0, -1, 3.02), GOLD)
+		if index % 2 == 1 then
+			local stand = corner * CFrame.new(0, 0.06, 2.3)
+			block(world, "Stand", Vector3.new(0.36, 0.12, 0.36), stand * CFrame.Angles(0, math.pi / 4, 0), GOLD)
+			buildCrystal(world, CFrame.new(stand.Position + Vector3.new(0, 0.49, 0)), index / SIDES)
+		end
+	end
+	tintFloor()
+end
+
+local function stepCrystals()
+	for _, crystal in crystals do
+		local lift = math.sin((os.clock() / CRYSTAL_TIME + crystal.Phase) * FULL_TURN) * CRYSTAL_BOB
+		crystal.Part.CFrame = crystal.Rest + Vector3.new(0, lift, 0)
+	end
+end
+
 local function buildScene(parent: GuiObject)
 	local images = SETTINGS.Images
 	aura = glow(parent, "Aura", images.ui_fx_flash, 1.05, 1)
@@ -197,11 +332,7 @@ local function buildScene(parent: GuiObject)
 	-- WorldModel olmadan ViewportFrame içinde animasyon oynamaz.
 	local world = Instance.new("WorldModel")
 	world.Parent = view
-	-- Kaide: üstte açık halkalı küçük basamak, altta geniş taban.
-	CharacterCopy.disc(world, CFrame.identity, "Ring", 0, 0.12, 4.45, Color3.fromRGB(255, 236, 170))
-	CharacterCopy.disc(world, CFrame.identity, "Top", 0.02, 0.12, 4.2, Color3.fromRGB(126, 98, 205))
-	CharacterCopy.disc(world, CFrame.identity, "Step", -0.1, 0.5, 4.85, Color3.fromRGB(112, 84, 190))
-	CharacterCopy.disc(world, CFrame.identity, "Base", -0.55, 0.6, 5.7, Color3.fromRGB(78, 58, 160))
+	buildFloor(world)
 
 	local eye = Instance.new("Camera")
 	eye.FieldOfView = STAGE.FieldOfView
@@ -262,6 +393,50 @@ local function setShine(color: Color3, shine: number)
 	end
 end
 
+-- Işınlar döner, kıvılcımlar dışarı saçılıp söner. turn: ışınların açısı; flight: kıvılcımın yolu 0..1.
+local function stepSparks(color: Color3, turn: number, flight: number, tall: number)
+	if rays then
+		rays.Rotation = turn
+	end
+	for index, spark in sparks do
+		local angle = index / SPARKS * FULL_TURN + index % 3 * 0.2
+		local far = (0.3 + index % 4 * 0.07) * (1 - (1 - flight) ^ 2) * tall
+		spark.ImageColor3 = if index % 2 == 0 then color else Color3.new(1, 1, 1)
+		spark.ImageTransparency = if flight > 0 then flight else 1
+		spark.Position = UDim2.new(0.5, math.cos(angle) * far, 0.45, math.sin(angle) * far)
+	end
+end
+
+local function endLevelUp()
+	local current = levelUp
+	if current == nil then
+		return
+	end
+	levelUp = nil
+	restPose()
+	setJaw(0)
+	setShine(current.Color, 0)
+	for _, spark in sparks do
+		spark.ImageTransparency = 1
+	end
+end
+
+local function stepLevelUp(current: LevelUp)
+	local k = (os.clock() - current.Start) / SETTINGS.LevelUpTime
+	local parent = host
+	if k >= 1 or parent == nil then
+		endLevelUp()
+		return
+	end
+	local cheer = ramp(k, 0, 0.18) * (1 - ramp(k, 0.75, 1))
+	bend("RightShoulder", { Pitch = math.rad(150) * cheer, Yaw = 0, Roll = math.rad(-28) * cheer })
+	bend("LeftShoulder", { Pitch = math.rad(150) * cheer, Yaw = 0, Roll = math.rad(28) * cheer })
+	bend("Neck", { Pitch = math.rad(10) * cheer, Yaw = 0, Roll = 0 })
+	setJaw(0.55 * cheer)
+	setShine(current.Color, ramp(k, 0, 0.12) * (1 - ramp(k, 0.6, 1)))
+	stepSparks(current.Color, k * 90, math.clamp(k / 0.6, 0, 1), parent.AbsoluteSize.Y)
+end
+
 local function endSwallow()
 	local current = swallow
 	if current == nil then
@@ -276,6 +451,7 @@ local function endSwallow()
 		spark.ImageTransparency = 1
 	end
 	auraColor = current.Color
+	tintFloor()
 	showAura(1)
 	current.Done()
 end
@@ -330,19 +506,8 @@ local function stepSwallow(current: Swallow)
 		icon.Visible = false
 	end
 
-	-- Parıldama: ışınlar döner, kıvılcımlar dışarı saçılıp söner.
 	setShine(current.Color, ramp(k, 0.56, 0.64) * (1 - ramp(k, 0.8, 1)))
-	if rays then
-		rays.Rotation = k * 90
-	end
-	local flight = math.clamp((k - 0.6) / 0.3, 0, 1)
-	for index, spark in sparks do
-		local angle = index / SPARKS * FULL_TURN + index % 3 * 0.2
-		local far = (0.3 + index % 4 * 0.07) * (1 - (1 - flight) ^ 2) * tall
-		spark.ImageColor3 = if index % 2 == 0 then current.Color else Color3.new(1, 1, 1)
-		spark.ImageTransparency = if flight > 0 then flight else 1
-		spark.Position = UDim2.new(0.5, math.cos(angle) * far, 0.45, math.sin(angle) * far)
-	end
+	stepSparks(current.Color, k * 90, math.clamp((k - 0.6) / 0.3, 0, 1), tall)
 end
 
 local function step()
@@ -355,9 +520,12 @@ local function step()
 	local visible = math.max(height / STAGE.CharacterShare, MIN_WIDTH * size.Y / size.X)
 	local distance = visible / (2 * math.tan(math.rad(STAGE.FieldOfView) / 2))
 	-- Altta kaideye pay: bakılan nokta karakterin ortasının biraz altında.
-	eye.CFrame = CFrame.new(0, height / 2 - 0.5, 0) * CFrame.Angles(-TILT, 0, 0) * CFrame.new(0, 0, distance)
+	eye.CFrame = CFrame.new(0, height / 2 - 0.98, 0) * CFrame.Angles(-TILT, 0, 0) * CFrame.new(0, 0, distance)
+	stepCrystals()
 	if swallow then
 		stepSwallow(swallow)
+	elseif levelUp then
+		stepLevelUp(levelUp)
 	else
 		showAura(0.85 + 0.15 * math.sin(os.clock() * FULL_TURN / 3))
 	end
@@ -372,6 +540,7 @@ function SoulStage.Close()
 		return
 	end
 	endSwallow()
+	endLevelUp()
 	for _, connection in connections do
 		connection:Disconnect()
 	end
@@ -382,6 +551,8 @@ function SoulStage.Close()
 	table.clear(objects)
 	table.clear(sparks)
 	table.clear(joints)
+	table.clear(lights)
+	table.clear(crystals)
 	host, viewport, camera, clone, cloneHead, cloneHand = nil, nil, nil, nil, nil, nil
 	aura, rays, burst = nil, nil, nil
 end
@@ -409,6 +580,9 @@ end
 -- Kuşanılan Soul'un parıltısı (nil: yok). Yutma sürerken renk bitişte yazılır.
 function SoulStage.SetAura(color: Color3?)
 	auraColor = color
+	if swallow == nil then
+		tintFloor()
+	end
 	if host and swallow == nil then
 		showAura(1)
 	end
@@ -422,6 +596,7 @@ function SoulStage.Swallow(icon: GuiObject, from: Vector2, size: number, color: 
 		return
 	end
 	endSwallow()
+	endLevelUp()
 	auraColor = nil
 	showAura(0)
 	swallow = {
@@ -432,6 +607,15 @@ function SoulStage.Swallow(icon: GuiObject, from: Vector2, size: number, color: 
 		Start = os.clock(),
 		Done = done,
 	}
+end
+
+-- Kuşanılan Soul seviye atladı. Yutma sürerken oynamaz.
+function SoulStage.LevelUp(color: Color3)
+	if host == nil or swallow then
+		return
+	end
+	endLevelUp()
+	levelUp = { Color = color, Start = os.clock() }
 end
 
 function SoulStage.IsSwallowing(): boolean

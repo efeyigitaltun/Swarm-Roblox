@@ -1,6 +1,7 @@
 --!strict
 -- Envanter penceresinin Soul tarafı (lobide): çağırma, yuvalar, oranlar. Oranlar Config/Gacha'dan, Progression/Gacha.Odds ile hesaplanıp gösterilir
--- (toplam %100; CLAUDE.md kural 7). Parçalar ve yerleşim: Util/SoulScreenView (koddan kurulur; görsel
+-- (toplam %100; CLAUDE.md kural 7). Sahip olunmayan Soul'lar "?" görünür; Ayrıntılar mağazadaki tam listeyi açar.
+-- Parçalar ve yerleşim: Util/SoulScreenView (koddan kurulur; görsel
 -- ID'leri Config/SoulScreen). Karakter, kamera ve yutma animasyonu: Util/SoulStage.
 --   * Sunucuya sadece istek gider: çağırma (banner, adet, ödeme) ve Soul kuşanma/çıkarma/yükseltme. Sonuç RollResult,
 --     durum SoulState ile gelir. Şerit animasyonu sonuç geldikten sonra oynar, sonucu değiştirmez.
@@ -18,7 +19,7 @@ local Gacha = require(ReplicatedStorage.Shared.Progression.Gacha)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local StatText = require(ReplicatedStorage.Shared.Stats.StatText)
 local Text = require(ReplicatedStorage.Shared.Localization.Text)
-local Types = require(ReplicatedStorage.Shared.Types)
+local ShopController = require(script.Parent.ShopController)
 local DesignKit = require(script.Parent.Parent.Util.DesignKit)
 local FullScreen = require(script.Parent.Parent.Util.FullScreen)
 local LobbyMenu = require(script.Parent.Parent.Util.LobbyMenu)
@@ -37,7 +38,6 @@ local REEL_TARGET = 24 -- sonuç şeridin bu kartında durur
 local RAY_SPEED = 8 -- ışınların dönüşü, derece/sn
 local IDLE_SPEED = 0.35 -- boştayken geçen Soul/sn
 local FLASH_TIME = 0.45 -- sn
-local DIM = 0.65 -- sahip olunmayan Soul
 type Phase = "Idle" | "Waiting" | "Reel" | "Result"
 type Result = { SoulId: string, New: boolean, Shards: number }
 type State = {
@@ -136,14 +136,23 @@ end
 
 local function renderOwned()
 	for rarity, rate in view.Rates do
-		local owned = 0
-		for soulId, object in rate.Icons do
-			local has = state.Souls[soulId] ~= nil
-			owned += if has then 1 else 0
-			object.ImageTransparency = if has then 0 else DIM
-			object.ImageColor3 = if has then Color3.new(1, 1, 1) else Color3.fromRGB(120, 112, 150)
+		-- Sahip olunanlar başta; diğerlerinin kim olduğu burada belli olmaz (tam liste Ayrıntılar'da).
+		local souls = pool[rarity :: any] or {}
+		local owned, hidden = 0, 0
+		for _, soulId in souls do
+			owned += if state.Souls[soulId] then 1 else 0
 		end
-		rate.Count.Text = `{owned}/{#(pool[rarity :: any] or {})}`
+		local shown = 0
+		for _, soulId in souls do
+			if state.Souls[soulId] then
+				shown += 1
+				SoulScreenView.setRateIcon(rate, soulId, Config.Souls[soulId].IconAssetId, shown)
+			else
+				hidden += 1
+				SoulScreenView.setRateIcon(rate, soulId, nil, owned + hidden)
+			end
+		end
+		rate.Count.Text = `{owned}/{#souls}`
 	end
 	local gained: string? = nil
 	local result = results[selected]
@@ -182,25 +191,24 @@ local function renderSlots()
 	end
 end
 
--- Yükseltmenin verdiği: sıradaki seviyenin statları ve şimdiye kadarki seviyelerin toplamı (1. seviye Soul'un
--- kendi statıdır, pasif açıklamasında yazar).
-local function levelStats(soulId: string, tier: number): string
+-- Kartta gösterilen stat: sıradaki seviyenin geliştirdikleri (son seviyede o seviyenin verdikleri). Değerler ilk
+-- seviyeden bu yana toplamdır, çünkü her seviye öncekinin üstüne eklenir.
+type StatLine = { Stat: string, Now: number, Gain: number? }
+local function statLines(soulId: string, tier: number): { StatLine }
 	local tiers = Config.Souls[soulId].Tiers
-	local lines = {}
-	if tiers[tier + 1] then
-		local text = Text.Format("UI.Soul.NextLevel", StatText.Format(tiers[tier + 1]))
-		table.insert(lines, `<font color="#7DF0A0">{text}</font>`)
-	end
-	local total: Types.StatBonuses = {}
-	for level = 2, math.min(tier, #tiers) do
-		for stat, value in tiers[level] do
-			total[stat] = (total[stat] or 0) + value
+	local nextTier = tiers[tier + 1]
+	local lines: { StatLine } = {}
+	for stat, gain in (nextTier or tiers[#tiers]) :: { [string]: number } do
+		local now = 0
+		for level = 1, math.min(tier, #tiers) do
+			now += (tiers[level] :: { [string]: number })[stat] or 0
 		end
+		table.insert(lines, { Stat = stat, Now = now, Gain = if nextTier then gain else nil })
 	end
-	if next(total) then
-		table.insert(lines, Text.Format("UI.Soul.LevelBonus", StatText.Format(total)))
-	end
-	return table.concat(lines, "\n")
+	table.sort(lines, function(a: StatLine, b: StatLine)
+		return a.Stat < b.Stat
+	end)
+	return lines
 end
 
 local function renderPlate()
@@ -210,22 +218,38 @@ local function renderPlate()
 	if soul and soulId then
 		SoulScreenView.setPlate(view, soul.IconAssetId, soul.Rarity)
 		view.PlateName.Text = soulName(soulId)
-		view.PlateRarity.Text = rarityName(soul.Rarity)
+		view.PlateHint.Text = `{Text.Get("UI.Soul.EquippedSoul")} · {rarityName(soul.Rarity)}`
 		local owned = state.Souls[soulId]
 		local tier = if owned then owned.Tier else 1
 		view.PlateTier.Text = Text.Format("UI.Soul.Level", tier, #soul.Tiers)
-		view.PlateStats.Text = levelStats(soulId, tier)
-		-- Tier yükseltme: aynı nadirlikten shard ile.
+		SoulScreenView.setPips(view, tier, #soul.Tiers)
+		local lines = statLines(soulId, tier)
+		for index, row in view.PlateRows do
+			local line = lines[index]
+			row.Frame.Visible = line ~= nil
+			if line then
+				local gain = line.Gain
+				SoulScreenView.setStat(
+					row,
+					Text.Get(`Stat.{line.Stat}`),
+					StatText.Value(line.Stat, line.Now),
+					if gain then StatText.Value(line.Stat, line.Now + gain) else nil,
+					if gain then StatText.Value(line.Stat, gain) else nil
+				)
+			end
+		end
+		-- Yükseltme aynı nadirlikten shard ile.
 		local cost = soul.ShardCostPerTier[tier + 1]
-		view.PlateUpgrade.Visible = canUpgrade(soulId)
-		-- Üçü yan yana sığmaz: yükseltilebilirken nadirliği plakanın rengi söyler.
-		local rarityChip = view.PlateRarity.Parent :: GuiObject
-		rarityChip.Visible = not view.PlateUpgrade.Visible
-		if cost then
-			view.PlateUpgrade.Text = `{Text.Get("UI.Soul.UpgradeShort")} {cost}`
-			view.PlateUpgrade.BackgroundColor3 = if (state.Shards[soul.Rarity] or 0) >= cost
-				then Color3.fromRGB(43, 178, 96)
-				else Color3.fromRGB(92, 98, 124)
+		local upgradable = cost ~= nil and canUpgrade(soulId)
+		view.PlateUpgrade.Visible = upgradable
+		view.PlateMax.Visible = not upgradable
+		view.PlateMax.Text = Text.Get("UI.Soul.MaxTier")
+		if upgradable then
+			local have = state.Shards[soul.Rarity] or 0
+			view.PlateUpgrade.Text = Text.Get("UI.Soul.UpgradeShort")
+			view.PlateUpgradeCost.Text = number(cost)
+			view.PlateUpgradeHave.Text = Text.Format("UI.Soul.ShardsHave", number(have))
+			DesignKit.setSoft(view.PlateUpgrade, if have >= cost then "Green" else "Grey")
 		end
 	end
 	SoulStage.SetAura(if soul then SETTINGS.RarityColors[soul.Rarity] else nil)
@@ -376,13 +400,13 @@ local function writeTexts()
 	view.EquipmentLabel.Text = Text.Get("UI.Soul.EquipmentTab")
 	view.SoulLabel.Text = Text.Get("UI.Soul.Title")
 	view.RatesTitle.Text = Text.Get("UI.Gacha.OddsPanel")
+	view.DetailsButton.Text = Text.Get("UI.Gacha.Details")
 	local pity = {}
 	for _, rule in banner.Pity do
 		table.insert(pity, `{rarityName(rule.Rarity)} {rule.Every}`)
 	end
 	view.GuaranteeLabel.Text = `{Text.Get("UI.Gacha.Guarantee")}: {table.concat(pity, " · ")}`
 	view.SlotsTitle.Text = Text.Get("UI.Soul.SlotsTitle")
-	view.PlateHint.Text = Text.Get("UI.Soul.EquippedSoul")
 	renderOdds()
 	render()
 end
@@ -559,10 +583,30 @@ local function equip(soulId: string, source: GuiObject)
 	Remotes.SoulRequest:FireServer("Equip", soulId)
 end
 
+-- Kuşanılan Soul yükseldiyse kazanılanları gösterir. before: önceki seviyesi (nil: Soul yeni geldi).
+local function celebrate(soulId: string, before: number?)
+	local soul, owned = Config.Souls[soulId], state.Souls[soulId]
+	if not frame.Visible or soul == nil or owned == nil or before == nil or owned.Tier <= before then
+		return
+	end
+	local gains = {}
+	for _, line in statLines(soulId, before) do
+		if line.Gain then
+			table.insert(gains, `{StatText.Value(line.Stat, line.Gain)} {Text.Get("Stat." .. line.Stat)}`)
+		end
+	end
+	SoulStage.LevelUp(SETTINGS.RarityColors[soul.Rarity])
+	SoulScreenView.playLevelUp(view, Text.Format("UI.Soul.LevelUp", owned.Tier), gains, SETTINGS.LevelUpTime)
+	Sfx.Play("LevelUp")
+end
+
 local function onSoulState(payload: any)
 	if type(payload) ~= "table" or type(payload.Souls) ~= "table" then
 		return
 	end
+	local equippedBefore = state.Equipped
+	local soulBefore = if equippedBefore then state.Souls[equippedBefore] else nil
+	local tierBefore = if soulBefore then soulBefore.Tier else nil
 	state = {
 		Souls = payload.Souls,
 		Slots = if type(payload.Slots) == "table" then payload.Slots else {},
@@ -585,6 +629,9 @@ local function onSoulState(payload: any)
 		end
 	end
 	render()
+	if state.Equipped and state.Equipped == equippedBefore then
+		celebrate(state.Equipped, tierBefore)
+	end
 end
 
 -- Açılış ve kapanış ----------------------------------------------------------------------------
@@ -636,6 +683,7 @@ local function onVisible()
 			connection = nil
 		end
 		Sfx.Stop("SoulRoll")
+		SoulScreenView.stopLevelUp(view)
 		SoulStage.Close()
 	end
 end
@@ -673,9 +721,8 @@ local function bind()
 
 	for _, rate in view.Rates do
 		for soulId, object in rate.Icons do
-			object.Image = Config.Souls[soulId].IconAssetId
 			local holding = SoulInfo.BindAbility(object, function()
-				return soulId
+				return if state.Souls[soulId] then soulId else nil
 			end)
 			object.Activated:Connect(function()
 				if not holding() then
@@ -741,6 +788,11 @@ local function bind()
 	end)
 	view.AutoButton.Activated:Connect(function()
 		setAutoRoll(not autoRolling)
+	end)
+	view.DetailsButton.Activated:Connect(function()
+		if not isBusy() then
+			ShopController:ShowSoulOdds(frame)
+		end
 	end)
 	view.EquipmentTab.Activated:Connect(function()
 		goTo("EquipmentGui", "EquipmentFrame")
