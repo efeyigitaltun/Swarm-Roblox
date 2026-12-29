@@ -1,7 +1,9 @@
 --!strict
 -- Soul görsellerinin pürüzsüz şekilleri (sadece istemci, açılışta bir kez): tüylü kanat (katman katman, sağ ve sol),
 -- tek tüy, hilal, damla, halka, su birikintisi. Şekiller burada hesaplanır ve EditableMesh ile MeshPart'a çevrilir (yüklenmiş asset gerekmez).
--- Mesh kurulamazsa (Game Settings > Security'deki mesh izni kapalıysa) Build nil döner; çağıran düz parçalara düşer.
+-- İstemcide aynı anda en fazla sekiz kadar boş EditableMesh açılabilir (lobi haritası da kullanır): her şekil kurulunca
+-- sabit boyutlu kopyaya çevrilir ve ilki silinir. Kurulamayan şekil (bellek, ya da Game Settings > Security'deki
+-- mesh izni) listede olmaz; çağıran onun yerine düz parça kullanır.
 local AssetService = game:GetService("AssetService")
 
 local ModelTemplate = require(script.Parent.ModelTemplate)
@@ -41,6 +43,8 @@ local ROWS: { { Kind: string, Count: number, Long: number, Wide: number, Lift: n
 	{ Kind = "WingLight", Count = 13, Long = 0.36, Wide = 0.3, Lift = 0.12 },
 	{ Kind = "WingLight", Count = 12, Long = 0.2, Wide = 0.24, Lift = 0.16 },
 }
+
+local MESH_TRIES, MESH_WAIT = 20, 0.5 -- deneme, sn
 
 local SoulMesh = {}
 
@@ -257,18 +261,36 @@ function SoulMesh.PuddleShape(): Shape
 	end)
 end
 
+-- Bekler: lobi haritası kurulurken bellek geçici olarak dolu olabilir.
+local function newMesh(): EditableMesh
+	for _ = 1, MESH_TRIES do
+		local mesh = AssetService:CreateEditableMesh()
+		if mesh then
+			return mesh
+		end
+		task.wait(MESH_WAIT)
+	end
+	error("EditableMesh belleği yetmedi")
+end
+
 -- Bekler (açılışta ayrı thread'de çağrılır); kurulamazsa hata verir.
 local function newTemplate(shape: Shape): Template
-	local mesh = AssetService:CreateEditableMesh()
-	assert(mesh, "EditableMesh belleği yetmedi")
-	local ids = {}
-	for k, point in shape.Points do
-		ids[k] = mesh:AddVertex(point)
+	local mesh = newMesh()
+	local ok, result = pcall(function(): EditableMesh
+		local ids = {}
+		for k, point in shape.Points do
+			ids[k] = mesh:AddVertex(point)
+		end
+		for _, triangle in shape.Triangles do
+			mesh:AddTriangle(ids[triangle[1]], ids[triangle[2]], ids[triangle[3]])
+		end
+		return AssetService:CreateEditableMeshAsync(Content.fromObject(mesh), { FixedSize = true })
+	end)
+	mesh:Destroy()
+	if not ok then
+		error(result)
 	end
-	for _, triangle in shape.Triangles do
-		mesh:AddTriangle(ids[triangle[1]], ids[triangle[2]], ids[triangle[3]])
-	end
-	local part = AssetService:CreateMeshPartAsync(Content.fromObject(mesh), {
+	local part = AssetService:CreateMeshPartAsync(Content.fromObject(result), {
 		CollisionFidelity = Enum.CollisionFidelity.Box,
 		RenderFidelity = Enum.RenderFidelity.Precise,
 	})
@@ -278,30 +300,34 @@ local function newTemplate(shape: Shape): Template
 	return { Part = part, Offset = shape.Offset, Size = shape.Size }
 end
 
--- İkinci liste sol kanattır; diğer şekillerin solu yoktur.
-function SoulMesh.Build(): ({ [Kind]: Template }?, { [Kind]: Template }?)
-	local left: { [Kind]: Template } = {}
-	local ok, result = pcall(function(): { [Kind]: Template }
-		local shapes: { [Kind]: Template } = {
-			Feather = newTemplate(SoulMesh.FeatherShape()),
-			FeatherGlow = newTemplate(SoulMesh.FeatherGlowShape()),
-			Crescent = newTemplate(SoulMesh.CrescentShape()),
-			Drop = newTemplate(SoulMesh.DropShape()),
-			Ring = newTemplate(SoulMesh.RingShape()),
-			Puddle = newTemplate(SoulMesh.PuddleShape()),
-		}
-		local layers: { Kind } = { "WingDark", "WingMid", "WingLight", "WingGlow" }
-		for _, kind in layers do
-			shapes[kind] = newTemplate(SoulMesh.WingShape(kind, 1))
-			left[kind] = newTemplate(SoulMesh.WingShape(kind, -1))
+-- Kurulabilen şekiller; ikinci liste sol kanattır, diğer şekillerin solu yoktur. Önce kanatlar kurulur.
+function SoulMesh.Build(): ({ [Kind]: Template }, { [Kind]: Template })
+	local right: { [Kind]: Template }, left: { [Kind]: Template } = {}, {}
+	local function add(list: { [Kind]: Template }, kind: Kind, shape: () -> Shape)
+		local ok, result = pcall(function()
+			return newTemplate(shape())
+		end)
+		if ok then
+			list[kind] = result
+		else
+			warn(`[SoulMesh] {kind} kurulamadı, düz parça kullanılıyor: {result}`)
 		end
-		return shapes
-	end)
-	if not ok then
-		warn(`[SoulMesh] mesh kurulamadı, düz parçalar kullanılıyor: {result}`)
-		return nil, nil
 	end
-	return result, left
+	local layers: { Kind } = { "WingDark", "WingMid", "WingLight", "WingGlow" }
+	for _, kind in layers do
+		for index, list in { right, left } do
+			add(list, kind, function()
+				return SoulMesh.WingShape(kind, if index == 1 then 1 else -1)
+			end)
+		end
+	end
+	add(right, "Feather", SoulMesh.FeatherShape)
+	add(right, "FeatherGlow", SoulMesh.FeatherGlowShape)
+	add(right, "Crescent", SoulMesh.CrescentShape)
+	add(right, "Drop", SoulMesh.DropShape)
+	add(right, "Ring", SoulMesh.RingShape)
+	add(right, "Puddle", SoulMesh.PuddleShape)
+	return right, left
 end
 
 return SoulMesh

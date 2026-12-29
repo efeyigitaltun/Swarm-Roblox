@@ -5,7 +5,7 @@
 --     dönen hilaller savrulur. Sırtında tüylü siyah-mor kanatlar açılır; zehir sürdükçe küçülür, zehir bitince kaybolur.
 --   * Stab ("StingerStab", hedef başına bir kez, Cast'ten hemen sonra gelir; Radius = hedefin boyu): kanattan bir tüy
 --     kavis çizip hedefe saplanır; zehir sıçrar, yerde kısa süre mor birikinti kalır.
--- Şekiller Util/SoulMesh'ten; mesh kurulamazsa tüy, damla ve birikinti havuzdaki düz parçalara düşer, kanat çizilmez.
+-- Şekiller Util/SoulMesh'ten; kurulamayan tüy, damla ve birikinti havuzdaki düz parçalara düşer.
 -- Parçaların yerini ProjectileRenderer'ın kare döngüsü taşır (Render).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -105,8 +105,8 @@ local needles: { SoulVfxKit.Prop } = {}
 type Pool = { [SoulMesh.Kind]: { BasePart } }
 local shots: Pool = {}
 local leftShots: Pool = {}
-local meshes: { [SoulMesh.Kind]: SoulMesh.Template }? = nil
-local leftMeshes: { [SoulMesh.Kind]: SoulMesh.Template }? = nil
+local meshes: { [SoulMesh.Kind]: SoulMesh.Template } = {} -- kurulana kadar boş
+local leftMeshes: { [SoulMesh.Kind]: SoulMesh.Template } = {}
 local venomAnchor: BasePart
 local smoke: ParticleEmitter
 local sparks: ParticleEmitter
@@ -118,7 +118,7 @@ local random = Random.new()
 local ease = SoulVfxKit.EaseOut
 
 local function takeShot(kind: SoulMesh.Kind, color: Color3, neon: boolean, left: boolean?): Shot?
-	if meshes then
+	if (if left then leftMeshes else meshes)[kind] then
 		local pool = (if left then leftShots else shots)[kind]
 		local part = if pool then table.remove(pool) else nil
 		if part == nil then
@@ -155,7 +155,7 @@ end
 -- Şekli frame'in köküne oturtur; scale: birim şeklin eksen eksen katı.
 local function place(shot: Shot, frame: CFrame, scale: Vector3): CFrame
 	local source = if shot.Left then leftMeshes else meshes
-	local template = if source then source[shot.Kind] else nil
+	local template = source[shot.Kind]
 	if shot.Mesh and template then
 		SoulVfxKit.Fit(shot.Part, template.Size * scale)
 		return frame * CFrame.new(template.Offset * scale)
@@ -603,15 +603,11 @@ function InsectPillarVFX.Init(parent: Instance, park: CFrame)
 	-- Mesh kurulumu bekler; o sırada açılış durmaz.
 	task.spawn(function()
 		local built, leftBuilt = SoulMesh.Build()
-		if built == nil or leftBuilt == nil then
-			return
+		for kind, template in built do
+			fill(shots, kind, template.Part, SHOTS[kind] or CASTERS, parent, park)
 		end
-		for kind, count in SHOTS do
-			fill(shots, kind, built[kind].Part, count, parent, park)
-		end
-		for _, layer in WINGS do
-			fill(shots, layer.Kind, built[layer.Kind].Part, CASTERS, parent, park)
-			fill(leftShots, layer.Kind, leftBuilt[layer.Kind].Part, CASTERS, parent, park)
+		for kind, template in leftBuilt do
+			fill(leftShots, kind, template.Part, CASTERS, parent, park)
 		end
 		meshes, leftMeshes = built, leftBuilt
 	end)
