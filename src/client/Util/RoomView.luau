@@ -68,7 +68,8 @@ export type View = {
 	Counting: Frame,
 	Number: TextLabel,
 	NumberScale: UIScale,
-	Cancel: TextButton,
+	CountingNote: TextLabel, -- harita ve zorluk (odaya sonradan girenler seçimi görmemiştir)
+	Cancel: TextButton, -- sadece sahipte
 	Leave: Frame,
 	Wheel: Frame,
 	WheelScale: UIScale,
@@ -287,7 +288,7 @@ function RoomView.build(screen: ScreenGui, onInvite: () -> ()): View
 		mote.ZIndex = 1
 		view.Motes[index] = mote
 	end
-	view.Stage = TeamStage.new(kit, panel, TeamStage.SEATS, onInvite)
+	view.Stage = TeamStage.new(kit, panel, onInvite)
 	view.Stage.Parent.ZIndex = 2
 	local choices = frame(panel, "ChoicesFrame", 0, 0, 1920, 1080)
 	choices.ZIndex = 4
@@ -306,12 +307,13 @@ function RoomView.build(screen: ScreenGui, onInvite: () -> ()): View
 	counting.ZIndex = 6
 	counting.Visible = false
 	view.Counting = counting
-	view.Number = text(counting, "NumberLabel", 960, 210, 300, {
+	view.Number = text(counting, "NumberLabel", 960, 190, 220, {
 		Width = 700,
 		Color = Color3.fromRGB(255, 243, 107),
 		Ink = Color3.fromRGB(44, 11, 108),
 	})
 	view.NumberScale = make("UIScale", {}, view.Number)
+	view.CountingNote = text(counting, "CountingNoteLabel", 960, 52, 36, { Width = 1000 })
 	view.Cancel = kit.gloss(counting, "CancelButton", "Red", 760, 928, 400, 96, 44)
 	buildLeave(base.Root, view)
 	kit.follow(screen)

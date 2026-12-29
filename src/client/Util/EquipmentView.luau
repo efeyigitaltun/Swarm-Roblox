@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local DesignKit = require(script.Parent.DesignKit)
+local TabSlide = require(script.Parent.TabSlide)
 local UiBuild = require(script.Parent.UiBuild)
 
 local make = UiBuild.make
@@ -25,10 +26,10 @@ local SLOT_PLACES: { [string]: Vector3 } = {
 	Head = Vector3.new(690, 190, 142),
 	Body = Vector3.new(662, 356, 142),
 	Hands = Vector3.new(690, 522, 142),
-	Amulet = Vector3.new(1090, 190, 142),
-	Ring = Vector3.new(1118, 356, 142),
-	Feet = Vector3.new(1090, 522, 142),
-	Weapon = Vector3.new(883, 694, 156),
+	Amulet = Vector3.new(1138, 190, 142),
+	Ring = Vector3.new(1166, 356, 142),
+	Feet = Vector3.new(1138, 522, 142),
+	Weapon = Vector3.new(907, 694, 156),
 }
 local HEX_RATIO = 1.125
 
@@ -271,7 +272,7 @@ function EquipmentView.setBonus(view: View, rows: { { Name: string, Value: strin
 		cell.Frame.Visible = row ~= nil
 		if row then
 			local column, line = (index - 1) % columns, (index - 1) // columns
-			cell.Frame.Position = UDim2.fromOffset(690 + column * (width + 9), 896 + line * 73)
+			cell.Frame.Position = UDim2.fromOffset(714 + column * (width + 9), 896 + line * 73)
 			cell.Frame.Size = UDim2.fromOffset(width, 64)
 			for _, label in { cell.Name, cell.Value } do
 				label.Position = UDim2.fromOffset(width / 2, label.Position.Y.Offset)
@@ -333,7 +334,6 @@ local function buildList(panel: Instance, view: any)
 end
 
 local function buildCharacter(panel: Instance, view: any)
-	view.Stage = frame(panel, "StageFrame", 738, 190, 445, 578)
 	view.Slots, view.Eyes = {}, {}
 	for slot, place in SLOT_PLACES do
 		view.Slots[slot] = hexCard(`Slot_{slot}`, panel, place)
@@ -355,10 +355,10 @@ local function buildCharacter(panel: Instance, view: any)
 		eye.BackgroundTransparency = 1
 		view.Eyes[slot] = { Button = button, Image = eye }
 	end
-	view.BonusEmpty = text(panel, "EmptyLabel", 961, 960, 19, { Width = 520, Color = LILAC, Plain = true })
+	view.BonusEmpty = text(panel, "EmptyLabel", 985, 960, 19, { Width = 520, Color = LILAC, Plain = true })
 	view.BonusCells = {}
 	for index = 1, 10 do
-		local cell = kit.slate(panel, `Cell_{index}`, 690, 896, 174, 64, 16)
+		local cell = kit.slate(panel, `Cell_{index}`, 714, 896, 174, 64, 16)
 		table.insert(view.BonusCells, {
 			Frame = cell,
 			Name = text(cell, "NameLabel", 87, 20, 15, { Width = 160, Color = LILAC, Plain = true }),
@@ -408,9 +408,11 @@ function EquipmentView.build(screen: ScreenGui): View
 	view.EquipmentLabel = equipmentLabel
 	view.SoulTab, view.SoulLabel = kit.tab(window, "SoulTab", false)
 	view.GoldLabel = kit.coin(window, "Gold", "ui_i_gold")
-	buildList(window.Panel, view)
-	buildCharacter(window.Panel, view)
-	buildDetail(window.Panel, view)
+	view.Stage = frame(window.Panel, "StageFrame", 773, 176, 424, 536)
+	local layers = TabSlide.layers(window.Panel)
+	buildList(layers.Left, view)
+	buildCharacter(layers.Middle, view)
+	buildDetail(layers.Right, view)
 	return view :: View
 end
 

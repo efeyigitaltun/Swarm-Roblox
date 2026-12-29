@@ -57,7 +57,7 @@ type Portal = {
 	Map: string, -- odanın seçili haritası
 	Owner: Player?, -- odayı açan (seçimi yapan) lider/tek oyuncu
 	Started: boolean, -- sahip "Başlat"a bastı: geri sayım sürer
-	SentState: string, -- sahibe son gönderilen pencere durumu (aynısını tekrar göndermez)
+	SentState: string, -- odadakilere son gönderilen durum (aynısını tekrar göndermez)
 	Prompt: ProximityPrompt?, -- "Katıl" istemi: sadece oda açıkken görünür
 	Label: TextLabel?,
 	Queue: { Player }, -- giriş sırasına göre
@@ -76,7 +76,7 @@ local portalOf: { [Player]: Portal } = {} -- teleport bekleyen oyuncular dahil
 local warnedAt: { [Player]: Portal } = {} -- kilitli portal uyarısı bu portal için gönderildi
 local armed: { [Player]: Portal } = {} -- bu portalda "Katıl"a bastı (alandan çıkınca düşer)
 local pendingDifficulty: { [Player]: string } = {} -- rehber: boş odaya gönderilen oyuncunun açacağı zorluk
-local windowOwner: { [Player]: Portal } = {} -- penceresi açık olan oda sahibi
+local viewers: { [Player]: Portal } = {} -- odanın durumu gönderilen oyuncular (sahip ve odadakiler)
 local accumulator = 0
 local zonePositions: { [string]: Vector3 } = {} -- lobi bölgelerinin yeri (Config.Lobby.Zones)
 
@@ -421,13 +421,13 @@ local function setDifficulty(portal: Portal, id: string)
 	portal.DifficultyName = (Difficulty.Get(id) :: Types.DifficultyMode).NameKey
 end
 
--- Oda sahibinin penceresi: oda, seçili harita ve zorluk, sıradakilerin hepsinin açtığı zorluklar.
--- Değişmediyse tekrar gönderilmez. Sahip değişince eski sahibin penceresi kapanır.
+-- Odanın durumu sıradaki HERKESE gider: sahip seçim penceresini görür, diğerlerinin ekranı sadece geri sayım
+-- başlayınca açılır (RoomController). Değişmediyse tekrar gönderilmez; odadan çıkanın ekranı kapanır (nil).
 local function sendRoomState(portal: Portal)
 	local owner = if portal.State == "Teleporting" then nil else portal.Owner
-	for player, room in windowOwner do
-		if room == portal and player ~= owner then
-			windowOwner[player] = nil
+	for player, room in viewers do
+		if room == portal and (owner == nil or table.find(portal.Queue, player) == nil) then
+			viewers[player] = nil
 			Remotes.RoomState:FireClient(player, nil)
 		end
 	end
@@ -459,12 +459,14 @@ local function sendRoomState(portal: Portal)
 		Max = SETTINGS.MaxPlayers,
 	}
 	local signature = HttpService:JSONEncode(state)
-	if signature == portal.SentState and windowOwner[owner] == portal then
-		return
-	end
+	local changed = signature ~= portal.SentState
 	portal.SentState = signature
-	windowOwner[owner] = portal
-	Remotes.RoomState:FireClient(owner, state)
+	for _, player in portal.Queue do
+		if changed or viewers[player] ~= portal then
+			viewers[player] = portal
+			Remotes.RoomState:FireClient(player, state)
+		end
+	end
 end
 
 -- Odanın sahibi olur: zorluk grubun açtığı, istenene en yakın mod; harita oyuncunun lobide seçtiği.
@@ -772,7 +774,7 @@ end
 
 -- Oda penceresi: sahip harita ve zorluk seçer (sıradakilerin hepsi o zorluğu açmış olmalı).
 local function onRoomSelect(player: Player, roomId: unknown, mapId: unknown, difficultyId: unknown)
-	local portal = windowOwner[player]
+	local portal = viewers[player]
 	if
 		portal == nil
 		or portal.Owner ~= player
@@ -798,7 +800,7 @@ end
 
 -- "Başlat" (true) geri sayımı başlatır; "İptal" (false) durdurur.
 local function onRoomStart(player: Player, roomId: unknown, start: unknown)
-	local portal = windowOwner[player]
+	local portal = viewers[player]
 	if portal == nil or portal.Owner ~= player or portal.Id ~= roomId or type(start) ~= "boolean" then
 		return
 	end
@@ -914,7 +916,7 @@ function LobbyService:Start()
 		warnedAt[player] = nil
 		armed[player] = nil
 		pendingDifficulty[player] = nil
-		windowOwner[player] = nil
+		viewers[player] = nil
 		portalOf[player] = nil
 		if portal then
 			local index = table.find(portal.Queue, player)
