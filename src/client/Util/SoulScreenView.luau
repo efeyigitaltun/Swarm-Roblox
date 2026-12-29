@@ -184,7 +184,10 @@ local function buildRates(panel: Instance, view: any, order: { string }, pool: {
 		Text = "",
 	}, panel) :: TextButton
 	round(details, 12)
-	kit.mirror(details, text(details, "DetailsLabel", 62, 19, 16, { Width = 108, Clean = true, Phone = 20, Tight = true }))
+	kit.mirror(
+		details,
+		text(details, "DetailsLabel", 62, 19, 16, { Width = 108, Clean = true, Phone = 20, Tight = true })
+	)
 	DesignKit.hover(details)
 	view.DetailsButton = details
 	view.Rates = {}
@@ -237,13 +240,14 @@ local function buildRates(panel: Instance, view: any, order: { string }, pool: {
 			mystery.BackgroundColor3 = INK
 			mystery.BackgroundTransparency = 0.3
 			kit.border(mystery, tone.Top, 2).Transparency = 0.6
-			text(mystery, "MysteryLabel", side / 2, side / 2, 20, {
+			local mark = text(mystery, "MysteryLabel", side / 2, side / 2, 20, {
 				Width = side,
 				Color = tone.Top,
 				Clean = true,
 				Phone = 22,
 				Tight = true,
-			}).Text = "?"
+			})
+			mark.Text = "?"
 			rate.Icons[soulId] = object
 		end
 		view.Rates[rarity] = rate
@@ -516,7 +520,14 @@ local function buildStatRow(plate: Frame, index: number): StatRow
 	return {
 		Frame = row,
 		Outline = outline,
-		Name = text(row, "NameLabel", 16, 20, 19, { Align = "Left", Width = 176, Plain = true, Phone = 22, Tight = true }),
+		Name = text(
+			row,
+			"NameLabel",
+			16,
+			20,
+			19,
+			{ Align = "Left", Width = 176, Plain = true, Phone = 22, Tight = true }
+		),
 		Now = value("NowLabel", 262, 20, 68, LILAC),
 		Arrow = value("ArrowLabel", 290, 24, 20, DesignKit.GREEN),
 		Next = value("NextLabel", 356, 21, 64, DesignKit.GREEN),
