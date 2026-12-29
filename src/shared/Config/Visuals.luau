@@ -105,7 +105,7 @@ local visuals: Types.VisualSettings = {
 		"IceBloom", -- Half-Cold Half-Hot buzu (Position = öndeki alanın ortası, Direction = bakılan yön; Util/HalfColdVFX çizer)
 		"FireBloom", -- Half-Cold Half-Hot ateşi: aynı alan (Util/HalfColdVFX çizer) ve yanan düşman (model, tekrar eder)
 		"HandBloom", -- Devil Child elleri (tutulan düşman ya da ezilen alan; Util/DevilChildVFX çizer)
-		"SpinSlash", -- Humanity's Strongest kesiği (Position = vurulan mob)
+		"SpinSlash", -- Humanity's Strongest kesiği (Position = vurulan mob, Direction = kesenin yönü; Radius = hedefin boyuna göre; Util/StrongestVFX çizer)
 		"SweatBlast", -- Blast God pasif patlaması (Radius = vuruş alanı; Util/BlastGodVFX çizer)
 		"HowitzerBlast", -- Blast God inişi (Radius = vuruş alanı; Util/BlastGodVFX çizer)
 		"TripleSlash", -- Pirate Hunter atılması (yol boyunca halkalar), sonra kesilen her düşmanda bir kez
@@ -202,6 +202,8 @@ local visuals: Types.VisualSettings = {
 		"BlastGodLeap", -- Blast God Q'su (Anchor = oyuncu): eldivenler, sıçrama hareketi ve avuç ateşi (Util/BlastGodVFX)
 		"DevilChildCast", -- Devil Child Q'su (Anchor = oyuncu): hareket ve omuzdaki hayalet eller (Util/DevilChildVFX)
 		"HalfColdCast", -- Half-Cold Half-Hot Q'su (Anchor = oyuncu): hareket, buz ve ateş eldiveni (Util/HalfColdVFX)
+		"StrongestCast", -- Humanity's Strongest Q'su (Anchor = oyuncu, Direction = hedefe): uçuş, dönüş, çift kılıç (Util/StrongestVFX)
+		"StrongestFinish", -- Humanity's Strongest'ın son kesiği (SpinSlash gibi, daha büyük; Util/StrongestVFX)
 	},
 }
 

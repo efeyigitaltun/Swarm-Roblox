@@ -21,6 +21,7 @@ local BlastGodVFX = require(script.Parent.Parent.Util.BlastGodVFX)
 local DevilChildVFX = require(script.Parent.Parent.Util.DevilChildVFX)
 local HalfColdVFX = require(script.Parent.Parent.Util.HalfColdVFX)
 local SoulVfxKit = require(script.Parent.Parent.Util.SoulVfxKit)
+local StrongestVFX = require(script.Parent.Parent.Util.StrongestVFX)
 local ChainSpear = require(script.Parent.Parent.Util.ChainSpear)
 local HeldSpear = require(script.Parent.Parent.Util.HeldSpear)
 local RecoilWeapon = require(script.Parent.Parent.Util.RecoilWeapon)
@@ -243,6 +244,9 @@ local EFFECT_POOL_SIZES: { [string]: number } = {
 	HandBloom = 1,
 	HalfColdCast = 1, -- bu ikisini Util/HalfColdVFX çizer (küçük FireBloom modeldir)
 	IceBloom = 1,
+	StrongestCast = 1, -- bu üçünü Util/StrongestVFX çizer
+	StrongestFinish = 1,
+	SpinSlash = 1,
 	PetalBlade = 48,
 	BlossomBlade = 40,
 	SandTornado = 32,
@@ -1149,6 +1153,11 @@ local handlers: ProjectileProtocol.Handlers = {
 			HalfColdVFX.Field(simTime, visual, Vector3.new(x, effectGroundY(x, y, z), z), radius, yaw)
 			return
 		end
+		if visual == "SpinSlash" or visual == "StrongestFinish" then
+			local ground = Vector3.new(x, effectGroundY(x, y, z), z)
+			StrongestVFX.Slash(simTime, ground, radius, yaw, visual == "StrongestFinish")
+			return
+		end
 		if effect == effectNumbers.HandBloom then
 			local ground = Vector3.new(x, effectGroundY(x, y, z), z)
 			DevilChildVFX.Bloom(simTime, ground, radius)
@@ -1183,6 +1192,10 @@ local handlers: ProjectileProtocol.Handlers = {
 		end
 		if name == "HalfColdCast" then
 			HalfColdVFX.Cast(simTime, userId, root)
+			return
+		end
+		if name == "StrongestCast" then
+			StrongestVFX.Cast(simTime, userId, root, yaw)
 			return
 		end
 		if name == "ChantCircle" then
@@ -1564,6 +1577,7 @@ local function render(frameDt: number)
 	n = ArchwizardVFX.Render(now, moveParts, moveCFrames, n, PARK)
 	n = DevilChildVFX.Render(now, moveParts, moveCFrames, n, PARK)
 	n = HalfColdVFX.Render(now, moveParts, moveCFrames, n, PARK)
+	n = StrongestVFX.Render(now, moveParts, moveCFrames, n, PARK)
 	n = BlastGodVFX.Render(now, moveParts, moveCFrames, n, PARK)
 	TelegraphRenderer.Render(now)
 
@@ -1643,6 +1657,7 @@ function ProjectileRenderer:Init()
 	BlastGodVFX.Init(folder, PARK)
 	DevilChildVFX.Init(folder, PARK)
 	HalfColdVFX.Init(folder, PARK)
+	StrongestVFX.Init(folder, PARK)
 	updateGlow()
 	Lighting:GetPropertyChangedSignal("ExposureCompensation"):Connect(updateGlow)
 	folder.Parent = workspace

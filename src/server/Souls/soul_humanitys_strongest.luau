@@ -11,6 +11,7 @@ local Targeting = require(ServerScriptService.Server.Core.Targeting)
 local FLIGHT_TIME = 0.25 -- sn
 local HIT_GAP = 0.1 -- sn
 local REACH = 12 -- stud; hedef ölürse kalan kesikler bu yakınlıktaki en güçlü düşmana gider
+local CUT_MARGIN = 2 -- stud; kesik görseli hedefin gövdesinden bu kadar geniş
 local skill = Config.Souls["soul_humanitys_strongest"].Skill :: Types.SoulAbility
 
 return Behaviors.soul({
@@ -29,7 +30,12 @@ return Behaviors.soul({
 			state.TargetUid = target and target.Uid
 		end
 		if target then
-			ctx.SpawnEffect({ EffectId = "SpinSlash", Position = target.Position, Radius = 4 })
+			ctx.SpawnEffect({
+				EffectId = if state.HitsLeft == 0 then "StrongestFinish" else "SpinSlash",
+				Position = target.Position,
+				Radius = Config.Units[target.TypeId].HitboxRadius + CUT_MARGIN,
+				Direction = state.Facing,
+			})
 			ctx.DealDamage(target, skill.Damage or 0, state.Source)
 		end
 	end,
@@ -45,6 +51,15 @@ return Behaviors.soul({
 		local distance = math.max(toward.Magnitude - Config.Units[target.TypeId].HitboxRadius - 2, 0)
 		ctx.ProtectPlayer(owner, FLIGHT_TIME + HIT_GAP * hitCount)
 		local state = ctx.GetSoulState(owner)
+		-- Hedef tam üstündeyse yön yoktur; baktığı yöne keser.
+		state.Facing = if toward.Magnitude > 0.1 then toward.Unit else ctx.GetPlayerFacing(owner) or Vector3.zAxis
+		ctx.SpawnEffect({
+			EffectId = "StrongestCast",
+			Position = origin,
+			Radius = 1,
+			Direction = state.Facing,
+			Anchor = owner,
+		})
 		state.Landing = ctx.DashPlayer(owner, toward, distance, FLIGHT_TIME)
 		state.Target, state.TargetUid = target, target.Uid
 		state.HitsLeft = hitCount

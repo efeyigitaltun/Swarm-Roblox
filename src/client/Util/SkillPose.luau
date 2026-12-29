@@ -42,6 +42,9 @@ local EASES: { [string]: (number) -> number } = {
 	out = function(t)
 		return 1 - (1 - t) ^ 3
 	end,
+	linear = function(t)
+		return t
+	end,
 	accelerate = function(t)
 		return t * t
 	end,
