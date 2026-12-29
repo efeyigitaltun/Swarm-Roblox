@@ -304,9 +304,10 @@ local function stepResult(delta: number)
 	end
 end
 
-local function openResult(victory: boolean)
+local function openResult(victory: boolean, mapId: string)
 	if victory then
 		result.Stage:Open()
+		result.Stage:SetMap(mapId)
 		local members: { TeamStage.Member } = {}
 		for _, player in Players:GetPlayers() do
 			local member = { UserId = player.UserId, Name = player.DisplayName }
@@ -359,7 +360,7 @@ local function showResult(summary: any)
 	writeResult(summary)
 	resultFrame.Visible = true
 	if not wasShowing then
-		openResult(summary.Result ~= "Defeat")
+		openResult(summary.Result ~= "Defeat", Maps.Resolve(summary.Map).Id)
 	end
 	bossFrame.Visible = false
 	spectateFrame.Visible = false
