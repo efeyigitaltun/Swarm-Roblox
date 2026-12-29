@@ -2,10 +2,10 @@
 -- Pasif ağaç penceresi (lobide). Düğümler Config/PassiveTree dallarından üretilir (Config/init): ortada
 -- "Yetenek Ağacı", dört kol ve çapraz yan dallar. Her kademe kendi altıgenidir ve hepsi bitişiktir (çizgi yok).
 -- Ağaç başta küçüktür: sadece açılmış, açılabilir ve onların bir sonrası ("?") görünür; açtıkça genişler
--- (Progression/PassiveTree.Visibility). Harita sürüklenir, tekerlek / iki parmak / düğmelerle yakınlaşır.
+-- (Progression/PassiveTree.Visibility). Harita sürüklenir, tekerlek / iki parmakla yakınlaşır.
 -- Durum sunucudan TreeState ile gelir; istemci sadece düğüm ID'si gönderir.
 -- Parçaları Util/TreeView kurar (docs/UI-sozlesmesi.md): TreeGui > OpenButton, TreeFrame > ScreenFrame >
--- MapFrame > NodesFrame, DetailFrame, ArmsFrame, ZoomFrame, CloseButton. Düğümün "State" niteliği: "Owned" | "Available" | "Teaser".
+-- MapFrame > NodesFrame, DetailFrame, ArmsFrame (CenterButton), CloseButton. Düğümün "State" niteliği: "Owned" | "Available" | "Teaser".
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
@@ -26,7 +26,6 @@ local UiBuild = require(script.Parent.Parent.Util.UiBuild)
 
 -- Görsel sabitler (Kişi 3 değiştirebilir).
 local ZOOM_START, ZOOM_MIN, ZOOM_MAX = 1, 0.42, 1.5
-local ZOOM_STEP = 1.25
 local WHEEL_STEP = 1.12
 local DRAG_START = 8 -- piksel; bundan az kayan dokunuş tıklama sayılır
 local GLIDE = TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
@@ -119,7 +118,7 @@ local function clampPan(target: Vector2): Vector2
 			minY, maxY = math.min(minY, at.Y), math.max(maxY, at.Y)
 		end
 	end
-	local middle = TreeView.MAP_SIZE / 2
+	local middle = TreeView.FOCUS
 	return Vector2.new(
 		math.clamp(target.X, middle.X - maxX * zoom, middle.X - minX * zoom),
 		math.clamp(target.Y, middle.Y - maxY * zoom, middle.Y - minY * zoom)
@@ -127,7 +126,7 @@ local function clampPan(target: Vector2): Vector2
 end
 
 local function zoomTo(value: number, focus: Vector2?)
-	local at = focus or TreeView.MAP_SIZE / 2
+	local at = focus or TreeView.FOCUS
 	local before = zoom
 	zoom = math.clamp(value, ZOOM_MIN, ZOOM_MAX)
 	pan = clampPan(at - (at - pan) * (zoom / before))
@@ -136,7 +135,7 @@ end
 
 -- Verilen hücreyi haritanın görünen ortasına kaydırır.
 local function centerOn(cell: Vector2, animate: boolean)
-	pan = clampPan(TreeView.MAP_SIZE / 2 - cell * zoom)
+	pan = clampPan(TreeView.FOCUS - cell * zoom)
 	if animate then
 		TweenService:Create(view.Canvas, GLIDE, { Position = UDim2.fromOffset(pan.X, pan.Y) }):Play()
 	else
@@ -162,19 +161,20 @@ local function nextNodes(id: string): { Types.PassiveTreeNode }
 end
 
 local function renderDetail()
-	view.WeaponSlots.Text = Text.Format("UI.Tree.WeaponSlotChip", weaponSlots)
-	view.SoulSlots.Text = Text.Format("UI.Tree.SoulSlotChip", soulSlots)
+	view.WeaponSlots.Label.Text = Text.Format("UI.Tree.WeaponSlotChip", `{weaponSlots}/{#view.WeaponSlots.Pips}`)
+	view.SoulSlots.Label.Text = Text.Format("UI.Tree.SoulSlotChip", `{soulSlots}/{#view.SoulSlots.Pips}`)
+	TreeView.setSlots(view.WeaponSlots, weaponSlots)
+	TreeView.setSlots(view.SoulSlots, soulSlots)
 	local node = selected and Tree.Node(selected)
 	local state = if node then stateOf(node.Id) else "Hidden"
-	view.Select.Visible = node ~= nil and nodes[node.Id] ~= nil
+	TreeView.select(view, if node then nodes[node.Id] else nil)
 	view.Content.Visible = node ~= nil and (state == "Owned" or state == "Available")
 	view.Empty.Visible = not view.Content.Visible
 	if node == nil then
 		view.Empty.Text = Text.Get("UI.Tree.Pick")
+		TreeView.layoutDetail(view, 0, isPhone)
 		return
 	end
-	local at = TreeView.cell(node.Column, node.Row)
-	view.Select.Position = UDim2.fromOffset(at.X, at.Y + 4)
 	if state ~= "Owned" and state ~= "Available" then
 		-- Bir sonraki adım: adı ve etkisi gizli, sadece önkoşulu yazar.
 		local names = {}
@@ -183,12 +183,13 @@ local function renderDetail()
 			table.insert(names, if requiredNode then nodeName(requiredNode) else required)
 		end
 		view.Empty.Text = Text.Format("UI.Tree.Requires", table.concat(names, ", "))
+		TreeView.layoutDetail(view, 0, isPhone)
 		return
 	end
 	local tone = TreeView.look(node.Branch).Tone
 	local tiers = Tree.BranchTiers(node.Branch)
 	local owned = ownedTiers(node.Branch)
-	view.Rays.ImageColor3 = tone.Top
+	TreeView.setTone(view, tone)
 	view.Disc.ImageColor3 = tone.Top
 	TreeView.setIcon(view.HeroIcon, node.Branch)
 	view.Name.Text = nodeName(node)
@@ -200,12 +201,14 @@ local function renderDetail()
 	view.TotalValue.Text = if state == "Available" and owned > 0
 		then `{valueText(node, owned)} › {valueText(node, owned + 1)}`
 		else valueText(node, math.max(owned, 1))
-	view.Description.Text = effectText(node)
+	local effect = effectText(node)
+	view.Description.Text = effect
+	view.Description.Visible = effect ~= ""
 	local following = nextNodes(node.Id)
 	local count = math.min(#following, #view.Next)
 	view.NextTitle.Visible = count > 0
 	view.NextTitle.Text = Text.Get(if state == "Owned" then "UI.Tree.NextOwned" else "UI.Tree.Next")
-	TreeView.layoutNext(view, count)
+	TreeView.layoutDetail(view, count, isPhone)
 	for index = 1, count do
 		TreeView.setIcon(view.Next[index].Icon, following[index].Branch)
 		view.Next[index].Name.Text = nodeName(following[index])
@@ -270,6 +273,7 @@ end
 local function render()
 	view.Title.Text = Text.Get("UI.Tree.Title")
 	view.CenterLabel.Text = Text.Get("UI.Tree.Center")
+	view.CenterName.Text = Text.Get("UI.Tree.Center")
 	local gold = tonumber(localPlayer:GetAttribute("Gold")) or 0
 	for _, node in Config.PassiveTree.Nodes do
 		local state = stateOf(node.Id)
@@ -341,14 +345,12 @@ local function bindMap()
 	local start, last = Vector2.zero, Vector2.zero
 	local pinch: number? = nil
 
-	-- Düğmelerin üstünden de sürüklenebilsin: girişi haritanın alanından biz ayırırız.
+	-- Düğmelerin üstünden de sürüklenebilsin: haritanın üstünde duran kartı biz ayırırız.
 	local function onMap(position: Vector3): boolean
-		local point = mapPoint(position)
-		return view.Root.Visible
-			and point.X >= 0
-			and point.Y >= 0
-			and point.X <= TreeView.MAP_SIZE.X
-			and point.Y <= TreeView.MAP_SIZE.Y
+		local corner, size = view.Card.AbsolutePosition, view.Card.AbsoluteSize
+		local x, y = position.X - corner.X, position.Y - corner.Y
+		local onCard = x >= 0 and y >= 0 and x <= size.X and y <= size.Y
+		return view.Root.Visible and not onCard
 	end
 	local function touchPair(): (Vector2?, Vector2?)
 		local first: Vector2? = nil
@@ -431,12 +433,6 @@ local function bindMap()
 			end
 		end)
 	end)
-	view.ZoomIn.Activated:Connect(function()
-		zoomTo(zoom * ZOOM_STEP)
-	end)
-	view.ZoomOut.Activated:Connect(function()
-		zoomTo(zoom / ZOOM_STEP)
-	end)
 	view.Center.Activated:Connect(function()
 		zoomTo(ZOOM_START)
 		centerOn(Vector2.zero, true)
@@ -503,6 +499,18 @@ local function bind()
 			end
 		end)
 	end
+	-- Yuvalar: dalın açılmamış ilk kademesi (hepsi açıksa sonuncusu).
+	local slotRows: { [string]: TreeView.Slots } = { weapon_slot = view.WeaponSlots, soul_slot = view.SoulSlots }
+	for branch, slots in slotRows do
+		slots.Button.Activated:Connect(function()
+			local tier = math.min(ownedTiers(branch) + 1, Tree.BranchTiers(branch))
+			for _, node in Config.PassiveTree.Nodes do
+				if node.Branch == branch and node.Tier == tier then
+					goTo(node.Id)
+				end
+			end
+		end)
+	end
 	bindMap()
 end
 
@@ -517,7 +525,7 @@ function PassiveTreeController.GetState(_self: typeof(PassiveTreeController)): {
 	end
 	return {
 		Enabled = gui.Enabled,
-		Slots = `{view.WeaponSlots.Text} | {view.SoulSlots.Text}`,
+		Slots = `{view.WeaponSlots.Label.Text} | {view.SoulSlots.Label.Text}`,
 		Detail = if view.Content.Visible
 			then `{view.Name.Text} | {view.NowValue.Text} | {view.TotalValue.Text}`
 			else view.Empty.Text,
