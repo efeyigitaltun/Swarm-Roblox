@@ -63,6 +63,7 @@ local function impact(owner: Player, ctx: Types.Context, spot: Vector3)
 	local state = ctx.GetSoulState(owner)
 	local radius = ultimate.Radius or 0
 	ctx.SpawnEffect({ EffectId = "HellBurst", Position = spot, Radius = radius })
+	SoulSound.Play(owner, "soul_the_slayer", "Impact", ctx)
 	SoulSound.Play(owner, "soul_the_slayer", "Blast", ctx)
 	for i = 1, Targeting.InCircle(ctx, spot, radius, hits) do
 		ctx.DealDamage(hits[i], ultimate.Damage or 0, state.Source)

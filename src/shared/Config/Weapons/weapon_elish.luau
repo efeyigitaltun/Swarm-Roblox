@@ -21,6 +21,7 @@ local config: Types.WeaponConfig = {
 			Cooldown = 0.36,
 			Projectiles = 1,
 			Range = 18,
+			ActivateRange = 36, -- Ekin: Range'in 2 katı; aradaki düşmana saplama yetişmez, lazer vurur
 			Width = 5.5,
 			ExtraDamage = 0.5,
 			BeamDamage = 32,
