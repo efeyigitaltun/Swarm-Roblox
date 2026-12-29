@@ -830,7 +830,7 @@ function CrowNinjaVFX.Init(parent: Instance, park: CFrame)
 		for k = 1, 3 do
 			local emitter = newEmitter(({ "Body", "Tongues", "Ash" })[k])
 			emitter.Parent = ground
-			emitter.Shape = Enum.ParticleEmitterShape.Cylinder
+			emitter.Shape = Enum.ParticleEmitterShape.Disc -- silindir parçacıkları yana saçar
 			emitter.ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume
 			if k == 1 then
 				flame(emitter, 4.4, 5, 9, 1)
