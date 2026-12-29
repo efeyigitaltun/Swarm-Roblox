@@ -4,7 +4,7 @@
 -- hazırlandığı için kesintisiz döner. Id boşsa ("") o müzik sessizce atlanır.
 --   Volume       genel müzik yüksekliği. Müzik çok ya da az duyuluyorsa önce bunu değiştirin.
 --   DuckVolume   kart seçerken ve düşünce müzik bu kadarına iner (1 = hiç kısılmaz)
---   Crossfade    birden çok müzikli listede (lobi, Endless Night) sıradakine geçişin süresi (sn)
+--   Crossfade    birden çok müzikli listede (lobi) sıradakine geçişin süresi (sn)
 --   BossGap      boss gelince eski müziğin kısılmaya başlamasından boss müziğine kadar geçen süre (sn);
 --                BossFadeOut'tan uzun olan kısmı sessizliktir
 --   VictoryQuiet ana boss ölünce zafer jingle'ı yalnız duyulsun diye müziğin sustuğu süre (sn; jingle 7,7 sn)
@@ -32,6 +32,7 @@ local settings: Types.MusicSettings = {
 		MidBoss1 = { Id = "rbxassetid://116696371171822", Volume = 1.1 }, -- music_midboss_1
 		MidBoss2 = { Id = "rbxassetid://107596831169980", Volume = 1.1 }, -- music_midboss_2
 		FinalBoss = { Id = "rbxassetid://90454294968130", Volume = 1.15 }, -- music_finalboss
+		Endless = { Id = "rbxassetid://101672534879357", Volume = 1 }, -- music_endless (160 BPM elektronik, 2:48)
 	},
 
 	-- Lobide rastgele biriyle başlar, sonra sırayla çalar.
@@ -43,8 +44,8 @@ local settings: Types.MusicSettings = {
 		{ From = 0.3, Track = "Castle2" },
 		{ From = 0.75, Track = "Castle3" },
 	},
-	-- Endless Night uzun sürebilir: tek müzik yormasın diye dönüşümlü.
-	Endless = { "Castle3", "Castle2" },
+	-- Endless Night'ın kendi müziği: kale temasından bilerek farklı. Birden çok müzik yazılırsa sırayla çalar.
+	Endless = { "Endless" },
 	-- Boss ID'si -> müzik; listede olmayan boss türüne göre çalar.
 	Bosses = {
 		boss_crescent_moon_demon = "MidBoss2",
