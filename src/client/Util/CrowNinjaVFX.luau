@@ -86,7 +86,9 @@ local HEIGHT = 2.1 -- stud; dosyadaki bir birimin boyu (karakterin boyuna göre)
 local BURST = 6 -- alevden fırlayan karga
 local SEALS, SEAL_UNIT = 24, 0.84 -- mühür sayısı, modelin yarıçapı
 local BIG = 5 -- stud; bu yarıçaptan büyük alev alandır
-local REFRESH = 0.5 -- sn; yenilenmeyen alev ve ay bu sürede söner
+-- sn; yenilenmeyen alev ve alan bu sürede söner. Sunucu 0.3 sn'de bir yeniler: REFRESH - FADE_TIME ondan belirgin
+-- büyük kalmalı, yoksa efekt her yenilemede sönüp parlar.
+local REFRESH = 0.85
 local GROW_TIME, FADE_TIME = 0.16, 0.3 -- sn
 local FOLLOW = 3.5 -- stud; yanan düşmanın efekti bu kadar yakınındakiyle aynı sayılır
 local GRIP = CFrame.Angles(math.rad(-105), 0, 0) -- kılıç yumruğun üstünden dik çıkar
@@ -421,10 +423,13 @@ local function renderFire(
 			emit(licks, fire.Ground + Vector3.new(random:NextNumber(-0.7, 0.7), 0.6, random:NextNumber(-0.7, 0.7)), 2)
 		end
 	end
-	-- Sönerken yeni parçacık çıkmaz.
-	if big and fire.Blaze and now - fire.Last > REFRESH - FADE_TIME and fire.Blaze.Emitters[1].Enabled then
+	-- Alev sürdükçe parçacık akar, sönerken yenisi çıkmaz.
+	if fire.Blaze and age >= 0 then
+		local burning = now - fire.Last <= REFRESH - FADE_TIME
 		for _, emitter in fire.Blaze.Emitters do
-			emitter.Enabled = false
+			if emitter.Enabled ~= burning then
+				emitter.Enabled = burning
+			end
 		end
 	end
 	for _, tongue in fire.Tongues do
@@ -434,15 +439,16 @@ local function renderFire(
 			cframes[n] = park
 			continue
 		end
-		-- Her kütle dipten yükselip yukarı akar, incelir; yeniden doğarken başka yöne bakar.
+		-- Her demet yerden yükselir, boyu değişmeden yukarı akar ve saydamlaşıp kaybolur; yeniden doğarken başka yöne bakar.
 		local cycle = age / tongue.Period + tongue.Phase
 		local life = cycle % 1
-		local tall = tongue.Tall * (0.35 + 0.75 * ease(life, 1.8)) * power
-		local wide = tongue.Wide * (1 - 0.35 * life * life) * (0.3 + 0.7 * power)
+		local tall, wide = tongue.Tall * power, tongue.Wide * (0.3 + 0.7 * power)
+		local lift = tall * (0.45 * life - 0.7 * (1 - math.min(life / 0.35, 1)) ^ 2) - 0.2
+		tongue.Shot.Part.Transparency = math.clamp((life - 0.6) / 0.4, 0, 1)
 		cframes[n] = place(
 			tongue.Shot,
-			CFrame.new(fire.Ground + tongue.At * (0.4 + 0.6 * grow) + UP * (1.6 * life * life * power - 0.2))
-				* CFrame.Angles(0, math.floor(cycle) * 2.4 + tongue.Phase * 6.28 + life * 0.5, 0),
+			CFrame.new(fire.Ground + tongue.At * (0.4 + 0.6 * grow) + UP * lift)
+				* CFrame.Angles(0, math.floor(cycle) * 2.4 + tongue.Phase * 6.28 + life * 0.4, 0),
 			Vector3.new(wide, tall, wide)
 		)
 	end
@@ -522,7 +528,7 @@ local function renderDiscs(
 			continue
 		end
 		disc.Shot.Part.Transparency = 1 - (1 - disc.Clear) * fade
-		local wide = scale * disc.Wide * grow * (1 + 0.03 * math.sin(age * 3.6))
+		local wide = scale * disc.Wide * grow
 		cframes[n] = place(
 			disc.Shot,
 			CFrame.new(ground + UP * disc.Lift) * CFrame.Angles(0, age * disc.Spin, 0),
