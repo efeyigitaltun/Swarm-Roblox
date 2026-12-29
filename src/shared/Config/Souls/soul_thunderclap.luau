@@ -22,6 +22,7 @@ local config: Types.SoulConfig = {
 	Skill = {
 		IconAssetId = "rbxassetid://89619479593446",
 		Cooldown = 14,
+		CastTime = 0.15, -- çömelip elini kılıca götürme
 		Range = 30,
 		Radius = 4,
 		Damage = 60,

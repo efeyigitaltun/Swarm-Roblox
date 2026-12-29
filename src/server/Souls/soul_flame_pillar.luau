@@ -11,8 +11,7 @@ local SoulZones = require(ServerScriptService.Server.Core.SoulZones)
 local Targeting = require(ServerScriptService.Server.Core.Targeting)
 
 local TICK = 0.5 -- sn; ulti alevinin hasar aralığı
-local EFFECT_EVERY = 0.3 -- sn; efekt istemcide 0.35 sn yaşar
-local RINGS = 3
+local EFFECT_EVERY = 0.3 -- sn; istemci alevi yenilenmezse söndürür (Util/FlamePillarVFX)
 local ultimate = Config.Souls["soul_flame_pillar"].Ultimate :: Types.SoulAbility
 
 local hits: { Types.Mob } = {}
@@ -30,19 +29,17 @@ return Behaviors.soul({
 			return
 		end
 		local now = ctx.Now()
-		local halfWidth = (ultimate.Width or 0) / 2
 		local range = ultimate.Range or 0
 		local facing = ctx.GetPlayerFacing(owner) or Vector3.zAxis
 		if now >= state.ChargeEffect then
 			state.ChargeEffect = now + EFFECT_EVERY
-			for i = 1, RINGS do
-				ctx.SpawnEffect({
-					EffectId = "FlameCharge",
-					Position = origin + facing * (range * (i - 0.5) / RINGS),
-					Radius = halfWidth,
-					Anchor = owner,
-				})
-			end
+			ctx.SpawnEffect({
+				EffectId = "FlameCharge",
+				Position = origin,
+				Radius = range,
+				Direction = facing,
+				Anchor = owner,
+			})
 		end
 		if now >= state.ChargeTick then
 			state.ChargeTick += TICK
@@ -55,10 +52,18 @@ return Behaviors.soul({
 		end
 	end,
 	Skill = function(owner, ability, _tier, ctx, source)
-		local from, to = DashStrike(owner, ability, ctx, source, "FlameDash")
+		local from, to = DashStrike(owner, ability, ctx, source)
 		if from == nil or to == nil then
 			return false
 		end
+		local path = to - from
+		ctx.SpawnEffect({
+			EffectId = "FlameSlash",
+			Position = from,
+			Radius = path.Magnitude,
+			Direction = if path.Magnitude > 0.1 then path.Unit else ctx.GetPlayerFacing(owner) or Vector3.zAxis,
+			Anchor = owner,
+		})
 		SoulZones.Add(ctx.GetSoulState(owner), {
 			From = from,
 			To = to,

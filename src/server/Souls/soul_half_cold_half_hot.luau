@@ -42,6 +42,7 @@ return Behaviors.soul({
 			EffectId = "FireBloom",
 			Position = state.Origin + state.Facing * (range / 2),
 			Radius = range / 2,
+			Direction = state.Facing,
 		})
 		for i = 1, Targeting.InArc(ctx, state.Origin, state.Facing, range, skill.Angle or 360, hits) do
 			ctx.DealDamage(hits[i], skill.Damage or 0, state.Source)
@@ -58,7 +59,13 @@ return Behaviors.soul({
 		if count == 0 then
 			return false
 		end
-		ctx.SpawnEffect({ EffectId = "IceBloom", Position = origin + facing * (range / 2), Radius = range / 2 })
+		ctx.SpawnEffect({ EffectId = "HalfColdCast", Position = origin, Radius = 1, Anchor = owner })
+		ctx.SpawnEffect({
+			EffectId = "IceBloom",
+			Position = origin + facing * (range / 2),
+			Radius = range / 2,
+			Direction = facing,
+		})
 		for i = 1, count do
 			ctx.FreezeMob(hits[i], freezeTime)
 		end

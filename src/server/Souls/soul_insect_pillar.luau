@@ -10,6 +10,8 @@ local Targeting = require(ServerScriptService.Server.Core.Targeting)
 
 local passiveConfig = Config.Souls["soul_insect_pillar"].Passive :: Types.SoulPassive
 
+local STAB_MARGIN = 1 -- stud; saplama görseli hedefin gövdesinden bu kadar geniş
+
 local random = Random.new()
 local hits: { Types.Mob } = {}
 
@@ -38,7 +40,24 @@ return Behaviors.soul({
 		local count = Targeting.Nearest(ctx, origin, ability.Range or 0, ability.Targets or 1, hits)
 		for i = 1, count do
 			local mob = hits[i]
-			ctx.SpawnEffect({ EffectId = "ButterflyStab", Position = mob.Position, Radius = 2.5 })
+			local toward = Vector3.new(mob.Position.X - origin.X, 0, mob.Position.Z - origin.Z)
+			-- Düşman tam üstündeyse yön yoktur; baktığı yöne saplar.
+			local way = if toward.Magnitude > 0.1 then toward.Unit else ctx.GetPlayerFacing(owner) or Vector3.zAxis
+			if i == 1 then
+				ctx.SpawnEffect({
+					EffectId = "InsectCast",
+					Position = origin,
+					Radius = ability.Range or 0,
+					Direction = way,
+					Anchor = owner,
+				})
+			end
+			ctx.SpawnEffect({
+				EffectId = "StingerStab",
+				Position = mob.Position,
+				Radius = Config.Units[mob.TypeId].HitboxRadius + STAB_MARGIN,
+				Direction = way,
+			})
 			poison(owner, mob, ctx)
 			ctx.DealDamage(mob, ability.Damage or 0, source)
 		end
