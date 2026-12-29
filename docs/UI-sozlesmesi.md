@@ -25,7 +25,7 @@ Lobi ekranları **çerçevesizdir** ve şablondan değil koddan kurulur: `Util/D
 | `EquipmentGui` | `EquipmentFrame` | `Util/EquipmentView` | sol liste ve süzgeçler, ortada karakter ve altıgen yuvalar (göz düğmesi eşyayı karakterde gizler), sağda seçili eşya; `SoulTab` Soul tarafına geçer |
 | `GachaGui` | `GachaFrame` | `Util/SoulScreenView` | karakter, dönen Soul'lar, çağırma, Soul yuvaları, çıkma oranları, parçalar |
 | `ChestGui` | `ChestFrame` | `Util/ChestView` | 5 sandık, aç / hepsini aç, içinden çıkabilecekler ve yüzdeleri, otomatik sat, açılma animasyonu; `zone_chests` ve rehber açar |
-| `TreeGui` | `TreeFrame` | `Util/TreeView` | altıgen ağaç (sürükle, yakınlaştır), sağda seçili kademe |
+| `TreeGui` | `TreeFrame` | `Util/TreeView` | altıgen ağaç (sürükle, tekerlek ya da iki parmakla yakınlaştır), başlıkta silah ve Soul yuvaları, sağda seçili kademenin kartı |
 | `ShopGui` | `ShopFrame` | `Util/ShopView` | ürün kartları; ücretli rastgele üründe `OddsButton` ile oranlar ve Soul sayfası (`Util/SoulDetail`) |
 | `DailyGui` | `DailyFrame` | `DailyController` | `DailyTab`: 7 gün, 3 görev, sıfırlanma süresi; `CodesTab` (`Util/CodesView`): ödül kodu ve topluluk ödülü |
 | `AchievementsGui` | `AchievementsFrame` | `AchievementController` | Başarımlar ve Soul Rehberi sekmeleri |
