@@ -1,6 +1,6 @@
 --!strict
 -- Soul atılma vuruşu: oyuncu baktığı yöne ability.Range kadar atılır, yolun ability.Radius yakınındaki her düşman bir kez
--- ability.Damage alır (onHit verilirse hasarı o verir). Yol boyunca EffectId halkaları çizilir.
+-- ability.Damage alır (onHit verilirse hasarı o verir). effectId verilirse yol boyunca halkaları çizilir.
 -- Dönüş: yolun başı, sonu ve atılmanın süresi (oyuncu yoksa nil).
 -- ability.Protection verilirse oyuncu atılırken ve atılma bittikten sonra o kadar sn hasar almaz.
 -- ability.HoldTime verilirse vardığı yerde o kadar sn kıpırdamadan durur.
@@ -22,7 +22,7 @@ return function(
 	ability: Types.SoulAbility,
 	ctx: Types.Context,
 	source: Types.DamageSource,
-	effectId: string,
+	effectId: string?,
 	multiplier: ((mob: Types.Mob) -> number)?,
 	onHit: ((mob: Types.Mob, dashTime: number) -> ())?
 ): (Vector3?, Vector3?, number)
@@ -37,9 +37,9 @@ return function(
 	if ability.Protection then
 		ctx.ProtectPlayer(owner, duration + ability.Protection)
 	end
-	local rings = math.max(RINGS, math.ceil((target - origin).Magnitude / RING_GAP))
+	local rings = if effectId then math.max(RINGS, math.ceil((target - origin).Magnitude / RING_GAP)) else 0
 	for i = 1, rings do
-		ctx.SpawnEffect({ EffectId = effectId, Position = origin:Lerp(target, i / rings), Radius = radius })
+		ctx.SpawnEffect({ EffectId = effectId :: string, Position = origin:Lerp(target, i / rings), Radius = radius })
 	end
 	for i = 1, Targeting.InLine(ctx, origin, target, radius, hits) do
 		local mob = hits[i]

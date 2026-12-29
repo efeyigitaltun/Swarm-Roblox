@@ -11,11 +11,13 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local SoulMesh = require(script.Parent.Parent.Util.SoulMesh)
 
 local SETTINGS = Config.Lobby
 local MAP_WAIT = 30 -- sn; harita modeli (StreamingEnabled'da) bu sürede gelmezse mesh kurulmaz
 local PARTS_WAIT = 60 -- sn; haritanın bütün parçaları bu sürede gelmezse mesh yine kurulur (eksik gizlenebilir)
 local PARTS_POLL = 0.5 -- sn
+local SOUL_WAIT = 120 -- sn; harita EditableMesh belleğini doldurur, Soul şekilleri önce kurulur
 -- Düşük grafik kalitesinde gölge, mesh'in kendisinden değil kaba çarpışma kutusundan hesaplanır: haritayı boydan
 -- boya kaplayan birleşik parçalar bütün avluyu karartır. Bu yüzden onların gölgesi kapatılır.
 local ROCK_FOLDER = "Horizon"
@@ -89,6 +91,7 @@ local function build()
 		return
 	end
 	waitForParts(map)
+	SoulMesh.WaitReady(SOUL_WAIT)
 	if isRun() then
 		return
 	end

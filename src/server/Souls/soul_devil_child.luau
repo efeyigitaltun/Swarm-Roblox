@@ -41,6 +41,7 @@ return Behaviors.soul({
 		if origin == nil or count == 0 then
 			return false
 		end
+		ctx.SpawnEffect({ EffectId = "DevilChildCast", Position = origin, Radius = 1, Anchor = owner })
 		ctx.SpawnEffect({ EffectId = "HandBloom", Position = origin, Radius = range })
 		for i = 1, count do
 			ctx.FreezeMob(hits[i], ability.FreezeTime or 0)
