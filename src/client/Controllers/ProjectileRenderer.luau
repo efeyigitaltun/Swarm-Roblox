@@ -1177,8 +1177,7 @@ local handlers: ProjectileProtocol.Handlers = {
 			return
 		end
 		if visual == "FlameDash" then
-			FlamePillarVFX.Trail(simTime, Vector3.new(x, effectGroundY(x, y, z), z))
-			return
+			return -- izi FlameSlash başlatır, süresince Util/FlamePillarVFX çizer
 		end
 		if visual == "CrowSeal" then
 			CrowNinjaVFX.Seal(simTime, Vector3.new(x, effectGroundY(x, y, z), z), radius)

@@ -75,7 +75,7 @@ type Trail = {
 }
 
 local RED, ORANGE, YELLOW = Color3.fromRGB(206, 44, 10), Color3.fromRGB(255, 112, 16), Color3.fromRGB(255, 208, 84)
-local EMBER, SCORCH, SOOT = Color3.fromRGB(190, 58, 12), Color3.fromRGB(110, 28, 8), Color3.fromRGB(34, 20, 16)
+local EMBER, SOOT = Color3.fromRGB(190, 58, 12), Color3.fromRGB(34, 20, 16)
 local WHITE, SCALE = Color3.fromRGB(255, 246, 214), Color3.fromRGB(148, 30, 12) -- en sıcak yer, ejderhanın pulu
 local UP = Vector3.yAxis
 
@@ -124,6 +124,7 @@ local casts: { Cast } = {}
 local trails: { Trail } = {}
 local clock = 0
 local width = 12 -- stud; ulti alevinin genişliği (Config)
+local trailTime = 3 -- sn; Q izinin süresi, Init Config'ten okur
 -- Omurga eğrisi: baştan kuyruğa noktalar ve baştan uzaklıkları. Her karede yeniden yazılır.
 local spine: { Vector3 } = table.create(NECK_STEPS + COIL_STEPS + 1, Vector3.zero)
 local spans: { number } = table.create(NECK_STEPS + COIL_STEPS + 1, 0)
@@ -296,7 +297,8 @@ local function light(now: number, from: Vector3, yaw: number, distance: number)
 		To = from + turn.LookVector * distance,
 		Yaw = yaw,
 		Start = now,
-		Last = now,
+		-- Süresi baştan bellidir: sunucunun yenilemesini beklemez, oyuncu yürürken atılınca da erken sönmez.
+		Last = now + trailTime - HOLD,
 		Tongues = {},
 		Soot = SoulMesh.Take("Puddle", SOOT, false),
 		Glow = SoulMesh.Take("Puddle", EMBER, true),
@@ -326,19 +328,6 @@ local function light(now: number, from: Vector3, yaw: number, distance: number)
 		end
 	end
 	table.insert(trails, trail)
-end
-
--- İzin üstündeki bir nokta: iz yanmayı sürdürür.
-function FlamePillarVFX.Trail(now: number, ground: Vector3)
-	for _, trail in trails do
-		local path = trail.To - trail.From
-		local toward = Vector3.new(ground.X - trail.From.X, 0, ground.Z - trail.From.Z)
-		local share = math.clamp(toward:Dot(path) / math.max(path:Dot(path), 0.01), 0, 1)
-		if (toward - path * share).Magnitude < 1.5 then
-			trail.Last = now
-			return
-		end
-	end
 end
 
 local function freeTrail(index: number)
@@ -585,7 +574,7 @@ function FlamePillarVFX.Breath(now: number, userId: number, root: BasePart, rang
 		Mane = {},
 		Licks = {},
 		Arcs = {},
-		Glow = SoulMesh.Take("Puddle", SCORCH, true),
+		Glow = SoulMesh.Take("Puddle", SOOT, false),
 		Muzzle = table.remove(muzzles),
 		Field = table.remove(fields),
 		Lit = false,
@@ -981,17 +970,17 @@ local function newFan(name: string, parent: Instance, park: CFrame): Fan
 	return { Anchor = anchor, Emitters = {} }
 end
 
--- Alev parçacığı: sarı doğar, turuncuya döner, kızıl söner. from, to: boyu (stud).
+-- Alev parçacığı: beyaz doğar, sarıya döner, turuncu söner. from, to: boyu (stud).
 local function addFlame(fan: Fan, rate: number, from: number, to: number): ParticleEmitter
 	local emitter = Instance.new("ParticleEmitter")
 	emitter.Enabled = false
 	emitter.Texture = "rbxasset://textures/particles/fire_main.dds"
 	emitter.Color = ColorSequence.new({
-		ColorSequenceKeypoint.new(0, YELLOW),
-		ColorSequenceKeypoint.new(0.35, ORANGE),
-		ColorSequenceKeypoint.new(1, RED),
+		ColorSequenceKeypoint.new(0, WHITE),
+		ColorSequenceKeypoint.new(0.3, YELLOW),
+		ColorSequenceKeypoint.new(1, ORANGE),
 	})
-	emitter.LightEmission = 0.6
+	emitter.LightEmission = 1
 	emitter.LightInfluence = 0
 	emitter.Size = NumberSequence.new({
 		NumberSequenceKeypoint.new(0, from),
@@ -1023,6 +1012,8 @@ end
 function FlamePillarVFX.Init(parent: Instance, park: CFrame)
 	local ultimate = Config.Souls["soul_flame_pillar"].Ultimate
 	width = (ultimate and ultimate.Width) or width
+	local skill = Config.Souls["soul_flame_pillar"].Skill
+	trailTime = (skill and skill.TrailDuration) or trailTime
 	SoulVfxKit.FillProps(swords, "FlameSword", CASTERS, parent, park)
 	for _ = 1, BREATHS do
 		local fan = newFan("FlameMuzzle", parent, park)
