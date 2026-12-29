@@ -53,7 +53,7 @@ return Behaviors.soul({
 				})
 			end
 			ctx.SpawnEffect({
-				EffectId = "ButterflyStab",
+				EffectId = "StingerStab",
 				Position = mob.Position,
 				Radius = Config.Units[mob.TypeId].HitboxRadius + STAB_MARGIN,
 				Direction = way,

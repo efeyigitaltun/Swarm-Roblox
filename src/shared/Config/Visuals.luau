@@ -98,7 +98,7 @@ local visuals: Types.VisualSettings = {
 		"BlackFlame", -- Crow Ninja kara alevi: yanan alan ve yanan düşman (tekrar eder)
 		"RedMoon", -- Crow Ninja illüzyonu, ulti boyunca tekrar eder (Position = alanın ortası, Radius = alan)
 		"ThunderDash", -- Thunderclap atılması (Anchor = oyuncu, Direction = yol, Radius = yolun boyu): şimşek ve kesikler (Util/ThunderclapVFX)
-		"ButterflyStab", -- Insect Pillar saplaması (Position = vurulan mob, Direction = saplayanın yönü, Radius = hedefin boyuna göre; Util/InsectPillarVFX)
+		"StingerStab", -- Insect Pillar saplaması (Position = vurulan mob, Direction = saplayanın yönü, Radius = hedefin boyuna göre; Util/InsectPillarVFX)
 		"PoisonMark", -- Insect Pillar zehri, zehirli düşmanın altında tekrar eder
 		"ChantCircle", -- Crimson Archwizard büyü çemberi, okurken tekrar eder (Position = oyuncu; Util/ArchwizardVFX çizer)
 		"CrimsonExplosion", -- Crimson Archwizard patlaması (Radius = vuruş alanı; Util/ArchwizardVFX çizer)
@@ -205,7 +205,7 @@ local visuals: Types.VisualSettings = {
 		"StrongestCast", -- Humanity's Strongest Q'su (Anchor = oyuncu, Direction = hedefe, Radius = hedefe uzaklık): halatlar, uçuş, dönüş, çift kılıç (Util/StrongestVFX)
 		"StrongestFinish", -- Humanity's Strongest'ın son kesiği (SpinSlash gibi, daha büyük; Util/StrongestVFX)
 		"ThunderCast", -- Thunderclap Q'su (Anchor = oyuncu, Radius = atılma sayısı): çömelme, katana ve kın (Util/ThunderclapVFX)
-		"InsectCast", -- Insect Pillar Q'su (Anchor = oyuncu, Direction = en yakın hedefe, Radius = menzil): saplama hareketi, ince kılıç, sırtta kanatlar (Util/InsectPillarVFX)
+		"InsectCast", -- Insect Pillar Q'su (Anchor = oyuncu, Direction = en yakın hedefe, Radius = menzil): saplama hareketi, ince kılıç, zehir süresince küçülen tüylü kanatlar (Util/InsectPillarVFX)
 	},
 }
 

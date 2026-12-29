@@ -252,7 +252,7 @@ local EFFECT_POOL_SIZES: { [string]: number } = {
 	ThunderCast = 1, -- bu ikisini Util/ThunderclapVFX çizer
 	ThunderDash = 1,
 	InsectCast = 1, -- bu ikisini Util/InsectPillarVFX çizer
-	ButterflyStab = 1,
+	StingerStab = 1,
 	PetalBlade = 48,
 	BlossomBlade = 40,
 	SandTornado = 32,
@@ -1164,8 +1164,8 @@ local handlers: ProjectileProtocol.Handlers = {
 			StrongestVFX.Slash(simTime, ground, radius, yaw, visual == "StrongestFinish")
 			return
 		end
-		if visual == "ButterflyStab" then
-			InsectPillarVFX.Stab(simTime, Vector3.new(x, effectGroundY(x, y, z), z), radius, yaw)
+		if visual == "StingerStab" then
+			InsectPillarVFX.Stab(simTime, Vector3.new(x, effectGroundY(x, y, z), z), radius)
 			return
 		end
 		if effect == effectNumbers.HandBloom then

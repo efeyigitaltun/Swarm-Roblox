@@ -169,7 +169,7 @@ local FADE_OUT = { 0.42, 0.55 } -- sn; yürüme animasyonuna dönüş
 
 local InsectPillarPose = {}
 
-InsectPillarPose.Stab = 0.1 -- sn; kılıcın öne vardığı an (hedeflerdeki saplamalar buna uyar)
+InsectPillarPose.Stab = 0.1 -- sn; kılıcın öne vardığı an (fırlayan tüyler buna uyar)
 InsectPillarPose.Turned = 0.3 -- sn; gövde bu ana kadar hedefe dönük kalır
 
 -- Pozun animasyona karşı ağırlığı.
