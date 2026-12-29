@@ -521,19 +521,20 @@ UI.Notice.SoulSlotsFull,Your Soul slots are full: unslot one first,,,Soul yuvala
 UI.Notice.TrainingDown,You fell! Health refilled,,,Düştün! Canın dolduruldu
 UI.Notice.TrainingRevived,Your Soul revived you!,,,Soul'un seni diriltti!
 UI.Notice.TrainingSelfRevive,"Turn on dummy attacks: when you fall, your Soul revives you",,,Kuklanın vuruşunu aç: düşünce Soul'un seni diriltir
-UI.Party.Accept,Accept,,,Kabul et
 UI.Party.Count,{1}/{2},,,{1}/{2}
-UI.Party.Decline,Decline,,,Reddet
+UI.Party.EmptySeat,Empty seat,,,Boş yer
 UI.Party.FollowLeader,"When the leader enters a portal, you'll go together",,,Lider portala girince birlikte gidersiniz
+UI.Party.InThisLobby,In this lobby,,,Bu lobidekiler
 UI.Party.Invite,Invite,,,Davet et
 UI.Party.InviteFriends,Invite friends,,,Arkadaşlarını davet et
-UI.Party.InviteReceived,{1} invited you to their party,,,{1} seni partisine davet etti
-UI.Party.Kick,Kick,,,At
-UI.Party.Leader,{1} (leader),,,{1} (lider)
-UI.Party.Leave,Leave,,,Ayrıl
+UI.Party.InviteSent,Sent,,,Gönderildi
+UI.Party.InvitedYou,invited you to their party,,,seni partisine davet etti
+UI.Party.LeaderTag,Leader,,,Lider
+UI.Party.Leave,Leave party,,,Partiden ayrıl
 UI.Party.NoPlayers,No one on this server to invite,,,Bu sunucuda davet edilecek kimse yok
 UI.Party.QuickJoin,Quick join,,,Hızlı katıl
 UI.Party.Title,Party,,,Parti
+UI.Party.Toggle,Party {1}/{2},,,Parti {1}/{2}
 UI.Reward.More,+ {1},,,+ {1}
 UI.Reward.Ticket,1 Ticket,,,1 Bilet
 UI.Reward.Tickets,{1} Tickets,,,{1} Bilet
