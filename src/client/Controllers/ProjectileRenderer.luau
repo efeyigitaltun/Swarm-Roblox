@@ -18,6 +18,7 @@ local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local ArrowCharge = require(script.Parent.Parent.Util.ArrowCharge)
 local ArchwizardVFX = require(script.Parent.Parent.Util.ArchwizardVFX)
 local BlastGodVFX = require(script.Parent.Parent.Util.BlastGodVFX)
+local DevilChildVFX = require(script.Parent.Parent.Util.DevilChildVFX)
 local SoulVfxKit = require(script.Parent.Parent.Util.SoulVfxKit)
 local ChainSpear = require(script.Parent.Parent.Util.ChainSpear)
 local HeldSpear = require(script.Parent.Parent.Util.HeldSpear)
@@ -237,6 +238,8 @@ local EFFECT_POOL_SIZES: { [string]: number } = {
 	SweatBlast = 1,
 	ChantCircle = 1, -- bu ikisini Util/ArchwizardVFX çizer
 	CrimsonExplosion = 1,
+	DevilChildCast = 1, -- bu ikisini Util/DevilChildVFX çizer
+	HandBloom = 1,
 	PetalBlade = 48,
 	BlossomBlade = 40,
 	SandTornado = 32,
@@ -1138,6 +1141,11 @@ local handlers: ProjectileProtocol.Handlers = {
 			BlastGodVFX.Blast(simTime, Vector3.new(x, effectGroundY(x, y, z), z), radius)
 			return
 		end
+		if effect == effectNumbers.HandBloom then
+			local ground = Vector3.new(x, effectGroundY(x, y, z), z)
+			DevilChildVFX.Bloom(simTime, ground, radius)
+			return
+		end
 		if effect == effectNumbers.CrimsonExplosion then
 			ArchwizardVFX.Explode(simTime, Vector3.new(x, effectGroundY(x, y, z), z), radius)
 			return
@@ -1159,6 +1167,10 @@ local handlers: ProjectileProtocol.Handlers = {
 		if name == "BlastGodLeap" then
 			local at = root.Position
 			BlastGodVFX.Leap(simTime, userId, root, effectGroundY(at.X, at.Y, at.Z))
+			return
+		end
+		if name == "DevilChildCast" then
+			DevilChildVFX.Cast(simTime, userId, root)
 			return
 		end
 		if name == "ChantCircle" then
@@ -1538,6 +1550,7 @@ local function render(frameDt: number)
 	n = ShearCut.Render(now, moveParts, moveCFrames, n, PARK)
 	n = SoulVfxKit.Render(now, moveParts, moveCFrames, n, PARK)
 	n = ArchwizardVFX.Render(now, moveParts, moveCFrames, n, PARK)
+	n = DevilChildVFX.Render(now, moveParts, moveCFrames, n, PARK)
 	n = BlastGodVFX.Render(now, moveParts, moveCFrames, n, PARK)
 	TelegraphRenderer.Render(now)
 
@@ -1615,6 +1628,7 @@ function ProjectileRenderer:Init()
 	SoulVfxKit.Init(folder, PARK)
 	ArchwizardVFX.Init(folder, PARK)
 	BlastGodVFX.Init(folder, PARK)
+	DevilChildVFX.Init()
 	updateGlow()
 	Lighting:GetPropertyChangedSignal("ExposureCompensation"):Connect(updateGlow)
 	folder.Parent = workspace

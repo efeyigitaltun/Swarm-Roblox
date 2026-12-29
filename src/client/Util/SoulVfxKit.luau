@@ -1,6 +1,6 @@
 --!strict
 -- Soul yetenek görsellerinin ortak parçaları (sadece istemci): diken, blok ve top havuzu, kıvılcım, toz, ışık, parlama,
--- kamera sarsıntısı. BlastGodVFX ve ArchwizardVFX kullanır; yeni Soul görselleri de kendi havuzunu kurmaz.
+-- kamera sarsıntısı. BlastGodVFX, ArchwizardVFX ve DevilChildVFX kullanır; yeni Soul görselleri de kendi havuzunu kurmaz.
 -- Alınan parçanın yerini alan modül her kare Render listesine yazar; geri verilen parça sıradaki karede park yerine gider.
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -10,7 +10,7 @@ local SettingsStore = require(script.Parent.SettingsStore)
 
 export type Kind = "Spike" | "Block" | "Ball"
 
-local POOL: { [Kind]: number } = { Spike = 260, Block = 300, Ball = 90 } -- yetmezse eksik çizilir
+local POOL: { [Kind]: number } = { Spike = 260, Block = 380, Ball = 90 } -- yetmezse eksik çizilir
 local WHITE, YELLOW = Color3.fromRGB(255, 246, 207), Color3.fromRGB(255, 201, 58)
 local ORANGE, RED = Color3.fromRGB(255, 122, 20), Color3.fromRGB(217, 58, 16)
 local SOOT, DUST = Color3.fromRGB(36, 20, 16), Color3.fromRGB(150, 120, 95)

@@ -104,7 +104,7 @@ local visuals: Types.VisualSettings = {
 		"CrimsonExplosion", -- Crimson Archwizard patlaması (Radius = vuruş alanı; Util/ArchwizardVFX çizer)
 		"IceBloom", -- Half-Cold Half-Hot buzu (Position = öndeki alanın ortası)
 		"FireBloom", -- Half-Cold Half-Hot ateşi: aynı alan ve yanan düşman (tekrar eder)
-		"HandBloom", -- Devil Child elleri (tutulan düşman ya da ezilen alan)
+		"HandBloom", -- Devil Child elleri (tutulan düşman ya da ezilen alan; Util/DevilChildVFX çizer)
 		"SpinSlash", -- Humanity's Strongest kesiği (Position = vurulan mob)
 		"SweatBlast", -- Blast God pasif patlaması (Radius = vuruş alanı; Util/BlastGodVFX çizer)
 		"HowitzerBlast", -- Blast God inişi (Radius = vuruş alanı; Util/BlastGodVFX çizer)
@@ -200,6 +200,7 @@ local visuals: Types.VisualSettings = {
 		"AquaSpray",
 		"AquaWake",
 		"BlastGodLeap", -- Blast God Q'su (Anchor = oyuncu): eldivenler, sıçrama hareketi ve avuç ateşi (Util/BlastGodVFX)
+		"DevilChildCast", -- Devil Child Q'su (Anchor = oyuncu): hareket ve omuzdaki hayalet eller (Util/DevilChildVFX)
 	},
 }
 
