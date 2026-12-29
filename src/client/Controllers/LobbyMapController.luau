@@ -17,7 +17,7 @@ local SETTINGS = Config.Lobby
 local MAP_WAIT = 30 -- sn; harita modeli (StreamingEnabled'da) bu sürede gelmezse mesh kurulmaz
 local PARTS_WAIT = 60 -- sn; haritanın bütün parçaları bu sürede gelmezse mesh yine kurulur (eksik gizlenebilir)
 local PARTS_POLL = 0.5 -- sn
-local SOUL_WAIT = 20 -- sn; harita EditableMesh belleğini doldurur, Soul şekilleri önce kurulur
+local SOUL_WAIT = 120 -- sn; harita EditableMesh belleğini doldurur, Soul şekilleri önce kurulur
 -- Düşük grafik kalitesinde gölge, mesh'in kendisinden değil kaba çarpışma kutusundan hesaplanır: haritayı boydan
 -- boya kaplayan birleşik parçalar bütün avluyu karartır. Bu yüzden onların gölgesi kapatılır.
 local ROCK_FOLDER = "Horizon"

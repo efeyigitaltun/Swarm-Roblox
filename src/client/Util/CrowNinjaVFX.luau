@@ -2,14 +2,16 @@
 -- Crow Ninja'nın Q ve ulti görselleri (sadece istemci, hasar yok; tasarım: Osman'ın CrowNinja.zip'i ve alev örneği):
 --   * Cast ("CrowCast" / "CrowMoonCast", bir kez, oyuncuya bağlı): karakter Util/CrowNinjaPose hareketini oynar, sol elinde
 --     kısa kılıç (assets/SoulWeapons/CrowTanto) belirir, gözü parlar. Q'da gözden aleve anlık bir bakış çizgisi uzanır.
---   * Flame ("BlackFlame", sunucu alev sürdükçe yeniler): bakılan yerde bir anda parlayan, mürekkep gibi yukarı akan kapkara alev;
---     içinden kargalar fırlar. Büyük yarıçap yanan alan, küçük yarıçap yanan düşmandır (düşmanı izler).
---   * Moon ("RedMoon", sunucu ulti sürdükçe yeniler): yerde açılıp dönen dev göz (kara göz bebeği, halkalar, ters yöne dönen
---     dört orak), kenarda dalgalı kızıl duvar, üstünde karga sürüsü ve kızıl tüyler.
+--   * Flame ("BlackFlame", sunucu alev sürdükçe yeniler): bakılan yerde bir anda parlayan kara alev. Gövdesi ve dilleri
+--     sürekli yukarı akan parçacıklar, içinde mürekkep gibi teller; içinden kargalar fırlar. Büyük yarıçap yanan alan,
+--     küçük yarıçap yanan düşmandır (düşmanı izler).
+--   * Moon ("RedMoon", sunucu ulti sürdükçe yeniler): dosyadaki sahne; modeller Util/CrowNinjaShapes, kargaların ve kızıl
+--     tüylerin uçuşu Util/CrowNinjaFlight. Yerde açılan dev göz, ters yönlere dönen katmanlar, kenarda dalgalı kızıl duvar.
 --   * Seal ("CrowSeal", ultide donan düşman başına bir kez): düşmanın altında küçük mühür, alanla birlikte söner.
 -- Şekiller Util/SoulMesh'ten; yerlerini ProjectileRenderer'ın kare döngüsü taşır (Render).
 local RunService = game:GetService("RunService")
 
+local CrowNinjaFlight = require(script.Parent.CrowNinjaFlight)
 local CrowNinjaPose = require(script.Parent.CrowNinjaPose)
 local ModelTemplate = require(script.Parent.ModelTemplate)
 local SkillPose = require(script.Parent.SkillPose)
@@ -33,11 +35,11 @@ type Cast = {
 	Grip: CFrame,
 	Head: BasePart?,
 	Star: Shot?,
-	Iris: Shot?,
 	Gaze: { BasePart }, -- bakış çizgisi: parlak öz, kızıl dış
 	Opened: boolean,
 }
 type Tongue = { Shot: Shot, At: Vector3, Tall: number, Wide: number, Period: number, Phase: number }
+type Blaze = { Anchor: BasePart, Emitters: { ParticleEmitter } } -- yanan alanın parçacıkları
 type Fire = {
 	Ground: Vector3,
 	Goal: Vector3,
@@ -47,11 +49,13 @@ type Fire = {
 	Tongues: { Tongue },
 	Soot: Shot?,
 	Crows: { Crow },
+	Blaze: Blaze?,
 	NextPuff: number,
 	Lit: boolean,
 }
-type Flyer = { Crow: Crow, Radius: number, Height: number, Speed: number, Angle: number }
-type Leaf = { Shot: Shot, Radius: number, Height: number, Speed: number, Angle: number }
+-- Uçan karga ya da tüy: Spots örnek yerleri (alan birimi), Yaws yönleri (derece; tüyde boş).
+type Path = { From: number, Size: number, Pitch: number, Roll: number, Spots: { Vector3 }, Yaws: { number } }
+type Flyer = { Shot: Shot, Path: Path, Phase: number }
 type Disc = { Shot: Shot, Wide: number, Tall: number, Lift: number, Spin: number, Delay: number, Clear: number }
 type Moon = {
 	Ground: Vector3,
@@ -59,23 +63,28 @@ type Moon = {
 	Start: number,
 	Last: number,
 	Discs: { Disc }, -- yerdeki göz ve duvar
-	Flyers: { Flyer },
-	Leaves: { Leaf },
+	Crows: { Flyer },
+	Quills: { Flyer },
 }
 type Seal = { Ground: Vector3, Radius: number, Start: number, Discs: { Disc } }
 
 local BLACK = Color3.fromRGB(12, 9, 14)
 local CRIMSON, BLOOD = Color3.fromRGB(226, 32, 44), Color3.fromRGB(130, 10, 26)
 local GLOW, WHITE = Color3.fromRGB(255, 120, 96), Color3.fromRGB(255, 236, 240)
+local SWIRL, MIST = Color3.fromRGB(214, 8, 24), Color3.fromRGB(226, 10, 28)
 -- Alev Neon malzemeyle çizilir: ışık almaz, mürekkep gibi düz siyah kalır.
 local VOID, ASH = Color3.fromRGB(2, 2, 3), Color3.fromRGB(20, 21, 26)
 
 local CASTERS = 4
+local MOONS = 2 -- aynı anda çizilen ulti alanı
+local MOON_KINDS: { SoulMesh.Kind } =
+	{ "EyePupil", "EyePupilDark", "EyeArms", "EyeArmsDark", "EyeOuter", "EyeOuterDark", "MistLow", "MistHigh" }
 local SITES, OUTER = 7, 0.6 -- yanan alandaki alev kütlesi (biri ortada), diğerlerinin uzaklığı (yarıçapın katı)
 local MAX_FIRES = 28
-local FLYERS, LEAVES = 36, 16 -- ulti başına karga ve kızıl tüy
+local UNIT = 14.5 -- alanın yarıçapı, dosyadaki birimle
+local HEIGHT = 2.1 -- stud; dosyadaki bir birimin boyu (karakterin boyuna göre)
 local BURST = 6 -- alevden fırlayan karga
-local SEALS = 24
+local SEALS, SEAL_UNIT = 24, 0.84 -- mühür sayısı, modelin yarıçapı
 local BIG = 5 -- stud; bu yarıçaptan büyük alev alandır
 local REFRESH = 0.5 -- sn; yenilenmeyen alev ve ay bu sürede söner
 local GROW_TIME, FADE_TIME = 0.16, 0.3 -- sn
@@ -86,9 +95,10 @@ local UP = Vector3.yAxis
 local EYE = CFrame.new(0.24, 0.12, -0.62) -- başta sağ göz (baş boyunun katı)
 local GAZE_TIME = 0.12 -- sn; bakış çizgisi
 local BURST_TIME = 1 -- sn; alevden çıkan kargaların uçuşu
-local OPEN_TIME = 0.45 -- sn; yerdeki gözün açılması
+local OPEN_TIME = 0.3 -- sn; yerdeki gözün açılması
+local FIELDS = 3 -- aynı anda parçacıklı yanan alan
 local SEAL_WAIT = 0.6 -- sn; alan gelmeden mührün ömrü
-local PUFF_EVERY = 0.16 -- sn
+local PUFF_EVERY, MOB_PUFF_EVERY = 0.16, 0.07 -- sn; dumanın ve yanan düşmandaki alevin aralığı
 local SHAKE_FLAME, SHAKE_MOON, SHAKE_RANGE = 0.22, 0.4, 60
 local WALKING, LEG_BLEND = 1.5, 12 -- stud/sn, 1/sn
 
@@ -103,6 +113,10 @@ local casts: { Cast } = {}
 local fires: { Fire } = {}
 local moons: { Moon } = {}
 local seals: { Seal } = {}
+local blazes: { Blaze } = {}
+local licks: ParticleEmitter
+local crowPaths: { Path } = {}
+local quillPaths: { Path } = {}
 local clock = 0
 local pose: { [string]: CFrame } = {}
 local random = Random.new()
@@ -116,7 +130,7 @@ end
 
 -- Karga ---------------------------------------------------------------------------------------------
 local function newCrow(size: number): Crow
-	return { Shot = SoulMesh.Take("Bird", BLACK, false), Phase = random:NextNumber(0, 6.28), Size = size }
+	return { Shot = SoulMesh.Take("Crow", BLACK, false), Phase = random:NextNumber(0, 6.28), Size = size }
 end
 
 -- frame: gövdenin ortası, ön -Z. size 0'da gizlenir.
@@ -140,10 +154,10 @@ local function renderCrow(
 		cframes[n] = park
 		return n
 	end
-	-- Kanat çırpma: şeklin yüksekliği değişir.
+	-- Kanat çırpma: şeklin yüksekliği değişir (dosyadaki gibi).
 	local beat = 0.5 + 0.5 * math.sin(now * 14 + crow.Phase)
 	local scale = size * crow.Size
-	cframes[n] = place(shot, frame, Vector3.new(scale * (1.12 - 0.2 * beat), scale * (0.12 + 1.05 * beat), scale))
+	cframes[n] = place(shot, frame, Vector3.new(scale, scale * (0.5 + 1.1 * beat), scale))
 	return n
 end
 
@@ -155,7 +169,6 @@ local function finish(index: number)
 		SoulVfxKit.GiveProp(blades, cast.Blade)
 	end
 	SoulMesh.Give(cast.Star)
-	SoulMesh.Give(cast.Iris)
 	for _, part in cast.Gaze do
 		SoulVfxKit.Give("Block", part)
 	end
@@ -188,8 +201,7 @@ function CrowNinjaVFX.Cast(now: number, userId: number, root: BasePart, yaw: num
 		Hand = nil,
 		Grip = GRIP,
 		Head = if head and head:IsA("BasePart") then head else nil,
-		Star = SoulMesh.Take("Star", if ultimate then CRIMSON else WHITE, true),
-		Iris = SoulMesh.Take("Ring", CRIMSON, true),
+		Star = SoulMesh.Take("Flash", CRIMSON, true),
 		Gaze = {},
 		Opened = false,
 	}
@@ -264,23 +276,16 @@ local function renderCast(
 	local camera = workspace.CurrentCamera
 	local toward = if camera then camera.CFrame.Position - eye.Position else -Vector3.zAxis
 	local billboard = CFrame.lookAt(eye.Position + toward.Unit * 0.35, eye.Position + toward)
-	local size = (if cast.Ultimate then 5.5 else 3.6) * glow
+	local size = (if cast.Ultimate then 3.6 else 2.4) * glow
 	local shown = glow > 0.04
 	if cast.Star then
 		n += 1
 		parts[n] = cast.Star.Part
 		cframes[n] = if shown
-			then place(cast.Star, billboard * CFrame.Angles(0, 0, 0.3), Vector3.new(size, size * 0.7, 2))
-			else park
-	end
-	if cast.Iris then
-		n += 1
-		parts[n] = cast.Iris.Part
-		cframes[n] = if shown
 			then place(
-				cast.Iris,
-				billboard * CFrame.Angles(math.pi / 2, 0, 0),
-				Vector3.new(size * 0.42, 2, size * 0.42)
+				cast.Star,
+				billboard * CFrame.Angles(math.pi / 2, 0, 0) * CFrame.Angles(0, since * 9, 0),
+				Vector3.one * size
 			)
 			else park
 	end
@@ -312,6 +317,12 @@ local function freeFire(index: number)
 	for _, crow in fire.Crows do
 		SoulMesh.Give(crow.Shot)
 	end
+	if fire.Blaze then
+		for _, emitter in fire.Blaze.Emitters do
+			emitter.Enabled = false
+		end
+		table.insert(blazes, fire.Blaze)
+	end
 	fires[index] = fires[#fires]
 	fires[#fires] = nil
 end
@@ -339,6 +350,7 @@ function CrowNinjaVFX.Flame(now: number, ground: Vector3, radius: number)
 		Tongues = {},
 		Soot = SoulMesh.Take("Puddle", VOID, true),
 		Crows = {},
+		Blaze = if big then table.remove(blazes) else nil,
 		NextPuff = 0,
 		Lit = false,
 	}
@@ -346,25 +358,22 @@ function CrowNinjaVFX.Flame(now: number, ground: Vector3, radius: number)
 		local middle = site == 1
 		local angle = site * 2 * math.pi / (SITES - 1)
 		local at = if middle then Vector3.zero else Vector3.new(math.cos(angle), 0, math.sin(angle)) * radius * OUTER
-		local tall = if not big then radius * 2.6 elseif middle then 11 else random:NextNumber(6, 8.5)
-		local wide = if not big then radius * 1.9 elseif middle then 11 else random:NextNumber(8, 9.5)
+		local tall = if not big then radius * 2.2 elseif middle then 9.5 else random:NextNumber(5.5, 7.5)
+		local wide = if not big then radius * 1.6 elseif middle then 9 else random:NextNumber(6.5, 8)
 		local period = random:NextNumber(0.6, 0.85)
-		-- İki kara kütle nöbetleşe parlar, aralarında daha seyrek, kül rengi teller.
-		for k = 1, 3 do
-			local shot = if k <= 2
-				then SoulMesh.Take(if k == 1 then "BlazeA" else "BlazeB", VOID, true)
-				else SoulMesh.Take("BlazeCore", ASH, true)
-			if shot == nil then
-				continue
+		-- İki tel demeti nöbetleşe yükselir.
+		for k = 1, 2 do
+			local shot = SoulMesh.Take("Blaze", if k == 1 then VOID else ASH, true)
+			if shot then
+				table.insert(fire.Tongues, {
+					Shot = shot,
+					At = at,
+					Tall = tall,
+					Wide = wide,
+					Period = period,
+					Phase = (site * 0.37 + k * 0.5) % 1,
+				})
 			end
-			table.insert(fire.Tongues, {
-				Shot = shot,
-				At = at,
-				Tall = tall * (if k <= 2 then 1 else 1.12),
-				Wide = wide * (if k <= 2 then 1 else 1.12),
-				Period = period * (if k <= 2 then 1 else 0.8),
-				Phase = (site * 0.37 + k * 0.5) % 1,
-			})
 		end
 	end
 	if big then
@@ -393,13 +402,30 @@ local function renderFire(
 		if big then
 			emit(plumes, fire.Ground + UP * 2, 14)
 			SoulVfxKit.Shake(fire.Ground, SHAKE_FLAME, SHAKE_RANGE)
+			if fire.Blaze then
+				fire.Blaze.Anchor.CFrame = CFrame.new(fire.Ground + UP * 0.4)
+				fire.Blaze.Anchor.Size = Vector3.new(fire.Radius * 1.7, 0.8, fire.Radius * 1.7)
+				for _, emitter in fire.Blaze.Emitters do
+					emitter.Enabled = true
+					emitter:Emit(emitter.Rate * 0.25)
+				end
+			end
 		end
 	end
 	if age >= 0 and now >= fire.NextPuff then
-		fire.NextPuff = now + (if big then PUFF_EVERY else PUFF_EVERY * 3)
-		local angle, out = random:NextNumber(0, 6.28), math.sqrt(random:NextNumber()) * fire.Radius * 0.8
-		local spot = fire.Ground + Vector3.new(math.cos(angle) * out, if big then 2.5 else 1, math.sin(angle) * out)
-		emit(smoke, spot, 1)
+		fire.NextPuff = now + (if big then PUFF_EVERY else MOB_PUFF_EVERY)
+		if big then
+			local angle, out = random:NextNumber(0, 6.28), math.sqrt(random:NextNumber()) * fire.Radius * 0.8
+			emit(smoke, fire.Ground + Vector3.new(math.cos(angle) * out, 5, math.sin(angle) * out), 1)
+		else
+			emit(licks, fire.Ground + Vector3.new(random:NextNumber(-0.7, 0.7), 0.6, random:NextNumber(-0.7, 0.7)), 2)
+		end
+	end
+	-- Sönerken yeni parçacık çıkmaz.
+	if big and fire.Blaze and now - fire.Last > REFRESH - FADE_TIME and fire.Blaze.Emitters[1].Enabled then
+		for _, emitter in fire.Blaze.Emitters do
+			emitter.Enabled = false
+		end
 	end
 	for _, tongue in fire.Tongues do
 		n += 1
@@ -448,7 +474,7 @@ local function renderFire(
 end
 
 -- Yerdeki göz ---------------------------------------------------------------------------------------
--- wide: alanın çapının katı, tall: şeklin Y katı, spin: derece/sn, delay: sn, clear: saydamlık.
+-- wide, tall: şeklin XZ ve Y katı, spin: derece/sn, delay: sn, clear: saydamlık.
 local function addDisc(
 	discs: { Disc },
 	kind: SoulMesh.Kind,
@@ -479,7 +505,7 @@ end
 local function renderDiscs(
 	discs: { Disc },
 	ground: Vector3,
-	across: number,
+	scale: number,
 	age: number,
 	fade: number,
 	parts: { BasePart },
@@ -496,11 +522,11 @@ local function renderDiscs(
 			continue
 		end
 		disc.Shot.Part.Transparency = 1 - (1 - disc.Clear) * fade
-		local wide = across * disc.Wide * grow * (1 + 0.012 * math.sin(age * 2.6))
+		local wide = scale * disc.Wide * grow * (1 + 0.03 * math.sin(age * 3.6))
 		cframes[n] = place(
 			disc.Shot,
 			CFrame.new(ground + UP * disc.Lift) * CFrame.Angles(0, age * disc.Spin, 0),
-			Vector3.new(wide, disc.Tall * (if disc.Shot.Kind == "Wall" then grow else 1), wide)
+			Vector3.new(wide, disc.Tall * grow, wide)
 		)
 	end
 	return n
@@ -509,13 +535,23 @@ end
 local function freeMoon(index: number)
 	local moon = moons[index]
 	freeDiscs(moon.Discs)
-	for _, flyer in moon.Flyers do
-		SoulMesh.Give(flyer.Crow.Shot)
-	end
-	for _, leaf in moon.Leaves do
-		SoulMesh.Give(leaf.Shot)
+	for _, list in { moon.Crows, moon.Quills } do
+		for _, flyer in list do
+			SoulMesh.Give(flyer.Shot)
+		end
 	end
 	table.remove(moons, index)
+end
+
+local function takeFlyers(kind: SoulMesh.Kind, color: Color3, neon: boolean, paths: { Path }): { Flyer }
+	local list = {}
+	for _, path in paths do
+		local shot = SoulMesh.Take(kind, color, neon)
+		if shot then
+			table.insert(list, { Shot = shot, Path = path, Phase = random:NextNumber(0, 6.28) })
+		end
+	end
+	return list
 end
 
 -- ground: alanın ortası. Aynı yerde yeniden çağrılınca alan sürer.
@@ -526,50 +562,43 @@ function CrowNinjaVFX.Moon(now: number, ground: Vector3, radius: number)
 			return
 		end
 	end
-	if #moons >= CASTERS then
+	if #moons >= MOONS then
 		return
 	end
 	local moon: Moon = {
 		Ground = ground,
 		Radius = radius,
-		Start = now + CrowNinjaPose.UltimateOpen - 0.05,
+		Start = now,
 		Last = now,
 		Discs = {},
-		Flyers = {},
-		Leaves = {},
+		Crows = takeFlyers("Crow", BLACK, false, crowPaths),
+		Quills = takeFlyers("Quill", SWIRL, true, quillPaths),
 	}
 	local discs = moon.Discs
-	-- Alttan üste: kara kontur, kızıl çizgi. Oraklar halkaların tersine döner.
-	addDisc(discs, "Ring", BLACK, false, 0.985, 4, 0.1, 39, 0.12, 0)
-	addDisc(discs, "Ring", CRIMSON, true, 0.955, 6, 0.14, 39, 0.12, 0)
-	addDisc(discs, "SigilEdge", BLACK, false, 0.9, 18, 0.12, -53, 0.06, 0)
-	addDisc(discs, "Sigil", CRIMSON, true, 0.9, 24, 0.18, -53, 0.06, 0)
-	addDisc(discs, "Puddle", BLACK, false, 0.17, 3, 0.1, 66, 0, 0)
-	addDisc(discs, "Ring", CRIMSON, true, 0.21, 10, 0.2, 66, 0, 0)
-	addDisc(discs, "Wall", BLOOD, true, 1.02, 7.5, -0.2, 16, 0.12, 0.35)
-	addDisc(discs, "Wall", CRIMSON, true, 1, 4.6, -0.2, -22, 0.12, 0.3)
-	for k = 1, FLYERS do
-		table.insert(moon.Flyers, {
-			Crow = newCrow(random:NextNumber(1.8, 3)),
-			Radius = radius * random:NextNumber(0.2, 0.92),
-			Height = random:NextNumber(5, 14),
-			Speed = random:NextNumber(0.8, 1.4) * (if k % 5 == 0 then -1 else 1),
-			Angle = 2.4 * k,
-		})
+	-- Açılış anları ve dönüş hızları dosyadaki gibi: göz bebeği, kollar (ters yöne), dış halka, duvar.
+	for k, name in { "EyePupil", "EyeArms", "EyeOuter" } do
+		local spin, delay = ({ 66, -53, 39 })[k], ({ 0.34, 0.4, 0.47 })[k]
+		local lift = 0.12 - 0.02 * k
+		addDisc(discs, (name .. "Dark") :: SoulMesh.Kind, VOID, true, 1, HEIGHT, lift, spin, delay, 0)
+		addDisc(discs, name :: SoulMesh.Kind, SWIRL, true, 1, HEIGHT, lift, spin, delay, 0)
 	end
-	for k = 1, LEAVES do
-		local shot = SoulMesh.Take("Feather", CRIMSON, true)
-		if shot then
-			table.insert(moon.Leaves, {
-				Shot = shot,
-				Radius = radius * random:NextNumber(0.1, 0.85),
-				Height = random:NextNumber(1.5, 9),
-				Speed = random:NextNumber(0.4, 0.8),
-				Angle = 2.4 * k + 1,
-			})
-		end
-	end
+	addDisc(discs, "MistLow", MIST, true, 1, HEIGHT, 0, -16, 0.37, 0.3)
+	addDisc(discs, "MistHigh", BLOOD, true, 1, HEIGHT, 0, -16, 0.37, 0.4)
 	table.insert(moons, moon)
+end
+
+-- Uçuşun time anındaki yeri (örnekler arasında yumuşak) ve örnek payı.
+local function pathAt(path: Path, time: number): (Vector3, number, number)
+	local spots = path.Spots
+	local step =
+		math.clamp((time * CrowNinjaFlight.Rate - CrowNinjaFlight.First) / CrowNinjaFlight.Step, 0, #spots - 1.001)
+	local k = math.floor(step) + 1
+	local s = step - (k - 1)
+	local a, b = spots[k], spots[k + 1]
+	local before, after = spots[math.max(k - 1, 1)], spots[math.min(k + 2, #spots)]
+	local tangentA, tangentB = (b - before) / 2, (after - a) / 2
+	local s2, s3 = s * s, s * s * s
+	return a * (2 * s3 - 3 * s2 + 1) + tangentA * (s3 - 2 * s2 + s) + b * (3 * s2 - 2 * s3) + tangentB * (s3 - s2), k, s
 end
 
 local function renderMoon(
@@ -582,50 +611,45 @@ local function renderMoon(
 ): number
 	local age = now - moon.Start
 	local fade = 1 - math.clamp((now - moon.Last - REFRESH + FADE_TIME) / FADE_TIME, 0, 1)
-	n = renderDiscs(moon.Discs, moon.Ground, 2 * moon.Radius, age, fade, parts, cframes, n, park)
-	-- Kargalar ortadan fışkırır, alanın üstünde döner; sonunda dağılırlar.
-	local burst = ease(age / 0.7, 2.2)
-	for _, flyer in moon.Flyers do
-		local angle = flyer.Angle + age * flyer.Speed
-		local away = flyer.Radius * burst + 14 * (1 - fade)
-		local wave = 1.1 * math.sin(age * 2.2 + flyer.Angle * 3)
-		local spot = moon.Ground
-			+ Vector3.new(math.cos(angle) * away, 2 + flyer.Height * burst + wave, math.sin(angle) * away)
-		local sign = math.sign(flyer.Speed)
-		local ahead = Vector3.new(-math.sin(angle) * sign, 0, math.cos(angle) * sign)
-			+ Vector3.new(math.cos(angle), 0.6, math.sin(angle)) * 1.5 * (1 - burst)
-		n = renderCrow(
-			flyer.Crow,
-			CFrame.lookAt(spot, spot + ahead) * CFrame.Angles(0, 0, -0.35 * sign),
-			if age > 0 then math.min(age * 6, 1) * fade else 0,
-			now,
-			parts,
-			cframes,
-			n,
-			park
-		)
-	end
-	-- Kızıl tüyler süzülürken kendi çevresinde döner.
-	for _, leaf in moon.Leaves do
+	local scale = moon.Radius / UNIT
+	n = renderDiscs(moon.Discs, moon.Ground, scale, age, fade, parts, cframes, n, park)
+	local stretch = Vector3.new(scale, HEIGHT, scale)
+	for _, flyer in moon.Crows do
 		n += 1
-		parts[n] = leaf.Shot.Part
-		if age <= 0 or fade <= 0.05 then
+		parts[n] = flyer.Shot.Part
+		local path = flyer.Path
+		local size = path.Size * HEIGHT * math.clamp((age - path.From) * 8, 0, 1) * fade
+		if size <= 0.05 then
 			cframes[n] = park
 			continue
 		end
-		local angle, away = leaf.Angle + age * leaf.Speed, leaf.Radius * burst
-		local spin = age * 2.4 + leaf.Angle * 5
+		local spot, k, s = pathAt(path, age)
+		local yaw = path.Yaws[k] + (path.Yaws[k + 1] - path.Yaws[k]) * s
+		local beat = 0.55 + 0.45 * math.sin(age * 15 + flyer.Phase)
 		cframes[n] = place(
-			leaf.Shot,
-			CFrame.new(
-				moon.Ground
-					+ Vector3.new(
-						math.cos(angle) * away,
-						leaf.Height * burst + math.sin(spin) * 0.6,
-						math.sin(angle) * away
-					)
-			) * CFrame.Angles(spin, spin * 0.7, 0.8),
-			Vector3.one * 1.7 * fade
+			flyer.Shot,
+			CFrame.new(moon.Ground + spot * stretch)
+				* CFrame.Angles(0, math.rad(yaw), 0)
+				* CFrame.Angles(0, 0, path.Roll)
+				* CFrame.Angles(path.Pitch, 0, 0),
+			Vector3.new(size, size * (0.5 + 1.2 * beat), size)
+		)
+	end
+	-- Kızıl tüyler süzülürken kendi çevresinde döner.
+	for _, flyer in moon.Quills do
+		n += 1
+		parts[n] = flyer.Shot.Part
+		local path = flyer.Path
+		local size = path.Size * HEIGHT * math.clamp((age - path.From) * 6, 0, 1) * fade
+		if size <= 0.05 then
+			cframes[n] = park
+			continue
+		end
+		local spin = age * 3 + flyer.Phase
+		cframes[n] = place(
+			flyer.Shot,
+			CFrame.new(moon.Ground + pathAt(path, age) * stretch) * CFrame.Angles(spin, spin * 0.8, spin * 0.6),
+			Vector3.one * size
 		)
 	end
 	return n
@@ -643,8 +667,7 @@ function CrowNinjaVFX.Seal(now: number, ground: Vector3, radius: number)
 		return
 	end
 	local seal: Seal = { Ground = ground, Radius = radius, Start = now + CrowNinjaPose.UltimateOpen, Discs = {} }
-	addDisc(seal.Discs, "Ring", CRIMSON, true, 1, 9, 0.26, 40, 0, 0)
-	addDisc(seal.Discs, "Sigil", CRIMSON, true, 0.95, 14, 0.24, -70, 0.05, 0)
+	addDisc(seal.Discs, "Seal", MIST, true, 1, 1, 0.75, 40, 0, 0)
 	table.insert(seals, seal)
 end
 
@@ -693,7 +716,17 @@ function CrowNinjaVFX.Render(now: number, parts: { BasePart }, cframes: { CFrame
 		if fade <= 0.02 then
 			freeSeal(index)
 		else
-			n = renderDiscs(seal.Discs, seal.Ground, 2 * seal.Radius, now - seal.Start, fade, parts, cframes, n, park)
+			n = renderDiscs(
+				seal.Discs,
+				seal.Ground,
+				seal.Radius / SEAL_UNIT,
+				now - seal.Start,
+				fade,
+				parts,
+				cframes,
+				n,
+				park
+			)
 		end
 	end
 	return n
@@ -707,6 +740,38 @@ local function newEmitter(name: string): ParticleEmitter
 	emitter.Rotation = NumberRange.new(0, 360)
 	emitter.Parent = anchor
 	return emitter
+end
+
+-- Kara alev parçacığı: dipte açılır, yukarı akarken incelip sivrilir. thin: dikey uzama (0 yuvarlak).
+local function flame(emitter: ParticleEmitter, size: number, slow: number, fast: number, thin: number)
+	emitter.Texture = "rbxasset://textures/particles/smoke_main.dds"
+	emitter.Color = ColorSequence.new(VOID)
+	emitter.LightEmission = 0
+	emitter.LightInfluence = 0
+	emitter.Size = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, size * 0.55, size * 0.15),
+		NumberSequenceKeypoint.new(0.18, size, size * 0.25),
+		NumberSequenceKeypoint.new(0.6, size * 0.55, size * 0.15),
+		NumberSequenceKeypoint.new(1, 0),
+	})
+	emitter.Squash = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0),
+		NumberSequenceKeypoint.new(0.3, thin * 0.6),
+		NumberSequenceKeypoint.new(1, math.min(thin, 3)),
+	})
+	emitter.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0.35),
+		NumberSequenceKeypoint.new(0.12, 0),
+		NumberSequenceKeypoint.new(0.6, 0.1),
+		NumberSequenceKeypoint.new(1, 0.7),
+	})
+	emitter.Lifetime = NumberRange.new(0.45, 0.9)
+	emitter.Speed = NumberRange.new(slow, fast)
+	emitter.EmissionDirection = Enum.NormalId.Top
+	emitter.SpreadAngle = Vector2.new(7, 7)
+	emitter.Acceleration = Vector3.new(0, 7, 0)
+	emitter.Rotation = NumberRange.new(-14, 14)
+	emitter.RotSpeed = NumberRange.new(-35, 35)
 end
 
 function CrowNinjaVFX.Init(parent: Instance, park: CFrame)
@@ -744,17 +809,75 @@ function CrowNinjaVFX.Init(parent: Instance, park: CFrame)
 	plumes.Drag = 4
 	plumes.Acceleration = Vector3.new(0, -8, 0)
 	plumes.RotSpeed = NumberRange.new(-240, 240)
-	SoulMesh.Reserve("BlazeA", 2 * SITES + 18)
-	SoulMesh.Reserve("BlazeB", 2 * SITES + 18)
-	SoulMesh.Reserve("BlazeCore", 2 * SITES + 18)
-	SoulMesh.Reserve("Puddle", MAX_FIRES + CASTERS)
-	SoulMesh.Reserve("Ring", 3 * 3 + 2 * CASTERS + SEALS)
-	SoulMesh.Reserve("Star", CASTERS)
-	SoulMesh.Reserve("Bird", 2 * FLYERS + 2 * BURST)
-	SoulMesh.Reserve("Feather", 2 * LEAVES)
-	SoulMesh.Reserve("Sigil", 3 + SEALS)
-	SoulMesh.Reserve("SigilEdge", 3)
-	SoulMesh.Reserve("Wall", 2 * 3)
+	licks = newEmitter("Licks")
+	flame(licks, 1.5, 6, 10, 2)
+	for _ = 1, FIELDS do
+		local ground = Instance.new("Part")
+		ground.Name = "BlackFlameField"
+		ground.Transparency = 1
+		ground.Anchored = true
+		ground.CFrame = park
+		ModelTemplate.QuietPart(ground)
+		ground.Parent = parent
+		local emitters = {}
+		-- Gövde: geniş, yavaş, koyu; diller: ince, hızlı, sivri; kül: arkada soluk gri.
+		for k = 1, 3 do
+			local emitter = newEmitter(({ "Body", "Tongues", "Ash" })[k])
+			emitter.Parent = ground
+			emitter.Shape = Enum.ParticleEmitterShape.Cylinder
+			emitter.ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume
+			if k == 1 then
+				flame(emitter, 4.4, 5, 9, 1)
+				emitter.Rate = 75
+			elseif k == 2 then
+				flame(emitter, 3, 8, 14, 2.4)
+				emitter.Rate = 90
+			else
+				flame(emitter, 3.4, 9, 16, 1.4)
+				emitter.Color = ColorSequence.new(ASH, Color3.fromRGB(38, 39, 47))
+				emitter.ZOffset = -1.5
+				emitter.Rate = 22
+			end
+			table.insert(emitters, emitter)
+		end
+		table.insert(blazes, { Anchor = ground, Emitters = emitters })
+	end
+	local function read(rows: { string }, crow: boolean): { Path }
+		local paths = {}
+		for _, row in rows do
+			local values = string.split(row, ",")
+			local function at(k: number): number
+				return tonumber(values[k]) or 0
+			end
+			local first, step = if crow then 5 else 3, if crow then 4 else 3
+			local path: Path = {
+				From = at(1) / CrowNinjaFlight.Rate,
+				Size = at(2) / 100,
+				Pitch = if crow then -math.rad(at(3)) else 0,
+				Roll = if crow then math.rad(at(4)) else 0,
+				Spots = {},
+				Yaws = {},
+			}
+			for k = first, #values, step do
+				table.insert(path.Spots, Vector3.new(at(k), at(k + 1), at(k + 2)) / 100)
+				if crow then
+					table.insert(path.Yaws, at(k + 3))
+				end
+			end
+			table.insert(paths, path)
+		end
+		return paths
+	end
+	crowPaths, quillPaths = read(CrowNinjaFlight.Crows, true), read(CrowNinjaFlight.Quills, false)
+	SoulMesh.Reserve("Blaze", 2 * 2 * SITES + 36)
+	SoulMesh.Reserve("Puddle", MAX_FIRES)
+	SoulMesh.Reserve("Flash", CASTERS)
+	SoulMesh.Reserve("Crow", #crowPaths + 4 * BURST)
+	SoulMesh.Reserve("Quill", #quillPaths)
+	SoulMesh.Reserve("Seal", SEALS)
+	for _, kind in MOON_KINDS do
+		SoulMesh.Reserve(kind, MOONS)
+	end
 	RunService.PreSimulation:Connect(applyPoses)
 end
 
