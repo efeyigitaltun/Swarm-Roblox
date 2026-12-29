@@ -24,6 +24,7 @@ export type Kind =
 	| "Ring"
 	| "Puddle"
 	| "Blaze"
+	| "Fire"
 	| "Crow"
 	| "Quill"
 	| "Flash"
@@ -300,8 +301,8 @@ function SoulMesh.BlazeShape(seed: number, count: number, wide: number): Shape
 		for step = 0, STEPS - 1 do
 			for side = 0, SIDES - 1 do
 				local a, b = first + step * SIDES + side + 1, first + step * SIDES + (side + 1) % SIDES + 1
-				table.insert(triangles, { a, b + SIDES, b })
-				table.insert(triangles, { a, a + SIDES, b + SIDES })
+				table.insert(triangles, { a, b, b + SIDES })
+				table.insert(triangles, { a, b + SIDES, a + SIDES })
 			end
 		end
 	end
@@ -436,6 +437,11 @@ local LOOKS: { [Kind]: Look } = {
 	Blaze = {
 		Shape = function()
 			return SoulMesh.BlazeShape(3, 28, 0.062)
+		end,
+	},
+	Fire = {
+		Shape = function()
+			return SoulMesh.BlazeShape(11, 13, 0.13)
 		end,
 	},
 	Crow = model("Crow"),

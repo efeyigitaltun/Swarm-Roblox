@@ -110,8 +110,8 @@ local visuals: Types.VisualSettings = {
 		"HowitzerBlast", -- Blast God inişi (Radius = vuruş alanı; Util/BlastGodVFX çizer)
 		"TripleSlash", -- Pirate Hunter atılması (yol boyunca halkalar), sonra kesilen her düşmanda bir kez
 		"SwordTornado", -- Pirate Hunter kılıç hortumu, tekrar eder (Radius = çekim alanı)
-		"FlameDash", -- Flame Pillar atılması ve yanan izi (halkalar, tekrar eder)
-		"FlameCharge", -- Flame Pillar ultisi: öndeki alev (halkalar, tekrar eder)
+		"FlameDash", -- Flame Pillar'ın yanan izi (yol boyunca halkalar, tekrar eder; Util/FlamePillarVFX)
+		"FlameCharge", -- Flame Pillar ultisi (Anchor = oyuncu, Radius = alevin boyu; tekrar eder): duruş ve öndeki alev (Util/FlamePillarVFX)
 		"WhipSpin", -- Love Pillar kırbaç turu (Position = oyuncu, Radius = vuruş alanı)
 		"FoodPlate", -- Mr. Prince yemeği, yerdeyken tekrar eder
 		"FireKick", -- Mr. Prince tekmesi (Position = vurulan mob)
@@ -209,6 +209,7 @@ local visuals: Types.VisualSettings = {
 		"CrowCast", -- Crow Ninja Q'su (Anchor = oyuncu, Direction = aleve, Radius = aleve uzaklık): göze el götürme, kısa kılıç, bakış çizgisi (Util/CrowNinjaVFX)
 		"CrowMoonCast", -- Crow Ninja ultisi (Anchor = oyuncu, Radius = alan): duruş, parlayan göz (Util/CrowNinjaVFX)
 		"CrowSeal", -- Crow Ninja ultisinde donan düşmanın altındaki mühür, alan sönünce söner (Util/CrowNinjaVFX)
+		"FlameSlash", -- Flame Pillar Q'su (Anchor = oyuncu, Direction = yol, Radius = yolun boyu): alevli kılıç, atılma, kesik (Util/FlamePillarVFX)
 	},
 }
 

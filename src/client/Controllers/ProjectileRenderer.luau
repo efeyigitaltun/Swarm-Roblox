@@ -31,6 +31,7 @@ local EffectLayers = require(script.Parent.Parent.Util.EffectLayers)
 local EffectMotion = require(script.Parent.Parent.Util.EffectMotion)
 local InsectPillarVFX = require(script.Parent.Parent.Util.InsectPillarVFX)
 local CrowNinjaVFX = require(script.Parent.Parent.Util.CrowNinjaVFX)
+local FlamePillarVFX = require(script.Parent.Parent.Util.FlamePillarVFX)
 local SoulMesh = require(script.Parent.Parent.Util.SoulMesh)
 local ModelTemplate = require(script.Parent.Parent.Util.ModelTemplate)
 local Sfx = require(script.Parent.Parent.Util.Sfx)
@@ -280,8 +281,9 @@ local EFFECT_POOL_SIZES: { [string]: number } = {
 	DemonFire = 24,
 	PoisonMark = 32,
 	FireBloom = 32,
-	FlameDash = 24,
-	FlameCharge = 24,
+	FlameSlash = 1, -- bu üçünü Util/FlamePillarVFX çizer
+	FlameDash = 1,
+	FlameCharge = 1,
 	BurningStep = 48,
 	GodspeedSpark = 24,
 	MagicBeam = 24,
@@ -1174,6 +1176,10 @@ local handlers: ProjectileProtocol.Handlers = {
 			CrowNinjaVFX.Flame(simTime, Vector3.new(x, effectGroundY(x, y, z), z), radius)
 			return
 		end
+		if visual == "FlameDash" then
+			FlamePillarVFX.Trail(simTime, Vector3.new(x, effectGroundY(x, y, z), z))
+			return
+		end
 		if visual == "CrowSeal" then
 			CrowNinjaVFX.Seal(simTime, Vector3.new(x, effectGroundY(x, y, z), z), radius)
 			return
@@ -1228,6 +1234,15 @@ local handlers: ProjectileProtocol.Handlers = {
 		end
 		if name == "CrowCast" or name == "CrowMoonCast" then
 			CrowNinjaVFX.Cast(simTime, userId, root, yaw, radius, name == "CrowMoonCast")
+			return
+		end
+		if name == "FlameSlash" then
+			local at = root.Position
+			FlamePillarVFX.Slash(simTime, userId, root, yaw, radius, effectGroundY(at.X, at.Y, at.Z))
+			return
+		end
+		if name == "FlameCharge" then
+			FlamePillarVFX.Breath(simTime, userId, root, radius)
 			return
 		end
 		if name == "InsectCast" then
@@ -1625,6 +1640,7 @@ local function render(frameDt: number)
 	n = ThunderclapVFX.Render(now, moveParts, moveCFrames, n, PARK)
 	n = InsectPillarVFX.Render(now, moveParts, moveCFrames, n, PARK)
 	n = CrowNinjaVFX.Render(now, moveParts, moveCFrames, n, PARK)
+	n = FlamePillarVFX.Render(now, moveParts, moveCFrames, n, PARK)
 	n = BlastGodVFX.Render(now, moveParts, moveCFrames, n, PARK)
 	TelegraphRenderer.Render(now)
 
@@ -1708,6 +1724,7 @@ function ProjectileRenderer:Init()
 	ThunderclapVFX.Init(folder, PARK)
 	InsectPillarVFX.Init(folder, PARK)
 	CrowNinjaVFX.Init(folder, PARK)
+	FlamePillarVFX.Init(folder, PARK)
 	SoulMesh.Init(folder, PARK)
 	updateGlow()
 	Lighting:GetPropertyChangedSignal("ExposureCompensation"):Connect(updateGlow)

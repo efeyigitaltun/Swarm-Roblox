@@ -1,6 +1,6 @@
 --!strict
 -- Soul yetenek görsellerinin ortak parçaları (sadece istemci): diken, blok ve top havuzu, kıvılcım, toz, ışık, parlama,
--- kamera sarsıntısı. BlastGodVFX, ArchwizardVFX, DevilChildVFX, HalfColdVFX, StrongestVFX, ThunderclapVFX, InsectPillarVFX ve CrowNinjaVFX kullanır; yeni Soul görselleri de kendi havuzunu kurmaz.
+-- kamera sarsıntısı. BlastGodVFX, ArchwizardVFX, DevilChildVFX, HalfColdVFX, StrongestVFX, ThunderclapVFX, InsectPillarVFX, CrowNinjaVFX ve FlamePillarVFX kullanır; yeni Soul görselleri de kendi havuzunu kurmaz.
 -- Alınan parçanın yerini alan modül her kare Render listesine yazar; geri verilen parça sıradaki karede park yerine gider.
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
