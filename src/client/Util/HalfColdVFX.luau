@@ -1,7 +1,7 @@
 --!strict
 -- Half-Cold Half-Hot'un görselleri (sadece istemci, hasar yok):
 --   * Cast ("HalfColdCast", Q'da bir kez, oyuncuya bağlı): karakter Util/HalfColdPose hareketini oynar; sol kolda buz, sağ
---     kolda ateş eldiveni belirir (assets/SoulWeapons/HalfFrost*, HalfEmber*), ateş çıkmadan önce sağ yumrukta alev topu büyür.
+--     kolda ateş eldiveni belirir (assets/SoulWeapons/HalfFrost*, HalfEmber*), ateş çıkmadan önce sağ elde alev topu büyür.
 --   * Ice ("IceBloom"): öndeki dilimde dışarı doğru yayılan buz sivrileri, düşmanların üstünde buz blokları. Beklerken
 --     buzun altında yer çatlar, çatlaklardan kor görünür; ateş gelince buz kırılır, zemin plakaları havaya fırlar.
 --   * Fire ("FireBloom", geniş olanı): çatlaklardan yelpaze gibi açılan yuvarlak alev sütunları, sonda büyük patlama.
@@ -75,7 +75,7 @@ local KINDS = { "HalfFrostCuff", "HalfFrostFist", "HalfEmberCuff", "HalfEmberFis
 -- R6 kolunda önkol ve el parçası yoktur; eldiven kolun altına oturur.
 local R6_CUFF, R6_HAND = CFrame.new(0, -0.35, 0), CFrame.new(0, -1.02, 0)
 local PALM = CFrame.new(0, -0.35, 0) * CFrame.Angles(math.pi, 0, 0) -- +Y'si parmak ucuna
-local JETS, JET = 5, 1.5 -- sağ yumruktaki alev topu: adet, stud
+local JETS, JET = 5, 1.5 -- sağ eldeki alev topu: adet, stud
 local WALKING, LEG_BLEND = 1.5, 8 -- stud/sn, 1/sn
 local STOMP_UNTIL = 0.3 -- sn; ayak vuruşu yürürken de görünür
 
@@ -107,6 +107,7 @@ local GEYSERS = {
 }
 local GEYSER_BALLS = 9
 local GEYSER_TIME, GEYSER_HEIGHT, GEYSER_WIDTH = 0.6, 9.5, 3.4 -- sn, stud, stud
+local SWEEP = 0.12 -- sn; dilimin sağından soluna
 local FLOW = 2.6 -- 1/sn; alevin sütunda yükselişi
 local FINISH_AT, FINISH_DELAY, FINISH_TIME = 0.64, 0.24, 0.55 -- menzilin payı, sn, sn
 local FINISH_BALLS, FINISH_REACH = 26, 8.5 -- adet, stud
@@ -278,7 +279,7 @@ local function renderCast(
 		parts[n] = worn.Glove.Root
 		cframes[n] = worn.Limb.CFrame * worn.Offset
 	end
-	-- Sağ yumruktaki alev topu: beklerken büyür, yumruk yukarı kalkınca dağılır.
+	-- Sağ eldeki alev topu: beklerken büyür, savurunca dağılır.
 	local fist = cast.Fist
 	local charge = math.clamp((time - HalfColdPose.Windup) / 0.6, 0, 1)
 	local spent = math.clamp((time - HalfColdPose.Fire) / 0.2, 0, 1)
@@ -482,7 +483,8 @@ local function addFire(field: Field, half: number)
 			At = field.Origin + (turn * CFrame.Angles(0, -half * spot[2], 0)).LookVector * field.Range * spot[1],
 			Height = GEYSER_HEIGHT * spot[3],
 			Width = GEYSER_WIDTH * spot[3],
-			Delay = spot[1] * SPREAD_FIRE,
+			-- Kol sağdan sola savrulur; sağdaki sütunlar önce çıkar.
+			Delay = spot[1] * SPREAD_FIRE + (1 - spot[2]) / 2 * SWEEP,
 			Phase = random:NextNumber(0, 6.28),
 		})
 	end
@@ -564,7 +566,7 @@ end
 
 local function lifeOf(field: Field): number
 	return if field.Hot
-		then math.max(FINISH_DELAY + FINISH_TIME, SPREAD_FIRE + GEYSER_TIME)
+		then math.max(FINISH_DELAY + FINISH_TIME, SPREAD_FIRE + SWEEP + GEYSER_TIME)
 		else field.Hold + CRACK_COOL
 end
 
