@@ -29,6 +29,7 @@ local RecoilWeapon = require(script.Parent.Parent.Util.RecoilWeapon)
 local ShearCut = require(script.Parent.Parent.Util.ShearCut)
 local EffectLayers = require(script.Parent.Parent.Util.EffectLayers)
 local EffectMotion = require(script.Parent.Parent.Util.EffectMotion)
+local InsectPillarVFX = require(script.Parent.Parent.Util.InsectPillarVFX)
 local ModelTemplate = require(script.Parent.Parent.Util.ModelTemplate)
 local Sfx = require(script.Parent.Parent.Util.Sfx)
 local TelegraphRenderer = require(script.Parent.Parent.Util.TelegraphRenderer)
@@ -250,6 +251,8 @@ local EFFECT_POOL_SIZES: { [string]: number } = {
 	SpinSlash = 1,
 	ThunderCast = 1, -- bu ikisini Util/ThunderclapVFX çizer
 	ThunderDash = 1,
+	InsectCast = 1, -- bu ikisini Util/InsectPillarVFX çizer
+	ButterflyStab = 1,
 	PetalBlade = 48,
 	BlossomBlade = 40,
 	SandTornado = 32,
@@ -1161,6 +1164,10 @@ local handlers: ProjectileProtocol.Handlers = {
 			StrongestVFX.Slash(simTime, ground, radius, yaw, visual == "StrongestFinish")
 			return
 		end
+		if visual == "ButterflyStab" then
+			InsectPillarVFX.Stab(simTime, Vector3.new(x, effectGroundY(x, y, z), z), radius, yaw)
+			return
+		end
 		if effect == effectNumbers.HandBloom then
 			local ground = Vector3.new(x, effectGroundY(x, y, z), z)
 			DevilChildVFX.Bloom(simTime, ground, radius)
@@ -1199,6 +1206,10 @@ local handlers: ProjectileProtocol.Handlers = {
 		end
 		if name == "StrongestCast" then
 			StrongestVFX.Cast(simTime, userId, root, yaw, radius)
+			return
+		end
+		if name == "InsectCast" then
+			InsectPillarVFX.Cast(simTime, userId, root, yaw)
 			return
 		end
 		if name == "ThunderCast" then
@@ -1590,6 +1601,7 @@ local function render(frameDt: number)
 	n = HalfColdVFX.Render(now, moveParts, moveCFrames, n, PARK)
 	n = StrongestVFX.Render(now, moveParts, moveCFrames, n, PARK)
 	n = ThunderclapVFX.Render(now, moveParts, moveCFrames, n, PARK)
+	n = InsectPillarVFX.Render(now, moveParts, moveCFrames, n, PARK)
 	n = BlastGodVFX.Render(now, moveParts, moveCFrames, n, PARK)
 	TelegraphRenderer.Render(now)
 
@@ -1671,6 +1683,7 @@ function ProjectileRenderer:Init()
 	HalfColdVFX.Init(folder, PARK)
 	StrongestVFX.Init(folder, PARK)
 	ThunderclapVFX.Init(folder, PARK)
+	InsectPillarVFX.Init(folder, PARK)
 	updateGlow()
 	Lighting:GetPropertyChangedSignal("ExposureCompensation"):Connect(updateGlow)
 	folder.Parent = workspace

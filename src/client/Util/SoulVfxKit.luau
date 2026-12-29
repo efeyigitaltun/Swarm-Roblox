@@ -1,6 +1,6 @@
 --!strict
 -- Soul yetenek görsellerinin ortak parçaları (sadece istemci): diken, blok ve top havuzu, kıvılcım, toz, ışık, parlama,
--- kamera sarsıntısı. BlastGodVFX, ArchwizardVFX, DevilChildVFX, HalfColdVFX, StrongestVFX ve ThunderclapVFX kullanır; yeni Soul görselleri de kendi havuzunu kurmaz.
+-- kamera sarsıntısı. BlastGodVFX, ArchwizardVFX, DevilChildVFX, HalfColdVFX, StrongestVFX, ThunderclapVFX ve InsectPillarVFX kullanır; yeni Soul görselleri de kendi havuzunu kurmaz.
 -- Alınan parçanın yerini alan modül her kare Render listesine yazar; geri verilen parça sıradaki karede park yerine gider.
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -10,6 +10,7 @@ local SettingsStore = require(script.Parent.SettingsStore)
 
 export type Kind = "Spike" | "Block" | "Ball"
 export type Stroke = { From: Vector2, To: Vector2, Width: number, Spin: number, Bright: boolean } -- Spin: dönüş yönü ve payı
+export type Prop = { Model: Model, Root: BasePart, Scale: number } -- assets/SoulWeapons kopyası, Root'uyla taşınır
 export type Sigil = { Strokes: { Stroke }, Parts: { BasePart } }
 
 local POOL: { [Kind]: number } = { Spike = 260, Block = 420, Ball = 180 } -- yetmezse eksik çizilir
@@ -57,6 +58,35 @@ end
 function SoulVfxKit.Give(kind: Kind, part: BasePart)
 	table.insert(free[kind], part)
 	parked[part] = true
+end
+
+-- assets/SoulWeapons/<name> modelinden count kopya yapıp pool'a koyar (açılışta); model yoksa havuz boş kalır.
+function SoulVfxKit.FillProps(pool: { Prop }, name: string, count: number, parent: Instance, park: CFrame)
+	local template = ModelTemplate.FromAssets("SoulWeapons", name, name)
+	for _ = 1, if template then count else 0 do
+		local copy, root = ModelTemplate.CloneWithRoot(template :: Instance)
+		local model = copy :: Model
+		model:PivotTo(park)
+		model.Parent = parent
+		table.insert(pool, { Model = model, Root = root, Scale = 1 })
+	end
+end
+
+function SoulVfxKit.TakeProp(pool: { Prop }, scale: number): Prop?
+	local prop = table.remove(pool)
+	if prop then
+		parked[prop.Root] = nil
+		if math.abs(prop.Scale - scale) > 0.02 then
+			prop.Model:ScaleTo(scale)
+			prop.Scale = scale
+		end
+	end
+	return prop
+end
+
+function SoulVfxKit.GiveProp(pool: { Prop }, prop: Prop)
+	table.insert(pool, prop)
+	parked[prop.Root] = true
 end
 
 function SoulVfxKit.Embers(position: Vector3, count: number)

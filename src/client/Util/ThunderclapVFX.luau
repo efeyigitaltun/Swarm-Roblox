@@ -7,12 +7,10 @@
 -- Parçalar Util/SoulVfxKit havuzundan gelir; yerlerini ProjectileRenderer'ın kare döngüsü taşır (Render).
 local RunService = game:GetService("RunService")
 
-local ModelTemplate = require(script.Parent.ModelTemplate)
 local SkillPose = require(script.Parent.SkillPose)
 local SoulVfxKit = require(script.Parent.SoulVfxKit)
 local ThunderclapPose = require(script.Parent.ThunderclapPose)
 
-type Prop = { Model: Model, Root: BasePart, Scale: number }
 -- Kırık çizgi: aynı düğümlerden geçen dış (sarı) ve iç (beyaz) parçalar. Offsets: düğümlerin yana ve yukarı kayması (-1..1).
 type Bolt = { Outer: { BasePart }, Core: { BasePart }, Offsets: { Vector2 }, Sway: number, Width: number }
 type Cast = {
@@ -25,8 +23,8 @@ type Cast = {
 	Start: number, -- adımın başı
 	Yaw: number, -- atılmanın yönü
 	Lower: number, -- bacakların poz ağırlığı (yürürken 0)
-	Katana: Prop?,
-	Sheath: Prop?,
+	Katana: SoulVfxKit.Prop?,
+	Sheath: SoulVfxKit.Prop?,
 	Hip: BasePart?,
 	HipGrip: CFrame,
 	Hand: BasePart?,
@@ -78,8 +76,8 @@ local WALKING, LEG_BLEND = 1.5, 12 -- stud/sn, 1/sn
 
 local ThunderclapVFX = {}
 
-local katanas: { Prop } = {}
-local sheaths: { Prop } = {}
+local katanas: { SoulVfxKit.Prop } = {}
+local sheaths: { SoulVfxKit.Prop } = {}
 local casts: { Cast } = {}
 local dashes: { Dash } = {}
 local clock = 0
@@ -165,29 +163,15 @@ local function finish(index: number)
 	local cast = casts[index]
 	SkillPose.Restore(cast.Joints)
 	if cast.Katana then
-		table.insert(katanas, cast.Katana)
-		SoulVfxKit.Park(cast.Katana.Root)
+		SoulVfxKit.GiveProp(katanas, cast.Katana)
 	end
 	if cast.Sheath then
-		table.insert(sheaths, cast.Sheath)
-		SoulVfxKit.Park(cast.Sheath.Root)
+		SoulVfxKit.GiveProp(sheaths, cast.Sheath)
 	end
 	for _, spark in cast.Sparks do
 		giveBolt(spark)
 	end
 	table.remove(casts, index)
-end
-
-local function takeProp(pool: { Prop }, scale: number): Prop?
-	local prop = table.remove(pool)
-	if prop then
-		SoulVfxKit.Unpark(prop.Root)
-		if math.abs(prop.Scale - scale) > 0.02 then
-			prop.Model:ScaleTo(scale)
-			prop.Scale = scale
-		end
-	end
-	return prop
 end
 
 -- count: bu Q'daki atılma sayısı.
@@ -232,7 +216,7 @@ function ThunderclapVFX.Cast(now: number, userId: number, root: BasePart, count:
 		cast.HipGrip, cast.HandGrip = R6_WAIST * HIP_GRIP, R6_HAND * HAND_GRIP
 	end
 	if cast.Hip then
-		cast.Katana, cast.Sheath = takeProp(katanas, scale), takeProp(sheaths, scale)
+		cast.Katana, cast.Sheath = SoulVfxKit.TakeProp(katanas, scale), SoulVfxKit.TakeProp(sheaths, scale)
 	end
 	for _ = 1, SPARKS do
 		table.insert(cast.Sparks, takeBolt(SPARK_NODES, 0.55, 0.2, false))
@@ -553,20 +537,9 @@ function ThunderclapVFX.Render(now: number, parts: { BasePart }, cframes: { CFra
 	return n
 end
 
-local function fill(pool: { Prop }, name: string, parent: Instance, park: CFrame)
-	local template = ModelTemplate.FromAssets("SoulWeapons", name, "Thunderclap")
-	for _ = 1, if template then CASTERS else 0 do
-		local copy, root = ModelTemplate.CloneWithRoot(template :: Instance)
-		local model = copy :: Model
-		model:PivotTo(park)
-		model.Parent = parent
-		table.insert(pool, { Model = model, Root = root, Scale = 1 })
-	end
-end
-
 function ThunderclapVFX.Init(parent: Instance, park: CFrame)
-	fill(katanas, "ThunderKatana", parent, park)
-	fill(sheaths, "ThunderSheath", parent, park)
+	SoulVfxKit.FillProps(katanas, "ThunderKatana", CASTERS, parent, park)
+	SoulVfxKit.FillProps(sheaths, "ThunderSheath", CASTERS, parent, park)
 	RunService.PreSimulation:Connect(applyPoses)
 end
 
