@@ -525,7 +525,7 @@ local function shake(position: Vector3)
 	end)
 end
 
-function BlastGodVFX.Blast(now: number, name: string, center: Vector3, radius: number)
+function BlastGodVFX.Blast(now: number, center: Vector3, radius: number)
 	local big = radius >= MIN_BIG
 	local blast: Blast = {
 		Center = center,

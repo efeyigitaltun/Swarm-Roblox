@@ -1131,12 +1131,7 @@ local handlers: ProjectileProtocol.Handlers = {
 			return
 		end
 		if BlastGodVFX.IsBlast(Config.Visuals.Effects[effect]) then
-			BlastGodVFX.Blast(
-				simTime,
-				Config.Visuals.Effects[effect],
-				Vector3.new(x, effectGroundY(x, y, z), z),
-				radius
-			)
+			BlastGodVFX.Blast(simTime, Vector3.new(x, effectGroundY(x, y, z), z), radius)
 			return
 		end
 		spawnEffect(effect, x, y, z, radius, nil, 0, 0, yaw)
