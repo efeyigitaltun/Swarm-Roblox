@@ -100,8 +100,8 @@ local visuals: Types.VisualSettings = {
 		"ThunderDash", -- Thunderclap atılması (yol boyunca halkalar; Radius = yarım genişlik)
 		"ButterflyStab", -- Insect Pillar saplaması (Position = vurulan mob)
 		"PoisonMark", -- Insect Pillar zehri, zehirli düşmanın altında tekrar eder
-		"ChantCircle", -- Crimson Archwizard büyü çemberi, okurken tekrar eder (Position = oyuncu)
-		"CrimsonExplosion", -- Crimson Archwizard patlaması (Radius = vuruş alanı)
+		"ChantCircle", -- Crimson Archwizard büyü çemberi, okurken tekrar eder (Position = oyuncu; Util/ArchwizardVFX çizer)
+		"CrimsonExplosion", -- Crimson Archwizard patlaması (Radius = vuruş alanı; Util/ArchwizardVFX çizer)
 		"IceBloom", -- Half-Cold Half-Hot buzu (Position = öndeki alanın ortası)
 		"FireBloom", -- Half-Cold Half-Hot ateşi: aynı alan ve yanan düşman (tekrar eder)
 		"HandBloom", -- Devil Child elleri (tutulan düşman ya da ezilen alan)

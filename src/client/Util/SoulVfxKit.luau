@@ -1,0 +1,231 @@
+--!strict
+-- Soul yetenek görsellerinin ortak parçaları (sadece istemci): diken, blok ve top havuzu, kıvılcım, toz, ışık, parlama,
+-- kamera sarsıntısı. BlastGodVFX ve ArchwizardVFX kullanır; yeni Soul görselleri de kendi havuzunu kurmaz.
+-- Alınan parçanın yerini alan modül her kare Render listesine yazar; geri verilen parça sıradaki karede park yerine gider.
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+
+local ModelTemplate = require(script.Parent.ModelTemplate)
+local SettingsStore = require(script.Parent.SettingsStore)
+
+export type Kind = "Spike" | "Block" | "Ball"
+
+local POOL: { [Kind]: number } = { Spike = 260, Block = 300, Ball = 90 } -- yetmezse eksik çizilir
+local WHITE, YELLOW = Color3.fromRGB(255, 246, 207), Color3.fromRGB(255, 201, 58)
+local ORANGE, RED = Color3.fromRGB(255, 122, 20), Color3.fromRGB(217, 58, 16)
+local SOOT, DUST = Color3.fromRGB(36, 20, 16), Color3.fromRGB(150, 120, 95)
+local FLASH_TIME, LIGHT_TIME = 0.06, 0.4 -- sn
+local SHAKE_TIME = 0.35 -- sn
+local SHAKE_NAME = "SwarmSoulShake"
+
+local SoulVfxKit = {}
+
+local free: { [Kind]: { BasePart } } = { Spike = {}, Block = {}, Ball = {} }
+local parked: { [BasePart]: boolean } = {} -- sıradaki karede park yerine gidecekler
+local flash: BasePart
+local flashStart, flashSize = -1, 1
+local flashAt = Vector3.zero
+local emitterAnchor: BasePart
+local embers: ParticleEmitter
+local dust: ParticleEmitter
+local light: PointLight
+local lightStart, lightPower = -1, 0
+local clock = 0
+
+function SoulVfxKit.Park(part: BasePart)
+	parked[part] = true
+end
+
+function SoulVfxKit.Unpark(part: BasePart)
+	parked[part] = nil
+end
+
+function SoulVfxKit.Take(kind: Kind, color: Color3, neon: boolean): BasePart?
+	local part = table.remove(free[kind])
+	if part then
+		parked[part] = nil
+		part.Color, part.Transparency = color, 0
+		part.Material = if neon then Enum.Material.Neon else Enum.Material.SmoothPlastic
+	end
+	return part
+end
+
+function SoulVfxKit.Give(kind: Kind, part: BasePart)
+	table.insert(free[kind], part)
+	parked[part] = true
+end
+
+function SoulVfxKit.Embers(position: Vector3, count: number)
+	emitterAnchor.CFrame = CFrame.new(position)
+	embers:Emit(count)
+end
+
+function SoulVfxKit.Dust(position: Vector3, count: number)
+	emitterAnchor.CFrame = CFrame.new(position)
+	dust:Emit(count)
+end
+
+function SoulVfxKit.Light(position: Vector3, power: number)
+	emitterAnchor.CFrame = CFrame.new(position)
+	lightStart, lightPower = clock, power
+end
+
+function SoulVfxKit.Flash(now: number, position: Vector3, size: number)
+	flashStart, flashAt, flashSize = now, position, size
+end
+
+function SoulVfxKit.EaseOut(share: number, power: number): number
+	return 1 - (1 - math.clamp(share, 0, 1)) ^ power
+end
+
+-- Dibi origin'de, ucu turn'ün +Y'sinde duran diken. CornerWedge'in tepesi kendi +X -Z köşesindedir, eksene getirilir.
+function SoulVfxKit.SpikeCFrame(origin: Vector3, turn: CFrame, size: Vector3): CFrame
+	return CFrame.new(origin) * turn * CFrame.new(-size.X / 4, size.Y / 2, size.Z / 4)
+end
+
+-- Yerde halka: parçalar çember boyunca dizilir.
+function SoulVfxKit.DrawRing(
+	ring: { BasePart },
+	center: Vector3,
+	radius: number,
+	height: number,
+	thick: number,
+	parts: { BasePart },
+	cframes: { CFrame },
+	n: number
+): number
+	local count = #ring
+	local size = Vector3.new(2 * math.pi * radius / math.max(count, 1) * 1.05, height, thick)
+	for k, part in ring do
+		part.Size = size
+		n += 1
+		parts[n] = part
+		cframes[n] = CFrame.new(center)
+			* CFrame.Angles(0, 2 * math.pi * k / count, 0)
+			* CFrame.new(0, height / 2, radius)
+	end
+	return n
+end
+
+-- size: yakındaki kayma (stud), range studda sıfırlanır.
+function SoulVfxKit.Shake(position: Vector3, size: number, range: number)
+	local camera = workspace.CurrentCamera
+	if camera == nil or camera.CameraType == Enum.CameraType.Scriptable or not SettingsStore.IsOn("ScreenShake") then
+		return
+	end
+	local character = Players.LocalPlayer.Character
+	local near = 1 - ((if character then character:GetPivot() else camera.CFrame).Position - position).Magnitude / range
+	if near <= 0 then
+		return
+	end
+	local started = os.clock()
+	RunService:UnbindFromRenderStep(SHAKE_NAME)
+	RunService:BindToRenderStep(SHAKE_NAME, Enum.RenderPriority.Camera.Value + 1, function()
+		local age = os.clock() - started
+		if age >= SHAKE_TIME or camera.CameraType == Enum.CameraType.Scriptable then
+			RunService:UnbindFromRenderStep(SHAKE_NAME)
+			return
+		end
+		-- Kamera betiği CFrame'i her kare yeniden yazar; kayma birikmez.
+		local power = size * near * (1 - age / SHAKE_TIME)
+		camera.CFrame *= CFrame.new(math.sin(age * 95) * power, math.cos(age * 120) * power, 0)
+	end)
+end
+
+-- Soul modüllerinin Render'ından önce çağrılır; yeni uzunluğu döner.
+function SoulVfxKit.Render(now: number, parts: { BasePart }, cframes: { CFrame }, n: number, park: CFrame): number
+	clock = now
+	for part in parked do
+		n += 1
+		parts[n] = part
+		cframes[n] = park
+		parked[part] = nil
+	end
+	if flashStart >= 0 then
+		n += 1
+		parts[n] = flash
+		if now < flashStart + FLASH_TIME then
+			flash.Size = Vector3.one * flashSize * (1 + (now - flashStart) * 12)
+			cframes[n] = CFrame.new(flashAt)
+		else
+			flashStart = -1
+			cframes[n] = park
+		end
+	end
+	if lightStart >= 0 then
+		local share = (now - lightStart) / LIGHT_TIME
+		light.Brightness = lightPower * math.max(1 - share, 0) ^ 2
+		if share >= 1 then
+			lightStart = -1
+		end
+	end
+	return n
+end
+
+local function newPart(parent: Instance, className: string, name: string, park: CFrame): BasePart
+	local part = Instance.new(className :: any) :: BasePart
+	part.Name = name
+	part.Size = Vector3.one
+	part.Anchored = true
+	part.CFrame = park
+	ModelTemplate.QuietPart(part)
+	part.Parent = parent
+	return part
+end
+
+local function newEmitter(parent: Instance, name: string): ParticleEmitter
+	local emitter = Instance.new("ParticleEmitter")
+	emitter.Name = name
+	emitter.Enabled = false
+	emitter.SpreadAngle = Vector2.new(180, 180)
+	emitter.Parent = parent
+	return emitter
+end
+
+function SoulVfxKit.Init(parent: Instance, park: CFrame)
+	local folder = Instance.new("Folder")
+	folder.Name = "SoulVfxKit"
+	for kind, count in POOL do
+		for _ = 1, count do
+			local part = newPart(folder, if kind == "Spike" then "CornerWedgePart" else "Part", kind, park)
+			if kind == "Ball" then
+				(part :: Part).Shape = Enum.PartType.Ball
+			end
+			table.insert(free[kind], part)
+		end
+	end
+	flash = newPart(folder, "Part", "Flash", park);
+	(flash :: Part).Shape = Enum.PartType.Ball
+	flash.Material, flash.Color = Enum.Material.Neon, WHITE
+
+	emitterAnchor = newPart(folder, "Part", "Emitter", park)
+	emitterAnchor.Transparency = 1
+	local attachment = Instance.new("Attachment")
+	attachment.Parent = emitterAnchor
+	embers = newEmitter(attachment, "Embers")
+	embers.Color = ColorSequence.new(YELLOW, RED)
+	embers.LightEmission = 1
+	embers.Size = NumberSequence.new(0.6, 0)
+	embers.Lifetime = NumberRange.new(0.35, 0.9)
+	embers.Speed = NumberRange.new(14, 42)
+	embers.Drag = 3
+	embers.Acceleration = Vector3.new(0, -30, 0)
+	dust = newEmitter(attachment, "Dust")
+	dust.Color = ColorSequence.new(DUST, SOOT)
+	dust.Size = NumberSequence.new(2, 5)
+	dust.Transparency = NumberSequence.new(0.45, 1)
+	dust.Lifetime = NumberRange.new(0.5, 1)
+	dust.Speed = NumberRange.new(12, 26)
+	dust.SpreadAngle = Vector2.new(180, 12)
+	dust.Drag = 3
+	dust.Rotation = NumberRange.new(0, 360)
+	light = Instance.new("PointLight")
+	light.Color = ORANGE
+	light.Range = 20
+	light.Brightness = 0
+	light.Shadows = false
+	light.Parent = emitterAnchor
+	folder.Parent = parent
+end
+
+return SoulVfxKit

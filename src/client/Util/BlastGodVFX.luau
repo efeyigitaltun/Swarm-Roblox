@@ -3,19 +3,17 @@
 --   * Leap (Q): eldivenler kollarda belirir, karakter Util/BlastGodPose hareketini oynar, avuçlardan ateş çıkar;
 --     yükseklik eğrisi DashController'da.
 --   * Blast: "HowitzerBlast" inişi (sivri siyah-turuncu patlama, halka, taşlar, yanık izi) ve "SweatBlast" pasifi (küçüğü).
--- Bütün parçalar Init'te havuza alınır; yerlerini ProjectileRenderer'ın kare döngüsü taşır (Render).
+-- Parçalar Util/SoulVfxKit havuzundan, eklem hareketi Util/SkillPose'dan gelir; yerlerini ProjectileRenderer'ın kare döngüsü taşır (Render).
 -- Eldiven modelleri: assets/SoulWeapons/BlastCuff*, BlastHand* (kök, kolun / elin ortasıdır; "Bar1..3" dolum çubukları).
-local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local BlastGodPose = require(script.Parent.BlastGodPose)
 local ModelTemplate = require(script.Parent.ModelTemplate)
-local SettingsStore = require(script.Parent.SettingsStore)
+local SkillPose = require(script.Parent.SkillPose)
+local SoulVfxKit = require(script.Parent.SoulVfxKit)
 
-type PartPool = { Free: { BasePart } }
-type Joint = { Motor: any, Rest: CFrame, Base: CFrame, Written: CFrame? } -- Motor6D ya da AnimationConstraint (ikisinde de Transform)
 type Glove = { Model: Model, Root: BasePart, Bars: { BasePart }, Scale: number, Kind: string }
 type Leap = {
 	UserId: number,
@@ -23,7 +21,7 @@ type Leap = {
 	Root: BasePart,
 	Start: number,
 	Ground: Vector3,
-	Joints: { [string]: Joint },
+	Joints: SkillPose.Joints,
 	Gloves: { { Glove: Glove, Limb: BasePart, Offset: CFrame } },
 	Hands: { { Limb: BasePart, Palm: CFrame } },
 	Jets: { BasePart },
@@ -44,23 +42,20 @@ type Blast = {
 	Rocks: { Rock },
 }
 
-local WHITE, YELLOW = Color3.fromRGB(255, 246, 207), Color3.fromRGB(255, 201, 58)
+local YELLOW = Color3.fromRGB(255, 201, 58)
 local ORANGE, RED = Color3.fromRGB(255, 122, 20), Color3.fromRGB(217, 58, 16)
 local SOOT, STONE = Color3.fromRGB(36, 20, 16), Color3.fromRGB(107, 80, 56)
 local DUST = Color3.fromRGB(150, 120, 95)
 local BAR_ON, BAR_OFF = Color3.fromRGB(255, 138, 28), Color3.fromRGB(58, 42, 34)
 
 local CASTERS = 4 -- aynı anda eldivenle çizilen oyuncu
-local SPIKES, BLOCKS = 260, 110 -- havuz; yetmezse eksik çizilir
 local LIFE_BIG, LIFE_SMALL = 1.7, 0.4 -- sn
 local MIN_BIG = 12 -- stud; bundan geniş patlama taş, halka ve yanık izi bırakır
 local GROW, ERODE_AT, ERODE = 0.12, 0.15, 0.28 -- sn: açılma, incelmenin başlangıcı ve süresi
 local SCORCH_UNTIL = 1.2 -- sn; yanık izi sonra küçülür
 local RING_TIME, RING_COUNT, RING_SMALL = 0.3, 32, 14
 local ROCKS, GRAVITY = 14, 90 -- adet, stud/sn²
-local SHAKE_TIME, SHAKE_SIZE, SHAKE_RANGE = 0.35, 0.8, 70 -- sn, stud, stud
-local SHAKE_NAME = "SwarmBlastGodShake"
-local LIGHT_TIME = 0.4 -- sn
+local SHAKE_SIZE, SHAKE_RANGE = 0.8, 70 -- stud
 -- Avuç ateşi: kalkış ve dalış (poz zamanı, sn).
 local LIFT_FROM, LIFT_TO, DIVE_FROM, DIVE_TO = 0.1, 0.36, 0.58, 0.735
 local CHARGE_FROM, CHARGE_TO = 0.735, 0.8 -- avuçlar yerdeyken zemin parlar
@@ -187,23 +182,9 @@ local R6_CUFF, R6_HAND = CFrame.new(0, -0.35, 0), CFrame.new(0, -1.02, 0)
 
 local BlastGodVFX = {}
 
-local spikes: PartPool = { Free = {} }
-local blocks: PartPool = { Free = {} }
 local gloves: { [string]: { Glove } } = {}
 local leaps: { Leap } = {}
 local blasts: { Blast } = {}
-local parked: { [BasePart]: boolean } = {} -- sıradaki karede park yerine gidecekler
-local flash: BasePart
-local flashUntil = 0
-local flashStart = 0
-local flashAt = Vector3.zero
-local flashSize = 1
-local emitterAnchor: BasePart
-local embers: ParticleEmitter
-local dust: ParticleEmitter
-local light: PointLight
-local lightStart = -1
-local lightPower = 0
 local clock = 0
 local pose: { [string]: CFrame } = {}
 local random = Random.new()
@@ -212,55 +193,7 @@ function BlastGodVFX.IsBlast(name: string?): boolean
 	return name ~= nil and (BLASTS :: any)[name] == true
 end
 
-local function take(pool: PartPool, color: Color3, neon: boolean): BasePart?
-	local part = table.remove(pool.Free)
-	if part then
-		parked[part] = nil
-		part.Color = color
-		part.Material = if neon then Enum.Material.Neon else Enum.Material.SmoothPlastic
-	end
-	return part
-end
-
-local function give(pool: PartPool, part: BasePart)
-	table.insert(pool.Free, part)
-	parked[part] = true
-end
-
-local function emit(emitter: ParticleEmitter, position: Vector3, count: number)
-	emitterAnchor.CFrame = CFrame.new(position)
-	emitter:Emit(count)
-end
-
-local function lit(position: Vector3, power: number)
-	emitterAnchor.CFrame = CFrame.new(position)
-	lightStart, lightPower = clock, power
-end
-
--- Dibi origin'de, ucu turn'ün +Y'sinde duran diken. CornerWedge'in tepesi kendi +X -Z köşesindedir, eksene getirilir.
-local function spikeCFrame(origin: Vector3, turn: CFrame, size: Vector3): CFrame
-	return CFrame.new(origin) * turn * CFrame.new(-size.X / 4, size.Y / 2, size.Z / 4)
-end
-
 -- Q -------------------------------------------------------------------------------------------
--- Eklemi çevirdiği parçadan bulur (R15: Motor6D ya da AnimationConstraint).
-local function jointsOf(character: Model): { [string]: Joint }
-	local joints: { [string]: Joint } = {}
-	for _, object in character:GetDescendants() do
-		local limb: Instance?
-		local rest = CFrame.identity
-		if object:IsA("Motor6D") then
-			limb, rest = object.Part1, object.C0.Rotation
-		elseif object:IsA("AnimationConstraint") and object.Attachment0 and object.Attachment1 then
-			limb, rest = object.Attachment1.Parent, object.Attachment0.CFrame.Rotation
-		end
-		if limb and limb.Parent == character and table.find(BlastGodPose.Joints, limb.Name) then
-			joints[limb.Name] = { Motor = object, Rest = rest, Base = (object :: any).Transform }
-		end
-	end
-	return joints
-end
-
 local function setBars(leap: Leap, color: Color3, material: Enum.Material)
 	for _, worn in leap.Gloves do
 		for _, bar in worn.Glove.Bars do
@@ -274,7 +207,7 @@ local function wear(leap: Leap, kind: string, limb: BasePart, offset: CFrame, sc
 	if glove == nil then
 		return
 	end
-	parked[glove.Root] = nil
+	SoulVfxKit.Unpark(glove.Root)
 	if math.abs(glove.Scale - scale) > 0.02 then
 		glove.Model:ScaleTo(scale)
 		glove.Scale = scale
@@ -284,20 +217,16 @@ end
 
 local function finish(index: number)
 	local leap = leaps[index]
-	for _, joint in leap.Joints do
-		if joint.Written and joint.Motor.Parent and joint.Motor.Transform == joint.Written then
-			joint.Motor.Transform = joint.Base
-		end
-	end
+	SkillPose.Restore(leap.Joints)
 	for _, worn in leap.Gloves do
 		table.insert(gloves[worn.Glove.Kind], worn.Glove)
-		parked[worn.Glove.Root] = true
+		SoulVfxKit.Park(worn.Glove.Root)
 	end
 	for _, part in leap.Jets do
-		give(spikes, part)
+		SoulVfxKit.Give("Spike", part)
 	end
 	for _, part in leap.Ring do
-		give(blocks, part)
+		SoulVfxKit.Give("Block", part)
 	end
 	table.remove(leaps, index)
 end
@@ -324,7 +253,7 @@ function BlastGodVFX.Leap(now: number, userId: number, root: BasePart, groundY: 
 		Root = root,
 		Start = now,
 		Ground = Vector3.new(root.Position.X, groundY, root.Position.Z),
-		Joints = jointsOf(character),
+		Joints = SkillPose.JointsOf(character),
 		Gloves = {},
 		Hands = {},
 		Jets = {},
@@ -352,14 +281,14 @@ function BlastGodVFX.Leap(now: number, userId: number, root: BasePart, groundY: 
 	setBars(leap, BAR_ON, Enum.Material.Neon)
 	for _ = 1, #leap.Hands do
 		for _, color in { RED, ORANGE, YELLOW } do
-			local jet = take(spikes, color, true)
+			local jet = SoulVfxKit.Take("Spike", color, true)
 			if jet then
 				table.insert(leap.Jets, jet)
 			end
 		end
 	end
 	for _ = 1, RING_SMALL do
-		local block = take(blocks, DUST, false)
+		local block = SoulVfxKit.Take("Block", DUST, false)
 		if block then
 			table.insert(leap.Ring, block)
 		end
@@ -373,21 +302,7 @@ local function applyPoses()
 		local time = BlastGodPose.Time(clock - leap.Start, castTime())
 		local weight = BlastGodPose.Weight(time)
 		local drop = BlastGodPose.Sample(time, pose)
-		local humanoid = leap.Character:FindFirstChildOfClass("Humanoid")
-		local height = if humanoid then (humanoid.HipHeight + leap.Root.Size.Y / 2) / 3 else 1
-		for name, joint in leap.Joints do
-			local motor = joint.Motor
-			if motor.Transform ~= joint.Written then
-				joint.Base = motor.Transform
-			end
-			local goal = pose[name]
-			if name == "LowerTorso" then
-				goal = CFrame.new(0, drop * height, 0) * goal
-			end
-			-- Poz, bağlı olduğu parçanın eksenlerindedir.
-			motor.Transform = joint.Base:Lerp(joint.Rest:Inverse() * goal * joint.Rest, weight)
-			joint.Written = motor.Transform
-		end
+		SkillPose.Write(leap.Joints, pose, drop * SkillPose.HeightScale(leap.Character, leap.Root), weight, weight)
 	end
 end
 
@@ -399,34 +314,6 @@ local function jetLength(time: number): number
 		return JET * 1.1 * math.min((time - DIVE_FROM) / 0.05, 1) * random:NextNumber(0.85, 1.1)
 	end
 	return 0
-end
-
--- Yerde halka: parçalar çember boyunca dizilir.
-local function drawRing(
-	ring: { BasePart },
-	center: Vector3,
-	radius: number,
-	height: number,
-	thick: number,
-	parts: { BasePart },
-	cframes: { CFrame },
-	n: number
-): number
-	local count = #ring
-	local size = Vector3.new(2 * math.pi * radius / math.max(count, 1) * 1.05, height, thick)
-	for k, part in ring do
-		part.Size = size
-		n += 1
-		parts[n] = part
-		cframes[n] = CFrame.new(center)
-			* CFrame.Angles(0, 2 * math.pi * k / count, 0)
-			* CFrame.new(0, height / 2, radius)
-	end
-	return n
-end
-
-local function easeOut(share: number, power: number): number
-	return 1 - (1 - math.clamp(share, 0, 1)) ^ power
 end
 
 local function renderLeap(
@@ -458,20 +345,29 @@ local function renderLeap(
 		jet.Size = size
 		local palm = hand.Limb.CFrame * hand.Palm
 		local turn = palm.Rotation * CFrame.Angles(0, random:NextNumber(0, 2 * math.pi), 0)
-		cframes[n] = spikeCFrame(palm.Position, turn, size)
+		cframes[n] = SoulVfxKit.SpikeCFrame(palm.Position, turn, size)
 	end
 
 	-- Yerdeki halka: kalkışta açılır, avuçlar inince yeniden parlar.
 	local lift, charge = (time - 0.12) / LIFT_TO, (time - CHARGE_FROM) / (CHARGE_TO - CHARGE_FROM)
 	if lift > 0 and lift < 1 then
-		n = drawRing(leap.Ring, leap.Ground, 1 + 8 * easeOut(lift * 1.2, 3), 0.5 * (1 - lift), 0.5, parts, cframes, n)
+		n = SoulVfxKit.DrawRing(
+			leap.Ring,
+			leap.Ground,
+			1 + 8 * SoulVfxKit.EaseOut(lift * 1.2, 3),
+			0.5 * (1 - lift),
+			0.5,
+			parts,
+			cframes,
+			n
+		)
 	elseif charge >= 0 and charge < 1 then
 		local at = leap.Root.Position
 		local center = Vector3.new(at.X, leap.Ground.Y, at.Z)
 		for _, block in leap.Ring do
 			block.Color, block.Material = YELLOW, Enum.Material.Neon
 		end
-		n = drawRing(leap.Ring, center, 2.5 + 3 * charge, 0.15, 0.9, parts, cframes, n)
+		n = SoulVfxKit.DrawRing(leap.Ring, center, 2.5 + 3 * charge, 0.15, 0.9, parts, cframes, n)
 	else
 		for _, block in leap.Ring do
 			n += 1
@@ -482,14 +378,14 @@ local function renderLeap(
 
 	if not leap.Dusted and time >= 0.12 then
 		leap.Dusted = true
-		emit(dust, leap.Ground + Vector3.new(0, 0.5, 0), 14)
-		lit(leap.Ground + Vector3.new(0, 3, 0), 1.2)
+		SoulVfxKit.Dust(leap.Ground + Vector3.new(0, 0.5, 0), 14)
+		SoulVfxKit.Light(leap.Ground + Vector3.new(0, 3, 0), 1.2)
 	end
 	-- Tepedeyken avuçlarda çıtırtı.
 	if time > 0.38 and time < DIVE_FROM and now - leap.Sparked > 0.04 then
 		leap.Sparked = now
 		for _, hand in leap.Hands do
-			emit(embers, (hand.Limb.CFrame * hand.Palm).Position, 2)
+			SoulVfxKit.Embers((hand.Limb.CFrame * hand.Palm).Position, 2)
 		end
 	end
 	if not leap.Emptied and time >= CHARGE_TO then
@@ -500,31 +396,6 @@ local function renderLeap(
 end
 
 -- Patlama ---------------------------------------------------------------------------------------
-local function shake(position: Vector3)
-	local camera = workspace.CurrentCamera
-	if camera == nil or camera.CameraType == Enum.CameraType.Scriptable or not SettingsStore.IsOn("ScreenShake") then
-		return
-	end
-	local character = Players.LocalPlayer.Character
-	local near = 1
-		- ((if character then character:GetPivot() else camera.CFrame).Position - position).Magnitude / SHAKE_RANGE
-	if near <= 0 then
-		return
-	end
-	local started = os.clock()
-	RunService:UnbindFromRenderStep(SHAKE_NAME)
-	RunService:BindToRenderStep(SHAKE_NAME, Enum.RenderPriority.Camera.Value + 1, function()
-		local age = os.clock() - started
-		if age >= SHAKE_TIME or camera.CameraType == Enum.CameraType.Scriptable then
-			RunService:UnbindFromRenderStep(SHAKE_NAME)
-			return
-		end
-		-- Kamera betiği CFrame'i her kare yeniden yazar; kayma birikmez.
-		local power = SHAKE_SIZE * near * (1 - age / SHAKE_TIME)
-		camera.CFrame *= CFrame.new(math.sin(age * 95) * power, math.cos(age * 120) * power, 0)
-	end)
-end
-
 function BlastGodVFX.Blast(now: number, center: Vector3, radius: number)
 	local big = radius >= MIN_BIG
 	local blast: Blast = {
@@ -539,7 +410,7 @@ function BlastGodVFX.Blast(now: number, center: Vector3, radius: number)
 	for index, layer in LAYERS do
 		local count = if big then layer.Big else layer.Small
 		for k = 1, count do
-			local part = take(spikes, layer.Color, layer.Neon)
+			local part = SoulVfxKit.Take("Spike", layer.Color, layer.Neon)
 			if part == nil then
 				break
 			end
@@ -557,13 +428,13 @@ function BlastGodVFX.Blast(now: number, center: Vector3, radius: number)
 	end
 	if big then
 		for _ = 1, RING_COUNT do
-			local block = take(blocks, YELLOW, true)
+			local block = SoulVfxKit.Take("Block", YELLOW, true)
 			if block then
 				table.insert(blast.Ring, block)
 			end
 		end
 		for _ = 1, ROCKS do
-			local rock = take(blocks, STONE, false)
+			local rock = SoulVfxKit.Take("Block", STONE, false)
 			if rock then
 				rock.Size = Vector3.one * random:NextNumber(0.5, 1.3)
 				table.insert(blast.Rocks, {
@@ -575,14 +446,13 @@ function BlastGodVFX.Blast(now: number, center: Vector3, radius: number)
 				})
 			end
 		end
-		flashStart, flashUntil = now, now + 0.06
-		flashAt, flashSize = center + Vector3.new(0, 1.5, 0), radius * 0.35
-		emit(embers, center + Vector3.new(0, 2, 0), 36)
-		emit(dust, center + Vector3.new(0, 1, 0), 26)
-		lit(center + Vector3.new(0, 4, 0), 3)
-		shake(center)
+		SoulVfxKit.Flash(now, center + Vector3.new(0, 1.5, 0), radius * 0.35)
+		SoulVfxKit.Embers(center + Vector3.new(0, 2, 0), 36)
+		SoulVfxKit.Dust(center + Vector3.new(0, 1, 0), 26)
+		SoulVfxKit.Light(center + Vector3.new(0, 4, 0), 3)
+		SoulVfxKit.Shake(center, SHAKE_SIZE, SHAKE_RANGE)
 	else
-		emit(embers, center + Vector3.new(0, 1, 0), 8)
+		SoulVfxKit.Embers(center + Vector3.new(0, 1, 0), 8)
 	end
 	table.insert(blasts, blast)
 end
@@ -590,13 +460,13 @@ end
 local function release(index: number)
 	local blast = blasts[index]
 	for _, spike in blast.Spikes do
-		give(spikes, spike.Part)
+		SoulVfxKit.Give("Spike", spike.Part)
 	end
 	for _, block in blast.Ring do
-		give(blocks, block)
+		SoulVfxKit.Give("Block", block)
 	end
 	for _, rock in blast.Rocks do
-		give(blocks, rock.Part)
+		SoulVfxKit.Give("Block", rock.Part)
 	end
 	blasts[index] = blasts[#blasts]
 	blasts[#blasts] = nil
@@ -614,7 +484,7 @@ local function renderBlast(
 	for _, spike in blast.Spikes do
 		local layer = LAYERS[spike.Layer]
 		local since = age - layer.Delay
-		local grown = easeOut(since / GROW, 4)
+		local grown = SoulVfxKit.EaseOut(since / GROW, 4)
 		local left -- 1 = tam, 0 = söndü
 		local fade = layer.Fade
 		if fade then
@@ -645,12 +515,12 @@ local function renderBlast(
 		if (spike.Part.Size - size).Magnitude > 0.01 then
 			spike.Part.Size = size
 		end
-		cframes[n] = spikeCFrame(blast.Center + Vector3.new(0, layer.Lift, 0), spike.Turn, size)
+		cframes[n] = SoulVfxKit.SpikeCFrame(blast.Center + Vector3.new(0, layer.Lift, 0), spike.Turn, size)
 	end
 	local ring = age / RING_TIME
 	if ring < 1 then
-		local wide = blast.Radius * easeOut(ring * 1.5, 3)
-		n = drawRing(
+		local wide = blast.Radius * SoulVfxKit.EaseOut(ring * 1.5, 3)
+		n = SoulVfxKit.DrawRing(
 			blast.Ring,
 			blast.Center,
 			math.max(wide, 0.5),
@@ -685,12 +555,6 @@ end
 -- Parçaları ve yerlerini listelere ekler, yeni uzunluğu döner. park: görünmeyen parçanın yeri.
 function BlastGodVFX.Render(now: number, parts: { BasePart }, cframes: { CFrame }, n: number, park: CFrame): number
 	clock = now
-	for part in parked do
-		n += 1
-		parts[n] = part
-		cframes[n] = park
-		parked[part] = nil
-	end
 	for index = #leaps, 1, -1 do
 		local leap = leaps[index]
 		if leap.Root.Parent == nil or BlastGodPose.IsOver(BlastGodPose.Time(now - leap.Start, castTime())) then
@@ -706,59 +570,12 @@ function BlastGodVFX.Render(now: number, parts: { BasePart }, cframes: { CFrame 
 			n = renderBlast(blasts[index], now, parts, cframes, n, park)
 		end
 	end
-	if flashUntil > 0 then
-		n += 1
-		parts[n] = flash
-		if now < flashUntil then
-			flash.Size = Vector3.one * flashSize * (1 + (now - flashStart) * 12)
-			cframes[n] = CFrame.new(flashAt)
-		else
-			flashUntil = 0
-			cframes[n] = park
-		end
-	end
-	if lightStart >= 0 then
-		local share = (now - lightStart) / LIGHT_TIME
-		light.Brightness = lightPower * math.max(1 - share, 0) ^ 2
-		if share >= 1 then
-			lightStart = -1
-		end
-	end
 	return n
-end
-
-local function newPart(parent: Instance, className: string, name: string, park: CFrame): BasePart
-	local part = Instance.new(className :: any) :: BasePart
-	part.Name = name
-	part.Size = Vector3.one
-	part.Anchored = true
-	part.CFrame = park
-	ModelTemplate.QuietPart(part)
-	part.Parent = parent
-	return part
-end
-
-local function newEmitter(parent: Instance, name: string): ParticleEmitter
-	local emitter = Instance.new("ParticleEmitter")
-	emitter.Name = name
-	emitter.Enabled = false
-	emitter.SpreadAngle = Vector2.new(180, 180)
-	emitter.Parent = parent
-	return emitter
 end
 
 function BlastGodVFX.Init(parent: Instance, park: CFrame)
 	local folder = Instance.new("Folder")
 	folder.Name = "BlastGodVFX"
-	for _ = 1, SPIKES do
-		table.insert(spikes.Free, newPart(folder, "CornerWedgePart", "Spike", park))
-	end
-	for _ = 1, BLOCKS do
-		table.insert(blocks.Free, newPart(folder, "Part", "Block", park))
-	end
-	flash = newPart(folder, "Part", "Flash", park);
-	(flash :: Part).Shape = Enum.PartType.Ball
-	flash.Material, flash.Color = Enum.Material.Neon, WHITE
 
 	for _, side in SIDES do
 		for _, piece in { "BlastCuff", "BlastHand" } do
@@ -780,34 +597,6 @@ function BlastGodVFX.Init(parent: Instance, park: CFrame)
 			end
 		end
 	end
-
-	emitterAnchor = newPart(folder, "Part", "Emitter", park)
-	emitterAnchor.Transparency = 1
-	local attachment = Instance.new("Attachment")
-	attachment.Parent = emitterAnchor
-	embers = newEmitter(attachment, "Embers")
-	embers.Color = ColorSequence.new(YELLOW, RED)
-	embers.LightEmission = 1
-	embers.Size = NumberSequence.new(0.6, 0)
-	embers.Lifetime = NumberRange.new(0.35, 0.9)
-	embers.Speed = NumberRange.new(14, 42)
-	embers.Drag = 3
-	embers.Acceleration = Vector3.new(0, -30, 0)
-	dust = newEmitter(attachment, "Dust")
-	dust.Color = ColorSequence.new(DUST, SOOT)
-	dust.Size = NumberSequence.new(2, 5)
-	dust.Transparency = NumberSequence.new(0.45, 1)
-	dust.Lifetime = NumberRange.new(0.5, 1)
-	dust.Speed = NumberRange.new(12, 26)
-	dust.SpreadAngle = Vector2.new(180, 12)
-	dust.Drag = 3
-	dust.Rotation = NumberRange.new(0, 360)
-	light = Instance.new("PointLight")
-	light.Color = ORANGE
-	light.Range = 20
-	light.Brightness = 0
-	light.Shadows = false
-	light.Parent = emitterAnchor
 
 	folder.Parent = parent
 	RunService.PreSimulation:Connect(applyPoses)

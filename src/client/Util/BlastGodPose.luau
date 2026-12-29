@@ -3,9 +3,9 @@
 -- fırlar, havada takla atar, iki avucunu yere vurur. Zamanlar 0,8 sn'lik CastTime içindir, başka CastTime'a oranlanır.
 -- Açılar derece (YXZ sırası), eklemin durduğu yere göre; Drop: gövdenin 3 stud yüksekliğindeki kök için alçalması.
 -- Kaynak pozlar Blender önizlemesiyle aynıdır.
-type Key = { Time: number, Ease: string, Drop: number, Angles: { [string]: Vector3 } }
+local SkillPose = require(script.Parent.SkillPose)
 
-local KEYS: { Key } = {
+local KEYS: { SkillPose.Key } = {
 	{
 		Time = 0,
 		Ease = "smooth",
@@ -300,37 +300,7 @@ local SAG = 0.04 -- havada asılıyken yüksekliğin kaybolan payı
 local FADE_IN = 0.05 -- sn
 local FADE_OUT_FROM, FADE_OUT_TO = 0.92, 1.28 -- sn; yürüme animasyonuna dönüş
 
-local EASES: { [string]: (number) -> number } = {
-	smooth = function(t)
-		return t * t * (3 - 2 * t)
-	end,
-	out = function(t)
-		return 1 - (1 - t) ^ 3
-	end,
-	accelerate = function(t)
-		return t * t
-	end,
-}
-
 local BlastGodPose = {}
-
-BlastGodPose.Joints = {
-	"LowerTorso",
-	"UpperTorso",
-	"Head",
-	"RightUpperArm",
-	"LeftUpperArm",
-	"RightLowerArm",
-	"LeftLowerArm",
-	"RightHand",
-	"LeftHand",
-	"RightUpperLeg",
-	"LeftUpperLeg",
-	"RightLowerLeg",
-	"LeftLowerLeg",
-	"RightFoot",
-	"LeftFoot",
-}
 
 -- Pozlardaki zaman: age sn, sıçrama castTime sn sürüyorsa.
 function BlastGodPose.Time(age: number, castTime: number): number
@@ -361,18 +331,7 @@ end
 
 -- Eklem açılarını out'a yazar (CFrame), gövdenin alçalmasını döner.
 function BlastGodPose.Sample(time: number, out: { [string]: CFrame }): number
-	local index = 2
-	while index < #KEYS and time > KEYS[index].Time do
-		index += 1
-	end
-	local a, b = KEYS[index - 1], KEYS[index]
-	local share = EASES[b.Ease](math.clamp((time - a.Time) / (b.Time - a.Time), 0, 1))
-	for _, name in BlastGodPose.Joints do
-		local from, to = a.Angles[name] or Vector3.zero, b.Angles[name] or Vector3.zero
-		local angles = from:Lerp(to, share)
-		out[name] = CFrame.fromEulerAnglesYXZ(math.rad(angles.X), math.rad(angles.Y), math.rad(angles.Z))
-	end
-	return a.Drop + (b.Drop - a.Drop) * share
+	return (SkillPose.Sample(KEYS, time, out))
 end
 
 return BlastGodPose
