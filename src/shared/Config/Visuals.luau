@@ -97,21 +97,21 @@ local visuals: Types.VisualSettings = {
 		"BloodHammer", -- Blood Fiend kan çekici (Position = inişi, Radius = vuruş alanı)
 		"BlackFlame", -- Crow Ninja kara alevi: yanan alan ve yanan düşman (tekrar eder)
 		"RedMoon", -- Crow Ninja illüzyonu, ulti boyunca tekrar eder (Position = alanın ortası, Radius = alan)
-		"ThunderDash", -- Thunderclap atılması (yol boyunca halkalar; Radius = yarım genişlik)
-		"ButterflyStab", -- Insect Pillar saplaması (Position = vurulan mob)
+		"ThunderDash", -- Thunderclap atılması (Anchor = oyuncu, Direction = yol, Radius = yolun boyu): şimşek ve kesikler (Util/ThunderclapVFX)
+		"StingerStab", -- Insect Pillar saplaması (Position = vurulan mob, Direction = saplayanın yönü, Radius = hedefin boyuna göre; Util/InsectPillarVFX)
 		"PoisonMark", -- Insect Pillar zehri, zehirli düşmanın altında tekrar eder
-		"ChantCircle", -- Crimson Archwizard büyü çemberi, okurken tekrar eder (Position = oyuncu)
-		"CrimsonExplosion", -- Crimson Archwizard patlaması (Radius = vuruş alanı)
-		"IceBloom", -- Half-Cold Half-Hot buzu (Position = öndeki alanın ortası)
-		"FireBloom", -- Half-Cold Half-Hot ateşi: aynı alan ve yanan düşman (tekrar eder)
-		"HandBloom", -- Devil Child elleri (tutulan düşman ya da ezilen alan)
-		"SpinSlash", -- Humanity's Strongest kesiği (Position = vurulan mob)
-		"SweatBlast", -- Blast God pasif patlaması (Radius = vuruş alanı)
-		"HowitzerBlast", -- Blast God inişi (Radius = vuruş alanı)
+		"ChantCircle", -- Crimson Archwizard büyü çemberi, okurken tekrar eder (Position = oyuncu; Util/ArchwizardVFX çizer)
+		"CrimsonExplosion", -- Crimson Archwizard patlaması (Radius = vuruş alanı; Util/ArchwizardVFX çizer)
+		"IceBloom", -- Half-Cold Half-Hot buzu (Position = öndeki alanın ortası, Direction = bakılan yön; Util/HalfColdVFX çizer)
+		"FireBloom", -- Half-Cold Half-Hot ateşi: aynı alan (Util/HalfColdVFX çizer) ve yanan düşman (model, tekrar eder)
+		"HandBloom", -- Devil Child elleri (tutulan düşman ya da ezilen alan; Util/DevilChildVFX çizer)
+		"SpinSlash", -- Humanity's Strongest kesiği (Position = vurulan mob, Direction = kesenin yönü; Radius = hedefin boyuna göre; Util/StrongestVFX çizer)
+		"SweatBlast", -- Blast God pasif patlaması (Radius = vuruş alanı; Util/BlastGodVFX çizer)
+		"HowitzerBlast", -- Blast God inişi (Radius = vuruş alanı; Util/BlastGodVFX çizer)
 		"TripleSlash", -- Pirate Hunter atılması (yol boyunca halkalar), sonra kesilen her düşmanda bir kez
 		"SwordTornado", -- Pirate Hunter kılıç hortumu, tekrar eder (Radius = çekim alanı)
-		"FlameDash", -- Flame Pillar atılması ve yanan izi (halkalar, tekrar eder)
-		"FlameCharge", -- Flame Pillar ultisi: öndeki alev (halkalar, tekrar eder)
+		"FlameDash", -- Flame Pillar'ın yanan izi (yol boyunca halkalar, tekrar eder; Util/FlamePillarVFX)
+		"FlameCharge", -- Flame Pillar ultisi (Anchor = oyuncu, Radius = alanın boyu; tekrar eder): kılıç savurma ve oyuncuya dolanan ateş ejderhası (Util/FlamePillarVFX)
 		"WhipSpin", -- Love Pillar kırbaç turu (Position = oyuncu, Radius = vuruş alanı)
 		"FoodPlate", -- Mr. Prince yemeği, yerdeyken tekrar eder
 		"FireKick", -- Mr. Prince tekmesi (Position = vurulan mob)
@@ -199,6 +199,17 @@ local visuals: Types.VisualSettings = {
 		"AquaFoam",
 		"AquaSpray",
 		"AquaWake",
+		"BlastGodLeap", -- Blast God Q'su (Anchor = oyuncu): eldivenler, sıçrama hareketi ve avuç ateşi (Util/BlastGodVFX)
+		"DevilChildCast", -- Devil Child Q'su (Anchor = oyuncu): hareket ve omuzdaki hayalet eller (Util/DevilChildVFX)
+		"HalfColdCast", -- Half-Cold Half-Hot Q'su (Anchor = oyuncu): hareket, buz ve ateş eldiveni (Util/HalfColdVFX)
+		"StrongestCast", -- Humanity's Strongest Q'su (Anchor = oyuncu, Direction = hedefe, Radius = hedefe uzaklık): halatlar, uçuş, dönüş, çift kılıç (Util/StrongestVFX)
+		"StrongestFinish", -- Humanity's Strongest'ın son kesiği (SpinSlash gibi, daha büyük; Util/StrongestVFX)
+		"ThunderCast", -- Thunderclap Q'su (Anchor = oyuncu, Radius = atılma sayısı): çömelme, katana ve kın (Util/ThunderclapVFX)
+		"InsectCast", -- Insect Pillar Q'su (Anchor = oyuncu, Direction = en yakın hedefe, Radius = menzil): saplama hareketi, ince kılıç, zehir süresince küçülen tüylü kanatlar (Util/InsectPillarVFX)
+		"CrowCast", -- Crow Ninja Q'su (Anchor = oyuncu, Direction = aleve, Radius = aleve uzaklık): göze el götürme, kısa kılıç, bakış çizgisi (Util/CrowNinjaVFX)
+		"CrowMoonCast", -- Crow Ninja ultisi (Anchor = oyuncu, Radius = alan): duruş, parlayan göz (Util/CrowNinjaVFX)
+		"CrowSeal", -- Crow Ninja ultisinde donan düşmanın altındaki mühür, alan sönünce söner (Util/CrowNinjaVFX)
+		"FlameSlash", -- Flame Pillar Q'su (Anchor = oyuncu, Direction = yol, Radius = yolun boyu): alevli kılıç, atılma, kesik (Util/FlamePillarVFX)
 	},
 }
 

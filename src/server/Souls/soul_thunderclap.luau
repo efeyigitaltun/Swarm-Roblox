@@ -1,5 +1,5 @@
 --!strict
--- Thunderclap. Pasif: canı azken saldırı hızı. Q: baktığı yöne atılır, yolundaki herkesi keser; canı azken art arda.
+-- Thunderclap. Pasif: canı azken saldırı hızı. Q: kısa bir çömelmeden (CastTime) sonra baktığı yöne atılır, yolundaki herkesi keser; canı azken art arda.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
@@ -18,7 +18,17 @@ local BONUSES: Types.StatBonuses = { AttackSpeed = passiveConfig.AttackSpeed }
 local skill = Config.Souls["soul_thunderclap"].Skill :: Types.SoulAbility
 
 local function dash(owner: Player, ctx: Types.Context)
-	DashStrike(owner, skill, ctx, ctx.GetSoulState(owner).Source, "ThunderDash")
+	local from, to = DashStrike(owner, skill, ctx, ctx.GetSoulState(owner).Source)
+	if from and to then
+		local way = Vector3.new(to.X - from.X, 0, to.Z - from.Z)
+		ctx.SpawnEffect({
+			EffectId = "ThunderDash",
+			Position = from,
+			Radius = way.Magnitude, -- yolun boyu
+			Direction = if way.Magnitude > 0.1 then way.Unit else ctx.GetPlayerFacing(owner) or Vector3.zAxis,
+			Anchor = owner,
+		})
+	end
 	SoulSound.Play(owner, "soul_thunderclap", "Dash", ctx)
 end
 
@@ -40,9 +50,18 @@ return Behaviors.soul({
 	Skill = function(owner, ability, _tier, ctx, _source)
 		local state = ctx.GetSoulState(owner)
 		local low = ctx.GetHealthRatio(owner) < passiveConfig.Threshold
-		state.DashesLeft = (if low then ability.Hits or 1 else 1) - 1
-		state.NextDash = ctx.Now() + DASH_GAP
-		dash(owner, ctx)
+		local position = ctx.GetPlayerPosition(owner)
+		if position == nil then
+			return false
+		end
+		state.DashesLeft = if low then ability.Hits or 1 else 1
+		state.NextDash = ctx.Now() + (ability.CastTime or 0)
+		ctx.SpawnEffect({
+			EffectId = "ThunderCast",
+			Position = position,
+			Radius = state.DashesLeft, -- atılma sayısı
+			Anchor = owner,
+		})
 		return true
 	end,
 })

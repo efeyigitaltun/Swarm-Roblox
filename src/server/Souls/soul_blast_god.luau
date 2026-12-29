@@ -69,6 +69,10 @@ return Behaviors.soul({
 	end,
 	Skill = function(owner, ability, _tier, ctx, _source)
 		local castTime = ability.CastTime or 0
+		local position = ctx.GetPlayerPosition(owner)
+		if position then
+			ctx.SpawnEffect({ EffectId = "BlastGodLeap", Position = position, Radius = 1, Anchor = owner })
+		end
 		ctx.DashPlayer(owner, Vector3.zero, 0, castTime, ability.LeapHeight, ability.AirSpeed)
 		ctx.ProtectPlayer(owner, castTime + (ability.Protection or 0)) -- havadayken ve inince kısa süre hasar almaz (Ekin)
 		ctx.GetSoulState(owner).LandAt = ctx.Now() + castTime

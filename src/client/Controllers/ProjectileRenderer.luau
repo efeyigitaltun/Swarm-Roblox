@@ -16,12 +16,23 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local ProjectileProtocol = require(ReplicatedStorage.Shared.Net.ProjectileProtocol)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local ArrowCharge = require(script.Parent.Parent.Util.ArrowCharge)
+local ArchwizardVFX = require(script.Parent.Parent.Util.ArchwizardVFX)
+local BlastGodVFX = require(script.Parent.Parent.Util.BlastGodVFX)
+local DevilChildVFX = require(script.Parent.Parent.Util.DevilChildVFX)
+local HalfColdVFX = require(script.Parent.Parent.Util.HalfColdVFX)
+local SoulVfxKit = require(script.Parent.Parent.Util.SoulVfxKit)
+local StrongestVFX = require(script.Parent.Parent.Util.StrongestVFX)
+local ThunderclapVFX = require(script.Parent.Parent.Util.ThunderclapVFX)
 local ChainSpear = require(script.Parent.Parent.Util.ChainSpear)
 local HeldSpear = require(script.Parent.Parent.Util.HeldSpear)
 local RecoilWeapon = require(script.Parent.Parent.Util.RecoilWeapon)
 local ShearCut = require(script.Parent.Parent.Util.ShearCut)
 local EffectLayers = require(script.Parent.Parent.Util.EffectLayers)
 local EffectMotion = require(script.Parent.Parent.Util.EffectMotion)
+local InsectPillarVFX = require(script.Parent.Parent.Util.InsectPillarVFX)
+local CrowNinjaVFX = require(script.Parent.Parent.Util.CrowNinjaVFX)
+local FlamePillarVFX = require(script.Parent.Parent.Util.FlamePillarVFX)
+local SoulMesh = require(script.Parent.Parent.Util.SoulMesh)
 local ModelTemplate = require(script.Parent.Parent.Util.ModelTemplate)
 local Sfx = require(script.Parent.Parent.Util.Sfx)
 local TelegraphRenderer = require(script.Parent.Parent.Util.TelegraphRenderer)
@@ -229,6 +240,26 @@ local BEAM_WIDTHS = { { 0, 0.6 }, { 0.02, 1.7 }, { 0.12, 1.45 }, { 0.2, 0.8 }, {
 local HOLD_DISTANCE = 0.3 -- stud; yenilenen sabit efekt bu kadar yakınındakiyle aynı sayılır
 -- Aynı anda çok kopyası ekranda duran efektler için daha büyük havuz. PetalBlade: 4 oyuncu x en fazla 12 yaprak.
 local EFFECT_POOL_SIZES: { [string]: number } = {
+	BlastGodLeap = 1, -- bu üçünü Util/BlastGodVFX kendi parçalarıyla çizer
+	HowitzerBlast = 1,
+	SweatBlast = 1,
+	ChantCircle = 1, -- bu ikisini Util/ArchwizardVFX çizer
+	CrimsonExplosion = 1,
+	DevilChildCast = 1, -- bu ikisini Util/DevilChildVFX çizer
+	HandBloom = 1,
+	HalfColdCast = 1, -- bu ikisini Util/HalfColdVFX çizer (küçük FireBloom modeldir)
+	IceBloom = 1,
+	StrongestCast = 1, -- bu üçünü Util/StrongestVFX çizer
+	StrongestFinish = 1,
+	SpinSlash = 1,
+	ThunderCast = 1, -- bu ikisini Util/ThunderclapVFX çizer
+	ThunderDash = 1,
+	InsectCast = 1, -- bu ikisini Util/InsectPillarVFX çizer
+	StingerStab = 1,
+	CrowCast = 1, -- bu beşini Util/CrowNinjaVFX çizer
+	CrowMoonCast = 1,
+	CrowSeal = 1,
+	RedMoon = 1,
 	PetalBlade = 48,
 	BlossomBlade = 40,
 	SandTornado = 32,
@@ -246,12 +277,13 @@ local EFFECT_POOL_SIZES: { [string]: number } = {
 	TsunamiWake = 40,
 	BloodNova = 24,
 	BloodStar = 24,
-	BlackFlame = 32,
+	BlackFlame = 1,
 	DemonFire = 24,
 	PoisonMark = 32,
 	FireBloom = 32,
-	FlameDash = 24,
-	FlameCharge = 24,
+	FlameSlash = 1, -- bu üçünü Util/FlamePillarVFX çizer
+	FlameDash = 1,
+	FlameCharge = 1,
 	BurningStep = 48,
 	GodspeedSpark = 24,
 	MagicBeam = 24,
@@ -1126,6 +1158,48 @@ local handlers: ProjectileProtocol.Handlers = {
 			spawnStrike(effect, x, y, z, radius)
 			return
 		end
+		if BlastGodVFX.IsBlast(Config.Visuals.Effects[effect]) then
+			BlastGodVFX.Blast(simTime, Vector3.new(x, effectGroundY(x, y, z), z), radius)
+			return
+		end
+		local visual = Config.Visuals.Effects[effect]
+		if HalfColdVFX.IsField(visual, radius) then
+			HalfColdVFX.Field(simTime, visual, Vector3.new(x, effectGroundY(x, y, z), z), radius, yaw)
+			return
+		end
+		if visual == "SpinSlash" or visual == "StrongestFinish" then
+			local ground = Vector3.new(x, effectGroundY(x, y, z), z)
+			StrongestVFX.Slash(simTime, ground, radius, yaw, visual == "StrongestFinish")
+			return
+		end
+		if visual == "BlackFlame" then
+			CrowNinjaVFX.Flame(simTime, Vector3.new(x, effectGroundY(x, y, z), z), radius)
+			return
+		end
+		if visual == "FlameDash" then
+			return -- izi FlameSlash başlatır, süresince Util/FlamePillarVFX çizer
+		end
+		if visual == "CrowSeal" then
+			CrowNinjaVFX.Seal(simTime, Vector3.new(x, effectGroundY(x, y, z), z), radius)
+			return
+		end
+		if visual == "RedMoon" then
+			CrowNinjaVFX.Moon(simTime, Vector3.new(x, effectGroundY(x, y, z), z), radius)
+			return
+		end
+		if visual == "StingerStab" then
+			InsectPillarVFX.Stab(simTime, Vector3.new(x, effectGroundY(x, y, z), z), radius)
+			return
+		end
+		if effect == effectNumbers.HandBloom then
+			local ground = Vector3.new(x, effectGroundY(x, y, z), z)
+			DevilChildVFX.Bloom(simTime, ground, radius)
+			return
+		end
+		if effect == effectNumbers.CrimsonExplosion then
+			ArchwizardVFX.Explode(simTime, Vector3.new(x, effectGroundY(x, y, z), z), radius)
+			return
+		end
 		spawnEffect(effect, x, y, z, radius, nil, 0, 0, yaw)
 	end,
 	Moving = function(effect, x, y, z, radius, yaw, velX, velZ, duration, track)
@@ -1140,6 +1214,53 @@ local handlers: ProjectileProtocol.Handlers = {
 			return
 		end
 		local name = Config.Visuals.Effects[effect]
+		if name == "BlastGodLeap" then
+			local at = root.Position
+			BlastGodVFX.Leap(simTime, userId, root, effectGroundY(at.X, at.Y, at.Z))
+			return
+		end
+		if name == "DevilChildCast" then
+			DevilChildVFX.Cast(simTime, userId, root)
+			return
+		end
+		if name == "HalfColdCast" then
+			HalfColdVFX.Cast(simTime, userId, root)
+			return
+		end
+		if name == "StrongestCast" then
+			StrongestVFX.Cast(simTime, userId, root, yaw, radius)
+			return
+		end
+		if name == "CrowCast" or name == "CrowMoonCast" then
+			CrowNinjaVFX.Cast(simTime, userId, root, yaw, radius, name == "CrowMoonCast")
+			return
+		end
+		if name == "FlameSlash" then
+			local at = root.Position
+			FlamePillarVFX.Slash(simTime, userId, root, yaw, radius, effectGroundY(at.X, at.Y, at.Z))
+			return
+		end
+		if name == "FlameCharge" then
+			FlamePillarVFX.Breath(simTime, userId, root, radius)
+			return
+		end
+		if name == "InsectCast" then
+			InsectPillarVFX.Cast(simTime, userId, root, yaw, radius)
+			return
+		end
+		if name == "ThunderCast" then
+			ThunderclapVFX.Cast(simTime, userId, root, math.round(radius))
+			return
+		end
+		if name == "ThunderDash" then
+			ThunderclapVFX.Dash(simTime, userId, root, yaw, radius)
+			return
+		end
+		if name == "ChantCircle" then
+			local at = root.Position
+			ArchwizardVFX.Chant(simTime, userId, root, effectGroundY(at.X, at.Y, at.Z))
+			return
+		end
 		if name and ArrowCharge.Handles(name) then
 			ArrowCharge.Update(simTime, name, userId, root, yaw, math.round(radius))
 			return
@@ -1510,6 +1631,16 @@ local function render(frameDt: number)
 	n = RecoilWeapon.Render(now, moveParts, moveCFrames, n)
 	n = HeldSpear.Render(now, moveParts, moveCFrames, n)
 	n = ShearCut.Render(now, moveParts, moveCFrames, n, PARK)
+	n = SoulVfxKit.Render(now, moveParts, moveCFrames, n, PARK)
+	n = ArchwizardVFX.Render(now, moveParts, moveCFrames, n, PARK)
+	n = DevilChildVFX.Render(now, moveParts, moveCFrames, n, PARK)
+	n = HalfColdVFX.Render(now, moveParts, moveCFrames, n, PARK)
+	n = StrongestVFX.Render(now, moveParts, moveCFrames, n, PARK)
+	n = ThunderclapVFX.Render(now, moveParts, moveCFrames, n, PARK)
+	n = InsectPillarVFX.Render(now, moveParts, moveCFrames, n, PARK)
+	n = CrowNinjaVFX.Render(now, moveParts, moveCFrames, n, PARK)
+	n = FlamePillarVFX.Render(now, moveParts, moveCFrames, n, PARK)
+	n = BlastGodVFX.Render(now, moveParts, moveCFrames, n, PARK)
 	TelegraphRenderer.Render(now)
 
 	for k = 1, parkCount do
@@ -1583,6 +1714,17 @@ function ProjectileRenderer:Init()
 		spark.Parent = folder
 		return spark
 	end, giveBack, fitModel)
+	SoulVfxKit.Init(folder, PARK)
+	ArchwizardVFX.Init(folder, PARK)
+	BlastGodVFX.Init(folder, PARK)
+	DevilChildVFX.Init(folder, PARK)
+	HalfColdVFX.Init(folder, PARK)
+	StrongestVFX.Init(folder, PARK)
+	ThunderclapVFX.Init(folder, PARK)
+	InsectPillarVFX.Init(folder, PARK)
+	CrowNinjaVFX.Init(folder, PARK)
+	FlamePillarVFX.Init(folder, PARK)
+	SoulMesh.Init(folder, PARK)
 	updateGlow()
 	Lighting:GetPropertyChangedSignal("ExposureCompensation"):Connect(updateGlow)
 	folder.Parent = workspace
