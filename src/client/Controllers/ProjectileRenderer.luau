@@ -1195,7 +1195,7 @@ local handlers: ProjectileProtocol.Handlers = {
 			return
 		end
 		if name == "StrongestCast" then
-			StrongestVFX.Cast(simTime, userId, root, yaw)
+			StrongestVFX.Cast(simTime, userId, root, yaw, radius)
 			return
 		end
 		if name == "ChantCircle" then

@@ -202,7 +202,7 @@ local visuals: Types.VisualSettings = {
 		"BlastGodLeap", -- Blast God Q'su (Anchor = oyuncu): eldivenler, sıçrama hareketi ve avuç ateşi (Util/BlastGodVFX)
 		"DevilChildCast", -- Devil Child Q'su (Anchor = oyuncu): hareket ve omuzdaki hayalet eller (Util/DevilChildVFX)
 		"HalfColdCast", -- Half-Cold Half-Hot Q'su (Anchor = oyuncu): hareket, buz ve ateş eldiveni (Util/HalfColdVFX)
-		"StrongestCast", -- Humanity's Strongest Q'su (Anchor = oyuncu, Direction = hedefe): uçuş, dönüş, çift kılıç (Util/StrongestVFX)
+		"StrongestCast", -- Humanity's Strongest Q'su (Anchor = oyuncu, Direction = hedefe, Radius = hedefe uzaklık): halatlar, uçuş, dönüş, çift kılıç (Util/StrongestVFX)
 		"StrongestFinish", -- Humanity's Strongest'ın son kesiği (SpinSlash gibi, daha büyük; Util/StrongestVFX)
 	},
 }

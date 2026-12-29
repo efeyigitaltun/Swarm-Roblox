@@ -56,7 +56,7 @@ return Behaviors.soul({
 		ctx.SpawnEffect({
 			EffectId = "StrongestCast",
 			Position = origin,
-			Radius = 1,
+			Radius = math.max(toward.Magnitude, 1), -- halatların boyu
 			Direction = state.Facing,
 			Anchor = owner,
 		})
