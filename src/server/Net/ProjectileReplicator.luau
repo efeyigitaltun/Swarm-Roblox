@@ -72,24 +72,60 @@ function ProjectileReplicator.OnEnd(id: number)
 	offset = ProjectileProtocol.WriteEnd(work, offset, id)
 end
 
-function ProjectileReplicator.OnEffect(effectId: string, position: Vector3, radius: number)
-	local effect = ProjectileProtocol.EffectIndex(effectId)
+-- Efekt. anchorPosition verilirse (oyuncuya bağlı efekt) sahibinin sunucudaki konumuna göre fark gönderilir.
+-- Length verilirse Position'dan Direction boyunca uzanan çizgi olarak gider (çizgi oyuncuya bağlanamaz).
+function ProjectileReplicator.OnEffect(spec: Types.EffectSpec, anchorPosition: Vector3?)
+	local effect = ProjectileProtocol.EffectIndex(spec.EffectId)
 	if effect == 0 then
-		warnOnce("Efekt", effectId)
+		warnOnce("Efekt", spec.EffectId)
+	end
+	local position, radius, direction = spec.Position, spec.Radius, spec.Direction
+	local length = spec.Length
+	if length and direction then
+		reserve(ProjectileProtocol.LINE_SIZE)
+		offset = ProjectileProtocol.WriteLine(
+			work,
+			offset,
+			effect,
+			position.X,
+			position.Y,
+			position.Z,
+			direction.X,
+			direction.Z,
+			radius,
+			length
+		)
+		return
+	end
+	local yaw = ProjectileProtocol.Yaw(direction)
+	local anchor = spec.Anchor
+	if anchor and anchorPosition then
+		local d = position - anchorPosition
+		reserve(ProjectileProtocol.ATTACHED_SIZE)
+		offset = ProjectileProtocol.WriteAttachedEffect(work, offset, effect, anchor.UserId, d.X, d.Y, d.Z, radius, yaw)
+		return
+	end
+	local velocity = spec.Velocity
+	if velocity then
+		reserve(ProjectileProtocol.MOVING_SIZE)
+		offset = ProjectileProtocol.WriteMoving(
+			work,
+			offset,
+			effect,
+			position.X,
+			position.Y,
+			position.Z,
+			radius,
+			yaw,
+			velocity.X,
+			velocity.Z,
+			spec.Duration or 0.35,
+			spec.Track or 0
+		)
+		return
 	end
 	reserve(ProjectileProtocol.EFFECT_SIZE)
-	offset = ProjectileProtocol.WriteEffect(work, offset, effect, position.X, position.Y, position.Z, radius)
-end
-
--- Oyuncuya bağlı efekt: offset, sahibinin sunucudaki konumuna göre fark.
-function ProjectileReplicator.OnAttachedEffect(effectId: string, userId: number, offset3: Vector3, radius: number)
-	local effect = ProjectileProtocol.EffectIndex(effectId)
-	if effect == 0 then
-		warnOnce("Efekt", effectId)
-	end
-	reserve(ProjectileProtocol.ATTACHED_SIZE)
-	offset =
-		ProjectileProtocol.WriteAttachedEffect(work, offset, effect, userId, offset3.X, offset3.Y, offset3.Z, radius)
+	offset = ProjectileProtocol.WriteEffect(work, offset, effect, position.X, position.Y, position.Z, radius, yaw)
 end
 
 function ProjectileReplicator.OnOrbit(spec: Types.OrbitSpec)

@@ -120,7 +120,7 @@ return WeaponBase.define({
 		if now >= state.NextDraw then
 			state.NextDraw = now + DRAW_EVERY
 			ctx.DrawOrbit({
-				EffectId = "HeavenSpear",
+				EffectId = if level.KillRadius then "ChanceSpear" else "HeavenSpear",
 				Owner = weapon.Owner,
 				Radius = TIP_RADIUS,
 				Angle = state.Angle,

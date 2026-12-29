@@ -4,7 +4,7 @@
 -- (Area statı büyütür) giren mob Damage alır; aynı mob, kaç yaprağa değerse değsin, HitInterval sn'de bir vurulur
 -- (Multishot'tan gelen ekstra yapraklar hasarı toplam yaprak / Projectiles oranında artırır).
 -- Bu modül weapon_blossom_ring tarafından da kullanılır.
--- Yaprakların açısı sunucuda tutulur; istemci "PetalBlade" görsellerini kendisi döndürür (ctx.DrawOrbit).
+-- Yaprakların açısı sunucuda tutulur; istemci "PetalBlade" (evrimde "BlossomBlade") görsellerini kendisi döndürür (ctx.DrawOrbit).
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local WeaponBase = require(ServerScriptService.Server.Core.WeaponBase)
@@ -83,7 +83,7 @@ return WeaponBase.define({
 		if drawEffect then
 			local outer = if second then math.ceil(count / 2) else count
 			ctx.DrawOrbit({
-				EffectId = "PetalBlade",
+				EffectId = if second then "BlossomBlade" else "PetalBlade",
 				Owner = weapon.Owner,
 				Radius = hitRadius,
 				Angle = state.Angle,

@@ -30,6 +30,7 @@ local settings: Types.SecuritySettings = {
 		ClientErrors = { Rate = 0.5, Burst = 3 }, -- istemci hata paketi (istemci ClientSendInterval'den sık göndermez)
 		ErrorLogRequest = { Rate = 1, Burst = 3 }, -- test paneli: hata özeti
 		TrainingRequest = { Rate = 5, Burst = 10 }, -- antrenman alanı: silah / Soul seçimi, kukla vursun, sıfırla, çık
+		SettingsRequest = { Rate = 5, Burst = 12 }, -- Ayarlar ekranı ("Varsayılana dön" hepsini birden yollar)
 		TutorialRequest = { Rate = 2, Burst = 4 }, -- rehber düğmeleri (bedava roll, portala git, geç)
 	},
 	ViolationWindow = 60,

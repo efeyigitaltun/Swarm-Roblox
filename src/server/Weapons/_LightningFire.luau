@@ -4,14 +4,15 @@
 -- en yakın vurulmamış moba zincirlenir (en fazla Chains atlama). Her atlamada hasar
 -- seken silahların ortak kuralıyla: 1. atlama %70, sonrakiler %50 (StatRules.Bounce*). Aynı yıldırım bir mobu
 -- iki kez vurmaz.
--- Mermi yok, vuruş anlıktır; istemciye her vuruş noktası için "Lightning" efekti gider.
+-- Mermi yok, vuruş anlıktır; istemciye ilk vuruş için "Lightning", her atlama için "LightningArc" çizgisi gider.
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local WeaponBase = require(ServerScriptService.Server.Core.WeaponBase)
 local Config = require(game:GetService("ReplicatedStorage").Shared.Config)
 local Types = require(game:GetService("ReplicatedStorage").Shared.Types)
 
-local STRIKE_EFFECT_RADIUS = 3 -- görsel boyut (denge değeri değil)
+local STRIKE_EFFECT_RADIUS = 4 -- görsel: yerdeki halkanın boyu; istemci bu boyda çift çakma, halka ve kıvılcım çizer
+local ARC_EFFECT_WIDTH = 1 -- zincir çizgisinin görsel kalınlığı
 
 local rng = Random.new()
 local found = {} -- FindMobsInRadius sonuç tablosu (tekrar kullanılır)
@@ -48,11 +49,24 @@ local function strike(
 	local chainIndex = 0
 	local rules = Config.StatRules
 	local jumps = level.Chains or 0
+	local from: Vector3? = nil -- önceki vuruşun yeri (zincir çizgisi buradan başlar)
 	while true do
 		-- Mob ölünce havuza döner; konumu hasardan önce alınır.
 		local position = mob.Position
 		hitUids[mob.Uid] = true
-		ctx.SpawnEffect({ EffectId = "Lightning", Position = position, Radius = STRIKE_EFFECT_RADIUS })
+		local jump = if from then Vector3.new(position.X - from.X, 0, position.Z - from.Z) else Vector3.zero
+		if from == nil then
+			ctx.SpawnEffect({ EffectId = "Lightning", Position = position, Radius = STRIKE_EFFECT_RADIUS })
+		elseif jump.Magnitude > 0.1 then
+			ctx.SpawnEffect({
+				EffectId = "LightningArc",
+				Position = from,
+				Radius = ARC_EFFECT_WIDTH,
+				Direction = jump.Unit,
+				Length = jump.Magnitude,
+			})
+		end
+		from = position
 		ctx.DealDamage(mob, damage, weapon.Source)
 		if jumps <= 0 then
 			break

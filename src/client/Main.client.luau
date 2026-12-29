@@ -21,6 +21,7 @@ local CONTROLLER_ORDER = {
 	"LobbyMistController", -- lobi sisi ve zirve bulutları yavaşça süzülür
 	"LobbySkyController", -- lobide Fire Force güneşi (gündüz) ve ay ışığı huzmeleri (gece)
 	"LobbySceneController", -- lobide yüzen koi balıkları, gökyüzü bulutları ve giriş kamerası
+	"SettingsController", -- Ayarlar ekranı (lobi ve run): sesler, hasar sayıları, sarsıntı, ışık efektleri
 	"RoomController", -- lobi odası penceresi (oda sahibi harita ve zorluk seçer)
 	"TrainingController", -- antrenman alanının ekranı: silah seçimi, DPS göstergesi (lobi)
 	"OnboardingController", -- yeni oyuncu rehberi (lobi)

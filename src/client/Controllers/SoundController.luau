@@ -22,6 +22,7 @@ local PANELS: { [string]: string } = {
 	AchievementsGui = "AchievementsFrame",
 	RoomGui = "RoomFrame",
 	TrainingGui = "TrainingFrame",
+	SettingsGui = "SettingsFrame",
 }
 
 local SoundController = {

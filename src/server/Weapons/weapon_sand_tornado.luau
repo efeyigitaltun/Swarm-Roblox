@@ -6,13 +6,15 @@
 -- bosslar ve Giant Demon çekilmez, yavaşlamaz). Aynı mob, kaç hortuma değerse değsin, HitInterval sn'de bir vurulur
 -- (saldırı hızı statı bu aralığı da kısaltır) ve aynı anda tek hortum tarafından çekilir.
 -- Bu modül evrimi weapon_desert_storm tarafından da kullanılır.
--- Hortumlar sunucuda tutulur; istemciye "SandTornado" efekti gider.
+-- Hortumlar sunucuda tutulur; istemciye "SandTornado" (evrimde "DesertStorm") efekti gider.
 local ServerScriptService = game:GetService("ServerScriptService")
 
+local EffectTrack = require(ServerScriptService.Server.Core.EffectTrack)
 local WeaponBase = require(ServerScriptService.Server.Core.WeaponBase)
 local MobHitTimer = require(script.Parent._MobHitTimer)
 
-local EFFECT_EVERY = 0.2 -- hortum görselinin yenilenme aralığı (sn; istemcide efekt 0.35 sn yaşar)
+local EFFECT_EVERY = 0.2 -- hortum görselinin yenilenme aralığı (sn)
+local EFFECT_LIFE = 0.4 -- yenilenmeyen görselin ömrü (sn)
 local PULL_STOP = 1 -- stud: mob hortumun merkezine bundan yakınsa çekilmez (titremesin)
 
 type Tornado = {
@@ -21,6 +23,7 @@ type Tornado = {
 	Side: number, -- zikzağın ilk açıldığı yan (1 ya da -1)
 	Start: number,
 	Until: number,
+	Track: number, -- görselin takip numarası
 }
 type State = {
 	Tornadoes: { Tornado },
@@ -51,6 +54,7 @@ return WeaponBase.define({
 		local dt = math.clamp(now - state.LastUpdate, 0, 1)
 		state.LastUpdate = now
 		local tornadoes = state.Tornadoes
+		local effectId = if weapon.Id == "weapon_desert_storm" then "DesertStorm" else "SandTornado"
 		local attackSpeed = math.max(1 + (stats.AttackSpeed or 0), 0.1)
 		local speed = level.ProjectileSpeed or 10
 		local duration = level.Duration or 3
@@ -70,6 +74,7 @@ return WeaponBase.define({
 					Side = if rng:NextNumber() < 0.5 then 1 else -1,
 					Start = now,
 					Until = now + duration,
+					Track = EffectTrack.Next(effectId),
 				})
 			end
 			weapon:Sound(ctx, "Fire")
@@ -124,7 +129,17 @@ return WeaponBase.define({
 				end
 			end
 			if drawEffect then
-				ctx.SpawnEffect({ EffectId = "SandTornado", Position = position, Radius = hitRadius })
+				-- Sonraki kayda kadarki ortalama yan hız: istemci düz çizdiği için anlık hız eğrinin dışına taşar.
+				local nextSide = math.sin((age + EFFECT_EVERY) * zigzagSpin) * zigzagWidth * tornado.Side
+				local sway = (nextSide - side) / EFFECT_EVERY
+				ctx.SpawnEffect({
+					EffectId = effectId,
+					Position = position,
+					Radius = hitRadius,
+					Velocity = direction * speed + Vector3.new(-direction.Z * sway, 0, direction.X * sway),
+					Duration = math.min(EFFECT_LIFE, tornado.Until - now),
+					Track = tornado.Track,
+				})
 			end
 		end
 		MobHitTimer.Prune(state.Hits, now)

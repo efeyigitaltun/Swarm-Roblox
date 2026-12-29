@@ -2,9 +2,10 @@
 -- F2-4 Sun Axe: Cooldown dolunca oyuncunun baktığı yöne Range uzunluğunda, Width genişliğinde ateş çizgisi atar
 -- (Area statı ikisini de büyütür). Çizgideki moblar anında Damage alır. Çizgi Duration sn yanar: HitInterval
 -- sn'de bir içindeki moblara BurnDamage verir. Çizgide mob yoksa atmaz (bekleme başlamaz), Katana gibi.
+-- Balta oyuncunun yanında belirip çizgi boyunca fırlar ("SunAxe" / "PrideAxe" mermisi, sadece görsel).
 -- Delay varsa (evrimi Pride Axe): çizgi önce yere düşer, Delay sn sonra boydan boya patlar (Damage, "FireBurst"
 -- efekti), yanma patlamadan sonra başlar. Bu modül weapon_pride_axe tarafından da kullanılır.
--- Yanan izler sunucuda tutulur; istemciye çizgi boyunca birkaç "FireTrail" efekti gider.
+-- Yanan izler sunucuda tutulur; istemciye "FireTrail" çizgisi, yanarken üstüne "FireTongues" alevleri gider.
 -- KillDamageBonus varsa (Pride Axe, Ekin): silahın öldürdüğü her mob hasarını bu kadar artırır (en fazla
 -- KillDamageBonusMax); run boyunca kalır.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -13,8 +14,9 @@ local ServerScriptService = game:GetService("ServerScriptService")
 local Types = require(ReplicatedStorage.Shared.Types)
 local WeaponBase = require(ServerScriptService.Server.Core.WeaponBase)
 
+local THROW_TIME = 0.38 -- sn; baltanın belirip çizginin sonuna uçması (sadece görsel)
+local FUSE_WIDTH = 0.45 -- patlamadan önce yere düşen çizginin görsel genişliği (orana göre)
 local EFFECT_EVERY = 0.25 -- iz görselinin yenilenme aralığı (sn; istemcide efekt 0.35 sn yaşar)
-local EFFECT_SPACING = 4 -- çizgi boyunca efekt halkaları arası (stud)
 
 type Zone = {
 	Start: Vector3,
@@ -24,6 +26,7 @@ type Zone = {
 	Until: number,
 	NextTick: number,
 	ExplodeAt: number?, -- Delay'li atışta (Pride Axe) çizginin patlayacağı an; patlayınca nil
+	Burst: boolean?, -- Delay\'li atış (Pride Axe)
 }
 type State = { Zones: { Zone }, NextCast: number, NextEffect: number, Kills: number }
 
@@ -66,16 +69,21 @@ local function damageLine(ctx: Types.Context, zone: Zone, damage: number, source
 	return kills
 end
 
-local function drawLine(ctx: Types.Context, zone: Zone, effectId: string?)
-	local segments = math.max(math.ceil(zone.Length / EFFECT_SPACING), 1)
-	local step = zone.Length / segments
-	local radius = math.max(zone.HalfWidth, step / 2)
-	for k = 0, segments - 1 do
-		ctx.SpawnEffect({
-			EffectId = effectId or "FireTrail",
-			Position = zone.Start + zone.Dir * ((k + 0.5) * step),
-			Radius = radius,
-		})
+local function drawLine(ctx: Types.Context, zone: Zone, effectId: string)
+	ctx.SpawnEffect({
+		EffectId = effectId,
+		Position = zone.Start,
+		Radius = zone.HalfWidth * (if zone.ExplodeAt then FUSE_WIDTH else 1),
+		Direction = zone.Dir,
+		Length = zone.Length,
+	})
+end
+
+-- Yerdeki çizgi; yanarken (patlamayı beklemiyorsa) üstünde alevler: Pride Axe'ta patlamanın alçalan alevi.
+local function drawFire(ctx: Types.Context, zone: Zone)
+	drawLine(ctx, zone, "FireTrail")
+	if zone.ExplodeAt == nil then
+		drawLine(ctx, zone, if zone.Burst then "FireBurst" else "FireTongues")
 	end
 end
 
@@ -114,7 +122,7 @@ return WeaponBase.define({
 			zone.Until = start + (level.Duration or 2)
 			zone.NextTick = start + interval
 			if delay > 0 then
-				zone.ExplodeAt = start
+				zone.ExplodeAt, zone.Burst = start, true
 			end
 			local n = collect(ctx, zone.Start, zone.Dir, zone.Length, zone.HalfWidth)
 			if n > 0 then
@@ -125,7 +133,18 @@ return WeaponBase.define({
 					inLine[i] = nil
 				end
 				table.insert(zones, zone)
-				drawLine(ctx, zone)
+				ctx.SpawnProjectile({
+					Origin = zone.Start,
+					Direction = zone.Dir,
+					Speed = zone.Length / THROW_TIME,
+					Range = zone.Length,
+					Pierce = 1,
+					Damage = 0,
+					HitRadius = 0,
+					VisualId = if delay > 0 then "PrideAxe" else "SunAxe",
+					NoHit = true,
+				}, weapon.Source)
+				drawFire(ctx, zone)
 				weapon:Sound(ctx, "Fire")
 				if zone.ExplodeAt == nil then
 					weapon:Sound(ctx, "Burn")
@@ -157,7 +176,7 @@ return WeaponBase.define({
 			if zone.NextTick > zone.Until + 1e-3 then
 				table.remove(zones, z)
 			elseif drawEffect then
-				drawLine(ctx, zone)
+				drawFire(ctx, zone)
 			end
 		end
 		if bonus > 0 then

@@ -6,6 +6,7 @@
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local WeaponBase = require(ServerScriptService.Server.Core.WeaponBase)
+local ArrowCharge = require(script.Parent._ArrowCharge)
 local Config = require(game:GetService("ReplicatedStorage").Shared.Config)
 local Types = require(game:GetService("ReplicatedStorage").Shared.Types)
 local ToughestShots = require(script.Parent._ToughestShots)
@@ -49,6 +50,9 @@ return WeaponBase.define({
 			weapon:Sound(ctx, "Charge")
 		end
 		if now < state.NextCast then
+			if now >= state.NextCast - Config.Visuals.ArrowChargeTime then
+				ArrowCharge.Show(weapon, ctx, level, stats, "EchoDraw")
+			end
 			return false
 		end
 		local arrows = level.Projectiles + (stats.ProjectileCount or 0)
@@ -76,6 +80,7 @@ return WeaponBase.define({
 		end
 		state.NextCast = now + level.Cooldown / math.max(1 + (stats.AttackSpeed or 0), 0.1)
 		state.Charged = false
+		ArrowCharge.Fired(weapon, ctx, origin, "EchoDraw")
 		weapon:Sound(ctx, "Fire")
 		return false
 	end,
