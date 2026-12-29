@@ -102,8 +102,8 @@ local visuals: Types.VisualSettings = {
 		"PoisonMark", -- Insect Pillar zehri, zehirli düşmanın altında tekrar eder
 		"ChantCircle", -- Crimson Archwizard büyü çemberi, okurken tekrar eder (Position = oyuncu; Util/ArchwizardVFX çizer)
 		"CrimsonExplosion", -- Crimson Archwizard patlaması (Radius = vuruş alanı; Util/ArchwizardVFX çizer)
-		"IceBloom", -- Half-Cold Half-Hot buzu (Position = öndeki alanın ortası)
-		"FireBloom", -- Half-Cold Half-Hot ateşi: aynı alan ve yanan düşman (tekrar eder)
+		"IceBloom", -- Half-Cold Half-Hot buzu (Position = öndeki alanın ortası, Direction = bakılan yön; Util/HalfColdVFX çizer)
+		"FireBloom", -- Half-Cold Half-Hot ateşi: aynı alan (Util/HalfColdVFX çizer) ve yanan düşman (model, tekrar eder)
 		"HandBloom", -- Devil Child elleri (tutulan düşman ya da ezilen alan; Util/DevilChildVFX çizer)
 		"SpinSlash", -- Humanity's Strongest kesiği (Position = vurulan mob)
 		"SweatBlast", -- Blast God pasif patlaması (Radius = vuruş alanı; Util/BlastGodVFX çizer)
@@ -201,6 +201,7 @@ local visuals: Types.VisualSettings = {
 		"AquaWake",
 		"BlastGodLeap", -- Blast God Q'su (Anchor = oyuncu): eldivenler, sıçrama hareketi ve avuç ateşi (Util/BlastGodVFX)
 		"DevilChildCast", -- Devil Child Q'su (Anchor = oyuncu): hareket ve omuzdaki hayalet eller (Util/DevilChildVFX)
+		"HalfColdCast", -- Half-Cold Half-Hot Q'su (Anchor = oyuncu): hareket, buz ve ateş eldiveni (Util/HalfColdVFX)
 	},
 }
 
