@@ -16,6 +16,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local ProjectileProtocol = require(ReplicatedStorage.Shared.Net.ProjectileProtocol)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local ArrowCharge = require(script.Parent.Parent.Util.ArrowCharge)
+local BlastGodVFX = require(script.Parent.Parent.Util.BlastGodVFX)
 local ChainSpear = require(script.Parent.Parent.Util.ChainSpear)
 local HeldSpear = require(script.Parent.Parent.Util.HeldSpear)
 local RecoilWeapon = require(script.Parent.Parent.Util.RecoilWeapon)
@@ -229,6 +230,9 @@ local BEAM_WIDTHS = { { 0, 0.6 }, { 0.02, 1.7 }, { 0.12, 1.45 }, { 0.2, 0.8 }, {
 local HOLD_DISTANCE = 0.3 -- stud; yenilenen sabit efekt bu kadar yakınındakiyle aynı sayılır
 -- Aynı anda çok kopyası ekranda duran efektler için daha büyük havuz. PetalBlade: 4 oyuncu x en fazla 12 yaprak.
 local EFFECT_POOL_SIZES: { [string]: number } = {
+	BlastGodLeap = 1, -- bu üçünü Util/BlastGodVFX kendi parçalarıyla çizer
+	HowitzerBlast = 1,
+	SweatBlast = 1,
 	PetalBlade = 48,
 	BlossomBlade = 40,
 	SandTornado = 32,
@@ -1126,6 +1130,15 @@ local handlers: ProjectileProtocol.Handlers = {
 			spawnStrike(effect, x, y, z, radius)
 			return
 		end
+		if BlastGodVFX.IsBlast(Config.Visuals.Effects[effect]) then
+			BlastGodVFX.Blast(
+				simTime,
+				Config.Visuals.Effects[effect],
+				Vector3.new(x, effectGroundY(x, y, z), z),
+				radius
+			)
+			return
+		end
 		spawnEffect(effect, x, y, z, radius, nil, 0, 0, yaw)
 	end,
 	Moving = function(effect, x, y, z, radius, yaw, velX, velZ, duration, track)
@@ -1140,6 +1153,11 @@ local handlers: ProjectileProtocol.Handlers = {
 			return
 		end
 		local name = Config.Visuals.Effects[effect]
+		if name == "BlastGodLeap" then
+			local at = root.Position
+			BlastGodVFX.Leap(simTime, userId, root, effectGroundY(at.X, at.Y, at.Z))
+			return
+		end
 		if name and ArrowCharge.Handles(name) then
 			ArrowCharge.Update(simTime, name, userId, root, yaw, math.round(radius))
 			return
@@ -1510,6 +1528,7 @@ local function render(frameDt: number)
 	n = RecoilWeapon.Render(now, moveParts, moveCFrames, n)
 	n = HeldSpear.Render(now, moveParts, moveCFrames, n)
 	n = ShearCut.Render(now, moveParts, moveCFrames, n, PARK)
+	n = BlastGodVFX.Render(now, moveParts, moveCFrames, n, PARK)
 	TelegraphRenderer.Render(now)
 
 	for k = 1, parkCount do
@@ -1583,6 +1602,7 @@ function ProjectileRenderer:Init()
 		spark.Parent = folder
 		return spark
 	end, giveBack, fitModel)
+	BlastGodVFX.Init(folder, PARK)
 	updateGlow()
 	Lighting:GetPropertyChangedSignal("ExposureCompensation"):Connect(updateGlow)
 	folder.Parent = workspace

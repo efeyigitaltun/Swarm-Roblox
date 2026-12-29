@@ -1,12 +1,13 @@
 --!strict
 -- Soul atılmaları ve sıçramaları (sunucu: Core/PlayerDash). Bitiş noktasını sunucu verir; karakteri istemci yönettiği
 -- için hareket burada, akıcı oynatılır. steer > 0 ise (Blast God sıçraması) oyuncu havadayken hareket tuşlarıyla o hızda
--- kayar; duvardan geçmez, zeminsiz yere kaymaz. hold > 0 ise vardığı yerde o kadar sn kıpırdamadan durur.
+-- kayar; duvardan geçmez, zeminsiz yere kaymaz. Sıçramanın eğrisi Util/BlastGodPose'dadır. hold > 0 ise vardığı yerde o kadar sn kıpırdamadan durur.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
+local BlastGodPose = require(script.Parent.Parent.Util.BlastGodPose)
 
 local WALL_GAP = 2 -- stud; kayarken duvarın bu kadar önünde durur
 local GROUND_UP = 4 -- stud; zemin ışını bu kadar yukarıdan başlar
@@ -99,7 +100,7 @@ function DashController:Init()
 					start += Vector3.new(moved.X, 0, moved.Z)
 					target += moved
 				end
-				local lift = Vector3.new(0, 4 * height * alpha * (1 - alpha), 0)
+				local lift = Vector3.new(0, height * BlastGodPose.Height(alpha), 0)
 				last = start:Lerp(target, alpha) + lift
 				root.CFrame = CFrame.new(last) * root.CFrame.Rotation
 				root.AssemblyLinearVelocity = Vector3.zero

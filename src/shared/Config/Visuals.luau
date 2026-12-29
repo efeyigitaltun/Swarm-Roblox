@@ -106,8 +106,8 @@ local visuals: Types.VisualSettings = {
 		"FireBloom", -- Half-Cold Half-Hot ateşi: aynı alan ve yanan düşman (tekrar eder)
 		"HandBloom", -- Devil Child elleri (tutulan düşman ya da ezilen alan)
 		"SpinSlash", -- Humanity's Strongest kesiği (Position = vurulan mob)
-		"SweatBlast", -- Blast God pasif patlaması (Radius = vuruş alanı)
-		"HowitzerBlast", -- Blast God inişi (Radius = vuruş alanı)
+		"SweatBlast", -- Blast God pasif patlaması (Radius = vuruş alanı; Util/BlastGodVFX çizer)
+		"HowitzerBlast", -- Blast God inişi (Radius = vuruş alanı; Util/BlastGodVFX çizer)
 		"TripleSlash", -- Pirate Hunter atılması (yol boyunca halkalar), sonra kesilen her düşmanda bir kez
 		"SwordTornado", -- Pirate Hunter kılıç hortumu, tekrar eder (Radius = çekim alanı)
 		"FlameDash", -- Flame Pillar atılması ve yanan izi (halkalar, tekrar eder)
@@ -199,6 +199,7 @@ local visuals: Types.VisualSettings = {
 		"AquaFoam",
 		"AquaSpray",
 		"AquaWake",
+		"BlastGodLeap", -- Blast God Q'su (Anchor = oyuncu): eldivenler, sıçrama hareketi ve avuç ateşi (Util/BlastGodVFX)
 	},
 }
 
