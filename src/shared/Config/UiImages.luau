@@ -128,6 +128,11 @@ local images: { [string]: string } = {
 	ui_inv_wide_blue = "rbxassetid://106917992350599",
 	ui_inv_wide_green = "rbxassetid://110277645775361",
 	ui_inv_wide_red = "rbxassetid://86690564422108",
+	-- Parti ekranı (art/ui/ekran/)
+	ui_i_party = "",
+	ui_g_friend = "",
+	ui_g_bolt = "",
+	ui_g_exit = "",
 	-- Pencereler, pasif ağaç, sandık ve oda (art/ui/pencereler/)
 	ui_chest_epic = "rbxassetid://102483564810502",
 	ui_chest_legendary = "rbxassetid://104422041915717",
