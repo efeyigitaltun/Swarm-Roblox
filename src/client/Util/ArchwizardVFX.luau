@@ -15,8 +15,8 @@ local SkillPose = require(script.Parent.SkillPose)
 local SoulVfxKit = require(script.Parent.SoulVfxKit)
 
 type Staff = { Model: Model, Root: BasePart, Scale: number }
-type Stroke = { From: Vector2, To: Vector2, Width: number, Spin: number, Bright: boolean } -- birim çemberde; Spin: dönüş yönü ve payı
-type Sigil = { Strokes: { Stroke }, Parts: { BasePart } }
+type Stroke = SoulVfxKit.Stroke
+type Sigil = SoulVfxKit.Sigil
 type Cast = {
 	UserId: number,
 	Character: Model,
@@ -84,7 +84,6 @@ local FLAMES, FLAME_TIME = 46, 0.6
 local CLOUD_FADE_AT, CLOUD_FADE = 0.95, 0.9 -- sn
 local SHAKE_SIZE, SHAKE_RANGE = 1.1, 110 -- stud
 local SIDES_UP = 0.12 -- stud; çemberin yerden yüksekliği
-local THICK = 0.08 -- stud
 
 type Layer = {
 	Color: Color3,
@@ -170,15 +169,7 @@ local FOOT_PATTERN = drawPattern(16, 9, 0.035)
 local TARGET_PATTERN = drawPattern(36, 18, 0.022)
 
 local function takeSigil(strokes: { Stroke }): Sigil
-	local parts = {}
-	for _, stroke in strokes do
-		local part = SoulVfxKit.Take("Block", if stroke.Bright then ORANGE else RED, true)
-		if part == nil then
-			break
-		end
-		table.insert(parts, part)
-	end
-	return { Strokes = strokes, Parts = parts }
+	return SoulVfxKit.TakeSigil(strokes, RED, ORANGE)
 end
 
 local function giveAll(kind: SoulVfxKit.Kind, list: { BasePart })
@@ -186,46 +177,6 @@ local function giveAll(kind: SoulVfxKit.Kind, list: { BasePart })
 		SoulVfxKit.Give(kind, part)
 	end
 	table.clear(list)
-end
-
--- Boy sadece gözle görülür (%3) değişince yazılır.
-local function fit(part: BasePart, size: Vector3)
-	local old = part.Size
-	local change = (old - size):Abs()
-	if change.X > old.X * 0.03 or change.Y > old.Y * 0.03 or change.Z > old.Z * 0.03 then
-		part.Size = size
-	end
-end
-
--- thin: çizgi kalınlığının payı (sönerken incelir).
-local function renderSigil(
-	sigil: Sigil,
-	center: Vector3,
-	radius: number,
-	spin: number,
-	thin: number,
-	parts: { BasePart },
-	cframes: { CFrame },
-	n: number,
-	park: CFrame
-): number
-	local base = CFrame.new(center)
-	for k, part in sigil.Parts do
-		n += 1
-		parts[n] = part
-		if radius < 0.2 or thin < 0.05 then
-			cframes[n] = park
-			continue
-		end
-		local stroke = sigil.Strokes[k]
-		local middle, along = (stroke.From + stroke.To) / 2 * radius, stroke.To - stroke.From
-		fit(part, Vector3.new(along.Magnitude * radius, THICK, math.max(stroke.Width * radius * thin, 0.05)))
-		cframes[n] = base
-			* CFrame.Angles(0, spin * stroke.Spin, 0)
-			* CFrame.new(middle.X, if stroke.Bright then 0.04 else 0, middle.Y)
-			* CFrame.Angles(0, -math.atan2(along.Y, along.X), 0)
-	end
-	return n
 end
 
 -- Büyü okuma ----------------------------------------------------------------------------------------
@@ -375,7 +326,7 @@ local function renderCast(
 		giveAll("Block", cast.Sigil.Parts)
 	end
 	local radius = FOOT_RADIUS * ease(since / 0.25, 3) * (1 - closing * 0.4)
-	n = renderSigil(cast.Sigil, ground, radius, now * FOOT_SPIN, 1 - closing, parts, cframes, n, park)
+	n = SoulVfxKit.DrawSigil(cast.Sigil, ground, radius, now * FOOT_SPIN, 1 - closing, parts, cframes, n, park)
 	if since >= 0 and not cast.Planted then
 		cast.Planted = true
 		SoulVfxKit.Dust(ground, 8)
@@ -418,7 +369,7 @@ local function renderCast(
 		n += 1
 		parts[n] = orb
 		if charge > 0 then
-			fit(orb, Vector3.one * (0.5 + 1.1 * charge) * (1 + 0.1 * math.sin(now * 22)))
+			SoulVfxKit.Fit(orb, Vector3.one * (0.5 + 1.1 * charge) * (1 + 0.1 * math.sin(now * 22)))
 			cframes[n] = CFrame.new(cast.Tip)
 		else
 			cframes[n] = park
@@ -594,7 +545,7 @@ local function renderBoom(
 	end
 
 	-- Çember vuruş alanının sınırını gösterir.
-	n = renderSigil(
+	n = SoulVfxKit.DrawSigil(
 		boom.Sigil,
 		center + Vector3.new(0, SIDES_UP, 0),
 		boom.Radius * ease(age / SIGIL_GROW, 3),
@@ -637,7 +588,7 @@ local function renderBoom(
 			cframes[n] = park
 			continue
 		end
-		fit(part, Vector3.one * size)
+		SoulVfxKit.Fit(part, Vector3.one * size)
 		cframes[n] = CFrame.new(position)
 	end
 
@@ -657,7 +608,7 @@ local function renderBoom(
 			math.max(spike.Length * grown * (0.65 + 0.35 * left), 0.05),
 			spike.Width * left
 		)
-		fit(spike.Part, size)
+		SoulVfxKit.Fit(spike.Part, size)
 		cframes[n] = SoulVfxKit.SpikeCFrame(center, spike.Turn, size)
 	end
 
@@ -676,7 +627,7 @@ local function renderBoom(
 			* (1 + 0.2 * math.sin(age * 50 + k))
 		local girth = 2 * math.pi * reach / FLAMES * 1.1
 		local size = Vector3.new(math.min(girth, 3.4 * scale), math.max(tall, 0.05), 1.2 * scale)
-		fit(flame.Part, size)
+		SoulVfxKit.Fit(flame.Part, size)
 		local origin = center + Vector3.new(math.cos(flame.Angle), 0, math.sin(flame.Angle)) * reach
 		cframes[n] = SoulVfxKit.SpikeCFrame(origin, CFrame.Angles(0, math.pi / 2 - flame.Angle, 0), size)
 	end

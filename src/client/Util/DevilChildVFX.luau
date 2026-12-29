@@ -3,19 +3,22 @@
 --   * Cast ("DevilChildCast", Q'da bir kez, oyuncuya bağlı): karakter Util/DevilChildPose hareketini oynar, iki omzunun
 --     yanında aynı hareketi yapan mor hayalet eller belirir (Soul'un silahı).
 --   * Bloom ("HandBloom"): yerden eller çıkar, parmakları kapanıp tutar, süre bitince açılıp batar. Q'da eller önce
---     alandaki düşmanların yanında, kalanı halka halka açar; pasifte düşman başına iki el.
+--     alandaki düşmanların yanında, kalanı halka halka açar; pasifte düşman başına iki el. Her elin dibinde küçük bir sakura (assets/Effects/SakuraBloom),
+--     Q'da zeminde alan kadar büyük bir sakura çizgisi (Osman).
 -- Parçalar Util/SoulVfxKit havuzundan gelir; yerlerini ProjectileRenderer'ın kare döngüsü taşır (Render).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local Config = require(ReplicatedStorage.Shared.Config)
 local MobSyncController = require(script.Parent.Parent.Controllers.MobSyncController)
+local ModelTemplate = require(script.Parent.ModelTemplate)
 local DevilChildPose = require(script.Parent.DevilChildPose)
 local SkillPose = require(script.Parent.SkillPose)
 local SoulVfxKit = require(script.Parent.SoulVfxKit)
 
+type Blossom = { Model: Model, Root: BasePart }
 type Hand = { Parts: { BasePart }, Scale: number, Side: number } -- Side: başparmağın yönü (1 / -1)
-type Rooted = { Hand: Hand, Base: CFrame, Delay: number, Lean: number, Wrist: number, Phase: number }
+type Rooted = { Hand: Hand, Base: CFrame, Delay: number, Lean: number, Wrist: number, Phase: number, Blossom: Blossom? }
 type Cast = {
 	UserId: number,
 	Character: Model,
@@ -33,12 +36,14 @@ type Bloom = {
 	Hold: number,
 	Hands: { Rooted },
 	Ring: { BasePart },
+	Flower: SoulVfxKit.Sigil?,
 	Petals: { Petal },
 }
 
 local SKIN = Color3.fromRGB(244, 196, 200)
 local VIOLET, GHOST = Color3.fromRGB(168, 72, 255), Color3.fromRGB(128, 62, 224)
 local PINK, ROSE = Color3.fromRGB(255, 158, 196), Color3.fromRGB(236, 96, 158)
+local BLOSSOM = Color3.fromRGB(255, 92, 164)
 
 local MIN_BIG = 8 -- stud; bundan geniş alan Q'dur
 local HANDS, MOB_HANDS = 18, 14 -- Q'daki el; en fazla bu kadarı düşman yanında
@@ -55,6 +60,9 @@ local RISE, GRIP_AT, GRIP, SPREAD = 0.13, 0.14, 0.14, 0.1 -- sn: çıkış, kapa
 local LET_GO, SINK = 0.16, 0.34 -- sn: açılma, batma
 local RING_PARTS, RING_TIME = 28, 0.3
 local PETALS = 16
+local BLOSSOMS = 26 -- ellerin dibindeki sakura havuzu
+local BLOSSOM_LIFT = 0.05 -- stud
+local FLOWER_AT, FLOWER_GROW, FLOWER_SPIN = 0.9, 0.35, 0.35 -- alanın payı, sn, rad/sn
 local SHAKE_SIZE, SHAKE_RANGE = 0.45, 60 -- stud
 local WALKING, LEG_BLEND = 1.5, 8 -- stud/sn, 1/sn
 
@@ -80,12 +88,47 @@ end
 
 local DevilChildVFX = {}
 
+local blossoms: { Blossom } = {}
 local casts: { Cast } = {}
 local blooms: { Bloom } = {}
 local clock = 0
 local pose: { [string]: CFrame } = {}
 local random = Random.new()
 local ease = SoulVfxKit.EaseOut
+
+-- Zemindeki büyük sakura: ucu çentikli beş yaprağın çizgisi ve ortadaki tel uçları (birim çemberde).
+local PETAL_OUTLINE = {
+	Vector2.new(0.14, 0),
+	Vector2.new(0.42, 0.22),
+	Vector2.new(0.68, 0.32),
+	Vector2.new(0.88, 0.27),
+	Vector2.new(0.99, 0.12),
+	Vector2.new(0.87, 0),
+}
+local function drawFlower(): { SoulVfxKit.Stroke }
+	local strokes: { SoulVfxKit.Stroke } = {}
+	local function add(from: Vector2, to: Vector2, turn: number, width: number, bright: boolean)
+		local c, s = math.cos(turn), math.sin(turn)
+		table.insert(strokes, {
+			From = Vector2.new(from.X * c - from.Y * s, from.X * s + from.Y * c),
+			To = Vector2.new(to.X * c - to.Y * s, to.X * s + to.Y * c),
+			Width = width,
+			Spin = 1,
+			Bright = bright,
+		})
+	end
+	for petal = 1, 5 do
+		local turn = 2 * math.pi * petal / 5
+		for k = 1, #PETAL_OUTLINE - 1 do
+			local from, to = PETAL_OUTLINE[k], PETAL_OUTLINE[k + 1]
+			add(from, to, turn, 0.024, false)
+			add(Vector2.new(from.X, -from.Y), Vector2.new(to.X, -to.Y), turn, 0.024, false)
+		end
+		add(Vector2.new(0.16, 0), Vector2.new(0.46, 0), turn, 0.016, true)
+	end
+	return strokes
+end
+local FLOWER = drawFlower()
 
 -- El ------------------------------------------------------------------------------------------------
 local function giveHand(hand: Hand)
@@ -274,6 +317,10 @@ local function plant(
 	end
 	local flat = Vector3.new(face.X, at.Y, face.Z)
 	local base = if (flat - at).Magnitude > 0.05 then CFrame.lookAt(at, flat) else CFrame.new(at)
+	local blossom = table.remove(blossoms)
+	if blossom then
+		SoulVfxKit.Unpark(blossom.Root)
+	end
 	table.insert(bloom.Hands, {
 		Hand = hand,
 		Base = base,
@@ -281,6 +328,7 @@ local function plant(
 		Lean = lean,
 		Wrist = wrist,
 		Phase = random:NextNumber(0, 6.28),
+		Blossom = blossom,
 	})
 end
 
@@ -325,6 +373,7 @@ function DevilChildVFX.Bloom(now: number, center: Vector3, radius: number)
 				plant(bloom, at, center, ring.Scale, -0.3, 0.25, ring.At * SPREAD)
 			end
 		end
+		bloom.Flower = SoulVfxKit.TakeSigil(FLOWER, BLOSSOM, PINK)
 		for _ = 1, RING_PARTS do
 			local part = SoulVfxKit.Take("Block", VIOLET, true)
 			if part then
@@ -360,9 +409,19 @@ local function release(index: number)
 	local bloom = blooms[index]
 	for _, rooted in bloom.Hands do
 		giveHand(rooted.Hand)
+		local blossom = rooted.Blossom
+		if blossom then
+			table.insert(blossoms, blossom)
+			SoulVfxKit.Park(blossom.Root)
+		end
 	end
 	for _, part in bloom.Ring do
 		SoulVfxKit.Give("Block", part)
+	end
+	if bloom.Flower then
+		for _, part in bloom.Flower.Parts do
+			SoulVfxKit.Give("Block", part)
+		end
 	end
 	for _, petal in bloom.Petals do
 		SoulVfxKit.Give("Block", petal.Part)
@@ -384,6 +443,17 @@ local function renderBloom(
 		local hand = rooted.Hand
 		local since = age - rooted.Delay
 		local sink = math.clamp((since - hold - LET_GO * 0.6) / SINK, 0, 1)
+		local blossom = rooted.Blossom
+		if blossom then
+			-- El çıkarken yerden dönerek açılır, el batınca toprağa karışır.
+			local open = ease(since / 0.25, 3)
+			local at = rooted.Base.Position + Vector3.new(0, BLOSSOM_LIFT - 0.4 * (1 - open) - 0.4 * sink, 0)
+			n += 1
+			parts[n] = blossom.Root
+			cframes[n] = if since <= 0 or sink >= 1
+				then park
+				else CFrame.new(at) * CFrame.Angles(0, rooted.Phase + 2.5 * open + 0.4 * age, 0)
+		end
 		if since <= 0 or sink >= 1 then
 			n = parkHand(hand, parts, cframes, n, park)
 			continue
@@ -398,6 +468,21 @@ local function renderBloom(
 			* CFrame.new(0, depth, 0)
 			* CFrame.Angles(-(rooted.Lean + 0.1 * curl) + tremble, 0, sway + tremble)
 		n = drawHand(hand, base, rooted.Wrist * (0.35 + 0.65 * curl), curl * 0.85, parts, cframes, n)
+	end
+
+	local flower = bloom.Flower
+	if flower then
+		n = SoulVfxKit.DrawSigil(
+			flower,
+			bloom.Center + Vector3.new(0, 0.1, 0),
+			bloom.Radius * FLOWER_AT * ease(age / FLOWER_GROW, 3),
+			age * FLOWER_SPIN,
+			1 - math.clamp((age - hold) / 0.4, 0, 1),
+			parts,
+			cframes,
+			n,
+			park
+		)
 	end
 
 	if #bloom.Ring > 0 then
@@ -463,7 +548,15 @@ function DevilChildVFX.Render(now: number, parts: { BasePart }, cframes: { CFram
 	return n
 end
 
-function DevilChildVFX.Init()
+function DevilChildVFX.Init(parent: Instance, park: CFrame)
+	local template = ModelTemplate.FromAssets("Effects", "SakuraBloom", "DevilChild")
+	for _ = 1, if template then BLOSSOMS else 0 do
+		local copy, root = ModelTemplate.CloneWithRoot(template :: Instance)
+		local model = copy :: Model
+		model:PivotTo(park)
+		model.Parent = parent
+		table.insert(blossoms, { Model = model, Root = root })
+	end
 	RunService.PreSimulation:Connect(applyPoses)
 end
 

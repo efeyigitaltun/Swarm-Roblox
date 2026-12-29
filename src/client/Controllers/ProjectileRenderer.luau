@@ -1628,7 +1628,7 @@ function ProjectileRenderer:Init()
 	SoulVfxKit.Init(folder, PARK)
 	ArchwizardVFX.Init(folder, PARK)
 	BlastGodVFX.Init(folder, PARK)
-	DevilChildVFX.Init()
+	DevilChildVFX.Init(folder, PARK)
 	updateGlow()
 	Lighting:GetPropertyChangedSignal("ExposureCompensation"):Connect(updateGlow)
 	folder.Parent = workspace

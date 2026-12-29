@@ -9,11 +9,14 @@ local ModelTemplate = require(script.Parent.ModelTemplate)
 local SettingsStore = require(script.Parent.SettingsStore)
 
 export type Kind = "Spike" | "Block" | "Ball"
+export type Stroke = { From: Vector2, To: Vector2, Width: number, Spin: number, Bright: boolean } -- Spin: dönüş yönü ve payı
+export type Sigil = { Strokes: { Stroke }, Parts: { BasePart } }
 
-local POOL: { [Kind]: number } = { Spike = 260, Block = 380, Ball = 90 } -- yetmezse eksik çizilir
+local POOL: { [Kind]: number } = { Spike = 260, Block = 420, Ball = 90 } -- yetmezse eksik çizilir
 local WHITE, YELLOW = Color3.fromRGB(255, 246, 207), Color3.fromRGB(255, 201, 58)
 local ORANGE, RED = Color3.fromRGB(255, 122, 20), Color3.fromRGB(217, 58, 16)
 local SOOT, DUST = Color3.fromRGB(36, 20, 16), Color3.fromRGB(150, 120, 95)
+local THICK = 0.08 -- stud; yerdeki çizgilerin yüksekliği
 local FLASH_TIME, LIGHT_TIME = 0.06, 0.4 -- sn
 local SHAKE_TIME = 0.35 -- sn
 local SHAKE_NAME = "SwarmSoulShake"
@@ -103,6 +106,59 @@ function SoulVfxKit.DrawRing(
 		cframes[n] = CFrame.new(center)
 			* CFrame.Angles(0, 2 * math.pi * k / count, 0)
 			* CFrame.new(0, height / 2, radius)
+	end
+	return n
+end
+
+-- Yerdeki desen: birim çemberdeki çizgiler. Bright olanlar ikinci renktedir.
+function SoulVfxKit.TakeSigil(strokes: { Stroke }, color: Color3, bright: Color3): Sigil
+	local parts = {}
+	for _, stroke in strokes do
+		local part = SoulVfxKit.Take("Block", if stroke.Bright then bright else color, true)
+		if part == nil then
+			break
+		end
+		table.insert(parts, part)
+	end
+	return { Strokes = strokes, Parts = parts }
+end
+
+-- Boy sadece gözle görülür (%3) değişince yazılır.
+function SoulVfxKit.Fit(part: BasePart, size: Vector3)
+	local old = part.Size
+	local change = (old - size):Abs()
+	if change.X > old.X * 0.03 or change.Y > old.Y * 0.03 or change.Z > old.Z * 0.03 then
+		part.Size = size
+	end
+end
+
+-- thin: çizgi kalınlığının payı (sönerken incelir).
+function SoulVfxKit.DrawSigil(
+	sigil: Sigil,
+	center: Vector3,
+	radius: number,
+	spin: number,
+	thin: number,
+	parts: { BasePart },
+	cframes: { CFrame },
+	n: number,
+	park: CFrame
+): number
+	local base = CFrame.new(center)
+	for k, part in sigil.Parts do
+		n += 1
+		parts[n] = part
+		if radius < 0.2 or thin < 0.05 then
+			cframes[n] = park
+			continue
+		end
+		local stroke = sigil.Strokes[k]
+		local middle, along = (stroke.From + stroke.To) / 2 * radius, stroke.To - stroke.From
+		SoulVfxKit.Fit(part, Vector3.new(along.Magnitude * radius, THICK, math.max(stroke.Width * radius * thin, 0.05)))
+		cframes[n] = base
+			* CFrame.Angles(0, spin * stroke.Spin, 0)
+			* CFrame.new(middle.X, if stroke.Bright then 0.04 else 0, middle.Y)
+			* CFrame.Angles(0, -math.atan2(along.Y, along.X), 0)
 	end
 	return n
 end
