@@ -206,8 +206,9 @@ local visuals: Types.VisualSettings = {
 		"StrongestFinish", -- Humanity's Strongest'ın son kesiği (SpinSlash gibi, daha büyük; Util/StrongestVFX)
 		"ThunderCast", -- Thunderclap Q'su (Anchor = oyuncu, Radius = atılma sayısı): çömelme, katana ve kın (Util/ThunderclapVFX)
 		"InsectCast", -- Insect Pillar Q'su (Anchor = oyuncu, Direction = en yakın hedefe, Radius = menzil): saplama hareketi, ince kılıç, zehir süresince küçülen tüylü kanatlar (Util/InsectPillarVFX)
-		"CrowCast", -- Crow Ninja Q'su (Anchor = oyuncu, Direction = aleve, Radius = aleve uzaklık): göze el götürme, kısa kılıç, aleve uçan karga (Util/CrowNinjaVFX)
+		"CrowCast", -- Crow Ninja Q'su (Anchor = oyuncu, Direction = aleve, Radius = aleve uzaklık): göze el götürme, kısa kılıç, bakış çizgisi (Util/CrowNinjaVFX)
 		"CrowMoonCast", -- Crow Ninja ultisi (Anchor = oyuncu, Radius = alan): duruş, parlayan göz (Util/CrowNinjaVFX)
+		"CrowSeal", -- Crow Ninja ultisinde donan düşmanın altındaki mühür, alan sönünce söner (Util/CrowNinjaVFX)
 	},
 }
 

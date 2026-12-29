@@ -15,6 +15,7 @@ local SoulZones = require(ServerScriptService.Server.Core.SoulZones)
 local TICK = 0.5 -- sn; alevin hasar aralığı
 local EFFECT_EVERY = 0.3 -- sn; efekt istemcide 0.35 sn yaşar
 local FLAME = "BlackFlame"
+local MAX_SEALS, SEAL_RADIUS = 12, 2.2 -- ultide donan düşman altındaki mühür (görsel): en çok kaç tane, stud
 
 type Flame = {
 	Position: Vector3,
@@ -170,10 +171,15 @@ return Behaviors.soul({
 			Direction = ctx.GetPlayerFacing(owner) or Vector3.zAxis,
 			Anchor = owner,
 		})
+		local seals = 0
 		for i = 1, count do
 			local mob = hits[i]
 			local boss = Config.Bosses[mob.TypeId] ~= nil
 			ctx.FreezeMob(mob, duration)
+			if not boss and seals < MAX_SEALS then
+				seals += 1
+				ctx.SpawnEffect({ EffectId = "CrowSeal", Position = mob.Position, Radius = SEAL_RADIUS })
+			end
 			ctx.WeakenMob(mob, (if boss then ability.BossWeaken else ability.Weaken) or 0, duration)
 		end
 		local now = ctx.Now()

@@ -255,8 +255,9 @@ local EFFECT_POOL_SIZES: { [string]: number } = {
 	ThunderDash = 1,
 	InsectCast = 1, -- bu ikisini Util/InsectPillarVFX çizer
 	StingerStab = 1,
-	CrowCast = 1, -- bu dördünü Util/CrowNinjaVFX çizer
+	CrowCast = 1, -- bu beşini Util/CrowNinjaVFX çizer
 	CrowMoonCast = 1,
+	CrowSeal = 1,
 	RedMoon = 1,
 	PetalBlade = 48,
 	BlossomBlade = 40,
@@ -1171,6 +1172,10 @@ local handlers: ProjectileProtocol.Handlers = {
 		end
 		if visual == "BlackFlame" then
 			CrowNinjaVFX.Flame(simTime, Vector3.new(x, effectGroundY(x, y, z), z), radius)
+			return
+		end
+		if visual == "CrowSeal" then
+			CrowNinjaVFX.Seal(simTime, Vector3.new(x, effectGroundY(x, y, z), z), radius)
 			return
 		end
 		if visual == "RedMoon" then
