@@ -4,6 +4,7 @@
 --   * Open(host): sahne host'un içine kurulur. Close: silinir.
 --   * Travel: sekme değişirken sahne silinmez, sıradaki Open'da eski yerinden yenisine süzülür (Util/TabSlide).
 --   * Uçan animasyonlu karakter sunağa indirilir; boy, animasyonlu pozda ölçülür.
+--   * Oyuncunun attığı Roblox emote'unu kopya da oynar (Util/EmoteMirror); yutma ve seviye atlama önceliklidir.
 --   * SetLook: kuşanılan item'lar kopyada görünür (Shared/ItemLook).
 --   * SetAura: kuşanılan Soul'un nadirlik rengi karakterin arkasında ve zemindeki ışıklarda parlar.
 --   * LevelUp: Soul yükselince karakter kollarını kaldırır, ışık ve kıvılcım saçılır.
@@ -17,6 +18,7 @@ local RunService = game:GetService("RunService")
 local ItemLook = require(ReplicatedStorage.Shared.ItemLook)
 local SETTINGS = require(ReplicatedStorage.Shared.Config.SoulScreen)
 local CharacterCopy = require(script.Parent.CharacterCopy)
+local EmoteMirror = require(script.Parent.EmoteMirror)
 
 local STAGE = SETTINGS.Stage
 local MIN_HEIGHT, MAX_HEIGHT = 5, 8.5 -- stud; kadraj karakterin boyuna göre, bu sınırlar içinde
@@ -76,8 +78,10 @@ local connections: { RBXScriptConnection } = {}
 local height = 6
 local copy: CharacterCopy.Copy? = nil
 local feet: { BasePart } = {}
+local emote: EmoteMirror.Mirror? = nil
 local drop = 0 -- karakterin indirildiği miktar (stud)
 local settleUntil, lastStep = 0, 0
+local lifted = false -- emote yüzünden indirme payı kaldırıldı
 local objects: { Instance } = {} -- kapanınca silinenler
 local aura: ImageLabel? = nil
 local auraColor: Color3? = nil
@@ -149,6 +153,13 @@ local function applyPose()
 	end
 end
 
+local function stepPose(delta: number)
+	applyPose()
+	if emote then
+		EmoteMirror.step(emote, delta, swallow ~= nil or levelUp ~= nil)
+	end
+end
+
 local function restPose()
 	for _, joint in joints do
 		if joint.Offset then
@@ -194,6 +205,7 @@ local function buildClone(world: WorldModel): Model?
 			table.insert(feet, foot)
 		end
 	end
+	emote = EmoteMirror.new(localPlayer, made.Model)
 	lastStep = os.clock()
 	settleUntil = lastStep + SETTLE_TIME
 	return made.Model
@@ -565,18 +577,25 @@ local function stepGround()
 	if current == nil or #feet == 0 then
 		return
 	end
+	-- Emote gerçek karakterin zeminine göre oynar: indirme payı geçici olarak kalkar, yeniden ölçülmez.
+	local share = if emote then emote.Weight else 0
+	if share > 0 or lifted then
+		lifted = share > 0
+		current:Place(CFrame.new(0, -drop * (1 - share), 0) * CFrame.Angles(0, math.pi, 0))
+		return
+	end
 	local lowest = math.huge
 	for _, foot in feet do
 		lowest = math.min(lowest, bottomOf(foot))
 	end
 	local settling = now < settleUntil
 	local rate = if settling or lowest < 0 then SETTLE_RATE else SINK_RATE
-	local share = 1 - math.exp(-rate * passed)
+	local ease = 1 - math.exp(-rate * passed)
 	if settling and head then
 		local tall = head.Position.Y + head.Size.Y / 2 - lowest + HAIR
-		height += (math.clamp(tall, MIN_HEIGHT, MAX_HEIGHT) - height) * share
+		height += (math.clamp(tall, MIN_HEIGHT, MAX_HEIGHT) - height) * ease
 	end
-	local target = math.clamp(drop + lowest * share, 0, MAX_DROP)
+	local target = math.clamp(drop + lowest * ease, 0, MAX_DROP)
 	if math.abs(target - drop) > 0.001 then
 		drop = target
 		current:Place(CFrame.new(0, -drop, 0) * CFrame.Angles(0, math.pi, 0))
@@ -656,6 +675,7 @@ function SoulStage.Close()
 	table.clear(crystals)
 	host, mover, viewport, camera = nil, nil, nil, nil
 	copy, clone, cloneHead, cloneHand = nil, nil, nil, nil
+	emote, lifted = nil, false
 	table.clear(feet)
 	aura, rays, burst = nil, nil, nil
 end
@@ -678,7 +698,7 @@ function SoulStage.Open(parent: GuiObject)
 	buildScene(parent)
 	step()
 	table.insert(connections, RunService.RenderStepped:Connect(step))
-	table.insert(connections, RunService.PreSimulation:Connect(applyPose))
+	table.insert(connections, RunService.PreSimulation:Connect(stepPose))
 end
 
 -- Sekme değişmeden hemen önce çağrılır: sıradaki Close sahneyi silmez, sıradaki Open onu yeni yerine süzer.
