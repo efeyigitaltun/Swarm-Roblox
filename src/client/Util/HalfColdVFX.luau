@@ -77,22 +77,22 @@ local R6_CUFF, R6_HAND = CFrame.new(0, -0.35, 0), CFrame.new(0, -1.02, 0)
 local PALM = CFrame.new(0, -0.35, 0) * CFrame.Angles(math.pi, 0, 0) -- +Y'si parmak ucuna
 local JETS, JET = 5, 1.5 -- sağ eldeki alev topu: adet, stud
 local WALKING, LEG_BLEND = 1.5, 8 -- stud/sn, 1/sn
-local STOMP_UNTIL = 0.3 -- sn; ayak vuruşu yürürken de görünür
+local STOMP_UNTIL = 0.2 -- sn; ayak vuruşu yürürken de görünür
 
 -- Buz sıraları: menzilin payı, sivri sayısı.
 local ROWS = { { 0.16, 3 }, { 0.34, 5 }, { 0.53, 7 }, { 0.73, 10 }, { 0.93, 13 } }
-local SPREAD_ICE, SPREAD_FIRE = 0.24, 0.24 -- sn; dalganın menzil sonuna varması
-local GROW, SHATTER = 0.14, 0.12 -- sn
+local SPREAD_ICE, SPREAD_FIRE = 0.1, 0.1 -- sn; dalganın menzil sonuna varması
+local GROW, SHATTER = 0.08, 0.06 -- sn
 local ICE_FROM, ICE_TO = 2.4, 6.2 -- stud; sivrilerin boyu, uzakta daha uzun
 local CUBES = 14 -- buz içindeki düşman; fazlası bloksuz
 local CUBE = Vector3.new(3, 3.6, 3)
 local CUBE_CLEAR = 0.4 -- saydamlık
-local SHARDS, GRAVITY = 22, 80 -- adet, stud/sn²
-local SHARD_TIME = 0.7 -- sn
+local SHARDS, GRAVITY = 22, 130 -- adet, stud/sn²
+local SHARD_TIME = 0.45 -- sn
 -- Çatlaklar ve plakalar.
 local CRACKS, CRACK_STEPS = 5, 7 -- ana çatlak ve parça sayısı; her birinden üç dal çıkar
 local CRACK_WIDTH = 0.75 -- stud; ateş anında
-local CRACK_COOL = 0.9 -- sn; ateşten sonra soğuma
+local CRACK_COOL = 0.6 -- sn; ateşten sonra soğuma
 local SLABS, SLAB_LIFT = 18, 0.5 -- adet, stud (beklerken kabarma)
 local SPARK_EVERY = 0.16 -- sn; çatlaklardan kıvılcım
 -- Alev sütunları: menzilin payı, açının payı, boy çarpanı. Yakından uzağa, yelpaze gibi açılır.
@@ -106,13 +106,13 @@ local GEYSERS = {
 	{ 0.92, 0.32, 1.1 },
 }
 local GEYSER_BALLS = 9
-local GEYSER_TIME, GEYSER_HEIGHT, GEYSER_WIDTH = 0.6, 9.5, 3.4 -- sn, stud, stud
-local SWEEP = 0.12 -- sn; dilimin sağından soluna
-local FLOW = 2.6 -- 1/sn; alevin sütunda yükselişi
-local FINISH_AT, FINISH_DELAY, FINISH_TIME = 0.64, 0.24, 0.55 -- menzilin payı, sn, sn
+local GEYSER_TIME, GEYSER_HEIGHT, GEYSER_WIDTH = 0.38, 9.5, 3.4 -- sn, stud, stud
+local SWEEP = 0.05 -- sn; dilimin sağından soluna
+local FLOW = 3.6 -- 1/sn; alevin sütunda yükselişi
+local FINISH_AT, FINISH_DELAY, FINISH_TIME = 0.64, 0.1, 0.38 -- menzilin payı, sn, sn
 local FINISH_BALLS, FINISH_REACH = 26, 8.5 -- adet, stud
 local RING = 24
-local FAN_FADE = 0.45 -- sn
+local FAN_FADE = 0.2 -- sn
 local SHAKE_ICE, SHAKE_FIRE, SHAKE_RANGE = 0.4, 0.9, 65 -- stud
 
 local HalfColdVFX = {}
@@ -282,7 +282,7 @@ local function renderCast(
 	-- Sağ eldeki alev topu: beklerken büyür, savurunca dağılır.
 	local fist = cast.Fist
 	local charge = math.clamp((time - HalfColdPose.Windup) / 0.6, 0, 1)
-	local spent = math.clamp((time - HalfColdPose.Fire) / 0.2, 0, 1)
+	local spent = math.clamp((time - HalfColdPose.Fire) / 0.12, 0, 1)
 	local power = charge * (1 - spent)
 	for k, jet in cast.Jets do
 		n += 1
@@ -633,7 +633,7 @@ local function renderIce(
 
 	-- Kor birikir: çatlaklar uzar, kalınlaşır, titrer; ateşten sonra soğuyup kapanır.
 	local charge = math.clamp((age - HalfColdPose.Stomp) / (hold - HalfColdPose.Stomp), 0, 1)
-	local cool = math.clamp((age - hold - 0.15) / (CRACK_COOL - 0.15), 0, 1)
+	local cool = math.clamp((age - hold - 0.1) / (CRACK_COOL - 0.1), 0, 1)
 	local heat = (0.3 + 0.7 * charge * charge) * (1 + 0.18 * charge * math.sin(now * 26)) * (1 - cool)
 	for _, crack in field.Cracks do
 		local share = ease((age - crack.Delay) / 0.12, 2)
