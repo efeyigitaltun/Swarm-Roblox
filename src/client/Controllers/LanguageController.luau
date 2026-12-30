@@ -9,7 +9,10 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local HttpService = game:GetService("HttpService")
 local RunService = game:GetService("RunService")
 
+local Config = require(ReplicatedStorage.Shared.Config)
 local Text = require(ReplicatedStorage.Shared.Localization.Text)
+
+local MAP_WAIT = 60 -- sn; lobi haritası (run sunucusunda yoktur) bu sürede gelmezse tabelalar çevrilmez
 
 local localPlayer = Players.LocalPlayer
 local LanguageController = {}
@@ -94,6 +97,31 @@ local function watchLobby(lobby: Instance)
 	lobby.DescendantAdded:Connect(watchWorldLabel)
 end
 
+-- Lobi haritasının içine yazılmış tabelalar (Config.Lobby.MapSigns): anahtarı bu istemcide yazılır,
+-- sonrası diğer dünya yazılarıyla aynıdır.
+local function watchSign(object: Instance)
+	if object:IsA("TextLabel") then
+		local key = Config.Lobby.MapSigns[object.Text]
+		if key then
+			object:SetAttribute("TextKey", key)
+			watchWorldLabel(object)
+		end
+	elseif object:IsA("ProximityPrompt") then
+		local key = Config.Lobby.MapSigns[object.ActionText]
+		if key then
+			object:SetAttribute("ActionKey", key)
+			watchPrompt(object)
+		end
+	end
+end
+
+local function watchMap(map: Instance)
+	map.DescendantAdded:Connect(watchSign)
+	for _, object in map:GetDescendants() do
+		watchSign(object)
+	end
+end
+
 local function update()
 	local override = if RunService:IsStudio() then workspace:GetAttribute("SwarmLanguage") else nil
 	local locale = if type(override) == "string" and override ~= ""
@@ -125,6 +153,13 @@ function LanguageController:Init()
 		local lobby = workspace:WaitForChild("Lobby", 30)
 		if lobby then
 			watchLobby(lobby)
+		end
+	end)
+	task.spawn(function()
+		local mapName = Config.Lobby.MapModelName
+		local map = if mapName then workspace:WaitForChild(mapName, MAP_WAIT) else nil
+		if map then
+			watchMap(map)
 		end
 	end)
 	-- Translator oyun içi dil seçimini de yansıtır; beklemeden (yield) ayrı iş parçacığında alınır.

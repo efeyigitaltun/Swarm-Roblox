@@ -820,6 +820,7 @@ export type LobbyZone = {
 export type LobbySettings = {
 	MapModelName: string?, -- lobi haritası: Workspace kökündeki Model (run sunucusunda silinir)
 	MapClientModule: string?, -- ReplicatedStorage'daki istemci mesh modülü (lobide bir kez çağrılır; run'da silinir)
+	MapSigns: { [string]: string }, -- lobi haritasındaki sabit yazı -> metin anahtarı (istemci oyuncunun dilinde çizer)
 	SpawnPosition: Vector3, -- lobi doğma noktası (Workspace.Lobby'de SpawnLocation yoksa yer tutucu burada)
 	WalkSpeed: number, -- lobide taban yürüme hızı (stud/sn); run'daki StatRules.BaseWalkSpeed
 	Portals: { LobbyPortal },

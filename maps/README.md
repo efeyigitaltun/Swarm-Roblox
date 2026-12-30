@@ -18,6 +18,8 @@ Osman'ın lobi haritası, Kasumi (sakura bahçesi, avlu, bölge binaları, Hydra
   - `LobiCimi` (TerrainRegion): lobinin çimi Terrain'dir ve modelle dışa aktarılamaz; `LobbyService` açılışta yerine serer (place'te arazi varsa dokunmaz). Çim telleri için **Workspace > Terrain > Decoration** açık olmalı: `rojo build` açar, var olan place'te bir kez elle açın. Haritayı `Kasumi_Garden.rbxl`'den yeniden dışa aktarırken bu bölgeyi yeniden ekleyin (`Terrain:CopyRegion`; `Corner` ve `GrassColor` nitelikleri).
 - Kaynak: `Kasumi_Garden.rbxl` (Osman'ın yerel dosyası; önceki: `Kasumi_Ryujin_Local.rbxlx`).
 
+- **Tabela yazıları** haritanın içinde Türkçedir; istemci oyuncunun dilinde çizer (`Config/Lobby` `MapSigns`: haritadaki yazı -> metin anahtarı). Haritada tabela ekler ya da yazısını değiştirirseniz bu listeyi de güncelleyin.
+
 Kurulum (var olan place'e):
 
 1. **Workspace** köküne Insert from File: `KasumiLobby.rbxm`. Model adı `Kasumi` kalmalı, taşımayın (pivotu döndürülmüş; `PivotTo` kullanmayın) ve `Workspace.Lobby` içine koymayın (`HanamiGeometry` onu Workspace kökünde adıyla arar).
