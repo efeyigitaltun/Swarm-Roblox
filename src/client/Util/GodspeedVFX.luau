@@ -3,8 +3,9 @@
 --   * Cast ("GodspeedCast", Q'da bir kez, oyuncuya bağlı; Direction = ilk hedefe, Radius = uzaklığı): kollarını iki yana
 --     açar, ellerinin arasını şimşek yayları sarar; yük iki elden ilk hedefe boşalır.
 --   * Chain ("GodspeedChain", çizgi: bir hedeften sıradakine): zincirin halkaları sırayla atlar.
---   * Rush ("GodspeedRush", ultide bir kez, oyuncuya bağlı): gökten yıldırım iner, oyuncu yıldırım formuna geçer (gövde
---     baştan ayağa ışık, koştuğu yolda kırık şimşek kalır). Sürenin yarısında insan formuna döner; şimşekler çevresinde kalır.
+--   * Rush ("GodspeedRush", ultide bir kez, oyuncuya bağlı): gökten yıldırım iner, oyuncu yıldırım topuna dönüşür:
+--     karakter görünmez, top havada süzülür, gövdesi arkasında yılan gibi kıvrılır. Sürenin yarısında
+--     insan formuna döner; şimşekler çevresinde kalır.
 --   * Spark ("GodspeedSpark"): çarpılan düşman; ultideki oyuncu yakınsa elinden şimşek uzanır.
 -- Şimşekler Util/SoulMesh'in Bolt şekilleridir: parlak öz ve çevresinde saydam hâle. Parçaların yerini ProjectileRenderer'ın kare döngüsü taşır (Render).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -28,6 +29,14 @@ type Crawl = { Bolt: Bolt, From: BasePart, FromAt: Vector3, To: BasePart, ToAt: 
 -- Işık izi: uzva takılı, koşunca arkada kalan şerit.
 type Ribbon = { Anchor: BasePart, Trail: Trail }
 type Wake = { Hands: { Ribbon }, Body: Ribbon?, Lamp: BasePart?, Aura: BasePart?, Glow: Highlight }
+-- Yıldırım topu: baş ve geçtiği yolu izleyen, kuyruğa doğru incelen gövde.
+type Serpent = {
+	Skin: { any }, -- gizlenen karakter parçaları ve çıkartmaları (LocalTransparencyModifier)
+	Shells: { SoulMesh.Shot }, -- öz ve iki hâle
+	Beads: { SoulMesh.Shot },
+	Path: { Vector3 }, -- başın geçtiği yerler, yeniden eskiye
+	Head: Vector3,
+}
 type Cast = {
 	UserId: number,
 	Character: Model,
@@ -49,7 +58,7 @@ type Cast = {
 		Crawls: { Crawl },
 		Wake: Wake?,
 		Taken: boolean,
-		StepAt: Vector3, -- yoldaki şimşeğin son ucu
+		Serpent: Serpent?,
 		NextPulse: number,
 	}?,
 }
@@ -59,7 +68,6 @@ local CORES: { SoulMesh.Kind } = { "BoltA", "BoltB", "BoltC" }
 local GLOWS: { SoulMesh.Kind } = { "BoltAGlow", "BoltBGlow", "BoltCGlow" }
 local BOW_CORES: { SoulMesh.Kind } = { "BowA", "BowB" }
 local BOW_GLOWS: { SoulMesh.Kind } = { "BowAGlow", "BowBGlow" }
-local LIGHT = Color3.fromRGB(206, 244, 255) -- yıldırım formunda gövde
 local UP = Vector3.yAxis
 
 local CASTERS, RUSHES = 4, 4 -- aynı anda Q'da, ultide çizilen oyuncu
@@ -76,8 +84,17 @@ local RING_TIME = 0.3 -- sn
 local SKY, SKY_HEIGHT, SKY_TIME = 3, 38, 0.4 -- ulti yıldırımı
 local CRAWLS, CRAWL_TIME, CRAWL_WIDE = 14, { 0.07, 0.16 }, 1.7 -- gövdede gezenler: adet, ömür (sn), genişlik
 local GROUNDED, HANDED, WHIPS = 2, 3, 4 -- bunların yere sıçrayanı, ellerde çakanı, çevreye uzananı
-local FORM = 0.5 -- ultinin bu payı yıldırım formunda geçer
-local STEP, STEP_TIME, STEP_WIDE = 7, 0.5, 2.6 -- yolda kalan kırık şimşek: boyu (stud), ömrü (sn), genişliği
+local FORM = 0.5 -- ultinin bu payı yıldırım topu olarak geçer
+local BALL = 0.2 -- sn; yıldırım indikten bu kadar sonra karakter topa dönüşür
+local SHELLS = { -- başın özü ve iki hâlesi: çap (stud), saydamlık
+	{ Color = WHITE, Wide = 2.1, Clear = 0 },
+	{ Color = CYAN, Wide = 2.9, Clear = 0.5 },
+	{ Color = BLUE, Wide = 4, Clear = 0.8 },
+}
+local BEADS, BEAD_GAP, BEAD_WIDE = 28, 0.6, 1.35 -- gövde: adet, arası, başa yakın çapı (stud)
+local PATH, PATH_STEP = 76, 0.25 -- yolun hatırlanan noktası, aralığı (stud)
+local WEAVE, WEAVE_SPEED = 2.2, 12.5 -- koşarken yana kıvrılma: stud, rad/sn
+local LOOP, LOOP_SPEED = 2.5, 5.2 -- dururken çevrede dönme: stud, rad/sn
 local PULSE = 0.9 -- sn; dururken ayak altından yayılan halka
 local ZAP_REACH = 13 -- stud; ultideki oyuncunun elinden uzanan şimşeğin boyu
 local FADE_TIME = 0.4 -- sn; ulti bitince ışığın sönmesi
@@ -269,7 +286,123 @@ local function castOf(userId: number, root: BasePart): Cast?
 	return cast
 end
 
+-- Yıldırım topu ------------------------------------------------------------------------------------
+local function hide(serpent: Serpent, clear: number)
+	for _, object in serpent.Skin do
+		if object.LocalTransparencyModifier ~= clear then
+			object.LocalTransparencyModifier = clear
+		end
+	end
+end
+
+local function endSerpent(cast: Cast)
+	local rush = cast.Rush
+	local serpent = rush and rush.Serpent
+	if rush and serpent then
+		hide(serpent, 0)
+		SoulMesh.GiveAll(serpent.Shells)
+		SoulMesh.GiveAll(serpent.Beads)
+		rush.Serpent = nil
+	end
+end
+
+local function newSerpent(cast: Cast): Serpent
+	local serpent: Serpent =
+		{ Skin = {}, Shells = {}, Beads = {}, Path = { cast.Root.Position }, Head = cast.Root.Position }
+	for _, object in cast.Character:GetDescendants() do
+		if (object:IsA("BasePart") and object ~= cast.Root) or object:IsA("Decal") then
+			table.insert(serpent.Skin, object)
+		end
+	end
+	for _, shell in SHELLS do
+		local shot = SoulMesh.Take("Bead", shell.Color, true)
+		if shot then
+			shot.Part.Transparency = shell.Clear
+			table.insert(serpent.Shells, shot)
+		end
+	end
+	for k = 1, BEADS do
+		-- Başta beyaz, ortada camgöbeği, kuyrukta mavi.
+		local share = (k - 1) / (BEADS - 1)
+		local color = if share < 0.4 then WHITE:Lerp(CYAN, share / 0.4) else CYAN:Lerp(BLUE, (share - 0.4) / 0.6)
+		local shot = SoulMesh.Take("Bead", color, true)
+		if shot then
+			table.insert(serpent.Beads, shot)
+		end
+	end
+	return serpent
+end
+
+-- Başın yeri: dururken çevrede döner, koşarken yolun iki yanına kıvrılır; hep alçalıp yükselir.
+local function serpentHead(cast: Cast, age: number): Vector3
+	local a = age * LOOP_SPEED
+	local idle = Vector3.new(math.cos(a) * LOOP, 0.9 + 1.3 * math.sin(a * 1.6), math.sin(a) * LOOP)
+	local velocity = cast.Root.AssemblyLinearVelocity
+	local flat = Vector3.new(velocity.X, 0, velocity.Z)
+	local ahead = if flat.Magnitude > WALKING then flat.Unit else cast.Root.CFrame.LookVector
+	local b = age * WEAVE_SPEED
+	local moving = ahead * 1.5 + ahead:Cross(UP) * (WEAVE * math.sin(b)) + UP * (0.7 + 1.1 * math.sin(b * 0.63))
+	return cast.Root.Position + idle:Lerp(moving, cast.Run)
+end
+
+local function renderSerpent(
+	serpent: Serpent,
+	cast: Cast,
+	age: number,
+	parts: { BasePart },
+	cframes: { CFrame },
+	n: number,
+	park: CFrame
+): number
+	hide(serpent, 1)
+	local path = serpent.Path
+	local head = serpentHead(cast, age)
+	if (head - serpent.Head).Magnitude > 20 then
+		table.clear(path) -- ışınlandı: gövde yeni yerden uzar
+		path[1] = head
+	end
+	serpent.Head = head
+	if (head - path[1]).Magnitude >= PATH_STEP then
+		table.insert(path, 1, head)
+		path[PATH + 1] = nil
+	end
+	for k, shot in serpent.Shells do
+		n += 1
+		parts[n] = shot.Part
+		cframes[n] = SoulMesh.Place(shot, CFrame.new(head), Vector3.one * SHELLS[k].Wide)
+	end
+	-- Gövde: başın geçtiği yol boyunca eşit aralıkla dizilir.
+	local from, index, walked = head, 1, 0
+	for k, shot in serpent.Beads do
+		local goal = k * BEAD_GAP
+		local to = path[index]
+		while to and walked + (to - from).Magnitude < goal do
+			walked += (to - from).Magnitude
+			from = to
+			index += 1
+			to = path[index]
+		end
+		n += 1
+		parts[n] = shot.Part
+		if to == nil then
+			cframes[n] = park
+			continue
+		end
+		local at = from + (to - from).Unit * (goal - walked)
+		-- Yön birkaç nokta öteden alınır; dönüşlerde gövde kırılmaz.
+		local along = path[math.max(index - 2, 1)] - path[math.min(index + 2, #path)]
+		if along.Magnitude < 0.05 then
+			along = from - to
+		end
+		local wide = BEAD_WIDE * (1 - k / (#serpent.Beads + 1)) ^ 0.75
+		cframes[n] =
+			SoulMesh.Place(shot, SoulMesh.Aim(at, along, UP), Vector3.new(wide, math.max(wide, BEAD_GAP * 2.4), wide))
+	end
+	return n
+end
+
 local function endRush(cast: Cast)
+	endSerpent(cast)
 	local rush = cast.Rush
 	if rush == nil then
 		return
@@ -368,13 +501,26 @@ local function throw(cast: Cast, now: number)
 	if skill == nil then
 		return
 	end
-	-- İki elden ve göğüsten çıkar, hedefte birleşir.
-	for side = 1, #cast.Hands do
+	-- İki elden ve göğüsten çıkar, hedefte birleşir; yıldırım topundayken toptan boşalır.
+	local rush = cast.Rush
+	local serpent = rush and rush.Serpent
+	if serpent then
+		addArc(serpent.Head, skill.Target, now, HOP_TIME, HOP_GROW, HOP_WIDE * 1.3, BLUE)
+	end
+	for side = 1, if serpent then 0 else #cast.Hands do
 		local palm = tipOf(cast, side)
 		addArc(palm, skill.Target, now, HOP_TIME, HOP_GROW, FORK_WIDE, BLUE)
 		spark(palm, 12)
 	end
-	addArc(cast.Root.Position + UP * 0.6, skill.Target, now, HOP_TIME, HOP_GROW, HOP_WIDE, CYAN)
+	addArc(
+		if serpent then serpent.Head else cast.Root.Position + UP * 0.6,
+		skill.Target,
+		now,
+		HOP_TIME,
+		HOP_GROW,
+		HOP_WIDE,
+		CYAN
+	)
 	table.insert(hits, { At = skill.Target - UP * HIT_HEIGHT, Time = now + HOP_GROW, Size = 1.3 })
 	addRing(cast.Root.Position - FOOT + UP * 0.15, now, 9, BLUE)
 	SoulVfxKit.Shake(cast.Root.Position, SHAKE_THROW, SHAKE_RANGE)
@@ -390,7 +536,8 @@ local function renderBows(
 	park: CFrame
 ): number
 	local skill = cast.Skill
-	if skill == nil or #cast.Hands < 2 then
+	local rush = cast.Rush
+	if skill == nil or #cast.Hands < 2 or (rush and rush.Serpent) then
 		return n
 	end
 	local time = now - skill.Start
@@ -450,7 +597,7 @@ function GodspeedVFX.Rush(now: number, userId: number, root: BasePart)
 			Crawls = {},
 			Wake = table.remove(wakes),
 			Taken = false,
-			StepAt = root.Position,
+			Serpent = nil,
 			NextPulse = now + PULSE,
 		}
 		spark(root.Position, 10)
@@ -470,7 +617,9 @@ function GodspeedVFX.Spark(now: number, at: Vector3, radius: number)
 	end
 	if best then
 		local side = if best.Root.CFrame:PointToObjectSpace(at).X >= 0 then 1 else 2
-		addArc(tipOf(best, side), at + UP * HIT_HEIGHT, now, 0.24, 0.03, 2, CYAN)
+		local bestRush = best.Rush
+		local serpent = bestRush and bestRush.Serpent
+		addArc(if serpent then serpent.Head else tipOf(best, side), at + UP * HIT_HEIGHT, now, 0.24, 0.03, 2, CYAN)
 	end
 	burst(at, now, radius / 3)
 end
@@ -565,23 +714,21 @@ local function renderRush(
 		SoulVfxKit.Flash(now, here, 2.4)
 		SoulVfxKit.Shake(ground, SHAKE_THROW, SHAKE_RANGE)
 	end
-	local energy = rush.Struck and not rush.Human
-	if rush.Struck and fade >= 1 then
-		local step = here - rush.StepAt
-		local flat = Vector3.new(step.X, 0, step.Z).Magnitude
-		if flat > STEP * 4 or not energy then
-			rush.StepAt = here -- ışınlandı ya da insan formunda: çizgi çekmez
-		elseif flat >= STEP then
-			-- Koştuğu yolda göğüs ve ayak hizasında kırık şimşek kalır.
-			addArc(rush.StepAt + UP * 0.4, here + UP * 0.4, now, STEP_TIME, 0.02, STEP_WIDE, CYAN)
-			addArc(rush.StepAt - UP * 1.6, here - UP * 1.6, now, STEP_TIME * 0.8, 0.02, STEP_WIDE * 0.7, BLUE)
-			rush.StepAt = here
-		end
-		if now >= rush.NextPulse then
-			rush.NextPulse = now + PULSE
-			if cast.Run < 0.3 then
-				addRing(ground + UP * 0.15, now, if energy then 10 else 7, if energy then CYAN else BLUE)
-			end
+	if rush.Human then
+		endSerpent(cast)
+	elseif rush.Struck and rush.Serpent == nil and age >= GodspeedPose.Strike + BALL then
+		rush.Serpent = newSerpent(cast)
+		spark(here, 30)
+		SoulVfxKit.Flash(now, here, 2.6)
+	end
+	local serpent = rush.Serpent
+	if serpent then
+		n = renderSerpent(serpent, cast, age, parts, cframes, n, park)
+	end
+	if rush.Struck and fade >= 1 and now >= rush.NextPulse then
+		rush.NextPulse = now + PULSE
+		if cast.Run < 0.3 then
+			addRing(ground + UP * 0.15, now, if serpent then 10 else 7, if serpent then CYAN else BLUE)
 		end
 	end
 	for k, crawl in rush.Crawls do
@@ -589,7 +736,25 @@ local function renderRush(
 			reach(crawl, cast.Limbs, now)
 		end
 		local from, to = crawl.From.CFrame * crawl.FromAt, crawl.To.CFrame * crawl.ToAt
-		if k <= GROUNDED then
+		local wide = CRAWL_WIDE
+		if serpent then
+			local path = serpent.Path
+			if k <= GROUNDED + 1 then
+				-- Toptan yere sıçrar.
+				from = serpent.Head
+				to = Vector3.new(from.X + crawl.Out.X * 5, ground.Y + 0.1, from.Z + crawl.Out.Z * 5)
+				wide = 2.2
+			elseif k <= GROUNDED + HANDED + WHIPS then
+				-- Topun yüzeyinden dışarı çakar.
+				from = serpent.Head + crawl.Out * 0.8
+				to = serpent.Head + crawl.FromAt.Unit * 2.9
+			else
+				-- Gövde boyunca, yılanın çevresinde gezer.
+				local start = math.clamp(math.floor((k - 9) * #path * 0.17), 1, #path)
+				from = path[start] + crawl.Out * 0.8
+				to = path[math.min(start + 14, #path)] - crawl.Out * 0.8
+			end
+		elseif k <= GROUNDED then
 			-- Ayaklardan yere sıçrar.
 			to = Vector3.new(to.X + crawl.ToAt.X * 2.5, ground.Y + 0.1, to.Z + crawl.ToAt.Z * 3)
 		elseif k <= GROUNDED + HANDED then
@@ -597,25 +762,24 @@ local function renderRush(
 			from = tipOf(cast, k % 2 + 1)
 			to = from + crawl.Out * Vector3.new(1.3, -1.1, 1.3)
 		elseif k <= GROUNDED + HANDED + WHIPS then
-			-- Gövdeden yukarı ve dışarı uzanır; yıldırım formunda daha uzun.
-			to = from + crawl.Out * (if energy then 3.4 else 2)
+			-- Gövdeden yukarı ve dışarı uzanır.
+			to = from + crawl.Out * 2.4
 		end
-		n = drawBolt(crawl.Bolt, from, to, CRAWL_WIDE, 1 - fade, now, parts, cframes, n, park)
+		n = drawBolt(crawl.Bolt, from, to, wide, 1 - fade, now, parts, cframes, n, park)
 	end
 	local wake = rush.Wake
 	if wake and rush.Struck then
 		local glow = wake.Glow
-		-- Yıldırım formunda gövde baştan ayağa ışıktır; insan formunda sadece çevresi parlar.
-		glow.FillColor = if energy then LIGHT else CYAN
-		glow.FillTransparency = 1 - (if energy then 0.94 else 0.16) * fade
+		glow.FillTransparency = 1 - 0.16 * fade
 		glow.OutlineTransparency = 1 - 0.95 * fade
+		glow.Enabled = serpent == nil -- top hâlinde karakter görünmez
 		for k, ribbon in wake.Hands do
 			n += 1
 			parts[n], cframes[n] = ribbon.Anchor, CFrame.new(tipOf(cast, k))
 		end
 		if wake.Body then
 			n += 1
-			parts[n], cframes[n] = wake.Body.Anchor, CFrame.new(cast.Root.Position)
+			parts[n], cframes[n] = wake.Body.Anchor, CFrame.new(if serpent then serpent.Head else here)
 		end
 		if wake.Aura then
 			n += 1
@@ -623,12 +787,11 @@ local function renderRush(
 		end
 		if wake.Lamp then
 			n += 1
-			parts[n], cframes[n] = wake.Lamp, CFrame.new(here)
+			parts[n], cframes[n] = wake.Lamp, CFrame.new(if serpent then serpent.Head else here)
 		end
 		if not rush.Taken then
 			rush.Taken = true
-			glow.Adornee, glow.Enabled = cast.Character, true
-			rush.StepAt = here
+			glow.Adornee = cast.Character
 			if wake.Lamp then
 				(wake.Lamp:FindFirstChildOfClass("PointLight") :: PointLight).Enabled = true
 			end
@@ -636,10 +799,10 @@ local function renderRush(
 			-- İz, parça oyuncuya ışınlandıktan sonra açılır; park yerinden çizgi çekmez.
 			local on = fade > 0.5
 			for _, ribbon in wake.Hands do
-				ribbon.Trail.Enabled = on
+				ribbon.Trail.Enabled = on and serpent == nil
 			end
 			if wake.Body then
-				wake.Body.Trail.Enabled = on
+				wake.Body.Trail.Enabled = on and serpent ~= nil
 			end
 			if wake.Aura then
 				(wake.Aura:FindFirstChildOfClass("ParticleEmitter") :: ParticleEmitter).Enabled = on
@@ -795,13 +958,22 @@ local function newRibbon(
 	local trail = Instance.new("Trail")
 	trail.Attachment0, trail.Attachment1 = top, bottom
 	trail.Color = ColorSequence.new(CYAN, BLUE)
-	trail.Transparency = NumberSequence.new(clear, 1)
-	trail.WidthScale = NumberSequence.new(1, 0.25)
+	-- Başı ve sonu saydamdır, ucu sivrilir: gövdeden kopmuş keskin bir şerit gibi durmaz.
+	trail.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 1),
+		NumberSequenceKeypoint.new(0.22, clear),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	trail.WidthScale = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0.5),
+		NumberSequenceKeypoint.new(0.25, 1),
+		NumberSequenceKeypoint.new(1, 0),
+	})
 	trail.Lifetime = time
-	trail.MinLength = 0.2
+	trail.MinLength = 0.1
 	trail.LightEmission = 1
 	trail.LightInfluence = 0
-	trail.FaceCamera = false
+	trail.FaceCamera = true
 	trail.Enabled = false
 	trail.Parent = anchor
 	return { Anchor = anchor, Trail = trail }
@@ -860,10 +1032,10 @@ function GodspeedVFX.Init(parent: Instance, park: CFrame)
 		glow.Parent = parent
 		table.insert(wakes, {
 			Hands = {
-				newRibbon("GodspeedHandTrail", 0.35, 0.32, 0.1, parent, park),
-				newRibbon("GodspeedHandTrail", 0.35, 0.32, 0.1, parent, park),
+				newRibbon("GodspeedHandTrail", 0.22, 0.24, 0.35, parent, park),
+				newRibbon("GodspeedHandTrail", 0.22, 0.24, 0.35, parent, park),
 			},
-			Body = newRibbon("GodspeedBodyTrail", 1.9, 0.26, 0.55, parent, park),
+			Body = newRibbon("GodspeedBodyTrail", 1.5, 0.5, 0.6, parent, park),
 			Lamp = lamp,
 			Aura = aura,
 			Glow = glow,
@@ -878,6 +1050,7 @@ function GodspeedVFX.Init(parent: Instance, park: CFrame)
 		SoulMesh.Reserve(BOW_GLOWS[k], math.ceil(BOWS * CASTERS / #BOW_CORES))
 	end
 	SoulMesh.Reserve("Ring", 24)
+	SoulMesh.Reserve("Bead", RUSHES * (BEADS + #SHELLS))
 	RunService.PreSimulation:Connect(applyPoses)
 end
 

@@ -40,6 +40,7 @@ export type Kind =
 	| "BoltBGlow"
 	| "BoltC"
 	| "BoltCGlow"
+	| "Bead"
 	| "BowA"
 	| "BowAGlow"
 	| "BowB"
@@ -328,6 +329,14 @@ function SoulMesh.BlazeShape(seed: number, count: number, wide: number, steps: n
 	return close(points, triangles)
 end
 
+-- Çapı 1 olan pürüzsüz küre; eksenleri ayrı ayrı büyütülebilir (Ball parçası büyütülemez).
+function SoulMesh.BeadShape(): Shape
+	return weave(10, 16, false, function(share, turn)
+		local wide = math.max(math.sin(math.pi * share), 0.002) / 2
+		return Vector3.new(math.sin(turn) * wide, -math.cos(math.pi * share) / 2, math.cos(turn) * wide)
+	end)
+end
+
 -- Şimşek: kırık bir ana dal ve ondan ayrılıp sivrilen kollar. Dibi kökte, ucu +Y'de, boyu 1; X ve Z yana açılmadır (-0,5..0,5).
 -- thick: ana dalın yarı kalınlığı. bowed: çizgi +Z'ye 1 birim yay gibi kabarır (iki elin arasını saran şimşek), kırıkları küçüktür. Aynı seed'in ince (öz) ve kalın (hâle) hâli üst üste oturur.
 function SoulMesh.BoltShape(seed: number, thick: number, bowed: boolean?): Shape
@@ -543,6 +552,7 @@ local LOOKS: { [Kind]: Look } = {
 	BoltBGlow = bolt(17, BOLT_GLOW),
 	BoltC = bolt(31, BOLT_CORE),
 	BoltCGlow = bolt(31, BOLT_GLOW),
+	Bead = { Shape = SoulMesh.BeadShape },
 	BowA = bolt(9, BOW_CORE, true),
 	BowAGlow = bolt(9, BOW_GLOW, true),
 	BowB = bolt(23, BOW_CORE, true),
