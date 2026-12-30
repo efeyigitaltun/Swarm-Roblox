@@ -210,6 +210,9 @@ local visuals: Types.VisualSettings = {
 		"CrowMoonCast", -- Crow Ninja ultisi (Anchor = oyuncu, Radius = alan): duruş, parlayan göz (Util/CrowNinjaVFX)
 		"CrowSeal", -- Crow Ninja ultisinde donan düşmanın altındaki mühür, alan sönünce söner (Util/CrowNinjaVFX)
 		"FlameSlash", -- Flame Pillar Q'su (Anchor = oyuncu, Direction = yol, Radius = yolun boyu): alevli kılıç, atılma, kesik (Util/FlamePillarVFX)
+		"GodspeedCast", -- Godspeed Assassin Q'su (Anchor = oyuncu, Direction = ilk hedefe, Radius = uzaklığı): şimşek pençeleri, fırlatma, çatallı şimşek (Util/GodspeedVFX)
+		"GodspeedChain", -- Q zinciri: bir hedeften sıradakine çizgi (Util/GodspeedVFX)
+		"GodspeedRush", -- Godspeed Assassin ultisi (Anchor = oyuncu, Radius = çarpma alanı): yıldırım, elektrikle kaplanma, ışık izi (Util/GodspeedVFX)
 	},
 }
 

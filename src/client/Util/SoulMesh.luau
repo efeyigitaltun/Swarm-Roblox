@@ -1,6 +1,6 @@
 --!strict
 -- Soul görsellerinin pürüzsüz şekilleri (sadece istemci, açılışta bir kez): tüylü kanat (katman katman, sağ ve sol),
--- tek tüy, hilal, damla, halka, su birikintisi, mürekkep gibi akan alev. Osman'ın modellerinden gelen şekiller (Crow Ninja ultisi) CrowNinjaShapes'te, Flame Pillar ejderhası FlamePillarShapes'tedir. Havuz ortaktır: Soul modülü Init'inde Reserve ile
+-- tek tüy, hilal, damla, halka, su birikintisi, mürekkep gibi akan alev, çatallı şimşek. Osman'ın modellerinden gelen şekiller (Crow Ninja ultisi) CrowNinjaShapes'te, Flame Pillar ejderhası FlamePillarShapes'tedir. Havuz ortaktır: Soul modülü Init'inde Reserve ile
 -- kaç parça istediğini söyler, sonra Take / Give / Place kullanır; Init bütün Reserve'lerden sonra bir kez çağrılır. Şekiller burada hesaplanır ve EditableMesh ile MeshPart'a çevrilir (yüklenmiş asset gerekmez).
 -- Lobi haritası belleği doldurduğu için önce burası biter: LobbyMapController haritayı WaitReady'den sonra kurar.
 -- İstemcide aynı anda en fazla sekiz kadar boş EditableMesh açılabilir (lobi haritası da kullanır): her şekil kurulunca
@@ -34,6 +34,12 @@ export type Kind =
 	| "DragonJawGlow"
 	| "DragonBody"
 	| "DragonRidge"
+	| "BoltA"
+	| "BoltAGlow"
+	| "BoltB"
+	| "BoltBGlow"
+	| "BoltC"
+	| "BoltCGlow"
 	| "Crow"
 	| "Quill"
 	| "Flash"
@@ -318,6 +324,58 @@ function SoulMesh.BlazeShape(seed: number, count: number, wide: number, steps: n
 	return close(points, triangles)
 end
 
+-- Şimşek: kırık bir ana dal ve ondan ayrılıp sivrilen kollar. Dibi kökte, ucu +Y'de, boyu 1; X ve Z yana açılmadır (-0,5..0,5).
+-- thick: ana dalın yarı kalınlığı. Aynı seed'in ince (öz) ve kalın (hâle) hâli üst üste oturur.
+function SoulMesh.BoltShape(seed: number, thick: number): Shape
+	local NODES, SIDES = 11, 5
+	local random = Random.new(seed)
+	local points, triangles = {}, {}
+	local function tube(line: { Vector3 }, sizeAt: (number) -> number)
+		local first = #points
+		for k, at in line do
+			local size = sizeAt((k - 1) / (#line - 1))
+			for side = 0, SIDES - 1 do
+				local angle = 2 * math.pi * side / SIDES
+				table.insert(points, at + Vector3.new(math.sin(angle) * size, 0, math.cos(angle) * size))
+			end
+		end
+		for k = 0, #line - 2 do
+			for side = 0, SIDES - 1 do
+				local a, b = first + k * SIDES + side + 1, first + k * SIDES + (side + 1) % SIDES + 1
+				table.insert(triangles, { a, b, b + SIDES })
+				table.insert(triangles, { a, b + SIDES, a + SIDES })
+			end
+		end
+	end
+	local main = {}
+	local around = random:NextNumber(0, 6.28)
+	for k = 0, NODES do
+		local share = k / NODES
+		-- Uçlarda sıfırlanan, boyu ve arası düzensiz kırıklar; düğümlerin çoğu öncekinin karşısına düşer.
+		around += random:NextNumber(1.2, 4.4)
+		local out = random:NextNumber(0.03, 0.36) * math.min(math.sin(math.pi * share) * 2, 1)
+		local slip = if k == 0 or k == NODES then 0 else random:NextNumber(-0.036, 0.036)
+		table.insert(main, Vector3.new(math.cos(around) * out, share + slip, math.sin(around) * out))
+	end
+	tube(main, function(share)
+		return thick * (0.35 + 0.65 * math.min(math.sin(math.pi * share) * 2.5, 1))
+	end)
+	for k = 1, 4 do
+		local at = main[k * 2 + random:NextInteger(0, 1)]
+		local angle = random:NextNumber(0, 6.28)
+		local way = Vector3.new(math.cos(angle) * 0.4, random:NextNumber(0.1, 0.17), math.sin(angle) * 0.4)
+		local line = { at }
+		for step = 1, 4 do
+			local kink = Vector3.new(random:NextNumber(-0.07, 0.07), 0, random:NextNumber(-0.07, 0.07))
+			table.insert(line, at + way * (step / 4) + kink)
+		end
+		tube(line, function(share)
+			return thick * 0.62 * (1 - share) + 0.0015
+		end)
+	end
+	return close(points, triangles)
+end
+
 -- Modelden aktarılmış şekil: köşeler ve üçgenler metin olarak saklanır.
 function SoulMesh.ModelShape(data: CrowNinjaShapes.Data): Shape
 	local points, triangles = {}, {}
@@ -432,6 +490,16 @@ local function model(name: string): Look
 	}
 end
 
+local function bolt(seed: number, thick: number): Look
+	return {
+		Shape = function()
+			return SoulMesh.BoltShape(seed, thick)
+		end,
+	}
+end
+
+local BOLT_CORE, BOLT_GLOW = 0.045, 0.13 -- genişliğe oranı
+
 local LOOKS: { [Kind]: Look } = {
 	WingDark = wing("WingDark"),
 	WingMid = wing("WingMid"),
@@ -461,6 +529,12 @@ local LOOKS: { [Kind]: Look } = {
 	DragonJawGlow = model("DragonJawGlow"),
 	DragonBody = model("DragonBody"),
 	DragonRidge = model("DragonRidge"),
+	BoltA = bolt(4, BOLT_CORE),
+	BoltAGlow = bolt(4, BOLT_GLOW),
+	BoltB = bolt(17, BOLT_CORE),
+	BoltBGlow = bolt(17, BOLT_GLOW),
+	BoltC = bolt(31, BOLT_CORE),
+	BoltCGlow = bolt(31, BOLT_GLOW),
 	Crow = model("Crow"),
 	Quill = model("Quill"),
 	Flash = model("Flash"),

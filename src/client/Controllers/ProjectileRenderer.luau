@@ -32,6 +32,7 @@ local EffectMotion = require(script.Parent.Parent.Util.EffectMotion)
 local InsectPillarVFX = require(script.Parent.Parent.Util.InsectPillarVFX)
 local CrowNinjaVFX = require(script.Parent.Parent.Util.CrowNinjaVFX)
 local FlamePillarVFX = require(script.Parent.Parent.Util.FlamePillarVFX)
+local GodspeedVFX = require(script.Parent.Parent.Util.GodspeedVFX)
 local SoulMesh = require(script.Parent.Parent.Util.SoulMesh)
 local ModelTemplate = require(script.Parent.Parent.Util.ModelTemplate)
 local Sfx = require(script.Parent.Parent.Util.Sfx)
@@ -285,7 +286,10 @@ local EFFECT_POOL_SIZES: { [string]: number } = {
 	FlameDash = 1,
 	FlameCharge = 1,
 	BurningStep = 48,
-	GodspeedSpark = 24,
+	GodspeedSpark = 1, -- bu dördünü Util/GodspeedVFX çizer
+	GodspeedCast = 1,
+	GodspeedChain = 1,
+	GodspeedRush = 1,
 	MagicBeam = 24,
 	ShadowAura = 48,
 	Bleed = 32,
@@ -886,6 +890,10 @@ local function spawnLine(
 	halfWidth: number,
 	length: number
 )
+	if Config.Visuals.Effects[effect] == "GodspeedChain" then
+		GodspeedVFX.Chain(simTime, Vector3.new(x, effectGroundY(x, y, z), z), Vector3.new(dirX, 0, dirZ), length)
+		return
+	end
 	local pool = effectPools[effect] or effectPools[0]
 	if pool.Placeholder then
 		local segments = math.max(math.ceil(length / LINE_DISC_SPACING), 1)
@@ -1179,6 +1187,10 @@ local handlers: ProjectileProtocol.Handlers = {
 		if visual == "FlameDash" then
 			return -- izi FlameSlash başlatır, süresince Util/FlamePillarVFX çizer
 		end
+		if visual == "GodspeedSpark" then
+			GodspeedVFX.Spark(simTime, Vector3.new(x, effectGroundY(x, y, z), z), radius)
+			return
+		end
 		if visual == "CrowSeal" then
 			CrowNinjaVFX.Seal(simTime, Vector3.new(x, effectGroundY(x, y, z), z), radius)
 			return
@@ -1242,6 +1254,14 @@ local handlers: ProjectileProtocol.Handlers = {
 		end
 		if name == "FlameCharge" then
 			FlamePillarVFX.Breath(simTime, userId, root, radius)
+			return
+		end
+		if name == "GodspeedCast" then
+			GodspeedVFX.Cast(simTime, userId, root, yaw, radius)
+			return
+		end
+		if name == "GodspeedRush" then
+			GodspeedVFX.Rush(simTime, userId, root)
 			return
 		end
 		if name == "InsectCast" then
@@ -1640,6 +1660,7 @@ local function render(frameDt: number)
 	n = InsectPillarVFX.Render(now, moveParts, moveCFrames, n, PARK)
 	n = CrowNinjaVFX.Render(now, moveParts, moveCFrames, n, PARK)
 	n = FlamePillarVFX.Render(now, moveParts, moveCFrames, n, PARK)
+	n = GodspeedVFX.Render(now, moveParts, moveCFrames, n, PARK)
 	n = BlastGodVFX.Render(now, moveParts, moveCFrames, n, PARK)
 	TelegraphRenderer.Render(now)
 
@@ -1724,6 +1745,7 @@ function ProjectileRenderer:Init()
 	InsectPillarVFX.Init(folder, PARK)
 	CrowNinjaVFX.Init(folder, PARK)
 	FlamePillarVFX.Init(folder, PARK)
+	GodspeedVFX.Init(folder, PARK)
 	SoulMesh.Init(folder, PARK)
 	updateGlow()
 	Lighting:GetPropertyChangedSignal("ExposureCompensation"):Connect(updateGlow)
