@@ -209,7 +209,7 @@ local function step(delta: number)
 	if current and current.Started and leaving == nil then
 		local ends = current.EndsAt
 		local remaining = if ends then ends - workspace:GetServerTimeNow() else Config.Lobby.Countdown
-		local number = math.max(math.ceil(remaining), 0)
+		local number = math.ceil(math.max(remaining, 0)) -- önce sınırla: ceil(-0.3) = -0, ekranda "-0" yazar
 		if number ~= shownNumber then
 			shownNumber = number
 			view.Number.Text = tostring(number)

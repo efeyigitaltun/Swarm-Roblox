@@ -16,6 +16,32 @@ local settings: Types.LobbySettings = {
 	-- İstemcide haritanın binalarını EditableMesh ile kuran ModuleScript (ReplicatedStorage.<ad>; Osman'ın
 	-- KasumiLobby_Meshes.rbxm). Yoksa harita parçalarla görünür.
 	MapClientModule = "HanamiGeometry",
+	-- Haritanın içine yazılmış tabelalar (TextLabel.Text ve ProximityPrompt.ActionText) -> metin anahtarı. İstemci
+	-- (LanguageController) bunları oyuncunun dilinde çizer. Soldaki yazı haritadakiyle harfi harfine aynı olmalı;
+	-- haritaya yeni tabela eklenince buraya da eklenir, yoksa her dilde haritadaki gibi görünür.
+	MapSigns = {
+		["HAYATTA KALMA"] = "UI.Lobby.Sign.Survival",
+		["MOB AVLAMA"] = "UI.Lobby.Sign.MobHunt",
+		["Dojoda antrenman yap"] = "UI.Lobby.Sign.TrainHint",
+		["Sonsuz Kale’ye gir"] = "UI.Lobby.Sign.KeepHint",
+		["Günlük ödülünü al"] = "UI.Lobby.Sign.RewardHint",
+		["GÜNLÜK GÖREVLER"] = "UI.Lobby.Sign.DailyQuests",
+		["ANTRENMAN DOJOSU"] = "UI.Lobby.Sign.Dojo",
+		["SOUL TAPINAĞI"] = "UI.Lobby.Sign.SoulTemple",
+		["KART & ENVANTER"] = "UI.Lobby.Sign.Inventory",
+		["ÖDÜLLER"] = "UI.Lobby.Sign.Rewards",
+		["GÜNLÜK"] = "UI.Lobby.Sign.Daily",
+		["KOD"] = "UI.Lobby.Sign.Code",
+		["HAFTALIK"] = "UI.Lobby.Sign.Weekly",
+		["MAĞAZA"] = "UI.Lobby.Sign.Shop",
+		["SANDIK AÇMA"] = "UI.Lobby.Sign.Chests",
+		["SONSUZ KALE"] = "UI.Lobby.Sign.EndlessKeep",
+		["SOSYAL BAHÇE"] = "UI.Lobby.Sign.Garden",
+		["1–4 OYUNCU"] = "UI.Lobby.Sign.Players",
+		["AY KILICI"] = "UI.Lobby.Sign.MoonBlade",
+		["REHBER"] = "UI.Lobby.Sign.Guide",
+		["Zorluk seç"] = "UI.Lobby.Sign.SelectDifficulty",
+	} :: { [string]: string },
 	-- Lobide doğma noktası (güney, Shoji kapı). Workspace.Lobby içinde bir SpawnLocation (Kişi 3'ün
 	-- modeli) varsa o kullanılır; yoksa burada yer tutucu "LobbySpawn" kurulur. Lobideyken
 	-- Workspace.Lobby dışındaki SpawnLocation'lar kapatılır (oyuncu hep güneyden girer, run'dan da buraya döner).

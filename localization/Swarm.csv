@@ -490,6 +490,27 @@ Katılmak için içeri gir"
 UI.Lobby.RoomIdle,"Empty room
 Step in to open it",,,"Boş oda
 Açmak için içeri gir"
+UI.Lobby.Sign.Chests,CHEST OPENING,,,SANDIK AÇMA
+UI.Lobby.Sign.Code,CODES,,,KOD
+UI.Lobby.Sign.Daily,DAILY,,,GÜNLÜK
+UI.Lobby.Sign.DailyQuests,DAILY QUESTS,,,GÜNLÜK GÖREVLER
+UI.Lobby.Sign.Dojo,TRAINING DOJO,,,ANTRENMAN DOJOSU
+UI.Lobby.Sign.EndlessKeep,ENDLESS KEEP,,,SONSUZ KALE
+UI.Lobby.Sign.Garden,SOCIAL GARDEN,,,SOSYAL BAHÇE
+UI.Lobby.Sign.Guide,GUIDE,,,REHBER
+UI.Lobby.Sign.Inventory,CARDS & INVENTORY,,,KART & ENVANTER
+UI.Lobby.Sign.KeepHint,Enter the Endless Keep,,,Sonsuz Kale’ye gir
+UI.Lobby.Sign.MobHunt,MOB HUNTING,,,MOB AVLAMA
+UI.Lobby.Sign.MoonBlade,MOON BLADE,,,AY KILICI
+UI.Lobby.Sign.Players,1–4 PLAYERS,,,1–4 OYUNCU
+UI.Lobby.Sign.RewardHint,Claim your daily reward,,,Günlük ödülünü al
+UI.Lobby.Sign.Rewards,REWARDS,,,ÖDÜLLER
+UI.Lobby.Sign.SelectDifficulty,Choose difficulty,,,Zorluk seç
+UI.Lobby.Sign.Shop,SHOP,,,MAĞAZA
+UI.Lobby.Sign.SoulTemple,SOUL TEMPLE,,,SOUL TAPINAĞI
+UI.Lobby.Sign.Survival,SURVIVAL,,,HAYATTA KALMA
+UI.Lobby.Sign.TrainHint,Train in the dojo,,,Dojoda antrenman yap
+UI.Lobby.Sign.Weekly,WEEKLY,,,HAFTALIK
 UI.Lobby.TeleportFailed,Couldn't reach the run server. Please try again.,,,Run sunucusuna ulaşılamadı. Lütfen tekrar dene.
 UI.Lobby.Zone.Afk,AFK Garden,,,AFK Bahçesi
 UI.Lobby.Zone.Chests,Chest Opening,,,Sandık Açma
