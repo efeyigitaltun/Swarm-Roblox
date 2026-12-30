@@ -117,8 +117,8 @@ local RAY_LONG = { 2.6, 6.6 } -- stud; boyları
 local RAY_TIME = { 0.08, 0.2 } -- sn; bir çakışın ömrü
 local LESS = 0.5 -- başka oyuncunun topunda tel ve çakanların payı
 local STORM, STORM_HEIGHT = 0.6, 26 -- sn, stud; top varken yanına inen yıldırımların arası, boyu
-local WEAVE, WEAVE_SPEED = 2.2, 12.5 -- koşarken yana kıvrılma: stud, rad/sn
-local LOOP, LOOP_SPEED = 2.5, 5.2 -- dururken çevrede dönme: stud, rad/sn
+local HOVER, BOB, BOB_SPEED = 0.6, 0.35, 2.6 -- topun kökten yüksekliği, dururken alçalıp yükselmesi (stud), rad/sn
+local SWEEP, STRETCH, SPEEDY = 0.75, 0.4, 32 -- koşarken şimşeklerin geriye yatması, topun yol boyunca uzaması; tam olduğu hız (stud/sn)
 local CHARGE_PULSE = { 0.42, 0.24 } -- sn; hızlanırken yerdeki çatlakların arası, başta ve sonda
 local PULSE = 0.9 -- sn; dururken altından yayılan çatlak
 local ZAP_REACH = 13 -- stud; ultideki oyuncunun elinden uzanan şimşeğin boyu
@@ -450,16 +450,9 @@ local function newStorm(cast: Cast): Storm
 	return storm
 end
 
--- Topun yeri: dururken çevrede döner, koşarken yolun iki yanına kıvrılır; hep alçalıp yükselir.
+-- Topun yeri: oyuncunun tam üstünde kalır, koşarken düz gider, dururken hafifçe alçalıp yükselir.
 local function ballAt(cast: Cast, age: number): Vector3
-	local a = age * LOOP_SPEED
-	local idle = Vector3.new(math.cos(a) * LOOP, 0.9 + 1.3 * math.sin(a * 1.6), math.sin(a) * LOOP)
-	local velocity = cast.Root.AssemblyLinearVelocity
-	local flat = Vector3.new(velocity.X, 0, velocity.Z)
-	local ahead = if flat.Magnitude > WALKING then flat.Unit else cast.Root.CFrame.LookVector
-	local b = age * WEAVE_SPEED
-	local moving = ahead * 1.5 + ahead:Cross(UP) * (WEAVE * math.sin(b)) + UP * (0.7 + 1.1 * math.sin(b * 0.63))
-	return cast.Root.Position + idle:Lerp(moving, cast.Run)
+	return cast.Root.Position + UP * (HOVER + BOB * (1 - cast.Run) * math.sin(age * BOB_SPEED))
 end
 
 -- Dışarı bakan yön; her çakışta başka yere döner.
@@ -470,12 +463,12 @@ local function outward(now: number, seed: number): Vector3
 	return Vector3.new(math.cos(turn) * flat, rise, math.sin(turn) * flat)
 end
 
--- Yeni çakış. Küreye eşit dağılsın diye her biri kendi bölgesinde (Fibonacci küresi) oynar.
-local function aimRay(ray: Ray, k: number, count: number, now: number)
+-- Yeni çakış. Küreye eşit dağılsın diye her biri kendi bölgesinde (Fibonacci küresi) oynar; sweep: koşarken geriye yatma.
+local function aimRay(ray: Ray, k: number, count: number, sweep: Vector3, now: number)
 	local rise = 1 - 2 * (k - 0.5) / count
 	local flat = math.sqrt(1 - rise * rise)
 	local shift = Vector3.new(random:NextNumber(-1, 1), random:NextNumber(-1, 1), random:NextNumber(-1, 1)) * 0.38
-	local out = Vector3.new(math.cos(k * 2.399) * flat, rise, math.sin(k * 2.399) * flat) + shift
+	local out = Vector3.new(math.cos(k * 2.399) * flat, rise, math.sin(k * 2.399) * flat) + shift + sweep
 	ray.Out = if out.Magnitude > 0.05 then out.Unit else UP
 	-- Çoğu kısa, birkaçı uzun.
 	ray.Long = RAY_LONG[1] + (RAY_LONG[2] - RAY_LONG[1]) * random:NextNumber() ^ 1.6
@@ -531,10 +524,17 @@ local function renderBall(
 	storm.Head = head
 	-- Her çakışta başka kalınlıktadır: ışık titrer.
 	local beat = 0.88 + 0.24 * flicker(now, 0) / 6.283
+	-- Koşarken yol boyunca uzar, şimşekleri geriye yatar: hız böyle görünür.
+	local velocity = cast.Root.AssemblyLinearVelocity
+	local flat = Vector3.new(velocity.X, 0, velocity.Z)
+	local fast = math.clamp(flat.Magnitude / SPEEDY, 0, 1)
+	local ahead = if flat.Magnitude > WALKING then flat.Unit else cast.Root.CFrame.LookVector
+	local frame = SoulMesh.Aim(head, ahead, UP)
+	local shape = Vector3.new(1 - 0.1 * fast, 1 + STRETCH * fast, 1 - 0.1 * fast) * beat
 	for k, shot in storm.Shells do
 		n += 1
 		parts[n] = shot.Part
-		cframes[n] = SoulMesh.Place(shot, CFrame.new(head), Vector3.one * (SHELLS[k].Wide * beat))
+		cframes[n] = SoulMesh.Place(shot, frame, shape * SHELLS[k].Wide)
 	end
 	for _, shot in storm.Beads do
 		n += 1
@@ -545,7 +545,7 @@ local function renderBall(
 	end
 	for k, ray in storm.Thorns do
 		if now >= ray.Until then
-			aimRay(ray, k, #storm.Thorns, now)
+			aimRay(ray, k, #storm.Thorns, ahead * (-SWEEP * fast), now)
 		end
 		n = drawRay(ray, head + ray.Out * 0.55, 1, false, ground, now, parts, cframes, n, park)
 	end
@@ -602,7 +602,7 @@ local function renderBody(
 	end
 	for k, ray in storm.Thorns do
 		if now >= ray.Until then
-			aimRay(ray, k, #storm.Thorns, now)
+			aimRay(ray, k, #storm.Thorns, Vector3.zero, now)
 		end
 		local bone = bones[(k * 7) % #bones + 1]
 		local from = bone.Part.Position:Lerp(head, pull)
