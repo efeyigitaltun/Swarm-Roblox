@@ -33,6 +33,7 @@ local InsectPillarVFX = require(script.Parent.Parent.Util.InsectPillarVFX)
 local CrowNinjaVFX = require(script.Parent.Parent.Util.CrowNinjaVFX)
 local FlamePillarVFX = require(script.Parent.Parent.Util.FlamePillarVFX)
 local GodspeedVFX = require(script.Parent.Parent.Util.GodspeedVFX)
+local PirateHunterVFX = require(script.Parent.Parent.Util.PirateHunterVFX)
 local SoulMesh = require(script.Parent.Parent.Util.SoulMesh)
 local ModelTemplate = require(script.Parent.Parent.Util.ModelTemplate)
 local Sfx = require(script.Parent.Parent.Util.Sfx)
@@ -290,10 +291,13 @@ local EFFECT_POOL_SIZES: { [string]: number } = {
 	GodspeedCast = 1,
 	GodspeedChain = 1,
 	GodspeedRush = 1,
+	PirateDash = 1, -- bu dördünü Util/PirateHunterVFX çizer
+	PirateSpin = 1,
+	TripleSlash = 1,
+	SwordTornado = 1,
 	MagicBeam = 24,
 	ShadowAura = 48,
 	Bleed = 32,
-	TripleSlash = 40,
 	FireBurst = 40,
 	Lightning = 32,
 	LightningRing = 48,
@@ -1191,6 +1195,14 @@ local handlers: ProjectileProtocol.Handlers = {
 			GodspeedVFX.Spark(simTime, Vector3.new(x, effectGroundY(x, y, z), z), radius)
 			return
 		end
+		if visual == "TripleSlash" then
+			PirateHunterVFX.Cut(simTime, Vector3.new(x, effectGroundY(x, y, z), z), radius)
+			return
+		end
+		if visual == "SwordTornado" then
+			PirateHunterVFX.Tornado(simTime, Vector3.new(x, effectGroundY(x, y, z), z), radius)
+			return
+		end
 		if visual == "CrowSeal" then
 			CrowNinjaVFX.Seal(simTime, Vector3.new(x, effectGroundY(x, y, z), z), radius)
 			return
@@ -1262,6 +1274,15 @@ local handlers: ProjectileProtocol.Handlers = {
 		end
 		if name == "GodspeedRush" then
 			GodspeedVFX.Rush(simTime, userId, root)
+			return
+		end
+		if name == "PirateDash" then
+			local at = root.Position
+			PirateHunterVFX.Dash(simTime, userId, root, yaw, radius, effectGroundY(at.X, at.Y, at.Z))
+			return
+		end
+		if name == "PirateSpin" then
+			PirateHunterVFX.Spin(simTime, userId, root, yaw, radius)
 			return
 		end
 		if name == "InsectCast" then
@@ -1661,6 +1682,7 @@ local function render(frameDt: number)
 	n = CrowNinjaVFX.Render(now, moveParts, moveCFrames, n, PARK)
 	n = FlamePillarVFX.Render(now, moveParts, moveCFrames, n, PARK)
 	n = GodspeedVFX.Render(now, moveParts, moveCFrames, n, PARK)
+	n = PirateHunterVFX.Render(now, moveParts, moveCFrames, n, PARK)
 	n = BlastGodVFX.Render(now, moveParts, moveCFrames, n, PARK)
 	TelegraphRenderer.Render(now)
 
@@ -1746,6 +1768,7 @@ function ProjectileRenderer:Init()
 	CrowNinjaVFX.Init(folder, PARK)
 	FlamePillarVFX.Init(folder, PARK)
 	GodspeedVFX.Init(folder, PARK)
+	PirateHunterVFX.Init(folder, PARK)
 	SoulMesh.Init(folder, PARK)
 	updateGlow()
 	Lighting:GetPropertyChangedSignal("ExposureCompensation"):Connect(updateGlow)

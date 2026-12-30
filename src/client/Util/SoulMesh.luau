@@ -41,6 +41,9 @@ export type Kind =
 	| "BoltC"
 	| "BoltCGlow"
 	| "Bead"
+	| "Slit"
+	| "Gale"
+	| "Swirl"
 	| "RayA"
 	| "RayAGlow"
 	| "RayB"
@@ -341,6 +344,58 @@ function SoulMesh.BeadShape(): Shape
 	end)
 end
 
+-- İnce kılıç kesiği: iki ucu iğne gibi sivri, hafifçe +X'e kavisli. Boyu Y'de 1 (ortası kökte), kalınlığı 1.
+function SoulMesh.SlitShape(): Shape
+	return weave(16, 6, false, function(share, turn)
+		local wide = math.max(math.sin(math.pi * share), 0.004) ^ 1.7 / 2
+		local bow = 0.5 * math.sin(math.pi * share)
+		return Vector3.new(math.sin(turn) * wide + bow, share - 0.5, math.cos(turn) * wide)
+	end)
+end
+
+-- Hortum: alttan üste genişleyerek dolanan, iki ucu sivri rüzgâr şeritleri. Dibi kökte, boyu 1, tepedeki çapı ~1; +Y çevresinde
+-- artı yönde döndürülünce şeritler yukarı akar.
+function SoulMesh.GaleShape(): Shape
+	local RIBBONS, STEPS = 6, 26
+	local random = Random.new(8)
+	local points, triangles = {}, {}
+	for k = 1, RIBBONS do
+		local first = #points
+		local low, high = random:NextNumber(0, 0.3), random:NextNumber(0.72, 1)
+		local around, turns = k * 6.283 / RIBBONS + random:NextNumber(-0.3, 0.3), random:NextNumber(5.5, 7.5)
+		local tall = random:NextNumber(0.035, 0.065)
+		for step = 0, STEPS do
+			local share = step / STEPS
+			local y = low + (high - low) * share
+			local angle = around - turns * y
+			local out = Vector3.new(math.sin(angle), 0, math.cos(angle))
+			local at = out * (0.07 + 0.43 * y ^ 1.4) + Vector3.yAxis * y
+			local size = math.max(math.sin(math.pi * share), 0.01) ^ 0.7
+			for _, corner in { Vector3.yAxis * tall, out * 0.012, Vector3.yAxis * -tall, out * -0.012 } do
+				table.insert(points, at + corner * size)
+			end
+		end
+		for step = 0, STEPS - 1 do
+			for side = 0, 3 do
+				local a, b = first + step * 4 + side + 1, first + step * 4 + (side + 1) % 4 + 1
+				table.insert(triangles, { a, b + 4, b })
+				table.insert(triangles, { a, a + 4, b + 4 })
+			end
+		end
+	end
+	return close(points, triangles)
+end
+
+-- Yerde içeri dolanan ince çizgi: dışta yarıçapı 1, içeride 0,4; +Y çevresinde artı yönde döndürülür.
+function SoulMesh.SwirlShape(): Shape
+	return weave(30, 4, false, function(share, turn)
+		local angle = share * 1.9
+		local wide = 0.017 * math.max(math.sin(math.pi * share), 0.01) ^ 0.8
+		local radius = 1 - 0.6 * share + wide * math.cos(turn)
+		return Vector3.new(math.sin(angle) * radius, -0.3 * wide * math.sin(turn), math.cos(angle) * radius)
+	end)
+end
+
 -- Dallı şimşek: kökte kalın, uca doğru incelir; yan dalları da dallanır. Kök y = 0, uç y = 1; üç eksen aynı oranda büyütülür.
 function SoulMesh.RayShape(seed: number, thick: number): Shape
 	local SIDES = 4
@@ -618,6 +673,9 @@ local LOOKS: { [Kind]: Look } = {
 	BoltC = bolt(31, BOLT_CORE),
 	BoltCGlow = bolt(31, BOLT_GLOW),
 	Bead = { Shape = SoulMesh.BeadShape },
+	Slit = { Shape = SoulMesh.SlitShape },
+	Gale = { Shape = SoulMesh.GaleShape },
+	Swirl = { Shape = SoulMesh.SwirlShape },
 	RayA = ray(5, RAY_CORE),
 	RayAGlow = ray(5, RAY_GLOW),
 	RayB = ray(12, RAY_CORE),

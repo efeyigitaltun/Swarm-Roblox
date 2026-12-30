@@ -108,8 +108,8 @@ local visuals: Types.VisualSettings = {
 		"SpinSlash", -- Humanity's Strongest kesiği (Position = vurulan mob, Direction = kesenin yönü; Radius = hedefin boyuna göre; Util/StrongestVFX çizer)
 		"SweatBlast", -- Blast God pasif patlaması (Radius = vuruş alanı; Util/BlastGodVFX çizer)
 		"HowitzerBlast", -- Blast God inişi (Radius = vuruş alanı; Util/BlastGodVFX çizer)
-		"TripleSlash", -- Pirate Hunter atılması (yol boyunca halkalar), sonra kesilen her düşmanda bir kez
-		"SwordTornado", -- Pirate Hunter kılıç hortumu, tekrar eder (Radius = çekim alanı)
+		"TripleSlash", -- Pirate Hunter Q'sunda kesilen her düşmanda bir kez, üç paralel kesik (Util/PirateHunterVFX)
+		"SwordTornado", -- Pirate Hunter kılıç hortumu, tekrar eder (Radius = çekim alanı; Util/PirateHunterVFX)
 		"FlameDash", -- Flame Pillar'ın yanan izi (yol boyunca halkalar, tekrar eder; Util/FlamePillarVFX)
 		"FlameCharge", -- Flame Pillar ultisi (Anchor = oyuncu, Radius = alanın boyu; tekrar eder): kılıç savurma ve oyuncuya dolanan ateş ejderhası (Util/FlamePillarVFX)
 		"WhipSpin", -- Love Pillar kırbaç turu (Position = oyuncu, Radius = vuruş alanı)
@@ -213,6 +213,8 @@ local visuals: Types.VisualSettings = {
 		"GodspeedCast", -- Godspeed Assassin Q'su (Anchor = oyuncu, Direction = ilk hedefe, Radius = uzaklığı): iki elin arasını saran şimşek, hedefe boşalma (Util/GodspeedVFX)
 		"GodspeedChain", -- Q zinciri: bir hedeften sıradakine çizgi (Util/GodspeedVFX)
 		"GodspeedRush", -- Godspeed Assassin ultisi (Anchor = oyuncu, Radius = çarpma alanı): yıldırım formu, yarısında insan formu (Util/GodspeedVFX)
+		"PirateDash", -- Pirate Hunter Q'su (Anchor = oyuncu, Direction = yol, Radius = yolun boyu): kılıçlar, atılma, havada kalan kesik çizgileri (Util/PirateHunterVFX)
+		"PirateSpin", -- Pirate Hunter ultisi (Anchor = oyuncu, Direction = hortuma, Radius = uzaklığı): dönerek savurma (Util/PirateHunterVFX)
 	},
 }
 

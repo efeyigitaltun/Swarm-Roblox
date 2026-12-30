@@ -53,13 +53,21 @@ return Behaviors.soul({
 	Skill = function(owner, ability, _tier, ctx, source)
 		local freeze = ability.FreezeTime or 0
 		local cuts: { Cut } = {}
-		local from, _, dashTime = DashStrike(owner, ability, ctx, source, "TripleSlash", nil, function(mob, time)
+		local from, to, dashTime = DashStrike(owner, ability, ctx, source, nil, nil, function(mob, time)
 			ctx.FreezeMob(mob, time + freeze)
 			table.insert(cuts, { Mob = mob, Uid = mob.Uid })
 		end)
-		if from == nil then
+		if from == nil or to == nil then
 			return false
 		end
+		local path = to - from
+		ctx.SpawnEffect({
+			EffectId = "PirateDash",
+			Position = from,
+			Radius = path.Magnitude,
+			Direction = if path.Magnitude > 0.1 then path.Unit else ctx.GetPlayerFacing(owner) or Vector3.zAxis,
+			Anchor = owner,
+		})
 		local state = ctx.GetSoulState(owner)
 		state.Cuts = cuts
 		state.CutAt = ctx.Now() + dashTime + freeze
@@ -72,6 +80,13 @@ return Behaviors.soul({
 		end
 		local facing = ctx.GetPlayerFacing(owner) or Vector3.zAxis
 		local center = origin + facing * (ability.Range or 0)
+		ctx.SpawnEffect({
+			EffectId = "PirateSpin",
+			Position = origin,
+			Radius = ability.Range or 0,
+			Direction = facing,
+			Anchor = owner,
+		})
 		local state = ctx.GetSoulState(owner)
 		local now = ctx.Now()
 		state.Tornado = center
