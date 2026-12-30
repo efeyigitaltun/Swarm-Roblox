@@ -72,6 +72,7 @@ export type Kind =
 	| "BladeInk"
 	| "Lash"
 	| "LashInk"
+	| "LashGlow"
 	| "Heart"
 	| "Swirl"
 	| "RayA"
@@ -560,8 +561,8 @@ function SoulMesh.BladeShape(rim: number): Shape
 end
 
 -- Kırbaç savurmasının izi: XZ düzleminde (yarıçapı 1, ortası -Z'de) başı dolgun, kuyruğu uzayıp incelen kurdele;
--- içinde iki ince tel. Baş +Y dönüşünün ucundadır (solda).
-function SoulMesh.LashShape(rim: number): Shape
+-- içinde iki ince tel. spread: genişliğin katı (parıltı). Baş +Y dönüşünün ucundadır (solda).
+function SoulMesh.LashShape(rim: number, spread: number): Shape
 	local STRANDS = {
 		{ Radius = 1, Wide = 0.06, From = -1.75, To = 1.35 },
 		{ Radius = 0.87, Wide = 0.028, From = -1.3, To = 1.05 },
@@ -574,7 +575,7 @@ function SoulMesh.LashShape(rim: number): Shape
 			weave(if k == 1 then 48 else 30, 6, false, function(share, turn)
 				-- Kuyruk (0) iğne gibi başlar, başa doğru kalınlaşır, uçta kapanır.
 				local size = share ^ 0.9 * math.min((1 - share) / 0.16, 1) ^ 0.6
-				local wide = strand.Wide * math.max(size, 0.01) + rim
+				local wide = strand.Wide * spread * math.max(size, 0.01) + rim
 				local around = strand.From + (strand.To - strand.From) * share
 				local radius = strand.Radius * (0.86 + 0.14 * math.sin(math.pi * (0.15 + 0.7 * share)))
 					+ wide * math.cos(turn)
@@ -1154,12 +1155,17 @@ local LOOKS: { [Kind]: Look } = {
 	},
 	Lash = {
 		Shape = function()
-			return SoulMesh.LashShape(0)
+			return SoulMesh.LashShape(0, 1)
 		end,
 	},
 	LashInk = {
 		Shape = function()
-			return inkOf(SoulMesh.LashShape(0.009))
+			return inkOf(SoulMesh.LashShape(0.009, 1))
+		end,
+	},
+	LashGlow = {
+		Shape = function()
+			return SoulMesh.LashShape(0, 1.7)
 		end,
 	},
 	Heart = { Shape = SoulMesh.HeartShape },

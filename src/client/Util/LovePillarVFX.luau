@@ -51,13 +51,17 @@ type Lash = {
 	Sweep: number, -- bu kadar geriden başlar (radyan)
 	Start: number,
 	Time: number,
-	Shots: { SoulMesh.Shot }, -- dış, orta, öz, iç halka, kontur
+	Shots: { SoulMesh.Shot }, -- dış, orta, öz, iç halka, kontur, parıltı
 }
 type Petal = { At: Vector3, Fly: Vector3, Start: number, Size: number, Turn: number, Shot: SoulMesh.Shot }
 type Pulse = { Root: BasePart, Yaw: number, Start: number, Shots: { SoulMesh.Shot } }
 
 local DEEP, PINK, CREAM = Color3.fromRGB(232, 34, 118), Color3.fromRGB(255, 122, 182), Color3.fromRGB(255, 236, 246)
-local STEEL, LINE = Color3.fromRGB(255, 196, 222), Color3.fromRGB(92, 8, 48)
+local STEEL, LINE = Color3.fromRGB(255, 226, 250), Color3.fromRGB(92, 6, 60)
+-- Işık renkleri: akkor beyaz öz, macenta gövde, morumsu pembe parıltı.
+local HOT, MAGENTA = Color3.fromRGB(255, 250, 255), Color3.fromRGB(255, 30, 160)
+local ORCHID, HALO = Color3.fromRGB(255, 138, 236), Color3.fromRGB(255, 60, 200)
+local HALO_CLEAR = 0.7 -- parıltının saydamlığı
 local UP = Vector3.yAxis
 
 local CASTERS, LASHES, PETALS, PULSES = 4, 14, 36, 3 -- aynı anda en fazla; sonrası çizilmez
@@ -161,8 +165,8 @@ local function castOf(now: number, userId: number, root: BasePart, yaw: number):
 		cast.Sword = SoulVfxKit.TakeProp(swords, 1)
 	end
 	for k = 1, SEGMENTS do
-		takeInto(cast.Blades, "Blade", if k % 2 == 0 then STEEL else CREAM, true)
-		takeInto(cast.Inks, "BladeInk", DEEP, false)
+		takeInto(cast.Blades, "Blade", if k % 2 == 0 then STEEL else HOT, true)
+		takeInto(cast.Inks, "BladeInk", HALO, true)
 	end
 	table.insert(casts, cast)
 	return cast
@@ -238,11 +242,12 @@ local function lash(
 		Time = life,
 		Shots = {},
 	}
-	takeInto(new.Shots, "Lash", DEEP, true)
-	takeInto(new.Shots, "Edge", PINK, true)
-	takeInto(new.Shots, "Edge", CREAM, true)
-	takeInto(new.Shots, "Lash", PINK, true)
+	takeInto(new.Shots, "Lash", MAGENTA, true)
+	takeInto(new.Shots, "Edge", ORCHID, true)
+	takeInto(new.Shots, "Edge", HOT, true)
+	takeInto(new.Shots, "Lash", ORCHID, true)
 	takeInto(new.Shots, "LashInk", LINE, false)
+	takeInto(new.Shots, "LashGlow", HALO, true)
 	table.insert(lashes, new)
 end
 
@@ -317,6 +322,8 @@ local function renderLash(
 		end
 		if k < 5 then
 			shot.Part.Transparency = clear
+		elseif k == 6 then
+			shot.Part.Transparency = HALO_CLEAR + (1 - HALO_CLEAR) * clear
 		end
 		local wide = size * (if k == 2 then 0.955 elseif k == 3 then 0.985 elseif k == 4 then 0.56 else 1)
 		-- İç hilaller izin başına yakın durur, iç halka ters yönden gelir.
@@ -584,6 +591,7 @@ function LovePillarVFX.Init(parent: Instance, park: CFrame)
 	SoulMesh.Reserve("BladeInk", SEGMENTS * CASTERS)
 	SoulMesh.Reserve("Lash", 2 * LASHES)
 	SoulMesh.Reserve("LashInk", LASHES)
+	SoulMesh.Reserve("LashGlow", LASHES)
 	SoulMesh.Reserve("Edge", 2 * LASHES)
 	SoulMesh.Reserve("Heart", PETALS + 3 * PULSES)
 	RunService.PreSimulation:Connect(applyPoses)
