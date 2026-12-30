@@ -58,6 +58,11 @@ export type Kind =
 	| "Tatter"
 	| "KatanaCore"
 	| "KatanaGlow"
+	| "Hose"
+	| "Lick"
+	| "Crown"
+	| "Pyre"
+	| "BlazeArc"
 	| "Swirl"
 	| "RayA"
 	| "RayAGlow"
@@ -456,6 +461,115 @@ function SoulMesh.TatterShape(): Shape
 		local side = math.round(turn / (2 * math.pi) * SIDES) % SIDES + 1
 		return Vector3.new(math.sin(turn) * radius, along * long[side], math.cos(turn) * radius)
 	end)
+end
+
+-- Alev dilinin yarı genişliği: dibi dolgun, ucu iğne gibi (en geniş yeri 1).
+local function flameWidth(share: number): number
+	return math.max((share + 0.06) ^ 0.55 * (1 - share) ^ 1.15 * 2.05, 0.004)
+end
+
+-- Tek alev dili: kökten yükselir, S çizip ucunu +X'e kıvırır. Boyu 1, genişliği yaklaşık 0,4.
+function SoulMesh.LickShape(): Shape
+	return weave(18, 8, false, function(share, turn)
+		local wide = 0.19 * flameWidth(share)
+		local bend = 0.13 * math.sin(share * 5.2) + 0.3 * share ^ 2.6
+		return Vector3.new(bend + wide * math.cos(turn), share, -0.42 * wide * math.sin(turn))
+	end)
+end
+
+-- Bedeni saran alev halesi: çember üstünde (yarıçap 1) count dil, uçları -Y dönüşüne doğru sarılır; boyu 1.
+function SoulMesh.CrownShape(seed: number, count: number): Shape
+	local random = Random.new(seed)
+	local pieces = {}
+	for k = 1, count do
+		local from = k * 2 * math.pi / count + random:NextNumber(-0.12, 0.12)
+		local tall = if k % 2 == 0 then random:NextNumber(0.78, 1) else random:NextNumber(0.42, 0.66)
+		local wrap = random:NextNumber(0.75, 1.15)
+		table.insert(
+			pieces,
+			weave(16, 6, false, function(share, turn)
+				local wide = 0.4 * flameWidth(share)
+				local angle = from - wrap * share ^ 1.25 - 0.1 * math.sin(share * 5) + wide * math.cos(turn)
+				local radius = 1 + 0.12 * share ^ 2 - 0.16 * wide * math.sin(turn)
+				-- Dil sarıldıkça genişliği yükselişine dik kalsın diye arka kenarı biraz alçalır.
+				local high = tall * share + 0.12 * wide * math.cos(turn) * share
+				return Vector3.new(math.sin(angle) * radius, high, math.cos(angle) * radius)
+			end)
+		)
+	end
+	return join(pieces)
+end
+
+-- Yerden yükselen alev: ortada uzun, çevresinde kısa beş dil; boyu 1, genişliği yaklaşık 1.
+function SoulMesh.PyreShape(): Shape
+	local TONGUES = {
+		{ At = Vector3.new(0, 0, 0), Tall = 1, Wide = 0.24, Turn = 0.4, Hook = 0.16 },
+		{ At = Vector3.new(0.24, 0, 0.08), Tall = 0.7, Wide = 0.19, Turn = 0, Hook = 0.2 },
+		{ At = Vector3.new(-0.23, 0, 0.1), Tall = 0.62, Wide = 0.19, Turn = 2.7, Hook = 0.2 },
+		{ At = Vector3.new(0.03, 0, -0.24), Tall = 0.52, Wide = 0.18, Turn = 1.6, Hook = 0.18 },
+		{ At = Vector3.new(-0.06, 0, 0.27), Tall = 0.42, Wide = 0.17, Turn = 4.5, Hook = 0.18 },
+	}
+	local pieces = {}
+	for k, tongue in TONGUES do
+		local out = Vector3.new(math.cos(tongue.Turn), 0, math.sin(tongue.Turn))
+		table.insert(
+			pieces,
+			weave(14, 7, false, function(share, turn)
+				local wide = tongue.Wide * flameWidth(share)
+				local bend = tongue.Hook * (0.5 * math.sin(share * 5 + k) * share + share ^ 2.2)
+				return tongue.At
+					+ out * bend
+					+ Vector3.new(math.cos(turn) * wide, tongue.Tall * share, -math.sin(turn) * wide)
+			end)
+		)
+	end
+	return join(pieces)
+end
+
+-- Bacağı saran kor: uzvun kutusuna oturan kılıf (dibi y = 0, genişliği 1); üst kenarı yukarı akan dillere ayrılır, en uzunu y = 1.
+function SoulMesh.HoseShape(): Shape
+	local SIDES = 32
+	return weave(16, SIDES, false, function(share, turn)
+		local a, b = math.sin(turn), math.cos(turn)
+		local square = 0.5 / (a ^ 4 + b ^ 4) ^ 0.25
+		local tongue = (0.5 + 0.5 * math.cos(turn * 6 + 0.8)) ^ 1.6
+		local tall = 0.5 + tongue * (0.32 + 0.18 * math.sin(turn * 2 + 1))
+		-- Dıştan tepeye çıkar, içten geri döner; dibi kapalıdır.
+		local outside = share <= 0.7
+		local along = if outside then share / 0.7 else (1 - share) / 0.3
+		local radius = square * math.min(along / 0.06, 1) * (if outside then 1 else 0.9 * along ^ 0.3)
+		return Vector3.new(a * radius, along * tall, b * radius)
+	end)
+end
+
+-- Alevli hilal: XZ düzleminde Crescent gibi (yarıçapı 1, ortası -Z'de); dış kenarından geriye kıvrılan diller kopar.
+function SoulMesh.BlazeArcShape(flame: number): Shape
+	local TONGUES = 11
+	local pieces = {
+		weave(40, 6, false, function(share, turn)
+			local around = (share - 0.5) * math.rad(176)
+			local wide = 0.1 * math.max(math.sin(math.pi * share), 0.01) ^ 0.7
+			local radius = 0.97 + wide * math.cos(turn)
+			return Vector3.new(math.sin(around) * radius, 0.4 * wide * math.sin(turn), -math.cos(around) * radius)
+		end),
+	}
+	for k = 1, TONGUES do
+		local place = k / (TONGUES + 1)
+		local size = math.sin(math.pi * place) ^ 0.6 * (if k % 2 == 0 then 1 else 0.66)
+		local from = (place - 0.5) * math.rad(160)
+		table.insert(
+			pieces,
+			weave(14, 6, false, function(share, turn)
+				local wide = 0.12 * size * flameWidth(share)
+				-- Dil önce hilal boyunca akar, sonra dışa kıvrılır.
+				local angle = from + 0.62 * size * share ^ 0.9
+				local radius = 0.98 + flame * size * share ^ 1.9 + wide * math.cos(turn)
+				local high = 0.45 * wide * math.sin(turn) + 0.05 * size * math.sin(share * 4 + k * 2)
+				return Vector3.new(math.sin(angle) * radius, high, -math.cos(angle) * radius)
+			end)
+		)
+	end
+	return join(pieces)
 end
 
 -- Katananın namlusuna oturan ışık (assets/SoulWeapons/HunterBlade ölçüsünde: kök kabzada, namlu +Y, sırtı +Z).
@@ -890,6 +1004,19 @@ local LOOKS: { [Kind]: Look } = {
 		end,
 	},
 	Tatter = { Shape = SoulMesh.TatterShape },
+	Hose = { Shape = SoulMesh.HoseShape },
+	Lick = { Shape = SoulMesh.LickShape },
+	Crown = {
+		Shape = function()
+			return SoulMesh.CrownShape(5, 9)
+		end,
+	},
+	Pyre = { Shape = SoulMesh.PyreShape },
+	BlazeArc = {
+		Shape = function()
+			return SoulMesh.BlazeArcShape(0.34)
+		end,
+	},
 	KatanaCore = {
 		Shape = function()
 			return SoulMesh.KatanaShape(0.05, 0.12, 0)
