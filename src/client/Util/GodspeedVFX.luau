@@ -30,6 +30,8 @@ type Crawl = { Bolt: Bolt, From: BasePart, FromAt: Vector3, To: BasePart, ToAt: 
 -- Işık izi: uzva takılı, koşunca arkada kalan şerit.
 type Ribbon = { Anchor: BasePart, Trail: Trail }
 type Wake = { Hands: { Ribbon }, Body: Ribbon?, Lamp: BasePart?, Aura: BasePart?, Glow: Highlight }
+-- Dallı şimşek; kısa ömürlüdür, ömrü bitince başka yöne çakar.
+type Ray = { Bolt: Bolt, Out: Vector3, Long: number, From: number, Until: number }
 -- Yıldırım topu: baş ve geçtiği yolu izleyen, kuyruğa doğru incelen gövde.
 type Serpent = {
 	Skin: { any }, -- gizlenen karakter parçaları ve çıkartmaları (LocalTransparencyModifier)
@@ -38,9 +40,10 @@ type Serpent = {
 	Spots: { Vector3 }, -- Beads'in bu karedeki yerleri
 	Long: number, -- Spots'un geçerli olanları (yol kısayken azdır)
 	Strands: { Bolt }, -- özün çevresine sarılan şimşekler: her tel STRAND_PARTS parça
-	Thorns: { Bolt }, -- önce baştan, sonra gövdeden dışarı çakanlar
+	Thorns: { Ray }, -- önce baştan, sonra gövdeden dışarı çakanlar
 	Path: { Vector3 }, -- başın geçtiği yerler, yeniden eskiye
 	Head: Vector3,
+	Scar: Vector3, -- yolda kalan şimşeğin son ucu
 }
 type Cast = {
 	UserId: number,
@@ -70,14 +73,17 @@ type Cast = {
 }
 
 local WHITE, CYAN, BLUE = Color3.fromRGB(236, 252, 255), Color3.fromRGB(74, 196, 255), Color3.fromRGB(66, 110, 255)
+local VIOLET = Color3.fromRGB(150, 118, 255)
 local CORES: { SoulMesh.Kind } = { "BoltA", "BoltB", "BoltC" }
 local GLOWS: { SoulMesh.Kind } = { "BoltAGlow", "BoltBGlow", "BoltCGlow" }
 local BOW_CORES: { SoulMesh.Kind } = { "BowA", "BowB" }
 local BOW_GLOWS: { SoulMesh.Kind } = { "BowAGlow", "BowBGlow" }
+local RAY_CORES: { SoulMesh.Kind } = { "RayA", "RayB" }
+local RAY_GLOWS: { SoulMesh.Kind } = { "RayAGlow", "RayBGlow" }
 local UP = Vector3.yAxis
 
 local CASTERS, RUSHES = 4, 4 -- aynı anda Q'da, ultide çizilen oyuncu
-local BOLTS = 64 -- her Bolt şeklinden
+local BOLTS = 52 -- her Bolt şeklinden
 local BOWS, BOW_REACH, BOW_FADE = 9, 3.1, 0.22 -- ellerin arasındaki yay: adet, gövdeden uzaklığı (stud), sönmesi (sn)
 local FOOT = Vector3.new(0, 2.9, 0) -- kökün yerden yüksekliği
 local R6_HAND = CFrame.new(0, -1.02, 0)
@@ -93,16 +99,19 @@ local GROUNDED, HANDED, WHIPS = 2, 3, 4 -- bunların yere sıçrayanı, ellerde 
 local FORM = 0.5 -- ultinin bu payı yıldırım topu olarak geçer
 local BALL = 0.2 -- sn; yıldırım indikten bu kadar sonra karakter topa dönüşür
 local SHELLS = { -- başın özü ve iki hâlesi: çap (stud), saydamlık
-	{ Color = WHITE, Wide = 2.2, Clear = 0 },
-	{ Color = CYAN, Wide = 3.2, Clear = 0.5 },
-	{ Color = BLUE, Wide = 4.4, Clear = 0.88 },
+	{ Color = WHITE, Wide = 1.6, Clear = 0 },
+	{ Color = CYAN, Wide = 2.3, Clear = 0.6 },
+	{ Color = BLUE, Wide = 3.4, Clear = 0.88 },
 }
-local BEADS, BEAD_GAP, BEAD_WIDE = 32, 0.6, 0.85 -- gövdenin özü: adet, arası, başa yakın çapı (stud)
-local STRANDS, STRAND_PARTS, STRAND_OUT, STRAND_WIDE = 3, 6, 1, 3 -- sarılan tel: adet, parçası, özden uzaklığı, genişliği (stud)
-local CROWN, THORNS = 9, 9 -- baştan ve gövdeden çakan şimşek
+local BEADS, BEAD_GAP, BEAD_WIDE = 24, 0.8, 0.32 -- gövdenin özü: adet, arası, başa yakın çapı (stud)
+local STRANDS, STRAND_PARTS, STRAND_OUT, STRAND_WIDE = 3, 6, 0.85, 2.2 -- sarılan tel: adet, parçası, özden uzaklığı, genişliği (stud)
+local CROWN, THORNS = 15, 11 -- baştan ve gövdeden çakan şimşek
+local CROWN_LONG, THORN_LONG = { 2.6, 6.4 }, { 1.8, 4.6 } -- stud; baştan, gövdeden çakanların boyu
+local RAY_TIME = { 0.08, 0.2 } -- sn; bir çakışın ömrü
+local SCAR, SCAR_TIME = 3.4, 0.26 -- stud, sn; başın yolunda kırık şimşek kalır: parçanın boyu, sönmesi
 local LESS = 0.5 -- başka oyuncunun topunda tel ve çakanların payı
-local STORM, STORM_HEIGHT = 0.42, 26 -- sn, stud; ulti sürerken yanına inen yıldırımların arası (insan formunda CALM kat seyrek), boyu
-local CALM = 2.2
+local STORM, STORM_HEIGHT = 0.6, 26 -- sn, stud; ulti sürerken yanına inen yıldırımların arası (insan formunda CALM kat seyrek), boyu
+local CALM = 1.7
 local PATH, PATH_STEP = 76, 0.25 -- yolun hatırlanan noktası, aralığı (stud)
 local WEAVE, WEAVE_SPEED = 2.2, 12.5 -- koşarken yana kıvrılma: stud, rad/sn
 local LOOP, LOOP_SPEED = 2.5, 5.2 -- dururken çevrede dönme: stud, rad/sn
@@ -129,8 +138,8 @@ local ease = SoulVfxKit.EaseOut
 local rushTime = 12 -- sn; Init Config'ten okur
 
 -- Şimşek --------------------------------------------------------------------------------------------
-local function takeBolt(glow: Color3, bowed: boolean?): Bolt?
-	local cores, glows = if bowed then BOW_CORES else CORES, if bowed then BOW_GLOWS else GLOWS
+local function takeBolt(glow: Color3, coreKinds: { SoulMesh.Kind }?, glowKinds: { SoulMesh.Kind }?): Bolt?
+	local cores, glows = coreKinds or CORES, glowKinds or GLOWS
 	local first = random:NextInteger(1, #cores)
 	for k = 0, #cores - 1 do
 		local index = (first + k - 1) % #cores + 1
@@ -193,8 +202,17 @@ local function drawBolt(
 	return n
 end
 
-local function addArc(from: Vector3, to: Vector3, start: number, time: number, grow: number, wide: number, glow: Color3)
-	local bolt = takeBolt(glow)
+local function addArc(
+	from: Vector3,
+	to: Vector3,
+	start: number,
+	time: number,
+	grow: number,
+	wide: number,
+	glow: Color3,
+	forked: boolean?
+)
+	local bolt = if forked then takeBolt(glow, RAY_CORES, RAY_GLOWS) else takeBolt(glow)
 	if bolt then
 		table.insert(arcs, { Bolt = bolt, From = from, To = to, Start = start, Time = time, Grow = grow, Wide = wide })
 	end
@@ -316,8 +334,8 @@ local function endSerpent(cast: Cast)
 		for _, bolt in serpent.Strands do
 			giveBolt(bolt)
 		end
-		for _, bolt in serpent.Thorns do
-			giveBolt(bolt)
+		for _, ray in serpent.Thorns do
+			giveBolt(ray.Bolt)
 		end
 		rush.Serpent = nil
 	end
@@ -335,6 +353,7 @@ local function newSerpent(cast: Cast): Serpent
 		Thorns = {},
 		Path = { here },
 		Head = here,
+		Scar = here,
 	}
 	for _, object in cast.Character:GetDescendants() do
 		if (object:IsA("BasePart") and object ~= cast.Root) or object:IsA("Decal") then
@@ -366,9 +385,9 @@ local function newSerpent(cast: Cast): Serpent
 		end
 	end
 	for k = 1, math.ceil((CROWN + THORNS) * (if mine then 1 else LESS)) do
-		local bolt = takeBolt(if k % 3 == 0 then BLUE else CYAN)
+		local bolt = takeBolt(if k % 3 == 0 then VIOLET elseif k % 3 == 1 then CYAN else BLUE, RAY_CORES, RAY_GLOWS)
 		if bolt then
-			table.insert(serpent.Thorns, bolt)
+			table.insert(serpent.Thorns, { Bolt = bolt, Out = UP, Long = 1, From = 0, Until = 0 })
 		end
 	end
 	return serpent
@@ -400,6 +419,23 @@ local function spotOf(serpent: Serpent, k: number): Vector3
 	return if index < 1 then serpent.Head else serpent.Spots[index]
 end
 
+-- Yeni çakış. Baştakiler küreye eşit dağılsın diye her biri kendi bölgesinde (Fibonacci küresi) oynar.
+local function aimRay(ray: Ray, k: number, crown: number, now: number)
+	local shift = Vector3.new(random:NextNumber(-1, 1), random:NextNumber(-1, 1), random:NextNumber(-1, 1))
+	local size = THORN_LONG
+	if k <= crown then
+		local rise = 1 - 2 * (k - 0.5) / crown
+		local flat = math.sqrt(1 - rise * rise)
+		shift = Vector3.new(math.cos(k * 2.399) * flat, rise, math.sin(k * 2.399) * flat) + shift * 0.38
+		size = CROWN_LONG
+	end
+	ray.Out = if shift.Magnitude > 0.05 then shift.Unit else UP
+	-- Çoğu kısa, birkaçı uzun.
+	ray.Long = size[1] + (size[2] - size[1]) * random:NextNumber() ^ 1.6
+	ray.Bolt.Roll = random:NextNumber(0, 6.28)
+	ray.From, ray.Until = now, now + random:NextNumber(RAY_TIME[1], RAY_TIME[2])
+end
+
 -- Özün çevresine sarılan teller, baştan ve gövdeden dışarı çakanlar.
 local function renderStorm(
 	serpent: Serpent,
@@ -422,31 +458,31 @@ local function renderStorm(
 		n = drawBolt(bolt, from, to, STRAND_WIDE * (1 - 0.4 * part / STRAND_PARTS), clear, now, parts, cframes, n, park)
 	end
 	local crown = math.round(#serpent.Thorns * CROWN / (CROWN + THORNS))
-	for k, bolt in serpent.Thorns do
-		local out = outward(now, bolt.Roll)
-		-- Boyu da her çakışta değişir.
-		local far = flicker(now, bolt.Roll * 3) / 6.283
-		if k <= crown then
-			n = drawBolt(
-				bolt,
-				serpent.Head + out * 0.7,
-				serpent.Head + out * (2.6 + 3.2 * far),
-				2.4,
-				0,
-				now,
-				parts,
-				cframes,
-				n,
-				park
-			)
-		else
-			local index = math.round((k - crown) * BEADS / (THORNS + 1) * THORNS / math.max(#serpent.Thorns - crown, 1))
-			local spot = spotOf(serpent, index)
-			local to = spot + out * (1.6 + 2.8 * far)
-			if k % 3 == 0 then
-				to = Vector3.new(spot.X + out.X * 3, ground + 0.1, spot.Z + out.Z * 3) -- yere çakar
+	for k, ray in serpent.Thorns do
+		if now >= ray.Until then
+			aimRay(ray, k, crown, now)
+		end
+		-- Fırlar, sonra söner; ömürleri ayrıdır, hepsi birden yanıp sönmez.
+		local share = (now - ray.From) / (ray.Until - ray.From)
+		local clear = 0.75 * math.clamp((share - 0.45) / 0.55, 0, 1)
+		local long = ray.Long * (0.7 + 0.3 * math.min(share * 4, 1))
+		local from, hidden = serpent.Head + ray.Out * 0.55, false
+		if k > crown then
+			local index = math.round((k - crown) * BEADS / (#serpent.Thorns - crown + 1))
+			from, hidden = spotOf(serpent, index), index > serpent.Long
+		end
+		if ray.Out.Y < -0.2 then
+			long = math.min(long, math.max((from.Y - ground) / -ray.Out.Y, 0.5)) -- yerin altına girmez
+		end
+		local frame = SoulMesh.Aim(from, ray.Out, UP) * CFrame.Angles(0, ray.Bolt.Roll, 0)
+		for layer = 1, 2 do
+			local shot = if layer == 1 then ray.Bolt.Core else ray.Bolt.Glow
+			if shot then
+				n += 1
+				parts[n] = shot.Part
+				shot.Part.Transparency = if layer == 1 then clear else 0.74 + 0.26 * clear
+				cframes[n] = if hidden then park else SoulMesh.Place(shot, frame, Vector3.one * long)
 			end
-			n = drawBolt(bolt, spot, to, 2.2, if index > serpent.Long then 1 else 0, now, parts, cframes, n, park)
 		end
 	end
 	return n
@@ -468,6 +504,10 @@ local function renderSerpent(
 	if (head - serpent.Head).Magnitude > 20 then
 		table.clear(path) -- ışınlandı: gövde yeni yerden uzar
 		path[1] = head
+		serpent.Scar = head
+	elseif (head - serpent.Scar).Magnitude >= SCAR then
+		addArc(serpent.Scar, head, now, SCAR_TIME, 0.01, 1.6, BLUE)
+		serpent.Scar = head
 	end
 	serpent.Head = head
 	if (head - path[1]).Magnitude >= PATH_STEP then
@@ -508,19 +548,17 @@ local function renderSerpent(
 		end
 		local wide = BEAD_WIDE * beat * (1 - k / (#serpent.Beads + 1)) ^ 0.75
 		cframes[n] =
-			SoulMesh.Place(shot, SoulMesh.Aim(at, along, UP), Vector3.new(wide, math.max(wide, BEAD_GAP * 2.4), wide))
+			SoulMesh.Place(shot, SoulMesh.Aim(at, along, UP), Vector3.new(wide, math.max(wide, BEAD_GAP * 1.5), wide))
 	end
 	return n
 end
 
--- Oyuncunun yanına gökten yıldırım iner; spot: gövdeden de oraya şimşek uzanır.
+-- Oyuncunun yanına gökten dallı bir yıldırım iner.
 local function strike(spot: Vector3, ground: number, now: number)
 	local angle = random:NextNumber(0, 6.28)
 	local at = Vector3.new(spot.X + math.cos(angle) * 3.5, ground, spot.Z + math.sin(angle) * 3.5)
 	local top = at + Vector3.new(random:NextNumber(-7, 7), STORM_HEIGHT, random:NextNumber(-7, 7))
-	addArc(top, at, now, 0.3, 0.05, 6, BLUE)
-	addArc(top, at, now, 0.22, 0.05, 4, CYAN)
-	addArc(spot, at + UP * 0.2, now, 0.2, 0.05, 2.4, CYAN)
+	addArc(top, at, now, 0.3, 0.05, 9, CYAN, true)
 	burst(at, now, 1.1)
 end
 
@@ -669,7 +707,7 @@ local function renderBows(
 	end
 	if #cast.Bows == 0 then
 		for k = 1, BOWS do
-			local bow = takeBolt(if k % 3 == 0 then BLUE else CYAN, true)
+			local bow = takeBolt(if k % 3 == 0 then BLUE else CYAN, BOW_CORES, BOW_GLOWS)
 			if bow then
 				table.insert(cast.Bows, bow)
 			end
@@ -743,7 +781,16 @@ function GodspeedVFX.Spark(now: number, at: Vector3, radius: number)
 		local side = if best.Root.CFrame:PointToObjectSpace(at).X >= 0 then 1 else 2
 		local bestRush = best.Rush
 		local serpent = bestRush and bestRush.Serpent
-		addArc(if serpent then serpent.Head else tipOf(best, side), at + UP * HIT_HEIGHT, now, 0.24, 0.03, 2, CYAN)
+		addArc(
+			if serpent then serpent.Head else tipOf(best, side),
+			at + UP * HIT_HEIGHT,
+			now,
+			0.24,
+			0.03,
+			2.6,
+			CYAN,
+			serpent ~= nil
+		)
 	end
 	burst(at, now, radius / 3)
 end
@@ -865,23 +912,9 @@ local function renderRush(
 			reach(crawl, cast.Limbs, now)
 		end
 		local from, to = crawl.From.CFrame * crawl.FromAt, crawl.To.CFrame * crawl.ToAt
-		local wide = CRAWL_WIDE
 		if serpent then
-			if k <= GROUNDED + 1 then
-				-- Toptan yere sıçrar.
-				from = serpent.Head
-				to = Vector3.new(from.X + crawl.Out.X * 5, ground.Y + 0.1, from.Z + crawl.Out.Z * 5)
-				wide = 2.2
-			elseif k <= GROUNDED + HANDED + WHIPS then
-				-- Topun yüzeyinden dışarı çakar.
-				from = serpent.Head + crawl.Out * 0.8
-				to = serpent.Head + crawl.FromAt.Unit * 2.9
-			else
-				-- Gövde boyunca, yılanın çevresinde gezer.
-				local start = (k - GROUNDED - HANDED - WHIPS) * 5
-				from = spotOf(serpent, start) + crawl.Out * 0.8
-				to = spotOf(serpent, start + 6) - crawl.Out * 0.8
-			end
+			-- Top hâlinde gövde yoktur; şimşekleri renderStorm çizer.
+			to = from
 		elseif k <= GROUNDED then
 			-- Ayaklardan yere sıçrar.
 			to = Vector3.new(to.X + crawl.ToAt.X * 2.5, ground.Y + 0.1, to.Z + crawl.ToAt.Z * 3)
@@ -893,7 +926,7 @@ local function renderRush(
 			-- Gövdeden yukarı ve dışarı uzanır.
 			to = from + crawl.Out * 2.4
 		end
-		n = drawBolt(crawl.Bolt, from, to, wide, 1 - fade, now, parts, cframes, n, park)
+		n = drawBolt(crawl.Bolt, from, to, CRAWL_WIDE, 1 - fade, now, parts, cframes, n, park)
 	end
 	local wake = rush.Wake
 	if wake and rush.Struck then
@@ -1179,6 +1212,12 @@ function GodspeedVFX.Init(parent: Instance, park: CFrame)
 	end
 	SoulMesh.Reserve("Ring", 24)
 	SoulMesh.Reserve("Bead", RUSHES * (BEADS + #SHELLS))
+	-- Kendi topun tam, üç arkadaşınki seyrek.
+	local rays = math.ceil((CROWN + THORNS) * (1 + (RUSHES - 1) * LESS) / #RAY_CORES) + 4
+	for k, kind in RAY_CORES do
+		SoulMesh.Reserve(kind, rays)
+		SoulMesh.Reserve(RAY_GLOWS[k], rays)
+	end
 	RunService.PreSimulation:Connect(applyPoses)
 end
 

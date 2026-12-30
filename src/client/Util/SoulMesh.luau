@@ -41,6 +41,10 @@ export type Kind =
 	| "BoltC"
 	| "BoltCGlow"
 	| "Bead"
+	| "RayA"
+	| "RayAGlow"
+	| "RayB"
+	| "RayBGlow"
 	| "BowA"
 	| "BowAGlow"
 	| "BowB"
@@ -337,6 +341,58 @@ function SoulMesh.BeadShape(): Shape
 	end)
 end
 
+-- Dallı şimşek: kökte kalın, uca doğru incelir; yan dalları da dallanır. Kök y = 0, uç y = 1; üç eksen aynı oranda büyütülür.
+function SoulMesh.RayShape(seed: number, thick: number): Shape
+	local SIDES = 4
+	local random = Random.new(seed)
+	local points, triangles = {}, {}
+	local function branch(from: Vector3, way: Vector3, long: number, size: number, depth: number)
+		local nodes = if depth == 0 then 13 elseif depth == 1 then 6 else 3
+		local line, at, lean = { from }, from, way
+		for _ = 1, nodes do
+			-- Yönü her düğümde kırılır, sonra ana yönüne döner.
+			local kink = Vector3.new(random:NextNumber(-1, 1), random:NextNumber(-0.3, 0.3), random:NextNumber(-1, 1))
+			lean = (way + kink * 0.62).Unit
+			at += lean * (long / nodes)
+			table.insert(line, at)
+		end
+		local first = #points
+		for k, spot in line do
+			local wide = size * (1 - (k - 1) / nodes) ^ 0.8 + 0.0012
+			for side = 0, SIDES - 1 do
+				local angle = 2 * math.pi * side / SIDES
+				table.insert(points, spot + Vector3.new(math.sin(angle) * wide, 0, math.cos(angle) * wide))
+			end
+		end
+		for k = 0, nodes - 1 do
+			for side = 0, SIDES - 1 do
+				local a, b = first + k * SIDES + side + 1, first + k * SIDES + (side + 1) % SIDES + 1
+				table.insert(triangles, { a, b, b + SIDES })
+				table.insert(triangles, { a, b + SIDES, a + SIDES })
+			end
+		end
+		if depth == 2 then
+			return
+		end
+		local forks = if depth == 0 then 6 else 2
+		for k = 1, forks do
+			local node = if depth == 0 then 1 + k * 2 - random:NextInteger(0, 1) else k * 2
+			local angle = random:NextNumber(0, 6.28)
+			local out = Vector3.new(math.cos(angle), 0, math.sin(angle)) * random:NextNumber(0.5, 0.95)
+			local left = 1 - (node - 1) / nodes
+			branch(
+				line[node],
+				(way + out).Unit,
+				long * random:NextNumber(0.3, 0.5) * (0.4 + 0.6 * left),
+				size * 0.6 * left ^ 0.8,
+				depth + 1
+			)
+		end
+	end
+	branch(Vector3.zero, Vector3.yAxis, 1, thick, 0)
+	return close(points, triangles)
+end
+
 -- Şimşek: kırık bir ana dal ve ondan ayrılıp sivrilen kollar. Dibi kökte, ucu +Y'de, boyu 1; X ve Z yana açılmadır (-0,5..0,5).
 -- thick: ana dalın yarı kalınlığı. bowed: çizgi +Z'ye 1 birim yay gibi kabarır (iki elin arasını saran şimşek), kırıkları küçüktür. Aynı seed'in ince (öz) ve kalın (hâle) hâli üst üste oturur.
 function SoulMesh.BoltShape(seed: number, thick: number, bowed: boolean?): Shape
@@ -506,6 +562,14 @@ local function model(name: string): Look
 	}
 end
 
+local function ray(seed: number, thick: number): Look
+	return {
+		Shape = function()
+			return SoulMesh.RayShape(seed, thick)
+		end,
+	}
+end
+
 local function bolt(seed: number, thick: number, bowed: boolean?): Look
 	return {
 		Shape = function()
@@ -516,6 +580,7 @@ end
 
 local BOLT_CORE, BOLT_GLOW = 0.045, 0.13 -- genişliğe oranı
 local BOW_CORE, BOW_GLOW = 0.02, 0.06
+local RAY_CORE, RAY_GLOW = 0.013, 0.034 -- boyuna oranı
 
 local LOOKS: { [Kind]: Look } = {
 	WingDark = wing("WingDark"),
@@ -553,6 +618,10 @@ local LOOKS: { [Kind]: Look } = {
 	BoltC = bolt(31, BOLT_CORE),
 	BoltCGlow = bolt(31, BOLT_GLOW),
 	Bead = { Shape = SoulMesh.BeadShape },
+	RayA = ray(5, RAY_CORE),
+	RayAGlow = ray(5, RAY_GLOW),
+	RayB = ray(12, RAY_CORE),
+	RayBGlow = ray(12, RAY_GLOW),
 	BowA = bolt(9, BOW_CORE, true),
 	BowAGlow = bolt(9, BOW_GLOW, true),
 	BowB = bolt(23, BOW_CORE, true),
