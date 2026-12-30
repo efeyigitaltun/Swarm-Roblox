@@ -23,7 +23,9 @@ local SoulVfxKit = require(script.Parent.SoulVfxKit)
 type Bolt = { Core: SoulMesh.Shot, Glow: SoulMesh.Shot?, Roll: number, Flip: boolean }
 -- Yerde duran, yanıp sönen şimşek (zincir halkası, çarpma, yıldırım).
 type Arc = { Bolt: Bolt, From: Vector3, To: Vector3, Start: number, Time: number, Grow: number, Wide: number }
-type Ring = { Shot: SoulMesh.Shot, At: Vector3, Start: number, Size: number }
+-- Yıldırımın yerdeki izi: zeminde dallanarak yayılan çatlak (Flat) ya da çarpan noktadan yukarı sıçrayan şimşek.
+type Crack = { Bolt: Bolt, At: Vector3, Out: Vector3, Long: number, Start: number, Time: number, Flat: boolean }
+type Burn = { Shot: SoulMesh.Shot, At: Vector3, Turn: number, Start: number, Size: number }
 type Hit = { At: Vector3, Time: number, Size: number } -- zamanı gelince patlayacak çarpma
 -- Gövdede gezen şimşek: iki ucu da bir uzva bağlıdır.
 type Crawl = { Bolt: Bolt, From: BasePart, FromAt: Vector3, To: BasePart, ToAt: Vector3, Out: Vector3, Until: number }
@@ -90,8 +92,10 @@ local JITTER = 0.045 -- sn; şimşek bu aralıkla başka biçime atlar
 local FORK_WIDE = 2.1 -- stud; ellerden hedefe boşalan şimşeğin genişliği
 local HOP_EVERY, HOP_GROW, HOP_TIME, HOP_WIDE = 0.045, 0.04, 0.34, 3 -- zincir: halkaların arası, uzama, ömür (sn), genişlik
 local HIT_HEIGHT = 1.6 -- stud; düşmanda çarptığı yükseklik
-local HIT_BOLTS, HIT_TIME = 2, 0.2 -- çarpınca yere saçılan şimşek
-local RING_TIME = 0.3 -- sn
+local CRACK_GROW, CRACK_TIME, SPLASH_TIME = 0.08, 0.75, 0.22 -- sn; çatlağın yayılması, soğuması; yukarı sıçrayanın ömrü
+local CRACKS = 26 -- her Ray şeklinden, çatlaklara ayrılan
+local BURNS, BURN_TIME = 10, 1.3 -- yanık izi: aynı anda en çok, sönmesi (sn)
+local SOOT = Color3.fromRGB(14, 16, 30)
 local SKY, SKY_HEIGHT, SKY_TIME = 3, 38, 0.4 -- ulti yıldırımı
 local CRAWLS, CRAWL_TIME, CRAWL_WIDE = 16, { 0.07, 0.16 }, 2.2 -- gövdede gezenler: adet, ömür (sn), genişlik
 local GROUNDED, HANDED, WHIPS = 2, 3, 4 -- bunların yere sıçrayanı, ellerde çakanı, çevreye uzananı
@@ -115,11 +119,11 @@ local LESS = 0.5 -- başka oyuncunun topunda tel ve çakanların payı
 local STORM, STORM_HEIGHT = 0.6, 26 -- sn, stud; top varken yanına inen yıldırımların arası, boyu
 local WEAVE, WEAVE_SPEED = 2.2, 12.5 -- koşarken yana kıvrılma: stud, rad/sn
 local LOOP, LOOP_SPEED = 2.5, 5.2 -- dururken çevrede dönme: stud, rad/sn
-local CHARGE_PULSE = { 0.42, 0.24 } -- sn; hızlanırken halkaların arası, başta ve sonda
-local PULSE = 0.9 -- sn; dururken ayak altından yayılan halka
+local CHARGE_PULSE = { 0.42, 0.24 } -- sn; hızlanırken yerdeki çatlakların arası, başta ve sonda
+local PULSE = 0.9 -- sn; dururken altından yayılan çatlak
 local ZAP_REACH = 13 -- stud; ultideki oyuncunun elinden uzanan şimşeğin boyu
 local FADE_TIME = 0.4 -- sn; ulti bitince ışığın sönmesi
-local SHAKE_THROW, SHAKE_RUSH, SHAKE_RANGE = 0.3, 0.7, 55 -- stud
+local SHAKE_THROW, SHAKE_RUSH, SHAKE_STRIKE, SHAKE_RANGE = 0.3, 0.8, 0.22, 55 -- stud
 local WALKING, LEG_BLEND, RUN_BLEND = 1.5, 12, 9 -- stud/sn, 1/sn, 1/sn
 
 local GodspeedVFX = {}
@@ -127,7 +131,8 @@ local GodspeedVFX = {}
 local wakes: { Wake } = {}
 local casts: { Cast } = {}
 local arcs: { Arc } = {}
-local rings: { Ring } = {}
+local cracks: { Crack } = {}
+local burns: { Burn } = {}
 local hits: { Hit } = {}
 local sparks: { ParticleEmitter } = {}
 local nextSpark = 1
@@ -228,23 +233,54 @@ local function spark(at: Vector3, count: number)
 	end
 end
 
-local function addRing(at: Vector3, now: number, size: number, color: Color3)
-	local shot = SoulMesh.Take("Ring", color, true)
-	if shot then
-		table.insert(rings, { Shot = shot, At = at, Start = now, Size = size })
+local function addCrack(at: Vector3, out: Vector3, long: number, start: number, flat: boolean, glow: Color3)
+	local bolt = takeBolt(glow, RAY_CORES, RAY_GLOWS)
+	if bolt then
+		local time = if flat then CRACK_TIME * random:NextNumber(0.75, 1.1) else SPLASH_TIME
+		table.insert(cracks, { Bolt = bolt, At = at, Out = out, Long = long, Start = start, Time = time, Flat = flat })
 	end
 end
 
--- Çarpma: kıvılcım, yerde halka, yere saçılan kısa şimşekler. at: yerde.
+-- Zeminde her yöne dallanan çatlaklar. at: yerde, size: erimi (stud).
+local function crackGround(at: Vector3, now: number, size: number, count: number)
+	local spin = random:NextNumber(0, 6.28)
+	for k = 1, count do
+		local angle = spin + (k + random:NextNumber(-0.3, 0.3)) * 6.28 / count
+		local out = Vector3.new(math.cos(angle), 0, math.sin(angle))
+		addCrack(
+			at + UP * 0.12,
+			out,
+			size * random:NextNumber(0.6, 1.1),
+			now,
+			true,
+			if k % 3 == 0 then VIOLET elseif k % 3 == 1 then CYAN else BLUE
+		)
+	end
+end
+
+-- Yıldırımın yere çarpması: çatlaklar, ortada yanık izi, yukarı sıçrayan şimşek ve kıvılcım, toz, sarsıntı.
+local function impact(at: Vector3, now: number, size: number, shake: number)
+	crackGround(at, now, size, math.round(4 + size * 0.45))
+	local soot = if #burns < BURNS then SoulMesh.Take("Puddle", SOOT, false) else nil
+	if soot then
+		local turn = random:NextNumber(0, 6.28)
+		table.insert(burns, { Shot = soot, At = at + UP * 0.03, Turn = turn, Start = now, Size = size * 0.6 })
+	end
+	for _ = 1, math.round(2 + size * 0.25) do
+		local angle = random:NextNumber(0, 6.28)
+		local out = Vector3.new(math.cos(angle) * 0.75, random:NextNumber(0.6, 1.6), math.sin(angle) * 0.75).Unit
+		addCrack(at, out, size * random:NextNumber(0.35, 0.65), now, false, CYAN)
+	end
+	spark(at + UP * 0.4, math.round(10 + size * 2))
+	SoulVfxKit.Dust(at, math.round(size * 0.8))
+	SoulVfxKit.Flash(now, at + UP * 0.6, size * 0.24)
+	SoulVfxKit.Shake(at, shake, SHAKE_RANGE)
+end
+
+-- Çarpılan düşman: kıvılcım, ayağının altında kısa çatlaklar. at: yerde.
 local function burst(at: Vector3, now: number, size: number)
 	spark(at + UP * HIT_HEIGHT, math.round(10 * size))
-	addRing(at + UP * 0.15, now, 5.5 * size, CYAN)
-	local spin = random:NextNumber(0, 6.28)
-	for k = 1, HIT_BOLTS do
-		local angle = spin + k * 6.28 / HIT_BOLTS + random:NextNumber(-0.6, 0.6)
-		local out = Vector3.new(math.cos(angle), 0, math.sin(angle)) * random:NextNumber(2.6, 4) * size
-		addArc(at + UP * HIT_HEIGHT, at + out + UP * 0.1, now, HIT_TIME, 0.03, 1.4 * size, BLUE)
-	end
+	crackGround(at, now, 3.2 * size, 3)
 end
 
 -- Oyuncu --------------------------------------------------------------------------------------------
@@ -582,7 +618,7 @@ local function strike(spot: Vector3, ground: number, now: number)
 	local at = Vector3.new(spot.X + math.cos(angle) * 3.5, ground, spot.Z + math.sin(angle) * 3.5)
 	local top = at + Vector3.new(random:NextNumber(-7, 7), STORM_HEIGHT, random:NextNumber(-7, 7))
 	addArc(top, at, now, 0.3, 0.05, 9, CYAN, true)
-	burst(at, now, 1.1)
+	impact(at, now + 0.04, 8.5, SHAKE_STRIKE)
 end
 
 local function endRush(cast: Cast)
@@ -702,7 +738,7 @@ local function throw(cast: Cast, now: number)
 		CYAN
 	)
 	table.insert(hits, { At = skill.Target - UP * HIT_HEIGHT, Time = now + HOP_GROW, Size = 1.3 })
-	addRing(cast.Root.Position - FOOT + UP * 0.15, now, 9, BLUE)
+	crackGround(cast.Root.Position - FOOT, now, 6, 5)
 	SoulVfxKit.Shake(cast.Root.Position, SHAKE_THROW, SHAKE_RANGE)
 end
 
@@ -897,24 +933,21 @@ local function renderRush(
 			local lean = Vector3.new(random:NextNumber(-7, 7), SKY_HEIGHT, random:NextNumber(-7, 7))
 			addArc(
 				ground + lean,
-				ground + UP,
+				ground,
 				now,
 				SKY_TIME,
 				0.03,
-				if k == 1 then 5.5 else 3.5,
-				if k == 1 then CYAN else BLUE
+				if k == 1 then 11 else 7,
+				if k == 1 then CYAN else BLUE,
+				true
 			)
 		end
-		burst(ground, now, 2.2)
-		addRing(ground + UP * 0.2, now + 0.06, 19, BLUE)
+		impact(ground, now + 0.03, 14, SHAKE_RUSH)
 		spark(cast.Root.Position, 40)
-		SoulVfxKit.Dust(ground, 10)
-		SoulVfxKit.Flash(now, cast.Root.Position, 3)
-		SoulVfxKit.Shake(ground, SHAKE_RUSH, SHAKE_RANGE)
 	elseif rush.Balled and ball < 1 and rush.Until - now < rushTime / 2 and not rush.Back then
 		rush.Back = true
-		burst(ground, now, 1.6)
-		addRing(ground + UP * 0.2, now + 0.05, 13, BLUE)
+		crackGround(ground, now, 9, 7)
+		spark(here, 24)
 		SoulVfxKit.Flash(now, here, 2.4)
 		SoulVfxKit.Shake(ground, SHAKE_THROW, SHAKE_RANGE)
 	end
@@ -932,12 +965,12 @@ local function renderRush(
 		if ball > 0 then
 			rush.NextPulse = now + PULSE
 			if cast.Run < 0.3 then
-				addRing(ground + UP * 0.15, now, 10, CYAN)
+				crackGround(ground, now, 6, 4)
 			end
 		else
-			-- Hızlanma: halkalar ve kıvılcımlar gitgide sıklaşır; dönüşürken kıvılcım çizginin olduğu yerdedir.
+			-- Hızlanma: çatlaklar ve kıvılcımlar gitgide sıklaşır; dönüşürken kıvılcım çizginin olduğu yerdedir.
 			rush.NextPulse = now + CHARGE_PULSE[1] + (CHARGE_PULSE[2] - CHARGE_PULSE[1]) * rising
-			addRing(ground + UP * 0.15, now, 3 + 3.5 * rising, if rising < 1 then BLUE else CYAN)
+			crackGround(ground, now, 2.5 + 3 * rising, 3)
 			spark(here + UP * (if lit > 0 then TOP - TALL * lit else 0), math.round(3 + 7 * rising))
 		end
 	end
@@ -1096,24 +1129,55 @@ function GodspeedVFX.Render(now: number, parts: { BasePart }, cframes: { CFrame 
 			park
 		)
 	end
-	for index = #rings, 1, -1 do
-		local ring = rings[index]
-		local share = (now - ring.Start) / RING_TIME
+	for index = #cracks, 1, -1 do
+		local crack = cracks[index]
+		local since = now - crack.Start
+		local share = since / crack.Time
 		if share >= 1 then
-			SoulMesh.Give(ring.Shot)
-			rings[index] = rings[#rings]
-			rings[#rings] = nil
+			giveBolt(crack.Bolt)
+			cracks[index] = cracks[#cracks]
+			cracks[#cracks] = nil
+			continue
+		end
+		-- Merkezden dışa koşar; önce beyaz özü soğur, renkli hâlesi daha uzun kalır.
+		local long = crack.Long * ease(math.clamp(since / CRACK_GROW, 0, 1), 3)
+		local frame = SoulMesh.Aim(crack.At, crack.Out, UP)
+		local scale = Vector3.new(long, long, if crack.Flat then long * 0.07 else long)
+		for layer = 1, 2 do
+			local shot = if layer == 1 then crack.Bolt.Core else crack.Bolt.Glow
+			if shot then
+				n += 1
+				parts[n] = shot.Part
+				local clear = if layer == 1
+					then math.clamp(share * (if crack.Flat then 2.2 else 1), 0, 1) ^ 2
+					else 0.45 + 0.55 * math.max(share, 0) ^ 1.5
+				shot.Part.Transparency = clear
+				cframes[n] = if since < 0 or clear >= 0.98 then park else SoulMesh.Place(shot, frame, scale)
+			end
+		end
+	end
+	for index = #burns, 1, -1 do
+		local burn = burns[index]
+		local share = (now - burn.Start) / BURN_TIME
+		if share >= 1 then
+			SoulMesh.Give(burn.Shot)
+			burns[index] = burns[#burns]
+			burns[#burns] = nil
 			continue
 		end
 		n += 1
-		parts[n] = ring.Shot.Part
-		if share <= 0 then
+		parts[n] = burn.Shot.Part
+		if share < 0 then
 			cframes[n] = park
 			continue
 		end
-		local wide = ring.Size * (0.25 + 0.75 * ease(share, 3))
-		ring.Shot.Part.Transparency = 0.15 + 0.85 * share
-		cframes[n] = SoulMesh.Place(ring.Shot, CFrame.new(ring.At), Vector3.new(wide, 5, wide))
+		burn.Shot.Part.Transparency = 0.42 + 0.58 * share ^ 1.6
+		local wide = burn.Size * (0.6 + 0.4 * ease(math.min(share * 8, 1), 2))
+		cframes[n] = SoulMesh.Place(
+			burn.Shot,
+			CFrame.new(burn.At) * CFrame.Angles(0, burn.Turn, 0),
+			Vector3.new(wide, 0.6, wide)
+		)
 	end
 	return n
 end
@@ -1237,10 +1301,10 @@ function GodspeedVFX.Init(parent: Instance, park: CFrame)
 		SoulMesh.Reserve(kind, math.ceil(BOWS * CASTERS / #BOW_CORES))
 		SoulMesh.Reserve(BOW_GLOWS[k], math.ceil(BOWS * CASTERS / #BOW_CORES))
 	end
-	SoulMesh.Reserve("Ring", 24)
+	SoulMesh.Reserve("Puddle", BURNS)
 	SoulMesh.Reserve("Bead", RUSHES * (BEADS + #SHELLS))
 	-- Kendi topun tam, üç arkadaşınki seyrek.
-	local rays = math.ceil(RAYS * (1 + (RUSHES - 1) * LESS) / #RAY_CORES) + 4
+	local rays = math.ceil(RAYS * (1 + (RUSHES - 1) * LESS) / #RAY_CORES) + CRACKS
 	for k, kind in RAY_CORES do
 		SoulMesh.Reserve(kind, rays)
 		SoulMesh.Reserve(RAY_GLOWS[k], rays)
