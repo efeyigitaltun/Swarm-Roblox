@@ -49,6 +49,13 @@ export type Kind =
 	| "SweepRim"
 	| "Funnel"
 	| "Puff"
+	| "StreamA"
+	| "StreamAGlow"
+	| "StreamB"
+	| "StreamBGlow"
+	| "Trail"
+	| "TrailGlow"
+	| "Tatter"
 	| "Swirl"
 	| "RayA"
 	| "RayAGlow"
@@ -359,6 +366,96 @@ function SoulMesh.SlitShape(): Shape
 	end)
 end
 
+-- Ayrı parçaları tek şekilde toplar.
+local function join(pieces: { Shape }): Shape
+	local points, triangles = {}, {}
+	for _, piece in pieces do
+		local first = #points
+		for _, point in piece.Points do
+			table.insert(points, point + piece.Offset)
+		end
+		for _, triangle in piece.Triangles do
+			table.insert(triangles, { triangle[1] + first, triangle[2] + first, triangle[3] + first })
+		end
+	end
+	return close(points, triangles)
+end
+
+-- Yukarı süzülen aura kolu: kökte (y = 0) toplanan ipeksi teller kıvrılarak yükselir, açılıp +X'e savrulur; uç y = 1.
+-- count: tel sayısı, thick: telin en geniş yerinin yarısı. Az ve kalın telli kopyası hâledir.
+function SoulMesh.StreamShape(seed: number, count: number, thick: number): Shape
+	local random = Random.new(seed)
+	local pieces = {}
+	for k = 1, count do
+		local phase = k * 6.283 / count + random:NextNumber(-0.4, 0.4)
+		local low, high = random:NextNumber(0, 0.12), random:NextNumber(0.78, 1)
+		local wide = thick * random:NextNumber(0.7, 1.2)
+		table.insert(
+			pieces,
+			weave(30, 4, false, function(share, turn)
+				local y = low + (high - low) * share
+				local apart = 0.05 + 0.13 * y
+				local size = wide * math.max(math.sin(math.pi * share ^ 0.8), 0.004) ^ 0.6
+				local x = 0.3 * math.sin(y * 6 + seed) * (0.25 + y) + 0.75 * y ^ 2.4 + apart * math.cos(phase + y * 5)
+				local z = 0.22 * math.cos(y * 5 + seed) * y + apart * math.sin(phase + y * 5)
+				-- Yassı kuşak: geniş yüzü yukarı çıktıkça döner.
+				local face = phase + y * 3
+				local across = size * math.cos(turn)
+				local through = -0.22 * size * math.sin(turn)
+				return Vector3.new(
+					x + math.cos(face) * across - math.sin(face) * through,
+					y,
+					z + math.sin(face) * across + math.cos(face) * through
+				)
+			end)
+		)
+	end
+	return join(pieces)
+end
+
+-- Yol boyunca akan dalgalı teller: boyu +Y'de 0'dan 1'e, genişliği yaklaşık 1.
+function SoulMesh.TrailShape(seed: number, count: number, thick: number): Shape
+	local random = Random.new(seed)
+	local pieces = {}
+	for k = 1, count do
+		local phase, waves = random:NextNumber(0, 6.28), random:NextNumber(9, 14)
+		local low, high = random:NextNumber(0, 0.1), random:NextNumber(0.88, 1)
+		table.insert(
+			pieces,
+			weave(44, 4, false, function(share, turn)
+				local y = low + (high - low) * share
+				local size = thick * math.max(math.sin(math.pi * share), 0.004) ^ 0.5
+				local angle = phase + y * waves
+				local out = 0.16 + 0.1 * math.sin(y * 7 + k)
+				return Vector3.new(
+					math.cos(angle) * out + size * math.cos(turn),
+					y,
+					math.sin(angle) * out - 0.35 * size * math.sin(turn)
+				)
+			end)
+		)
+	end
+	return join(pieces)
+end
+
+-- Hızdan geriye çekilen parça: y = 0'da çapı 1 olan kılıf, arkaya doğru sivri uçlara yırtılır; en uzun uç y = 1.
+function SoulMesh.TatterShape(): Shape
+	local SIDES = 18
+	local random = Random.new(5)
+	local long: { number } = {}
+	for side = 1, SIDES do
+		long[side] = if side % 2 == 0 then random:NextNumber(0.55, 1) else random:NextNumber(0.2, 0.42)
+	end
+	return weave(12, SIDES, false, function(share, turn)
+		-- Dıştan uca gider, içten döner.
+		local outside = share <= 0.6
+		local along = if outside then share / 0.6 else (1 - share) / 0.4
+		local radius = 0.5 * (1 - 0.4 * along) * (if outside then 1 else math.max(along, 0.004) ^ 0.5)
+		local side = math.round(turn / (2 * math.pi) * SIDES) % SIDES + 1
+		return Vector3.new(math.sin(turn) * radius, along * long[side], math.cos(turn) * radius)
+	end)
+end
+
 -- Hortumun hava halkası: bir turdan biraz uzun, yükselerek dolanan yassı kuşak; yarıçapı 1, uçları sivri.
 -- tall: kuşağın yarı boyu, thick: yarı kalınlığı. Daha uzun ve ince kopyası arkadan taşıp kenar rengi olur.
 function SoulMesh.CoilShape(tall: number, thick: number): Shape
@@ -407,22 +504,17 @@ function SoulMesh.PuffShape(): Shape
 		{ Vector3.new(-0.3, 0.7, 0.12), 0.34 },
 		{ Vector3.new(0.1, 0.3, 0.45), 0.36 },
 	}
-	local points, triangles = {}, {}
+	local pieces = {}
 	for _, ball in BALLS do
 		local middle, radius = ball[1] :: Vector3, ball[2] :: number
-		local part = weave(7, 9, false, function(share, turn)
+		local piece = weave(7, 9, false, function(share, turn)
 			local out = math.max(math.sin(math.pi * share), 0.004)
 			return Vector3.new(math.sin(turn) * out, -math.cos(math.pi * share), math.cos(turn) * out) * radius
 		end)
-		local first = #points
-		for _, point in part.Points do
-			table.insert(points, point + middle)
-		end
-		for _, triangle in part.Triangles do
-			table.insert(triangles, { triangle[1] + first, triangle[2] + first, triangle[3] + first })
-		end
+		piece.Offset += middle
+		table.insert(pieces, piece)
 	end
-	return close(points, triangles)
+	return join(pieces)
 end
 
 -- Yerde içeri dolanan ince çizgi: dışta yarıçapı 1, içeride 0,4; +Y çevresinde artı yönde döndürülür.
@@ -744,6 +836,37 @@ local LOOKS: { [Kind]: Look } = {
 	},
 	Funnel = { Shape = SoulMesh.FunnelShape },
 	Puff = { Shape = SoulMesh.PuffShape },
+	StreamA = {
+		Shape = function()
+			return SoulMesh.StreamShape(4, 5, 0.026)
+		end,
+	},
+	StreamAGlow = {
+		Shape = function()
+			return SoulMesh.StreamShape(4, 3, 0.085)
+		end,
+	},
+	StreamB = {
+		Shape = function()
+			return SoulMesh.StreamShape(13, 5, 0.026)
+		end,
+	},
+	StreamBGlow = {
+		Shape = function()
+			return SoulMesh.StreamShape(13, 3, 0.085)
+		end,
+	},
+	Trail = {
+		Shape = function()
+			return SoulMesh.TrailShape(6, 4, 0.05)
+		end,
+	},
+	TrailGlow = {
+		Shape = function()
+			return SoulMesh.TrailShape(6, 2, 0.2)
+		end,
+	},
+	Tatter = { Shape = SoulMesh.TatterShape },
 	Swirl = { Shape = SoulMesh.SwirlShape },
 	RayA = ray(5, RAY_CORE),
 	RayAGlow = ray(5, RAY_GLOW),
