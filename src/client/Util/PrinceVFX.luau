@@ -805,14 +805,7 @@ function PrinceVFX.Plate(now: number, at: Vector3)
 	})
 end
 
-local function renderPlate(
-	plate: Plate,
-	now: number,
-	parts: { BasePart },
-	cframes: { CFrame },
-	n: number,
-	park: CFrame
-): number
+local function renderPlate(plate: Plate, now: number, parts: { BasePart }, cframes: { CFrame }, n: number): number
 	local age = now - plate.Start
 	local at = CFrame.new(plate.At + UP * (0.7 + 0.15 * math.sin(age * 2.2))) * CFrame.Angles(0, age * 0.8, 0)
 	if plate.Prop then
@@ -890,7 +883,7 @@ function PrinceVFX.Render(now: number, parts: { BasePart }, cframes: { CFrame },
 			SoulMesh.Give(plate.Steam)
 			table.remove(plates, index)
 		else
-			n = renderPlate(plate, now, parts, cframes, n, park)
+			n = renderPlate(plate, now, parts, cframes, n)
 		end
 	end
 	return n
