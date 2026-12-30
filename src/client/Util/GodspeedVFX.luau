@@ -44,6 +44,8 @@ type Storm = {
 	Strands: { Bolt }, -- bedenin uzuvlarına sarılan şimşekler
 	Thorns: { Ray }, -- bedenden, sonra toptan dışarı çakanlar
 	Head: Vector3,
+	-- Topun sıçraması: Old'dan New'e (oyuncuya göre yer), Turn: köşenin açısı, Trace: son sıçramanın çıktığı yer (dünyada).
+	Leap: { Old: Vector3, New: Vector3, Turn: number, Start: number, Until: number, Trace: Vector3 },
 }
 type Cast = {
 	UserId: number,
@@ -117,7 +119,10 @@ local RAY_LONG = { 2.6, 6.6 } -- stud; boyları
 local RAY_TIME = { 0.08, 0.2 } -- sn; bir çakışın ömrü
 local LESS = 0.5 -- başka oyuncunun topunda tel ve çakanların payı
 local STORM, STORM_HEIGHT = 0.6, 26 -- sn, stud; top varken yanına inen yıldırımların arası, boyu
-local HOVER, BOB, BOB_SPEED = 0.6, 0.35, 2.6 -- topun kökten yüksekliği, dururken alçalıp yükselmesi (stud), rad/sn
+local HOVER = 0.7 -- topun kökten yüksekliği (stud)
+-- Topun sıçraması: sert geçiş (sn), köşede bekleme (sn, en az ve en çok), köşenin uzaklığı (stud), izin sönmesi (sn).
+local SNAP, HOLD_MIN, HOLD_MAX = 0.035, 0.05, 0.13
+local LEAP_MIN, LEAP_MAX, LEAP_UP, LEAP_IDLE, TRACE = 1.1, 2.3, 0.75, 0.3, 0.12
 local SWEEP, STRETCH, SPEEDY = 0.75, 0.4, 32 -- koşarken şimşeklerin geriye yatması, topun yol boyunca uzaması; tam olduğu hız (stud/sn)
 local CHARGE_PULSE = { 0.42, 0.24 } -- sn; hızlanırken yerdeki çatlakların arası, başta ve sonda
 local PULSE = 0.9 -- sn; dururken altından yayılan çatlak
@@ -402,6 +407,7 @@ local function newStorm(cast: Cast): Storm
 		Strands = {},
 		Thorns = {},
 		Head = here,
+		Leap = { Old = Vector3.zero, New = Vector3.zero, Turn = 0, Start = 0, Until = 0, Trace = here },
 	}
 	local function shareOf(part: BasePart): number
 		return math.clamp((here.Y + TOP - part.Position.Y) / TALL, 0, 1)
@@ -450,9 +456,22 @@ local function newStorm(cast: Cast): Storm
 	return storm
 end
 
--- Topun yeri: oyuncunun tam üstünde kalır, koşarken düz gider, dururken hafifçe alçalıp yükselir.
-local function ballAt(cast: Cast, age: number): Vector3
-	return cast.Root.Position + UP * (HOVER + BOB * (1 - cast.Run) * math.sin(age * BOB_SPEED))
+-- Topun yeri: yıldırım gibi köşeden köşeye sert sıçrar, köşede kısa durur; süresi ve yönü rastgeledir, dalga çizmez.
+local function ballAt(storm: Storm, cast: Cast, now: number): Vector3
+	local leap = storm.Leap
+	if now >= leap.Until then
+		-- Yeni köşe eskisinin en az 100 derece ötesindedir: her sıçrama keskin bir kırıktır.
+		leap.Turn += random:NextNumber(1.75, 4.53)
+		local far = random:NextNumber(LEAP_MIN, LEAP_MAX) * (LEAP_IDLE + (1 - LEAP_IDLE) * cast.Run)
+		leap.Old = leap.New
+		leap.New = Vector3.new(math.cos(leap.Turn), 0, math.sin(leap.Turn)) * far
+			+ UP * (random:NextNumber(-0.3, 1) * LEAP_UP * far / LEAP_MAX)
+		leap.Start = now
+		leap.Until = now + SNAP + random:NextNumber(HOLD_MIN, HOLD_MAX) * (2 - cast.Run)
+		leap.Trace = storm.Head
+	end
+	local k = math.min((now - leap.Start) / SNAP, 1)
+	return cast.Root.Position + UP * HOVER + leap.Old:Lerp(leap.New, k)
 end
 
 -- Dışarı bakan yön; her çakışta başka yere döner.
@@ -511,7 +530,6 @@ end
 local function renderBall(
 	storm: Storm,
 	cast: Cast,
-	age: number,
 	ground: number,
 	now: number,
 	parts: { BasePart },
@@ -520,7 +538,7 @@ local function renderBall(
 	park: CFrame
 ): number
 	hide(storm, 1)
-	local head = ballAt(cast, age)
+	local head = ballAt(storm, cast, now)
 	storm.Head = head
 	-- Her çakışta başka kalınlıktadır: ışık titrer.
 	local beat = 0.88 + 0.24 * flicker(now, 0) / 6.283
@@ -540,8 +558,10 @@ local function renderBall(
 		n += 1
 		parts[n], cframes[n] = shot.Part, park
 	end
-	for _, bolt in storm.Strands do
-		n = drawBolt(bolt, head, head, 1, 1, now, parts, cframes, n, park)
+	-- Son sıçramanın kırık izi: tek şimşek, hemen söner, kuyruk olmaz.
+	local gone = math.clamp((now - storm.Leap.Start) / TRACE, 0, 1)
+	for k, bolt in storm.Strands do
+		n = drawBolt(bolt, storm.Leap.Trace, head, 1, if k == 1 then gone else 1, now, parts, cframes, n, park)
 	end
 	for k, ray in storm.Thorns do
 		if now >= ray.Until then
@@ -556,7 +576,6 @@ end
 local function renderBody(
 	storm: Storm,
 	cast: Cast,
-	age: number,
 	lit: number,
 	ball: number,
 	ground: number,
@@ -568,7 +587,7 @@ local function renderBody(
 ): number
 	hide(storm, lit)
 	local pull = ball * ball
-	local head = cast.Root.Position:Lerp(ballAt(cast, age), pull)
+	local head = cast.Root.Position:Lerp(ballAt(storm, cast, now), pull)
 	storm.Head = head
 	local beat = 0.88 + 0.24 * flicker(now, 0) / 6.283
 	for k, shot in storm.Shells do
@@ -952,13 +971,13 @@ local function renderRush(
 		SoulVfxKit.Shake(ground, SHAKE_THROW, SHAKE_RANGE)
 	end
 	if storm and ball >= 1 then
-		n = renderBall(storm, cast, age, ground.Y, now, parts, cframes, n, park)
+		n = renderBall(storm, cast, ground.Y, now, parts, cframes, n, park)
 		if now >= rush.NextSky then
 			rush.NextSky = now + STORM * random:NextNumber(0.7, 1.3)
 			strike(storm.Head, ground.Y, now)
 		end
 	elseif storm then
-		n = renderBody(storm, cast, age, lit, ball, ground.Y, now, parts, cframes, n, park)
+		n = renderBody(storm, cast, lit, ball, ground.Y, now, parts, cframes, n, park)
 	end
 	local rising = math.clamp(age / CHARGE, 0, 1)
 	if rush.Struck and fade >= 1 and now >= rush.NextPulse then
