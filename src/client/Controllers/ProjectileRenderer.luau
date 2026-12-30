@@ -34,6 +34,7 @@ local CrowNinjaVFX = require(script.Parent.Parent.Util.CrowNinjaVFX)
 local FlamePillarVFX = require(script.Parent.Parent.Util.FlamePillarVFX)
 local GodspeedVFX = require(script.Parent.Parent.Util.GodspeedVFX)
 local PirateHunterVFX = require(script.Parent.Parent.Util.PirateHunterVFX)
+local LovePillarVFX = require(script.Parent.Parent.Util.LovePillarVFX)
 local PrinceVFX = require(script.Parent.Parent.Util.PrinceVFX)
 local SoulMesh = require(script.Parent.Parent.Util.SoulMesh)
 local ModelTemplate = require(script.Parent.Parent.Util.ModelTemplate)
@@ -295,6 +296,9 @@ local EFFECT_POOL_SIZES: { [string]: number } = {
 	PirateDash = 1,
 	PirateSpin = 1,
 	TripleSlash = 1,
+	LoveCast = 1, -- bu üçünü Util/LovePillarVFX çizer
+	LoveRush = 1,
+	WhipSpin = 1,
 	PrinceKick = 1, -- bu beşini Util/PrinceVFX çizer
 	PrinceBlaze = 1,
 	FireKick = 1,
@@ -1307,6 +1311,18 @@ local handlers: ProjectileProtocol.Handlers = {
 			PirateHunterVFX.Spin(simTime, userId, root, yaw, radius)
 			return
 		end
+		if name == "LoveCast" then
+			LovePillarVFX.Dance(simTime, userId, root, yaw)
+			return
+		end
+		if name == "LoveRush" then
+			LovePillarVFX.Rush(simTime, userId, root, yaw)
+			return
+		end
+		if name == "WhipSpin" then
+			LovePillarVFX.Whip(simTime, userId, root, radius)
+			return
+		end
 		if name == "PrinceKick" then
 			PrinceVFX.Kick(simTime, userId, root, yaw, radius)
 			return
@@ -1713,6 +1729,7 @@ local function render(frameDt: number)
 	n = FlamePillarVFX.Render(now, moveParts, moveCFrames, n, PARK)
 	n = GodspeedVFX.Render(now, moveParts, moveCFrames, n, PARK)
 	n = PirateHunterVFX.Render(now, moveParts, moveCFrames, n, PARK)
+	n = LovePillarVFX.Render(now, moveParts, moveCFrames, n, PARK)
 	n = PrinceVFX.Render(now, moveParts, moveCFrames, n, PARK)
 	n = BlastGodVFX.Render(now, moveParts, moveCFrames, n, PARK)
 	TelegraphRenderer.Render(now)
@@ -1801,6 +1818,7 @@ function ProjectileRenderer:Init()
 	GodspeedVFX.Init(folder, PARK)
 	PirateHunterVFX.Init(folder, PARK)
 	PrinceVFX.Init(folder, PARK)
+	LovePillarVFX.Init(folder, PARK)
 	SoulMesh.Init(folder, PARK)
 	updateGlow()
 	Lighting:GetPropertyChangedSignal("ExposureCompensation"):Connect(updateGlow)

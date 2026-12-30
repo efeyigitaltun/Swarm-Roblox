@@ -218,6 +218,8 @@ local visuals: Types.VisualSettings = {
 		"PirateSpin", -- Pirate Hunter ultisi (Anchor = oyuncu, Direction = hortuma, Radius = uzaklığı): dönerek savurma (Util/PirateHunterVFX)
 		"PrinceKick", -- Mr. Prince tekmesi (Anchor = oyuncu, Direction = hedefe, Radius = uzaklığı): alevli bacak ve hedefe uçan hilal (Util/PrinceVFX)
 		"PrinceBlaze", -- Mr. Prince ultisi (Anchor = oyuncu, Radius = yanan alan): bacağını tutuşturma, ulti boyunca yanan bacak (Util/PrinceVFX)
+		"LoveCast", -- Love Pillar Q'su (Anchor = oyuncu, Radius = menzil): dönerek art arda savurma, kırbaç kılıç (Util/LovePillarVFX)
+		"LoveRush", -- Love Pillar ultisi (Anchor = oyuncu, Radius = menzil): güçlenme pozu, ulti boyunca bedenin çevresinde süzülen namlu (Util/LovePillarVFX)
 	},
 }
 

@@ -68,6 +68,11 @@ export type Kind =
 	| "PyreInk"
 	| "Wall"
 	| "WallInk"
+	| "Blade"
+	| "BladeInk"
+	| "Lash"
+	| "LashInk"
+	| "Heart"
 	| "Swirl"
 	| "RayA"
 	| "RayAGlow"
@@ -544,6 +549,51 @@ function SoulMesh.WallShape(rim: number): Shape
 		)
 	end
 	return join(pieces)
+end
+
+-- Kıvrılan namlunun bir dilimi: +Y boyunca 1 uzun, X'te 1 geniş, ince baklava kesitli.
+function SoulMesh.BladeShape(rim: number): Shape
+	return weave(4, 4, false, function(share, turn)
+		local x, z = math.sin(turn) * (0.5 + rim), math.cos(turn) * (0.11 + rim * 0.6)
+		return Vector3.new(x, share - 0.5, z)
+	end)
+end
+
+-- Kırbaç savurmasının izi: XZ düzleminde (yarıçapı 1, ortası -Z'de) başı dolgun, kuyruğu uzayıp incelen kurdele;
+-- içinde iki ince tel. Baş +Y dönüşünün ucundadır (solda).
+function SoulMesh.LashShape(rim: number): Shape
+	local STRANDS = {
+		{ Radius = 1, Wide = 0.06, From = -1.75, To = 1.35 },
+		{ Radius = 0.87, Wide = 0.028, From = -1.3, To = 1.05 },
+		{ Radius = 0.78, Wide = 0.016, From = -0.7, To = 0.95 },
+	}
+	local pieces = {}
+	for k, strand in STRANDS do
+		table.insert(
+			pieces,
+			weave(if k == 1 then 48 else 30, 6, false, function(share, turn)
+				-- Kuyruk (0) iğne gibi başlar, başa doğru kalınlaşır, uçta kapanır.
+				local size = share ^ 0.9 * math.min((1 - share) / 0.16, 1) ^ 0.6
+				local wide = strand.Wide * math.max(size, 0.01) + rim
+				local around = strand.From + (strand.To - strand.From) * share
+				local radius = strand.Radius * (0.86 + 0.14 * math.sin(math.pi * (0.15 + 0.7 * share)))
+					+ wide * math.cos(turn)
+				local high = 0.03 * math.sin(share * 7 + k * 2) - 0.35 * wide * math.sin(turn)
+				return Vector3.new(-math.sin(around) * radius, high, -math.cos(around) * radius)
+			end)
+		)
+	end
+	return join(pieces)
+end
+
+-- Kalp: XY düzleminde 1 geniş, yastık gibi şişkin; sivri ucu -Y'de.
+function SoulMesh.HeartShape(): Shape
+	return weave(6, 26, false, function(share, turn)
+		local size = math.max(math.sin(math.pi * share), 0.01) ^ 0.45
+		local x = 16 * math.sin(turn) ^ 3
+		local y = 13 * math.cos(turn) - 5 * math.cos(2 * turn) - 2 * math.cos(3 * turn) - math.cos(4 * turn)
+		return Vector3.new(x / 32 * size, (y + 2) / 32 * size, (0.5 - share) * 0.36)
+	end)
 end
 
 -- Yerden yükselen alev: ortada uzun, çevresinde kısa beş dil; boyu 1, genişliği yaklaşık 1.
@@ -1092,6 +1142,27 @@ local LOOKS: { [Kind]: Look } = {
 			return inkOf(SoulMesh.WallShape(0.04))
 		end,
 	},
+	Blade = {
+		Shape = function()
+			return SoulMesh.BladeShape(0)
+		end,
+	},
+	BladeInk = {
+		Shape = function()
+			return inkOf(SoulMesh.BladeShape(0.22))
+		end,
+	},
+	Lash = {
+		Shape = function()
+			return SoulMesh.LashShape(0)
+		end,
+	},
+	LashInk = {
+		Shape = function()
+			return inkOf(SoulMesh.LashShape(0.009))
+		end,
+	},
+	Heart = { Shape = SoulMesh.HeartShape },
 	KatanaCore = {
 		Shape = function()
 			return SoulMesh.KatanaShape(0.05, 0.12, 0)
