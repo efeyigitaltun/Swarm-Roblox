@@ -12,6 +12,8 @@ local SoulZones = require(ServerScriptService.Server.Core.SoulZones)
 
 local KICK_GAP = 0.2 -- sn
 local EFFECT_EVERY = 0.3 -- sn; efekt istemcide 0.35 sn yaşar
+-- FoodPlate yarıçapı istemciye tabağın durumunu söyler (Util/PrinceVFX): yerde, biri aldı, süresi doldu.
+local PLATE_DOWN, PLATE_TAKEN, PLATE_OVER = 1.5, 1, 0.5
 local STEP_LENGTH = 4 -- stud; yanan izin parça boyu
 local MAX_STEP = 20 -- stud; bundan uzun yer değiştirme ışınlanmadır, iz bırakmaz
 local config = Config.Souls["soul_mr_prince"]
@@ -86,11 +88,17 @@ return Behaviors.soul({
 		if food then
 			if now >= (state.FoodEffect or 0) then
 				state.FoodEffect = now + EFFECT_EVERY
-				ctx.SpawnEffect({ EffectId = "FoodPlate", Position = food.Position, Radius = 1.5 })
+				ctx.SpawnEffect({ EffectId = "FoodPlate", Position = food.Position, Radius = PLATE_DOWN })
 			end
 			local taker = takerOf(owner, food, passive.PickupRange, ctx)
-			if now >= food.Until or (taker and ctx.HealPlayer(taker, passive.Heal) > 0) then
+			local taken = taker ~= nil and ctx.HealPlayer(taker, passive.Heal) > 0
+			if taken or now >= food.Until then
 				state.Food = nil
+				ctx.SpawnEffect({
+					EffectId = "FoodPlate",
+					Position = food.Position,
+					Radius = if taken then PLATE_TAKEN else PLATE_OVER,
+				})
 			end
 		end
 

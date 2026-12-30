@@ -1218,7 +1218,7 @@ local handlers: ProjectileProtocol.Handlers = {
 			return
 		end
 		if visual == "FoodPlate" then
-			PrinceVFX.Plate(simTime, Vector3.new(x, effectGroundY(x, y, z), z))
+			PrinceVFX.Plate(simTime, Vector3.new(x, effectGroundY(x, y, z), z), radius)
 			return
 		end
 		if visual == "CrowSeal" then

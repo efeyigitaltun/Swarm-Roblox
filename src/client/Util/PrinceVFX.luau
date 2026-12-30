@@ -10,7 +10,9 @@
 --     iz çizilirken atlanır.
 --   * Burst: tekme değince ve ulti tutuşunca bir an görünen beyaz ve siyah ışınlar (anime vuruş karesi).
 --   * Plate ("FoodPlate", yemek yerdeyken 0,3 sn'de bir): üstü tüten tabak (assets/SoulWeapons/PrincePlate).
+--     Alınınca hafifçe zıplar, küçülerek alan oyuncuya süzülür; süresi dolunca yerinde küçülür.
 -- Hareket Util/PrincePose'da. Şekiller Util/SoulMesh, taş ve kıvılcımlar Util/SoulVfxKit havuzundan gelir.
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
@@ -95,7 +97,15 @@ type Site = {
 	Flames: { SoulMesh.Shot },
 	Ink: SoulMesh.Shot?,
 }
-type Plate = { At: Vector3, Start: number, Last: number, Prop: SoulVfxKit.Prop?, Steam: SoulMesh.Shot? }
+type Plate = {
+	At: Vector3,
+	Start: number,
+	Last: number,
+	Gone: number?, -- kaybolmaya başladığı an
+	Taker: BasePart?,
+	Prop: SoulVfxKit.Prop?,
+	Steam: SoulMesh.Shot?,
+}
 
 local FIRE: Palette = {
 	Outer = Color3.fromRGB(226, 44, 10),
@@ -136,6 +146,8 @@ local BURST_TIME, RAYS = 0.15, 8 -- sn, adet
 local FRAMES = 14 -- alev saniyede bu kadar kez şekil değiştirir (elle çizilmiş kareler gibi)
 local PUSH_SLAM, PUSH_LIT = 1.4, 2 -- stud; kameranın vuruşta öne atılması
 local SHAKE_KICK, SHAKE_SLAM, SHAKE_LIT, SHAKE_RANGE = 0.45, 0.8, 0.9, 60
+local PLATE_SIZE, PLATE_FADE, PLATE_REACH = 1.3, 0.38, 9 -- modelin katı, sn, stud (alan en fazla bu kadar uzakta)
+local PLATE_OVER, PLATE_TAKEN = 0.5, 1 -- sunucunun yolladığı yarıçap: süresi doldu, biri aldı
 local WALKING, LEG_BLEND = 1.5, 14 -- stud/sn, 1/sn
 
 local PrinceVFX = {}
@@ -1017,12 +1029,34 @@ local function renderSite(
 end
 
 -- Yemek ------------------------------------------------------------------------------------------------
-function PrinceVFX.Plate(now: number, at: Vector3)
+local function takerAt(at: Vector3): BasePart?
+	local nearest: BasePart?, best = nil, PLATE_REACH
+	for _, player in Players:GetPlayers() do
+		local root = player.Character and player.Character.PrimaryPart
+		local away = if root then (root.Position - at).Magnitude else best
+		if root and away < best then
+			nearest, best = root, away
+		end
+	end
+	return nearest
+end
+
+-- radius: tabağın durumu (PLATE_OVER, PLATE_TAKEN; büyüğü yerde duruyor).
+function PrinceVFX.Plate(now: number, at: Vector3, radius: number)
+	local leaving = radius <= PLATE_TAKEN + 0.1
 	for _, plate in plates do
 		if (plate.At - at).Magnitude < 1 then
-			plate.Last = now
+			if leaving and plate.Gone == nil then
+				plate.Gone = now
+				plate.Taker = if radius > PLATE_OVER + 0.1 then takerAt(at) else nil
+			elseif not leaving and plate.Gone == nil then
+				plate.Last = now
+			end
 			return
 		end
+	end
+	if leaving then
+		return
 	end
 	if #plates >= PLATES then
 		return
@@ -1031,7 +1065,9 @@ function PrinceVFX.Plate(now: number, at: Vector3)
 		At = at,
 		Start = now,
 		Last = now,
-		Prop = SoulVfxKit.TakeProp(plateProps, 1.3),
+		Gone = nil,
+		Taker = nil,
+		Prop = SoulVfxKit.TakeProp(plateProps, PLATE_SIZE),
 		Steam = SoulMesh.Take("StreamB", STEAM, false),
 	})
 end
@@ -1039,14 +1075,31 @@ end
 local function renderPlate(plate: Plate, now: number, parts: { BasePart }, cframes: { CFrame }, n: number): number
 	local age = now - plate.Start
 	local at = CFrame.new(plate.At + UP * (0.7 + 0.15 * math.sin(age * 2.2))) * CFrame.Angles(0, age * 0.8, 0)
-	if plate.Prop then
+	local prop = plate.Prop
+	local leave = if plate.Gone then math.clamp((now - plate.Gone) / PLATE_FADE, 0, 1) else 0
+	if leave > 0 then
+		-- Önce küçük bir zıplayış, sonra hızlanarak alanın göğsüne.
+		local taker = plate.Taker
+		local lifted = at.Position + UP * 1.1 * ease(leave * 2.5, 2)
+		local pull = math.clamp((leave - 0.25) / 0.75, 0, 1) ^ 2
+		local goal = if taker and taker.Parent then taker.Position + UP * 0.3 else lifted
+		at = CFrame.new(lifted:Lerp(goal, pull)) * CFrame.Angles(0, age * 0.8 + 5 * leave ^ 2, 0)
+		local scale = PLATE_SIZE * math.max(1 - 0.85 * pull, 0.15)
+		-- ScaleTo pahalıdır; ancak göze görünür fark olunca çağrılır.
+		if prop and math.abs(prop.Scale - scale) > 0.06 then
+			prop.Model:ScaleTo(scale)
+			prop.Scale = scale
+		end
+	end
+	if prop then
 		n += 1
-		parts[n], cframes[n] = plate.Prop.Root, at
+		parts[n], cframes[n] = prop.Root, at
 	end
 	local steam = plate.Steam
 	if steam then
 		local life = age / 1.6 % 1
-		steam.Part.Transparency = 0.45 + 0.55 * math.clamp(math.max(1 - life / 0.3, (life - 0.5) / 0.5), 0, 1)
+		steam.Part.Transparency = 0.45
+			+ 0.55 * math.clamp(math.max(1 - life / 0.3, (life - 0.5) / 0.5, leave * 3), 0, 1)
 		n += 1
 		parts[n] = steam.Part
 		cframes[n] = SoulMesh.Place(
@@ -1134,7 +1187,14 @@ function PrinceVFX.Render(now: number, parts: { BasePart }, cframes: { CFrame },
 	end
 	for index = #plates, 1, -1 do
 		local plate = plates[index]
-		if now - plate.Last >= HOLD + 0.1 then
+		-- Haber gelmediyse (uzaktaki oyuncu) yerinde küçülür.
+		if plate.Gone == nil and now - plate.Last >= HOLD + 0.1 then
+			plate.Gone = now
+		end
+		if plate.Gone and now - plate.Gone >= PLATE_FADE then
+			if plate.Taker then
+				SoulVfxKit.Embers(plate.Taker.Position, 5)
+			end
 			if plate.Prop then
 				SoulVfxKit.GiveProp(plateProps, plate.Prop)
 			end
