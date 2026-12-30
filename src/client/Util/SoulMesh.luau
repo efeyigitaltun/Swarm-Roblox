@@ -73,6 +73,12 @@ export type Kind =
 	| "Lash"
 	| "LashInk"
 	| "LashGlow"
+	| "LashShine"
+	| "LashGrain"
+	| "LashWisp"
+	| "LashSpark"
+	| "LashGold"
+	| "Twinkle"
 	| "Heart"
 	| "Swirl"
 	| "RayA"
@@ -561,30 +567,148 @@ function SoulMesh.BladeShape(rim: number): Shape
 end
 
 -- Kırbaç savurmasının izi: XZ düzleminde (yarıçapı 1, ortası -Z'de) başı dolgun, kuyruğu uzayıp incelen kurdele;
--- içinde iki ince tel. spread: genişliğin katı (parıltı). Baş +Y dönüşünün ucundadır (solda).
-function SoulMesh.LashShape(rim: number, spread: number): Shape
-	local STRANDS = {
-		{ Radius = 1, Wide = 0.06, From = -1.75, To = 1.35 },
-		{ Radius = 0.87, Wide = 0.028, From = -1.3, To = 1.05 },
-		{ Radius = 0.78, Wide = 0.016, From = -0.7, To = 0.95 },
-	}
+-- içinde iki ince tel. Baş +Y dönüşünün ucundadır (solda). spread: genişliğin katı, tall: kalınlığının
+-- genişliğine oranı (parıltı gövdeden geniş ama ince: sadece kenarlardan taşar).
+local LASH_STRANDS = {
+	{ Radius = 1, Wide = 0.06, From = -1.75, To = 1.35 },
+	{ Radius = 0.87, Wide = 0.028, From = -1.3, To = 1.05 },
+	{ Radius = 0.78, Wide = 0.016, From = -0.7, To = 0.95 },
+}
+
+-- Kurdelenin orta çizgisi (açı, yarıçap, yükseklik) ve o yerdeki yarı genişliği.
+local function lashLine(index: number, share: number): (number, number, number, number)
+	local strand = LASH_STRANDS[index]
+	-- Kuyruk (0) iğne gibi başlar, başa doğru kalınlaşır, uçta kapanır.
+	local size = share ^ 0.9 * math.min((1 - share) / 0.16, 1) ^ 0.6
+	local around = strand.From + (strand.To - strand.From) * share
+	local radius = strand.Radius * (0.86 + 0.14 * math.sin(math.pi * (0.15 + 0.7 * share)))
+	return around, radius, 0.03 * math.sin(share * 7 + index * 2), strand.Wide * math.max(size, 0.01)
+end
+
+function SoulMesh.LashShape(rim: number, spread: number, tall: number): Shape
 	local pieces = {}
-	for k, strand in STRANDS do
+	for k = 1, #LASH_STRANDS do
 		table.insert(
 			pieces,
 			weave(if k == 1 then 48 else 30, 6, false, function(share, turn)
-				-- Kuyruk (0) iğne gibi başlar, başa doğru kalınlaşır, uçta kapanır.
-				local size = share ^ 0.9 * math.min((1 - share) / 0.16, 1) ^ 0.6
-				local wide = strand.Wide * spread * math.max(size, 0.01) + rim
-				local around = strand.From + (strand.To - strand.From) * share
-				local radius = strand.Radius * (0.86 + 0.14 * math.sin(math.pi * (0.15 + 0.7 * share)))
-					+ wide * math.cos(turn)
-				local high = 0.03 * math.sin(share * 7 + k * 2) - 0.35 * wide * math.sin(turn)
+				local around, radius, high, wide = lashLine(k, share)
+				wide = wide * spread + rim
+				radius += wide * math.cos(turn)
+				high -= tall * wide * math.sin(turn)
 				return Vector3.new(-math.sin(around) * radius, high, -math.cos(around) * radius)
 			end)
 		)
 	end
 	return join(pieces)
+end
+
+-- Kurdelenin üstündeki fırça çizgileri. Strand: hangi kurdele, Side: enine yeri (kurdelenin yarı genişliği 1), Wide: kalınlığı, From / To: kuyruktan
+-- başa payı, Lift: kurdelenin yüzünden yüksekliği.
+type Stroke = { Strand: number, Side: number, Wide: number, From: number, To: number, Lift: number }
+local function lashStrokes(strokes: { Stroke }): Shape
+	local pieces = {}
+	for k, stroke in strokes do
+		table.insert(
+			pieces,
+			weave(40, 5, false, function(share, turn)
+				local around, radius, high, wide =
+					lashLine(stroke.Strand, stroke.From + (stroke.To - stroke.From) * share)
+				-- Kuru fırça: kalınlığı titrer, yer yer kıl gibi incelir, iki ucu sivridir.
+				local rough = 0.66 + 0.26 * math.sin(share * 17 + k * 2.3) + 0.18 * math.sin(share * 39 + k * 1.7)
+				local thin = wide * stroke.Wide * math.max(rough, 0.1) * math.max(math.sin(math.pi * share), 0.01) ^ 0.6
+				radius += wide * (stroke.Side + 0.08 * math.sin(share * 9 + k)) + thin * math.cos(turn)
+				high -= (wide * (0.36 + stroke.Lift)) * math.sin(turn)
+				return Vector3.new(-math.sin(around) * radius, high, -math.cos(around) * radius)
+			end)
+		)
+	end
+	return join(pieces)
+end
+
+-- Beyaz öz: yan yana akan, ayrı yerlerde başlayıp biten parlak çizgiler.
+function SoulMesh.LashShineShape(): Shape
+	return lashStrokes({
+		{ Strand = 1, Side = 0.08, Wide = 0.44, From = 0.26, To = 0.995, Lift = 0.03 },
+		{ Strand = 1, Side = 0.66, Wide = 0.13, From = 0.4, To = 0.95, Lift = 0.03 },
+		{ Strand = 1, Side = -0.5, Wide = 0.15, From = 0.45, To = 0.97, Lift = 0.03 },
+		{ Strand = 1, Side = 0.42, Wide = 0.06, From = 0.08, To = 0.5, Lift = 0.03 },
+		{ Strand = 2, Side = 0.1, Wide = 0.4, From = 0.25, To = 0.99, Lift = 0.03 },
+		{ Strand = 3, Side = 0.1, Wide = 0.4, From = 0.3, To = 0.99, Lift = 0.03 },
+	})
+end
+
+-- Koyu fırça damarları.
+function SoulMesh.LashGrainShape(): Shape
+	return lashStrokes({
+		{ Strand = 1, Side = 0.86, Wide = 0.3, From = 0.2, To = 0.97, Lift = 0.07 },
+		{ Strand = 1, Side = -0.86, Wide = 0.34, From = 0.26, To = 0.97, Lift = 0.07 },
+		{ Strand = 1, Side = 0.4, Wide = 0.13, From = 0.34, To = 0.9, Lift = 0.07 },
+		{ Strand = 1, Side = -0.27, Wide = 0.12, From = 0.42, To = 0.98, Lift = 0.07 },
+		{ Strand = 1, Side = -0.7, Wide = 0.08, From = 0.1, To = 0.6, Lift = 0.07 },
+		{ Strand = 2, Side = 0.75, Wide = 0.32, From = 0.25, To = 0.96, Lift = 0.07 },
+		{ Strand = 2, Side = -0.72, Wide = 0.3, From = 0.35, To = 0.98, Lift = 0.07 },
+	})
+end
+
+-- Kurdelenin dışından kopan ince teller: kuyruktan başa boyları ve yarıçapları ayrı.
+function SoulMesh.LashWispShape(seed: number, count: number): Shape
+	local random = Random.new(seed)
+	local pieces = {}
+	for k = 1, count do
+		local from = random:NextNumber(-1.9, 0.5)
+		local long = random:NextNumber(0.35, 1.1)
+		local off = random:NextNumber(0.03, 0.13) * (if k % 3 == 0 then -1 else 1)
+		local wide = random:NextNumber(0.003, 0.0075)
+		local lift, bend = random:NextNumber(-0.05, 0.08), random:NextNumber(0.02, 0.09)
+		table.insert(
+			pieces,
+			weave(14, 4, false, function(share, turn)
+				local around = from + long * share
+				local _, radius = lashLine(1, math.clamp((around + 1.75) / 3.1, 0, 1))
+				local thin = wide * math.max(math.sin(math.pi * share ^ 0.7), 0.02)
+				radius += off + bend * share ^ 2 + thin * math.cos(turn)
+				return Vector3.new(
+					-math.sin(around) * radius,
+					lift * (0.4 + share) - thin * math.sin(turn),
+					-math.cos(around) * radius
+				)
+			end)
+		)
+	end
+	return join(pieces)
+end
+
+-- Savurmanın çevresindeki ışıltı tozu: kurdele boyunca kümelenen minik, uzunca elmaslar.
+function SoulMesh.LashSparkShape(seed: number, count: number): Shape
+	local random = Random.new(seed)
+	local pieces = {}
+	for _ = 1, count do
+		local around, radius, high = lashLine(1, random:NextNumber(0.15, 1))
+		radius += random:NextNumber(-1, 1) * random:NextNumber(0.05, 0.24)
+		high += random:NextNumber(-0.08, 0.14)
+		local size = 0.0022 + 0.0045 * random:NextNumber(0, 1) ^ 2.5
+		local long = size * random:NextNumber(1, 3.6)
+		table.insert(
+			pieces,
+			weave(2, 4, false, function(share, turn)
+				local wide = size * math.max(math.sin(math.pi * share), 0.02)
+				local along = around + (share - 0.5) * 2 * long / radius
+				local out = radius + wide * math.cos(turn)
+				return Vector3.new(-math.sin(along) * out, high - wide * math.sin(turn), -math.cos(along) * out)
+			end)
+		)
+	end
+	return join(pieces)
+end
+
+-- Dört kollu ışık yıldızı: XY düzleminde, uzun kolu 1.
+function SoulMesh.TwinkleShape(): Shape
+	return weave(2, 8, false, function(share, turn)
+		local corner = math.round(turn / (math.pi / 4))
+		local out = if corner % 2 == 1 then 0.09 elseif corner % 4 == 0 then 1 else 0.55
+		out *= if share == 0.5 then 1 else 0.02
+		return Vector3.new(math.sin(turn) * out, math.cos(turn) * out, (0.5 - share) * 0.12)
+	end)
 end
 
 -- Kalp: XY düzleminde 1 geniş, yastık gibi şişkin; sivri ucu -Y'de.
@@ -1155,19 +1279,37 @@ local LOOKS: { [Kind]: Look } = {
 	},
 	Lash = {
 		Shape = function()
-			return SoulMesh.LashShape(0, 1)
+			return SoulMesh.LashShape(0, 1, 0.35)
 		end,
 	},
 	LashInk = {
 		Shape = function()
-			return inkOf(SoulMesh.LashShape(0.009, 1))
+			return inkOf(SoulMesh.LashShape(0.009, 1, 0.35))
 		end,
 	},
 	LashGlow = {
 		Shape = function()
-			return SoulMesh.LashShape(0, 1.7)
+			return SoulMesh.LashShape(0, 1.9, 0.07)
 		end,
 	},
+	LashShine = { Shape = SoulMesh.LashShineShape },
+	LashGrain = { Shape = SoulMesh.LashGrainShape },
+	LashWisp = {
+		Shape = function()
+			return SoulMesh.LashWispShape(3, 10)
+		end,
+	},
+	LashSpark = {
+		Shape = function()
+			return SoulMesh.LashSparkShape(5, 110)
+		end,
+	},
+	LashGold = {
+		Shape = function()
+			return SoulMesh.LashSparkShape(8, 34)
+		end,
+	},
+	Twinkle = { Shape = SoulMesh.TwinkleShape },
 	Heart = { Shape = SoulMesh.HeartShape },
 	KatanaCore = {
 		Shape = function()

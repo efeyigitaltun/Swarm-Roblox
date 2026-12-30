@@ -3,7 +3,7 @@
 --   * Dance ("LoveCast", Q'da bir kez, oyuncuya bağlı): dönerek savurma; kabzadan çıkan namlu kırbaç gibi uzayıp kıvrılır.
 --   * Rush ("LoveRush", ultide bir kez, oyuncuya bağlı): namlu bedene sarılır, sonra birden açılır (kalp ve halkalar);
 --     ulti boyunca bedenin çevresinde kurdele gibi süzülür, koşunca arkada dalgalanır.
---   * Whip ("WhipSpin", her savurmada, oyuncuya bağlı; Radius = vuruş alanı): konturlu pembe savurma izi ve uçuşan kalpler.
+--   * Whip ("WhipSpin", her savurmada, oyuncuya bağlı; Radius = vuruş alanı): fırça dokulu, katmanlı savurma izi, ışıltı tozu, ucunda yıldız.
 -- Namlu her kare eğri boyunca dizilen dilimlerden çizilir. Hareket Util/LovePillarPose'da, kabza
 -- assets/SoulWeapons/LoveHilt'te. Şekiller Util/SoulMesh, kıvılcımlar Util/SoulVfxKit havuzundan gelir.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -51,20 +51,54 @@ type Lash = {
 	Sweep: number, -- bu kadar geriden başlar (radyan)
 	Start: number,
 	Time: number,
-	Shots: { SoulMesh.Shot }, -- dış, orta, öz, iç halka, kontur, parıltı
+	Shots: { SoulMesh.Shot },
+	Layers: { Layer }, -- Shots ile aynı sırada
 }
 type Petal = { At: Vector3, Fly: Vector3, Start: number, Size: number, Turn: number, Shot: SoulMesh.Shot }
+-- Vuruşun ucunda parlayan ışık yıldızı: Face'e bakar, Spin kadar döner.
+type Star = { At: Vector3, Face: CFrame, Start: number, Time: number, Size: number, Spin: number, Shot: SoulMesh.Shot }
 type Pulse = { Root: BasePart, Yaw: number, Start: number, Shots: { SoulMesh.Shot } }
 
 local DEEP, PINK, CREAM = Color3.fromRGB(232, 34, 118), Color3.fromRGB(255, 122, 182), Color3.fromRGB(255, 236, 246)
 local STEEL, LINE = Color3.fromRGB(255, 226, 250), Color3.fromRGB(92, 6, 60)
 -- Işık renkleri: akkor beyaz öz, macenta gövde, morumsu pembe parıltı.
 local HOT, MAGENTA = Color3.fromRGB(255, 250, 255), Color3.fromRGB(255, 30, 160)
-local ORCHID, HALO = Color3.fromRGB(255, 138, 236), Color3.fromRGB(255, 60, 200)
-local HALO_CLEAR = 0.7 -- parıltının saydamlığı
+local HALO = Color3.fromRGB(255, 60, 200)
+
+-- Bir katman. Clear: saydamlığı, Fade: ömrün bu payında sönmeye başlar, Lag: başın gerisinde kalışı (radyan),
+-- Drift: sönerken dışa açılması.
+type Layer = {
+	Kind: SoulMesh.Kind,
+	Color: Color3,
+	Neon: boolean,
+	Clear: number,
+	Fade: number,
+	Lag: number,
+	Drift: number,
+}
+local function layer(
+	kind: SoulMesh.Kind,
+	color: Color3,
+	neon: boolean,
+	clear: number,
+	fade: number,
+	lag: number,
+	drift: number
+): Layer
+	return { Kind = kind, Color = color, Neon = neon, Clear = clear, Fade = fade, Lag = lag, Drift = drift }
+end
+local LAYERS: { Layer } = {
+	layer("LashGlow", HALO, true, 0.7, 0.4, 0, 0),
+	layer("Lash", MAGENTA, true, 0, 0.45, 0, 0),
+	layer("LashShine", HOT, true, 0, 0.6, 0, 0),
+	layer("LashGrain", LINE, false, 0, 0.35, 0, 0),
+	layer("LashWisp", Color3.fromRGB(255, 226, 160), true, 0, 0.5, 0.12, 0.07),
+	layer("LashSpark", HOT, true, 0, 0.65, 0.2, 0.14),
+	layer("LashGold", Color3.fromRGB(255, 226, 130), true, 0, 0.6, 0.3, 0.1),
+}
 local UP = Vector3.yAxis
 
-local CASTERS, LASHES, PETALS, PULSES = 4, 14, 36, 3 -- aynı anda en fazla; sonrası çizilmez
+local CASTERS, LASHES, PETALS, PULSES, STARS = 4, 14, 36, 3, 24 -- aynı anda en fazla; sonrası çizilmez
 local GRIP = CFrame.Angles(math.rad(-140), 0, 0)
 local R6_HAND = CFrame.new(0, -1.02, 0)
 local SEGMENTS, HILT_LONG = 34, 1.2 -- namlunun dilimi, kabzadan namlunun çıktığı yer (stud)
@@ -87,6 +121,7 @@ local casts: { Cast } = {}
 local lashes: { Lash } = {}
 local petals: { Petal } = {}
 local pulses: { Pulse } = {}
+local stars: { Star } = {}
 local pose: { [string]: CFrame } = {}
 local points: { Vector3 } = {}
 local clock = 0
@@ -219,6 +254,37 @@ local function petal(now: number, at: Vector3, fly: Vector3, size: number)
 	end
 end
 
+local function star(now: number, at: Vector3, face: CFrame, size: number, life: number, spin: number)
+	local shot = if #stars < STARS then SoulMesh.Take("Twinkle", HOT, true) else nil
+	if shot then
+		table.insert(stars, { At = at, Face = face, Start = now, Time = life, Size = size, Spin = spin, Shot = shot })
+	end
+end
+
+-- Savurmanın ucunda, kurdelenin üstünde art arda parlayan iki yıldız.
+local function twinkle(now: number, center: Vector3, head: number, tilt: { number }, radius: number, rich: boolean)
+	local plane = CFrame.new(center + UP * tilt[3]) * CFrame.Angles(math.rad(tilt[1]), 0, math.rad(tilt[2]))
+	local camera = workspace.CurrentCamera
+	local face = if camera then camera.CFrame.Rotation else CFrame.Angles(math.rad(-45), 0, 0)
+	local first, second = head + 1.25, head + 0.5
+	star(
+		now + 0.05,
+		plane * (Vector3.new(-math.sin(first), 0, -math.cos(first)) * radius * 0.93),
+		face,
+		if rich then 5 else 3,
+		0.26,
+		0.5
+	)
+	star(
+		now + 0.1,
+		plane * (Vector3.new(-math.sin(second), 0, -math.cos(second)) * radius * 0.99),
+		face,
+		if rich then 3 else 1.7,
+		0.24,
+		-0.6
+	)
+end
+
 local function lash(
 	now: number,
 	root: BasePart,
@@ -241,13 +307,15 @@ local function lash(
 		Start = now,
 		Time = life,
 		Shots = {},
+		Layers = {},
 	}
-	takeInto(new.Shots, "Lash", MAGENTA, true)
-	takeInto(new.Shots, "Edge", ORCHID, true)
-	takeInto(new.Shots, "Edge", HOT, true)
-	takeInto(new.Shots, "Lash", ORCHID, true)
-	takeInto(new.Shots, "LashInk", LINE, false)
-	takeInto(new.Shots, "LashGlow", HALO, true)
+	for _, look in LAYERS do
+		local shot = SoulMesh.Take(look.Kind, look.Color, look.Neon)
+		if shot then
+			table.insert(new.Shots, shot)
+			table.insert(new.Layers, look)
+		end
+	end
 	table.insert(lashes, new)
 end
 
@@ -265,7 +333,12 @@ function LovePillarVFX.Whip(now: number, userId: number, root: BasePart, radius:
 	local head = cast.Yaw + LovePillarPose.Turn(now - cast.Start + LASH_SWEEP, cast.Move)
 	if dancing then
 		local last = count >= #TILTS
-		lash(now, root, head, TILTS[math.min(count, #TILTS)], radius * (if last then 1.06 else 0.98), 2, LASH_TIME)
+		local tilt = TILTS[math.min(count, #TILTS)]
+		local size = radius * (if last then 1.06 else 0.98)
+		lash(now, root, head, tilt, size, 2, LASH_TIME)
+		-- İç halka ters yönden gelir.
+		lash(now, root, head + 2.6, tilt, size * 0.56, 2, LASH_TIME)
+		twinkle(now, root.Position, head, tilt, size, last)
 		SoulVfxKit.Shake(
 			root.Position,
 			if last then SHAKE_LAST else SHAKE_LASH,
@@ -279,6 +352,7 @@ function LovePillarVFX.Whip(now: number, userId: number, root: BasePart, radius:
 		-- Ultide tek savurma: çapraz iki iz.
 		lash(now + 0.08, root, cast.Yaw + 5.2, { 10, 14, 0.2 }, radius, 3, LASH_TIME + 0.08)
 		lash(now + 0.13, root, cast.Yaw + 8.2, { -8, -12, 0.8 }, radius * 0.94, 3, LASH_TIME + 0.08)
+		twinkle(now + 0.1, root.Position, cast.Yaw + 5.2, { 10, 14, 0.2 }, radius, true)
 		SoulVfxKit.Shake(root.Position, SHAKE_LASH * 2, SHAKE_RANGE)
 	end
 	for k = 1, if dancing then 3 else 6 do
@@ -305,8 +379,6 @@ local function renderLash(
 	local time = now - shown.Start
 	local share = math.clamp(time / shown.Time, 0, 1)
 	local swing = ease(time / LASH_SWEEP, 2)
-	local clear = math.clamp((share - 0.5) / 0.5, 0, 1)
-	local hidden = time <= 0 or clear >= 0.97
 	-- Baş ileri fırlar, iz sönerken hafifçe açılır.
 	local plane = CFrame.new(shown.Root.Position + UP * shown.Height)
 		* CFrame.Angles(0, shown.Yaw, 0)
@@ -314,22 +386,21 @@ local function renderLash(
 		* CFrame.Angles(0, -shown.Sweep * (1 - swing) + 0.35 * share, 0)
 	local size = shown.Size * (0.72 + 0.28 * swing + 0.04 * share)
 	for k, shot in shown.Shots do
+		local look = shown.Layers[k]
+		local gone = math.clamp((share - look.Fade) / (1 - look.Fade), 0, 1)
 		n += 1
 		parts[n] = shot.Part
-		if hidden or k == 5 and clear > 0.35 then
+		if time <= 0 or gone >= 0.97 then
 			cframes[n] = park
 			continue
 		end
-		if k < 5 then
-			shot.Part.Transparency = clear
-		elseif k == 6 then
-			shot.Part.Transparency = HALO_CLEAR + (1 - HALO_CLEAR) * clear
-		end
-		local wide = size * (if k == 2 then 0.955 elseif k == 3 then 0.985 elseif k == 4 then 0.56 else 1)
-		-- İç hilaller izin başına yakın durur, iç halka ters yönden gelir.
-		local turn = if k == 2 or k == 3 then 0.45 elseif k == 4 then 2.6 else 0
-		local flat = if k == 2 then size * 5 elseif k == 3 then size * 6 else size
-		cframes[n] = SoulMesh.Place(shot, plane * CFrame.Angles(0, turn, 0), Vector3.new(wide, flat, wide))
+		shot.Part.Transparency = look.Clear + (1 - look.Clear) * gone
+		local wide = size * (1 + look.Drift * share)
+		cframes[n] = SoulMesh.Place(
+			shot,
+			plane * CFrame.new(0, 8 * look.Drift * share, 0) * CFrame.Angles(0, -look.Lag * share, 0),
+			Vector3.new(wide, size * (1 + 5 * look.Drift * share), wide)
+		)
 	end
 	return n
 end
@@ -354,6 +425,30 @@ local function renderPetal(
 			shown.Shot,
 			CFrame.new(shown.At + shown.Fly * PETAL_TIME * 0.5 * ease(share, 2))
 				* CFrame.Angles(0, shown.Turn + 3 * share, 0.35 * math.sin(time * 8 + shown.Turn)),
+			Vector3.one * size
+		)
+	return n
+end
+
+-- Yıldız birden parlar, dönerken incelir.
+local function renderStar(
+	shown: Star,
+	now: number,
+	parts: { BasePart },
+	cframes: { CFrame },
+	n: number,
+	park: CFrame
+): number
+	local time = now - shown.Start
+	local share = math.clamp(time / shown.Time, 0, 1)
+	local size = shown.Size * math.sin(math.pi * share ^ 0.6)
+	n += 1
+	parts[n] = shown.Shot.Part
+	cframes[n] = if time <= 0 or size < 0.05
+		then park
+		else SoulMesh.Place(
+			shown.Shot,
+			CFrame.new(shown.At) * shown.Face * CFrame.Angles(0, 0, shown.Spin * ease(share * 1.4, 2)),
 			Vector3.one * size
 		)
 	return n
@@ -573,6 +668,15 @@ function LovePillarVFX.Render(now: number, parts: { BasePart }, cframes: { CFram
 			n = renderPetal(shown, now, parts, cframes, n, park)
 		end
 	end
+	for index = #stars, 1, -1 do
+		local shown = stars[index]
+		if now - shown.Start >= shown.Time then
+			SoulMesh.Give(shown.Shot)
+			table.remove(stars, index)
+		else
+			n = renderStar(shown, now, parts, cframes, n, park)
+		end
+	end
 	for index = #pulses, 1, -1 do
 		local shown = pulses[index]
 		if now - shown.Start >= PULSE_TIME then
@@ -589,10 +693,10 @@ function LovePillarVFX.Init(parent: Instance, park: CFrame)
 	SoulVfxKit.FillProps(swords, "LoveHilt", CASTERS, parent, park)
 	SoulMesh.Reserve("Blade", SEGMENTS * CASTERS)
 	SoulMesh.Reserve("BladeInk", SEGMENTS * CASTERS)
-	SoulMesh.Reserve("Lash", 2 * LASHES)
-	SoulMesh.Reserve("LashInk", LASHES)
-	SoulMesh.Reserve("LashGlow", LASHES)
-	SoulMesh.Reserve("Edge", 2 * LASHES)
+	for _, look in LAYERS do
+		SoulMesh.Reserve(look.Kind, LASHES)
+	end
+	SoulMesh.Reserve("Twinkle", STARS)
 	SoulMesh.Reserve("Heart", PETALS + 3 * PULSES)
 	RunService.PreSimulation:Connect(applyPoses)
 end
