@@ -34,6 +34,7 @@ local CrowNinjaVFX = require(script.Parent.Parent.Util.CrowNinjaVFX)
 local FlamePillarVFX = require(script.Parent.Parent.Util.FlamePillarVFX)
 local GodspeedVFX = require(script.Parent.Parent.Util.GodspeedVFX)
 local PirateHunterVFX = require(script.Parent.Parent.Util.PirateHunterVFX)
+local PrinceVFX = require(script.Parent.Parent.Util.PrinceVFX)
 local SoulMesh = require(script.Parent.Parent.Util.SoulMesh)
 local ModelTemplate = require(script.Parent.Parent.Util.ModelTemplate)
 local Sfx = require(script.Parent.Parent.Util.Sfx)
@@ -286,7 +287,6 @@ local EFFECT_POOL_SIZES: { [string]: number } = {
 	FlameSlash = 1, -- bu üçünü Util/FlamePillarVFX çizer
 	FlameDash = 1,
 	FlameCharge = 1,
-	BurningStep = 48,
 	GodspeedSpark = 1, -- bu dördünü Util/GodspeedVFX çizer
 	GodspeedCast = 1,
 	GodspeedChain = 1,
@@ -295,6 +295,11 @@ local EFFECT_POOL_SIZES: { [string]: number } = {
 	PirateDash = 1,
 	PirateSpin = 1,
 	TripleSlash = 1,
+	PrinceKick = 1, -- bu beşini Util/PrinceVFX çizer
+	PrinceBlaze = 1,
+	FireKick = 1,
+	BurningStep = 1,
+	FoodPlate = 1,
 	SwordTornado = 1,
 	MagicBeam = 24,
 	ShadowAura = 48,
@@ -1204,6 +1209,18 @@ local handlers: ProjectileProtocol.Handlers = {
 			PirateHunterVFX.Tornado(simTime, Vector3.new(x, effectGroundY(x, y, z), z), radius)
 			return
 		end
+		if visual == "FireKick" then
+			PrinceVFX.Impact(simTime, Vector3.new(x, effectGroundY(x, y, z), z), radius)
+			return
+		end
+		if visual == "BurningStep" then
+			PrinceVFX.Step(simTime, Vector3.new(x, effectGroundY(x, y, z), z), radius)
+			return
+		end
+		if visual == "FoodPlate" then
+			PrinceVFX.Plate(simTime, Vector3.new(x, effectGroundY(x, y, z), z))
+			return
+		end
 		if visual == "CrowSeal" then
 			CrowNinjaVFX.Seal(simTime, Vector3.new(x, effectGroundY(x, y, z), z), radius)
 			return
@@ -1288,6 +1305,14 @@ local handlers: ProjectileProtocol.Handlers = {
 		end
 		if name == "PirateSpin" then
 			PirateHunterVFX.Spin(simTime, userId, root, yaw, radius)
+			return
+		end
+		if name == "PrinceKick" then
+			PrinceVFX.Kick(simTime, userId, root, yaw, radius)
+			return
+		end
+		if name == "PrinceBlaze" then
+			PrinceVFX.Blaze(simTime, userId, root, yaw)
 			return
 		end
 		if name == "InsectCast" then
@@ -1688,6 +1713,7 @@ local function render(frameDt: number)
 	n = FlamePillarVFX.Render(now, moveParts, moveCFrames, n, PARK)
 	n = GodspeedVFX.Render(now, moveParts, moveCFrames, n, PARK)
 	n = PirateHunterVFX.Render(now, moveParts, moveCFrames, n, PARK)
+	n = PrinceVFX.Render(now, moveParts, moveCFrames, n, PARK)
 	n = BlastGodVFX.Render(now, moveParts, moveCFrames, n, PARK)
 	TelegraphRenderer.Render(now)
 
@@ -1774,6 +1800,7 @@ function ProjectileRenderer:Init()
 	FlamePillarVFX.Init(folder, PARK)
 	GodspeedVFX.Init(folder, PARK)
 	PirateHunterVFX.Init(folder, PARK)
+	PrinceVFX.Init(folder, PARK)
 	SoulMesh.Init(folder, PARK)
 	updateGlow()
 	Lighting:GetPropertyChangedSignal("ExposureCompensation"):Connect(updateGlow)

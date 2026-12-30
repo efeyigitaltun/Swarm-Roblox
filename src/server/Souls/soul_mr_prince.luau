@@ -24,10 +24,18 @@ type Food = { Position: Vector3, Until: number }
 local function kick(owner: Player, ctx: Types.Context, ability: Types.SoulAbility): boolean
 	local origin = ctx.GetPlayerPosition(owner)
 	local target = origin and ctx.FindNearestMob(origin, ability.Range or 0)
-	if target == nil then
+	if origin == nil or target == nil then
 		return false
 	end
 	local source = ctx.GetSoulState(owner).Source
+	local toward = Vector3.new(target.Position.X - origin.X, 0, target.Position.Z - origin.Z)
+	ctx.SpawnEffect({
+		EffectId = "PrinceKick",
+		Position = origin,
+		Radius = toward.Magnitude,
+		Direction = if toward.Magnitude > 0.1 then toward.Unit else ctx.GetPlayerFacing(owner) or Vector3.zAxis,
+		Anchor = owner,
+	})
 	ctx.SpawnEffect({ EffectId = "FireKick", Position = target.Position, Radius = 4 })
 	if ability.BurnPerSecond then
 		ctx.BurnMob(target, {
@@ -145,6 +153,13 @@ return Behaviors.soul({
 		state.BlazeUntil = ctx.Now() + duration
 		state.NextBlazeKick = ctx.Now() + (ability.Interval or 1)
 		state.LastStep = origin
+		ctx.SpawnEffect({
+			EffectId = "PrinceBlaze",
+			Position = origin,
+			Radius = ability.Radius or 0,
+			Direction = ctx.GetPlayerFacing(owner) or Vector3.zAxis,
+			Anchor = owner,
+		})
 		state.StepZone = {
 			From = origin,
 			To = origin,

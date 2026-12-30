@@ -95,7 +95,7 @@ local visuals: Types.VisualSettings = {
 		"HolyWater", -- Goddess of Water iyileştirmesi (Position = oyuncu, Radius = iyileşen alan)
 		"DemonFire", -- Demon Girl ateşi, yanan düşmanın altında tekrar eder
 		"BloodHammer", -- Blood Fiend kan çekici (Position = inişi, Radius = vuruş alanı)
-		"BlackFlame", -- Crow Ninja kara alevi: yanan alan ve yanan düşman (tekrar eder)
+		"BlackFlame", -- Crow Ninja kara alevi: yanan alan ve yanan düşman (tekrar eder; Util/PrinceVFX)
 		"RedMoon", -- Crow Ninja illüzyonu, ulti boyunca tekrar eder (Position = alanın ortası, Radius = alan)
 		"ThunderDash", -- Thunderclap atılması (Anchor = oyuncu, Direction = yol, Radius = yolun boyu): şimşek ve kesikler (Util/ThunderclapVFX)
 		"StingerStab", -- Insect Pillar saplaması (Position = vurulan mob, Direction = saplayanın yönü, Radius = hedefin boyuna göre; Util/InsectPillarVFX)
@@ -113,9 +113,9 @@ local visuals: Types.VisualSettings = {
 		"FlameDash", -- Flame Pillar'ın yanan izi (yol boyunca halkalar, tekrar eder; Util/FlamePillarVFX)
 		"FlameCharge", -- Flame Pillar ultisi (Anchor = oyuncu, Radius = alanın boyu; tekrar eder): kılıç savurma ve oyuncuya dolanan ateş ejderhası (Util/FlamePillarVFX)
 		"WhipSpin", -- Love Pillar kırbaç turu (Position = oyuncu, Radius = vuruş alanı)
-		"FoodPlate", -- Mr. Prince yemeği, yerdeyken tekrar eder
-		"FireKick", -- Mr. Prince tekmesi (Position = vurulan mob)
-		"BurningStep", -- Mr. Prince yanan zemini ve yanan düşman (tekrar eder)
+		"FoodPlate", -- Mr. Prince yemeği, yerdeyken tekrar eder (Util/PrinceVFX)
+		"FireKick", -- Mr. Prince tekmesi (Position = vurulan mob; Util/PrinceVFX)
+		"BurningStep", -- Mr. Prince yanan zemini ve yanan düşman (tekrar eder; Util/PrinceVFX)
 		"GodspeedSpark", -- Godspeed Assassin elektriği (Position = çarpılan mob)
 		"MagicBeam", -- The Slayer ışını (ışın boyunca halkalar)
 		"Hellfire", -- The Slayer meteorunun yanan alanı, tekrar eder (Radius = yanan alan)
@@ -216,6 +216,8 @@ local visuals: Types.VisualSettings = {
 		"PirateDash", -- Pirate Hunter Q'su (Anchor = oyuncu, Direction = yol, Radius = yolun boyu): kılıçlar, atılma, havada kalan kesik çizgileri (Util/PirateHunterVFX)
 		"PirateCharge", -- Pirate Hunter Q'sunun duruşu (Anchor = oyuncu): kılıçlar kalkık, büyüyen aura (Util/PirateHunterVFX)
 		"PirateSpin", -- Pirate Hunter ultisi (Anchor = oyuncu, Direction = hortuma, Radius = uzaklığı): dönerek savurma (Util/PirateHunterVFX)
+		"PrinceKick", -- Mr. Prince tekmesi (Anchor = oyuncu, Direction = hedefe, Radius = uzaklığı): alevli bacak ve hedefe uçan hilal (Util/PrinceVFX)
+		"PrinceBlaze", -- Mr. Prince ultisi (Anchor = oyuncu, Radius = yanan alan): bacağını tutuşturma, ulti boyunca yanan bacak (Util/PrinceVFX)
 	},
 }
 
