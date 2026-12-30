@@ -65,7 +65,7 @@ end
 
 function DashController:Init()
 	Remotes.PlayerDash.OnClientEvent:Connect(
-		function(target: Vector3, duration: number, height: number, steer: number, hold: number)
+		function(target: Vector3, duration: number, height: number, steer: number, hold: number, stay: boolean)
 			stop()
 			local character = Players.LocalPlayer.Character
 			local root = character and character:FindFirstChild("HumanoidRootPart")
@@ -74,6 +74,10 @@ function DashController:Init()
 			end
 			local humanoid = (character :: Model):FindFirstChildOfClass("Humanoid")
 			local start = root.Position
+			if stay then
+				-- Sunucunun konumu yürürken geridedir: oyuncu olduğu yerde durur, sadece yüksekliği yere iner.
+				target = Vector3.new(start.X, target.Y, start.Z)
+			end
 			local elapsed = 0
 			local last = start -- son konduğu yer
 			local steering = steer > 0 and humanoid ~= nil

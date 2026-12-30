@@ -24,7 +24,8 @@ params.IgnoreWater = true
 -- from: oyuncunun yerde duran kök konumu (ctx.GetPlayerPosition). confine: noktayı oyun alanına kırpar.
 -- height: yay çizen sıçramanın tepe yüksekliği. steer: oyuncu havadayken hareket tuşlarıyla bu hızda (stud/sn) kayar
 -- (istemci oynatır; yürüme hızını aşmaz, hız kontrolü aynen işler). Dönüş: bitiş noktası (taşınamadıysa from; steer
--- kaymasını içermez). hold: vardığı yerde bu kadar sn kıpırdamadan durur (istemci tutar; sersemleme sayılmaz).
+-- kaymasını içermez). distance 0 ve steer 0 ise oyuncu istemcideki kendi yerinde durur: sunucunun bildiği konum yürürken
+-- biraz geridedir, oraya çekilmez. hold: vardığı yerde bu kadar sn kıpırdamadan durur (istemci tutar; sersemleme sayılmaz).
 function PlayerDash.Move(
 	player: Player,
 	from: Vector3,
@@ -50,6 +51,7 @@ function PlayerDash.Move(
 	end
 	params.FilterDescendantsInstances = characters
 
+	local stay = distance <= 0 and steer <= 0
 	local flat = Vector3.new(direction.X, 0, direction.Z)
 	local target = from
 	if flat.Magnitude > 1e-3 and distance > 0 then
@@ -69,7 +71,7 @@ function PlayerDash.Move(
 		end
 	end
 	SecurityService:AllowTeleport(player, target)
-	Remotes.PlayerDash:FireClient(player, target, duration, height, math.min(steer, humanoid.WalkSpeed), hold)
+	Remotes.PlayerDash:FireClient(player, target, duration, height, math.min(steer, humanoid.WalkSpeed), hold, stay)
 	return target
 end
 

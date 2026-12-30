@@ -56,6 +56,8 @@ export type Kind =
 	| "Trail"
 	| "TrailGlow"
 	| "Tatter"
+	| "KatanaCore"
+	| "KatanaGlow"
 	| "Swirl"
 	| "RayA"
 	| "RayAGlow"
@@ -453,6 +455,27 @@ function SoulMesh.TatterShape(): Shape
 		local radius = 0.5 * (1 - 0.4 * along) * (if outside then 1 else math.max(along, 0.004) ^ 0.5)
 		local side = math.round(turn / (2 * math.pi) * SIDES) % SIDES + 1
 		return Vector3.new(math.sin(turn) * radius, along * long[side], math.cos(turn) * radius)
+	end)
+end
+
+-- Katananın namlusuna oturan ışık (assets/SoulWeapons/HunterBlade ölçüsünde: kök kabzada, namlu +Y, sırtı +Z).
+-- thick, wide: yarı kalınlık ve genişlik; flame: sırtından uca doğru yatan alev dişlerinin boyu.
+function SoulMesh.KatanaShape(thick: number, wide: number, flame: number): Shape
+	local FROM, LONG, BEND = 0.66, 4.05, math.rad(11)
+	return weave(48, 6, false, function(share, turn)
+		local bend = BEND * share
+		local size = math.min(math.min(share / 0.05, 1), ((1 - share) / 0.14) ^ 0.7)
+		size = math.max(size, 0.004)
+		-- Dişler uca doğru yatık: yavaş yükselir, birden iner; uca doğru büyür.
+		local tooth = (share * 8) % 1
+		local lick = flame * (0.35 + 0.65 * share) * tooth ^ 1.6
+		local back = math.cos(turn)
+		local z = wide * back + (if back > 0.4 then lick else 0)
+		return Vector3.new(
+			thick * math.sin(turn) * size,
+			FROM + LONG * share + (if back > 0.4 then lick * 0.8 * size else 0),
+			LONG * share * math.sin(bend) * 0.5 + z * size
+		)
 	end)
 end
 
@@ -867,6 +890,16 @@ local LOOKS: { [Kind]: Look } = {
 		end,
 	},
 	Tatter = { Shape = SoulMesh.TatterShape },
+	KatanaCore = {
+		Shape = function()
+			return SoulMesh.KatanaShape(0.05, 0.12, 0)
+		end,
+	},
+	KatanaGlow = {
+		Shape = function()
+			return SoulMesh.KatanaShape(0.1, 0.17, 0.2)
+		end,
+	},
 	Swirl = { Shape = SoulMesh.SwirlShape },
 	RayA = ray(5, RAY_CORE),
 	RayAGlow = ray(5, RAY_GLOW),

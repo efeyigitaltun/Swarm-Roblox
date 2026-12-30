@@ -26,7 +26,7 @@ local DEFINITIONS: { [string]: "RemoteEvent" | "UnreliableRemoteEvent" } = {
 	RollResult = "RemoteEvent", -- sunucu -> istemci: roll sonuçları (GachaService.RollResult listesi)
 	SoulRequest = "RemoteEvent", -- istemci -> sunucu: ("Equip" | "Unslot" | "Upgrade", Soul ID)
 	SoulCast = "RemoteEvent", -- istemci -> sunucu: "Skill" (Q) | "Ultimate" (R) run'da yetenek kullan
-	PlayerDash = "RemoteEvent", -- sunucu -> istemci: (bitiş noktası, süre, tepe yüksekliği, havada kayma hızı, sonda durma süresi) Soul atılması
+	PlayerDash = "RemoteEvent", -- sunucu -> istemci: (bitiş noktası, süre, tepe yüksekliği, havada kayma hızı, sonda durma süresi, yerinde mi durur) Soul atılması
 	SoulScene = "RemoteEvent", -- sunucu -> istemci: (Soul ID'si) ulti sahnesi, sadece ultiyi atan görür
 	SoulState = "RemoteEvent", -- sunucu -> istemci: sahip olunan Soul'lar, slotlar, kuşanılan, shard'lar
 	-- istemci -> sunucu: ("OpenOne" | "OpenAll") | ("Equip" | "Upgrade" | "SellCopy" | "Sell", Seed)

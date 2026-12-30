@@ -20,7 +20,7 @@ local SkillPose = require(script.Parent.SkillPose)
 local SoulMesh = require(script.Parent.SoulMesh)
 local SoulVfxKit = require(script.Parent.SoulVfxKit)
 
-type Held = { Prop: SoulVfxKit.Prop, Limb: BasePart, Grip: CFrame }
+type Held = { Prop: SoulVfxKit.Prop, Limb: BasePart, Grip: CFrame, Scale: number }
 type Cast = {
 	UserId: number,
 	Character: Model,
@@ -36,7 +36,7 @@ type Cast = {
 	Clicked: boolean,
 	Landed: boolean,
 	Aura: { SoulMesh.Shot }, -- yükselen kollar: sırayla hâle, öz
-	Edges: { SoulMesh.Shot }, -- namlu başına ışık, öz, alev
+	Edges: { SoulMesh.Shot }, -- namlu başına ışık, öz, iki tel
 	Pull: { SoulMesh.Shot }, -- duruşta yerden içeri dolanan çizgiler
 	Rocks: { BasePart },
 	NextDust: number,
@@ -110,6 +110,7 @@ local AURA, WRAPS = 6, 4 -- oyuncu başına yükselen kol, bedene dolanan kuşak
 local AURA_TALL, AURA_WIDE, AURA_PERIOD = 17, 7, 0.95 -- stud, stud, sn
 local SKINS, SKIN_LONG, SKIN_BACK = 14, 7, 0.09 -- en çok beden parçası, stud, sn (varınca toplanma)
 local SPEED_LINES = 5
+local BLADE_LAYERS = 4 -- namlu başına ışık parçası
 local TRAILS, PATH_WISPS = 4, 7 -- yolda akan tel demeti, kesik darbesi
 local SCATTER = 0.5 -- sn; kesilme anında auranın dağılması
 local CRACKS, CRACK_LONG, START_CRACKS = 11, 11, 7 -- varışta adet ve boy (stud), kalkışta adet
@@ -293,7 +294,7 @@ local function hold(cast: Cast, limb: Instance?, grip: CFrame, scale: number)
 	if limb and limb:IsA("BasePart") then
 		local prop = SoulVfxKit.TakeProp(blades, scale)
 		if prop then
-			table.insert(cast.Blades, { Prop = prop, Limb = limb, Grip = grip })
+			table.insert(cast.Blades, { Prop = prop, Limb = limb, Grip = grip, Scale = scale })
 		end
 	end
 end
@@ -383,9 +384,10 @@ local function begin(
 		end
 	end
 	for _ = 1, #cast.Blades do
-		takeInto(cast.Edges, "Slit", GREEN, true)
-		takeInto(cast.Edges, "Slit", WHITE, true)
-		takeInto(cast.Edges, "Fire", GREEN, true)
+		takeInto(cast.Edges, "KatanaGlow", GREEN, true)
+		takeInto(cast.Edges, "KatanaCore", WHITE, true)
+		takeInto(cast.Edges, "StreamA", WHITE, true)
+		takeInto(cast.Edges, "StreamBGlow", GREEN, true)
 	end
 	table.insert(casts, cast)
 end
@@ -602,37 +604,38 @@ local function renderCast(
 		end
 		n += 1
 		parts[n], cframes[n] = held.Prop.Root, frame
-		-- Namlu: geniş yeşil ışık, içinde beyaz öz, çevresinde dalgalanan alev.
+		-- Namlu: üstüne oturan ince ışık ve öz, boyunca akıp uçtan tüten iki tel. Sönerken incelmez, saydamlaşır.
 		local heat = if cast.Mode == "Charge"
 			then 0.25 + 0.75 * math.clamp(time / math.max(castTime(), 0.1), 0, 1)
-			elseif ultimate then 1 - math.clamp((time - PirateHunterPose.UltimateTime + 0.25) / 0.2, 0, 1)
-			else 1 - math.clamp((time - PirateHunterPose.SkillTime + 0.3) / 0.25, 0, 1)
-		for layer = 1, 3 do
-			local shot = cast.Edges[(k - 1) * 3 + layer]
+			elseif ultimate then 1 - math.clamp((time - PirateHunterPose.UltimateTime + 0.35) / 0.35, 0, 1)
+			else 1 - math.clamp((time - PirateHunterPose.SkillTime + 0.4) / 0.4, 0, 1)
+		for layer = 1, BLADE_LAYERS do
+			local shot = cast.Edges[(k - 1) * BLADE_LAYERS + layer]
 			if shot == nil then
 				continue
 			end
 			n += 1
 			parts[n] = shot.Part
-			if heat <= 0.05 then
+			if heat <= 0.04 then
 				cframes[n] = park
 				continue
 			end
-			local beat = 0.9 + 0.1 * math.sin(now * 38 + k * 2 + layer)
-			if layer == 3 then
-				shot.Part.Transparency = 0.45
-				cframes[n] = SoulMesh.Place(
-					shot,
-					frame * CFrame.new(0, 0.6, 0.12) * CFrame.Angles(0, math.floor(now / 0.07) * 1.9, 0),
-					Vector3.new(1.1, 5.6, 1.5) * heat * beat
-				)
+			if layer <= 2 then
+				local glow = layer == 1
+				shot.Part.Transparency = 1 - heat * (if glow then 0.6 else 0.95)
+				local beat = if glow then 1 + 0.18 * math.sin(now * 38 + k * 2) else 1
+				cframes[n] = SoulMesh.Place(shot, frame, Vector3.new(beat, 1, beat) * held.Scale)
 			else
-				shot.Part.Transparency = if layer == 1 then 0.45 else 0.08
-				local broad = heat * beat
+				local cycle = now * 2.2 + layer * 0.5 + k * 0.3
+				local life = cycle % 1
+				local clear = math.clamp(math.max(1 - life / 0.25, (life - 0.5) / 0.5), 0, 1)
+				shot.Part.Transparency = 1 - heat * (1 - clear) * (if layer == 3 then 0.9 else 0.55)
 				cframes[n] = SoulMesh.Place(
 					shot,
-					frame * CFrame.new(0, 2.3, 0),
-					if layer == 1 then Vector3.new(0.9, 6, 1.7) * broad else Vector3.new(0.3, 5.2, 0.85) * broad
+					frame
+						* CFrame.new(0, (0.7 + 1.1 * life) * held.Scale, 0.12)
+						* CFrame.Angles(0, math.floor(cycle) * 2.4 + k + life * 2, 0),
+					Vector3.new(0.34, 3.8, 0.34) * held.Scale * (0.85 + 0.3 * life)
 				)
 			end
 		end
@@ -759,7 +762,7 @@ local function renderCast(
 			-- Kılıcın ucundaki parıltı.
 			local held = cast.Blades[1]
 			if held then
-				SoulVfxKit.Flash(now, (held.Limb.CFrame * held.Grip * CFrame.new(0, 3.6, 0)).Position, 0.9)
+				SoulVfxKit.Flash(now, (held.Limb.CFrame * held.Grip * CFrame.new(0, 4.6, 0.2)).Position, 0.9)
 			end
 		end
 	end
@@ -1488,15 +1491,16 @@ function PirateHunterVFX.Init(parent: Instance, park: CFrame)
 		PATHS * (3 * #LINES + 2 * PATH_WISPS + CRACKS + START_CRACKS)
 			+ TORNADOES * GROUND_CRACKS
 			+ MARKS * 6
-			+ CASTERS * (6 + 2 + SPEED_LINES)
+			+ CASTERS * (2 + SPEED_LINES)
 	)
-	SoulMesh.Reserve("Fire", CASTERS * 3)
-	SoulMesh.Reserve("StreamA", CASTERS * AURA / 2 + PATHS * BURSTS)
+	SoulMesh.Reserve("StreamA", CASTERS * (AURA / 2 + 3) + PATHS * BURSTS)
 	SoulMesh.Reserve("StreamAGlow", CASTERS * AURA / 2 + MARKS)
 	SoulMesh.Reserve("StreamB", CASTERS * AURA / 2)
-	SoulMesh.Reserve("StreamBGlow", CASTERS * AURA / 2 + PATHS * BURSTS)
+	SoulMesh.Reserve("StreamBGlow", CASTERS * (AURA / 2 + 3) + PATHS * BURSTS)
 	SoulMesh.Reserve("Trail", PATHS * TRAILS)
 	SoulMesh.Reserve("TrailGlow", PATHS * TRAILS)
+	SoulMesh.Reserve("KatanaCore", CASTERS * 3)
+	SoulMesh.Reserve("KatanaGlow", CASTERS * 3)
 	SoulMesh.Reserve("Tatter", CASTERS * SKINS)
 	SoulMesh.Reserve("Funnel", 2 * TORNADOES)
 	SoulMesh.Reserve("Coil", TORNADOES * (RINGS + VEILS))
