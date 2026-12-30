@@ -214,6 +214,7 @@ local visuals: Types.VisualSettings = {
 		"GodspeedChain", -- Q zinciri: bir hedeften sıradakine çizgi (Util/GodspeedVFX)
 		"GodspeedRush", -- Godspeed Assassin ultisi (Anchor = oyuncu, Radius = çarpma alanı): yıldırım formu, yarısında insan formu (Util/GodspeedVFX)
 		"PirateDash", -- Pirate Hunter Q'su (Anchor = oyuncu, Direction = yol, Radius = yolun boyu): kılıçlar, atılma, havada kalan kesik çizgileri (Util/PirateHunterVFX)
+		"PirateCharge", -- Pirate Hunter Q'sunun duruşu (Anchor = oyuncu): kılıçlar kalkık, büyüyen aura (Util/PirateHunterVFX)
 		"PirateSpin", -- Pirate Hunter ultisi (Anchor = oyuncu, Direction = hortuma, Radius = uzaklığı): dönerek savurma (Util/PirateHunterVFX)
 	},
 }

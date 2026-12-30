@@ -1,9 +1,10 @@
 --!strict
--- Pirate Hunter'ın hareketleri (sadece görsel). Q: iki kılıcı önde çapraz, alçaktan atılır; varınca iki yana açar, sırtı
+-- Pirate Hunter'ın hareketleri (sadece görsel). Q: kollarını göğsünde çaprazlar, kılıçlar dimdik
+-- durur; sonra kılıçlar önde, alçaktan atılır; varınca iki yana açar, sırtı
 -- düşmanlara dönük ağır ağır doğrulur, kesilme anında kılıcı silkeler. Ulti: iki tam tur döner, kılıçları öne yukarı savurur.
 local SkillPose = require(script.Parent.SkillPose)
 
-local SKILL: { SkillPose.Key } = {
+local CHARGE: { SkillPose.Key } = {
 	{
 		Time = 0,
 		Ease = "smooth",
@@ -22,6 +23,89 @@ local SKILL: { SkillPose.Key } = {
 			LeftLowerLeg = Vector3.new(-10, 0, 0),
 			RightFoot = Vector3.new(12, 0, 0),
 			LeftFoot = Vector3.new(2, 0, 0),
+		},
+	},
+	{
+		Time = 0.12,
+		Ease = "out",
+		Drop = -0.13,
+		Angles = {
+			LowerTorso = Vector3.new(-6, 0, 0),
+			UpperTorso = Vector3.new(-6, 0, 0),
+			Head = Vector3.new(4, 0, 0),
+			RightUpperArm = Vector3.new(60, 89, 9),
+			LeftUpperArm = Vector3.new(65, -18, 51),
+			RightLowerArm = Vector3.new(35, 0, 0),
+			LeftLowerArm = Vector3.new(15, 0, 0),
+			RightUpperLeg = Vector3.new(24, 0, 24),
+			LeftUpperLeg = Vector3.new(24, 0, -24),
+			RightLowerLeg = Vector3.new(-40, 0, 0),
+			LeftLowerLeg = Vector3.new(-40, 0, 0),
+			RightFoot = Vector3.new(16, 0, -14),
+			LeftFoot = Vector3.new(16, 0, 14),
+		},
+	},
+	{
+		Time = 0.45,
+		Ease = "smooth",
+		Drop = -0.13,
+		Angles = {
+			LowerTorso = Vector3.new(-6, 0, 0),
+			UpperTorso = Vector3.new(6, 0, 0),
+			Head = Vector3.new(-8, 0, 0),
+			RightUpperArm = Vector3.new(60, 89, 9),
+			LeftUpperArm = Vector3.new(65, -18, 51),
+			RightLowerArm = Vector3.new(35, 0, 0),
+			LeftLowerArm = Vector3.new(15, 0, 0),
+			RightUpperLeg = Vector3.new(24, 0, 24),
+			LeftUpperLeg = Vector3.new(24, 0, -24),
+			RightLowerLeg = Vector3.new(-40, 0, 0),
+			LeftLowerLeg = Vector3.new(-40, 0, 0),
+			RightFoot = Vector3.new(16, 0, -14),
+			LeftFoot = Vector3.new(16, 0, 14),
+		},
+	},
+	{
+		Time = 2,
+		Ease = "smooth",
+		Drop = -0.13,
+		Angles = {
+			LowerTorso = Vector3.new(-6, 0, 0),
+			UpperTorso = Vector3.new(6, 0, 0),
+			Head = Vector3.new(-8, 0, 0),
+			RightUpperArm = Vector3.new(60, 89, 9),
+			LeftUpperArm = Vector3.new(65, -18, 51),
+			RightLowerArm = Vector3.new(35, 0, 0),
+			LeftLowerArm = Vector3.new(15, 0, 0),
+			RightUpperLeg = Vector3.new(24, 0, 24),
+			LeftUpperLeg = Vector3.new(24, 0, -24),
+			RightLowerLeg = Vector3.new(-40, 0, 0),
+			LeftLowerLeg = Vector3.new(-40, 0, 0),
+			RightFoot = Vector3.new(16, 0, -14),
+			LeftFoot = Vector3.new(16, 0, 14),
+		},
+	},
+}
+
+local SKILL: { SkillPose.Key } = {
+	{
+		Time = 0,
+		Ease = "smooth",
+		Drop = -0.13,
+		Angles = {
+			LowerTorso = Vector3.new(-6, 0, 0),
+			UpperTorso = Vector3.new(6, 0, 0),
+			Head = Vector3.new(-8, 0, 0),
+			RightUpperArm = Vector3.new(60, 89, 9),
+			LeftUpperArm = Vector3.new(65, -18, 51),
+			RightLowerArm = Vector3.new(35, 0, 0),
+			LeftLowerArm = Vector3.new(15, 0, 0),
+			RightUpperLeg = Vector3.new(24, 0, 24),
+			LeftUpperLeg = Vector3.new(24, 0, -24),
+			RightLowerLeg = Vector3.new(-40, 0, 0),
+			LeftLowerLeg = Vector3.new(-40, 0, 0),
+			RightFoot = Vector3.new(16, 0, -14),
+			LeftFoot = Vector3.new(16, 0, 14),
 		},
 	},
 	{
@@ -374,22 +458,31 @@ local FADE_OUT = 0.2 -- sn; yürüme animasyonuna dönüş
 
 local PirateHunterPose = {}
 
-PirateHunterPose.Arrive = 0.25 -- sn; Q'da yolun sonu
+PirateHunterPose.Crossed = 0.12 -- sn; Q'da kolların çaprazlandığı an
+PirateHunterPose.Arrive = 0.25 -- sn; atılmanın başından yolun sonuna
 PirateHunterPose.Wait = 0.5 -- sn; varıştan düşmanların kesilmesine (tablonun hesabı)
 PirateHunterPose.SkillTime = 1.15
 PirateHunterPose.SpinFrom, PirateHunterPose.SpinTo = 0.1, 0.5 -- sn; ultide dönüş
 PirateHunterPose.Thrown = 0.54 -- sn; ultide kılıçların öne savrulduğu an
 PirateHunterPose.UltimateTime = 1.1
 
--- Pozun animasyona karşı ağırlığı.
-function PirateHunterPose.Weight(time: number, ultimate: boolean): number
-	local total = if ultimate then PirateHunterPose.UltimateTime else PirateHunterPose.SkillTime
-	return math.clamp(math.min(time / FADE_IN, (total - time) / FADE_OUT), 0, 1)
+export type Mode = "Charge" | "Dash" | "Ultimate"
+
+-- Pozun animasyona karşı ağırlığı. Atılma duruştan sonra gelir, yeniden belirmez.
+function PirateHunterPose.Weight(time: number, mode: Mode): number
+	if mode == "Charge" then
+		return math.clamp(time / FADE_IN, 0, 1)
+	elseif mode == "Dash" then
+		return math.clamp((PirateHunterPose.SkillTime - time) / FADE_OUT, 0, 1)
+	end
+	return math.clamp(math.min(time / FADE_IN, (PirateHunterPose.UltimateTime - time) / FADE_OUT), 0, 1)
 end
 
 -- Eklem açılarını out'a yazar (CFrame), gövdenin alçalmasını döner.
-function PirateHunterPose.Sample(time: number, ultimate: boolean, out: { [string]: CFrame }): number
-	return (SkillPose.Sample(if ultimate then ULTIMATE else SKILL, time, out))
+function PirateHunterPose.Sample(time: number, mode: Mode, out: { [string]: CFrame }): number
+	return (
+		SkillPose.Sample(if mode == "Ultimate" then ULTIMATE elseif mode == "Dash" then SKILL else CHARGE, time, out)
+	)
 end
 
 return PirateHunterPose

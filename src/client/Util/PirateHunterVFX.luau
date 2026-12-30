@@ -1,7 +1,9 @@
 --!strict
 -- Pirate Hunter'ın Q ve ulti görselleri (sadece istemci, hasar yok):
---   * Dash ("PirateDash", Q'da bir kez, oyuncuya bağlı; Direction = yol, Radius = yolun boyu): iki elinde ve
---     ağzında birer kılıç (assets/SoulWeapons/HunterBlade). Yol boyunca üç ince kesik çizgisi
+--   * Charge ("PirateCharge", Q'ya basınca, oyuncuya bağlı): iki elinde ve ağzında birer kılıç
+--     (assets/SoulWeapons/HunterBlade), kollar çapraz, kılıçlar dik durur; mor ve koyu kırmızı aura gitgide büyür.
+--   * Dash ("PirateDash", duruş bitince, oyuncuya bağlı; Direction = yol, Radius = yolun boyu): aurayla atılır, vardığı yer
+--     çatlar. Aura yol boyunca asılı kalır, düşmanlar kesilirken dağılır. Yol boyunca üç ince kesik çizgisi
 --     havada asılı kalır, yerde üç oyuk açılır; düşmanlar kesilirken çizgiler çakıp kaybolur.
 --   * Cut ("TripleSlash", kesilen her düşmanda bir kez): art arda inen üç paralel kesik.
 --   * Spin ("PirateSpin", ultide bir kez, oyuncuya bağlı): iki tur döner, kılıçları hortumun yerine savurur.
@@ -26,12 +28,15 @@ type Cast = {
 	Joints: SkillPose.Joints,
 	Lower: number, -- bacakların poz ağırlığı (yürürken 0)
 	Start: number,
-	Ultimate: boolean,
+	Mode: PirateHunterPose.Mode,
 	Yaw: number,
 	Long: number, -- Q'da yolun boyu, ultide hortumun uzaklığı
 	Blades: { Held },
 	Arcs: { SoulMesh.Shot }, -- hilaller: sırayla renk, beyaz
 	Clicked: boolean,
+	Landed: boolean,
+	Aura: { SoulMesh.Shot }, -- bedeni saran alev demetleri
+	Wisps: { SoulMesh.Shot }, -- çevresinde akan fırça darbeleri: sırayla hâle, öz
 }
 type Path = {
 	From: Vector3,
@@ -40,6 +45,9 @@ type Path = {
 	Start: number,
 	Lines: { SoulMesh.Shot },
 	Grooves: { SoulMesh.Shot },
+	Haze: { SoulMesh.Shot }, -- yolda asılı kalan aura
+	Wisps: { SoulMesh.Shot },
+	Cracks: { SoulMesh.Shot }, -- vardığı yerde
 }
 type Mark = { Frame: CFrame, Size: number, Start: number, Lines: { SoulMesh.Shot }, Chips: { Chip } }
 type Chip = { Part: BasePart, Way: Vector3 }
@@ -57,8 +65,9 @@ type Tornado = {
 	Swords: { SoulVfxKit.Prop },
 }
 
-local WHITE, TEAL = Color3.fromRGB(236, 255, 250), Color3.fromRGB(38, 190, 162)
-local DEEP, INK = Color3.fromRGB(16, 104, 98), Color3.fromRGB(14, 24, 28)
+local WHITE, VIOLET = Color3.fromRGB(252, 236, 255), Color3.fromRGB(132, 34, 226)
+local MAGENTA, CRIMSON = Color3.fromRGB(206, 40, 214), Color3.fromRGB(128, 0, 20)
+local DEEP, INK = Color3.fromRGB(84, 14, 138), Color3.fromRGB(26, 8, 24)
 local ROCK = Color3.fromRGB(92, 98, 100)
 local UP = Vector3.yAxis
 
@@ -68,28 +77,35 @@ local R6_HAND = CFrame.new(0, -1.02, 0)
 -- Ağızdaki kılıç: kabzası dişlerin arasında, namlusu sağa, keskin kenarı öne (1,2 boyundaki başa göre).
 local MOUTH, MOUTH_TURN, HEAD = Vector3.new(0, -0.24, -0.74), CFrame.Angles(0, 0, math.rad(-90)), 1.2
 local ALONG = CFrame.Angles(-math.pi / 2, 0, 0) -- kesiğin boyu (+Y) yola
+-- Dik duran kılıçlar: elin yerinde, namlu yukarı, uçları hafifçe dışa; atılırken UNLOCK sürede ele oturur.
+local RAISED, UNLOCK = math.rad(7), 0.06
+local AURA, AURA_WISPS = 7, 8 -- oyuncu başına
+local AURA_TALL, AURA_WIDE, AURA_PERIOD = 8.5, 5.5, 0.5 -- stud, stud, sn
+local HAZE_GAP, HAZE_MAX, PATH_WISPS = 5, 11, 9 -- yolda: auranın arası (stud), en çok kaç yerde (ikişer demet), darbe sayısı
+local SCATTER = 0.5 -- sn; kesilme anında auranın dağılması
+local CRACKS, CRACK_LONG = 9, 8.5 -- adet, stud
 -- Yolda asılı kalan çizgiler: yana, yukarı (stud), yoldan sapma (rad).
 local LINES = { Vector3.new(-1.3, 1.7, 0.02), Vector3.new(1.2, 2.7, -0.025), Vector3.new(0.1, 3.9, 0.012) }
 local LINE_WIDE, HANG_WIDE = 0.7, 0.2 -- stud; çizilirken, asılı beklerken
 local CLICK, GROOVE_TIME = 0.14, 0.7 -- sn; kesilirken çakma, yerdeki oyuğun kesilmeden sonra sönmesi
-local ARC_RADIUS, ARC_TIME = 6.2, 0.3
+local ARC_RADIUS, ARC_TIME = 8, 0.34
 local STAGGER, DRAW, FADE = 0.045, 0.05, 0.26 -- sn; üç kesiğin arası, çizilmesi, incelmesi
-local MARK_LONG, MARK_GAP, MARK_WIDE = 3.4, 0.6, 0.24 -- yarıçapın katı
-local CHIPS, CHIP_SPEED = 4, 15
+local MARK_LONG, MARK_GAP, MARK_WIDE = 4, 0.62, 0.3 -- yarıçapın katı
+local CHIPS, CHIP_SPEED = 5, 19
 local SPIN_RADIUS, THROW = 5.8, 0.24 -- stud, sn (savrulan kesiğin hortumun yerine varması)
 local HOLD, DELAY, OPEN, CLOSE = 0.45, 0.2, 0.5, 0.4 -- sn; yenilenmezse kapanma, dönüş başlayana kadar bekleme, açılma, dağılma
 local TALL, WIDE = 25, 21 -- stud; hortumun boyu, tepedeki çapı
 -- Hortumun katmanları: renk, genişlik ve boy payı, dönüş (rad/sn), saydamlık.
 local GALES = {
-	{ Color = DEEP, Wide = 0.78, Tall = 0.96, Spin = 6.5, Clear = 0.2 },
-	{ Color = TEAL, Wide = 1, Tall = 1, Spin = 8.5, Clear = 0.35 },
+	{ Color = CRIMSON, Wide = 0.78, Tall = 0.96, Spin = 6.5, Clear = 0.2 },
+	{ Color = VIOLET, Wide = 1, Tall = 1, Spin = 8.5, Clear = 0.35 },
 	{ Color = WHITE, Wide = 1.12, Tall = 0.9, Spin = 11, Clear = 0.3 },
 }
 local BLADES, BLADE_SPIN = 10, 13 -- hortumu saran hilaller
 local SWIRLS, SWIRL_TIME, SWIRL_SPIN = 9, 1.1, 1.8
 local ROCKS, SWORDS, SWORD_SPIN = 14, 3, 5.5
 local DUST_EVERY = 0.25
-local SHAKE_CLICK, SHAKE_THROW, SHAKE_RANGE = 0.5, 0.45, 60
+local SHAKE_LAND, SHAKE_CLICK, SHAKE_THROW, SHAKE_RANGE = 0.7, 0.9, 0.45, 60
 local WALKING, LEG_BLEND = 1.5, 12 -- stud/sn, 1/sn
 
 local PirateHunterVFX = {}
@@ -105,6 +121,11 @@ local clock = 0
 local random = Random.new()
 local ease = SoulVfxKit.EaseOut
 
+local function castTime(): number
+	local skill = Config.Souls["soul_pirate_hunter"].Skill
+	return if skill then skill.CastTime or 0 else 0
+end
+
 local function skillWait(): number
 	local skill = Config.Souls["soul_pirate_hunter"].Skill
 	return math.max(if skill then skill.FreezeTime or PirateHunterPose.Wait else PirateHunterPose.Wait, 0.1)
@@ -113,7 +134,7 @@ end
 -- Q'da varıştan sonraki poz, donma süresine göre esner: silkeleme hep kesilme anına denk gelir.
 local function poseTime(cast: Cast, now: number): number
 	local time = now - cast.Start
-	if cast.Ultimate or time <= PirateHunterPose.Arrive then
+	if cast.Mode ~= "Dash" or time <= PirateHunterPose.Arrive then
 		return time
 	end
 	return PirateHunterPose.Arrive + (time - PirateHunterPose.Arrive) * PirateHunterPose.Wait / skillWait()
@@ -126,6 +147,97 @@ local function takeInto(list: { SoulMesh.Shot }, kind: SoulMesh.Kind, color: Col
 	end
 end
 
+-- Aura --------------------------------------------------------------------------------------------
+-- Fırça darbesi: açık mor hâlenin içinde macenta ya da koyu kırmızı öz.
+local function takeWisps(list: { SoulMesh.Shot }, count: number)
+	for k = 1, count do
+		takeInto(list, "Slit", if k % 2 == 0 then VIOLET else WHITE, true)
+		takeInto(list, "Slit", if k % 3 == 0 then CRIMSON else MAGENTA, true)
+	end
+end
+
+-- frame: darbenin ortası, boyu +Y'de. clear: saydamlık.
+local function drawWisp(
+	shot: SoulMesh.Shot,
+	core: boolean,
+	frame: CFrame,
+	long: number,
+	thick: number,
+	clear: number
+): CFrame
+	shot.Part.Transparency = if core then clear else 0.5 + 0.5 * clear
+	local wide = if core then thick else thick * 1.5
+	return SoulMesh.Place(shot, frame, Vector3.new(wide, long * (if core then 0.94 else 1), wide * 0.5))
+end
+
+-- Bedeni saran aura: power büyüdükçe yükselir. back: atılırken alevlerin geriye yatması (0..1).
+local function renderAura(
+	cast: Cast,
+	now: number,
+	power: number,
+	back: number,
+	parts: { BasePart },
+	cframes: { CFrame },
+	n: number,
+	park: CFrame
+): number
+	local base = CFrame.new(cast.Root.Position) * CFrame.Angles(0, cast.Yaw, 0)
+	for k, shot in cast.Aura do
+		n += 1
+		parts[n] = shot.Part
+		if power <= 0.04 then
+			cframes[n] = park
+			continue
+		end
+		-- Demet dipten doğar, yukarı akar ve saydamlaşır; her doğuşta başka yöne bakar.
+		local cycle = now / (AURA_PERIOD * (0.85 + 0.06 * k)) + k * 0.37
+		local life = cycle % 1
+		local tall = AURA_TALL * power * (0.7 + 0.09 * (k % 4))
+		local wide = AURA_WIDE * (0.45 + 0.55 * power) * (0.75 + 0.08 * (k % 5))
+		shot.Part.Transparency = 0.4
+			- 0.15 * back
+			+ (0.6 + 0.15 * back) * math.clamp(math.max(1 - life / 0.2, (life - 0.45) / 0.55), 0, 1)
+		cframes[n] = SoulMesh.Place(
+			shot,
+			base
+				* CFrame.new(0, -2.9 + 2.2 * back, 0)
+				* CFrame.Angles(1.42 * back, 0, 0)
+				* CFrame.new(0, tall * (0.3 * life - 0.1), 0)
+				* CFrame.Angles(0, math.floor(cycle) * 2.4 + k + life * 0.6, 0),
+			Vector3.new(wide, tall * (1 + 0.7 * back), wide)
+		)
+	end
+	for k, shot in cast.Wisps do
+		local index = math.ceil(k / 2)
+		local core = k % 2 == 0
+		local cycle = now * 1.5 + index * 0.381
+		local life = cycle % 1
+		local clear = math.clamp(math.max(1 - life / 0.25, (life - 0.6) / 0.4), 0, 1)
+		n += 1
+		parts[n] = shot.Part
+		if power <= 0.1 or clear >= 0.95 or back > 0.5 then
+			cframes[n] = park
+			continue
+		end
+		-- Oyuncunun çevresinde yatay akar, yavaşça yükselir.
+		local turn = math.floor(cycle) * 1.9 + index * 0.785 + life * 1.5
+		local out = (2.6 + 1.1 * (index % 3)) * (0.6 + 0.6 * power)
+		cframes[n] = drawWisp(
+			shot,
+			core,
+			base
+				* CFrame.new(0, -2.2 + 1.25 * (index % 5) + 2 * life, 0)
+				* CFrame.Angles(0, turn, 0)
+				* CFrame.new(0, 0, -out)
+				* CFrame.Angles(0, 0, math.pi / 2 + 0.35 * math.sin(index * 2.3)),
+			(4 + 0.9 * (index % 3)) * (0.4 + 0.8 * power),
+			0.34 * power,
+			clear
+		)
+	end
+	return n
+end
+
 -- Oyuncu --------------------------------------------------------------------------------------------
 local function finish(index: number)
 	local cast = casts[index]
@@ -134,6 +246,8 @@ local function finish(index: number)
 		SoulVfxKit.GiveProp(blades, held.Prop)
 	end
 	SoulMesh.GiveAll(cast.Arcs)
+	SoulMesh.GiveAll(cast.Aura)
+	SoulMesh.GiveAll(cast.Wisps)
 	table.remove(casts, index)
 end
 
@@ -146,7 +260,14 @@ local function hold(cast: Cast, limb: Instance?, grip: CFrame, scale: number)
 	end
 end
 
-local function begin(now: number, userId: number, root: BasePart, yaw: number, long: number, ultimate: boolean)
+local function begin(
+	now: number,
+	userId: number,
+	root: BasePart,
+	yaw: number,
+	long: number,
+	mode: PirateHunterPose.Mode
+)
 	for index = #casts, 1, -1 do
 		if casts[index].UserId == userId then
 			finish(index)
@@ -163,12 +284,15 @@ local function begin(now: number, userId: number, root: BasePart, yaw: number, l
 		Joints = SkillPose.JointsOf(character),
 		Lower = 1,
 		Start = now,
-		Ultimate = ultimate,
+		Mode = mode,
 		Yaw = yaw,
 		Long = long,
 		Blades = {},
 		Arcs = {},
 		Clicked = false,
+		Landed = false,
+		Aura = {},
+		Wisps = {},
 	}
 	if character:FindFirstChild("RightHand") then
 		local scale = math.clamp(root.Size.Y / 2, 0.7, 1.5)
@@ -184,10 +308,21 @@ local function begin(now: number, userId: number, root: BasePart, yaw: number, l
 		hold(cast, head, CFrame.new(MOUTH * scale) * MOUTH_TURN, scale * 0.9)
 	end
 	for _ = 1, 2 do
-		takeInto(cast.Arcs, "Crescent", TEAL, true)
+		takeInto(cast.Arcs, "Crescent", VIOLET, true)
 		takeInto(cast.Arcs, "Crescent", WHITE, true)
 	end
+	if mode ~= "Ultimate" then
+		for k = 1, AURA do
+			takeInto(cast.Aura, "Fire", if k % 3 == 0 then CRIMSON elseif k % 3 == 1 then VIOLET else DEEP, true)
+		end
+		takeWisps(cast.Wisps, AURA_WISPS)
+	end
 	table.insert(casts, cast)
+end
+
+-- yaw: baktığı yön.
+function PirateHunterVFX.Charge(now: number, userId: number, root: BasePart, yaw: number)
+	begin(now, userId, root, yaw, 0, "Charge")
 end
 
 -- yaw: yolun yönü, distance: boyu, groundY: yerin yüksekliği.
@@ -199,35 +334,64 @@ function PirateHunterVFX.Dash(
 	distance: number,
 	groundY: number
 )
-	begin(now, userId, root, yaw, distance, false)
+	-- Duruştaki oyuncu aynı kılıçlar ve aurayla atılır.
+	local cast: Cast?
+	for _, other in casts do
+		if other.UserId == userId and other.Mode == "Charge" and other.Root == root then
+			cast = other
+		end
+	end
+	if cast then
+		cast.Mode, cast.Start, cast.Yaw, cast.Long = "Dash", now, yaw, distance
+	else
+		begin(now, userId, root, yaw, distance, "Dash")
+	end
 	local from = Vector3.new(root.Position.X, groundY, root.Position.Z)
-	SoulVfxKit.Dust(from, 9)
+	SoulVfxKit.Dust(from, 12)
+	SoulVfxKit.Shake(root.Position, SHAKE_THROW, SHAKE_RANGE)
 	if #paths >= PATHS or distance < 2 then
 		return
 	end
-	local path: Path = { From = from, Yaw = yaw, Long = distance, Start = now, Lines = {}, Grooves = {} }
+	local path: Path = {
+		From = from,
+		Yaw = yaw,
+		Long = distance,
+		Start = now,
+		Lines = {},
+		Grooves = {},
+		Haze = {},
+		Wisps = {},
+		Cracks = {},
+	}
 	for _ = 1, #LINES do
-		takeInto(path.Lines, "Slit", TEAL, true)
+		takeInto(path.Lines, "Slit", VIOLET, true)
 		takeInto(path.Lines, "Slit", WHITE, true)
 		takeInto(path.Grooves, "Slit", INK, false)
+	end
+	for k = 1, 2 * math.clamp(math.round(distance / HAZE_GAP), 1, HAZE_MAX) do
+		takeInto(path.Haze, "Fire", if k % 2 == 0 then CRIMSON elseif k % 4 == 1 then VIOLET else DEEP, true)
+	end
+	takeWisps(path.Wisps, PATH_WISPS)
+	for k = 1, CRACKS do
+		takeInto(path.Cracks, "Slit", if k % 3 == 0 then MAGENTA else CRIMSON, true)
 	end
 	table.insert(paths, path)
 end
 
 -- yaw: hortumun yönü, distance: uzaklığı.
 function PirateHunterVFX.Spin(now: number, userId: number, root: BasePart, yaw: number, distance: number)
-	begin(now, userId, root, yaw, distance, true)
+	begin(now, userId, root, yaw, distance, "Ultimate")
 end
 
 -- Eklemler fizikten hemen önce yazılır: animasyonun o karedeki pozunun üstüne gelir.
 local function applyPoses(dt: number)
 	for _, cast in casts do
 		local time = poseTime(cast, clock)
-		local weight = PirateHunterPose.Weight(time, cast.Ultimate)
-		local drop = PirateHunterPose.Sample(time, cast.Ultimate, pose)
+		local weight = PirateHunterPose.Weight(time, cast.Mode)
+		local drop = PirateHunterPose.Sample(time, cast.Mode, pose)
 		local velocity = cast.Root.AssemblyLinearVelocity
 		local walking = Vector3.new(velocity.X, 0, velocity.Z).Magnitude > WALKING
-		local dashing = not cast.Ultimate and time < PirateHunterPose.Arrive + 0.1
+		local dashing = cast.Mode == "Charge" or cast.Mode == "Dash" and time < PirateHunterPose.Arrive + 0.1
 		if dashing then
 			-- Atılma karakteri çevirmez; gövde yola burada döner.
 			local look = cast.Root.CFrame.LookVector
@@ -237,7 +401,7 @@ local function applyPoses(dt: number)
 		local lower = cast.Lower
 		if dashing then
 			cast.Lower, lower = 1, 1
-		elseif cast.Ultimate and time < PirateHunterPose.Thrown then
+		elseif cast.Mode == "Ultimate" and time < PirateHunterPose.Thrown then
 			lower = 1 -- dönüş belden başlar; yürürken de tamamlanır
 		end
 		local height = SkillPose.HeightScale(cast.Character, cast.Root)
@@ -254,20 +418,49 @@ local function renderCast(
 	park: CFrame
 ): number
 	local time = poseTime(cast, now)
-	for _, held in cast.Blades do
+	local ultimate = cast.Mode == "Ultimate"
+	local raised = if cast.Mode == "Charge"
+		then ease(time / PirateHunterPose.Crossed, 2)
+		elseif cast.Mode == "Dash" then 1 - time / UNLOCK
+		else 0
+	for k, held in cast.Blades do
+		local frame = held.Limb.CFrame * held.Grip
+		if raised > 0 and k <= 2 then
+			-- Sağ el solda durur: uçlar dışa açılır.
+			local up = CFrame.new(frame.Position)
+				* CFrame.Angles(0, cast.Yaw, 0)
+				* CFrame.Angles(0, 0, if k == 1 then RAISED else -RAISED)
+			frame = frame:Lerp(up, math.min(raised, 1))
+		end
 		n += 1
-		parts[n], cframes[n] = held.Prop.Root, held.Limb.CFrame * held.Grip
+		parts[n], cframes[n] = held.Prop.Root, frame
+	end
+	if #cast.Aura > 0 then
+		local power, back = 0, 0
+		if cast.Mode == "Charge" then
+			power = 0.2 + 0.8 * math.clamp(time / math.max(castTime(), 0.1), 0, 1) ^ 1.5
+		else
+			power = 1 - math.clamp((time - PirateHunterPose.Arrive) / 0.25, 0, 1)
+			back = math.clamp(time / 0.05, 0, 1) * (1 - math.clamp((time - PirateHunterPose.Arrive) / 0.08, 0, 1))
+		end
+		n = renderAura(cast, now, power, back, parts, cframes, n, park)
 	end
 	local here = CFrame.new(cast.Root.Position)
 	local facing = here * CFrame.Angles(0, cast.Yaw, 0)
+	if cast.Mode == "Dash" and not cast.Landed and time >= PirateHunterPose.Arrive - 0.02 then
+		cast.Landed = true
+		SoulVfxKit.Shake(cast.Root.Position, SHAKE_LAND, SHAKE_RANGE)
+		SoulVfxKit.Dust(cast.Root.Position - UP * 2.8, 16)
+		SoulVfxKit.Flash(now, cast.Root.Position, 1.6)
+	end
 	if
-		not cast.Clicked
-		and time
-			>= (if cast.Ultimate then PirateHunterPose.Thrown else PirateHunterPose.Arrive + PirateHunterPose.Wait)
+		cast.Mode ~= "Charge"
+		and not cast.Clicked
+		and time >= (if ultimate then PirateHunterPose.Thrown else PirateHunterPose.Arrive + PirateHunterPose.Wait)
 	then
 		cast.Clicked = true
-		SoulVfxKit.Shake(cast.Root.Position, if cast.Ultimate then SHAKE_THROW else SHAKE_CLICK, SHAKE_RANGE)
-		if cast.Ultimate then
+		SoulVfxKit.Shake(cast.Root.Position, if ultimate then SHAKE_THROW else SHAKE_CLICK, SHAKE_RANGE)
+		if ultimate then
 			SoulVfxKit.Dust(cast.Root.Position - UP * 2.8, 8)
 		else
 			-- Kılıcın ucundaki parıltı.
@@ -281,7 +474,7 @@ local function renderCast(
 		local pair = math.ceil(k / 2) -- 1, 2
 		local under = k % 2 == 1
 		local size, frame, clear = 0, park, 1
-		if cast.Ultimate then
+		if ultimate then
 			local spin = (time - PirateHunterPose.SpinFrom) / (PirateHunterPose.SpinTo - PirateHunterPose.SpinFrom)
 			if spin > 0 and spin < 1 then
 				-- Kılıçların arkasında dönen iki hilal; her turda biraz genişler.
@@ -301,7 +494,7 @@ local function renderCast(
 					clear = 0.05 + 0.95 * math.max(share - 0.6, 0) / 0.4
 				end
 			end
-		else
+		elseif cast.Mode == "Dash" then
 			-- Varırken kılıçların açtığı çapraz iki hilal.
 			local share = (time - PirateHunterPose.Arrive + 0.07) / ARC_TIME
 			if share > 0 and share < 1 then
@@ -368,6 +561,85 @@ local function renderPath(
 			Vector3.new(thick * 0.7, path.Long * open * (if under then 1 else 1.04), thick)
 		)
 	end
+	-- Aura oyuncunun geçtiği yerden başlar, asılı kalır; kesilme anında yanlara dağılıp yükselir.
+	local gone = math.clamp((age - click) / SCATTER, 0, 1)
+	local sites = #path.Haze / 2
+	for k, shot in path.Haze do
+		local share = (math.ceil(k / 2) - 0.5) / sites
+		local since = age - share * PirateHunterPose.Arrive
+		local power = ease(since / 0.12, 2)
+		n += 1
+		parts[n] = shot.Part
+		if since <= 0 or gone >= 0.97 then
+			cframes[n] = park
+			continue
+		end
+		local red = k % 2 == 0
+		local cycle = age / 0.55 + k * 0.29
+		local life = cycle % 1
+		local flow = math.clamp(math.max(1 - life / 0.2, (life - 0.5) / 0.5), 0, 1)
+		shot.Part.Transparency = 0.25 + 0.75 * math.max(flow, gone)
+		local tall = (if red then 5 else 7) * power * (1 + 0.8 * gone)
+		local broad = (if red then 4.4 else 5.4) * (0.6 + 0.4 * power) * (1 + 0.9 * gone)
+		local side = (if k % 4 < 2 then 1 else -1) * (0.7 + 3.5 * ease(gone, 2))
+		cframes[n] = SoulMesh.Place(
+			shot,
+			base
+				* CFrame.new(side, 0.1 + tall * 0.3 * life + 2 * gone, -path.Long * share)
+				* CFrame.Angles(0.5 * (1 - gone), 0, 0)
+				* CFrame.Angles(0, math.floor(cycle) * 2.4 + k, 0),
+			Vector3.new(broad, tall, broad)
+		)
+	end
+	for k, shot in path.Wisps do
+		local index = math.ceil(k / 2)
+		local share = (index - 0.5) / PATH_WISPS
+		local since = age - share * PirateHunterPose.Arrive
+		n += 1
+		parts[n] = shot.Part
+		if since <= 0 or gone >= 0.95 then
+			cframes[n] = park
+			continue
+		end
+		-- Yol yönünde uzanan darbeler; beklerken yavaşça süzülür, dağılırken savrulur.
+		local away = if index % 2 == 0 then 1 else -1
+		cframes[n] = drawWisp(
+			shot,
+			k % 2 == 0,
+			base
+				* CFrame.new(
+					away * (1.6 + 0.5 * (index % 3) + 5 * ease(gone, 2)),
+					1 + 1.1 * (index % 4) + since * 0.8 + 2 * gone,
+					-path.Long * share - 2 * since
+				)
+				* CFrame.Angles(0, away * (0.12 + 0.9 * gone), 0.4 * away)
+				* ALONG,
+			7 * ease(since / 0.1, 2) * (1 - 0.4 * gone),
+			0.75 * (1 - 0.6 * gone),
+			gone
+		)
+	end
+	local crack = ease((age - PirateHunterPose.Arrive + 0.02) / 0.09, 2)
+	for k, shot in path.Cracks do
+		n += 1
+		parts[n] = shot.Part
+		if age < PirateHunterPose.Arrive - 0.02 or gone >= 0.95 then
+			cframes[n] = park
+			continue
+		end
+		-- Vardığı yerde öne doğru yelpaze gibi açılan yarıklar.
+		local long = CRACK_LONG * (0.65 + 0.35 * math.sin(k * 2.7) ^ 2) * crack
+		shot.Part.Transparency = 0.1 + 0.9 * gone
+		cframes[n] = SoulMesh.Place(
+			shot,
+			base
+				* CFrame.new(0, 0.05, -path.Long)
+				* CFrame.Angles(0, (k - (CRACKS + 1) / 2) * 0.42 + 0.12 * math.sin(k * 5), 0)
+				* CFrame.new(0, 0, -0.8 - long / 2)
+				* ALONG,
+			Vector3.new(0.7, long, 0.12)
+		)
+	end
 	local left = 1 - math.clamp((age - click) / GROOVE_TIME, 0, 1)
 	for k, shot in path.Grooves do
 		local line = LINES[k]
@@ -406,12 +678,12 @@ function PirateHunterVFX.Cut(now: number, at: Vector3, radius: number)
 		Lines = {},
 		Chips = {},
 	}
-	for _ = 1, 3 do
-		takeInto(mark.Lines, "Slit", TEAL, true)
+	for k = 1, 3 do
+		takeInto(mark.Lines, "Slit", if k == 2 then CRIMSON else VIOLET, true)
 		takeInto(mark.Lines, "Slit", WHITE, true)
 	end
 	for _ = 1, CHIPS do
-		local part = SoulVfxKit.Take("Spike", if random:NextNumber() < 0.5 then WHITE else TEAL, true)
+		local part = SoulVfxKit.Take("Spike", if random:NextNumber() < 0.6 then CRIMSON else MAGENTA, true)
 		if part then
 			local way = Vector3.new(random:NextNumber(-1, 1), random:NextNumber(0.1, 1), random:NextNumber(-1, 1))
 			table.insert(mark.Chips, { Part = part, Way = way.Unit })
@@ -452,7 +724,7 @@ local function renderMark(
 			cframes[n] = park
 			continue
 		end
-		shot.Part.Transparency = if under then 0.35 else 0
+		shot.Part.Transparency = if under then 0.25 else 0
 		local size = if row == 2 then long * 1.15 else long
 		local thick = mark.Size * MARK_WIDE * thin * (if under then 1.9 else 0.8)
 		-- Kesik bir uçtan ötekine iner: +Y'deki ucu sabit, öbürü uzar.
@@ -508,10 +780,10 @@ function PirateHunterVFX.Tornado(now: number, at: Vector3, radius: number)
 		takeInto(tornado.Gales, "Gale", layer.Color, true)
 	end
 	for k = 1, BLADES do
-		takeInto(tornado.Blades, "Crescent", if k % 3 == 0 then TEAL else WHITE, true)
+		takeInto(tornado.Blades, "Crescent", if k % 3 == 0 then CRIMSON elseif k % 3 == 1 then VIOLET else WHITE, true)
 	end
 	for k = 1, SWIRLS do
-		takeInto(tornado.Swirls, "Swirl", if k % 3 == 0 then WHITE elseif k % 3 == 1 then TEAL else DEEP, true)
+		takeInto(tornado.Swirls, "Swirl", if k % 3 == 0 then CRIMSON elseif k % 3 == 1 then VIOLET else DEEP, true)
 	end
 	for k = 1, ROCKS do
 		local part = SoulVfxKit.Take("Block", ROCK, false)
@@ -664,7 +936,10 @@ function PirateHunterVFX.Render(now: number, parts: { BasePart }, cframes: { CFr
 		local cast = casts[index]
 		local humanoid = cast.Character:FindFirstChildOfClass("Humanoid")
 		local dead = humanoid ~= nil and humanoid.Health <= 0
-		local total = if cast.Ultimate then PirateHunterPose.UltimateTime else PirateHunterPose.SkillTime
+		local total = if cast.Mode == "Charge"
+			then castTime() + 0.4
+			elseif cast.Mode == "Ultimate" then PirateHunterPose.UltimateTime
+			else PirateHunterPose.SkillTime
 		if cast.Root.Parent == nil or dead or poseTime(cast, now) >= total then
 			finish(index)
 		else
@@ -676,6 +951,9 @@ function PirateHunterVFX.Render(now: number, parts: { BasePart }, cframes: { CFr
 		if now - path.Start >= PirateHunterPose.Arrive + skillWait() + GROOVE_TIME then
 			SoulMesh.GiveAll(path.Lines)
 			SoulMesh.GiveAll(path.Grooves)
+			SoulMesh.GiveAll(path.Haze)
+			SoulMesh.GiveAll(path.Wisps)
+			SoulMesh.GiveAll(path.Cracks)
 			paths[index] = paths[#paths]
 			paths[#paths] = nil
 		else
@@ -703,7 +981,8 @@ function PirateHunterVFX.Init(parent: Instance, park: CFrame)
 	SoulVfxKit.FillProps(blades, "HunterBlade", 3 * CASTERS, parent, park)
 	SoulVfxKit.FillProps(ghosts, "HunterGhost", TORNADOES * SWORDS, parent, park)
 	SoulMesh.Reserve("Crescent", 4 * CASTERS + TORNADOES * BLADES)
-	SoulMesh.Reserve("Slit", PATHS * 3 * #LINES + MARKS * 6)
+	SoulMesh.Reserve("Slit", PATHS * (3 * #LINES + 2 * PATH_WISPS + CRACKS) + MARKS * 6 + CASTERS * 2 * AURA_WISPS)
+	SoulMesh.Reserve("Fire", PATHS * 2 * HAZE_MAX + CASTERS * AURA)
 	SoulMesh.Reserve("Gale", TORNADOES * #GALES)
 	SoulMesh.Reserve("Swirl", TORNADOES * SWIRLS)
 	RunService.PreSimulation:Connect(applyPoses)

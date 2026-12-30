@@ -291,7 +291,8 @@ local EFFECT_POOL_SIZES: { [string]: number } = {
 	GodspeedCast = 1,
 	GodspeedChain = 1,
 	GodspeedRush = 1,
-	PirateDash = 1, -- bu dördünü Util/PirateHunterVFX çizer
+	PirateCharge = 1, -- bu beşini Util/PirateHunterVFX çizer
+	PirateDash = 1,
 	PirateSpin = 1,
 	TripleSlash = 1,
 	SwordTornado = 1,
@@ -1274,6 +1275,10 @@ local handlers: ProjectileProtocol.Handlers = {
 		end
 		if name == "GodspeedRush" then
 			GodspeedVFX.Rush(simTime, userId, root)
+			return
+		end
+		if name == "PirateCharge" then
+			PirateHunterVFX.Charge(simTime, userId, root, yaw)
 			return
 		end
 		if name == "PirateDash" then
