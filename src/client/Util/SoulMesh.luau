@@ -21,6 +21,7 @@ export type Kind =
 	| "Feather"
 	| "FeatherGlow"
 	| "Crescent"
+	| "Edge"
 	| "Drop"
 	| "Ring"
 	| "Puddle"
@@ -42,7 +43,12 @@ export type Kind =
 	| "BoltCGlow"
 	| "Bead"
 	| "Slit"
-	| "Gale"
+	| "Coil"
+	| "CoilRim"
+	| "Sweep"
+	| "SweepRim"
+	| "Funnel"
+	| "Puff"
 	| "Swirl"
 	| "RayA"
 	| "RayAGlow"
@@ -270,11 +276,11 @@ function SoulMesh.FeatherGlowShape(): Shape
 	return close(points, triangles)
 end
 
--- XZ düzleminde hilal: dış yarıçapı 1, ortası -Z'de, uçları sivri.
-function SoulMesh.CrescentShape(): Shape
+-- XZ düzleminde hilal: dış yarıçapı 1, ortası -Z'de, uçları sivri. thick: en kalın yerinin yarısı (verilmezse 0,11).
+function SoulMesh.CrescentShape(thick: number?): Shape
 	return weave(36, 4, false, function(share, turn)
 		local around = (share - 0.5) * math.rad(170)
-		local wide = 0.11 * math.max(math.sin(math.pi * share), 0.01) ^ 0.8
+		local wide = (thick or 0.11) * math.max(math.sin(math.pi * share), 0.01) ^ 0.8
 		local radius = 1 - wide + wide * math.cos(turn)
 		return Vector3.new(math.sin(around) * radius, 0.2 * wide * math.sin(turn), -math.cos(around) * radius)
 	end)
@@ -353,34 +359,67 @@ function SoulMesh.SlitShape(): Shape
 	end)
 end
 
--- Hortum: alttan üste genişleyerek dolanan, iki ucu sivri rüzgâr şeritleri. Dibi kökte, boyu 1, tepedeki çapı ~1; +Y çevresinde
--- artı yönde döndürülünce şeritler yukarı akar.
-function SoulMesh.GaleShape(): Shape
-	local RIBBONS, STEPS = 6, 26
-	local random = Random.new(8)
-	local points, triangles = {}, {}
-	for k = 1, RIBBONS do
-		local first = #points
-		local low, high = random:NextNumber(0, 0.3), random:NextNumber(0.72, 1)
-		local around, turns = k * 6.283 / RIBBONS + random:NextNumber(-0.3, 0.3), random:NextNumber(5.5, 7.5)
-		local tall = random:NextNumber(0.035, 0.065)
-		for step = 0, STEPS do
-			local share = step / STEPS
-			local y = low + (high - low) * share
-			local angle = around - turns * y
-			local out = Vector3.new(math.sin(angle), 0, math.cos(angle))
-			local at = out * (0.07 + 0.43 * y ^ 1.4) + Vector3.yAxis * y
-			local size = math.max(math.sin(math.pi * share), 0.01) ^ 0.7
-			for _, corner in { Vector3.yAxis * tall, out * 0.012, Vector3.yAxis * -tall, out * -0.012 } do
-				table.insert(points, at + corner * size)
-			end
+-- Hortumun hava halkası: bir turdan biraz uzun, yükselerek dolanan yassı kuşak; yarıçapı 1, uçları sivri.
+-- tall: kuşağın yarı boyu, thick: yarı kalınlığı. Daha uzun ve ince kopyası arkadan taşıp kenar rengi olur.
+function SoulMesh.CoilShape(tall: number, thick: number): Shape
+	return weave(44, 4, false, function(share, turn)
+		local angle = share * 7.5
+		local size = math.min(math.max(math.sin(math.pi * share), 0.004) * 1.7, 1)
+		local high = tall * size * math.cos(turn)
+		-- Kuşak yukarı doğru dışa açılır.
+		local radius = 1 + thick * size * math.sin(turn) + 0.07 * high
+		return Vector3.new(math.sin(angle) * radius, high + 0.9 * (share - 0.5), math.cos(angle) * radius)
+	end)
+end
+
+-- Hortumdan kopup açılan geniş yay: içte yarıçapı 0,3, dışta 1; boyu (y) 0'dan 1'e yükselir.
+function SoulMesh.SweepShape(tall: number, thick: number): Shape
+	return weave(36, 4, false, function(share, turn)
+		local angle = share * 4.2
+		local size = math.max(math.sin(math.pi * share ^ 0.8), 0.004) ^ 0.7
+		local radius = 0.3 + 0.7 * share ^ 0.8 + thick * size * math.sin(turn)
+		local high = share + 0.25 * math.sin(math.pi * share) + tall * size * math.cos(turn)
+		return Vector3.new(math.sin(angle) * radius, high, math.cos(angle) * radius)
+	end)
+end
+
+-- Hortumun koyu gövdesi: çapı ve boyu 1, dibi dar, ağzı içeri çukur.
+function SoulMesh.FunnelShape(): Shape
+	return weave(16, 20, false, function(share, turn)
+		local y = math.min(share / 0.7, 1)
+		local radius = 0.07 + 0.43 * y ^ 1.4
+		if share > 0.7 then
+			local inside = (share - 0.7) / 0.3
+			radius *= math.max(1 - inside, 0.002)
+			y = 1 - 0.45 * inside
 		end
-		for step = 0, STEPS - 1 do
-			for side = 0, 3 do
-				local a, b = first + step * 4 + side + 1, first + step * 4 + (side + 1) % 4 + 1
-				table.insert(triangles, { a, b + 4, b })
-				table.insert(triangles, { a, a + 4, b + 4 })
-			end
+		return Vector3.new(math.sin(turn) * radius, y, math.cos(turn) * radius)
+	end)
+end
+
+-- Toz bulutu: üst üste binen toplar; genişliği yaklaşık 2, tabanı y = 0 civarı.
+function SoulMesh.PuffShape(): Shape
+	local BALLS = {
+		{ Vector3.new(0, 0.45, 0), 0.55 },
+		{ Vector3.new(0.6, 0.3, 0.1), 0.4 },
+		{ Vector3.new(-0.62, 0.32, -0.05), 0.42 },
+		{ Vector3.new(0.25, 0.75, -0.1), 0.38 },
+		{ Vector3.new(-0.3, 0.7, 0.12), 0.34 },
+		{ Vector3.new(0.1, 0.3, 0.45), 0.36 },
+	}
+	local points, triangles = {}, {}
+	for _, ball in BALLS do
+		local middle, radius = ball[1] :: Vector3, ball[2] :: number
+		local part = weave(7, 9, false, function(share, turn)
+			local out = math.max(math.sin(math.pi * share), 0.004)
+			return Vector3.new(math.sin(turn) * out, -math.cos(math.pi * share), math.cos(turn) * out) * radius
+		end)
+		local first = #points
+		for _, point in part.Points do
+			table.insert(points, point + middle)
+		end
+		for _, triangle in part.Triangles do
+			table.insert(triangles, { triangle[1] + first, triangle[2] + first, triangle[3] + first })
 		end
 	end
 	return close(points, triangles)
@@ -644,7 +683,16 @@ local LOOKS: { [Kind]: Look } = {
 	WingGlow = wing("WingGlow"),
 	Feather = { Shape = SoulMesh.FeatherShape },
 	FeatherGlow = { Shape = SoulMesh.FeatherGlowShape },
-	Crescent = { Shape = SoulMesh.CrescentShape },
+	Crescent = {
+		Shape = function()
+			return SoulMesh.CrescentShape()
+		end,
+	},
+	Edge = {
+		Shape = function()
+			return SoulMesh.CrescentShape(0.035)
+		end,
+	},
 	Drop = { Shape = SoulMesh.DropShape },
 	Ring = { Shape = SoulMesh.RingShape },
 	Puddle = { Shape = SoulMesh.PuddleShape },
@@ -674,7 +722,28 @@ local LOOKS: { [Kind]: Look } = {
 	BoltCGlow = bolt(31, BOLT_GLOW),
 	Bead = { Shape = SoulMesh.BeadShape },
 	Slit = { Shape = SoulMesh.SlitShape },
-	Gale = { Shape = SoulMesh.GaleShape },
+	Coil = {
+		Shape = function()
+			return SoulMesh.CoilShape(0.5, 0.075)
+		end,
+	},
+	CoilRim = {
+		Shape = function()
+			return SoulMesh.CoilShape(0.74, 0.045)
+		end,
+	},
+	Sweep = {
+		Shape = function()
+			return SoulMesh.SweepShape(0.09, 0.022)
+		end,
+	},
+	SweepRim = {
+		Shape = function()
+			return SoulMesh.SweepShape(0.135, 0.013)
+		end,
+	},
+	Funnel = { Shape = SoulMesh.FunnelShape },
+	Puff = { Shape = SoulMesh.PuffShape },
 	Swirl = { Shape = SoulMesh.SwirlShape },
 	RayA = ray(5, RAY_CORE),
 	RayAGlow = ray(5, RAY_GLOW),

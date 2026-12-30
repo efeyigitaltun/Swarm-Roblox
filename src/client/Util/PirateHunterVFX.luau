@@ -36,6 +36,10 @@ type Cast = {
 	Clicked: boolean,
 	Landed: boolean,
 	Aura: { SoulMesh.Shot }, -- bedeni saran alev demetleri
+	Edges: { SoulMesh.Shot }, -- namluları saran alevler
+	Pull: { SoulMesh.Shot }, -- duruşta yerden içeri dolanan çizgiler
+	Rocks: { BasePart },
+	NextDust: number,
 	Wisps: { SoulMesh.Shot }, -- çevresinde akan fırça darbeleri: sırayla hâle, öz
 }
 type Path = {
@@ -47,9 +51,18 @@ type Path = {
 	Grooves: { SoulMesh.Shot },
 	Haze: { SoulMesh.Shot }, -- yolda asılı kalan aura
 	Wisps: { SoulMesh.Shot },
-	Cracks: { SoulMesh.Shot }, -- vardığı yerde
+	Cracks: { SoulMesh.Shot }, -- önce vardığı yerdekiler, sonra kalktığı yerdekiler
+	Bursts: { SoulMesh.Shot }, -- kalkışta ve varışta patlayan aura
+	Rocks: { BasePart },
 }
-type Mark = { Frame: CFrame, Size: number, Start: number, Lines: { SoulMesh.Shot }, Chips: { Chip } }
+type Mark = {
+	Frame: CFrame,
+	Size: number,
+	Start: number,
+	Spout: SoulMesh.Shot?,
+	Lines: { SoulMesh.Shot },
+	Chips: { Chip },
+}
 type Chip = { Part: BasePart, Way: Vector3 }
 type Rock = { Part: BasePart, Size: number, Phase: number, Speed: number, Out: number }
 type Tornado = {
@@ -58,8 +71,13 @@ type Tornado = {
 	Start: number,
 	Last: number, -- son yenilenme
 	NextDust: number,
-	Gales: { SoulMesh.Shot },
-	Blades: { SoulMesh.Shot },
+	Funnel: SoulMesh.Shot?,
+	Rings: { SoulMesh.Shot }, -- beyaz kuşak ve mavi kenarı sırayla
+	Sweeps: { SoulMesh.Shot }, -- aynı sırayla
+	Puffs: { SoulMesh.Shot },
+	Core: { SoulMesh.Shot },
+	Cracks: { SoulMesh.Shot },
+	Slabs: { BasePart },
 	Swirls: { SoulMesh.Shot },
 	Rocks: { Rock },
 	Swords: { SoulVfxKit.Prop },
@@ -68,6 +86,9 @@ type Tornado = {
 local WHITE, VIOLET = Color3.fromRGB(252, 236, 255), Color3.fromRGB(132, 34, 226)
 local MAGENTA, CRIMSON = Color3.fromRGB(206, 40, 214), Color3.fromRGB(128, 0, 20)
 local DEEP, INK = Color3.fromRGB(84, 14, 138), Color3.fromRGB(26, 8, 24)
+-- Hortum ve ultinin savurması kendi renginde: beyaz hava, açık mavi kenar, koyu mavi gövde.
+local FOAM, SKY, SEA = Color3.fromRGB(226, 240, 250), Color3.fromRGB(58, 150, 236), Color3.fromRGB(16, 62, 168)
+local SMOKE, EARTH = Color3.fromRGB(150, 150, 154), Color3.fromRGB(122, 96, 70)
 local ROCK = Color3.fromRGB(92, 98, 100)
 local UP = Vector3.yAxis
 
@@ -83,27 +104,35 @@ local AURA, AURA_WISPS = 7, 8 -- oyuncu başına
 local AURA_TALL, AURA_WIDE, AURA_PERIOD = 8.5, 5.5, 0.5 -- stud, stud, sn
 local HAZE_GAP, HAZE_MAX, PATH_WISPS = 5, 11, 9 -- yolda: auranın arası (stud), en çok kaç yerde (ikişer demet), darbe sayısı
 local SCATTER = 0.5 -- sn; kesilme anında auranın dağılması
-local CRACKS, CRACK_LONG = 9, 8.5 -- adet, stud
+local CRACKS, CRACK_LONG, START_CRACKS = 11, 11, 7 -- varışta adet ve boy (stud), kalkışta adet
+local PULLS, PULL_REACH = 5, 11 -- duruşta içeri dolanan çizgiler, stud
+local LIFTED, FLUNG = 6, 9 -- duruşta yükselen, varışta savrulan taşlar
+local GATHER = 0.08 -- sn; atılmadan hemen önce auranın içine çekilmesi
+local BURSTS, BURST_TIME, BURST_TALL = 3, 0.34, 13 -- kalkış ve varış başına, sn, stud
+local FLUNG_TIME, SPOUT_TIME = 0.7, 0.34 -- sn
+-- Varıştaki üç kılıcın kesikleri: eğim, dönüş yönü, gecikme (sn), boy payı.
+local SLASHES = {
+	{ Roll = 0.62, Way = 1, Delay = 0, Size = 1 },
+	{ Roll = -0.62, Way = -1, Delay = 0.035, Size = 1 },
+	{ Roll = 0.04, Way = 1, Delay = 0.08, Size = 1.25 },
+}
 -- Yolda asılı kalan çizgiler: yana, yukarı (stud), yoldan sapma (rad).
 local LINES = { Vector3.new(-1.3, 1.7, 0.02), Vector3.new(1.2, 2.7, -0.025), Vector3.new(0.1, 3.9, 0.012) }
 local LINE_WIDE, HANG_WIDE = 0.7, 0.2 -- stud; çizilirken, asılı beklerken
 local CLICK, GROOVE_TIME = 0.14, 0.7 -- sn; kesilirken çakma, yerdeki oyuğun kesilmeden sonra sönmesi
 local ARC_RADIUS, ARC_TIME = 8, 0.34
 local STAGGER, DRAW, FADE = 0.045, 0.05, 0.26 -- sn; üç kesiğin arası, çizilmesi, incelmesi
-local MARK_LONG, MARK_GAP, MARK_WIDE = 4, 0.62, 0.3 -- yarıçapın katı
+local MARK_LONG, MARK_GAP, MARK_WIDE = 4.4, 0.62, 0.32 -- yarıçapın katı
 local CHIPS, CHIP_SPEED = 5, 19
 local SPIN_RADIUS, THROW = 5.8, 0.24 -- stud, sn (savrulan kesiğin hortumun yerine varması)
 local HOLD, DELAY, OPEN, CLOSE = 0.45, 0.2, 0.5, 0.4 -- sn; yenilenmezse kapanma, dönüş başlayana kadar bekleme, açılma, dağılma
 local TALL, WIDE = 25, 21 -- stud; hortumun boyu, tepedeki çapı
--- Hortumun katmanları: renk, genişlik ve boy payı, dönüş (rad/sn), saydamlık.
-local GALES = {
-	{ Color = CRIMSON, Wide = 0.78, Tall = 0.96, Spin = 6.5, Clear = 0.2 },
-	{ Color = VIOLET, Wide = 1, Tall = 1, Spin = 8.5, Clear = 0.35 },
-	{ Color = WHITE, Wide = 1.12, Tall = 0.9, Spin = 11, Clear = 0.3 },
-}
-local BLADES, BLADE_SPIN = 10, 13 -- hortumu saran hilaller
-local SWIRLS, SWIRL_TIME, SWIRL_SPIN = 9, 1.1, 1.8
-local ROCKS, SWORDS, SWORD_SPIN = 14, 3, 5.5
+local RINGS, RING_RISE = 12, 0.3 -- hortumu saran kuşaklar, saniyede yükseldiği boy payı
+local SWEEPS, SWEEP_REACH, SWEEP_TIME = 5, 24, 1.5 -- gövdeden taşan geniş yaylar, stud, sn
+local PUFFS, PUFF_OUT = 8, 14 -- çevrede dönen toz bulutları, stud
+local SLABS, SLAB_OUT, GROUND_CRACKS = 11, 5.2, 8 -- parçalanıp kalkan zemin
+local SWIRLS, SWIRL_TIME, SWIRL_SPIN = 6, 1.1, 1.8
+local ROCKS, SWORDS, SWORD_SPIN = 12, 3, 5.5
 local DUST_EVERY = 0.25
 local SHAKE_LAND, SHAKE_CLICK, SHAKE_THROW, SHAKE_RANGE = 0.7, 0.9, 0.45, 60
 local WALKING, LEG_BLEND = 1.5, 12 -- stud/sn, 1/sn
@@ -248,6 +277,9 @@ local function finish(index: number)
 	SoulMesh.GiveAll(cast.Arcs)
 	SoulMesh.GiveAll(cast.Aura)
 	SoulMesh.GiveAll(cast.Wisps)
+	SoulMesh.GiveAll(cast.Edges)
+	SoulMesh.GiveAll(cast.Pull)
+	SoulVfxKit.GiveBlocks(cast.Rocks)
 	table.remove(casts, index)
 end
 
@@ -293,6 +325,10 @@ local function begin(
 		Landed = false,
 		Aura = {},
 		Wisps = {},
+		Edges = {},
+		Pull = {},
+		Rocks = {},
+		NextDust = now,
 	}
 	if character:FindFirstChild("RightHand") then
 		local scale = math.clamp(root.Size.Y / 2, 0.7, 1.5)
@@ -307,11 +343,24 @@ local function begin(
 		local scale = math.clamp(head.Size.Y / HEAD, 0.7, 1.5)
 		hold(cast, head, CFrame.new(MOUTH * scale) * MOUTH_TURN, scale * 0.9)
 	end
-	for _ = 1, 2 do
-		takeInto(cast.Arcs, "Crescent", VIOLET, true)
-		takeInto(cast.Arcs, "Crescent", WHITE, true)
-	end
-	if mode ~= "Ultimate" then
+	if mode == "Ultimate" then
+		for _ = 1, 2 do
+			takeInto(cast.Arcs, "Crescent", SKY, true)
+			takeInto(cast.Arcs, "Crescent", FOAM, true)
+		end
+	else
+		for _ = 1, #SLASHES do
+			takeInto(cast.Arcs, "Crescent", CRIMSON, true)
+			takeInto(cast.Arcs, "Crescent", VIOLET, true)
+			takeInto(cast.Arcs, "Edge", WHITE, true)
+		end
+		for k = 1, #cast.Blades do
+			takeInto(cast.Edges, "Fire", if k == 2 then CRIMSON else VIOLET, true)
+		end
+		for k = 1, PULLS do
+			takeInto(cast.Pull, "Swirl", if k % 2 == 0 then CRIMSON else VIOLET, true)
+		end
+		cast.Rocks = SoulVfxKit.TakeBlocks(LIFTED, ROCK, false)
 		for k = 1, AURA do
 			takeInto(cast.Aura, "Fire", if k % 3 == 0 then CRIMSON elseif k % 3 == 1 then VIOLET else DEEP, true)
 		end
@@ -362,6 +411,8 @@ function PirateHunterVFX.Dash(
 		Haze = {},
 		Wisps = {},
 		Cracks = {},
+		Bursts = {},
+		Rocks = SoulVfxKit.TakeBlocks(FLUNG, ROCK, false),
 	}
 	for _ = 1, #LINES do
 		takeInto(path.Lines, "Slit", VIOLET, true)
@@ -372,7 +423,10 @@ function PirateHunterVFX.Dash(
 		takeInto(path.Haze, "Fire", if k % 2 == 0 then CRIMSON elseif k % 4 == 1 then VIOLET else DEEP, true)
 	end
 	takeWisps(path.Wisps, PATH_WISPS)
-	for k = 1, CRACKS do
+	for k = 1, 2 * BURSTS do
+		takeInto(path.Bursts, "Fire", if k % 3 == 0 then CRIMSON elseif k % 3 == 1 then VIOLET else DEEP, true)
+	end
+	for k = 1, CRACKS + START_CRACKS do
 		takeInto(path.Cracks, "Slit", if k % 3 == 0 then MAGENTA else CRIMSON, true)
 	end
 	table.insert(paths, path)
@@ -409,6 +463,59 @@ local function applyPoses(dt: number)
 	end
 end
 
+-- Atılırken önünü yaran iki hilal, varınca art arda açılan üç kesik.
+local function renderSlashes(
+	cast: Cast,
+	time: number,
+	facing: CFrame,
+	parts: { BasePart },
+	cframes: { CFrame },
+	n: number,
+	park: CFrame
+): number
+	for k, shot in cast.Arcs do
+		local slash = SLASHES[math.ceil(k / 3)]
+		local layer = (k - 1) % 3 -- koyu kırmızı, mor, beyaz ağız
+		n += 1
+		parts[n] = shot.Part
+		cframes[n] = park
+		if cast.Mode ~= "Dash" or slash == nil then
+			continue
+		end
+		local since = time - PirateHunterPose.Arrive + 0.05 - slash.Delay
+		local share = since / ARC_TIME
+		if share > 0 and share < 1 then
+			local size = ARC_RADIUS * slash.Size * (0.55 + 0.45 * ease(share * 2.2, 3)) * (1 - 0.045 * layer)
+			if layer == 2 then
+				size = ARC_RADIUS * slash.Size * (0.55 + 0.45 * ease(share * 2.2, 3)) * 1.01
+			end
+			-- Kırmızı en geç söner: kesiğin arkasında kalan iz.
+			local clear =
+				math.clamp((share - (if layer == 0 then 0.5 else 0.25)) / (if layer == 0 then 0.5 else 0.45), 0, 1)
+			shot.Part.Transparency = if layer == 2 then clear else 0.15 + 0.85 * clear
+			if clear < 0.97 then
+				cframes[n] = SoulMesh.Place(
+					shot,
+					facing
+						* CFrame.new(0, 0.2, 1)
+						* CFrame.Angles(0, 0, slash.Roll)
+						* CFrame.Angles(0, slash.Way * (1 - 1.5 * ease(share * 1.8, 2) - 0.12 * layer), 0),
+					Vector3.new(size, size, size)
+				)
+			end
+		elseif time > 0.02 and since <= 0 and time < PirateHunterPose.Arrive - 0.04 and slash.Roll ~= 0.04 then
+			local size = 4.6 - 0.2 * layer
+			shot.Part.Transparency = 0.2 + 0.15 * layer
+			cframes[n] = SoulMesh.Place(
+				shot,
+				facing * CFrame.new(0, 0, -0.4 + 0.25 * layer) * CFrame.Angles(0, 0, slash.Roll * 1.27 + time * 9),
+				Vector3.new(size * 0.8, size, size * 1.25)
+			)
+		end
+	end
+	return n
+end
+
 local function renderCast(
 	cast: Cast,
 	now: number,
@@ -434,11 +541,39 @@ local function renderCast(
 		end
 		n += 1
 		parts[n], cframes[n] = held.Prop.Root, frame
+		local flame = cast.Edges[k]
+		if flame then
+			-- Namluyu dipten uca saran ince alev; duruşta büyür, kesikten sonra söner.
+			local heat = if cast.Mode == "Charge"
+				then math.clamp(time / math.max(castTime(), 0.1), 0, 1)
+				else 1 - math.clamp((time - PirateHunterPose.Arrive - 0.15) / 0.2, 0, 1)
+			n += 1
+			parts[n] = flame.Part
+			if heat <= 0.1 then
+				cframes[n] = park
+			else
+				flame.Part.Transparency = 0.35
+				local broad = 1.5 * heat * (0.85 + 0.15 * math.sin(now * 38 + k * 2))
+				cframes[n] = SoulMesh.Place(
+					flame,
+					frame * CFrame.new(0, 0.7, 0.1) * CFrame.Angles(0, math.floor(now / 0.07) * 1.9, 0),
+					Vector3.new(broad * 0.7, 5.4 * heat, broad)
+				)
+			end
+		end
 	end
 	if #cast.Aura > 0 then
 		local power, back = 0, 0
 		if cast.Mode == "Charge" then
-			power = 0.2 + 0.8 * math.clamp(time / math.max(castTime(), 0.1), 0, 1) ^ 1.5
+			-- Nabız atarak büyür, atılmadan hemen önce içine çekilir.
+			local total = math.max(castTime(), 0.1)
+			local share = math.clamp(time / total, 0, 1)
+			power = 0.2 + 0.95 * share ^ 1.5 + 0.1 * share * math.sin(time * 34)
+			power *= 1 - 0.55 * math.clamp((time - total + GATHER) / GATHER, 0, 1)
+			if now >= cast.NextDust then
+				cast.NextDust = now + 0.12
+				SoulVfxKit.Dust(cast.Root.Position - UP * 2.8, 3)
+			end
 		else
 			power = 1 - math.clamp((time - PirateHunterPose.Arrive) / 0.25, 0, 1)
 			back = math.clamp(time / 0.05, 0, 1) * (1 - math.clamp((time - PirateHunterPose.Arrive) / 0.08, 0, 1))
@@ -446,11 +581,43 @@ local function renderCast(
 		n = renderAura(cast, now, power, back, parts, cframes, n, park)
 	end
 	local here = CFrame.new(cast.Root.Position)
+	local charging = if cast.Mode == "Charge" then math.clamp(time / math.max(castTime(), 0.1), 0, 1) else 0
+	for k, shot in cast.Pull do
+		-- Yerdeki güç ayaklarına toplanır.
+		local life = (time / 0.4 + k / PULLS) % 1
+		n += 1
+		parts[n] = shot.Part
+		if charging <= 0 then
+			cframes[n] = park
+			continue
+		end
+		shot.Part.Transparency = math.clamp(math.max(1 - life / 0.3, (life - 0.75) / 0.25), 0.1, 1)
+		local size = PULL_REACH * (1 - 0.75 * life) * (0.6 + 0.4 * charging)
+		cframes[n] = SoulMesh.Place(
+			shot,
+			here * CFrame.new(0, -2.85 + 0.02 * k, 0) * CFrame.Angles(0, k * 2.4 + time * 5, 0),
+			Vector3.new(size, size, size)
+		)
+	end
+	for k, part in cast.Rocks do
+		local size = 0.35 + 0.14 * (k % 4)
+		n += 1
+		parts[n] = part
+		if charging <= 0 then
+			cframes[n] = park
+			continue
+		end
+		SoulVfxKit.Fit(part, Vector3.new(size, size * 0.8, size * 1.2))
+		cframes[n] = here
+			* CFrame.Angles(0, k * 1.05 + time * 0.8, 0)
+			* CFrame.new(0, -3.2 + (1.6 + 0.8 * (k % 3)) * charging ^ 1.4, 3 + 0.7 * (k % 3))
+			* CFrame.Angles(time * 3 + k, time * 2, k)
+	end
 	local facing = here * CFrame.Angles(0, cast.Yaw, 0)
 	if cast.Mode == "Dash" and not cast.Landed and time >= PirateHunterPose.Arrive - 0.02 then
 		cast.Landed = true
 		SoulVfxKit.Shake(cast.Root.Position, SHAKE_LAND, SHAKE_RANGE)
-		SoulVfxKit.Dust(cast.Root.Position - UP * 2.8, 16)
+		SoulVfxKit.Dust(cast.Root.Position - UP * 2.8, 22)
 		SoulVfxKit.Flash(now, cast.Root.Position, 1.6)
 	end
 	if
@@ -470,11 +637,14 @@ local function renderCast(
 			end
 		end
 	end
+	if not ultimate then
+		return renderSlashes(cast, time, facing, parts, cframes, n, park)
+	end
 	for k, shot in cast.Arcs do
 		local pair = math.ceil(k / 2) -- 1, 2
 		local under = k % 2 == 1
 		local size, frame, clear = 0, park, 1
-		if ultimate then
+		do
 			local spin = (time - PirateHunterPose.SpinFrom) / (PirateHunterPose.SpinTo - PirateHunterPose.SpinFrom)
 			if spin > 0 and spin < 1 then
 				-- Kılıçların arkasında dönen iki hilal; her turda biraz genişler.
@@ -493,17 +663,6 @@ local function renderCast(
 						* CFrame.Angles(0, 0, if pair == 1 then 0.9 else -0.9)
 					clear = 0.05 + 0.95 * math.max(share - 0.6, 0) / 0.4
 				end
-			end
-		elseif cast.Mode == "Dash" then
-			-- Varırken kılıçların açtığı çapraz iki hilal.
-			local share = (time - PirateHunterPose.Arrive + 0.07) / ARC_TIME
-			if share > 0 and share < 1 then
-				size = ARC_RADIUS * (0.6 + 0.4 * ease(share * 2.5, 3))
-				frame = facing
-					* CFrame.new(0, 0.3, 1.5)
-					* CFrame.Angles(0, (if pair == 1 then 1 else -1) * (0.7 - 1.1 * ease(share * 2, 2)), 0)
-					* CFrame.Angles(0, 0, if pair == 1 then 0.5 else -0.5)
-				clear = 0.05 + 0.95 * math.max(share - 0.35, 0) / 0.65
 			end
 		end
 		n += 1
@@ -619,26 +778,73 @@ local function renderPath(
 			gone
 		)
 	end
-	local crack = ease((age - PirateHunterPose.Arrive + 0.02) / 0.09, 2)
+	local landing = age - PirateHunterPose.Arrive + 0.02
 	for k, shot in path.Cracks do
+		-- Vardığı yerde öne doğru yelpaze, kalktığı yerde çepeçevre açılan yarıklar.
+		local arrived = k <= CRACKS
+		local since = if arrived then landing else age
 		n += 1
 		parts[n] = shot.Part
-		if age < PirateHunterPose.Arrive - 0.02 or gone >= 0.95 then
+		if since <= 0 or gone >= 0.95 then
 			cframes[n] = park
 			continue
 		end
-		-- Vardığı yerde öne doğru yelpaze gibi açılan yarıklar.
-		local long = CRACK_LONG * (0.65 + 0.35 * math.sin(k * 2.7) ^ 2) * crack
+		local crack = ease(since / 0.09, 2)
+		local long = (if arrived then CRACK_LONG else 6) * (0.55 + 0.45 * math.sin(k * 2.7) ^ 2) * crack
+		local turn = if arrived
+			then (k - (CRACKS + 1) / 2) * 0.36 + 0.12 * math.sin(k * 5)
+			else (k - CRACKS) * 6.283 / START_CRACKS
 		shot.Part.Transparency = 0.1 + 0.9 * gone
 		cframes[n] = SoulMesh.Place(
 			shot,
 			base
-				* CFrame.new(0, 0.05, -path.Long)
-				* CFrame.Angles(0, (k - (CRACKS + 1) / 2) * 0.42 + 0.12 * math.sin(k * 5), 0)
+				* CFrame.new(0, 0.05, if arrived then -path.Long else 0)
+				* CFrame.Angles(0, turn, 0)
 				* CFrame.new(0, 0, -0.8 - long / 2)
 				* ALONG,
-			Vector3.new(0.7, long, 0.12)
+			Vector3.new(0.75, long, 0.12)
 		)
+	end
+	for k, shot in path.Bursts do
+		-- Kalkışta ve varışta yerden fışkırıp sönen aura.
+		local arrived = k > BURSTS
+		local share = (if arrived then landing else age) / BURST_TIME
+		n += 1
+		parts[n] = shot.Part
+		if share <= 0 or share >= 0.97 then
+			cframes[n] = park
+			continue
+		end
+		local grow = ease(share * 1.6, 3)
+		local tall = BURST_TALL * grow * (if arrived then 1 else 0.6) * (1 - 0.14 * (k % BURSTS))
+		local girth = (5 + 2.5 * (k % BURSTS)) * (0.5 + 0.7 * grow)
+		shot.Part.Transparency = 0.2 + 0.8 * math.clamp((share - 0.3) / 0.7, 0, 1)
+		cframes[n] = SoulMesh.Place(
+			shot,
+			base * CFrame.new(0, 0, if arrived then -path.Long else 0) * CFrame.Angles(0, k * 2.1 + share, 0),
+			Vector3.new(girth, tall, girth)
+		)
+	end
+	for k, part in path.Rocks do
+		local since = landing
+		n += 1
+		parts[n] = part
+		if since <= 0 or since >= FLUNG_TIME then
+			cframes[n] = park
+			continue
+		end
+		local size = (0.45 + 0.17 * (k % 4)) * math.min((FLUNG_TIME - since) * 6, 1)
+		SoulVfxKit.Fit(part, Vector3.new(size, size * 0.8, size * 1.2))
+		-- Öne ve yanlara savrulup düşer.
+		cframes[n] = base
+			* CFrame.new(0, 0, -path.Long)
+			* CFrame.Angles(0, (k - (FLUNG + 1) / 2) * 0.42, 0)
+			* CFrame.new(
+				0,
+				0.3 + math.max((13 + 2 * (k % 3)) * since - 24 * since * since, 0),
+				-2 - (12 + 3 * (k % 4)) * since
+			)
+			* CFrame.Angles(since * 11 + k, since * 8, k)
 	end
 	local left = 1 - math.clamp((age - click) / GROOVE_TIME, 0, 1)
 	for k, shot in path.Grooves do
@@ -675,6 +881,7 @@ function PirateHunterVFX.Cut(now: number, at: Vector3, radius: number)
 			* CFrame.Angles(0, 0, (if random:NextNumber() < 0.5 then 1 else -1) * random:NextNumber(0.7, 1.05)),
 		Size = radius,
 		Start = now,
+		Spout = SoulMesh.Take("Fire", if random:NextNumber() < 0.6 then CRIMSON else VIOLET, true),
 		Lines = {},
 		Chips = {},
 	}
@@ -695,6 +902,7 @@ end
 local function freeMark(index: number)
 	local mark = marks[index]
 	SoulMesh.GiveAll(mark.Lines)
+	SoulMesh.Give(mark.Spout)
 	for _, chip in mark.Chips do
 		SoulVfxKit.Give("Spike", chip.Part)
 	end
@@ -712,6 +920,24 @@ local function renderMark(
 ): number
 	local age = now - mark.Start
 	local long = mark.Size * MARK_LONG
+	local spout = mark.Spout
+	if spout then
+		-- Kesilen düşmandan yukarı fışkıran aura.
+		local share = (age - STAGGER) / SPOUT_TIME
+		n += 1
+		parts[n] = spout.Part
+		if share <= 0 or share >= 0.97 then
+			cframes[n] = park
+		else
+			local grow = ease(share * 1.8, 3)
+			spout.Part.Transparency = 0.15 + 0.85 * math.clamp((share - 0.25) / 0.75, 0, 1)
+			cframes[n] = SoulMesh.Place(
+				spout,
+				CFrame.new(mark.Frame.Position - UP * mark.Size * 0.75) * CFrame.Angles(0, mark.Start * 7 + share, 0),
+				Vector3.new(mark.Size * 1.3, mark.Size * 2.6 * grow, mark.Size * 1.3)
+			)
+		end
+	end
 	for k, shot in mark.Lines do
 		local row = math.ceil(k / 2)
 		local under = k % 2 == 1
@@ -770,20 +996,35 @@ function PirateHunterVFX.Tornado(now: number, at: Vector3, radius: number)
 		Start = now,
 		Last = now,
 		NextDust = now,
-		Gales = {},
-		Blades = {},
+		Funnel = SoulMesh.Take("Funnel", SEA, true),
+		Rings = {},
+		Sweeps = {},
+		Puffs = {},
+		Core = {},
+		Cracks = {},
+		Slabs = SoulVfxKit.TakeBlocks(SLABS, EARTH, false),
 		Swirls = {},
 		Rocks = {},
 		Swords = {},
 	}
-	for _, layer in GALES do
-		takeInto(tornado.Gales, "Gale", layer.Color, true)
+	for _ = 1, RINGS do
+		takeInto(tornado.Rings, "Coil", FOAM, true)
+		takeInto(tornado.Rings, "CoilRim", SKY, true)
 	end
-	for k = 1, BLADES do
-		takeInto(tornado.Blades, "Crescent", if k % 3 == 0 then CRIMSON elseif k % 3 == 1 then VIOLET else WHITE, true)
+	for _ = 1, SWEEPS do
+		takeInto(tornado.Sweeps, "Sweep", FOAM, true)
+		takeInto(tornado.Sweeps, "SweepRim", SKY, true)
+	end
+	for _ = 1, PUFFS do
+		takeInto(tornado.Puffs, "Puff", SMOKE, false)
+	end
+	takeInto(tornado.Core, "Puddle", SKY, true)
+	takeInto(tornado.Core, "Puddle", FOAM, true)
+	for _ = 1, GROUND_CRACKS do
+		takeInto(tornado.Cracks, "Slit", INK, false)
 	end
 	for k = 1, SWIRLS do
-		takeInto(tornado.Swirls, "Swirl", if k % 3 == 0 then CRIMSON elseif k % 3 == 1 then VIOLET else DEEP, true)
+		takeInto(tornado.Swirls, "Swirl", if k % 2 == 0 then FOAM else SKY, true)
 	end
 	for k = 1, ROCKS do
 		local part = SoulVfxKit.Take("Block", ROCK, false)
@@ -809,8 +1050,13 @@ end
 
 local function freeTornado(index: number)
 	local tornado = tornadoes[index]
-	SoulMesh.GiveAll(tornado.Gales)
-	SoulMesh.GiveAll(tornado.Blades)
+	SoulMesh.Give(tornado.Funnel)
+	SoulMesh.GiveAll(tornado.Rings)
+	SoulMesh.GiveAll(tornado.Sweeps)
+	SoulMesh.GiveAll(tornado.Puffs)
+	SoulMesh.GiveAll(tornado.Core)
+	SoulMesh.GiveAll(tornado.Cracks)
+	SoulVfxKit.GiveBlocks(tornado.Slabs)
 	SoulMesh.GiveAll(tornado.Swirls)
 	for _, rock in tornado.Rocks do
 		SoulVfxKit.Give("Block", rock.Part)
@@ -822,7 +1068,7 @@ local function freeTornado(index: number)
 	tornadoes[#tornadoes] = nil
 end
 
--- Hortumun share yüksekliğindeki yarıçapı (Util/SoulMesh Gale ile aynı kavis).
+-- Hortumun share yüksekliğindeki yarıçapı (Util/SoulMesh Funnel ile aynı kavis).
 local function reach(share: number): number
 	return WIDE * (0.07 + 0.43 * share ^ 1.4)
 end
@@ -846,37 +1092,133 @@ local function renderTornado(
 		tornado.NextDust = now + DUST_EVERY
 		SoulVfxKit.Dust(tornado.At, 4)
 	end
-	for k, shot in tornado.Gales do
-		local layer = GALES[k]
-		shot.Part.Transparency = layer.Clear + (1 - layer.Clear) * gone
+	local funnel = tornado.Funnel
+	if funnel then
 		n += 1
-		parts[n] = shot.Part
-		cframes[n] = SoulMesh.Place(
-			shot,
-			base * CFrame.Angles(0, age * layer.Spin + k * 2.1, 0),
-			Vector3.new(WIDE * layer.Wide * spread, tall * layer.Tall, WIDE * layer.Wide * spread)
-		)
+		parts[n] = funnel.Part
+		funnel.Part.Transparency = gone
+		local girth = WIDE * 0.86 * spread
+		cframes[n] = if gone >= 0.97
+			then park
+			else SoulMesh.Place(
+				funnel,
+				base * CFrame.Angles(0, age * 6, 0),
+				Vector3.new(girth, tall * 0.94, girth)
+			)
 	end
-	for k, shot in tornado.Blades do
-		-- Hilaller hortumla birlikte yükselir, tepede söner, dipten yeniden doğar.
-		local life = (age * 0.55 + k / BLADES) % 1
-		local clear = math.clamp(math.max(1 - life / 0.15, (life - 0.75) / 0.25, gone), 0, 1)
+	for index, shot in tornado.Rings do
+		-- Kuşaklar yükselir; her birinin eğimi, hızı ve boyu farklıdır.
+		local k, rim = math.ceil(index / 2), index % 2 == 0
+		local life = (age * RING_RISE + k / RINGS) % 1
+		local clear = math.max((life - 0.86) / 0.14, gone)
 		n += 1
 		parts[n] = shot.Part
 		if clear >= 0.97 then
 			cframes[n] = park
 			continue
 		end
-		shot.Part.Transparency = clear
-		local size = reach(life) * spread * 1.15 + 0.8
+		shot.Part.Transparency = math.max(clear, 0)
+		local size = (reach(life) * (1.06 + 0.14 * math.sin(k * 2.1)) * spread + 0.5) * math.min(life / 0.08, 1)
+		local high = (0.8 + 1.8 * life) * (1 + 0.25 * math.sin(k * 3.7)) * grown
+		local lean = 0.1 + 0.16 * life
 		cframes[n] = SoulMesh.Place(
 			shot,
 			base
-				* CFrame.new(0, 0.6 + tall * life, 0)
-				* CFrame.Angles(0, age * BLADE_SPIN * (1.15 - 0.4 * life) + k * 2.4, 0)
-				* CFrame.Angles(0.14 * math.sin(k * 1.7), 0, 0.2 * math.cos(k * 2.3)),
-			Vector3.new(size, size * 1.5, size)
+				* CFrame.new(
+					life * 1.3 * math.sin(age * 1.7 + life * 4),
+					0.4 + tall * life,
+					life * 1.3 * math.cos(age * 1.7 + life * 4)
+				)
+				* CFrame.Angles(lean * math.sin(k * 1.7 + age), 0, lean * math.cos(k * 2.3 + age * 0.8))
+				* CFrame.Angles(0, age * (9 + 2.5 * math.sin(k * 5)) + k * 2.4, 0),
+			Vector3.new(size, high, if rim then size * 0.995 else size)
 		)
+	end
+	for index, shot in tornado.Sweeps do
+		-- Gövdeden kopup açılarak dışarı savrulan yaylar.
+		local k, rim = math.ceil(index / 2), index % 2 == 0
+		local life = (age / SWEEP_TIME + k * 0.618) % 1
+		local clear = math.clamp(math.max(1 - life / 0.2, (life - 0.65) / 0.35, gone, 1 - grown), 0, 1)
+		n += 1
+		parts[n] = shot.Part
+		if clear >= 0.97 then
+			cframes[n] = park
+			continue
+		end
+		shot.Part.Transparency = if rim then 0.1 + 0.9 * clear else clear
+		local size = SWEEP_REACH * (0.6 + 0.4 * life) * (0.75 + 0.25 * math.sin(k * 2.9) ^ 2)
+		cframes[n] = SoulMesh.Place(
+			shot,
+			base
+				* CFrame.new(0, tall * (0.08 + 0.13 * k), 0)
+				* CFrame.Angles(0.22 * math.sin(k * 1.9), 0, 0.22 * math.cos(k * 2.6))
+				* CFrame.Angles(0, k * 1.26 + age * 4.5, 0),
+			Vector3.new(size, 11 + 2 * (k % 3), size)
+		)
+	end
+	for k, shot in tornado.Puffs do
+		local size = (2.5 + 1.3 * math.sin(k * 2.3) ^ 2) * grown * (1 + 0.5 * gone)
+		n += 1
+		parts[n] = shot.Part
+		if grown <= 0.05 or gone >= 0.9 then
+			cframes[n] = park
+			continue
+		end
+		shot.Part.Transparency = 0.25 + 0.75 * gone
+		cframes[n] = SoulMesh.Place(
+			shot,
+			base
+				* CFrame.Angles(0, k * 6.283 / PUFFS + age * 1.5, 0)
+				* CFrame.new(0, -0.6, PUFF_OUT * (0.8 + 0.3 * math.sin(k * 4.1) ^ 2) * spread)
+				* CFrame.Angles(0, k * 1.9, 0),
+			Vector3.new(size, size * (0.75 + 0.1 * math.sin(age * 4 + k)), size)
+		)
+	end
+	for k, shot in tornado.Core do
+		-- Dipteki parlak öz.
+		local size = (if k == 1 then 13 else 8) * grown * (1 - gone) * (1 + 0.06 * math.sin(age * 17 + k))
+		n += 1
+		parts[n] = shot.Part
+		cframes[n] = if size < 0.2
+			then park
+			else SoulMesh.Place(
+				shot,
+				base * CFrame.new(0, 0.05 * k, 0) * CFrame.Angles(0, k + age * 2, 0),
+				Vector3.new(size, 2, size)
+			)
+	end
+	for k, shot in tornado.Cracks do
+		local long = (7 + 4 * math.sin(k * 2.7) ^ 2) * grown
+		n += 1
+		parts[n] = shot.Part
+		if long < 0.2 or gone >= 0.97 then
+			cframes[n] = park
+			continue
+		end
+		shot.Part.Transparency = gone
+		cframes[n] = SoulMesh.Place(
+			shot,
+			base
+				* CFrame.Angles(0, k * 6.283 / GROUND_CRACKS + 0.2 * math.sin(k * 5), 0)
+				* CFrame.new(0, 0.04, -4 - long / 2)
+				* ALONG,
+			Vector3.new(1, long, 0.1)
+		)
+	end
+	for k, part in tornado.Slabs do
+		-- Kırılıp dışa yatan zemin parçaları.
+		local size = (1.7 + 1.1 * math.sin(k * 3.3) ^ 2) * grown * (1 - gone)
+		n += 1
+		parts[n] = part
+		if size < 0.1 then
+			cframes[n] = park
+			continue
+		end
+		SoulVfxKit.Fit(part, Vector3.new(size * 1.3, size * 0.45, size))
+		cframes[n] = base
+			* CFrame.Angles(0, k * 6.283 / SLABS + 0.15 * math.sin(k * 7), 0)
+			* CFrame.new(0, 0.25 * size, SLAB_OUT + 1.4 * math.sin(k * 5.1))
+			* CFrame.Angles(-0.65 - 0.25 * math.sin(k * 2.2), 0.4 * math.sin(k * 4), 0.2 * math.cos(k * 3))
 	end
 	for k, shot in tornado.Swirls do
 		local life = (age / SWIRL_TIME + k * 0.618) % 1
@@ -954,6 +1296,8 @@ function PirateHunterVFX.Render(now: number, parts: { BasePart }, cframes: { CFr
 			SoulMesh.GiveAll(path.Haze)
 			SoulMesh.GiveAll(path.Wisps)
 			SoulMesh.GiveAll(path.Cracks)
+			SoulMesh.GiveAll(path.Bursts)
+			SoulVfxKit.GiveBlocks(path.Rocks)
 			paths[index] = paths[#paths]
 			paths[#paths] = nil
 		else
@@ -980,11 +1324,24 @@ end
 function PirateHunterVFX.Init(parent: Instance, park: CFrame)
 	SoulVfxKit.FillProps(blades, "HunterBlade", 3 * CASTERS, parent, park)
 	SoulVfxKit.FillProps(ghosts, "HunterGhost", TORNADOES * SWORDS, parent, park)
-	SoulMesh.Reserve("Crescent", 4 * CASTERS + TORNADOES * BLADES)
-	SoulMesh.Reserve("Slit", PATHS * (3 * #LINES + 2 * PATH_WISPS + CRACKS) + MARKS * 6 + CASTERS * 2 * AURA_WISPS)
-	SoulMesh.Reserve("Fire", PATHS * 2 * HAZE_MAX + CASTERS * AURA)
-	SoulMesh.Reserve("Gale", TORNADOES * #GALES)
-	SoulMesh.Reserve("Swirl", TORNADOES * SWIRLS)
+	SoulMesh.Reserve("Crescent", 2 * #SLASHES * CASTERS)
+	SoulMesh.Reserve("Edge", #SLASHES * CASTERS)
+	SoulMesh.Reserve(
+		"Slit",
+		PATHS * (3 * #LINES + 2 * PATH_WISPS + CRACKS + START_CRACKS)
+			+ TORNADOES * GROUND_CRACKS
+			+ MARKS * 6
+			+ CASTERS * 2 * AURA_WISPS
+	)
+	SoulMesh.Reserve("Fire", PATHS * (2 * HAZE_MAX + 2 * BURSTS) + CASTERS * (AURA + 3) + MARKS)
+	SoulMesh.Reserve("Funnel", TORNADOES)
+	SoulMesh.Reserve("Coil", TORNADOES * RINGS)
+	SoulMesh.Reserve("CoilRim", TORNADOES * RINGS)
+	SoulMesh.Reserve("Sweep", TORNADOES * SWEEPS)
+	SoulMesh.Reserve("SweepRim", TORNADOES * SWEEPS)
+	SoulMesh.Reserve("Puff", TORNADOES * PUFFS)
+	SoulMesh.Reserve("Puddle", TORNADOES * 2)
+	SoulMesh.Reserve("Swirl", TORNADOES * SWIRLS + CASTERS * PULLS)
 	RunService.PreSimulation:Connect(applyPoses)
 end
 
