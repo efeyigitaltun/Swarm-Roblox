@@ -1,10 +1,10 @@
 --!strict
 -- Godspeed Assassin'in görselleri (sadece istemci, hasar yok):
---   * Cast ("GodspeedCast", Q'da bir kez, oyuncuya bağlı; Direction = ilk hedefe, Radius = uzaklığı): iki elde şimşek
---     pençesi (assets/SoulWeapons/StormClaw), öne fırlatma hareketi; üç pençeden çatallanan şimşek ilk hedefte birleşir.
+--   * Cast ("GodspeedCast", Q'da bir kez, oyuncuya bağlı; Direction = ilk hedefe, Radius = uzaklığı): kollarını iki yana
+--     açar, ellerinin arasını şimşek yayları sarar; yük iki elden ilk hedefe boşalır.
 --   * Chain ("GodspeedChain", çizgi: bir hedeften sıradakine): zincirin halkaları sırayla atlar.
---   * Rush ("GodspeedRush", ultide bir kez, oyuncuya bağlı): gökten yıldırım, sonra ulti boyunca gövdede gezen şimşekler,
---     parlayan siluet, koşarken arkada kalan ışık izi.
+--   * Rush ("GodspeedRush", ultide bir kez, oyuncuya bağlı): gökten yıldırım iner, oyuncu yıldırım formuna geçer (gövde
+--     baştan ayağa ışık, koştuğu yolda kırık şimşek kalır). Sürenin yarısında insan formuna döner; şimşekler çevresinde kalır.
 --   * Spark ("GodspeedSpark"): çarpılan düşman; ultideki oyuncu yakınsa elinden şimşek uzanır.
 -- Şimşekler Util/SoulMesh'in Bolt şekilleridir: parlak öz ve çevresinde saydam hâle. Parçaların yerini ProjectileRenderer'ın kare döngüsü taşır (Render).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -24,10 +24,10 @@ type Arc = { Bolt: Bolt, From: Vector3, To: Vector3, Start: number, Time: number
 type Ring = { Shot: SoulMesh.Shot, At: Vector3, Start: number, Size: number }
 type Hit = { At: Vector3, Time: number, Size: number } -- zamanı gelince patlayacak çarpma
 -- Gövdede gezen şimşek: iki ucu da bir uzva bağlıdır.
-type Crawl = { Bolt: Bolt, From: BasePart, FromAt: Vector3, To: BasePart, ToAt: Vector3, Until: number }
+type Crawl = { Bolt: Bolt, From: BasePart, FromAt: Vector3, To: BasePart, ToAt: Vector3, Out: Vector3, Until: number }
 -- Işık izi: uzva takılı, koşunca arkada kalan şerit.
 type Ribbon = { Anchor: BasePart, Trail: Trail }
-type Wake = { Hands: { Ribbon }, Body: Ribbon?, Lamp: BasePart?, Glow: Highlight }
+type Wake = { Hands: { Ribbon }, Body: Ribbon?, Lamp: BasePart?, Aura: BasePart?, Glow: Highlight }
 type Cast = {
 	UserId: number,
 	Character: Model,
@@ -35,31 +35,50 @@ type Cast = {
 	Joints: SkillPose.Joints,
 	Lower: number, -- bacakların poz ağırlığı (yürürken 0)
 	Run: number, -- koşma payı
-	Claws: { SoulVfxKit.Prop },
 	Hands: { BasePart }, -- sağ, sol
 	Grip: CFrame,
 	Limbs: { BasePart },
+	Bows: { Bolt }, -- Q'da ellerin arasındaki yaylar
 	Skill: { Start: number, Yaw: number, Target: Vector3, Thrown: boolean, Hops: number, Tip: Vector3 }?,
-	Rush: { Start: number, Until: number, Struck: boolean, Crawls: { Crawl }, Wake: Wake?, Taken: boolean }?,
+	Rush: {
+		Start: number,
+		Until: number,
+		Turn: number, -- insan formuna dönüş anı
+		Struck: boolean,
+		Human: boolean,
+		Crawls: { Crawl },
+		Wake: Wake?,
+		Taken: boolean,
+		StepAt: Vector3, -- yoldaki şimşeğin son ucu
+		NextPulse: number,
+	}?,
 }
 
 local WHITE, CYAN, BLUE = Color3.fromRGB(236, 252, 255), Color3.fromRGB(74, 196, 255), Color3.fromRGB(66, 110, 255)
 local CORES: { SoulMesh.Kind } = { "BoltA", "BoltB", "BoltC" }
 local GLOWS: { SoulMesh.Kind } = { "BoltAGlow", "BoltBGlow", "BoltCGlow" }
+local BOW_CORES: { SoulMesh.Kind } = { "BowA", "BowB" }
+local BOW_GLOWS: { SoulMesh.Kind } = { "BowAGlow", "BowBGlow" }
+local LIGHT = Color3.fromRGB(206, 244, 255) -- yıldırım formunda gövde
 local UP = Vector3.yAxis
 
-local CASTERS, RUSHES = 4, 4 -- aynı anda pençeyle, ultide çizilen oyuncu
-local BOLTS = 40 -- her Bolt şeklinden
+local CASTERS, RUSHES = 4, 4 -- aynı anda Q'da, ultide çizilen oyuncu
+local BOLTS = 48 -- her Bolt şeklinden
+local BOWS, BOW_REACH, BOW_FADE = 9, 3.1, 0.22 -- ellerin arasındaki yay: adet, gövdeden uzaklığı (stud), sönmesi (sn)
 local FOOT = Vector3.new(0, 2.9, 0) -- kökün yerden yüksekliği
 local R6_HAND = CFrame.new(0, -1.02, 0)
 local JITTER = 0.045 -- sn; şimşek bu aralıkla başka biçime atlar
-local FORK, FORK_WIDE = 3, 1.9 -- pençelerden çıkan şimşek: adet, genişlik (stud)
+local FORK_WIDE = 2.1 -- stud; ellerden hedefe boşalan şimşeğin genişliği
 local HOP_EVERY, HOP_GROW, HOP_TIME, HOP_WIDE = 0.045, 0.04, 0.34, 3 -- zincir: halkaların arası, uzama, ömür (sn), genişlik
 local HIT_HEIGHT = 1.6 -- stud; düşmanda çarptığı yükseklik
 local HIT_BOLTS, HIT_TIME = 2, 0.2 -- çarpınca yere saçılan şimşek
 local RING_TIME = 0.3 -- sn
 local SKY, SKY_HEIGHT, SKY_TIME = 3, 38, 0.4 -- ulti yıldırımı
-local CRAWLS, CRAWL_TIME, CRAWL_WIDE = 11, { 0.07, 0.16 }, 1.7 -- gövdede gezenler: adet, ömür (sn), genişlik
+local CRAWLS, CRAWL_TIME, CRAWL_WIDE = 14, { 0.07, 0.16 }, 1.7 -- gövdede gezenler: adet, ömür (sn), genişlik
+local GROUNDED, HANDED, WHIPS = 2, 3, 4 -- bunların yere sıçrayanı, ellerde çakanı, çevreye uzananı
+local FORM = 0.5 -- ultinin bu payı yıldırım formunda geçer
+local STEP, STEP_TIME, STEP_WIDE = 7, 0.5, 2.6 -- yolda kalan kırık şimşek: boyu (stud), ömrü (sn), genişliği
+local PULSE = 0.9 -- sn; dururken ayak altından yayılan halka
 local ZAP_REACH = 13 -- stud; ultideki oyuncunun elinden uzanan şimşeğin boyu
 local FADE_TIME = 0.4 -- sn; ulti bitince ışığın sönmesi
 local SHAKE_THROW, SHAKE_RUSH, SHAKE_RANGE = 0.3, 0.7, 55 -- stud
@@ -67,7 +86,6 @@ local WALKING, LEG_BLEND, RUN_BLEND = 1.5, 12, 9 -- stud/sn, 1/sn, 1/sn
 
 local GodspeedVFX = {}
 
-local claws: { SoulVfxKit.Prop } = {}
 local wakes: { Wake } = {}
 local casts: { Cast } = {}
 local arcs: { Arc } = {}
@@ -83,15 +101,16 @@ local ease = SoulVfxKit.EaseOut
 local rushTime = 12 -- sn; Init Config'ten okur
 
 -- Şimşek --------------------------------------------------------------------------------------------
-local function takeBolt(glow: Color3): Bolt?
-	local first = random:NextInteger(1, #CORES)
-	for k = 0, #CORES - 1 do
-		local index = (first + k - 1) % #CORES + 1
-		local core = SoulMesh.Take(CORES[index], WHITE, true)
+local function takeBolt(glow: Color3, bowed: boolean?): Bolt?
+	local cores, glows = if bowed then BOW_CORES else CORES, if bowed then BOW_GLOWS else GLOWS
+	local first = random:NextInteger(1, #cores)
+	for k = 0, #cores - 1 do
+		local index = (first + k - 1) % #cores + 1
+		local core = SoulMesh.Take(cores[index], WHITE, true)
 		if core then
 			return {
 				Core = core,
-				Glow = SoulMesh.Take(GLOWS[index], glow, true),
+				Glow = SoulMesh.Take(glows[index], glow, true),
 				Roll = random:NextNumber(0, 6.28),
 				Flip = random:NextNumber() < 0.5,
 			}
@@ -199,14 +218,13 @@ local function castOf(userId: number, root: BasePart): Cast?
 		Joints = SkillPose.JointsOf(character),
 		Lower = 1,
 		Run = 0,
-		Claws = {},
+		Bows = {},
 		Hands = {},
 		Grip = CFrame.identity,
 		Limbs = {},
 		Skill = nil,
 		Rush = nil,
 	}
-	local scale = math.clamp(root.Size.Y / 2, 0.7, 1.5)
 	for _, name in { "RightHand", "LeftHand" } do
 		local hand = character:FindFirstChild(name)
 		if hand and hand:IsA("BasePart") then
@@ -214,18 +232,12 @@ local function castOf(userId: number, root: BasePart): Cast?
 		end
 	end
 	if #cast.Hands == 0 then
-		scale, cast.Grip = 1, R6_HAND
+		cast.Grip = R6_HAND
 		for _, name in { "Right Arm", "Left Arm" } do
 			local arm = character:FindFirstChild(name)
 			if arm and arm:IsA("BasePart") then
 				table.insert(cast.Hands, arm)
 			end
-		end
-	end
-	for _ in cast.Hands do
-		local claw = SoulVfxKit.TakeProp(claws, scale)
-		if claw then
-			table.insert(cast.Claws, claw)
 		end
 	end
 	for _, name in
@@ -276,6 +288,10 @@ local function endRush(cast: Cast)
 			wake.Body.Trail.Enabled = false
 			SoulVfxKit.Park(wake.Body.Anchor)
 		end
+		if wake.Aura then
+			(wake.Aura:FindFirstChildOfClass("ParticleEmitter") :: ParticleEmitter).Enabled = false
+			SoulVfxKit.Park(wake.Aura)
+		end
 		if wake.Lamp then
 			(wake.Lamp:FindFirstChildOfClass("PointLight") :: PointLight).Enabled = false
 			SoulVfxKit.Park(wake.Lamp)
@@ -285,20 +301,25 @@ local function endRush(cast: Cast)
 	cast.Rush = nil
 end
 
+local function endBows(cast: Cast)
+	for _, bow in cast.Bows do
+		giveBolt(bow)
+	end
+	table.clear(cast.Bows)
+end
+
 local function finish(index: number)
 	local cast = casts[index]
 	endRush(cast)
 	SkillPose.Restore(cast.Joints)
-	for _, claw in cast.Claws do
-		SoulVfxKit.GiveProp(claws, claw)
-	end
+	endBows(cast)
 	table.remove(casts, index)
 end
 
--- Pençenin ucu.
+-- Parmakların ucu.
 local function tipOf(cast: Cast, side: number): Vector3
 	local hand = cast.Hands[side] or cast.Hands[1]
-	return if hand then (hand.CFrame * cast.Grip * CFrame.new(0, -1.5, -0.5)).Position else cast.Root.Position
+	return if hand then (hand.CFrame * cast.Grip * CFrame.new(0, -0.35, 0)).Position else cast.Root.Position
 end
 
 -- Q -------------------------------------------------------------------------------------------------
@@ -306,6 +327,7 @@ function GodspeedVFX.Cast(now: number, userId: number, root: BasePart, yaw: numb
 	local cast = castOf(userId, root)
 	if cast then
 		local target = root.Position - FOOT + CFrame.Angles(0, yaw, 0).LookVector * distance + UP * HIT_HEIGHT
+		endBows(cast)
 		cast.Skill = { Start = now, Yaw = yaw, Target = target, Thrown = false, Hops = 0, Tip = target }
 		spark(root.Position, 6)
 	end
@@ -343,22 +365,75 @@ end
 
 local function throw(cast: Cast, now: number)
 	local skill = cast.Skill
-	local hand = cast.Hands[1]
-	if skill == nil or hand == nil then
+	if skill == nil then
 		return
 	end
-	local palm = tipOf(cast, 1)
-	local way = skill.Target - palm
-	local side = if way.Magnitude > 0.1 then UP:Cross(way.Unit) * 1.3 else Vector3.zero
-	for k = 1, FORK do
-		-- Üç pençe ucundan ayrı çıkar, hedefi iki yanından ve ortasından yakalar.
-		local claw = (hand.CFrame * cast.Grip * CFrame.new((k - 2) * 0.45, -1.8, -0.4)).Position
-		addArc(claw, skill.Target + side * (2 - k), now, HOP_TIME, HOP_GROW, FORK_WIDE, if k == 2 then CYAN else BLUE)
+	-- İki elden ve göğüsten çıkar, hedefte birleşir.
+	for side = 1, #cast.Hands do
+		local palm = tipOf(cast, side)
+		addArc(palm, skill.Target, now, HOP_TIME, HOP_GROW, FORK_WIDE, BLUE)
+		spark(palm, 12)
 	end
+	addArc(cast.Root.Position + UP * 0.6, skill.Target, now, HOP_TIME, HOP_GROW, HOP_WIDE, CYAN)
 	table.insert(hits, { At = skill.Target - UP * HIT_HEIGHT, Time = now + HOP_GROW, Size = 1.3 })
-	spark(palm, 16)
-	SoulVfxKit.Flash(now, palm, 0.9)
+	addRing(cast.Root.Position - FOOT + UP * 0.15, now, 9, BLUE)
 	SoulVfxKit.Shake(cast.Root.Position, SHAKE_THROW, SHAKE_RANGE)
+end
+
+-- Ellerin arasındaki şimşek yayları: gövdenin çevresinde koza gibi döner.
+local function renderBows(
+	cast: Cast,
+	now: number,
+	parts: { BasePart },
+	cframes: { CFrame },
+	n: number,
+	park: CFrame
+): number
+	local skill = cast.Skill
+	if skill == nil or #cast.Hands < 2 then
+		return n
+	end
+	local time = now - skill.Start
+	if time < GodspeedPose.Open then
+		return n
+	end
+	if #cast.Bows == 0 then
+		for k = 1, BOWS do
+			local bow = takeBolt(if k % 3 == 0 then BLUE else CYAN, true)
+			if bow then
+				table.insert(cast.Bows, bow)
+			end
+		end
+	end
+	local from, to = tipOf(cast, 1), tipOf(cast, 2)
+	local way = to - from
+	local fade = math.clamp((GodspeedPose.SkillTime - 0.08 - time) / BOW_FADE, 0, 1)
+	local open = ease((time - GodspeedPose.Open) / 0.09, 2)
+	local frame = SoulMesh.Aim(from, way, UP)
+	for k, bow in cast.Bows do
+		-- Her çakışta yerinden biraz oynar; yaylar çevreye eşit dağılır.
+		local beat = flicker(now, bow.Roll)
+		local around = 6.283 * k / #cast.Bows + 0.5 * math.sin(beat * 3) + time * 2
+		local reach = BOW_REACH * open * (0.72 + 0.28 * math.sin(beat * 5 + k))
+		for layer = 1, 2 do
+			local shot = if layer == 1 then bow.Core else bow.Glow
+			if shot then
+				n += 1
+				parts[n] = shot.Part
+				if fade <= 0.03 or way.Magnitude < 1 then
+					cframes[n] = park
+				else
+					shot.Part.Transparency = if layer == 1 then 1 - fade else 1 - 0.4 * fade
+					cframes[n] = SoulMesh.Place(
+						shot,
+						frame * CFrame.Angles(0, around, 0),
+						Vector3.new(reach, way.Magnitude, reach)
+					)
+				end
+			end
+		end
+	end
+	return n
 end
 
 -- Ulti ----------------------------------------------------------------------------------------------
@@ -369,10 +444,14 @@ function GodspeedVFX.Rush(now: number, userId: number, root: BasePart)
 		cast.Rush = {
 			Start = now,
 			Until = now + rushTime,
+			Turn = now + rushTime * FORM,
 			Struck = false,
+			Human = false,
 			Crawls = {},
 			Wake = table.remove(wakes),
 			Taken = false,
+			StepAt = root.Position,
+			NextPulse = now + PULSE,
 		}
 		spark(root.Position, 10)
 	end
@@ -420,6 +499,7 @@ local function reach(crawl: Crawl, limbs: { BasePart }, now: number)
 		end
 	end
 	crawl.FromAt, crawl.ToAt = skin(crawl.From), skin(crawl.To)
+	crawl.Out = Vector3.new(random:NextNumber(-1, 1), random:NextNumber(0.1, 1.3), random:NextNumber(-1, 1)).Unit
 	crawl.Until = now + random:NextNumber(CRAWL_TIME[1], CRAWL_TIME[2])
 end
 
@@ -461,28 +541,73 @@ local function renderRush(
 			local bolt = takeBolt(CYAN)
 			if bolt then
 				local limb = cast.Limbs[1]
-				local crawl: Crawl =
-					{ Bolt = bolt, From = limb, FromAt = Vector3.zero, To = limb, ToAt = Vector3.zero, Until = 0 }
+				local crawl: Crawl = {
+					Bolt = bolt,
+					From = limb,
+					FromAt = Vector3.zero,
+					To = limb,
+					ToAt = Vector3.zero,
+					Out = UP,
+					Until = 0,
+				}
 				table.insert(rush.Crawls, crawl)
 			end
 		end
 	end
 	local fade = math.clamp((rush.Until - now) / FADE_TIME, 0, 1)
+	local here = cast.Root.Position
+	if rush.Struck and not rush.Human and now >= rush.Turn then
+		-- Yıldırım formundan insan formuna döner: ışık gövdeden dışarı saçılır.
+		rush.Human = true
+		burst(ground, now, 2)
+		addRing(ground + UP * 0.2, now + 0.05, 15, BLUE)
+		spark(here, 36)
+		SoulVfxKit.Flash(now, here, 2.4)
+		SoulVfxKit.Shake(ground, SHAKE_THROW, SHAKE_RANGE)
+	end
+	local energy = rush.Struck and not rush.Human
+	if rush.Struck and fade >= 1 then
+		local step = here - rush.StepAt
+		local flat = Vector3.new(step.X, 0, step.Z).Magnitude
+		if flat > STEP * 4 or not energy then
+			rush.StepAt = here -- ışınlandı ya da insan formunda: çizgi çekmez
+		elseif flat >= STEP then
+			-- Koştuğu yolda göğüs ve ayak hizasında kırık şimşek kalır.
+			addArc(rush.StepAt + UP * 0.4, here + UP * 0.4, now, STEP_TIME, 0.02, STEP_WIDE, CYAN)
+			addArc(rush.StepAt - UP * 1.6, here - UP * 1.6, now, STEP_TIME * 0.8, 0.02, STEP_WIDE * 0.7, BLUE)
+			rush.StepAt = here
+		end
+		if now >= rush.NextPulse then
+			rush.NextPulse = now + PULSE
+			if cast.Run < 0.3 then
+				addRing(ground + UP * 0.15, now, if energy then 10 else 7, if energy then CYAN else BLUE)
+			end
+		end
+	end
 	for k, crawl in rush.Crawls do
 		if now >= crawl.Until then
 			reach(crawl, cast.Limbs, now)
 		end
 		local from, to = crawl.From.CFrame * crawl.FromAt, crawl.To.CFrame * crawl.ToAt
-		if k <= 2 then
-			-- İkisi ayaklardan yere sıçrar.
-			to = Vector3.new(to.X + crawl.ToAt.X * 4, ground.Y + 0.1, to.Z + crawl.ToAt.Z * 5)
+		if k <= GROUNDED then
+			-- Ayaklardan yere sıçrar.
+			to = Vector3.new(to.X + crawl.ToAt.X * 2.5, ground.Y + 0.1, to.Z + crawl.ToAt.Z * 3)
+		elseif k <= GROUNDED + HANDED then
+			-- Ellerin çevresinde çakar.
+			from = tipOf(cast, k % 2 + 1)
+			to = from + crawl.Out * Vector3.new(1.3, -1.1, 1.3)
+		elseif k <= GROUNDED + HANDED + WHIPS then
+			-- Gövdeden yukarı ve dışarı uzanır; yıldırım formunda daha uzun.
+			to = from + crawl.Out * (if energy then 3.4 else 2)
 		end
 		n = drawBolt(crawl.Bolt, from, to, CRAWL_WIDE, 1 - fade, now, parts, cframes, n, park)
 	end
 	local wake = rush.Wake
 	if wake and rush.Struck then
 		local glow = wake.Glow
-		glow.FillTransparency = 1 - 0.38 * fade
+		-- Yıldırım formunda gövde baştan ayağa ışıktır; insan formunda sadece çevresi parlar.
+		glow.FillColor = if energy then LIGHT else CYAN
+		glow.FillTransparency = 1 - (if energy then 0.94 else 0.16) * fade
 		glow.OutlineTransparency = 1 - 0.95 * fade
 		for k, ribbon in wake.Hands do
 			n += 1
@@ -492,13 +617,18 @@ local function renderRush(
 			n += 1
 			parts[n], cframes[n] = wake.Body.Anchor, CFrame.new(cast.Root.Position)
 		end
+		if wake.Aura then
+			n += 1
+			parts[n], cframes[n] = wake.Aura, CFrame.new(ground + UP * 0.4)
+		end
 		if wake.Lamp then
 			n += 1
-			parts[n], cframes[n] = wake.Lamp, CFrame.new(cast.Root.Position)
+			parts[n], cframes[n] = wake.Lamp, CFrame.new(here)
 		end
 		if not rush.Taken then
 			rush.Taken = true
 			glow.Adornee, glow.Enabled = cast.Character, true
+			rush.StepAt = here
 			if wake.Lamp then
 				(wake.Lamp:FindFirstChildOfClass("PointLight") :: PointLight).Enabled = true
 			end
@@ -510,6 +640,9 @@ local function renderRush(
 			end
 			if wake.Body then
 				wake.Body.Trail.Enabled = on
+			end
+			if wake.Aura then
+				(wake.Aura:FindFirstChildOfClass("ParticleEmitter") :: ParticleEmitter).Enabled = on
 			end
 		end
 	end
@@ -561,6 +694,7 @@ function GodspeedVFX.Render(now: number, parts: { BasePart }, cframes: { CFrame 
 				throw(cast, now)
 			end
 			if now - skill.Start >= GodspeedPose.SkillTime then
+				endBows(cast)
 				cast.Skill = nil
 			end
 		end
@@ -573,10 +707,7 @@ function GodspeedVFX.Render(now: number, parts: { BasePart }, cframes: { CFrame 
 			finish(index)
 			continue
 		end
-		for k, claw in cast.Claws do
-			n += 1
-			parts[n], cframes[n] = claw.Root, cast.Hands[k].CFrame * cast.Grip
-		end
+		n = renderBows(cast, now, parts, cframes, n, park)
 		n = renderRush(cast, now, parts, cframes, n, park)
 	end
 	for index = #hits, 1, -1 do
@@ -696,7 +827,6 @@ end
 function GodspeedVFX.Init(parent: Instance, park: CFrame)
 	local ultimate = Config.Souls["soul_godspeed_assassin"].Ultimate
 	rushTime = (ultimate and ultimate.Duration) or rushTime
-	SoulVfxKit.FillProps(claws, "StormClaw", CASTERS * 2, parent, park)
 	for _ = 1, 8 do
 		table.insert(sparks, newSparks(parent, park))
 	end
@@ -706,6 +836,22 @@ function GodspeedVFX.Init(parent: Instance, park: CFrame)
 		light.Color, light.Range, light.Brightness = CYAN, 16, 2.2
 		light.Shadows, light.Enabled = false, false
 		light.Parent = lamp
+		-- Ayak altından yükselen kıvılcımlar.
+		local aura = newAnchor("GodspeedAura", parent, park)
+		aura.Size = Vector3.new(5, 0.4, 5)
+		local rise = Instance.new("ParticleEmitter")
+		rise.Enabled = false
+		rise.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+		rise.Color = ColorSequence.new(WHITE, CYAN)
+		rise.LightEmission, rise.LightInfluence = 1, 0
+		rise.Size = NumberSequence.new(0.45, 0)
+		rise.Lifetime = NumberRange.new(0.4, 0.8)
+		rise.Speed = NumberRange.new(6, 13)
+		rise.SpreadAngle = Vector2.new(6, 6)
+		rise.EmissionDirection = Enum.NormalId.Top
+		rise.Shape = Enum.ParticleEmitterShape.Box
+		rise.Rate = 28
+		rise.Parent = aura
 		local glow = Instance.new("Highlight")
 		glow.Name = "GodspeedGlow"
 		glow.FillColor, glow.OutlineColor = CYAN, WHITE
@@ -719,12 +865,17 @@ function GodspeedVFX.Init(parent: Instance, park: CFrame)
 			},
 			Body = newRibbon("GodspeedBodyTrail", 1.9, 0.26, 0.55, parent, park),
 			Lamp = lamp,
+			Aura = aura,
 			Glow = glow,
 		})
 	end
 	for k, kind in CORES do
 		SoulMesh.Reserve(kind, BOLTS)
 		SoulMesh.Reserve(GLOWS[k], BOLTS)
+	end
+	for k, kind in BOW_CORES do
+		SoulMesh.Reserve(kind, math.ceil(BOWS * CASTERS / #BOW_CORES))
+		SoulMesh.Reserve(BOW_GLOWS[k], math.ceil(BOWS * CASTERS / #BOW_CORES))
 	end
 	SoulMesh.Reserve("Ring", 24)
 	RunService.PreSimulation:Connect(applyPoses)

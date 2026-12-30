@@ -40,6 +40,10 @@ export type Kind =
 	| "BoltBGlow"
 	| "BoltC"
 	| "BoltCGlow"
+	| "BowA"
+	| "BowAGlow"
+	| "BowB"
+	| "BowBGlow"
 	| "Crow"
 	| "Quill"
 	| "Flash"
@@ -325,9 +329,10 @@ function SoulMesh.BlazeShape(seed: number, count: number, wide: number, steps: n
 end
 
 -- Şimşek: kırık bir ana dal ve ondan ayrılıp sivrilen kollar. Dibi kökte, ucu +Y'de, boyu 1; X ve Z yana açılmadır (-0,5..0,5).
--- thick: ana dalın yarı kalınlığı. Aynı seed'in ince (öz) ve kalın (hâle) hâli üst üste oturur.
-function SoulMesh.BoltShape(seed: number, thick: number): Shape
-	local NODES, SIDES = 11, 5
+-- thick: ana dalın yarı kalınlığı. bowed: çizgi +Z'ye 1 birim yay gibi kabarır (iki elin arasını saran şimşek), kırıkları küçüktür. Aynı seed'in ince (öz) ve kalın (hâle) hâli üst üste oturur.
+function SoulMesh.BoltShape(seed: number, thick: number, bowed: boolean?): Shape
+	local NODES, SIDES = if bowed then 18 else 11, 5
+	local small = if bowed then 0.42 else 1
 	local random = Random.new(seed)
 	local points, triangles = {}, {}
 	local function tube(line: { Vector3 }, sizeAt: (number) -> number)
@@ -353,17 +358,19 @@ function SoulMesh.BoltShape(seed: number, thick: number): Shape
 		local share = k / NODES
 		-- Uçlarda sıfırlanan, boyu ve arası düzensiz kırıklar; düğümlerin çoğu öncekinin karşısına düşer.
 		around += random:NextNumber(1.2, 4.4)
-		local out = random:NextNumber(0.03, 0.36) * math.min(math.sin(math.pi * share) * 2, 1)
-		local slip = if k == 0 or k == NODES then 0 else random:NextNumber(-0.036, 0.036)
-		table.insert(main, Vector3.new(math.cos(around) * out, share + slip, math.sin(around) * out))
+		local out = random:NextNumber(0.03, 0.36) * math.min(math.sin(math.pi * share) * 2, 1) * small
+		local slip = if k == 0 or k == NODES then 0 else random:NextNumber(-0.036, 0.036) * small
+		local bow = if bowed then math.sin(math.pi * share) ^ 0.7 else 0
+		table.insert(main, Vector3.new(math.cos(around) * out, share + slip, math.sin(around) * out + bow))
 	end
 	tube(main, function(share)
 		return thick * (0.35 + 0.65 * math.min(math.sin(math.pi * share) * 2.5, 1))
 	end)
 	for k = 1, 4 do
-		local at = main[k * 2 + random:NextInteger(0, 1)]
+		local at = main[k * (if bowed then 4 else 2) + random:NextInteger(0, 1)]
 		local angle = random:NextNumber(0, 6.28)
 		local way = Vector3.new(math.cos(angle) * 0.4, random:NextNumber(0.1, 0.17), math.sin(angle) * 0.4)
+			* (if bowed then 0.7 else 1)
 		local line = { at }
 		for step = 1, 4 do
 			local kink = Vector3.new(random:NextNumber(-0.07, 0.07), 0, random:NextNumber(-0.07, 0.07))
@@ -490,15 +497,16 @@ local function model(name: string): Look
 	}
 end
 
-local function bolt(seed: number, thick: number): Look
+local function bolt(seed: number, thick: number, bowed: boolean?): Look
 	return {
 		Shape = function()
-			return SoulMesh.BoltShape(seed, thick)
+			return SoulMesh.BoltShape(seed, thick, bowed)
 		end,
 	}
 end
 
 local BOLT_CORE, BOLT_GLOW = 0.045, 0.13 -- genişliğe oranı
+local BOW_CORE, BOW_GLOW = 0.02, 0.06
 
 local LOOKS: { [Kind]: Look } = {
 	WingDark = wing("WingDark"),
@@ -535,6 +543,10 @@ local LOOKS: { [Kind]: Look } = {
 	BoltBGlow = bolt(17, BOLT_GLOW),
 	BoltC = bolt(31, BOLT_CORE),
 	BoltCGlow = bolt(31, BOLT_GLOW),
+	BowA = bolt(9, BOW_CORE, true),
+	BowAGlow = bolt(9, BOW_GLOW, true),
+	BowB = bolt(23, BOW_CORE, true),
+	BowBGlow = bolt(23, BOW_GLOW, true),
 	Crow = model("Crow"),
 	Quill = model("Quill"),
 	Flash = model("Flash"),
