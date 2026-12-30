@@ -89,7 +89,27 @@ local KEYS: { [Move]: { SkillPose.Key } } = {
 			},
 		},
 		{
-			Time = 0.2,
+			Time = 0.165,
+			Ease = "linear",
+			Drop = 0.06,
+			Angles = {
+				LowerTorso = Vector3.new(20, 14, 0),
+				UpperTorso = Vector3.new(-14, -26, 0),
+				Head = Vector3.new(-2, 14, 0),
+				RightUpperArm = Vector3.new(-46, 0, 34),
+				LeftUpperArm = Vector3.new(-30, 0, -40),
+				RightLowerArm = Vector3.new(22, 0, 0),
+				LeftLowerArm = Vector3.new(22, 0, 0),
+				RightUpperLeg = Vector3.new(84, 0, 4),
+				LeftUpperLeg = Vector3.new(-24, 0, -8),
+				RightLowerLeg = Vector3.new(-2, 0, 0),
+				LeftLowerLeg = Vector3.new(-2, 0, 0),
+				RightFoot = Vector3.new(-46, 0, 0),
+				LeftFoot = Vector3.new(4, 0, 0),
+			},
+		},
+		{
+			Time = 0.23,
 			Ease = "out",
 			Drop = 0.05,
 			Angles = {
@@ -191,7 +211,7 @@ local KEYS: { [Move]: { SkillPose.Key } } = {
 			},
 		},
 		{
-			Time = 0.125,
+			Time = 0.12,
 			Ease = "out",
 			Drop = 3.12,
 			Angles = {
@@ -211,7 +231,27 @@ local KEYS: { [Move]: { SkillPose.Key } } = {
 			},
 		},
 		{
-			Time = 0.17,
+			Time = 0.155,
+			Ease = "linear",
+			Drop = 3.12,
+			Angles = {
+				LowerTorso = Vector3.new(20, 340, 0),
+				UpperTorso = Vector3.new(-10, 0, 0),
+				Head = Vector3.new(-16, 10, 0),
+				RightUpperArm = Vector3.new(-30, 0, 64),
+				LeftUpperArm = Vector3.new(10, 0, -70),
+				RightLowerArm = Vector3.new(16, 0, 0),
+				LeftLowerArm = Vector3.new(16, 0, 0),
+				RightUpperLeg = Vector3.new(152, 0, 2),
+				LeftUpperLeg = Vector3.new(-10, 0, -6),
+				RightLowerLeg = Vector3.new(-4, 0, 0),
+				LeftLowerLeg = Vector3.new(-70, 0, 0),
+				RightFoot = Vector3.new(12, 0, 0),
+				LeftFoot = Vector3.new(-30, 0, 0),
+			},
+		},
+		{
+			Time = 0.19,
 			Ease = "accelerate",
 			Drop = 0.64,
 			Angles = {
@@ -231,7 +271,7 @@ local KEYS: { [Move]: { SkillPose.Key } } = {
 			},
 		},
 		{
-			Time = 0.21,
+			Time = 0.225,
 			Ease = "out",
 			Drop = -0.61,
 			Angles = {
@@ -251,7 +291,7 @@ local KEYS: { [Move]: { SkillPose.Key } } = {
 			},
 		},
 		{
-			Time = 0.36,
+			Time = 0.38,
 			Ease = "smooth",
 			Drop = -0.61,
 			Angles = {
@@ -521,7 +561,7 @@ local FADE_OUT = 0.18 -- sn; yürüme animasyonuna dönüş
 local PrincePose = {}
 
 PrincePose.Time = { Kick1 = 0.56, Kick2 = 0.72, Ignite = 1.3 } :: { [Move]: number }
-PrincePose.Hit = { Kick1 = 0.12, Kick2 = 0.17, Ignite = 0.62 } :: { [Move]: number } -- sn; bacağın vurduğu, dönüşün durduğu an
+PrincePose.Hit = { Kick1 = 0.12, Kick2 = 0.19, Ignite = 0.62 } :: { [Move]: number } -- sn; bacağın vurduğu, dönüşün durduğu an
 -- Bacaklar bu ana kadar yürürken de poza uyar, sonra yürümeye bırakılır.
 PrincePose.Planted = { Kick1 = 0.26, Kick2 = 0.32, Ignite = 0.72 } :: { [Move]: number }
 PrincePose.SpinFrom, PrincePose.SpinTo = 0.14, 0.62 -- sn; ultide dönüş

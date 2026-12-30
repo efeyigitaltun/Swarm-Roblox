@@ -5,7 +5,10 @@
 --   * Impact ("FireKick", vurulan düşmanda): hilal varınca alev patlaması, çatlak, taşlar.
 --   * Blaze ("PrinceBlaze", ultide bir kez, oyuncuya bağlı): bacağını yere sürterek döner; alev halesi ayaktan bele kadar
 --     bedenini sarar, durunca dışa açılıp dağılır. Ulti boyunca sağ bacağı kor halinde yanar.
---   * Step ("BurningStep", iz yandıkça ve düşman yandıkça 0,3 sn'de bir): yerde alev dilleri ve kor halinde ayak izi.
+--     Koştukça arkasında kesintisiz bir ateş izi kalır; izi istemci oyuncunun yolundan çizer, dururken alev ayağını sarar.
+--   * Step ("BurningStep", iz ve yanan düşman için 0,3 sn'de bir): düşmanın dibinde alev. İzin noktaları, yanan
+--     iz çizilirken atlanır.
+--   * Burst: tekme değince ve ulti tutuşunca bir an görünen beyaz ve siyah ışınlar (anime vuruş karesi).
 --   * Plate ("FoodPlate", yemek yerdeyken 0,3 sn'de bir): üstü tüten tabak (assets/SoulWeapons/PrincePlate).
 -- Hareket Util/PrincePose'da. Şekiller Util/SoulMesh, taş ve kıvılcımlar Util/SoulVfxKit havuzundan gelir.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -37,14 +40,18 @@ type Cast = {
 	Hoses: { SoulMesh.Shot }, -- bacağı saran kor: dış, orta, öz; dördüncüsü ayağı kaplar
 	Shoe: BasePart?, -- R15 ayağı (R6'da yok)
 	Flames: { SoulMesh.Shot }, -- bacaktan kopan diller: sırayla dış, öz
-	Halo: { SoulMesh.Shot }, -- dönerken bedeni saran hale: iki kat, her birinde dış, orta, öz
+	Halo: { SoulMesh.Shot }, -- dönerken bedeni saran hale: iki kat, her birinde dış, orta, öz; yedincisi kontur
 	Trail: Vector3, -- bacağın son hızı (yumuşatılmış); diller tersine yatar
 	Foot: Vector3?,
 	Seen: number,
 	Blend: { [string]: CFrame }, -- önceki hareketin son pozu
 	Linked: boolean,
-	Arcs: { SoulMesh.Shot }, -- tekmenin hilali: dış, orta, ağız
+	Arcs: { SoulMesh.Shot }, -- tekmenin hilali: dış, orta, ağız, kontur
 	Swirls: { SoulMesh.Shot }, -- ultide yerde dönen kor
+	Wake: Wake?, -- izin şu an uzayan parçası
+	WakeFrom: Vector3?, -- o parçanın başı
+	WakeCount: number,
+	Still: number, -- 1 dururken, 0 koşarken
 }
 type Wave = {
 	From: Vector3,
@@ -55,6 +62,17 @@ type Wave = {
 	Arcs: { SoulMesh.Shot },
 	Tail: { SoulMesh.Shot },
 }
+type Wake = {
+	From: Vector3,
+	To: Vector3,
+	Start: number,
+	Seed: number,
+	Flames: { SoulMesh.Shot }, -- dış, orta, öz
+	Ink: SoulMesh.Shot?,
+	Ember: SoulMesh.Shot?, -- yerdeki kor çizgi
+	Smoke: SoulMesh.Shot?,
+}
+type Burst = { At: Vector3, Size: number, Start: number, Turn: number, Rays: { SoulMesh.Shot } }
 type Impact = {
 	At: Vector3,
 	Size: number,
@@ -63,6 +81,8 @@ type Impact = {
 	Lit: boolean,
 	Pyres: { SoulMesh.Shot }, -- dış, orta, öz
 	Crowns: { SoulMesh.Shot }, -- dış, öz
+	Ink: SoulMesh.Shot?,
+	Smokes: { SoulMesh.Shot },
 	Cracks: { SoulMesh.Shot },
 	Rocks: { BasePart },
 }
@@ -71,10 +91,9 @@ type Site = {
 	Radius: number,
 	Start: number,
 	Last: number,
-	Yaw: number,
-	Side: number,
+	Seed: number,
 	Flames: { SoulMesh.Shot },
-	Sole: { SoulMesh.Shot },
+	Ink: SoulMesh.Shot?,
 }
 type Plate = { At: Vector3, Start: number, Last: number, Prop: SoulVfxKit.Prop?, Steam: SoulMesh.Shot? }
 
@@ -89,11 +108,13 @@ local HOT: Palette = {
 	Middle = Color3.fromRGB(255, 172, 38),
 	Core = Color3.fromRGB(255, 248, 208),
 }
+-- Kontur: siyah yerine çok koyu kızıl, alevin kenarı çizilmiş gibi durur.
+local LINE, SMOKE = Color3.fromRGB(92, 8, 10), Color3.fromRGB(66, 52, 54)
 local INK, ROCK, STEAM = Color3.fromRGB(30, 18, 14), Color3.fromRGB(92, 86, 82), Color3.fromRGB(240, 240, 236)
 local UP = Vector3.yAxis
 local ALONG = CFrame.Angles(-math.pi / 2, 0, 0) -- +Y'yi öne çevirir
 
-local CASTERS, WAVES, IMPACTS, SITES, PLATES = 4, 6, 8, 30, 4 -- aynı anda en fazla; sonrası çizilmez
+local CASTERS, WAVES, IMPACTS, SITES, PLATES, WAKES, BURSTS = 4, 6, 8, 16, 4, 72, 6 -- aynı anda en fazla; sonrası çizilmez
 local CHAIN = 0.5 -- sn; bu süre içindeki ikinci tekme Kick2'dir
 local TRAVEL = 0.1 -- sn; hilalin hedefe uçması
 local ARC_RADIUS, ARC_TIME = 5.2, 0.34 -- stud, sn
@@ -101,6 +122,7 @@ local FLAMES, FLAME_TALL, FLAME_PERIOD = 6, 2.3, 0.42 -- bacaktan kopan dil, stu
 -- Üst üste katmanlar: kısa olan daha geniştir, böylece içteki sıcak renk dıştan görünür. { genişlik, boy }
 local HOSE = { { 1.16, 1.75 }, { 1.24, 1.35 }, { 1.32, 0.95 } } -- uzvun katı, stud
 local LAYERS = { { 1, 1 }, { 1.05, 0.7 }, { 1.1, 0.42 } }
+local WAKE_LAYERS = { { 1, 1 }, { 1.05, 0.82 }, { 1.12, 0.52 } } -- iz daha sarı yanar
 local HALO_RADIUS, HALO_TALL, HALO_OPEN = 2.7, 3.7, 0.38 -- stud, stud (bele kadar), sn (dağılma)
 local BLEND = 0.05 -- sn; önceki hareketten geçiş
 local IMPACT_TIME, IMPACT_CRACKS, IMPACT_ROCKS = 0.55, 6, 5
@@ -108,6 +130,11 @@ local HOLD, SITE_FADE = 0.4, 0.3 -- sn (yenilenmezse söner), sn
 local SITE_TALL, SITE_WIDE = 3.6, 3.4 -- stud
 local BLAZE_FADE = 0.4 -- sn
 local SWIRLS = 4
+local WAKE_LONG, WAKE_JUMP, WAKE_WIDE, WAKE_TALL = 2.6, 20, 2.6, 3.7 -- stud; parça boyu, ışınlanma sınırı, en, boy
+local WAKE_GROW, WAKE_LAP = 0.16, 1.3 -- sn (yerden yükselme), stud (komşunun üstüne binme)
+local BURST_TIME, RAYS = 0.15, 8 -- sn, adet
+local FRAMES = 14 -- alev saniyede bu kadar kez şekil değiştirir (elle çizilmiş kareler gibi)
+local PUSH_SLAM, PUSH_LIT = 1.4, 2 -- stud; kameranın vuruşta öne atılması
 local SHAKE_KICK, SHAKE_SLAM, SHAKE_LIT, SHAKE_RANGE = 0.45, 0.8, 0.9, 60
 local WALKING, LEG_BLEND = 1.5, 14 -- stud/sn, 1/sn
 
@@ -119,6 +146,8 @@ local waves: { Wave } = {}
 local impacts: { Impact } = {}
 local sites: { Site } = {}
 local plates: { Plate } = {}
+local wakes: { Wake } = {}
+local bursts: { Burst } = {}
 local pose: { [string]: CFrame } = {}
 local clock = 0
 local random = Random.new()
@@ -136,6 +165,30 @@ local function takeLayers(list: { SoulMesh.Shot }, kind: SoulMesh.Kind, palette:
 	takeInto(list, kind, palette.Outer, true)
 	takeInto(list, kind, palette.Middle, true)
 	takeInto(list, kind, palette.Core, true)
+end
+
+-- Alevin o anki çizim karesi: hareket akar, şekil basamak basamak değişir.
+local function drawn(now: number): number
+	return math.floor(now * FRAMES) / FRAMES
+end
+
+local function giveWake(wake: Wake)
+	SoulMesh.GiveAll(wake.Flames)
+	SoulMesh.Give(wake.Ink)
+	SoulMesh.Give(wake.Ember)
+	SoulMesh.Give(wake.Smoke)
+end
+
+-- Bir an görünen ışınlar: beyaz ve siyah sırayla.
+local function burst(now: number, at: Vector3, size: number)
+	if #bursts >= BURSTS then
+		return
+	end
+	local new: Burst = { At = at, Size = size, Start = now, Turn = random:NextNumber(0, 6.28), Rays = {} }
+	for k = 1, RAYS do
+		takeInto(new.Rays, "Slit", if k % 2 == 0 then INK else HOT.Core, k % 2 == 1)
+	end
+	table.insert(bursts, new)
 end
 
 local function blazeTime(): number
@@ -190,6 +243,10 @@ local function begin(now: number, userId: number, root: BasePart, yaw: number, b
 		Linked = false,
 		Arcs = {},
 		Swirls = {},
+		Wake = nil,
+		WakeFrom = nil,
+		WakeCount = 0,
+		Still = 0,
 	}
 	if leg and leg:IsA("BasePart") then
 		cast.Leg = leg
@@ -205,9 +262,11 @@ local function begin(now: number, userId: number, root: BasePart, yaw: number, b
 	end
 	takeLayers(cast.Halo, "Crown", palette)
 	takeLayers(cast.Halo, "Crown", palette)
+	takeInto(cast.Halo, "CrownInk", LINE, false)
 	takeInto(cast.Arcs, "BlazeArc", palette.Outer, true)
 	takeInto(cast.Arcs, "BlazeArc", palette.Middle, true)
 	takeInto(cast.Arcs, "Crescent", palette.Core, true)
+	takeInto(cast.Arcs, "BlazeArcInk", LINE, false)
 	table.insert(casts, cast)
 	return cast
 end
@@ -271,6 +330,7 @@ function PrinceVFX.Kick(now: number, userId: number, root: BasePart, yaw: number
 	takeInto(wave.Arcs, "BlazeArc", palette.Outer, true)
 	takeInto(wave.Arcs, "BlazeArc", palette.Middle, true)
 	takeInto(wave.Arcs, "Crescent", palette.Core, true)
+	takeInto(wave.Arcs, "BlazeArcInk", LINE, false)
 	takeInto(wave.Tail, "TrailGlow", palette.Outer, true)
 	takeInto(wave.Tail, "Trail", palette.Core, true)
 	table.insert(waves, wave)
@@ -339,18 +399,20 @@ local function drawArcs(
 	for layer, shot in arcs do
 		n += 1
 		parts[n] = shot.Part
-		if clear >= 0.97 or size <= 0.1 then
+		local ink = layer == 4
+		-- Kontur dış katmana yapışıktır; hilal solmaya başlayınca kalkar.
+		if clear >= (if ink then 0.35 else 0.97) or size <= 0.1 then
 			cframes[n] = park
 			continue
 		end
-		shot.Part.Transparency = if layer == 1 then 0.1 + 0.9 * clear else clear
-		local wide = size * (if layer == 1 then 1 elseif layer == 2 then 0.93 else 0.98)
+		shot.Part.Transparency = clear
+		local wide = size * (if layer == 1 or ink then 1 elseif layer == 2 then 0.93 else 0.98)
 		cframes[n] = SoulMesh.Place(
 			shot,
-			plane * CFrame.Angles(0, angle - 0.1 * (3 - layer), 0),
+			plane * CFrame.Angles(0, angle - 0.1 * (if ink then 2 else 3 - layer), 0),
 			Vector3.new(
 				wide,
-				size * (if layer == 1 then 1.3 elseif layer == 2 then 1.9 else 1.6),
+				size * (if layer == 1 or ink then 1.3 elseif layer == 2 then 1.9 else 1.6),
 				if layer == 3 then wide * 0.99 else wide
 			)
 		)
@@ -386,6 +448,9 @@ local function renderCast(
 	if cast.Foot then
 		local step = math.max(now - cast.Seen, 1 / 240)
 		cast.Trail = cast.Trail:Lerp((sole.Position - cast.Foot) / step, math.min(step * 22, 1))
+		local velocity = cast.Root.AssemblyLinearVelocity
+		local walking = Vector3.new(velocity.X, 0, velocity.Z).Magnitude > WALKING
+		cast.Still += ((if walking then 0 else 1) - cast.Still) * math.min(step * 9, 1)
 	end
 	cast.Foot, cast.Seen = sole.Position, now
 	local bright = heat > 0.05 and leg ~= nil
@@ -456,7 +521,12 @@ local function renderCast(
 	local slam = cast.Move == "Kick2"
 	if kicking and not cast.Hit and time >= hit then
 		cast.Hit = true
-		SoulVfxKit.Shake(cast.Root.Position, if slam then SHAKE_SLAM else SHAKE_KICK, SHAKE_RANGE)
+		SoulVfxKit.Shake(
+			cast.Root.Position,
+			if slam then SHAKE_SLAM else SHAKE_KICK,
+			SHAKE_RANGE,
+			if slam then PUSH_SLAM else 0
+		)
 		SoulVfxKit.Dust(cast.Root.Position - UP * 2.8, if slam then 12 else 6)
 		SoulVfxKit.Embers((facing * CFrame.new(0, if slam then -1 else 1, -4)).Position, 12)
 	end
@@ -481,17 +551,35 @@ local function renderCast(
 	local climb = ease((time - from) / ((to - from) * 0.75), 2)
 	local open = math.clamp((time - to) / HALO_OPEN, 0, 1)
 	local wrapped = cast.Move ~= "Kick1" and time > from and open < 0.97
+	-- Ultide dururken alev ayaklarının çevresinde yanar, koşunca ize karışır.
+	local ring = if cast.BlazeFrom and now - cast.BlazeFrom > PrincePose.SpinTo + HALO_OPEN
+		then cast.Still * heat
+		else 0
 	local feet = CFrame.new(cast.Root.Position - UP * 2.9)
 	for k, shot in cast.Halo do
-		local layer, second = LAYERS[(k - 1) % 3 + 1], k > 3
+		local ink = k == 7
+		local layer, second = LAYERS[(k - 1) % 3 + 1], k > 3 and not ink
 		n += 1
 		parts[n] = shot.Part
-		if not wrapped then
+		if not wrapped and ring > 0.1 and not second then
+			shot.Part.Transparency = 0
+			cframes[n] = SoulMesh.Place(
+				shot,
+				feet * CFrame.Angles(0, now * 3.5, 0),
+				Vector3.new(
+					1.9 * layer[1],
+					1.5 * ring * layer[2] * (1 + 0.14 * math.sin(drawn(now) * 31 + k % 6)),
+					1.9 * layer[1]
+				)
+			)
+			continue
+		end
+		if not wrapped or ink and open > 0.3 then
 			cframes[n] = park
 			continue
 		end
-		shot.Part.Transparency = (if (k - 1) % 3 == 0 then 0.12 else 0.02) + 0.86 * open ^ 1.5
-		local beat = 1 + 0.08 * math.sin(now * 27 + k * 1.7)
+		shot.Part.Transparency = 0.88 * open ^ 1.5
+		local beat = 1 + 0.1 * math.sin(drawn(now) * 27 + (if ink then 1 else k) * 1.7)
 		local radius = (if slam then 2.3 else HALO_RADIUS - 0.5 * climb)
 			* (if second then 0.8 else 1)
 			* (1 + 1.5 * ease(open, 2))
@@ -501,6 +589,41 @@ local function renderCast(
 			feet * CFrame.Angles(0, time * (if second then 17 else 23) + (if second then 1.3 else 0), 0),
 			Vector3.new(radius * layer[1], math.max(tall, 0.1), radius * layer[1])
 		)
+	end
+
+	-- İz: son parça oyuncunun ayağına kadar uzar, dolunca yenisi onun bittiği yerden başlar.
+	if cast.BlazeFrom then
+		local ground = cast.Root.Position - UP * 2.95
+		local wake, first = cast.Wake, cast.WakeFrom
+		if now - cast.BlazeFrom < PrincePose.SpinTo or now >= cast.BlazeUntil then
+			cast.Wake, cast.WakeFrom = nil, nil
+		elseif first == nil or (ground - first).Magnitude > WAKE_JUMP then
+			cast.Wake, cast.WakeFrom = nil, ground
+		else
+			local long = (ground - first).Magnitude
+			if wake == nil and long > 0.5 and #wakes < WAKES then
+				cast.WakeCount += 1
+				local new: Wake = {
+					From = first,
+					To = ground,
+					Start = now,
+					Seed = cast.WakeCount,
+					Flames = {},
+					Ink = SoulMesh.Take("WallInk", LINE, false),
+					Ember = SoulMesh.Take("Bead", FIRE.Outer, true),
+					Smoke = if cast.WakeCount % 3 == 0 then SoulMesh.Take("Puff", SMOKE, false) else nil,
+				}
+				takeLayers(new.Flames, "Wall", FIRE)
+				table.insert(wakes, new)
+				cast.Wake, wake = new, new
+			end
+			if wake then
+				wake.To = ground
+				if long >= WAKE_LONG then
+					cast.Wake, cast.WakeFrom = nil, ground
+				end
+			end
+		end
 	end
 
 	if #cast.Swirls > 0 then
@@ -528,7 +651,8 @@ local function renderCast(
 		end
 		if cast.Move == "Ignite" and not cast.Hit and time >= hit then
 			cast.Hit = true
-			SoulVfxKit.Shake(cast.Root.Position, SHAKE_LIT, SHAKE_RANGE)
+			SoulVfxKit.Shake(cast.Root.Position, SHAKE_LIT, SHAKE_RANGE, PUSH_LIT)
+			burst(now, cast.Root.Position - UP * 1.6, 7)
 			SoulVfxKit.Dust(cast.Root.Position - UP * 2.8, 18)
 			SoulVfxKit.Embers(cast.Root.Position - UP * 2, 30)
 			SoulVfxKit.Flash(now, sole.Position, 1.4)
@@ -596,12 +720,17 @@ function PrinceVFX.Impact(now: number, at: Vector3, radius: number)
 		Lit = false,
 		Pyres = {},
 		Crowns = {},
+		Ink = SoulMesh.Take("PyreInk", LINE, false),
+		Smokes = {},
 		Cracks = {},
 		Rocks = SoulVfxKit.TakeBlocks(IMPACT_ROCKS, ROCK, false),
 	}
 	takeLayers(impact.Pyres, "Pyre", FIRE)
 	takeInto(impact.Crowns, "Crown", FIRE.Outer, true)
 	takeInto(impact.Crowns, "Crown", FIRE.Core, true)
+	for _ = 1, 3 do
+		takeInto(impact.Smokes, "Puff", SMOKE, false)
+	end
 	for k = 1, IMPACT_CRACKS do
 		takeInto(impact.Cracks, "Slit", if k % 2 == 0 then FIRE.Middle else INK, k % 2 == 0)
 	end
@@ -624,6 +753,7 @@ local function renderImpact(
 		SoulVfxKit.Embers(impact.At + UP * 1.5, 22)
 		SoulVfxKit.Dust(impact.At, 8)
 		SoulVfxKit.Shake(impact.At, SHAKE_KICK, SHAKE_RANGE)
+		burst(now, impact.At + UP * 1.6, impact.Size * 2)
 	end
 	local hidden = time <= 0 or share >= 0.98
 	local grow = ease(share * 2, 3)
@@ -637,10 +767,40 @@ local function renderImpact(
 			continue
 		end
 		-- Yukarı fışkıran alev: özü en son söner.
-		shot.Part.Transparency = 0.05 + 0.95 * clear
+		shot.Part.Transparency = clear
 		local tall = impact.Size * 2.3 * grow * LAYERS[k][2] * (1 + 0.25 * share)
 		local wide = impact.Size * 1.5 * (0.5 + 0.5 * grow) * LAYERS[k][1]
 		cframes[n] = SoulMesh.Place(shot, base * CFrame.Angles(0, time * 2, 0), Vector3.new(wide, tall, wide))
+	end
+	local ink = impact.Ink
+	if ink then
+		n += 1
+		parts[n] = ink.Part
+		cframes[n] = if hidden or clear > 0.3
+			then park
+			else SoulMesh.Place(
+				ink,
+				base * CFrame.Angles(0, time * 2, 0),
+				Vector3.new(0.5 + 0.5 * grow, 2.3 / 1.5 * grow * (1 + 0.25 * share), 0.5 + 0.5 * grow)
+					* impact.Size
+					* 1.5
+			)
+	end
+	for k, shot in impact.Smokes do
+		n += 1
+		parts[n] = shot.Part
+		local puff = math.clamp((share - 0.25) / 0.75, 0, 1)
+		if hidden or puff <= 0.02 then
+			cframes[n] = park
+			continue
+		end
+		-- Alevin üstünden yükselip küçülen duman.
+		local size = impact.Size * 0.42 * math.sin(math.pi * math.min(puff + 0.25, 1))
+		cframes[n] = SoulMesh.Place(
+			shot,
+			base * CFrame.Angles(0, k * 2.1, 0) * CFrame.new(0, impact.Size * (0.9 + 0.8 * puff), -impact.Size * 0.4),
+			Vector3.one * math.max(size, 0.1)
+		)
 	end
 	for k, shot in impact.Crowns do
 		n += 1
@@ -650,7 +810,7 @@ local function renderImpact(
 			continue
 		end
 		-- Yerden dışa açılan alev tacı.
-		shot.Part.Transparency = 0.08 + 0.92 * clear
+		shot.Part.Transparency = clear
 		local radius = impact.Size * (0.35 + 0.75 * ease(share * 1.4, 2)) * (if k == 2 then 1.05 else 1)
 		local tall = impact.Size
 			* 0.8
@@ -694,8 +854,103 @@ local function renderImpact(
 	return n
 end
 
+-- Ateş izi ------------------------------------------------------------------------------------------------
+local function renderWake(
+	wake: Wake,
+	life: number,
+	now: number,
+	parts: { BasePart },
+	cframes: { CFrame },
+	n: number,
+	park: CFrame
+): number
+	local age = now - wake.Start
+	local old = math.clamp(age / life, 0, 1)
+	-- Topuktan geriye doğru yükselir, sonra uzun uzun alçalır: izin bütünü kuyruğa doğru incelir.
+	local power = (0.35 + 0.65 * ease(age / WAKE_GROW, 2)) * (1 - old ^ 1.6) ^ 0.8
+	local line = wake.To - wake.From
+	local long = line.Magnitude
+	local hidden = power <= 0.04 or long < 0.1
+	local base = if hidden then park else SoulMesh.Aim(wake.From + line / 2, UP, -line)
+	local reach = long + WAKE_LAP
+	local step = drawn(now)
+	-- Komşu parçalar aynı dalgayı sırayla alır: alev iz boyunca akar.
+	local beat = 1 + 0.17 * math.sin(step * 15 - wake.Seed * 1.3) + 0.08 * math.sin(step * 31 + wake.Seed * 2.4)
+	local tall = WAKE_TALL * power * beat * (0.9 + 0.25 * math.sin(wake.Seed * 2.7))
+	local wide = WAKE_WIDE * (0.55 + 0.45 * power)
+	for k, shot in wake.Flames do
+		n += 1
+		parts[n] = shot.Part
+		cframes[n] = if hidden
+			then park
+			else SoulMesh.Place(shot, base, Vector3.new(wide * WAKE_LAYERS[k][1], tall * WAKE_LAYERS[k][2], reach))
+	end
+	local ink = wake.Ink
+	if ink then
+		n += 1
+		parts[n] = ink.Part
+		cframes[n] = if hidden or power < 0.2 then park else SoulMesh.Place(ink, base, Vector3.new(wide, tall, reach))
+	end
+	local ember = wake.Ember
+	if ember then
+		n += 1
+		parts[n] = ember.Part
+		ember.Part.Transparency = old ^ 2
+		cframes[n] = if long < 0.1
+			then park
+			else SoulMesh.Place(
+				ember,
+				base * CFrame.new(0, 0.04, 1.2),
+				Vector3.new(2 * (1 - 0.5 * old), 0.08, reach + 2.4)
+			)
+	end
+	local smoke = wake.Smoke
+	if smoke then
+		n += 1
+		parts[n] = smoke.Part
+		local rise = math.clamp((old - 0.45) / 0.55, 0, 1)
+		cframes[n] = if rise <= 0.02 or rise >= 0.98
+			then park
+			else SoulMesh.Place(
+				smoke,
+				CFrame.new(base.Position + UP * (1.1 + 2.4 * rise)) * CFrame.Angles(0, wake.Seed, 0),
+				Vector3.one * math.max(1.1 * math.sin(math.pi * rise), 0.1)
+			)
+	end
+	return n
+end
+
+local function renderBurst(shown: Burst, now: number, parts: { BasePart }, cframes: { CFrame }, n: number): number
+	local share = math.clamp((now - shown.Start) / BURST_TIME, 0, 1)
+	for k, shot in shown.Rays do
+		n += 1
+		parts[n] = shot.Part
+		local turn = shown.Turn + k * 6.283 / RAYS
+		local out = Vector3.new(math.sin(turn), 0.25 + 0.55 * (k % 3) / 2, math.cos(turn)).Unit
+		local long = shown.Size * (0.7 + 0.45 * (k * 5 % 3) / 2) * (0.5 + 0.5 * ease(share, 2))
+		-- Işınlar dışa kaçarken incelir.
+		cframes[n] = SoulMesh.Place(
+			shot,
+			SoulMesh.Aim(shown.At + out * (long * 0.5 + shown.Size * 0.6 * share), out, UP),
+			Vector3.new(0.05, long, math.max(0.55 * (1 - share), 0.05))
+		)
+	end
+	return n
+end
+
 -- Yanan yer ve yanan düşman ----------------------------------------------------------------------------
 function PrinceVFX.Step(now: number, at: Vector3, radius: number)
+	local ultimate = Config.Souls["soul_mr_prince"].Ultimate
+	if ultimate and radius >= (ultimate.Radius or 0) - 0.1 then
+		if #wakes > 0 then
+			return
+		end
+		for _, cast in casts do
+			if cast.BlazeFrom then
+				return
+			end
+		end
+	end
 	local nearest: Site?, best = nil, math.max(radius * 0.35, 0.8)
 	for _, site in sites do
 		local away = (site.At - at).Magnitude
@@ -710,29 +965,16 @@ function PrinceVFX.Step(now: number, at: Vector3, radius: number)
 	if #sites >= SITES then
 		return
 	end
-	-- Ayak izi en yakın yanan bacağın yönüne bakar.
-	local yaw, owner = random:NextNumber(0, 6.28), false
-	for _, cast in casts do
-		if cast.BlazeFrom and (cast.Root.Position - at).Magnitude < 14 then
-			local look = cast.Root.CFrame.LookVector
-			yaw, owner = math.atan2(-look.X, -look.Z), true
-		end
-	end
 	local site: Site = {
 		At = at,
 		Radius = radius,
 		Start = now,
 		Last = now,
-		Yaw = yaw,
-		Side = if random:NextNumber() < 0.5 then -1 else 1,
+		Seed = random:NextNumber(0, 6.28),
 		Flames = {},
-		Sole = {},
+		Ink = SoulMesh.Take("PyreInk", LINE, false),
 	}
 	takeLayers(site.Flames, "Pyre", FIRE)
-	if owner then
-		takeInto(site.Sole, "Bead", FIRE.Outer, true)
-		takeInto(site.Sole, "Bead", FIRE.Outer, true)
-	end
 	table.insert(sites, site)
 end
 
@@ -747,10 +989,20 @@ local function renderSite(
 	local age = now - site.Start
 	local gone = math.clamp((now - site.Last - HOLD) / SITE_FADE, 0, 1)
 	local power = ease(age / 0.15, 2) * (1 - gone)
-	local base = CFrame.new(site.At) * CFrame.Angles(0, site.Yaw, 0)
 	local wide = math.min(site.Radius * 0.6, SITE_WIDE)
 	-- Her parça kendi hızında yükselip alçalır, sönerken içine çekilir.
-	local seed = site.Side * 1.7 + site.At.X * 0.9 + site.At.Z * 0.7
+	local seed = site.Seed
+	local step = drawn(now)
+	local base = CFrame.new(site.At) * CFrame.Angles(0, seed + 0.35 * math.sin(step * 5 + seed), 0)
+	local beat = 1 + 0.16 * math.sin(step * 13 + seed) + 0.08 * math.sin(step * 29 + seed * 2)
+	local high = SITE_TALL * (0.8 + 0.2 * math.sin(seed * 5)) * beat * power
+	local ink = site.Ink
+	if ink then
+		n += 1
+		parts[n] = ink.Part
+		local broad = wide * (0.6 + 0.4 * power)
+		cframes[n] = if power <= 0.2 then park else SoulMesh.Place(ink, base, Vector3.new(broad, high, broad))
+	end
 	for k, shot in site.Flames do
 		n += 1
 		parts[n] = shot.Part
@@ -758,29 +1010,8 @@ local function renderSite(
 			cframes[n] = park
 			continue
 		end
-		local beat = 1 + 0.16 * math.sin(now * 13 + seed + k * 0.8) + 0.08 * math.sin(now * 29 + seed * 2)
 		local broad = wide * LAYERS[k][1] * (0.6 + 0.4 * power)
-		shot.Part.Transparency = if k == 1 then 0.1 else 0.02
-		cframes[n] = SoulMesh.Place(
-			shot,
-			base * CFrame.Angles(0, seed * 3 + 0.35 * math.sin(now * 5 + seed), 0),
-			Vector3.new(broad, SITE_TALL * (0.8 + 0.2 * math.sin(seed * 5)) * LAYERS[k][2] * beat * power, broad)
-		)
-	end
-	for k, shot in site.Sole do
-		n += 1
-		parts[n] = shot.Part
-		if power <= 0.05 then
-			cframes[n] = park
-			continue
-		end
-		-- Kor halinde ayak izi: taban ve topuk.
-		shot.Part.Transparency = 0.1 + 0.9 * gone
-		cframes[n] = SoulMesh.Place(
-			shot,
-			base * CFrame.new(0.5 * site.Side, 0.04, if k == 1 then -0.35 else 0.55),
-			if k == 1 then Vector3.new(0.75, 0.08, 1.15) else Vector3.new(0.55, 0.08, 0.5)
-		)
+		cframes[n] = SoulMesh.Place(shot, base, Vector3.new(broad, high * LAYERS[k][2], broad))
 	end
 	return n
 end
@@ -857,6 +1088,8 @@ function PrinceVFX.Render(now: number, parts: { BasePart }, cframes: { CFrame },
 		if now - impact.Start >= IMPACT_TIME then
 			SoulMesh.GiveAll(impact.Pyres)
 			SoulMesh.GiveAll(impact.Crowns)
+			SoulMesh.Give(impact.Ink)
+			SoulMesh.GiveAll(impact.Smokes)
 			SoulMesh.GiveAll(impact.Cracks)
 			SoulVfxKit.GiveBlocks(impact.Rocks)
 			table.remove(impacts, index)
@@ -864,11 +1097,36 @@ function PrinceVFX.Render(now: number, parts: { BasePart }, cframes: { CFrame },
 			n = renderImpact(impact, now, parts, cframes, n, park)
 		end
 	end
+	local ultimate = Config.Souls["soul_mr_prince"].Ultimate
+	local life = if ultimate then ultimate.TrailDuration or 1 else 1
+	for index = #wakes, 1, -1 do
+		local wake = wakes[index]
+		if now - wake.Start >= life then
+			for _, cast in casts do
+				if cast.Wake == wake then
+					cast.Wake, cast.WakeFrom = nil, nil
+				end
+			end
+			giveWake(wake)
+			table.remove(wakes, index)
+		else
+			n = renderWake(wake, life, now, parts, cframes, n, park)
+		end
+	end
+	for index = #bursts, 1, -1 do
+		local shown = bursts[index]
+		if now - shown.Start >= BURST_TIME then
+			SoulMesh.GiveAll(shown.Rays)
+			table.remove(bursts, index)
+		else
+			n = renderBurst(shown, now, parts, cframes, n)
+		end
+	end
 	for index = #sites, 1, -1 do
 		local site = sites[index]
 		if now - site.Last >= HOLD + SITE_FADE then
 			SoulMesh.GiveAll(site.Flames)
-			SoulMesh.GiveAll(site.Sole)
+			SoulMesh.Give(site.Ink)
 			table.remove(sites, index)
 		else
 			n = renderSite(site, now, parts, cframes, n, park)
@@ -896,13 +1154,19 @@ function PrinceVFX.Init(parent: Instance, park: CFrame)
 	SoulMesh.Reserve("Crown", 6 * CASTERS + 2 * IMPACTS)
 	SoulMesh.Reserve("Pyre", 3 * (IMPACTS + SITES))
 	SoulMesh.Reserve("BlazeArc", 2 * (CASTERS + WAVES))
+	SoulMesh.Reserve("BlazeArcInk", CASTERS + WAVES)
+	SoulMesh.Reserve("CrownInk", CASTERS)
+	SoulMesh.Reserve("PyreInk", IMPACTS + SITES)
+	SoulMesh.Reserve("Wall", 3 * WAKES)
+	SoulMesh.Reserve("WallInk", WAKES)
+	SoulMesh.Reserve("Puff", 3 * IMPACTS + math.ceil(WAKES / 3))
 	SoulMesh.Reserve("StreamB", PLATES)
 	SoulMesh.Reserve("Crescent", CASTERS + WAVES)
 	SoulMesh.Reserve("Trail", WAVES)
 	SoulMesh.Reserve("TrailGlow", WAVES)
-	SoulMesh.Reserve("Slit", IMPACTS * IMPACT_CRACKS)
+	SoulMesh.Reserve("Slit", IMPACTS * IMPACT_CRACKS + BURSTS * RAYS)
 	SoulMesh.Reserve("Swirl", 2 * SWIRLS)
-	SoulMesh.Reserve("Bead", 2 * SITES)
+	SoulMesh.Reserve("Bead", WAKES)
 	RunService.PreSimulation:Connect(applyPoses)
 end
 

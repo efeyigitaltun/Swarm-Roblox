@@ -63,6 +63,11 @@ export type Kind =
 	| "Crown"
 	| "Pyre"
 	| "BlazeArc"
+	| "BlazeArcInk"
+	| "CrownInk"
+	| "PyreInk"
+	| "Wall"
+	| "WallInk"
 	| "Swirl"
 	| "RayA"
 	| "RayAGlow"
@@ -478,7 +483,7 @@ function SoulMesh.LickShape(): Shape
 end
 
 -- Bedeni saran alev halesi: çember üstünde (yarıçap 1) count dil, uçları -Y dönüşüne doğru sarılır; boyu 1.
-function SoulMesh.CrownShape(seed: number, count: number): Shape
+function SoulMesh.CrownShape(seed: number, count: number, rim: number): Shape
 	local random = Random.new(seed)
 	local pieces = {}
 	for k = 1, count do
@@ -488,9 +493,9 @@ function SoulMesh.CrownShape(seed: number, count: number): Shape
 		table.insert(
 			pieces,
 			weave(16, 6, false, function(share, turn)
-				local wide = 0.4 * flameWidth(share)
+				local wide = 0.4 * flameWidth(share) + rim
 				local angle = from - wrap * share ^ 1.25 - 0.1 * math.sin(share * 5) + wide * math.cos(turn)
-				local radius = 1 + 0.12 * share ^ 2 - 0.16 * wide * math.sin(turn)
+				local radius = 1 + 0.12 * share ^ 2 - (0.16 * wide + 0.6 * rim) * math.sin(turn)
 				-- Dil sarıldıkça genişliği yükselişine dik kalsın diye arka kenarı biraz alçalır.
 				local high = tall * share + 0.12 * wide * math.cos(turn) * share
 				return Vector3.new(math.sin(angle) * radius, high, math.cos(angle) * radius)
@@ -500,8 +505,49 @@ function SoulMesh.CrownShape(seed: number, count: number): Shape
 	return join(pieces)
 end
 
+-- Aynı şeklin çizgi film konturu: biraz şişkin (rim) kurulur, yüzleri içe çevrilir; sadece arkadaki yüzler görünür.
+local function inkOf(shape: Shape): Shape
+	for _, triangle in shape.Triangles do
+		triangle[2], triangle[3] = triangle[3], triangle[2]
+	end
+	return shape
+end
+
+-- Ateş izinin bir parçası: Z boyunca 1 uzun, 1 yüksek alev sırtı. Dilleri +Z'ye (geriye) yatar ve bir sonraki parçanın
+-- üstüne taşar; uç uca eklenen parçalar tek alev gibi görünür.
+function SoulMesh.WallShape(rim: number): Shape
+	local TONGUES = {
+		{ At = -0.42, Tall = 0.62, Wide = 0.25, Side = 0.1 },
+		{ At = -0.18, Tall = 1, Wide = 0.34, Side = -0.08 },
+		{ At = 0.08, Tall = 0.48, Wide = 0.24, Side = 0.16 },
+		{ At = 0.3, Tall = 0.76, Wide = 0.28, Side = -0.12 },
+	}
+	local pieces = {
+		weave(10, 8, false, function(share, turn)
+			local round = math.max(math.sin(math.pi * share), 0.02) ^ 0.2
+			local high = math.max(math.sin(turn), -0.1) * (0.3 * round + rim)
+			return Vector3.new(math.cos(turn) * (0.34 * round + rim), high, 1.3 * share - 0.65)
+		end),
+	}
+	for k, tongue in TONGUES do
+		table.insert(
+			pieces,
+			weave(14, 7, false, function(share, turn)
+				local wide = tongue.Wide * flameWidth(share) + rim
+				local back = 0.75 * share ^ 1.6 + 0.09 * math.sin(share * 5.5 + k)
+				return Vector3.new(
+					tongue.Side * (1 + 0.8 * math.sin(share * 4 + k)) + math.cos(turn) * wide * 0.8,
+					tongue.Tall * share,
+					tongue.At + back - math.sin(turn) * wide
+				)
+			end)
+		)
+	end
+	return join(pieces)
+end
+
 -- Yerden yükselen alev: ortada uzun, çevresinde kısa beş dil; boyu 1, genişliği yaklaşık 1.
-function SoulMesh.PyreShape(): Shape
+function SoulMesh.PyreShape(rim: number): Shape
 	local TONGUES = {
 		{ At = Vector3.new(0, 0, 0), Tall = 1, Wide = 0.24, Turn = 0.4, Hook = 0.16 },
 		{ At = Vector3.new(0.24, 0, 0.08), Tall = 0.7, Wide = 0.19, Turn = 0, Hook = 0.2 },
@@ -515,7 +561,7 @@ function SoulMesh.PyreShape(): Shape
 		table.insert(
 			pieces,
 			weave(14, 7, false, function(share, turn)
-				local wide = tongue.Wide * flameWidth(share)
+				local wide = tongue.Wide * flameWidth(share) + rim
 				local bend = tongue.Hook * (0.5 * math.sin(share * 5 + k) * share + share ^ 2.2)
 				return tongue.At
 					+ out * bend
@@ -543,12 +589,12 @@ function SoulMesh.HoseShape(): Shape
 end
 
 -- Alevli hilal: XZ düzleminde Crescent gibi (yarıçapı 1, ortası -Z'de); dış kenarından geriye kıvrılan diller kopar.
-function SoulMesh.BlazeArcShape(flame: number): Shape
+function SoulMesh.BlazeArcShape(flame: number, rim: number): Shape
 	local TONGUES = 11
 	local pieces = {
 		weave(40, 6, false, function(share, turn)
 			local around = (share - 0.5) * math.rad(176)
-			local wide = 0.1 * math.max(math.sin(math.pi * share), 0.01) ^ 0.7
+			local wide = 0.1 * math.max(math.sin(math.pi * share), 0.01) ^ 0.7 + rim
 			local radius = 0.97 + wide * math.cos(turn)
 			return Vector3.new(math.sin(around) * radius, 0.4 * wide * math.sin(turn), -math.cos(around) * radius)
 		end),
@@ -560,7 +606,7 @@ function SoulMesh.BlazeArcShape(flame: number): Shape
 		table.insert(
 			pieces,
 			weave(14, 6, false, function(share, turn)
-				local wide = 0.12 * size * flameWidth(share)
+				local wide = 0.12 * size * flameWidth(share) + rim
 				-- Dil önce hilal boyunca akar, sonra dışa kıvrılır.
 				local angle = from + 0.62 * size * share ^ 0.9
 				local radius = 0.98 + flame * size * share ^ 1.9 + wide * math.cos(turn)
@@ -1008,13 +1054,42 @@ local LOOKS: { [Kind]: Look } = {
 	Lick = { Shape = SoulMesh.LickShape },
 	Crown = {
 		Shape = function()
-			return SoulMesh.CrownShape(5, 9)
+			return SoulMesh.CrownShape(5, 9, 0)
 		end,
 	},
-	Pyre = { Shape = SoulMesh.PyreShape },
+	CrownInk = {
+		Shape = function()
+			return inkOf(SoulMesh.CrownShape(5, 9, 0.035))
+		end,
+	},
+	Pyre = {
+		Shape = function()
+			return SoulMesh.PyreShape(0)
+		end,
+	},
+	PyreInk = {
+		Shape = function()
+			return inkOf(SoulMesh.PyreShape(0.035))
+		end,
+	},
 	BlazeArc = {
 		Shape = function()
-			return SoulMesh.BlazeArcShape(0.34)
+			return SoulMesh.BlazeArcShape(0.34, 0)
+		end,
+	},
+	BlazeArcInk = {
+		Shape = function()
+			return inkOf(SoulMesh.BlazeArcShape(0.34, 0.02))
+		end,
+	},
+	Wall = {
+		Shape = function()
+			return SoulMesh.WallShape(0)
+		end,
+	},
+	WallInk = {
+		Shape = function()
+			return inkOf(SoulMesh.WallShape(0.04))
 		end,
 	},
 	KatanaCore = {
