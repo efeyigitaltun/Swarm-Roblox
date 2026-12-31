@@ -69,10 +69,11 @@ local ENDLESS_KEEP: Types.SkyProfile = {
 -- Sky ID'leri: art/haritalar/crimson-tide/KG_Gok_*.png.
 local CRIMSON_TIDE: Types.SkyProfile = {
 	Sky = {
+		-- Lf ve Rt bilerek çapraz: Roblox bu iki yüzü ters yana koyar, düz verilirse köşelerde dikiş görünür.
 		SkyboxFt = "rbxassetid://GOK_FT",
 		SkyboxBk = "rbxassetid://GOK_BK",
-		SkyboxLf = "rbxassetid://GOK_LF",
-		SkyboxRt = "rbxassetid://GOK_RT",
+		SkyboxLf = "rbxassetid://GOK_RT",
+		SkyboxRt = "rbxassetid://GOK_LF",
 		SkyboxUp = "rbxassetid://GOK_UP",
 		SkyboxDn = "rbxassetid://GOK_DN",
 		SunTextureId = "",
@@ -84,23 +85,23 @@ local CRIMSON_TIDE: Types.SkyProfile = {
 	},
 	Lighting = {
 		ClockTime = 14,
-		Brightness = 0.6,
-		ExposureCompensation = 0,
-		Ambient = rgb(170, 170, 178),
-		OutdoorAmbient = rgb(170, 170, 178),
+		Brightness = 0.1, -- yüksekse güneş suda beyaz leke, kayalarda parıltı yapar
+		ExposureCompensation = 0.35,
+		Ambient = rgb(215, 215, 220),
+		OutdoorAmbient = rgb(215, 215, 220),
 		ColorShift_Top = rgb(0, 0, 0),
 		GeographicLatitude = 0,
 	},
 	Atmosphere = {
-		Color = rgb(30, 40, 54),
+		Color = rgb(24, 32, 44),
 		Decay = rgb(18, 10, 18),
-		Density = 0.24,
+		Density = 0.28,
 		Haze = 0,
 		Glare = 0,
 		Offset = 0,
 	},
 	Effects = {
-		Grade = { Brightness = 0, Contrast = 0.06, Saturation = 0.05, TintColor = rgb(255, 250, 250) },
+		Grade = { Brightness = 0.01, Contrast = -0.04, Saturation = 0.05, TintColor = rgb(255, 250, 250) },
 		Bloom = { Intensity = 0.5, Size = 24, Threshold = 1 },
 		SunRays = { Intensity = 0, Spread = 0.1 },
 	},

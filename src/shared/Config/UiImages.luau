@@ -253,6 +253,7 @@ local images: { [string]: string } = {
 	ui_node_y_open = "rbxassetid://136583213168479",
 	ui_room_castle = "rbxassetid://76593262125894",
 	ui_room_shrine = "rbxassetid://115074624530280",
+	ui_room_tide = "rbxassetid://ODA_TIDE", -- Kızıl Gelgit (art/ui/ekran/ui_room_tide.png)
 	-- Run ekranı, zorluk ve boss portreleri (art/ui/run/)
 	ui_boss_crescent_moon_demon = "rbxassetid://140022736918467",
 	ui_boss_demon_lord = "rbxassetid://115216914735956",

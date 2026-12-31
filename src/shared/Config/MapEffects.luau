@@ -9,8 +9,8 @@ local Types = require(script.Parent.Parent.Types)
 local CRIMSON_TIDE: Types.MapEffectProfile = {
 	SurfaceClearance = 0.6,
 	Water = {
-		{ Name = "Su1", Transparency = 0.45, LowTransparency = 0.3, Tile = 210, Velocity = Vector2.new(1.6, 0.9) },
-		{ Name = "Su2", Transparency = 0.5, LowTransparency = 1, Tile = 310, Velocity = Vector2.new(-1.1, 1.4) },
+		{ Name = "Su1", Transparency = 0.55, LowTransparency = 0.35, Tile = 210, Velocity = Vector2.new(1.6, 0.9) },
+		{ Name = "Su2", Transparency = 0.6, LowTransparency = 1, Tile = 310, Velocity = Vector2.new(-1.1, 1.4) },
 	},
 	Embers = { Name = "Kor", Rate = 14, LowRate = 5 },
 	Ripple = {
@@ -26,8 +26,8 @@ local CRIMSON_TIDE: Types.MapEffectProfile = {
 		Radius = 72,
 		Near = 14,
 		Spread = 16,
-		Height = 2.4,
-		Transparency = 0.72,
+		Height = 0.35, -- yüksek olursa cam duvar gibi görünür
+		Transparency = 0.35,
 		Color = Color3.fromRGB(255, 42, 26),
 	},
 }

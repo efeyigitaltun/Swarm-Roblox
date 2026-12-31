@@ -13,7 +13,9 @@ local TEXTURES = { -- yüklenen dokuların ID'leri
 	KG_Su1 = "rbxassetid://0",
 	KG_Su2 = "rbxassetid://0",
 }
-local ORIGIN = Vector3.new(5000, 0, 4868) -- tapınağın dünyadaki yeri (arena merkezi 5000, 0, 5000)
+-- Tapınağın dünyadaki yeri (arena merkezi 3000, 0, 3000). ±4096 studun dışına taşımayın: mob konumları ağda oraya
+-- kadar sığar (Net/MobProtocol), dışında moblar ve bosslar başka yerde çizilir.
+local ORIGIN = Vector3.new(3000, 0, 2868)
 local ARENA = Vector3.new(0, 0, 132)
 local RADIUS = 72
 local WALLS, WALL_HEIGHT = 48, 90
@@ -30,6 +32,7 @@ local PARTS = {
 	{ "Kemikler", "KG_Kiyi", { 58.9015, 6.3875, 9.5919 }, { 0.0599, 4.5688, 17.2532 } },
 	{ "Figur", "KG_Kiyi", { 4.8072, 8.7999, 2.6836 }, { 0.0104, 9.0699, 11.5906 } },
 	{ "Yansima", "KG_Yansima", { 75.3714, 57.6566, 40.7548 }, { -0.3695, -28.138, 3.2774 } },
+	{ "YansimaFigur", "KG_Yansima", { 4.7395, 8.7979, 2.7157 }, { 0.0728, -9.0689, 11.6066 } },
 	{ "Muhur", nil, { 152.0643, 0.0, 152.0644 }, { 0.0, 0.0, 132.0 } },
 	{ "Hatlar", nil, { 142.3704, 0.0, 142.3704 }, { 0.0, 0.0, 132.0 } },
 	{ "Su1", "KG_Su1", { 2048.0, 900.0, 2048.0 }, { 0.0, -450.0, 132.0 } },
@@ -38,13 +41,15 @@ local PARTS = {
 }
 -- Yükseklik (stud) ve görünüş; yazılmayanlar olduğu yerde, mat ve dokulu.
 local LOOK = {
-	Su1 = { Lift = -0.12, Folder = "Deniz", Transparency = 0.45 },
-	Su2 = { Lift = -0.35, Folder = "Deniz", Transparency = 0.5 },
+	Su1 = { Lift = -0.12, Folder = "Deniz", Transparency = 0.55 },
+	Su2 = { Lift = -0.35, Folder = "Deniz", Transparency = 0.6 },
 	Yansima = { Lift = -0.12, Folder = "Deniz" },
-	Muhur = { Lift = 0.04, Folder = "Muhur", Color = Color3.fromRGB(190, 26, 20), Transparency = 0.3, Neon = true },
-	Hatlar = { Lift = 0.03, Folder = "Muhur", Color = Color3.fromRGB(120, 22, 20), Transparency = 0.45, Neon = true },
+	Muhur = { Lift = 0.04, Folder = "Muhur", Color = Color3.fromRGB(190, 26, 20), Transparency = 0.5, Neon = true },
+	Hatlar = { Lift = 0.03, Folder = "Muhur", Color = Color3.fromRGB(120, 22, 20), Transparency = 0.6, Neon = true },
 	Halka = { Folder = "Muhur", Color = Color3.fromRGB(120, 205, 215), Transparency = 1, Neon = true },
-	Figur = { Folder = "Figur" }, -- uzak plan figürü ayrı durur: silinirse harita bozulmaz
+	-- Uzak plan figürü ve sudaki yansıması ayrı klasörde: klasör silinirse harita bozulmaz.
+	Figur = { Folder = "Figur" },
+	YansimaFigur = { Lift = -0.12, Folder = "Figur" },
 }
 
 local old = workspace:FindFirstChild("CrimsonTide")

@@ -51,14 +51,15 @@ Haritayı güncellerken: Studio'da modele sağ tıkla, **Save to File...** ile b
 
 2. run haritası, Kızıl Gelgit (Osman, `Arena_V6.blend`). Siyaha yakın denizin üstünde 144 stud çaplı yuvarlak arena, 132 stud ötede ağızlı tapınak. ID'si `map_moonlit_shrine` kaldı (eski yer tutucunun yerine geldi).
 
-- **Yer:** arena merkezi (5000, 0, 5000), tapınak (5000, 0, 4868). Su yüzeyi Y = 0. Workspace köküne Insert from File; adı `CrimsonTide` kalmalı.
-- **Üçgen:** kaynak ~361.000; tapınak, kıyı ve figür 74.635, sudaki yansıma 14.089, mühür ve su 3.234. En büyük parça 19.848 (Studio sınırı 20.000). Arenadan hiç görünmeyen yüzeyler (tapınağın arkası, iç yüzeyler) silindi: arkadan bakınca içi boş görünür.
+- **Yer:** arena merkezi (3000, 0, 3000), tapınak (3000, 0, 2868). Su yüzeyi Y = 0. Arenayı ±4096 studun dışına taşımayın: mob konumları ağda oraya kadar sığar (`Net/MobProtocol`), dışında moblar ve bosslar görünmez olur. Workspace köküne Insert from File; adı `CrimsonTide` kalmalı.
+- **Üçgen:** kaynak ~361.000; tapınak, kıyı ve figür 74.635, sudaki yansıma 14.086, mühür ve su 3.234 (toplam 91.955). En büyük parça 19.848 (Studio sınırı 20.000). Arenadan hiç görünmeyen yüzeyler (tapınağın arkası, iç yüzeyler) silindi: arkadan bakınca içi boş görünür.
 - **Işık dokuya işli:** Blender'daki 18 ışık dokulara pişirildi, haritada ışık nesnesi yok. `Config/Skies` ortam ışığını kısarsanız tapınak kararır.
 - **Yansıma:** `Deniz/Yansima` suyun altında ters duran sade modeldir; yarı saydam su katmanlarının (`Su1`, `Su2`) arkasından görünür. Su MeshPart'larının kutusu bilerek 900 stud derindir (saydam çizim sırası: yer efektleri suyun altında kalmasın).
 - **Çarpışma:** sadece `Carpisma` (görünmez disk zemin ve 48 duvar). Dekorun hepsi çarpışmasız.
 - **Canlı efektler:** `Config/MapEffects` ve istemcide `MapEffectsController` (su kayması, su halkaları, sınır parıltısı, köz, düşük detay).
-- `Figur` klasörü uzak plan figürüdür, tek başına silinebilir.
-- **Yeniden kurmak:** `art/haritalar/crimson-tide/` (`CrimsonTide.glb`, dokular, `kurulum.luau`).
+- `Figur` klasörü uzak plan figürü ve onun sudaki yansımasıdır (`YansimaFigur`), birlikte silinebilir.
+- **Yeniden kurmak:** `art/haritalar/crimson-tide/` (`CrimsonTide.glb`, dokular, `kurulum.luau`). Dokular `parlat.js` ile Studio'daki görünüme göre parlatıldı; figürün yansımasını `yansima_ayir.js` ayırdı (ikisi de bir kez çalıştırıldı, yeniden gerekmez).
+- **Durum (2026-12-31):** mesh ve dokular Roblox'a henüz yüklenmedi. `kurulum.luau` `TEXTURES`, `Config/Skies` `GOK_*` ve `Config/UiImages` `ODA_TIDE` yer tutucudur; `CrimsonTide.rbxm` yüklemeden sonra kaydedilip `build.project.json`'a eklenecek. O zamana kadar oyun bu haritada düz yer tutucu arenayı kurar.
 
 ## EndlessKeep_Lighting.rbxm
 

@@ -23,7 +23,7 @@ RoomView.MOTES = 18 -- havada süzülen parçacık
 -- Harita görselleri (Config/UiImages anahtarı); olmayan harita düz mor zemin gösterir.
 RoomView.MAP_IMAGES = {
 	map_endless_keep = "ui_room_castle",
-	map_moonlit_shrine = "ui_room_shrine",
+	map_moonlit_shrine = "ui_room_tide",
 } :: { [string]: string }
 RoomView.MODE_COLORS = { Easy = "Green", Normal = "Blue", Hard = "Orange", Insane = "Red" } :: { [string]: string }
 local MODE_W, MODE_H, MODE_STEP = 206, 118, 224
