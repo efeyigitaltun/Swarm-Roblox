@@ -125,7 +125,7 @@ local function readSpawns(model: Instance, map: Types.MapConfig)
 		local offset = model:GetPivot().Position - savedPivot
 		offset = Vector3.new(offset.X, 0, offset.Z)
 		if offset.Magnitude > 0.5 then
-			mobArea = { Center = area.Center + offset, Size = area.Size }
+			mobArea = { Center = area.Center + offset, Size = area.Size, Round = area.Round }
 			print(
 				`[Map] {map.Id}: model dosyadaki yerinden {math.round(offset.Magnitude)} stud kaymış, mob alanı kaydırıldı`
 			)
@@ -139,7 +139,11 @@ local function readSpawns(model: Instance, map: Types.MapConfig)
 	for _, object in model:GetDescendants() do
 		if object:IsA("BasePart") then
 			if object.Name == SETTINGS.MobAreaName then
-				mobArea = { Center = object.Position, Size = object.Size }
+				mobArea = {
+					Center = object.Position,
+					Size = object.Size,
+					Round = object:GetAttribute("Round") == true,
+				}
 			elseif object.Name == Config.Lobby.RunSpawnName and runSpawn == nil then
 				runSpawn = object
 			elseif object.Name == SETTINGS.MobSpawnName then

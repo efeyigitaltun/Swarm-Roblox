@@ -285,10 +285,33 @@ end
 -- Haritanın mob alanı (MapService / Config/Maps MobArea): moblar dışında doğmaz, dışına çıkamaz.
 local hasArea = false
 local areaMinX, areaMaxX, areaMinZ, areaMaxZ = 0, 0, 0, 0
+local areaRadius = 0 -- yuvarlak alanın yarıçapı; 0 = kutu
+local areaCenterX, areaCenterZ = 0, 0
 local RING_TRIES = 16
 
 local function inArea(x: number, z: number): boolean
-	return not hasArea or (x >= areaMinX and x <= areaMaxX and z >= areaMinZ and z <= areaMaxZ)
+	if not hasArea then
+		return true
+	elseif areaRadius > 0 then
+		local dx, dz = x - areaCenterX, z - areaCenterZ
+		return dx * dx + dz * dz <= areaRadius * areaRadius
+	end
+	return x >= areaMinX and x <= areaMaxX and z >= areaMinZ and z <= areaMaxZ
+end
+
+-- XZ noktasını alanın içine kırpar (alan varken çağrılır).
+local function clampToArea(x: number, z: number): (number, number)
+	if areaRadius > 0 then
+		local dx, dz = x - areaCenterX, z - areaCenterZ
+		local distance = math.sqrt(dx * dx + dz * dz)
+		if distance <= areaRadius then
+			return x, z
+		end
+		-- Payı: yuvarlama hatası noktayı yeniden dışarıda saydırmasın.
+		local scale = (areaRadius - 1e-3) / distance
+		return areaCenterX + dx * scale, areaCenterZ + dz * scale
+	end
+	return math.clamp(x, areaMinX, areaMaxX), math.clamp(z, areaMinZ, areaMaxZ)
 end
 
 -- Alanın içine kırpar (alan yoksa aynısı); tablo yaratmaz, gerekmedikçe Vector3 de yaratmaz.
@@ -296,11 +319,8 @@ local function confine(position: Vector3): Vector3
 	if inArea(position.X, position.Z) then
 		return position
 	end
-	return Vector3.new(
-		math.clamp(position.X, areaMinX, areaMaxX),
-		position.Y,
-		math.clamp(position.Z, areaMinZ, areaMaxZ)
-	)
+	local x, z = clampToArea(position.X, position.Z)
+	return Vector3.new(x, position.Y, z)
 end
 
 -- Noktanın (XZ) en yakın canlı oyuncuya uzaklığı; tablo yaratmaz.
@@ -332,7 +352,7 @@ local function ringPosition(center: Vector3): Vector3
 		local radius = random:NextNumber(SETTINGS.SpawnRadiusMin, SETTINGS.SpawnRadiusMax)
 		local x, z = center.X + math.cos(angle) * radius, center.Z + math.sin(angle) * radius
 		if hasArea then
-			x, z = math.clamp(x, areaMinX, areaMaxX), math.clamp(z, areaMinZ, areaMaxZ)
+			x, z = clampToArea(x, z)
 		end
 		local d = nearestPlayerDistance(x, z)
 		if d >= SAFE_DISTANCE then
@@ -347,6 +367,7 @@ local function ringPosition(center: Vector3): Vector3
 		for corner = 1, 4 do
 			local x = if corner <= 2 then areaMinX else areaMaxX
 			local z = if corner % 2 == 1 then areaMinZ else areaMaxZ
+			x, z = clampToArea(x, z)
 			local d = nearestPlayerDistance(x, z)
 			if d > bestDistance then
 				bestX, bestZ, bestDistance = x, z, d
@@ -1533,7 +1554,7 @@ function SwarmService.SetSpawnPoints(_self: typeof(SwarmService), points: { Vect
 	bossSpawn = boss
 end
 
--- Mob alanı (XZ kutusu); nil = sınırsız. Run başında, harita etkinleşince.
+-- Mob alanı (XZ kutusu ya da Round ise daire); nil = sınırsız. Run başında, harita etkinleşince.
 function SwarmService.SetMobArea(_self: typeof(SwarmService), area: Types.MapArea?)
 	if area == nil then
 		hasArea = false
@@ -1543,6 +1564,8 @@ function SwarmService.SetMobArea(_self: typeof(SwarmService), area: Types.MapAre
 	local half = area.Size / 2
 	areaMinX, areaMaxX = area.Center.X - half.X, area.Center.X + half.X
 	areaMinZ, areaMaxZ = area.Center.Z - half.Z, area.Center.Z + half.Z
+	areaCenterX, areaCenterZ = area.Center.X, area.Center.Z
+	areaRadius = if area.Round then math.min(half.X, half.Z) else 0
 end
 
 function SwarmService.StartWaveSet(_self: typeof(SwarmService), waveSetId: string)

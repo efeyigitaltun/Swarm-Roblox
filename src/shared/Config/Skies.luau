@@ -63,6 +63,49 @@ local ENDLESS_KEEP: Types.SkyProfile = {
 	},
 }
 
+-- Kızıl Gelgit (maps/README.md): siyaha yakın gökyüzü, koyu kızıl bulutlar. Yüzlerin alt yarısı deniz rengidir,
+-- ufuktaki sis Atmosphere ile aynı tonda: denizin kenarı görünmez. Tapınağın ışığı dokusuna işlidir ve gece gibi
+-- görünür; ortam ışığı bu yüzden açık ve renksiz tutulur (oyuncular ve moblar da okunur), kısarsanız tapınak kararır.
+-- Sky ID'leri: art/haritalar/crimson-tide/KG_Gok_*.png.
+local CRIMSON_TIDE: Types.SkyProfile = {
+	Sky = {
+		SkyboxFt = "rbxassetid://GOK_FT",
+		SkyboxBk = "rbxassetid://GOK_BK",
+		SkyboxLf = "rbxassetid://GOK_LF",
+		SkyboxRt = "rbxassetid://GOK_RT",
+		SkyboxUp = "rbxassetid://GOK_UP",
+		SkyboxDn = "rbxassetid://GOK_DN",
+		SunTextureId = "",
+		MoonTextureId = "",
+		CelestialBodiesShown = false,
+		StarCount = 0,
+		SunAngularSize = 11,
+		MoonAngularSize = 11,
+	},
+	Lighting = {
+		ClockTime = 14,
+		Brightness = 0.6,
+		ExposureCompensation = 0,
+		Ambient = rgb(170, 170, 178),
+		OutdoorAmbient = rgb(170, 170, 178),
+		ColorShift_Top = rgb(0, 0, 0),
+		GeographicLatitude = 0,
+	},
+	Atmosphere = {
+		Color = rgb(30, 40, 54),
+		Decay = rgb(18, 10, 18),
+		Density = 0.24,
+		Haze = 0,
+		Glare = 0,
+		Offset = 0,
+	},
+	Effects = {
+		Grade = { Brightness = 0, Contrast = 0.06, Saturation = 0.05, TintColor = rgb(255, 250, 250) },
+		Bloom = { Intensity = 0.5, Size = 24, Threshold = 1 },
+		SunRays = { Intensity = 0, Spread = 0.1 },
+	},
+}
+
 -- Lobi (Kasumi): gece. Roblox'un gökyüzü gece yarısında koyu lacivert olur; yıldızlar ve ay görünür.
 -- Işığı fenerler verir, ay ışığı soğuk mavi.
 -- Ay: Fire Force tarzı yüzlü hilal (Osman, 22 Aralık). Saat 21.5 + GeographicLatitude -27 ayı Fuji'nin sağında
@@ -141,6 +184,7 @@ local settings: Types.SkySettings = {
 	-- Config/Maps Id -> gökyüzü
 	Maps = {
 		map_endless_keep = ENDLESS_KEEP,
+		map_moonlit_shrine = CRIMSON_TIDE,
 	},
 }
 

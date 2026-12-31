@@ -19,7 +19,8 @@ local settings: Types.MapSettings = {
 	MobSpawnName = "MobSpawn",
 	BossSpawnName = "BossSpawn",
 	-- Mob alanı: haritada bu adlı görünmez bir parça (XZ kutusu) varsa moblar onun içinde kalır;
-	-- yoksa haritanın MobArea değeri kullanılır.
+	-- yoksa haritanın MobArea değeri kullanılır. Parçada Round = true niteliği varsa alan dairedir
+	-- (çapı parçanın kısa kenarı; yuvarlak arenada moblar ve XP orb'ları köşelerde ulaşılmaz kalmasın).
 	MobAreaName = "MobArea",
 	-- true: oyuncular run'da haritanın ortasında (mob alanının merkezi) doğar; PlayerSpawn oraya taşınır.
 	-- false: PlayerSpawn'ın haritadaki yeri kullanılır.
@@ -38,8 +39,10 @@ local settings: Types.MapSettings = {
 		},
 		{
 			Id = "map_moonlit_shrine",
-			NameKey = "Map.MoonlitShrine.Name",
-			ModelName = "MoonlitShrine",
+			-- Kızıl Gelgit (Osman, 2026-12-31): eski yer tutucu Moonlit Shrine'ın yerine geldi. ID ve dalga
+			-- tablosu aynı kaldı (ID yayınlandıktan sonra değişmez). Kurulumu: maps/README.md.
+			NameKey = "Map.CrimsonTide.Name",
+			ModelName = "CrimsonTide",
 			WaveSet = "waves_moonlit_shrine",
 			Placeholder = { Origin = Vector3.new(0, 300, 4000), Size = 240 },
 		},

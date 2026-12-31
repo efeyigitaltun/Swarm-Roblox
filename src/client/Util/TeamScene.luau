@@ -123,21 +123,21 @@ local function buildKeep(): Set
 	return { Blocks = blocks, Ambient = "c8b8b4", Light = "ffecc8" }
 end
 
--- Ay Işığı Tapınağı: ay ışığında taş avlu, önde basamaklar, kırmızı korkuluk, taş fenerler, kiraz çiçekleri.
-local function buildShrine(): Set
+-- Kızıl Gelgit: koyu bazalt avlu, kırmızı korkuluk, kızıl fenerler, kemik beyazı kâğıtlar, yerde közler.
+local function buildTide(): Set
 	local blocks, add = builder()
-	local BODY, DARK, RED, NAVY = "7a72b4", "4d4688", "e8443a", "2c2160"
-	local SLABS = { "a9a2dc", "9a92cf", "b5afe4" }
-	add("Joint", { 0, -0.2, MIDDLE }, { HALF * 2, 0.34, DEPTH }, "6b63a6")
+	local BODY, DARK, RED, NAVY = "2b3444", "141a26", "e8443a", "0c1018"
+	local SLABS = { "3c4a5c", "344152", "465668" }
+	add("Joint", { 0, -0.2, MIDDLE }, { HALF * 2, 0.34, DEPTH }, "1c4450")
 	for column = -3, 3 do
 		for row = 0, 2 do
 			local path = column == 0
-			local tone = if path then "d3cef5" else SLABS[(column * 2 + row * 5) % 3 + 1]
+			local tone = if path then "566a7a" else SLABS[(column * 2 + row * 5) % 3 + 1]
 			local z = BACK + (row + 0.5) * DEPTH / 3
 			add("Slab", { column * 2.54, -0.13, z }, { 2.44, 0.28, DEPTH / 3 - 0.1 }, tone)
 		end
 	end
-	add("Rim", { 0, -0.18, FRONT + 0.1 }, { HALF * 2 + 0.3, 0.34, 0.3 }, "c4bdf0")
+	add("Rim", { 0, -0.18, FRONT + 0.1 }, { HALF * 2 + 0.3, 0.34, 0.3 }, "52687a")
 	add("Body", { 0, -0.85, MIDDLE }, { HALF * 2, 1.1, DEPTH }, BODY)
 	for index = -4, 4 do
 		add("BodyJoint", { index * 2.1 + 0.4, -0.85, FRONT }, { 0.07, 1, 0.06 }, DARK)
@@ -145,17 +145,17 @@ local function buildShrine(): Set
 	add("BodyJoint", { 0, -0.9, FRONT }, { HALF * 2, 0.07, 0.06 }, DARK)
 	add("Base", { 0, -1.5, MIDDLE + 0.1 }, { HALF * 2 + 0.7, 0.4, DEPTH + 0.6 }, DARK)
 	-- Basamaklar tapınağın yoluna iner.
-	add("Step", { 0, -0.8, FRONT + 0.55 }, { 5, 0.7, 0.9 }, "c4bdf0")
-	add("StepFace", { 0, -0.85, FRONT + 0.98 }, { 4.9, 0.58, 0.08 }, "8f87c6")
-	add("Step", { 0, -1.3, FRONT + 1.2 }, { 5.8, 0.7, 1 }, "b5afe4")
-	add("StepFace", { 0, -1.35, FRONT + 1.68 }, { 5.7, 0.58, 0.08 }, "7a72b4")
+	add("Step", { 0, -0.8, FRONT + 0.55 }, { 5, 0.7, 0.9 }, "52687a")
+	add("StepFace", { 0, -0.85, FRONT + 0.98 }, { 4.9, 0.58, 0.08 }, "2e3a4a")
+	add("Step", { 0, -1.3, FRONT + 1.2 }, { 5.8, 0.7, 1 }, "465668")
+	add("StepFace", { 0, -1.35, FRONT + 1.68 }, { 5.7, 0.58, 0.08 }, "2b3444")
 	-- Ön yüzde kutsal halat ve beyaz kâğıtlar.
 	for _, side in { -1, 1 } do
-		add("Rope", { side * 5.8, -0.5, FRONT + 0.16 }, { 6, 0.2, 0.2 }, "f0dc9c")
+		add("Rope", { side * 5.8, -0.5, FRONT + 0.16 }, { 6, 0.2, 0.2 }, "a8231c")
 		for index = 0, 3 do
 			local x = side * (3.55 + index * 1.5)
-			add("Paper", { x, -0.76, FRONT + 0.18 }, { 0.26, 0.36, 0.05 }, "ffffff")
-			add("Paper", { x + 0.13, -1.04, FRONT + 0.18 }, { 0.26, 0.32, 0.05 }, "f2ecff")
+			add("Paper", { x, -0.76, FRONT + 0.18 }, { 0.26, 0.36, 0.05 }, "e6dcc8")
+			add("Paper", { x + 0.13, -1.04, FRONT + 0.18 }, { 0.26, 0.32, 0.05 }, "d8ccb6")
 		end
 	end
 	-- Kırmızı korkuluk; ortası tapınak kapısına açık.
@@ -167,45 +167,45 @@ local function buildShrine(): Set
 			local x = side * (2.4 + index * 2.7)
 			add("Post", { x, 0.95, RAIL }, { 0.36, 1.9, 0.36 }, RED)
 			add("PostCap", { x, 1.98, RAIL }, { 0.48, 0.2, 0.48 }, NAVY)
-			add("PostKnob", { x, 2.22, RAIL }, { 0.36 }, "ffd34d", { Shape = "Ball" })
+			add("PostKnob", { x, 2.22, RAIL }, { 0.36 }, "c98a3a", { Shape = "Ball" })
 		end
 		-- Taş fener.
 		local x, z = side * (HALF - 0.55), RAIL + 0.55
 		add("LanternFoot", { x, 0.15, z }, { 1.3, 0.3, 1.3 }, BODY)
-		add("LanternShaft", { x, 1.1, z }, { 0.62, 1.7 }, "a9a2dc", { Shape = "Disc" })
-		add("LanternShelf", { x, 2.05, z }, { 1.3, 0.24, 1.3 }, "b5afe4")
-		add("LanternLight", { x, 2.65, z }, { 0.86, 0.98, 0.86 }, "ffe07a")
+		add("LanternShaft", { x, 1.1, z }, { 0.62, 1.7 }, "3c4a5c", { Shape = "Disc" })
+		add("LanternShelf", { x, 2.05, z }, { 1.3, 0.24, 1.3 }, "465668")
+		add("LanternLight", { x, 2.65, z }, { 0.86, 0.98, 0.86 }, "ff6a3c")
 		for _, bar in { -0.42, 0, 0.42 } do
 			add("LanternBar", { x + bar, 2.65, z + 0.43 }, { 0.09, 0.98, 0.06 }, NAVY)
 			add("LanternBar", { x - side * 0.43, 2.65, z + bar }, { 0.06, 0.98, 0.09 }, NAVY)
 		end
 		add("LanternRoof", { x, 3.24, z }, { 1.7, 0.2, 1.7 }, BODY)
-		add("LanternRoof", { x, 3.42, z }, { 1.2, 0.2, 1.2 }, "a9a2dc")
-		add("LanternRoof", { x, 3.58, z }, { 0.7, 0.18, 0.7 }, "b5afe4")
-		add("LanternKnob", { x, 3.82, z }, { 0.4 }, "c4bdf0", { Shape = "Ball" })
-		add("LanternGlow", { x, 2.65, z }, { 2.2 }, "ffd76a", { Shape = "Ball", Clear = 0.82 })
-		-- Köşede çiçek açmış çalı.
+		add("LanternRoof", { x, 3.42, z }, { 1.2, 0.2, 1.2 }, "3c4a5c")
+		add("LanternRoof", { x, 3.58, z }, { 0.7, 0.18, 0.7 }, "465668")
+		add("LanternKnob", { x, 3.82, z }, { 0.4 }, "52687a", { Shape = "Ball" })
+		add("LanternGlow", { x, 2.65, z }, { 2.2 }, "ff4a28", { Shape = "Ball", Clear = 0.82 })
+		-- Köşede kaya kümesi.
 		for index, puff in
 			{ { 9.3, 0.5, -5.2, 2.2 }, { 8.1, 0.35, -5.5, 1.7 }, { 9.9, 0.1, -4.2, 1.5 }, { 9.5, 1.3, -5.6, 1.5 } }
 		do
-			local tone = if index % 2 == 0 then "ffb8e4" else "ff8fd2"
-			add("Blossom", { side * puff[1], puff[2], puff[3] }, { puff[4] }, tone, { Shape = "Ball" })
+			local tone = if index % 2 == 0 then "2a3646" else "364558"
+			add("Rock", { side * puff[1], puff[2], puff[3] }, { puff[4] }, tone, { Shape = "Ball" })
 		end
 	end
-	-- Yere düşmüş yapraklar.
+	-- Yere düşmüş közler.
 	for index = 1, 34 do
 		local x = (index * 0.618 % 1 - 0.5) * (HALF * 2 - 0.8)
 		local z = BACK + 0.5 + (index * 0.381 + index * index * 0.07) % 1 * (DEPTH - 0.8)
-		local tone = if index % 3 == 0 then "ffd3ee" else "ff9fd8"
-		add("Petal", { x, 0.03, z }, { 0.26, 0.03, 0.15 }, tone, { Yaw = index * 47 % 180 })
+		local tone = if index % 3 == 0 then "ff7a3c" else "e0301e"
+		add("Ember", { x, 0.03, z }, { 0.26, 0.03, 0.15 }, tone, { Yaw = index * 47 % 180 })
 	end
-	return { Blocks = blocks, Ambient = "bcb8ea", Light = "f4ecff" }
+	return { Blocks = blocks, Ambient = "a8b4c4", Light = "ffd8cc" }
 end
 
 TeamScene.DEFAULT = "map_endless_keep" -- sahnesi olmayan harita bunu kullanır
 TeamScene.SETS = {
 	map_endless_keep = buildKeep(),
-	map_moonlit_shrine = buildShrine(),
+	map_moonlit_shrine = buildTide(),
 } :: { [string]: Set }
 
 TeamScene.POSES = {

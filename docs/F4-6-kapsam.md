@@ -53,7 +53,7 @@ Pasif ağaç büyütüldü (28 dal, 383 düğüm; çoğu stat dalı 20 kademe. 2
 
 | İş | Kim |
 | --- | --- |
-| 2. harita modeli (`MoonlitShrine`; şimdilik yer tutucu arena) | Kişi 3 |
+| 2. harita: Kızıl Gelgit (`CrimsonTide`, ID `map_moonlit_shrine`) modeli var; gerçek telefonda denenecek | Kişi 3 |
 | Endless Keep: 12.017 parça, MeshPart yok. Mobil için birleştirme / MeshPart; arenaya `MobSpawn` ve `BossSpawn` noktaları | Kişi 3 |
 | Haritalarda `ExitPortal`, lobide `EndlessBoard` modeli, silah/kart ikonları | Kişi 3 |
 | Yer tutucuyla çalışan ekranların şablonları: Gacha, Soul, Envanter, Pasif ağaç, Mağaza, Günlük, Başarımlar, Parti, Silah, Rehber, Harita (`docs/UI-sozlesmesi.md`) | Kişi 3 |

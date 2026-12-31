@@ -93,6 +93,10 @@ Oyunda kullanılacak **boş kart çerçeveleri**: yazı ve silah resmi yok, nadi
 - Silah ikonu ayrı: `art/silahlar/weapon_kunai.png` (512x512).
 - **Efe yükleyecek**: ekibin oyununun sahibi hesabıyla Roblox'a yükleyip ID'leri `src/shared/Config/CardImages.luau`'da `Frames` (nadirliğe göre) ve `WeaponIcons.weapon_kunai` alanlarına yazar. Şu anki ID'ler Alt1 taslaklarına ait ve değişmeli.
 
+## haritalar/
+
+`crimson-tide/`: Kızıl Gelgit haritasının kaynağı (Osman'ın `Arena_V6.blend`'inden, 2026-12-31). `CrimsonTide.glb` 3D Importer ile içe aktarılır, `KG_*.png` dokuları yüklenir, `kurulum.luau` modeli kurar; sonra `maps/CrimsonTide.rbxm` olarak kaydedilir. `KG_Gok_*.png` gökyüzü yüzleridir (`Config/Skies`). Oda ekranının görseli `ui/ekran/ui_room_tide.png`.
+
 ## sky/
 
 Arena gökyüzü, v4 (Kişi 3). 6 yüz, her biri 1024x1024: `Sky_Bk`, `Sky_Dn`, `Sky_Ft`, `Sky_Lf`, `Sky_Rt`, `Sky_Up`. `Preview_CubeCross.png` küp açılımı önizlemesi.

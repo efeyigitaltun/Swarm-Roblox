@@ -648,6 +648,7 @@ export type EndlessSettings = {
 export type MapArea = {
 	Center: Vector3, -- kutunun merkezi (Y kullanılmaz)
 	Size: Vector3, -- X ve Z kenarları (stud; Y kullanılmaz)
+	Round: boolean?, -- true: kutu yerine içine sığan daire
 }
 
 export type MapPlaceholder = {
@@ -723,6 +724,43 @@ export type SkySettings = {
 	Lobby: SkyProfile, -- lobide ve gökyüzü verilmemiş run haritalarında
 	LobbyNight: SkyProfile, -- Studio'da lobinin gecesini denemek için (Workspace "SwarmLobbyNight")
 	Maps: { [string]: SkyProfile }, -- Config/Maps Id -> o haritanın run'ındaki gökyüzü
+}
+
+-- Config/MapEffects: bir run haritasının istemcide çizilen canlı efektleri (MapEffectsController).
+export type WaterLayer = {
+	Name: string, -- haritadaki MeshPart'ın adı
+	Transparency: number,
+	LowTransparency: number, -- düşük detayda (telefon, düşük grafik kalitesi); 1 = çizilmez
+	Tile: number, -- dokunun bir tekrarı (stud); katman bu kadar kayınca başa döner
+	Velocity: Vector2, -- kayma hızı (stud/sn; X, Z)
+}
+
+export type MapEffectProfile = {
+	SurfaceClearance: number, -- stud; kamera su yüzeyine bundan fazla yaklaşamaz (altındaki yansıma görünmesin)
+	Water: { WaterLayer },
+	Embers: { Name: string, Rate: number, LowRate: number }, -- ParticleEmitter'lı parça ve saniyedeki köz
+	Ripple: {
+		Template: string, -- haritadaki halka MeshPart'ı
+		Stride: number, -- stud; bu kadar yürüyünce bir halka çıkar
+		Life: number, -- sn
+		StartRadius: number,
+		EndRadius: number,
+		Transparency: number, -- halkanın çıktığı andaki saydamlığı
+		Color: Color3,
+	},
+	Boundary: {
+		Radius: number, -- arena sınırı (stud); merkez MobArea parçasıdır
+		Near: number, -- sınıra bu kadar yaklaşınca parıltı başlar
+		Spread: number, -- parıltının oyuncunun iki yanına yayılması (stud)
+		Height: number,
+		Transparency: number, -- sınıra değerken en belirgin hâli
+		Color: Color3,
+	},
+}
+
+export type MapEffectSettings = {
+	LowQualityLevel: number, -- oyuncunun elle seçtiği grafik kalitesi bu ve altındaysa düşük detay
+	Maps: { [string]: MapEffectProfile }, -- Config/Maps Id
 }
 
 export type MapSettings = {

@@ -21,6 +21,7 @@ local CONTROLLER_ORDER = {
 	"LobbyMistController", -- lobi sisi ve zirve bulutları yavaşça süzülür
 	"LobbySkyController", -- lobide Fire Force güneşi (gündüz) ve ay ışığı huzmeleri (gece)
 	"LobbySceneController", -- lobide yüzen koi balıkları, gökyüzü bulutları ve giriş kamerası
+	"MapEffectsController", -- run haritasının canlı efektleri: su, su halkaları, sınır parıltısı (Kızıl Gelgit)
 	"SettingsController", -- Ayarlar ekranı (lobi ve run): sesler, hasar sayıları, sarsıntı, ışık efektleri
 	"RoomController", -- lobi odası penceresi (oda sahibi harita ve zorluk seçer)
 	"TrainingController", -- antrenman alanının ekranı: silah seçimi, DPS göstergesi (lobi)

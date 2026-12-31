@@ -185,7 +185,7 @@ Bölgeler `Config/Lobby` `Zones` (yarıçap `ZoneRadius`). Model `Workspace.Lobb
 
 ### Harita modelleri (Kişi 3)
 
-Her harita Workspace'in kökünde `Config/Maps` `ModelName` adıyla bir Model'dir (ör. `EndlessKeep`, `MoonlitShrine`). Oyun açılınca haritalar `ServerStorage.Maps`'e alınır; run'da sadece seçilen harita Workspace'e konur. İçinde adla aranan parçalar:
+Her harita Workspace'in kökünde `Config/Maps` `ModelName` adıyla bir Model'dir (ör. `EndlessKeep`, `CrimsonTide`). Oyun açılınca haritalar `ServerStorage.Maps`'e alınır; run'da sadece seçilen harita Workspace'e konur. İçinde adla aranan parçalar:
 
 | Parça | Ne yapar |
 | --- | --- |
@@ -193,9 +193,9 @@ Her harita Workspace'in kökünde `Config/Maps` `ModelName` adıyla bir Model'di
 | `MobSpawn` (BasePart, birden çok) | mob doğma noktaları; oyuncudan 45..95 stud uzaktakiler seçilir. Görünmez yapın (`Transparency = 1`, `CanCollide = false`). Arena her yönünde birkaç tane olmalı |
 | `BossSpawn` (BasePart) | boss doğma noktası (isteğe bağlı) |
 | `ExitPortal` (BasePart) | Endless Night çıkış portalı (isteğe bağlı) |
-| `MobArea` (BasePart) | mobların kalacağı alan (görünmez kutu; isteğe bağlı, yoksa `Config/Maps` `MobArea`) |
+| `MobArea` (BasePart) | mobların kalacağı alan (görünmez kutu; isteğe bağlı, yoksa `Config/Maps` `MobArea`). `Round = true` niteliği varsa alan içine sığan dairedir |
 
-Yeni harita modeli gelene kadar 2. harita (`MoonlitShrine`) düz bir yer tutucu arenayla oynanır.
+2. harita Kızıl Gelgit'tir (`CrimsonTide`, ID `map_moonlit_shrine`). Modeli place'te yoksa düz bir yer tutucu arenayla oynanır.
 
 ### Item modelleri (Kişi 3)
 

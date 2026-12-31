@@ -48,7 +48,8 @@ local motes: { { X: number, Y: number, Speed: number, Sway: number } } = {}
 
 local LEAVE_LIMIT = 15 -- sn; ışınlanma olmazsa geçiş kapanır
 local HARD_FROM = 3 -- bu sıradaki zorluktan itibaren ekran kızarır
-local PETAL, EMBER = Color3.fromRGB(255, 170, 224), Color3.fromRGB(255, 208, 110)
+-- Yükselen kıvılcımların rengi: kalede altın, Kızıl Gelgit'te kızıl köz.
+local EMBER, RED_EMBER = Color3.fromRGB(255, 208, 110), Color3.fromRGB(255, 84, 52)
 
 local function nameOf(userId: number): string
 	if userId == localPlayer.UserId then
@@ -196,14 +197,13 @@ local function step(delta: number)
 	end
 	local red = if view.Danger:GetAttribute("On") then 0.45 + math.sin(clock * 2.6) * 0.15 else 1
 	view.Danger.ImageTransparency += (red - view.Danger.ImageTransparency) * fade
-	-- Tapınakta düşen yapraklar, kalede yükselen kıvılcımlar.
-	local falling = mapId == "map_moonlit_shrine"
+	local ember = if mapId == "map_moonlit_shrine" then RED_EMBER else EMBER
 	for index, mote in view.Motes do
 		local move = motes[index]
 		local way = (move.Y + clock * move.Speed) % 1
-		local x = (move.X + (if falling then -way * 0.14 else math.sin(clock * 0.7 + index) * 0.01)) % 1
-		mote.Position = UDim2.fromOffset(x * 1920, (if falling then way else 1 - way) * 1180 - 50)
-		mote.ImageColor3 = if falling then PETAL else EMBER
+		local x = (move.X + math.sin(clock * 0.7 + index) * 0.01) % 1
+		mote.Position = UDim2.fromOffset(x * 1920, (1 - way) * 1180 - 50)
+		mote.ImageColor3 = ember
 		mote.ImageTransparency = 0.25 + way * 0.6
 	end
 	if current and current.Started and leaving == nil then
