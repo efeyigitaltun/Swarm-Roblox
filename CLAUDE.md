@@ -149,7 +149,7 @@ Her içerik klasöründe bir `_Template.luau` vardır. Yeni içerik bu şablon k
 7. **Ücretli rastgele ürünler:** her roll/chest için yüzde listesi (toplam %100) UI'a veri olarak gider (roll: `Progression/Gacha.Odds`). `PolicyService:GetPolicyInfoForPlayerAsync().ArePaidRandomItemsRestricted` true ise ücretli roll ve chest gösterilmez ve sunucu kabul etmez: `ComplianceService:ArePaidRandomItemsRestricted(player)` (istemcide oyuncunun `PaidRandomItemsRestricted` niteliği). Studio'da denemek için Workspace'e `SwarmPaidRandomRestricted = true`.
 8. **Tipli Luau:** her yeni dosya `--!strict` ile başlar. `any` sadece `require` dinamik yüklemede ve migration'da.
 9. **Başlatma sırası:** servisler kendi başlarına çalışmaz; `Main.server.luau` önce tüm `:Init()`, sonra tüm `:Start()` çağırır. Yeni servis `SERVICE_ORDER`'a eklenir.
-10. **IP kuralı:** var olan anime karakterlerinin adı, görünüşü, sesi veya imza hareketi kullanılmaz. Karakterler özgündür. Her içeriğin görünen adı, modeli ve ikonu ayrı alanlardadır; telif şikâyetinde bir karakter oyuncu kayıtlarını bozmadan 1 günde yeniden giydirilebilmeli.
+10. **IP kuralı:** Karakterler özgündür. Her içeriğin görünen adı, modeli ve ikonu ayrı alanlardadır; telif şikâyetinde bir karakter oyuncu kayıtlarını bozmadan 1 günde yeniden giydirilebilmeli.
 
 ### Lobi ve run sunucusu
 
