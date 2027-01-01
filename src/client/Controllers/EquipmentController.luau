@@ -13,6 +13,7 @@ local CardImages = require(ReplicatedStorage.Shared.Config.CardImages)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Equipment = require(ReplicatedStorage.Shared.Progression.Equipment)
 local Gacha = require(ReplicatedStorage.Shared.Progression.Gacha)
+local ItemLook = require(ReplicatedStorage.Shared.ItemLook)
 local Remotes = require(ReplicatedStorage.Shared.Net.Remotes)
 local StatText = require(ReplicatedStorage.Shared.Stats.StatText)
 local Text = require(ReplicatedStorage.Shared.Localization.Text)
@@ -359,7 +360,9 @@ function render()
 	end
 	EquipmentView.setBonus(view, if #equippedItems > 0 then statRows(Equipment.Total(equippedItems)) else {})
 	for slot, eye in view.Eyes do
-		eye.Button.Visible = state.Equipped[slot] ~= nil
+		-- Karakterde görünmeyen nadirlikte gizlenecek bir şey yok.
+		local worn = if state.Equipped[slot] then bySeed[state.Equipped[slot]] else nil
+		eye.Button.Visible = worn ~= nil and ItemLook.IsVisible(worn.Id)
 		DesignKit.setImage(eye.Image, if state.Hidden[slot] then "ui_g_eye_off" else "ui_g_eye")
 		eye.Image.BackgroundTransparency = 1
 	end
