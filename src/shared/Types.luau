@@ -933,6 +933,7 @@ export type StatRange = { Min: number, Max: number }
 export type EquipmentSettings = {
 	Slots: { EquipmentSlot },
 	VisibleSlots: { EquipmentSlot }, -- kuşanılınca karakterde görünen yuvalar
+	VisibleRarities: { [Rarity]: boolean }, -- karakterde görünen nadirlikler
 	StatsPerRarity: { [Rarity]: number },
 	RarityPower: { [Rarity]: number },
 	StatRanges: { [StatName]: StatRange }, -- Sıradan, Seviye 1 aralığı
