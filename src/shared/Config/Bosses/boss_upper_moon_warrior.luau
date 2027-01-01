@@ -98,6 +98,7 @@ local config: Types.BossConfig = {
 	},
 	-- Hard ve Insane: atılma art arda 2 kez (ikincisinden önce 0,5 sn yön uyarısı).
 	DifficultyOverrides = {
+		Normal = { HealthMultiplier = 0.75 }, -- Ekin: yeni oyuncuda savaş çok uzuyordu (tek kişide 3990 -> ~2990 can)
 		Hard = { Attacks = { dash = { Hits = 2, HitInterval = 0.5 } } },
 		Insane = { Attacks = { dash = { Hits = 2, HitInterval = 0.5 } } },
 	},
