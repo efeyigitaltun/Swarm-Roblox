@@ -199,7 +199,7 @@ Yeni harita modeli gelene kadar 2. harita (`MoonlitShrine`) düz bir yer tutucu 
 
 ### Item modelleri (Kişi 3)
 
-Kask, zırh, eldiven ve çizme kuşanılınca karakterde görünür. Yüzük ve kolye görünmez, onlara model gerekmez. Model yoksa item çalışır, sadece görünmez.
+Kask, zırh, eldiven ve çizme kuşanılınca karakterde görünür, ama sadece Destansı, Efsanevi ve Mitik olanlar (`Config/Equipment` `VisibleRarities`): 20 model. Sıradan ve Nadir eşyalara, yüzük ve kolyeye model gerekmez. Model yoksa item çalışır, sadece görünmez.
 
 - Dosya: `assets/Items/<ModelName>.rbxm` (`Config/Items` `ModelName`, ör. `BerserkerHelm`), bir Model.
 - İçinde vücut parçası adlı alt Model'ler durur (R15: `Head`, `UpperTorso`, `LowerTorso`, `LeftUpperLeg`, `LeftHand`, `RightFoot` ...). Zırh tek parça takımdır: göğüslük ve pantolon aynı modelde.

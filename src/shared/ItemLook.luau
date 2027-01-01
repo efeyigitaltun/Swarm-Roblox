@@ -2,7 +2,7 @@
 -- Kuşanılan item'ların karakterde görünen modelleri (Kişi 3): ReplicatedStorage.Assets.Items.<ModelName>.
 -- Model, vücut parçası adlı (Head, UpperTorso, LeftHand ...) alt Model'lerden oluşur. Her birinin "Root" parçası o vücut
 -- parçasının yerini ve boyunu gösterir (görünmez kılavuz, karaktere takılmaz); gerisi ona göre ölçeklenip kaynaklanır.
--- Sunucu oyuncunun karakterini, istemci envanter sahnesindeki kopyayı giydirir. Modeli olmayan item görünmez.
+-- Sunucu oyuncunun karakterini, istemci envanter sahnesindeki kopyayı giydirir. Modeli olmayan ya da nadirliği düşük (Config/Equipment VisibleRarities) item görünmez.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(script.Parent.Config)
@@ -42,6 +42,15 @@ local function attach(piece: Model, body: BasePart, parent: Instance)
 	copy.Parent = parent
 end
 
+-- Bu item kuşanılınca karakterde görünür mü: yuvası ve nadirliği Config/Equipment'ta görünür olmalı.
+function ItemLook.IsVisible(itemId: string): boolean
+	local config = Config.Items[itemId]
+	if config == nil or config.ModelName == nil or config.Rarity == nil then
+		return false
+	end
+	return Config.Equipment.VisibleRarities[config.Rarity] == true
+end
+
 -- Karakteri verilen item'larla giydirir; önceki görünümün yerine geçer.
 function ItemLook.Dress(character: Model, itemIds: { string })
 	local old = character:FindFirstChild(FOLDER_NAME)
@@ -57,7 +66,7 @@ function ItemLook.Dress(character: Model, itemIds: { string })
 	folder.Name = FOLDER_NAME
 	for _, id in itemIds do
 		local config = Config.Items[id]
-		local model = config and config.ModelName and models:FindFirstChild(config.ModelName)
+		local model = if ItemLook.IsVisible(id) then models:FindFirstChild(config.ModelName :: string) else nil
 		if model then
 			for _, piece in model:GetChildren() do
 				local body = character:FindFirstChild(piece.Name)
