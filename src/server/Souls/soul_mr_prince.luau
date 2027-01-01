@@ -12,6 +12,8 @@ local SoulZones = require(ServerScriptService.Server.Core.SoulZones)
 
 local KICK_GAP = 0.2 -- sn
 local EFFECT_EVERY = 0.3 -- sn; efekt istemcide 0.35 sn yaşar
+-- FoodPlate yarıçapı istemciye tabağın durumunu söyler (Util/PrinceVFX): yerde, biri aldı, süresi doldu.
+local PLATE_DOWN, PLATE_TAKEN, PLATE_OVER = 1.5, 1, 0.5
 local STEP_LENGTH = 4 -- stud; yanan izin parça boyu
 local MAX_STEP = 20 -- stud; bundan uzun yer değiştirme ışınlanmadır, iz bırakmaz
 local config = Config.Souls["soul_mr_prince"]
@@ -24,10 +26,18 @@ type Food = { Position: Vector3, Until: number }
 local function kick(owner: Player, ctx: Types.Context, ability: Types.SoulAbility): boolean
 	local origin = ctx.GetPlayerPosition(owner)
 	local target = origin and ctx.FindNearestMob(origin, ability.Range or 0)
-	if target == nil then
+	if origin == nil or target == nil then
 		return false
 	end
 	local source = ctx.GetSoulState(owner).Source
+	local toward = Vector3.new(target.Position.X - origin.X, 0, target.Position.Z - origin.Z)
+	ctx.SpawnEffect({
+		EffectId = "PrinceKick",
+		Position = origin,
+		Radius = toward.Magnitude,
+		Direction = if toward.Magnitude > 0.1 then toward.Unit else ctx.GetPlayerFacing(owner) or Vector3.zAxis,
+		Anchor = owner,
+	})
 	ctx.SpawnEffect({ EffectId = "FireKick", Position = target.Position, Radius = 4 })
 	if ability.BurnPerSecond then
 		ctx.BurnMob(target, {
@@ -78,11 +88,17 @@ return Behaviors.soul({
 		if food then
 			if now >= (state.FoodEffect or 0) then
 				state.FoodEffect = now + EFFECT_EVERY
-				ctx.SpawnEffect({ EffectId = "FoodPlate", Position = food.Position, Radius = 1.5 })
+				ctx.SpawnEffect({ EffectId = "FoodPlate", Position = food.Position, Radius = PLATE_DOWN })
 			end
 			local taker = takerOf(owner, food, passive.PickupRange, ctx)
-			if now >= food.Until or (taker and ctx.HealPlayer(taker, passive.Heal) > 0) then
+			local taken = taker ~= nil and ctx.HealPlayer(taker, passive.Heal) > 0
+			if taken or now >= food.Until then
 				state.Food = nil
+				ctx.SpawnEffect({
+					EffectId = "FoodPlate",
+					Position = food.Position,
+					Radius = if taken then PLATE_TAKEN else PLATE_OVER,
+				})
 			end
 		end
 
@@ -145,6 +161,13 @@ return Behaviors.soul({
 		state.BlazeUntil = ctx.Now() + duration
 		state.NextBlazeKick = ctx.Now() + (ability.Interval or 1)
 		state.LastStep = origin
+		ctx.SpawnEffect({
+			EffectId = "PrinceBlaze",
+			Position = origin,
+			Radius = ability.Radius or 0,
+			Direction = ctx.GetPlayerFacing(owner) or Vector3.zAxis,
+			Anchor = owner,
+		})
 		state.StepZone = {
 			From = origin,
 			To = origin,

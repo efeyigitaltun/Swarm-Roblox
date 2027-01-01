@@ -1,6 +1,6 @@
 --!strict
 -- Soul yetenek görsellerinin ortak parçaları (sadece istemci): diken, blok ve top havuzu, kıvılcım, toz, ışık, parlama,
--- kamera sarsıntısı. BlastGodVFX, ArchwizardVFX, DevilChildVFX, HalfColdVFX, StrongestVFX, ThunderclapVFX, InsectPillarVFX, CrowNinjaVFX ve FlamePillarVFX kullanır; yeni Soul görselleri de kendi havuzunu kurmaz.
+-- kamera sarsıntısı. BlastGodVFX, ArchwizardVFX, DevilChildVFX, HalfColdVFX, StrongestVFX, ThunderclapVFX, InsectPillarVFX, CrowNinjaVFX, FlamePillarVFX ve GodspeedVFX kullanır; yeni Soul görselleri de kendi havuzunu kurmaz.
 -- Alınan parçanın yerini alan modül her kare Render listesine yazar; geri verilen parça sıradaki karede park yerine gider.
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -256,8 +256,8 @@ function SoulVfxKit.DrawSigil(
 	return n
 end
 
--- size: yakındaki kayma (stud), range studda sıfırlanır.
-function SoulVfxKit.Shake(position: Vector3, size: number, range: number)
+-- size: yakındaki kayma (stud), range studda sıfırlanır. push: vuruşta kameranın öne atılması (stud).
+function SoulVfxKit.Shake(position: Vector3, size: number, range: number, push: number?)
 	local camera = workspace.CurrentCamera
 	if camera == nil or camera.CameraType == Enum.CameraType.Scriptable or not SettingsStore.IsOn("ScreenShake") then
 		return
@@ -277,7 +277,11 @@ function SoulVfxKit.Shake(position: Vector3, size: number, range: number)
 		end
 		-- Kamera betiği CFrame'i her kare yeniden yazar; kayma birikmez.
 		local power = size * near * (1 - age / SHAKE_TIME)
-		camera.CFrame *= CFrame.new(math.sin(age * 95) * power, math.cos(age * 120) * power, 0)
+		camera.CFrame *= CFrame.new(
+			math.sin(age * 95) * power,
+			math.cos(age * 120) * power,
+			-(push or 0) * near * (1 - age / SHAKE_TIME) ^ 2
+		)
 	end)
 end
 

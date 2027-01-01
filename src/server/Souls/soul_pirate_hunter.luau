@@ -1,5 +1,5 @@
 --!strict
--- Pirate Hunter. Pasif: kritikleri güçlü. Q: atılır, yolundaki düşmanlar donar; FreezeTime
+-- Pirate Hunter. Pasif: kritikleri güçlü. Q: kısa bir duruştan (CastTime) sonra atılır, yolundaki düşmanlar donar; FreezeTime
 -- sonra hepsi aynı anda kesilir (Ekin: önce atılma, ardından kesik). Boss donmaz ama aynı anda kesilir. Ulti: önünde açılan kılıç hortumu düşmanları içine çeker (boss çekilmez).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
@@ -13,12 +13,35 @@ local Targeting = require(ServerScriptService.Server.Core.Targeting)
 
 local CUT_RADIUS = 3 -- stud; kesik efektinin yarıçapı (düşman başına)
 local PULL_STOP = 2 -- stud; merkeze bu kadar yaklaşan düşman daha çekilmez
+local LATE = 1 -- sn; dururken düşüp sonra dirilen oyuncu atılmaz
 local skill = Config.Souls["soul_pirate_hunter"].Skill :: Types.SoulAbility
 local ultimate = Config.Souls["soul_pirate_hunter"].Ultimate :: Types.SoulAbility
 
 type Cut = { Mob: Types.Mob, Uid: number } -- mob tabloları havuzdan gelir: Uid değiştiyse artık başka bir mob
 
 local hits: { Types.Mob } = {}
+
+local function dash(owner: Player, ctx: Types.Context, state: { [string]: any })
+	local freeze = skill.FreezeTime or 0
+	local cuts: { Cut } = {}
+	local from, to, dashTime = DashStrike(owner, skill, ctx, state.Source, nil, nil, function(mob, time)
+		ctx.FreezeMob(mob, time + freeze)
+		table.insert(cuts, { Mob = mob, Uid = mob.Uid })
+	end)
+	if from == nil or to == nil then
+		return
+	end
+	local path = to - from
+	ctx.SpawnEffect({
+		EffectId = "PirateDash",
+		Position = from,
+		Radius = path.Magnitude,
+		Direction = if path.Magnitude > 0.1 then path.Unit else ctx.GetPlayerFacing(owner) or Vector3.zAxis,
+		Anchor = owner,
+	})
+	state.Cuts = cuts
+	state.CutAt = ctx.Now() + dashTime + freeze
+end
 
 return Behaviors.soul({
 	Id = "soul_pirate_hunter",
@@ -27,6 +50,13 @@ return Behaviors.soul({
 	end,
 	Tick = function(owner, _passive, ctx, dt)
 		local state = ctx.GetSoulState(owner)
+		if state.DashAt and ctx.Now() >= state.DashAt then
+			local late = ctx.Now() - state.DashAt > LATE
+			state.DashAt = nil
+			if not late then
+				dash(owner, ctx, state)
+			end
+		end
 		if state.Cuts and ctx.Now() >= state.CutAt then
 			local cuts: { Cut } = state.Cuts
 			state.Cuts = nil
@@ -50,19 +80,22 @@ return Behaviors.soul({
 		end
 		SoulZones.Step(state, ctx)
 	end,
-	Skill = function(owner, ability, _tier, ctx, source)
-		local freeze = ability.FreezeTime or 0
-		local cuts: { Cut } = {}
-		local from, _, dashTime = DashStrike(owner, ability, ctx, source, "TripleSlash", nil, function(mob, time)
-			ctx.FreezeMob(mob, time + freeze)
-			table.insert(cuts, { Mob = mob, Uid = mob.Uid })
-		end)
-		if from == nil then
+	Skill = function(owner, ability, _tier, ctx, _source)
+		local origin = ctx.GetPlayerPosition(owner)
+		if origin == nil then
 			return false
 		end
 		local state = ctx.GetSoulState(owner)
-		state.Cuts = cuts
-		state.CutAt = ctx.Now() + dashTime + freeze
+		local castTime = ability.CastTime or 0
+		state.DashAt = ctx.Now() + castTime
+		ctx.DashPlayer(owner, Vector3.zAxis, 0, castTime) -- duruş bitene kadar yerinde kalır
+		ctx.SpawnEffect({
+			EffectId = "PirateCharge",
+			Position = origin,
+			Radius = 5,
+			Direction = ctx.GetPlayerFacing(owner) or Vector3.zAxis,
+			Anchor = owner,
+		})
 		return true
 	end,
 	Ultimate = function(owner, ability, _tier, ctx, _source)
@@ -72,6 +105,13 @@ return Behaviors.soul({
 		end
 		local facing = ctx.GetPlayerFacing(owner) or Vector3.zAxis
 		local center = origin + facing * (ability.Range or 0)
+		ctx.SpawnEffect({
+			EffectId = "PirateSpin",
+			Position = origin,
+			Radius = ability.Range or 0,
+			Direction = facing,
+			Anchor = owner,
+		})
 		local state = ctx.GetSoulState(owner)
 		local now = ctx.Now()
 		state.Tornado = center

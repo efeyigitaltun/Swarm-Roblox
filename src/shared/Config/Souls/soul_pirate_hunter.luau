@@ -22,6 +22,7 @@ local config: Types.SoulConfig = {
 	Skill = {
 		IconAssetId = "rbxassetid://112078440140374",
 		Cooldown = 14,
+		CastTime = 0.45, -- atılmadan önce kılıçlar kalkık durur, aurası büyür
 		Range = 55,
 		Radius = 4,
 		Damage = 90,

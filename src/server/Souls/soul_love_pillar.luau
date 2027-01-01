@@ -28,6 +28,20 @@ local function whip(owner: Player, ctx: Types.Context, ability: Types.SoulAbilit
 	end
 end
 
+-- İstemciye hareketin başladığını bildirir (Util/LovePillarVFX).
+local function announce(owner: Player, effectId: string, ctx: Types.Context, ability: Types.SoulAbility)
+	local origin = ctx.GetPlayerPosition(owner)
+	if origin then
+		ctx.SpawnEffect({
+			EffectId = effectId,
+			Position = origin,
+			Radius = ability.Range or 0,
+			Direction = ctx.GetPlayerFacing(owner) or Vector3.zAxis,
+			Anchor = owner,
+		})
+	end
+end
+
 return Behaviors.soul({
 	Id = "soul_love_pillar",
 	Tick = function(owner, _passive, ctx, _dt)
@@ -56,6 +70,7 @@ return Behaviors.soul({
 		local state = ctx.GetSoulState(owner)
 		state.HitsLeft = ability.Hits or 1
 		state.NextHit = ctx.Now()
+		announce(owner, "LoveCast", ctx, ability)
 		return true
 	end,
 	Ultimate = function(owner, ability, _tier, ctx, _source)
@@ -63,6 +78,7 @@ return Behaviors.soul({
 		local duration = ability.Duration or 0
 		state.MarkUntil = ctx.Now() + duration
 		state.NextWhip = ctx.Now() + (ability.Interval or 1)
+		announce(owner, "LoveRush", ctx, ability)
 		ctx.BuffPlayer(owner, "soul_love_pillar", BONUSES, duration)
 		return true
 	end,
