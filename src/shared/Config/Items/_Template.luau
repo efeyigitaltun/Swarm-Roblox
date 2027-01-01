@@ -11,7 +11,7 @@ local config: Types.ItemConfig = {
 	DisplayNameKey = "Item.Template.Name",
 	IconAssetId = "rbxassetid://0",
 	-- Kask, zırh, eldiven ve çizmede karakterde görünen model (assets/Items/<ModelName>, docs/UI-sozlesmesi.md);
-	-- yüzük ve kolyede yazılmaz, karakterde görünmezler.
+	-- yüzük ve kolyede yazılmaz, karakterde görünmezler. Düşük nadirlikte yazılır ama gösterilmez (VisibleRarities).
 	-- ModelName = "Template",
 	-- Bu item'da çıkabilecek statlar (her biri Config/Equipment StatRanges'te olmalı).
 	-- Nadirlik kaç tane seçileceğini belirler (StatsPerRarity).
